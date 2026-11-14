@@ -852,8 +852,57 @@ html:not(.m) .bk .credit{position:static;margin:8px 16px}
   .swim .credit{position:static;margin:0 16px 8px;font-size:9.5px}
 }
 
+/* ---------- Editorial photography (2026-11-14 draft) ----------
+   Chapter openers, a black-and-white pause and a film strip: the photo is the
+   mood, no overlay and no score on it -- the measuring stays on the frames we
+   have rights to (Scott's, our clips). DRAFT: the ref/ photos are references
+   with rights pending, excluded from git; this block must not ship until
+   every one of them is licensed or replaced. */
+.open{position:relative;overflow:hidden;background:var(--g);color:#fff;min-height:86svh;display:flex;align-items:center}
+.open>img{position:absolute;top:0;right:0;width:66%;height:100%;object-fit:cover;object-position:50% 50%;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%),linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent);
+  mask-image:linear-gradient(90deg,transparent 0,#000 34%),linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+.open.rev>img{left:0;right:auto;
+  -webkit-mask-image:linear-gradient(270deg,transparent 0,#000 34%),linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent);
+  mask-image:linear-gradient(270deg,transparent 0,#000 34%),linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent)}
+.open-txt{position:relative;z-index:2;width:min(42vw,560px);margin-left:clamp(24px,6vw,104px);padding:64px 0}
+.open.rev .open-txt{margin-left:auto;margin-right:clamp(24px,6vw,104px)}
+.open .h{font-size:clamp(40px,5.6vw,88px)}
+.open .ln{color:var(--w2);max-width:34ch;margin-top:18px;font-size:clamp(16px,1.3vw,19px);line-height:1.5}
+.open .num{display:flex;gap:28px;margin-top:30px;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--w2)}
+.open .num b{display:block;font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:clamp(26px,2.4vw,36px);letter-spacing:0;color:#fff;text-transform:none}
+.open .credit,.bw .credit,.strip .credit{position:absolute;right:16px;bottom:12px;z-index:3;text-shadow:0 1px 3px #000}
+.bw{position:relative;min-height:92svh;display:flex;align-items:flex-end;overflow:hidden;background:#000;color:#fff}
+.bw>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;filter:grayscale(1) contrast(1.08);opacity:.78}
+.bw::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--g) 0,transparent 26%,transparent 50%,rgba(0,0,0,.86) 100%)}
+.bw-txt{position:relative;z-index:2;margin:0 clamp(24px,6vw,104px) clamp(56px,8vw,110px)}
+.bw .h{font-size:clamp(44px,7vw,110px);max-width:14ch}
+.strip{position:relative;background:var(--g);color:#fff;padding:clamp(56px,8vw,110px) 0}
+.strip-head{margin:0 clamp(24px,6vw,104px) 28px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.strip-head .h{font-size:clamp(34px,4.2vw,64px)}
+.strip-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:0 10px}
+.strip-row figure{position:relative;overflow:hidden;aspect-ratio:3/4.2;border-radius:4px;background:#111}
+.strip-row img{width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.7,.2,1),filter .9s}
+.strip-row figure:nth-child(odd){transform:translateY(28px)}
+.strip-row figure:hover img{transform:scale(1.04)}
+.strip-row figcaption{position:absolute;left:10px;bottom:9px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px #000}
+.strip .credit{bottom:8px}
+@media(max-aspect-ratio:13/10){
+  .open{display:block;min-height:0}
+  .open>img,.open.rev>img{position:relative;width:100%;height:auto;aspect-ratio:4/3;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 70%,transparent);
+    -webkit-mask-composite:source-over;mask-composite:add}
+  .open-txt,.open.rev .open-txt{width:auto;margin:0 16px;padding:8px 0 56px}
+  .open .credit{position:static;margin:0 16px 8px;font-size:9.5px;display:block}
+  .bw{min-height:78svh}
+  .strip-row{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:62vw;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px 30px}
+  .strip-row figure{scroll-snap-align:start}
+  .strip-head{margin:0 16px 20px;display:block}
+}
+
 /* ---------- The closing band: the road, and the real report in a hand ---------- */
-.cta-band.has-photo{background:linear-gradient(180deg,var(--g) 0,transparent 22%,transparent 80%,var(--g)),linear-gradient(90deg,rgba(8,9,12,.94) 0,rgba(8,9,12,.62) 55%,rgba(8,9,12,.3) 100%),url(media/v3/gen-road.webp) 50% 40%/cover no-repeat var(--g);padding:clamp(70px,9vw,120px) 0}
+.cta-band.has-photo{background:linear-gradient(180deg,var(--g) 0,transparent 22%,transparent 80%,var(--g)),linear-gradient(90deg,rgba(8,9,12,.94) 0,rgba(8,9,12,.62) 55%,rgba(8,9,12,.3) 100%),url(media/v3/ref/run-field.webp) 50% 40%/cover no-repeat var(--g);padding:clamp(70px,9vw,120px) 0}
 .cta-shot{max-width:320px}
 .cta-shot img{border:0;border-radius:0;box-shadow:none}
 .cta-shot figcaption{display:none}
@@ -1209,6 +1258,19 @@ footer{background:var(--g)}
   </div></div>
 </section>
 
+<!-- ================= BIKE · opener (draft, reference photo) ================= -->
+<section class="open" aria-label="The bike">
+  <img src="media/v3/ref/bike-sunset.webp" width="932" height="1159" loading="lazy" style="object-position:50% 62%"
+       alt="A triathlete on a time-trial bike at sunset on a coastal road, side-on">
+  <div class="open-txt">
+    <p class="kick">Chapter 1 · The bike</p>
+    <h2 class="h">Speed is<br>a <span class="accent">position</span></h2>
+    <p class="ln">Most of what slows you down on the bike is how you sit on it. Five angles decide it, and one side-on clip measures all of them.</p>
+    <div class="num"><span><b>7</b>joints read</span><span><b>32</b>Kona pros to compare</span><span><b>mm</b>saddle fix</span></div>
+  </div>
+  <p class="credit">Reference photo · rights pending</p>
+</section>
+
 <!-- ================= BIKE ================= -->
 <!-- Four things the report reads, on one rider. The big numbers are the study's
      pro medians, not this rider's: she is the picture, the field is the number. -->
@@ -1258,6 +1320,19 @@ footer{background:var(--g)}
   </div>
 </section>
 
+<!-- ================= RUN · opener (draft, reference photo) ================= -->
+<section class="open rev" aria-label="The run">
+  <img src="media/v3/ref/run-wall.webp" width="1179" height="688" loading="lazy" style="object-position:62% 50%"
+       alt="A runner mid-stride along the top of a concrete wall against an open sky">
+  <div class="open-txt">
+    <p class="kick">Chapter 2 · The run</p>
+    <h2 class="h">Light feet,<br><span class="accent">measured</span></h2>
+    <p class="ln">Cadence, the knee at contact and the shin at touchdown, read stride by stride from one clip filmed from the side.</p>
+    <div class="num"><span><b>5</b>positions of a stride</span><span><b>spm</b>cadence</span><span><b>°</b>shin at touchdown</span></div>
+  </div>
+  <p class="credit">Reference photo · rights pending</p>
+</section>
+
 <!-- ================= RUN ================= -->
 <section id="run" class="dk sec-pad" style="padding-top:0">
   <div class="wrap run-grid">
@@ -1282,14 +1357,12 @@ footer{background:var(--g)}
     <h3 class="h" style="font-size:clamp(28px,3.8vw,54px)">It's the shin, <span class="accent">not the reach</span></h3>
     <div class="pair">
       <figure>
-        <div class="fr"><img src="media/v3/gen-pair-reach.webp" width="1100" height="1244" loading="lazy" alt="Illustration: a runner about to land with the foot far ahead and the knee almost straight, the shin leaning forward">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line class="up" x1="71" y1="61" x2="71" y2="79"/><line x1="71" y1="61" x2="80" y2="78"/></svg></div>
-        <figcaption><span>Illustration</span>Foot past the knee, leg almost straight.</figcaption>
+        <div class="fr"><img src="media/v3/ref/run-reach.webp" width="926" height="1280" loading="lazy" style="object-fit:cover;object-position:60% 70%" alt="A runner about to land with the foot far ahead and the knee almost straight"></div>
+        <figcaption><span>Reference photo</span>Foot past the knee, leg almost straight.</figcaption>
       </figure>
       <figure>
-        <div class="fr"><img src="media/v3/gen-pair-under.webp" width="1100" height="1244" loading="lazy" alt="Illustration: a runner about to land with the knee bent and the shin close to vertical">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line class="up" x1="76" y1="63" x2="76" y2="83"/><line x1="76" y1="63" x2="77.4" y2="82.5"/></svg></div>
-        <figcaption><span>Illustration</span>Shin near vertical, knee bent.</figcaption>
+        <div class="fr"><img src="media/v3/ref/run-under.webp" width="906" height="1280" loading="lazy" style="object-fit:cover;object-position:40% 70%" alt="A runner landing with the knee bent and the shin close to vertical"></div>
+        <figcaption><span>Reference photo</span>Shin near vertical, knee bent.</figcaption>
       </figure>
     </div>
     <p class="src">The further the foot lands ahead of the knee, the higher the impact · Lieberman et al. 2015 · <a href="/academy/nyc-2026-landing-ahead-of-the-hip">What the New York winners do</a></p>
@@ -1321,6 +1394,27 @@ footer{background:var(--g)}
   </div>
 </section>
 
+<!-- ================= FILM STRIP (draft, reference photos) ================= -->
+<!-- The breath before the prices: who this is for, in pictures. Run and bike
+     alternate; odd frames drop half a step so the row reads as film, not a grid. -->
+<section class="strip" aria-label="Runners and triathletes">
+  <div class="strip-head">
+    <div><p class="kick">Run · Bike · Tri</p>
+      <h2 class="h">Built for the way<br>you <span class="accent">train</span></h2></div>
+    <a class="btn btn-accent btn-lg" href="/app">Analyze your form — free
+      <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </div>
+  <div class="strip-row">
+    <figure><img src="media/v3/ref/run-lake.webp" width="820" height="1280" loading="lazy" alt="A runner by a lake"><figcaption>Easy run</figcaption></figure>
+    <figure><img src="media/v3/ref/bike-gold.webp" width="1179" height="1151" loading="lazy" style="object-position:58% 50%" alt="A triathlete on aero bars against a blue sky"><figcaption>Race position</figcaption></figure>
+    <figure><img src="media/v3/ref/run-black.webp" width="888" height="1280" loading="lazy" alt="A runner in black mid-stride"><figcaption>Tempo</figcaption></figure>
+    <figure><img src="media/v3/ref/bike-pink.webp" width="1043" height="1100" loading="lazy" style="object-position:40% 50%" alt="A triathlete on a pink time-trial bike"><figcaption>Long ride</figcaption></figure>
+    <figure><img src="media/v3/ref/run-elite.webp" width="884" height="1024" loading="lazy" alt="A marathoner racing"><figcaption>Race day</figcaption></figure>
+    <figure><img src="media/v3/ref/bike-blue.webp" width="1024" height="1280" loading="lazy" alt="A triathlete on aero bars by the sea"><figcaption>Fit check</figcaption></figure>
+  </div>
+  <p class="credit">Reference photos · rights pending</p>
+</section>
+
 <!-- ================= PRICING ================= -->
 <section id="pricing" class="pricing">
   <div class="wrap">
@@ -1331,6 +1425,16 @@ footer{background:var(--g)}
     </div>
     <!--PRICING-->
   </div>
+</section>
+
+<!-- ================= B&W PAUSE (draft, reference photo) ================= -->
+<section class="bw" aria-label="Kona">
+  <img src="media/v3/ref/bike-bw.webp" width="1179" height="1019" loading="lazy" style="object-position:60% 8%" alt="A triathlete on aero bars, black and white, crowd and motorbikes behind">
+  <div class="bw-txt">
+    <p class="kick">The research · Ironman World Championship 2026</p>
+    <h2 class="h">We measured<br>the <span class="accent">fastest</span> in the world</h2>
+  </div>
+  <p class="credit">Reference photo · rights pending</p>
 </section>
 
 <!-- ================= KONA STUDY ================= -->

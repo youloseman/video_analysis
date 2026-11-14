@@ -156,8 +156,17 @@ def test_every_generated_runner_says_what_it_is(html):
     assert "Generated scene" in how[:how.index("</section>")]
     run = html[html.index('<section id="run"'):]
     run = run[:run.index("</section>")]
-    assert run.count("<span>Illustration</span>") == 2
+    # Each landing-pair frame says what it is: an illustration, or (draft) a
+    # reference photo whose rights are still pending.
+    assert run.count("<span>Illustration</span>") + run.count("<span>Reference photo</span>") == 2
     assert "Lieberman" in run
+
+
+def test_no_reference_photo_ships(html):
+    """media/v3/ref/ holds reference photos with rights pending, excluded from
+    git (2026-11-14 draft). This fails while the page points at any of them, so
+    CI blocks the deploy until each is licensed or replaced and moved out."""
+    assert "media/v3/ref/" not in html
 
 
 def test_swim_is_one_chapter_with_its_prices(html):
