@@ -853,9 +853,9 @@ html:not(.m) .bk .credit{position:static;margin:8px 16px}
 }
 
 /* ---------- Editorial photography (2026-11-14 draft) ----------
-   Chapter openers, a black-and-white pause and a film strip: the photo is the
-   mood, no overlay and no score on it -- the measuring stays on the frames we
-   have rights to (Scott's, our clips). DRAFT: the ref/ photos are references
+   Chapter openers, a black-and-white pause and a film strip. Some carry the
+   app's reading of that very photo (.pov below); the B&W pause and the closing
+   band stay photo only. DRAFT: the ref/ photos are references
    with rights pending, excluded from git; this block must not ship until
    every one of them is licensed or replaced. */
 .open{position:relative;overflow:hidden;background:var(--g);color:#fff;min-height:86svh;display:flex;align-items:center}
@@ -900,6 +900,53 @@ html:not(.m) .bk .credit{position:static;margin:8px 16px}
   .strip-row figure{scroll-snap-align:start}
   .strip-head{margin:0 16px 20px;display:block}
 }
+
+/* The app's reading of a reference photo, 2026-11-15 draft. Points and values
+   are the real photo pipeline output for that file (analyze_photo), drawn as
+   SVG so they stay sharp; JS fits the box to the object-fit:cover image and
+   adds .on when it scrolls into view. Same neon as overlay_style.py. */
+.pov{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.pov svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pov .pb{fill:none;stroke:#3DFF6E;stroke-width:4.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;
+  transition:stroke-dashoffset .45s cubic-bezier(.3,.7,.2,1) calc(var(--a)*1s)}
+.pov .pb.gl{stroke:#1EBE50;stroke-width:13;opacity:.38}
+.pov .pb.bad{stroke:#FF5B4F}.pov .pb.bad.gl{stroke:#C5221F}
+.pov .pb.warn{stroke:#F5B841}.pov .pb.warn.gl{stroke:#B7791F}
+.pov .pj{fill:#3DFF6E;stroke:#08090C;stroke-width:1.5;opacity:0;transition:opacity .3s calc(var(--a)*1s)}
+.pov .pl{fill:none;stroke:#fff;stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1;opacity:.85;
+  transition:stroke-dashoffset .4s calc(var(--a)*1s)}
+.pov .pv{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:7 6;opacity:0;transition:opacity .4s calc(var(--a)*1s)}
+.pov .parc{fill:none;stroke:#3DFF6E;stroke-width:3.5;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .5s calc(var(--a)*1s)}
+.pov .parc.bad{stroke:#FF5B4F}
+.pov.on .pb,.pov.on .pl,.pov.on .parc{stroke-dashoffset:0}
+.pov.on .pj,.pov.on .pv{opacity:1}
+.pov.thin .pb{stroke-width:3.5}.pov.thin .pb.gl{stroke-width:9}.pov.thin .pj{display:none}
+.pc{position:absolute;display:flex;flex-direction:column;gap:2px;padding:5px 9px 6px;border-radius:6px;white-space:nowrap;
+  background:rgba(8,9,12,.82);border:1px solid rgba(255,255,255,.14);border-left:3px solid #3DFF6E;
+  font-family:var(--f-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.72);
+  transform:translate(0,-50%) translateY(6px);opacity:0;transition:opacity .35s calc(var(--a)*1s),transform .35s calc(var(--a)*1s)}
+.pc.r{transform:translate(-100%,-50%) translateY(6px)}
+.pc b{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:clamp(17px,1.5vw,22px);letter-spacing:0;color:#3DFF6E;text-transform:none;line-height:1}
+.pc.warn{border-left-color:#F5B841}.pc.warn b{color:#F5B841}
+.pc.bad{border-left-color:#FF5B4F}.pc.bad b{color:#FF5B4F}
+.pov.on .pc{opacity:1;transform:translate(0,-50%)}
+.pov.on .pc.r{transform:translate(-100%,-50%)}
+.pres{position:absolute;display:flex;align-items:baseline;gap:10px;padding:10px 14px;border-radius:12px;white-space:nowrap;
+  background:rgba(8,9,12,.82);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.7);
+  opacity:0;transform:translateY(8px);transition:opacity .4s calc(var(--a)*1s),transform .4s calc(var(--a)*1s)}
+.pres b{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:clamp(30px,2.8vw,42px);letter-spacing:-.02em;color:#fff;line-height:1}
+.pres i,.pres em{font-style:normal}.pres i{color:#3DFF6E}
+.pov.on .pres{opacity:1;transform:none}
+.ptag{position:absolute;left:10px;top:10px;z-index:2;display:flex;align-items:baseline;gap:6px;padding:4px 8px;border-radius:6px;
+  background:rgba(8,9,12,.8);font-family:var(--f-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.7);
+  opacity:0;transition:opacity .4s .7s}
+.ptag b{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:16px;letter-spacing:0;color:#3DFF6E}
+.strip-row figure.on .ptag{opacity:1}
+.strip-row figure.has-pov:hover img{transform:none}
+@media(max-width:640px){.pc{padding:4px 7px 5px;font-size:8.5px}.pc b{font-size:15px}.pres{padding:8px 11px}.pres b{font-size:28px}}
+@media(max-aspect-ratio:13/10){.open .pres{top:71%!important;left:3%;right:auto!important}.open .pres em{display:none}}
+@media(prefers-reduced-motion:reduce){.pov *,.ptag{transition:none!important}}
 
 /* ---------- The closing band: the road, and the real report in a hand ---------- */
 .cta-band.has-photo{background:linear-gradient(180deg,var(--g) 0,transparent 22%,transparent 80%,var(--g)),linear-gradient(90deg,rgba(8,9,12,.94) 0,rgba(8,9,12,.62) 55%,rgba(8,9,12,.3) 100%),url(media/v3/ref/run-field.webp) 50% 40%/cover no-repeat var(--g);padding:clamp(70px,9vw,120px) 0}
@@ -1262,13 +1309,14 @@ footer{background:var(--g)}
 <section class="open" aria-label="The bike">
   <img src="media/v3/ref/bike-sunset.webp" width="932" height="1159" loading="lazy" style="object-position:50% 62%"
        alt="A triathlete on a time-trial bike at sunset on a coastal road, side-on">
+  <div class="pov" data-w="932" data-h="1159" aria-hidden="true"><svg viewBox="0 0 1000 1244" preserveAspectRatio="none"><line class="pb gl" pathLength="1" style="--a:0.00" x1="658" y1="641" x2="604" y2="638"/><line class="pb" pathLength="1" style="--a:0.00" x1="658" y1="641" x2="604" y2="638"/><line class="pb gl" pathLength="1" style="--a:0.07" x1="604" y1="638" x2="425" y2="682"/><line class="pb" pathLength="1" style="--a:0.07" x1="604" y1="638" x2="425" y2="682"/><line class="pb gl" pathLength="1" style="--a:0.14" x1="604" y1="638" x2="616" y2="732"/><line class="pb" pathLength="1" style="--a:0.14" x1="604" y1="638" x2="616" y2="732"/><line class="pb gl" pathLength="1" style="--a:0.21" x1="616" y1="732" x2="698" y2="689"/><line class="pb" pathLength="1" style="--a:0.21" x1="616" y1="732" x2="698" y2="689"/><line class="pb gl" pathLength="1" style="--a:0.28" x1="425" y1="682" x2="547" y2="782"/><line class="pb" pathLength="1" style="--a:0.28" x1="425" y1="682" x2="547" y2="782"/><line class="pb gl" pathLength="1" style="--a:0.35" x1="547" y1="782" x2="425" y2="859"/><line class="pb" pathLength="1" style="--a:0.35" x1="547" y1="782" x2="425" y2="859"/><line class="pb gl" pathLength="1" style="--a:0.42" x1="425" y1="859" x2="392" y2="860"/><line class="pb" pathLength="1" style="--a:0.42" x1="425" y1="859" x2="392" y2="860"/><line class="pb gl" pathLength="1" style="--a:0.49" x1="392" y1="860" x2="436" y2="923"/><line class="pb" pathLength="1" style="--a:0.49" x1="392" y1="860" x2="436" y2="923"/><line class="pb gl" pathLength="1" style="--a:0.56" x1="425" y1="859" x2="436" y2="923"/><line class="pb" pathLength="1" style="--a:0.56" x1="425" y1="859" x2="436" y2="923"/><circle class="pj" style="--a:0.63" cx="658" cy="641" r="9"/><circle class="pj" style="--a:0.63" cx="604" cy="638" r="5.5"/><circle class="pj" style="--a:0.63" cx="616" cy="732" r="5.5"/><circle class="pj" style="--a:0.63" cx="698" cy="689" r="5.5"/><circle class="pj" style="--a:0.63" cx="425" cy="682" r="5.5"/><circle class="pj" style="--a:0.63" cx="547" cy="782" r="5.5"/><circle class="pj" style="--a:0.63" cx="425" cy="859" r="5.5"/><circle class="pj" style="--a:0.63" cx="436" cy="923" r="5.5"/><line class="pl" pathLength="1" style="--a:0.78" x1="547" y1="782" x2="617" y2="932"/><line class="pl" pathLength="1" style="--a:0.78" x1="425" y1="682" x2="315" y2="562"/><line class="pl" pathLength="1" style="--a:0.78" x1="604" y1="638" x2="544" y2="468"/><line class="pl" pathLength="1" style="--a:0.78" x1="616" y1="732" x2="746" y2="767"/></svg><span class="pc good l" style="left:61.7%;top:75.0%;--a:0.93">Knee · top<b>72°</b></span><span class="pc good r" style="left:31.5%;top:45.2%;--a:1.05">Hip<b>53°</b></span><span class="pc warn r" style="left:54.4%;top:37.7%;--a:1.17">Trunk<b>14°</b></span><span class="pc bad l" style="left:74.6%;top:61.7%;--a:1.29">Elbow<b>70°</b></span><span class="pres" style="right:6%;top:30%;--a:1.1"><em>Bike · this photo</em><b>89</b><i>Good</i></span></div>
   <div class="open-txt">
     <p class="kick">Chapter 1 · The bike</p>
     <h2 class="h">Speed is<br>a <span class="accent">position</span></h2>
     <p class="ln">Most of what slows you down on the bike is how you sit on it. Five angles decide it, and one side-on clip measures all of them.</p>
     <div class="num"><span><b>7</b>joints read</span><span><b>32</b>Kona pros to compare</span><span><b>mm</b>saddle fix</span></div>
   </div>
-  <p class="credit">Reference photo · rights pending</p>
+  <p class="credit">Reference photo · rights pending · reading by Flapp from this photo</p>
 </section>
 
 <!-- ================= BIKE ================= -->
@@ -1357,12 +1405,12 @@ footer{background:var(--g)}
     <h3 class="h" style="font-size:clamp(28px,3.8vw,54px)">It's the shin, <span class="accent">not the reach</span></h3>
     <div class="pair">
       <figure>
-        <div class="fr"><img src="media/v3/ref/run-reach.webp" width="926" height="1280" loading="lazy" style="object-fit:cover;object-position:60% 70%" alt="A runner about to land with the foot far ahead and the knee almost straight"></div>
-        <figcaption><span>Reference photo</span>Foot past the knee, leg almost straight.</figcaption>
+        <div class="fr"><img src="media/v3/ref/run-reach.webp" width="926" height="1280" loading="lazy" style="object-fit:cover;object-position:60% 70%" alt="A runner about to land with the foot far ahead and the knee almost straight"><div class="pov" data-w="926" data-h="1280" aria-hidden="true"><svg viewBox="0 0 1000 1382" preserveAspectRatio="none"><line class="pb gl" pathLength="1" style="--a:0.00" x1="583" y1="453" x2="582" y2="556"/><line class="pb" pathLength="1" style="--a:0.00" x1="583" y1="453" x2="582" y2="556"/><line class="pb gl" pathLength="1" style="--a:0.07" x1="582" y1="556" x2="598" y2="851"/><line class="pb" pathLength="1" style="--a:0.07" x1="582" y1="556" x2="598" y2="851"/><line class="pb gl" pathLength="1" style="--a:0.14" x1="598" y1="851" x2="713" y2="1036"/><line class="pb" pathLength="1" style="--a:0.14" x1="598" y1="851" x2="713" y2="1036"/><line class="pb bad gl" pathLength="1" style="--a:0.21" x1="713" y1="1036" x2="814" y2="1214"/><line class="pb bad" pathLength="1" style="--a:0.21" x1="713" y1="1036" x2="814" y2="1214"/><line class="pb gl" pathLength="1" style="--a:0.28" x1="814" y1="1214" x2="805" y2="1260"/><line class="pb" pathLength="1" style="--a:0.28" x1="814" y1="1214" x2="805" y2="1260"/><line class="pb gl" pathLength="1" style="--a:0.35" x1="805" y1="1260" x2="922" y2="1232"/><line class="pb" pathLength="1" style="--a:0.35" x1="805" y1="1260" x2="922" y2="1232"/><line class="pb gl" pathLength="1" style="--a:0.42" x1="814" y1="1214" x2="922" y2="1232"/><line class="pb" pathLength="1" style="--a:0.42" x1="814" y1="1214" x2="922" y2="1232"/><line class="pv" pathLength="1" style="--a:0.49" x1="713" y1="1036" x2="713" y2="1224"/><path class="parc bad" pathLength="1" style="--a:0.59" d="M713 1128 A92 92 0 0 0 759 1116"/><circle class="pj" style="--a:0.49" cx="583" cy="453" r="9"/><circle class="pj" style="--a:0.49" cx="582" cy="556" r="5.5"/><circle class="pj" style="--a:0.49" cx="598" cy="851" r="5.5"/><circle class="pj" style="--a:0.49" cx="713" cy="1036" r="5.5"/><circle class="pj" style="--a:0.49" cx="814" cy="1214" r="5.5"/><circle class="pj" style="--a:0.49" cx="922" cy="1232" r="5.5"/><line class="pl" pathLength="1" style="--a:0.64" x1="814" y1="1214" x2="664" y2="1094"/></svg><span class="pc bad r" style="left:66.4%;top:79.1%;--a:0.79">Shin<b>−30°</b></span></div></div>
+        <figcaption><span>Reference photo · Flapp reading</span>Foot past the knee: the shin leans −30° at touchdown, outside the band.</figcaption>
       </figure>
       <figure>
-        <div class="fr"><img src="media/v3/ref/run-under.webp" width="906" height="1280" loading="lazy" style="object-fit:cover;object-position:40% 70%" alt="A runner landing with the knee bent and the shin close to vertical"></div>
-        <figcaption><span>Reference photo</span>Shin near vertical, knee bent.</figcaption>
+        <div class="fr"><img src="media/v3/ref/run-under.webp" width="906" height="1280" loading="lazy" style="object-fit:cover;object-position:40% 70%" alt="A runner landing with the knee bent and the shin close to vertical"><div class="pov" data-w="906" data-h="1280" aria-hidden="true"><svg viewBox="0 0 1000 1413" preserveAspectRatio="none"><line class="pb gl" pathLength="1" style="--a:0.00" x1="439" y1="295" x2="501" y2="404"/><line class="pb" pathLength="1" style="--a:0.00" x1="439" y1="295" x2="501" y2="404"/><line class="pb gl" pathLength="1" style="--a:0.07" x1="501" y1="404" x2="457" y2="685"/><line class="pb" pathLength="1" style="--a:0.07" x1="501" y1="404" x2="457" y2="685"/><line class="pb gl" pathLength="1" style="--a:0.14" x1="457" y1="685" x2="344" y2="898"/><line class="pb" pathLength="1" style="--a:0.14" x1="457" y1="685" x2="344" y2="898"/><line class="pb good gl" pathLength="1" style="--a:0.21" x1="344" y1="898" x2="318" y2="1136"/><line class="pb good" pathLength="1" style="--a:0.21" x1="344" y1="898" x2="318" y2="1136"/><line class="pb gl" pathLength="1" style="--a:0.28" x1="318" y1="1136" x2="345" y2="1175"/><line class="pb" pathLength="1" style="--a:0.28" x1="318" y1="1136" x2="345" y2="1175"/><line class="pb gl" pathLength="1" style="--a:0.35" x1="345" y1="1175" x2="213" y2="1199"/><line class="pb" pathLength="1" style="--a:0.35" x1="345" y1="1175" x2="213" y2="1199"/><line class="pb gl" pathLength="1" style="--a:0.42" x1="318" y1="1136" x2="213" y2="1199"/><line class="pb" pathLength="1" style="--a:0.42" x1="318" y1="1136" x2="213" y2="1199"/><line class="pv" pathLength="1" style="--a:0.49" x1="344" y1="898" x2="344" y2="1146"/><path class="parc good" pathLength="1" style="--a:0.59" d="M344 1006 A108 108 0 0 1 332 1005"/><circle class="pj" style="--a:0.49" cx="439" cy="295" r="9"/><circle class="pj" style="--a:0.49" cx="501" cy="404" r="5.5"/><circle class="pj" style="--a:0.49" cx="457" cy="685" r="5.5"/><circle class="pj" style="--a:0.49" cx="344" cy="898" r="5.5"/><circle class="pj" style="--a:0.49" cx="318" cy="1136" r="5.5"/><circle class="pj" style="--a:0.49" cx="213" cy="1199" r="5.5"/><line class="pl" pathLength="1" style="--a:0.64" x1="318" y1="1136" x2="468" y2="1016"/></svg><span class="pc good l" style="left:46.8%;top:71.9%;--a:0.79">Shin<b>−6°</b></span></div></div>
+        <figcaption><span>Reference photo · Flapp reading</span>Foot under the knee: −6°, inside the band.</figcaption>
       </figure>
     </div>
     <p class="src">The further the foot lands ahead of the knee, the higher the impact · Lieberman et al. 2015 · <a href="/academy/nyc-2026-landing-ahead-of-the-hip">What the New York winners do</a></p>
@@ -1405,11 +1453,11 @@ footer{background:var(--g)}
       <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </div>
   <div class="strip-row">
-    <figure><img src="media/v3/ref/run-lake.webp" width="820" height="1280" loading="lazy" alt="A runner by a lake"><figcaption>Easy run</figcaption></figure>
+    <figure class="has-pov"><img src="media/v3/ref/run-lake.webp" width="820" height="1280" loading="lazy" alt="A runner by a lake"><div class="pov thin" data-w="820" data-h="1280" aria-hidden="true"><svg viewBox="0 0 1000 1561" preserveAspectRatio="none"><line class="pb gl" pathLength="1" style="--a:0.00" x1="483" y1="506" x2="491" y2="625"/><line class="pb" pathLength="1" style="--a:0.00" x1="483" y1="506" x2="491" y2="625"/><line class="pb gl" pathLength="1" style="--a:0.07" x1="491" y1="625" x2="539" y2="890"/><line class="pb" pathLength="1" style="--a:0.07" x1="491" y1="625" x2="539" y2="890"/><line class="pb gl" pathLength="1" style="--a:0.14" x1="491" y1="625" x2="481" y2="792"/><line class="pb" pathLength="1" style="--a:0.14" x1="491" y1="625" x2="481" y2="792"/><line class="pb gl" pathLength="1" style="--a:0.21" x1="481" y1="792" x2="388" y2="741"/><line class="pb" pathLength="1" style="--a:0.21" x1="481" y1="792" x2="388" y2="741"/><line class="pb gl" pathLength="1" style="--a:0.28" x1="539" y1="890" x2="625" y2="1106"/><line class="pb" pathLength="1" style="--a:0.28" x1="539" y1="890" x2="625" y2="1106"/><line class="pb gl" pathLength="1" style="--a:0.35" x1="625" y1="1106" x2="778" y2="1277"/><line class="pb" pathLength="1" style="--a:0.35" x1="625" y1="1106" x2="778" y2="1277"/><line class="pb gl" pathLength="1" style="--a:0.42" x1="778" y1="1277" x2="821" y2="1277"/><line class="pb" pathLength="1" style="--a:0.42" x1="778" y1="1277" x2="821" y2="1277"/><line class="pb gl" pathLength="1" style="--a:0.49" x1="821" y1="1277" x2="768" y2="1382"/><line class="pb" pathLength="1" style="--a:0.49" x1="821" y1="1277" x2="768" y2="1382"/><line class="pb gl" pathLength="1" style="--a:0.56" x1="778" y1="1277" x2="768" y2="1382"/><line class="pb" pathLength="1" style="--a:0.56" x1="778" y1="1277" x2="768" y2="1382"/><circle class="pj" style="--a:0.63" cx="483" cy="506" r="9"/><circle class="pj" style="--a:0.63" cx="491" cy="625" r="5.5"/><circle class="pj" style="--a:0.63" cx="481" cy="792" r="5.5"/><circle class="pj" style="--a:0.63" cx="388" cy="741" r="5.5"/><circle class="pj" style="--a:0.63" cx="539" cy="890" r="5.5"/><circle class="pj" style="--a:0.63" cx="625" cy="1106" r="5.5"/><circle class="pj" style="--a:0.63" cx="778" cy="1277" r="5.5"/><circle class="pj" style="--a:0.63" cx="768" cy="1382" r="5.5"/></svg></div><span class="ptag">Run<b>99</b></span><figcaption>Easy run</figcaption></figure>
     <figure><img src="media/v3/ref/bike-gold.webp" width="1179" height="1151" loading="lazy" style="object-position:58% 50%" alt="A triathlete on aero bars against a blue sky"><figcaption>Race position</figcaption></figure>
     <figure><img src="media/v3/ref/run-black.webp" width="888" height="1280" loading="lazy" alt="A runner in black mid-stride"><figcaption>Tempo</figcaption></figure>
-    <figure><img src="media/v3/ref/bike-pink.webp" width="1043" height="1100" loading="lazy" style="object-position:40% 50%" alt="A triathlete on a pink time-trial bike"><figcaption>Long ride</figcaption></figure>
-    <figure><img src="media/v3/ref/run-elite.webp" width="884" height="1024" loading="lazy" alt="A marathoner racing"><figcaption>Race day</figcaption></figure>
+    <figure class="has-pov"><img src="media/v3/ref/bike-pink.webp" width="1043" height="1100" loading="lazy" style="object-position:40% 50%" alt="A triathlete on a pink time-trial bike"><div class="pov thin" data-w="1043" data-h="1100" aria-hidden="true"><svg viewBox="0 0 1000 1055" preserveAspectRatio="none"><line class="pb gl" pathLength="1" style="--a:0.00" x1="798" y1="363" x2="700" y2="384"/><line class="pb" pathLength="1" style="--a:0.00" x1="798" y1="363" x2="700" y2="384"/><line class="pb gl" pathLength="1" style="--a:0.07" x1="700" y1="384" x2="453" y2="457"/><line class="pb" pathLength="1" style="--a:0.07" x1="700" y1="384" x2="453" y2="457"/><line class="pb gl" pathLength="1" style="--a:0.14" x1="700" y1="384" x2="738" y2="537"/><line class="pb" pathLength="1" style="--a:0.14" x1="700" y1="384" x2="738" y2="537"/><line class="pb gl" pathLength="1" style="--a:0.21" x1="738" y1="537" x2="852" y2="479"/><line class="pb" pathLength="1" style="--a:0.21" x1="738" y1="537" x2="852" y2="479"/><line class="pb gl" pathLength="1" style="--a:0.28" x1="453" y1="457" x2="637" y2="574"/><line class="pb" pathLength="1" style="--a:0.28" x1="453" y1="457" x2="637" y2="574"/><line class="pb gl" pathLength="1" style="--a:0.35" x1="637" y1="574" x2="462" y2="715"/><line class="pb" pathLength="1" style="--a:0.35" x1="637" y1="574" x2="462" y2="715"/><line class="pb gl" pathLength="1" style="--a:0.42" x1="462" y1="715" x2="414" y2="720"/><line class="pb" pathLength="1" style="--a:0.42" x1="462" y1="715" x2="414" y2="720"/><line class="pb gl" pathLength="1" style="--a:0.49" x1="414" y1="720" x2="490" y2="805"/><line class="pb" pathLength="1" style="--a:0.49" x1="414" y1="720" x2="490" y2="805"/><line class="pb gl" pathLength="1" style="--a:0.56" x1="462" y1="715" x2="490" y2="805"/><line class="pb" pathLength="1" style="--a:0.56" x1="462" y1="715" x2="490" y2="805"/><circle class="pj" style="--a:0.63" cx="798" cy="363" r="9"/><circle class="pj" style="--a:0.63" cx="700" cy="384" r="5.5"/><circle class="pj" style="--a:0.63" cx="738" cy="537" r="5.5"/><circle class="pj" style="--a:0.63" cx="852" cy="479" r="5.5"/><circle class="pj" style="--a:0.63" cx="453" cy="457" r="5.5"/><circle class="pj" style="--a:0.63" cx="637" cy="574" r="5.5"/><circle class="pj" style="--a:0.63" cx="462" cy="715" r="5.5"/><circle class="pj" style="--a:0.63" cx="490" cy="805" r="5.5"/></svg></div><span class="ptag">Bike<b>100</b></span><figcaption>Long ride</figcaption></figure>
+    <figure class="has-pov"><img src="media/v3/ref/run-elite.webp" width="884" height="1024" loading="lazy" alt="A marathoner racing"><div class="pov thin" data-w="884" data-h="1024" aria-hidden="true"><svg viewBox="0 0 1000 1158" preserveAspectRatio="none"><line class="pb gl" pathLength="1" style="--a:0.00" x1="520" y1="186" x2="591" y2="283"/><line class="pb" pathLength="1" style="--a:0.00" x1="520" y1="186" x2="591" y2="283"/><line class="pb gl" pathLength="1" style="--a:0.07" x1="591" y1="283" x2="597" y2="604"/><line class="pb" pathLength="1" style="--a:0.07" x1="591" y1="283" x2="597" y2="604"/><line class="pb gl" pathLength="1" style="--a:0.14" x1="591" y1="283" x2="717" y2="411"/><line class="pb" pathLength="1" style="--a:0.14" x1="591" y1="283" x2="717" y2="411"/><line class="pb gl" pathLength="1" style="--a:0.21" x1="717" y1="411" x2="573" y2="461"/><line class="pb" pathLength="1" style="--a:0.21" x1="717" y1="411" x2="573" y2="461"/><line class="pb gl" pathLength="1" style="--a:0.28" x1="597" y1="604" x2="439" y2="851"/><line class="pb" pathLength="1" style="--a:0.28" x1="597" y1="604" x2="439" y2="851"/><line class="pb gl" pathLength="1" style="--a:0.35" x1="439" y1="851" x2="407" y2="1107"/><line class="pb" pathLength="1" style="--a:0.35" x1="439" y1="851" x2="407" y2="1107"/><line class="pb gl" pathLength="1" style="--a:0.42" x1="407" y1="1107" x2="434" y2="1137"/><line class="pb" pathLength="1" style="--a:0.42" x1="407" y1="1107" x2="434" y2="1137"/><line class="pb gl" pathLength="1" style="--a:0.49" x1="434" y1="1137" x2="318" y2="1167"/><line class="pb" pathLength="1" style="--a:0.49" x1="434" y1="1137" x2="318" y2="1167"/><line class="pb gl" pathLength="1" style="--a:0.56" x1="407" y1="1107" x2="318" y2="1167"/><line class="pb" pathLength="1" style="--a:0.56" x1="407" y1="1107" x2="318" y2="1167"/><circle class="pj" style="--a:0.63" cx="520" cy="186" r="9"/><circle class="pj" style="--a:0.63" cx="591" cy="283" r="5.5"/><circle class="pj" style="--a:0.63" cx="717" cy="411" r="5.5"/><circle class="pj" style="--a:0.63" cx="573" cy="461" r="5.5"/><circle class="pj" style="--a:0.63" cx="597" cy="604" r="5.5"/><circle class="pj" style="--a:0.63" cx="439" cy="851" r="5.5"/><circle class="pj" style="--a:0.63" cx="407" cy="1107" r="5.5"/><circle class="pj" style="--a:0.63" cx="318" cy="1167" r="5.5"/></svg></div><span class="ptag">Run<b>100</b></span><figcaption>Race day</figcaption></figure>
     <figure><img src="media/v3/ref/bike-blue.webp" width="1024" height="1280" loading="lazy" alt="A triathlete on aero bars by the sea"><figcaption>Fit check</figcaption></figure>
   </div>
   <p class="credit">Reference photos · rights pending</p>
@@ -1804,6 +1852,38 @@ footer{background:var(--g)}
       var el=document.getElementById(id); if(el) io.observe(el);
     });
   }
+})();
+
+/* Reference-photo readings (.pov): fit the overlay to the object-fit:cover
+   image it reads, clip it to what is shown, draw it once it is in view. */
+(function(){
+  var ovs=[].slice.call(document.querySelectorAll('.pov'));
+  if(!ovs.length) return;
+  function fit(ov){
+    var img=ov.parentNode.querySelector('img'); if(!img) return;
+    var W=+ov.dataset.w,H=+ov.dataset.h,bw=img.offsetWidth,bh=img.offsetHeight;
+    if(!bw||!bh) return;
+    var op=getComputedStyle(img).objectPosition.split(' ');
+    var px=parseFloat(op[0]),py=parseFloat(op[1]);
+    px=(isNaN(px)?50:px)/100;py=(isNaN(py)?50:py)/100;
+    var k=Math.max(bw/W,bh/H),w=W*k,h=H*k,l=(bw-w)*px,t=(bh-h)*py;
+    ov.style.left=(img.offsetLeft+l)+'px';ov.style.top=(img.offsetTop+t)+'px';
+    ov.style.width=w+'px';ov.style.height=h+'px';
+    ov.style.clipPath='inset('+(-t)+'px '+(w+l-bw)+'px '+(h+t-bh)+'px '+(-l)+'px)';
+  }
+  function all(){ovs.forEach(fit)}
+  ovs.forEach(function(ov){
+    var img=ov.parentNode.querySelector('img');
+    if(img&&!img.complete) img.addEventListener('load',function(){fit(ov)});
+  });
+  all();addEventListener('resize',all);addEventListener('load',all);
+  function show(ov){ov.classList.add('on');var f=ov.closest('figure');if(f)f.classList.add('on')}
+  if(!('IntersectionObserver' in window)){ovs.forEach(show);return}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    var ov=e.target.querySelector('.pov');
+    if(e.isIntersecting&&ov){fit(ov);show(ov);io.unobserve(e.target)}
+  })},{threshold:.3});
+  ovs.forEach(function(ov){io.observe(ov.parentNode)});
 })();
 
 /* Nav: heavier shadow once the page scrolls. */

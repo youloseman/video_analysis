@@ -158,7 +158,7 @@ def test_every_generated_runner_says_what_it_is(html):
     run = run[:run.index("</section>")]
     # Each landing-pair frame says what it is: an illustration, or (draft) a
     # reference photo whose rights are still pending.
-    assert run.count("<span>Illustration</span>") + run.count("<span>Reference photo</span>") == 2
+    assert run.count("<span>Illustration</span>") + run.count("<span>Reference photo") == 2
     assert "Lieberman" in run
 
 
