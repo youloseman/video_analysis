@@ -187,8 +187,9 @@ def test_the_report_table_is_the_sample_report(html):
     table = html[html.index('class="rp-table"'):]
     table = table[:table.index("</figure>")]
     assert table.count("<li ") == 6
-    diagnostics = {d["metric_name"]: d["current_value"] for d in data["fit_plan"]["diagnostics"]}
-    assert f'{diagnostics["trunk_angle"]}' in table
+    # every value on the landing is the sample's own reading, to the decimal
+    for key in ("elbow_angle_avg", "shoulder_angle_avg", "trunk_angle_avg", "knee_at_bdc", "knee_at_tdc"):
+        assert f'<div class="v">{data["sport_specific_metrics"][key]:.1f}°</div>' in table, key
 
 
 def test_every_full_size_scott_frame_links_to_his_events_page(html):

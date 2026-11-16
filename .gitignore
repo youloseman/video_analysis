@@ -41,6 +41,7 @@ Thumbs.db
 # serves, not a local recording lying around.
 !backend/app/static/media/hero.mp4
 !backend/app/static/media/v3/tt-dark.mp4
+!backend/app/static/media/v3/tt-artur.mp4
 # ...and the eight-second clip App Review's notes link to, same reason.
 !backend/app/static/media/review-sample-run.mp4
 
