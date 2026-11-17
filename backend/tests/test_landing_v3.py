@@ -214,16 +214,19 @@ def test_one_ground_to_the_foot_of_the_page(html):
 
 
 def test_the_coach_plan_on_the_page_is_the_plan_in_the_code(html):
-    """The coaches section quotes the roster and the monthly clips; both live in
+    """The coaches scene quotes the roster and the monthly clips; both live in
     models/user.py and the page must not drift from them."""
     from app.models import user as u
 
     sec = html[html.index('<section id="coaches"'):]
     sec = sec[:sec.index("</section>")]
-    assert f"<b>{u.athlete_limit(u.TIER_COACH)}</b> clients you film for" in sec
     clips, per = u.TIER_LIMITS[u.TIER_COACH]
-    assert f"<b>{clips}</b> clips a {per}" in sec
+    assert f"{u.athlete_limit(u.TIER_COACH)} clients you film for, {clips} clips a {per}" in sec
     assert 'href="/app#signup"' not in sec
-    # every screen in the section is a file that ships
-    for src in re.findall(r'src="(media/v3/coach-[a-z]+\.webp)"', sec):
+    # the board is a scene of its own, with a step per camera stop
+    assert sec.count('class="cs-step') == 5
+    # every picture on the board is a file that ships
+    pics = set(re.findall(r'src="(media/v3/(?:coach|cs)-[a-z-]+\.webp)"', sec))
+    assert len(pics) >= 8
+    for src in pics:
         assert (STATIC / src).is_file(), src

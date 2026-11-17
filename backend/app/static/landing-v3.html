@@ -868,66 +868,163 @@ html:not(.m) .bk .credit{position:static;margin:8px 16px}
 .tripod figcaption{margin-top:8px}
 @media(max-width:860px){.tripod{width:min(82%,340px)}}
 
-/* ---------- For coaches (draft 2026-11-16) ---------- */
-.cs{padding-top:clamp(40px,7vw,90px)}
-.cs-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,5vw,70px);align-items:end;margin-bottom:clamp(28px,4vw,52px)}
-.cs-head .ln{margin:0 0 6px;max-width:34ch}
+/* ---------- For coaches: a board, and a camera over it (draft 2026-11-16) ----------
+   The board is drawn at 1200x860 and scaled to its frame (--bs, set by script);
+   the camera (#csCam) moves in fractions of the frame, like the bike chapter. */
+.cs-scene{--len:5.2}
+.cs-scene .pin{min-height:100svh;overflow:hidden;background:radial-gradient(60% 55% at 32% 52%,rgba(40,84,160,.2),transparent 70%),var(--g)}
+.cs-scene .pin{--fw:min(calc(63vw - 50px),calc((100svh - 150px)*1.3953))}
+.cs-frame{position:absolute;left:clamp(16px,3.2vw,60px);top:calc(50% + 22px);margin:0;
+  width:var(--fw);height:calc(var(--fw)*.71667);border-radius:18px;overflow:hidden;background:#0B0E14;border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 60px 160px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.5);
+  transform:translateY(-50%) perspective(1900px) rotateY(calc(var(--tilt,0)*13deg)) rotateX(calc(var(--tilt,0)*4deg)) scale(calc(1 - var(--tilt,0)*.07))}
+.cs-cam{position:absolute;inset:0;transform-origin:0 0}
+.cs-board{position:absolute;left:0;top:0;width:1200px;height:860px;transform-origin:0 0;transform:scale(var(--bs,.7));
+  font-family:'IBM Plex Sans',system-ui,sans-serif;color:#E9ECF1;background:
+  linear-gradient(180deg,rgba(255,255,255,.03),transparent 30%),#0B0E14}
+.cs-board i,.cs-board em,.cs-board u,.cs-board s{font-style:normal;text-decoration:none}
+.cb-head{position:absolute;left:28px;right:28px;top:24px;height:48px;display:flex;align-items:center;gap:14px}
+.cb-logo{width:44px;height:44px;flex:none}
+.cb-head>div i{display:block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(233,236,241,.55)}
+.cb-head>div b{display:block;font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:30px;line-height:1;letter-spacing:-.01em}
+.cb-pills{display:flex;gap:8px;margin:0 0 0 26px}
+.cb-pills span{padding:7px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.16);font-size:13px;font-weight:500;color:rgba(233,236,241,.8)}
+.cb-pills span.on{background:#F4F3EF;color:#14181F;border-color:#F4F3EF}
+.cb-pills i{font-family:var(--f-mono);font-size:11px;opacity:.6;margin-left:4px}
+.cb-head em{margin-left:auto;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:rgba(233,236,241,.5)}
+.cb-tiles{position:absolute;left:28px;right:28px;top:92px;height:78px;display:grid;grid-template-columns:repeat(4,178px) 1fr;gap:12px}
+.cb-tiles>div{border:1px solid rgba(255,255,255,.09);border-radius:12px;background:#11161F;padding:11px 16px}
+.cb-tiles b{display:block;font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:32px;line-height:1}
+.cb-tiles i{display:block;margin-top:6px;font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(233,236,241,.55)}
+.cb-tiles .hot{border-color:rgba(241,85,63,.55);background:linear-gradient(180deg,rgba(241,85,63,.16),rgba(241,85,63,.04))}
+.cb-tiles .hot b{color:#FF8E7C}
+.cb-ways{display:flex;flex-direction:column;justify-content:center}
+.cb-ways>i{margin:0 0 9px!important}
+.cb-ways p{display:flex;gap:16px;margin:0;font-size:13px;color:rgba(233,236,241,.75);white-space:nowrap}
+.cb-ways p b{display:inline;font-family:var(--f-mono);font-style:normal;font-weight:600;font-size:14px;color:#6BF08A;margin-right:4px}
+.cb-panel{position:absolute;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:#10151E;overflow:hidden}
+.cb-panel h4{margin:0;padding:14px 16px 8px;font-size:15px;font-weight:600;color:#fff}
+.cb-panel h4 i{margin-left:6px;font-family:var(--f-mono);font-size:11px;font-weight:500;color:rgba(233,236,241,.5);letter-spacing:.06em}
+.cb-review{left:28px;top:190px;width:340px;height:302px;border-left:3px solid #3D7BF0}
+.cb-item{display:flex;align-items:center;gap:12px;padding:8px 14px;height:62px}
+.cb-item img{width:46px;height:46px;border-radius:10px;object-fit:cover;flex:none}
+.cb-item p{margin:0;min-width:0;flex:1}
+.cb-item p b{display:block;font-size:14.5px;font-weight:600;color:#fff}
+.cb-item p span{display:block;font-family:var(--f-mono);font-size:10.5px;color:rgba(233,236,241,.55);margin-top:2px}
+.cb-item em{font-family:var(--f-mono);font-size:11px;font-weight:600;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.14);color:rgba(233,236,241,.7);white-space:nowrap}
+.cb-item em.hot{background:#F1553F;border-color:#F1553F;color:#fff}
+.cb-item em.warm{border-color:#F2C14E;color:#F2C14E}
+.cb-attn{left:28px;top:506px;width:340px;height:150px;border-left:3px solid #F1553F}
+.cb-attn p{margin:0;padding:5px 16px;font-size:13px;color:rgba(233,236,241,.72)}
+.cb-attn p b{color:#fff;font-weight:600;margin-right:5px}
+.cb-kona{left:28px;top:670px;width:340px;height:162px}
+.cb-k{display:grid;grid-template-columns:52px 1fr 40px;align-items:center;gap:10px;padding:0 16px;height:34px;font-size:13px}
+.cb-k span{color:rgba(233,236,241,.75)}
+.cb-k b{font-family:var(--f-mono);font-weight:600;text-align:right}
+.cb-kbar{position:relative;height:16px}
+.cb-kbar i{position:absolute}
+.cb-kbar .all{left:11%;right:14.5%;top:7px;height:2px;background:rgba(244,243,239,.35)}
+.cb-kbar .mid{left:43.5%;width:17.5%;top:4px;height:8px;border-radius:4px;background:rgba(244,243,239,.55)}
+.cb-kbar .med{left:51%;top:0;width:2px;height:16px;background:#fff}
+.cb-kbar .you{top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#3D7BF0;box-shadow:0 0 0 3px #10151E}
+.cb-table{left:388px;top:190px;width:784px;height:642px}
+.cb-th{position:absolute;left:0;right:0;top:0;height:36px;border-bottom:1px solid rgba(255,255,255,.09)}
+.cb-th span{position:absolute;top:12px;font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(233,236,241,.5);white-space:nowrap}
+.cb-row{position:absolute;left:0;right:0;height:100px;border-bottom:1px solid rgba(255,255,255,.07);transition:background .3s,opacity .3s}
+.cb-row>img{position:absolute;left:14px;top:14px;width:96px;height:72px;border-radius:9px;object-fit:cover}
+.cb-who{position:absolute;left:126px;top:16px;width:240px}
+.cb-who b{font-size:17px;font-weight:600;color:#fff}
+.cb-who u{margin-left:8px;padding:1px 6px;border:1px solid #6C9BFF;border-radius:4px;font-family:var(--f-mono);font-size:10px;color:#8FB3FF;vertical-align:2px}
+.cb-who span{display:block;font-family:var(--f-mono);font-size:10.5px;color:rgba(233,236,241,.55);margin-top:4px;white-space:nowrap}
+.cb-who .cb-race.hot{color:#FF8E7C;font-weight:600}
+.cb-who .cb-race.warm{color:#F2C14E}
+.cb-rds{position:absolute;left:366px;top:25px;display:flex;gap:12px}
+.cb-rd{position:relative;display:block;min-width:60px;white-space:nowrap}
+.cb-rd i{display:block;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:rgba(233,236,241,.5)}
+.cb-rd b{font-family:var(--f-mono);font-weight:500;font-size:16px;color:#fff}
+.cb-rd em{margin-left:3px;font-family:var(--f-mono);font-size:10.5px;color:#6BF08A}
+.cb-rd.bad b{color:#FF8E7C}.cb-rd.warn b{color:#F2C14E}
+.cb-cda{position:absolute;left:640px;top:25px}
+.cb-cda i{display:block;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:rgba(233,236,241,.5)}
+.cb-cda b{font-family:var(--f-mono);font-weight:500;font-size:16px;color:#fff}
+.cb-cda s{display:block;margin-top:14px;color:rgba(233,236,241,.3)}
+.cb-ring{position:absolute;left:722px;top:23px}
+.cb-ring circle{fill:none;stroke:rgba(255,255,255,.1);stroke-width:4.5}
+.cb-ring .v{stroke-linecap:round;transform:rotate(-90deg);transform-origin:27px 27px}
+.cb-ring text{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:17px;fill:#fff;text-anchor:middle}
+/* what the camera is looking at */
+.cs-scene[data-i="1"] .cb-review{box-shadow:0 0 0 1px rgba(61,123,240,.6),0 0 60px rgba(61,123,240,.25)}
+.cs-scene[data-i="2"] .cb-row{opacity:.38}
+.cs-scene[data-i="2"] .cb-row[data-k="maya"]{opacity:1;background:rgba(107,240,138,.07);box-shadow:inset 3px 0 0 #6BF08A}
+/* one clip, opened */
+.cs-detail{position:absolute;left:300px;top:90px;width:876px;height:700px;border-radius:20px;background:#0E131C;border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 40px 120px rgba(0,0,0,.75);opacity:0;transform:translateY(26px) scale(.96);transform-origin:60% 60%;transition:opacity .3s,transform .3s;pointer-events:none}
+.cs-scene[data-i="3"] .cs-detail{opacity:1;transform:none}
+.cd-clip{position:absolute;left:22px;top:22px;width:369px;height:656px;border-radius:14px;object-fit:cover}
+.cd-col{position:absolute;left:418px;top:26px;right:26px}
+.cd-head{display:flex;justify-content:space-between;align-items:center}
+.cd-head b{display:block;font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:32px;line-height:1;color:#fff}
+.cd-head i{display:block;margin-top:7px;font-family:var(--f-mono);font-size:11px;color:rgba(233,236,241,.55)}
+.cd-head .cb-ring{position:static}
+.cd-col h5{margin:20px 0 8px;font-family:var(--f-mono);font-size:10.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(233,236,241,.5)}
+.cd-fl{display:grid;grid-template-columns:78px 62px 1fr 62px;align-items:center;gap:10px;height:40px;border-top:1px solid rgba(255,255,255,.07);font-size:14px}
+.cd-fl span{color:#fff;font-weight:500}
+.cd-fl b{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:19px}
+.cd-fl.bad b{color:#FF8E7C}.cd-fl.warn b{color:#F2C14E}
+.cd-fl>i{font-family:var(--f-mono);font-size:10.5px;color:rgba(233,236,241,.5);text-align:right}
+.cb-bar{position:relative;display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.1)}
+.cb-bar .band{position:absolute;top:0;bottom:0;border-radius:3px;background:rgba(107,240,138,.38)}
+.cb-bar .mk{position:absolute;top:-5px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:#FF6B57}
+.cb-bar .mk.warn{background:#F2C14E}
+.cd-note{display:flex;gap:12px;padding:14px;border-radius:14px;background:#151C29;border:1px solid rgba(61,123,240,.45)}
+.cd-note .cb-logo{width:34px;height:34px}
+.cd-note p{margin:0;font-size:14.5px;line-height:1.5;color:#E9ECF1}
+.cd-note p b{display:block;font-size:12px;font-weight:600;color:#8FB3FF;margin-bottom:3px}
+.cd-note .tl{display:block;white-space:nowrap;overflow:hidden;max-width:0;transition:max-width 0s}
+.cs-scene[data-i="3"] .cd-note .tl{max-width:340px;transition:max-width .55s steps(34) calc(.35s + var(--k)*.55s)}
+.cd-send{position:relative;height:44px;margin-top:16px}
+.cd-send span{position:absolute;left:0;top:0;height:44px;padding:0 20px;border-radius:9px;font-weight:600;font-size:14.5px;line-height:44px;white-space:nowrap}
+.cd-send .snd{background:#D9432F;color:#fff;transition:opacity .2s}
+.cd-send .snt{background:rgba(107,240,138,.14);border:1px solid #6BF08A;color:#6BF08A;opacity:0;transition:opacity .2s}
+.cd-send .snt::before{content:"✓ "}
+.cs-scene[data-i="3"] .cd-send .snd{opacity:0;transition:opacity .3s 2.8s}
+.cs-scene[data-i="3"] .cd-send .snt{opacity:1;transition:opacity .3s 2.9s}
+.cd-phone{position:absolute;left:262px;bottom:-34px;width:164px;border-radius:22px;overflow:hidden;border:5px solid #1B1F27;outline:1px solid rgba(255,255,255,.2);
+  box-shadow:0 26px 60px rgba(0,0,0,.7);transform:translateY(120%) rotate(-5deg);transition:transform .3s}
+.cd-phone img{display:block;width:100%;height:auto}
+.cs-scene[data-i="3"] .cd-phone{transform:rotate(-5deg);transition:transform .6s cubic-bezier(.2,.8,.2,1) 3.1s}
+/* the words */
+.cs-txt{position:absolute;right:clamp(24px,5vw,90px);top:50%;transform:translateY(-50%);width:min(31vw,440px);z-index:2}
+.m .cs-txt{height:62%}
+.m .cs-step{position:absolute;left:0;right:0;top:50%;transform:translateY(calc(-50% + var(--d,0)*90px));opacity:0;pointer-events:none}
+.m .cs-step.on{pointer-events:auto}
+.cs-step{padding:18px 0}
+.cs-step .h{font-size:clamp(40px,4.6vw,72px)}
+.cs-step .big{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:clamp(64px,8.4vw,132px);line-height:.95;letter-spacing:-.025em;color:#fff;white-space:nowrap}
+.cs-step .big small{font-size:.3em;letter-spacing:0;margin-left:.12em}
+.cs-step .ln{max-width:26ch}
 .cs-new{display:inline-block;margin-right:10px;padding:3px 8px;border-radius:999px;background:#F1553F;color:#fff;font-weight:600;letter-spacing:.1em}
-.cs-win{margin:0;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.16);background:#F6F4EF;box-shadow:0 50px 140px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.4)}
-.cs-bar{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;background:#14181F;border-bottom:1px solid rgba(255,255,255,.08)}
-.cs-bar i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.22)}
-.cs-bar span{margin-left:14px;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.04em;color:var(--w2)}
-.cs-shot{position:relative;overflow:hidden}
-.cs-shot img{display:block;width:100%;height:auto}
-.cs-pin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#F1553F;color:#fff;box-shadow:0 0 0 4px rgba(241,85,63,.25),0 4px 12px rgba(0,0,0,.3);
-  font:700 13px/26px var(--f-mono,ui-monospace,monospace);text-align:center}
-.cs-pin::before{content:attr(data-n)}
-.cs-keys{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:k}
-.cs-keys li{counter-increment:k;position:relative;padding-left:36px;font-size:14.5px;line-height:1.45;color:var(--w2)}
-.cs-keys li::before{content:counter(k);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:#F1553F;color:#fff;font:700 12px/24px var(--f-mono,ui-monospace,monospace);text-align:center}
-.cs-keys b{display:block;color:#fff;font-size:15.5px;font-weight:600;margin-bottom:2px}
-.cs-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,6vw,90px);align-items:center;margin-top:clamp(56px,8vw,120px)}
-.cs-row.rev .cs-vis{order:2}
-.cs-txt h3{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:clamp(26px,2.6vw,38px);line-height:1.05;letter-spacing:-.01em;color:#fff}
-.cs-txt h3~h3{margin-top:34px}
-.cs-txt p{margin-top:10px;font-size:17px;line-height:1.5;color:var(--w2);max-width:38ch}
-.cs-ways{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:18px}
-.cs-ways li{padding-left:16px;border-left:2px solid #F1553F;font-size:16px;line-height:1.5;color:var(--w2);max-width:40ch}
-.cs-ways b{display:block;color:#fff;font-weight:600;font-size:17px}
-.cs-phones{display:flex;justify-content:center;gap:clamp(14px,2.4vw,30px)}
-.cs-phone{margin:0;width:min(46%,290px);border-radius:28px;overflow:hidden;border:6px solid #1B1F27;outline:1px solid rgba(255,255,255,.16);background:#F6F4EF;box-shadow:0 30px 80px rgba(0,0,0,.5)}
-.cs-phone.up{transform:translateY(-34px)}
-.cs-phones.one .cs-phone{width:min(64%,320px)}
-.cs-phone img{display:block;width:100%;height:auto}
-.cs-win.sm img{display:block;width:100%;height:auto}
-.cs-stack{margin-top:clamp(56px,8vw,120px)}
-.cs-stack .cs-txt{margin-bottom:26px}
-.cs-stack .cs-txt p{max-width:62ch}
-.cs-plan{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(24px,5vw,70px);align-items:center;margin-top:clamp(44px,6vw,84px);
-  padding:clamp(22px,3vw,36px) clamp(22px,3.4vw,44px);border:1px solid var(--hair);border-radius:18px;background:var(--g2)}
-.cs-price .num{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:clamp(52px,6vw,84px);line-height:.95;letter-spacing:-.02em;color:#fff;white-space:nowrap}
-.cs-price .num small{font-size:.3em;letter-spacing:0;margin-left:.15em}
-.cs-price .kick{margin-bottom:6px}
-.cs-alt{margin-top:6px;font-family:var(--f-mono);font-size:12px;color:var(--w2)}
-.cs-facts{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15.5px;color:var(--w2)}
-.cs-facts li{display:grid;grid-template-columns:3.4em minmax(0,1fr);align-items:baseline}
-.cs-facts b{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:22px;color:#fff}
-.cs-cta .src{margin-top:12px;max-width:30ch}
-@media(max-width:900px){
-  .cs-head{grid-template-columns:minmax(0,1fr)}
-  .cs-keys{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .cs-row{grid-template-columns:minmax(0,1fr)}
-  .cs-row.rev .cs-vis{order:0}
-  .cs-plan{grid-template-columns:minmax(0,1fr)}
+.cs-alt{font-family:var(--f-mono);font-size:12px;color:var(--w2)}
+.cs-after{padding-top:clamp(40px,6vw,80px);padding-bottom:clamp(60px,9vw,120px)}
+.cs-ways3{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+.cs-ways3 li{border-top:1px solid var(--hair);padding-top:18px}
+.cs-ways3 i{display:block;font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:44px;line-height:1;color:#F1553F}
+.cs-ways3 b{display:block;margin-top:12px;font-size:20px;font-weight:600;color:#fff}
+.cs-ways3 p{margin-top:8px;font-size:15.5px;line-height:1.5;color:var(--w2);max-width:34ch}
+@media(max-aspect-ratio:13/10){
+  .cs-scene .pin{--fw:min(calc(100vw - 24px),calc((100svh - 400px)*1.3953));--ft:max(78px,calc(50% - (var(--fw)*.71667 + 290px)/2))}
+  .cs-frame{left:50%;top:var(--ft);transform:translateX(-50%) perspective(1900px) rotateX(calc(var(--tilt,0)*10deg)) scale(calc(1 - var(--tilt,0)*.05));border-radius:12px}
+  .cs-txt,.m .cs-txt{left:16px;right:16px;width:auto;top:calc(var(--ft) + var(--fw)*.71667 + 26px);bottom:auto;transform:none;height:264px}
+  .m .cs-step{top:0;bottom:auto;transform:translateY(calc(var(--d,0)*50px))}
+  .cs-step{padding:0}
+  .cs-step .h{font-size:clamp(34px,9.6vw,52px)}
+  .cs-step .big{font-size:clamp(54px,15vw,92px)}
+  .cs-step .ln{max-width:none}
+  .cs-ways3{grid-template-columns:minmax(0,1fr)}
 }
-@media(max-width:640px){
-  .cs-shot img{width:230%;max-width:none}
-  .cs-shot{overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .cs-pin{display:none}
-  .cs-win.sm{overflow-x:auto}.cs-win.sm img{width:230%;max-width:none}
-  .cs-keys{grid-template-columns:minmax(0,1fr);gap:14px}
-  .cs-phone.up{transform:translateY(-18px)}
-}
+html:not(.m) .cs-scene .pin{min-height:0;height:auto;padding:70px 16px 30px}
+html:not(.m) .cs-frame{position:relative;left:auto;top:auto;transform:none;margin:0 auto 28px;width:min(100%,1100px);height:auto;aspect-ratio:1200/860}
+html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;margin:0 auto}
 
 /* ---------- Coach ---------- */
 .coach-grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,6vw,80px);align-items:center}
@@ -1763,88 +1860,76 @@ footer{background:var(--g)}
   </div>
 </section>
 
-<!-- ================= FOR COACHES (draft 2026-11-16) ================= -->
-<!-- The coach area: Squad, the two ways a clip arrives, the coach's note, the
-     branded report. Every screen is the app itself on a demo roster (made-up
-     names, Artur's own clips); nothing here is a mock-up. -->
-<section id="coaches" class="dk sec-pad cs">
-  <div class="wrap">
-    <header class="cs-head">
-      <div>
-        <p class="kick"><b class="cs-new">New</b> For coaches and bike fitters</p>
-        <h2 class="h">Your squad on<br><span class="accent">one screen</span></h2>
-      </div>
-      <p class="ln">Every athlete's latest clip, what changed since the one before, and who races next.</p>
-    </header>
-
-    <figure class="cs-win" id="csWin">
-      <div class="cs-bar"><i></i><i></i><i></i><span>getflapp.com/app · Squad</span></div>
-      <div class="cs-shot">
-        <img src="media/v3/coach-squad.webp" width="2192" height="2350" loading="lazy"
-             alt="Flapp's Squad screen for a coach with six athletes: groups, five clips to review with days to each athlete's race, a needs-attention list, and a table with each athlete's last clip, key angles and measured CdA">
-        <span class="cs-pin" style="left:1.2%;top:27.8%" data-n="1"></span>
-        <span class="cs-pin" style="left:1.2%;top:43.5%" data-n="2"></span>
-        <span class="cs-pin" style="left:50.2%;top:53.9%" data-n="3"></span>
-        <span class="cs-pin" style="left:80.8%;top:53.9%" data-n="4"></span>
-      </div>
-    </figure>
-    <ol class="cs-keys">
-      <li><b>To review</b>New clips since you last looked, soonest race first.</li>
-      <li><b>Needs attention</b>A clip to film again, a reading outside its range.</li>
-      <li><b>Key readings</b>Each athlete's angles, and the change since their last clip.</li>
-      <li><b>Measured CdA</b>Your field-test numbers, logged per bike setup.</li>
-    </ol>
-
-    <div class="cs-row">
-      <div class="cs-vis cs-phones">
-        <figure class="cs-phone"><img src="media/v3/coach-report.webp" width="780" height="1320" loading="lazy" alt="A client's report on a phone under the coach's name and logo: Technique Report, score 86 out of 100, and what the score is built from"></figure>
-        <figure class="cs-phone up"><img src="media/v3/coach-note.webp" width="780" height="1320" loading="lazy" alt="The same report further down: the coach's own note in his words, above the measurements Flapp flagged"></figure>
-      </div>
-      <div class="cs-txt">
-        <h3>A report with your name on it</h3>
-        <p>A page and a PDF under your logo. One link, no login for the client.</p>
-        <h3>Your note beside the numbers</h3>
-        <p>Write what you see. It leads the report, above what Flapp measured, and reaches the athlete by email and in the app.</p>
-      </div>
+<!-- ================= FOR COACHES (draft 2026-11-16, scroll scene) ================= -->
+<!-- The coach area as a board the camera moves over: wide, in on the review
+     list, in on one athlete's row, a clip opened with the coach's note, out on
+     the plan. Drawn in this page's own language rather than screenshotted; the
+     readings are the app's own on a demo squad (made-up names, Artur's clips),
+     and the phone shows the real report page. -->
+<section id="coaches" class="dk cs">
+  <div class="scene cs-scene" data-scene data-steps=".cs-step" id="csScene">
+    <div class="pin">
+      <figure class="cs-frame" id="csFrame" aria-label="A coach's Squad board: six athletes with their latest clip, key angles, measured CdA and score, a list of clips to review ordered by race date, and one clip opened with the coach's note being sent">
+        <div class="cs-cam" id="csCam">
+<div class="cs-board" id="csBoard" aria-hidden="true">
+  <div class="cb-head"><svg class="cb-logo" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#17335F"/><path d="M10 34 24 11l14 23h-7L24 22l-7 12z" fill="#fff"/><rect x="10" y="37" width="28" height="3" fill="#F1553F"/></svg><div><i>Rivers Endurance</i><b>Squad</b></div>
+    <p class="cb-pills"><span class="on">Everyone <i>6</i></span><span>Long course <i>3</i></span><span>Run group <i>2</i></span></p>
+    <em>Mon · Nov 16</em></div>
+  <div class="cb-tiles">
+    <div><b>6</b><i>Athletes</i></div><div class="hot"><b>4</b><i>To review</i></div><div><b>7</b><i>Clips · 30 days</i></div><div><b>2</b><i>Races this month</i></div>
+    <div class="cb-ways"><i>How the clips came in</i><p><span><b>1</b> their own account</span><span><b>2</b> your link</span><span><b>4</b> your camera</span></p></div>
+  </div>
+  <div class="cb-panel cb-review"><h4>To review <i>4</i></h4>
+    <div class="cb-item"><img src="media/v3/cs-t-jonas.webp" width="288" height="216" alt="" loading="lazy"><p><b>Jonas Weber</b><span>ride · yesterday</span></p><em class="hot">5 days</em></div><div class="cb-item"><img src="media/v3/cs-t-lena.webp" width="288" height="216" alt="" loading="lazy"><p><b>Lena Novak</b><span>ride · today</span></p><em class="warm">19 days</em></div><div class="cb-item"><img src="media/v3/cs-t-priya.webp" width="288" height="216" alt="" loading="lazy"><p><b>Priya Nair</b><span>run · Nov 11</span></p><em class="">4 weeks</em></div><div class="cb-item"><img src="media/v3/cs-t-maya.webp" width="288" height="216" alt="" loading="lazy"><p><b>Maya Chen</b><span>ride · Oct 13</span></p><em class="">20 weeks</em></div>
+  </div>
+  <div class="cb-panel cb-attn"><h4>Needs attention</h4>
+    <p><b>Tom Reid</b> shaky camera, film again</p><p><b>Tom Reid</b> overstride outside its range</p><p><b>Priya Nair</b> overstride outside its range</p></div>
+  <div class="cb-panel cb-kona"><h4>Against the Kona pros <i>trunk</i></h4>
+    <div class="cb-k"><span>Jonas</span><i class="cb-kbar"><i class="all"></i><i class="mid"></i><i class="med"></i><i class="you" style="left:65.0%"></i></i><b>23°</b></div><div class="cb-k"><span>Lena</span><i class="cb-kbar"><i class="all"></i><i class="mid"></i><i class="med"></i><i class="you" style="left:60.0%"></i></i><b>22°</b></div><div class="cb-k"><span>Maya</span><i class="cb-kbar"><i class="all"></i><i class="mid"></i><i class="med"></i><i class="you" style="left:65.0%"></i></i><b>23°</b></div>
+  </div>
+  <div class="cb-panel cb-table">
+    <div class="cb-th"><span style="left:126px">Athlete</span><span style="left:366px">Key readings · change since last clip</span><span style="left:640px">CdA</span><span style="left:728px">Score</span></div>
+    <div class="cb-row" data-k="jonas" style="top:36px"><img src="media/v3/cs-t-jonas.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Jonas Weber</b><span>TT · position locked</span><span class="cb-race hot">Ironman Arizona · 5 days</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>143.7°</b></span><span class="cb-rd "><i>Trunk</i><b>23.2°</b></span><span class="cb-rd "><i>Hip TDC</i><b>50.7°</b></span></div><div class="cb-cda"><i>Field test</i><b>0.238</b></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:138.2 138.2"/><text x="27" y="32.5">100</text></svg></div><div class="cb-row" data-k="lena" style="top:136px"><img src="media/v3/cs-t-lena.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Lena Novak</b><u>linked</u><span>Triathlon · her own account</span><span class="cb-race warm">70.3 Indian Wells · 19 days</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>142.2°</b></span><span class="cb-rd "><i>Trunk</i><b>22.2°</b></span><span class="cb-rd "><i>Hip TDC</i><b>56.7°</b></span></div><div class="cb-cda"><s>—</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:138.2 138.2"/><text x="27" y="32.5">100</text></svg></div><div class="cb-row" data-k="maya" style="top:236px"><img src="media/v3/cs-t-maya.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Maya Chen</b><span>TT · new saddle in October</span><span class="cb-race ">70.3 Oceanside · 20 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>152.8°</b><em>▲3</em></span><span class="cb-rd "><i>Trunk</i><b>23.0°</b><em>0</em></span><span class="cb-rd "><i>Hip TDC</i><b>57.3°</b><em>▼7</em></span></div><div class="cb-cda"><i>Field test</i><b>0.251</b></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:138.2 138.2"/><text x="27" y="32.5">100</text></svg></div><div class="cb-row" data-k="priya" style="top:336px"><img src="media/v3/cs-t-priya.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Priya Nair</b><span>Run · first marathon block</span><span class="cb-race ">Victoria Half · 4 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Cadence</i><b>175</b></span><span class="cb-rd bad"><i>Overstride</i><b>0.35×</b></span><span class="cb-rd "><i>Lean</i><b>5.3°</b></span></div><div class="cb-cda"><s>—</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:131.3 138.2"/><text x="27" y="32.5">95</text></svg></div><div class="cb-row" data-k="sam" style="top:436px"><img src="media/v3/cs-t-sam.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Sam Okafor</b><span>Road · neck sore after 2 h</span><span class="cb-race ">Whistler Gran Fondo · 43 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>148.9°</b></span><span class="cb-rd warn"><i>Trunk</i><b>35.5°</b></span><span class="cb-rd bad"><i>Elbow</i><b>131°</b></span></div><div class="cb-cda"><s>—</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:118.9 138.2"/><text x="27" y="32.5">86</text></svg></div><div class="cb-row" data-k="tom" style="top:536px"><img src="media/v3/cs-t-tom.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Tom Reid</b><span>Run · back from a knee niggle</span><span class="cb-race ">Vancouver Marathon · 24 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Cadence</i><b>175</b></span><span class="cb-rd bad"><i>Overstride</i><b>0.34×</b></span><span class="cb-rd "><i>Lean</i><b>2.7°</b></span></div><div class="cb-cda"><s>—</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:128.6 138.2"/><text x="27" y="32.5">93</text></svg></div>
+  </div>
+  <div class="cs-detail">
+    <img class="cd-clip" src="media/v3/cs-clip-sam.webp" width="720" height="1280" alt="" loading="lazy">
+    <div class="cd-col">
+      <div class="cd-head"><div><b>Sam Okafor</b><i>Road · hoods · filmed Nov 13</i></div><svg class="cb-ring" viewBox="0 0 54 54" width="64" height="64"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:118.9 138.2"/><text x="27" y="32.5">86</text></svg></div>
+      <h5>Outside its range</h5>
+      <div class="cd-fl bad"><span>Elbow</span><b>131°</b><i class="cb-bar"><i class="band" style="left:41.7%;width:33.3%"></i><i class="mk bad" style="left:18.3%"></i></i><i>145–165°</i></div>
+      <div class="cd-fl bad"><span>Shoulder</span><b>69°</b><i class="cb-bar"><i class="band" style="left:36.4%;width:36.4%"></i><i class="mk bad" style="left:16.4%"></i></i><i>80–100°</i></div>
+      <div class="cd-fl warn"><span>Trunk</span><b>35.5°</b><i class="cb-bar"><i class="band" style="left:31.6%;width:39.5%"></i><i class="mk warn" style="left:19.7%"></i></i><i>40–55°</i></div>
+      <h5>Your note</h5>
+      <div class="cd-note"><svg class="cb-logo" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#17335F"/><path d="M10 34 24 11l14 23h-7L24 22l-7 12z" fill="#fff"/><rect x="10" y="37" width="28" height="3" fill="#F1553F"/></svg><p><b>Alex Rivers</b>
+        <span class="tl" style="--k:0">Sam, your elbows are close to locked: 131°.</span>
+        <span class="tl" style="--k:1">Slide your hands back on the hoods and let</span>
+        <span class="tl" style="--k:2">them soften. That takes the load off your neck.</span>
+        <span class="tl" style="--k:3">Film again after Thursday's ride.</span></p></div>
+      <div class="cd-send"><span class="snd">Send to Sam</span><span class="snt">Sent · under your logo</span></div>
     </div>
-
-    <div class="cs-row rev">
-      <div class="cs-vis cs-phones one">
-        <figure class="cs-phone"><img src="media/v3/coach-intake.webp" width="780" height="1633" loading="lazy" alt="The page a client opens from the coach's link: how to film, choose the sport, pick the clip, send it to the coach"></figure>
-      </div>
-      <div class="cs-txt">
-        <h3>Three ways a clip reaches you</h3>
-        <ul class="cs-ways">
-          <li><b>Their account</b>An athlete on their own Flapp plan links to you with a code. Every clip they analyse shows up in your Squad.</li>
-          <li><b>Your link</b>A client with no account opens your link, films and sends. They hear at once if it needs filming again.</li>
-          <li><b>Your camera</b>Film a whole session yourself and drop the clips in together.</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="cs-stack">
-      <div class="cs-txt">
-        <h3>Proof the change worked</h3>
-        <p>Every clip in order with the change since the one before, the race it is all for, and the CdA you measured on each setup.</p>
-      </div>
-      <figure class="cs-win sm">
-        <div class="cs-bar"><i></i><i></i><i></i><span>getflapp.com/app · Maya Chen</span></div>
-        <img src="media/v3/coach-progress.webp" width="2192" height="2040" loading="lazy" alt="One athlete's page: her race, her bike setup with two measured CdA values, her clips in order with the change in each angle since the one before, and the coach's notes">
+    <div class="cd-phone"><img src="media/v3/coach-report.webp" width="780" height="1320" alt="" loading="lazy"></div>
+  </div>
+</div>
+        </div>
       </figure>
-    </div>
-
-    <div class="cs-plan">
-      <div class="cs-price"><p class="kick">Coach plan</p><div class="num">$25<small>/month</small></div><p class="cs-alt">or $199 a year</p></div>
-      <ul class="cs-facts">
-        <li><b>15</b> clients you film for</li>
-        <li><b>150</b> clips a month</li>
-        <li><b>+</b> linked athletes, who don't use a seat</li>
-      </ul>
-      <div class="cs-cta">
-        <a class="btn btn-accent" id="coachAreaGo" href="/app?goal=coach">Open the coach area</a>
-        <p class="src">Athletes see what you will see before they link, and can unlink at any time.</p>
+      <div class="cs-txt">
+        <div class="cs-step on"><p class="kick"><b class="cs-new">New</b>For coaches and bike fitters</p><h2 class="h">Your squad on<br><span class="accent">one screen</span></h2><p class="ln">Every athlete's latest clip, what changed, and who races next.</p></div>
+        <div class="cs-step"><p class="kick">To review</p><div class="big">5 days</div><p class="ln">to Jonas's race. His new clip is first in your list.</p></div>
+        <div class="cs-step"><p class="kick">Since the last clip</p><div class="big">+3°</div><p class="ln">Maya's knee after the new saddle, beside the CdA you measured: 0.262 to 0.251.</p></div>
+        <div class="cs-step"><p class="kick">Your note, your logo</p><div class="big">Sent</div><p class="ln">Write what you see. The report goes out under your name: one link, no login.</p></div>
+        <div class="cs-step"><p class="kick">Coach plan</p><div class="big">$25<small>/month</small></div><p class="ln">15 clients you film for, 150 clips a month. Athletes on their own plan link in and don't use a seat.</p>
+          <div class="tail"><a class="btn btn-accent" id="coachAreaGo" href="/app?goal=coach">Open the coach area</a><span class="cs-alt">or $199 a year</span></div></div>
       </div>
     </div>
+  </div>
+  <div class="wrap cs-after">
+    <p class="kick">Three ways a clip reaches you</p>
+    <ol class="cs-ways3">
+      <li><i>01</i><b>Their account</b><p>An athlete on their own Flapp plan links to you with a code. Every clip they analyse shows up in your Squad.</p></li>
+      <li><i>02</i><b>Your link</b><p>A client with no account opens your link, films and sends. They hear at once if it needs filming again.</p></li>
+      <li><i>03</i><b>Your camera</b><p>Film a whole session yourself and drop the clips in together.</p></li>
+    </ol>
+    <p class="src">Athletes see what you will see before they link, and can unlink at any time. Board shown with a demo squad.</p>
   </div>
 </section>
 
@@ -2352,6 +2437,23 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
     var x=Math.min(0,Math.max(1-z,.5-fx*z)), y=Math.min(0,Math.max(1-z,.48-fy*z));
     cam.style.transform='translate('+(x*100).toFixed(2)+'%,'+(y*100).toFixed(2)+'%) scale('+z.toFixed(3)+')';
   }
+  /* The coaches' board: its own camera. [x, y of the board, zoom, tilt]. */
+  var csCam=document.getElementById('csCam'), csScene=csCam&&csCam.closest('[data-scene]'), csFrame=document.getElementById('csFrame');
+  var CS_WIDE=[[.5,.5,1,1],[.2,.42,2.3,0],[.67,.553,1.7,0],[.6,.512,1.2,0],[.5,.5,1,.55]];
+  var CS_TALL=[[.5,.5,1,1],[.17,.4,3.2,0],[.8,.553,2.6,0],[.8,.47,2.2,0],[.5,.5,1,.55]];
+  function moveCs(p){
+    var S=innerWidth/innerHeight<1.3?CS_TALL:CS_WIDE;
+    var pos=Math.min(1,p/.88)*(S.length-1), a=Math.min(S.length-2,Math.floor(pos));
+    var f=ease(clamp((pos-a-.22)/.56)), s0=S[a], s1=S[a+1];
+    var fx=s0[0]+(s1[0]-s0[0])*f, fy=s0[1]+(s1[1]-s0[1])*f, tilt=s0[3]+(s1[3]-s0[3])*f;
+    /* Zoom is eased in log space and dips a little between two close-ups, so a
+       move from one detail to the next reads as out-and-in, not a slide. */
+    var z=Math.exp(Math.log(s0[2])+(Math.log(s1[2])-Math.log(s0[2]))*f);
+    if(s0[2]>1.2&&s1[2]>1.2) z*=1-.28*Math.sin(Math.PI*f);
+    var x=Math.min(0,Math.max(1-z,.5-fx*z)), y=Math.min(0,Math.max(1-z,.5-fy*z));
+    csCam.style.transform='translate('+(x*100).toFixed(2)+'%,'+(y*100).toFixed(2)+'%) scale('+z.toFixed(3)+')';
+    csFrame.style.setProperty('--tilt',tilt.toFixed(3));
+  }
   function paint(s,p){
     s.style.setProperty('--p',p.toFixed(4));
     if(s._n){
@@ -2362,7 +2464,7 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
           var d=k-pos, a=Math.abs(d);
           /* Words leave before the next ones arrive, pictures dip through the
              ground: at no point do two numbers sit on top of each other. */
-          var isText=el.classList.contains('rp-step')||el.classList.contains('bk-step');
+          var isText=el.classList.contains('rp-step')||el.classList.contains('bk-step')||el.classList.contains('cs-step');
           el.style.opacity=clamp(((isText?.4:.5)-a)/(isText?.1:.14)).toFixed(3);
           el.style.setProperty('--d',d.toFixed(3));
           el.style.setProperty('--a',a.toFixed(3));
@@ -2373,6 +2475,7 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
     if(s===hero) s.classList.toggle('past',p>.2);
     if(cam && s===bike) moveCamera(p);
+    if(csCam && s===csScene) moveCs(p);
     /* The wipe follows the scroll until the visitor takes the handle. */
     if(s===proof && !held){
       var v=100-clamp((p-.08)/.8)*100;
@@ -2400,6 +2503,16 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   addEventListener('resize',function(){ measure(); ask(); });
   addEventListener('load',function(){ measure(); ask(); });
   measure(); ask();
+})();
+
+/* The coaches' board is drawn at 1200px and scaled to its frame, with or
+   without the scroll engine. */
+(function(){
+  var f=document.getElementById('csFrame'), b=document.getElementById('csBoard');
+  if(!f||!b) return;
+  function fit(){ b.style.setProperty('--bs',(f.clientWidth/1200).toFixed(4)); }
+  fit(); addEventListener('resize',fit); addEventListener('load',fit);
+  if('ResizeObserver' in window) new ResizeObserver(fit).observe(f);
 })();
 
 /* The swim block of the price list belongs to the swim chapter on this page. */
