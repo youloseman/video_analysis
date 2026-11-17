@@ -570,20 +570,13 @@ html:not(.m) .hf svg{display:none}
 .hc{padding-top:clamp(88px,13svh,170px);
   opacity:calc(1 - clamp(0,(var(--p,0) - .04)/.14,1));transform:translateY(calc(var(--p,0)*-70px))}
 .past .hc{pointer-events:none;visibility:hidden}
+/* arrives as the headline leaves (.hc is gone by .18), so the zoom and the
+   skeleton are never on screen without a line over them */
 .he{position:absolute;left:0;right:0;top:clamp(110px,20svh,220px);
-  opacity:clamp(0,(var(--p,0) - .56)/.12,1)}
+  opacity:clamp(0,(var(--p,0) - .18)/.1,1)}
 html:not(.m) .he{display:none}
 /* .ln is a 30ch box; centred text needs the box centred too */
 .he .ln{margin-left:auto;margin-right:auto}
-/* between the runner's front foot and the rider's hands */
-.he .he-rg{max-width:min(360px,calc(var(--cw) - 110px));margin:clamp(28px,6svh,64px) auto 0;text-align:left}
-.he-rg .rg-r{grid-template-columns:118px 1fr;height:40px}
-.he-rg .rg-n{line-height:1.3}
-.he-rg .rg-ax{height:16px;margin-bottom:10px}
-.he-rg .rg-y.ok{background:var(--sk)}
-/* the bands grow in with the overlay, as the bike chapter's do on their step */
-.he-rg .rg-q{transform:scaleX(calc(.2 + .8*clamp(0,(var(--p,0) - .6)/.1,1)));opacity:clamp(0,(var(--p,0) - .58)/.06,1);transition:none}
-.he-rg .rg-y.ok b{color:var(--sk)}
 /* 11.9em is the wider line, "starts with one change": the line never breaks inside itself. */
 .hero h1{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:min(clamp(32px,min(3.4vw,6svh),64px),calc(var(--cw)/11.9));line-height:1.02;letter-spacing:-.02em;margin:0 0 16px}
 .hero h1 .accent{color:var(--c-coral)}
@@ -629,7 +622,6 @@ html.in-hero .rail{opacity:0;pointer-events:none}
     transform:translate(calc(var(--zt)*var(--zx,0px)),calc(var(--zt)*var(--zy,0px))) scale(calc(1 + var(--zt)*(var(--zs,1) - 1)));
     opacity:max(calc(1 - clamp(0,(var(--p,0) - .2)/.06,1)),clamp(0,(var(--p,0) - .7)/.06,1))}
   html:not(.m) .hf-run,html:not(.m) .hf-bike{transform:none;opacity:1}
-  .he-rg{display:none}
   .hf-run>img{-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 12%),linear-gradient(180deg,transparent 0,#000 10%,#000 92%,transparent);
     mask-image:linear-gradient(270deg,transparent 0,#000 12%),linear-gradient(180deg,transparent 0,#000 10%,#000 92%,transparent)}
   .hf-bike>img{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10%),linear-gradient(180deg,transparent 0,#000 10%,#000 92%,transparent);
@@ -1540,14 +1532,6 @@ footer{background:var(--g)}
         <p class="kick">One run · one ride</p>
         <p class="h">Every joint<br><span class="accent">Measured</span></p>
         <p class="ln">The same overlay your clip gets, on a run and on a ride.</p>
-        <!-- Each reading against its range: the run against the app's own
-             touchdown band, the ride against the 32 Kona pros of the bike chapter. -->
-        <div class="rg he-rg">
-          <div class="rg-r"><span class="rg-n">Run · shin at touchdown</span><div class="rg-t"><i class="rg-q" style="left:20.0%;width:calc(80.0% - 20.0%)"></i><i class="rg-y ok" style="left:30.0%"><b>−5°</b></i></div></div>
-          <div class="rg-r rg-ax"><span class="rg-n"></span><div><span>−20°</span><span>band −10° to 20°</span><span>30°</span></div></div>
-          <div class="rg-r"><span class="rg-n">Ride · trunk</span><div class="rg-t"><i class="rg-l" style="left:11.00%;width:calc(85.50% - 11.00%)"></i><i class="rg-q" style="left:43.50%;width:calc(61.00% - 43.50%)"></i><i class="rg-m" style="left:51.00%"><b>20°</b></i><i class="rg-y" style="left:62.0%"><b>22°</b></i></div></div>
-          <div class="rg-r rg-ax"><span class="rg-n"></span><div><span>10°</span><span>32 Kona pros</span><span>30°</span></div></div>
-        </div>
       </div>
       <p class="scroll-cue" aria-hidden="true">Scroll</p>
     </div>
