@@ -197,7 +197,21 @@ h2.sec::after{content:"";display:block;width:72px;height:4px;border-radius:999px
   .nav .btn{padding:9px 15px;font-size:13px}
 }
 @media(max-width:860px){.nav-links a[href="/academy"]{display:none}}
+.nav-burger{display:none}
+@media(min-width:761px){.nav-menu{display:none!important}}
+.nav-menu{pointer-events:auto;margin:8px auto 0;max-width:920px;padding:8px;border-radius:18px;background:rgba(11,24,47,.97);
+  border:1px solid rgba(255,255,255,.09);box-shadow:0 14px 44px rgba(3,10,24,.5);display:grid}
+.nav-menu[hidden]{display:none}
+.nav-menu a{color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:13px 14px;border-radius:12px}
+.nav-menu a:hover,.nav-menu a:focus-visible{background:rgba(255,255,255,.08)}
 @media(max-width:760px){
+  .nav-burger{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;cursor:pointer;
+    background:transparent;border:1px solid rgba(255,255,255,.22);color:#fff;transition:background-color .15s ease-out}
+  .nav-burger:hover{background:rgba(255,255,255,.1)}
+  .nav-burger svg{width:18px;height:18px}
+  .nav.open .nav-burger .b2{opacity:0}
+  .nav.open .nav-burger .b1{transform:translateY(4px) rotate(45deg);transform-origin:10px 6px}
+  .nav.open .nav-burger .b3{transform:translateY(-4px) rotate(-45deg);transform-origin:10px 14px}
   .nav-links{display:none}
   .nav-cta .login{display:none}
   .nav-inner{height:54px}
@@ -561,6 +575,15 @@ html:not(.m) .hf svg{display:none}
 html:not(.m) .he{display:none}
 /* .ln is a 30ch box; centred text needs the box centred too */
 .he .ln{margin-left:auto;margin-right:auto}
+/* between the runner's front foot and the rider's hands */
+.he .he-rg{max-width:min(360px,calc(var(--cw) - 110px));margin:clamp(28px,6svh,64px) auto 0;text-align:left}
+.he-rg .rg-r{grid-template-columns:118px 1fr;height:40px}
+.he-rg .rg-n{line-height:1.3}
+.he-rg .rg-ax{height:16px;margin-bottom:10px}
+.he-rg .rg-y.ok{background:var(--sk)}
+/* the bands grow in with the overlay, as the bike chapter's do on their step */
+.he-rg .rg-q{transform:scaleX(calc(.2 + .8*clamp(0,(var(--p,0) - .6)/.1,1)));opacity:clamp(0,(var(--p,0) - .58)/.06,1);transition:none}
+.he-rg .rg-y.ok b{color:var(--sk)}
 /* 11.9em is the wider line, "starts with one change": the line never breaks inside itself. */
 .hero h1{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:min(clamp(32px,min(3.4vw,6svh),64px),calc(var(--cw)/11.9));line-height:1.02;letter-spacing:-.02em;margin:0 0 16px}
 .hero h1 .accent{color:var(--c-coral)}
@@ -591,8 +614,20 @@ html.in-hero .rail{opacity:0;pointer-events:none}
   .hero .pin{--hfb:clamp(196px,27svh,236px);--hfw:min(100vw,calc((100svh - var(--hfb) - 290px)*1.78),760px);--hfh:calc(var(--hfw)/1.8056)}
   .hero .pin::before{display:none}
   .hf{bottom:var(--hfb);height:var(--hfh)}
-  .hf-run{left:calc(50% - var(--hfw)/2);transform-origin:50% 100%}
-  .hf-bike{right:calc(50% - var(--hfw)/2);transform-origin:50% 100%}
+  /* On scroll the runner grows to fill the screen under the line, then gives
+     way to the rider: side by side they are too small to read. --zx/--zy/--zs
+     are set by the script from the screen (see "Hero, tall screens"). */
+  .hero{--len:3.2}
+  .hf-run{left:calc(50% - var(--hfw)/2);transform-origin:50% 50%;
+    --zt:clamp(0,(var(--p,0) - .2)/.12,1);
+    transform:translate(calc(var(--zt)*var(--zx,0px)),calc(var(--zt)*var(--zy,0px))) scale(calc(1 + var(--zt)*(var(--zs,1) - 1)));
+    opacity:calc(1 - clamp(0,(var(--p,0) - .7)/.06,1))}
+  .hf-bike{right:calc(50% - var(--hfw)/2);transform-origin:50% 50%;
+    --zt:clamp(0,(var(--p,0) - .7)/.1,1);
+    transform:translate(calc(var(--zt)*var(--zx,0px)),calc(var(--zt)*var(--zy,0px))) scale(calc(1 + var(--zt)*(var(--zs,1) - 1)));
+    opacity:max(calc(1 - clamp(0,(var(--p,0) - .2)/.06,1)),clamp(0,(var(--p,0) - .7)/.06,1))}
+  html:not(.m) .hf-run,html:not(.m) .hf-bike{transform:none;opacity:1}
+  .he-rg{display:none}
   .hf-run>img{-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 12%),linear-gradient(180deg,transparent 0,#000 10%,#000 92%,transparent);
     mask-image:linear-gradient(270deg,transparent 0,#000 12%),linear-gradient(180deg,transparent 0,#000 10%,#000 92%,transparent)}
   .hf-bike>img{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10%),linear-gradient(180deg,transparent 0,#000 10%,#000 92%,transparent);
@@ -1382,8 +1417,15 @@ footer{background:var(--g)}
     </div>
     <div class="nav-cta">
       <a class="login" id="navLogin" href="/app#login">Log in</a>
+      <button class="nav-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navMenu">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="b1" d="M3 6h14"/><path class="b2" d="M3 10h14"/><path class="b3" d="M3 14h14"/></svg>
+      </button>
       <a class="btn btn-accent" id="navGo" href="/app">Analyze free</a>
     </div>
+  </div>
+  <!-- Phones: the links the pill has no room for. -->
+  <div class="nav-menu" id="navMenu" hidden>
+    <a href="#report">The report</a><a href="#proof">Bike fit</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="/academy">Academy</a><a href="/app#login">Log in</a>
   </div>
 </nav>
 
@@ -1496,6 +1538,14 @@ footer{background:var(--g)}
         <p class="kick">One run · one ride</p>
         <p class="h">Every joint<br><span class="accent">Measured</span></p>
         <p class="ln">The same overlay your clip gets, on a run and on a ride.</p>
+        <!-- Each reading against its range: the run against the app's own
+             touchdown band, the ride against the 32 Kona pros of the bike chapter. -->
+        <div class="rg he-rg">
+          <div class="rg-r"><span class="rg-n">Run · shin at touchdown</span><div class="rg-t"><i class="rg-q" style="left:20.0%;width:calc(80.0% - 20.0%)"></i><i class="rg-y ok" style="left:30.0%"><b>−5°</b></i></div></div>
+          <div class="rg-r rg-ax"><span class="rg-n"></span><div><span>−20°</span><span>band −10° to 20°</span><span>30°</span></div></div>
+          <div class="rg-r"><span class="rg-n">Ride · trunk</span><div class="rg-t"><i class="rg-l" style="left:11.00%;width:calc(85.50% - 11.00%)"></i><i class="rg-q" style="left:43.50%;width:calc(61.00% - 43.50%)"></i><i class="rg-m" style="left:51.00%"><b>20°</b></i><i class="rg-y" style="left:62.0%"><b>22°</b></i></div></div>
+          <div class="rg-r rg-ax"><span class="rg-n"></span><div><span>10°</span><span>32 Kona pros</span><span>30°</span></div></div>
+        </div>
       </div>
       <p class="scroll-cue" aria-hidden="true">Scroll</p>
     </div>
@@ -2450,6 +2500,42 @@ footer{background:var(--g)}
   /* a click on the dimmed page around the window closes it */
   dlg.addEventListener('click',function(e){ if(e.target===dlg) dlg.close(); });
   dlg.addEventListener('close',function(){ document.documentElement.classList.remove('sdlg-on'); });
+})();
+
+/* Hero, tall screens: where each athlete grows to. The box under the line
+   (.he) down to the foot of the screen; each figure is scaled to fit it and
+   moved to its centre. Lengths only, so the CSS can use them with --p. */
+(function(){
+  var pin=document.querySelector('#heroScene .pin'), he=pin&&pin.querySelector('.he');
+  if(!pin||!he||!window.matchMedia) return;
+  var tall=matchMedia('(max-aspect-ratio:13/10),(max-width:899px)');
+  var figs=[].slice.call(pin.querySelectorAll('.hf'));
+  function fit(){
+    figs.forEach(function(f){ ['--zx','--zy','--zs'].forEach(function(k){ f.style.removeProperty(k); }); });
+    if(!tall.matches) return;
+    var W=pin.clientWidth, H=pin.clientHeight, top=he.offsetTop+he.offsetHeight+14, bot=H-14, l=8, r=W-8;
+    if(bot-top<160) return;
+    figs.forEach(function(f){
+      var w=f.offsetWidth, h=f.offsetHeight; if(!w||!h) return;
+      var s=Math.min((r-l)/w,(bot-top)/h);
+      f.style.setProperty('--zs',s.toFixed(3));
+      f.style.setProperty('--zx',((l+r)/2-(f.offsetLeft+w/2)).toFixed(1)+'px');
+      f.style.setProperty('--zy',((top+bot)/2-(f.offsetTop+h/2)).toFixed(1)+'px');
+    });
+  }
+  fit(); addEventListener('resize',fit); addEventListener('load',fit);
+  if(tall.addEventListener) tall.addEventListener('change',fit);
+})();
+
+/* Phone menu: open, close on a link, outside, or Esc. */
+(function(){
+  var nav=document.getElementById('nav'), btn=nav&&nav.querySelector('.nav-burger'), menu=document.getElementById('navMenu');
+  if(!btn||!menu) return;
+  function set(open){ menu.hidden=!open; nav.classList.toggle('open',open); btn.setAttribute('aria-expanded',open?'true':'false'); }
+  btn.addEventListener('click',function(e){ e.stopPropagation(); set(menu.hidden); });
+  menu.addEventListener('click',function(e){ if(e.target.closest('a')) set(false); });
+  document.addEventListener('click',function(e){ if(!menu.hidden && !nav.contains(e.target)) set(false); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && !menu.hidden){ set(false); btn.focus(); } });
 })();
 
 /* Nav: heavier shadow once the page scrolls. */
