@@ -721,7 +721,7 @@ html:not(.m) .kw img{scroll-snap-align:center}
 .btn-line:hover{border-color:#fff}
 
 /* ---------- Bike: points on one rider ---------- */
-.bk{--len:3.8}
+.bk{--len:4.3}
 .bk .pin{min-height:100svh;overflow:hidden}
 .bf{position:absolute;top:auto;bottom:0;left:0;height:calc(100% - 44px);aspect-ratio:1000/950;margin:0;overflow:hidden;
   -webkit-mask-image:linear-gradient(270deg,transparent 0,#000 20%),linear-gradient(180deg,transparent 0,#000 8%,#000 90%,transparent);
@@ -730,10 +730,21 @@ html:not(.m) .kw img{scroll-snap-align:center}
 .bf-in{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
 .bf img{display:block;width:100%;height:100%;object-fit:cover}
 .bf svg{position:absolute;inset:0;width:100%;height:100%}
-.sp{opacity:0;transition:opacity .2s ease-out}
-.bk[data-i="0"] .sp0,.bk[data-i="1"] .sp1,.bk[data-i="2"] .sp2,.bk[data-i="3"] .sp3{opacity:1}
-.sp circle{fill:none;stroke:#fff;stroke-width:2.5}
-.sp circle+circle{stroke:#08090C;stroke-width:1}
+/* How each angle is taken, drawn while the camera holds on it (2026-11-16):
+   the script sets --t 0..1 per stop; lines draw in, labels fade with them. */
+.gd{opacity:0;--t:0}
+.gd line,.gd path:not(.af){fill:none;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:calc(1 - var(--t))}
+.gd .u{stroke:rgba(8,9,12,.55);stroke-width:7}
+.gd line.rf{stroke:#fff;stroke-width:2.5;stroke-dasharray:.035 .025;stroke-dashoffset:0;opacity:var(--t)}
+.gd .ms{stroke:#F1553F;stroke-width:4}
+.gd .ac{stroke:#F1553F;stroke-width:3.5}
+.gd .af{fill:rgba(241,85,63,.22);opacity:var(--t)}
+.gd .dt{fill:#fff;stroke:#F1553F;stroke-width:3;opacity:var(--t)}
+.gd .pl{opacity:var(--t)}
+.gd .pl rect{fill:rgba(8,9,12,.86);stroke:#F1553F;stroke-width:2}
+.gd .pl text{fill:#fff;font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:30px;text-anchor:middle;dominant-baseline:middle}
+.gd .tg{fill:#fff;font-family:var(--f-mono,ui-monospace,monospace);font-size:17px;letter-spacing:.06em;text-transform:uppercase;paint-order:stroke;stroke:rgba(8,9,12,.75);stroke-width:5px;stroke-linejoin:round;opacity:var(--t)}
+@media(max-aspect-ratio:13/10){.gd .tg{font-size:22px}.gd .pl text{font-size:34px}}
 .bk-src{position:absolute;right:clamp(24px,6vw,104px);bottom:16px;z-index:3;margin:0}
 .bk-src a{color:#fff}
 html:not(.m) .bf svg{display:none}
@@ -1590,26 +1601,29 @@ footer{background:var(--g)}
 
 <!-- ================= BIKE ================= -->
 <!-- Four things the report reads, on one rider. The big numbers are the study's
-     pro medians, not this rider's: she is the picture, the field is the number. -->
+     pro medians, not this rider's: she is the picture, the field is the number.
+     The rider is the study's #103 (Scott Flathouse original, pedal at 177 deg, so
+     the knee at the bottom is read at the bottom); every point placed by hand.
+     Each stop draws how its angle is taken (.gd0-3), only while the camera holds. -->
 <section id="bike" class="dk">
-  <div class="scene bk" data-scene data-steps=".bk-step">
+  <div class="scene bk" data-scene data-steps=".bk-step" data-lead=".1">
     <div class="pin">
       <figure class="bf"><div class="bf-in" id="bikeCam">
-        <img src="media/v3/kona-bike-sk-1200.webp" srcset="media/v3/kona-bike-sk-1200.webp 1200w, media/v3/kona-bike-sk-2000.webp 2000w" sizes="(max-aspect-ratio:13/10) 150vw, 150vh" width="2000" height="1900" loading="lazy"
-             alt="A professional triathlete at the Ironman World Championship 2026, side-on, with Flapp's overlay: trunk 26 degrees, shoulder 87, elbow 89, forearm tilt 24, helmet 28 percent above the back">
+        <img src="media/v3/kona-bike-bdc-1200.webp" srcset="media/v3/kona-bike-bdc-1200.webp 1200w, media/v3/kona-bike-bdc-2000.webp 2000w" sizes="(max-aspect-ratio:13/10) 150vw, 150vh" width="2000" height="1900" loading="lazy"
+             alt="A professional triathlete at the Ironman World Championship 2026, side-on with the pedal at the bottom, with Flapp's overlay: knee 145 degrees, hip 87 degrees over the crank, trunk 27, helmet 13 percent above the back">
         <svg viewBox="0 0 1000 950" aria-hidden="true">
-          <g class="sp sp0"><circle cx="550" cy="411" r="17"/><circle cx="550" cy="411" r="19"/></g>
-          <g class="sp sp1"><circle cx="356" cy="292" r="17"/><circle cx="356" cy="292" r="19"/></g>
-          <g class="sp sp2"><circle cx="464" cy="240" r="17"/><circle cx="464" cy="240" r="19"/></g>
-          <g class="sp sp3"><circle cx="651" cy="62" r="17"/><circle cx="651" cy="62" r="19"/></g>
+          <g class="gd gd0"><line class="u" x1="377.3" y1="716.5" x2="377.3" y2="916.3" pathLength="1"/><line class="rf" x1="377.3" y1="716.5" x2="377.3" y2="916.3" pathLength="1"/><line class="u" x1="377.3" y1="786.5" x2="382.7" y2="882.3" pathLength="1"/><line class="ms" x1="377.3" y1="786.5" x2="382.7" y2="882.3" pathLength="1"/><circle class="dt" cx="377.3" cy="786.5" r="6"/><circle class="dt" cx="382.7" cy="882.3" r="6"/><path class="af" d="M415.0 572.9L399.3 512.9A62 62 0 0 0 393.2 630.9Z"/><path class="u" d="M399.3 512.9A62 62 0 0 0 393.2 630.9" pathLength="1"/><path class="ac" d="M399.3 512.9A62 62 0 0 0 393.2 630.9" pathLength="1"/><g class="pl" transform="translate(297.2 566.8)"><rect x="-47.0" y="-21.0" width="94.0" height="42" rx="21.0"/><text y="1">145°</text></g><text class="tg" x="404.7" y="890.3" text-anchor="start">pedal at the bottom</text></g>
+          <g class="gd gd1"><line class="u" x1="377.3" y1="786.5" x2="187.3" y2="786.5" pathLength="1"/><line class="rf" x1="377.3" y1="786.5" x2="187.3" y2="786.5" pathLength="1"/><line class="u" x1="377.3" y1="786.5" x2="350.4" y2="326.3" pathLength="1"/><line class="ms" x1="377.3" y1="786.5" x2="350.4" y2="326.3" pathLength="1"/><circle class="dt" cx="377.3" cy="786.5" r="7"/><circle class="dt" cx="350.4" cy="326.3" r="7"/><path class="af" d="M377.3 786.5L285.3 786.5A92 92 0 0 1 371.9 694.7Z"/><path class="u" d="M285.3 786.5A92 92 0 0 1 371.9 694.7" pathLength="1"/><path class="ac" d="M285.3 786.5A92 92 0 0 1 371.9 694.7" pathLength="1"/><g class="pl" transform="translate(268.2 683.6)"><rect x="-38.5" y="-21.0" width="77.0" height="42" rx="21.0"/><text y="1">87°</text></g><text class="tg" x="397.3" y="822.5" text-anchor="start">crank axle</text><text class="tg" x="328.4" y="310.3" text-anchor="end">hip</text><text class="tg" x="191.3" y="774.5" text-anchor="start">horizontal</text></g>
+          <g class="gd gd2"><line class="u" x1="350.4" y1="326.3" x2="650.4" y2="326.3" pathLength="1"/><line class="rf" x1="350.4" y1="326.3" x2="650.4" y2="326.3" pathLength="1"/><line class="u" x1="350.4" y1="326.3" x2="631.9" y2="180.8" pathLength="1"/><line class="ms" x1="350.4" y1="326.3" x2="631.9" y2="180.8" pathLength="1"/><circle class="dt" cx="350.4" cy="326.3" r="7"/><circle class="dt" cx="631.9" cy="180.8" r="7"/><path class="af" d="M350.4 326.3L520.4 326.3A170 170 0 0 0 501.4 248.2Z"/><path class="u" d="M520.4 326.3A170 170 0 0 0 501.4 248.2" pathLength="1"/><path class="ac" d="M520.4 326.3A170 170 0 0 0 501.4 248.2" pathLength="1"/><g class="pl" transform="translate(575.8 271.5)"><rect x="-38.5" y="-21.0" width="77.0" height="42" rx="21.0"/><text y="1">27°</text></g><text class="tg" x="330.4" y="360.3" text-anchor="end">hip</text><text class="tg" x="635.9" y="160.8" text-anchor="middle">shoulder</text><text class="tg" x="648.4" y="358.3" text-anchor="end">horizontal</text></g>
+          <g class="gd gd3"><line class="u" x1="448.6" y1="125.2" x2="798.0" y2="125.2" pathLength="1"/><line class="rf" x1="448.6" y1="125.2" x2="798.0" y2="125.2" pathLength="1"/><line class="u" x1="708.0" y1="125.2" x2="708.0" y2="85.3" pathLength="1"/><line class="ms" x1="708.0" y1="125.2" x2="708.0" y2="85.3" pathLength="1"/><line class="u" x1="694.0" y1="85.3" x2="722.0" y2="85.3" pathLength="1"/><line class="ms" x1="694.0" y1="85.3" x2="722.0" y2="85.3" pathLength="1"/><circle class="dt" cx="598.6" cy="125.2" r="6"/><g class="pl" transform="translate(800.0 103.2)"><rect x="-47.0" y="-21.0" width="94.0" height="42" rx="21.0"/><text y="1">+13%</text></g><text class="tg" x="450.6" y="155.2" text-anchor="start">top of the back</text></g>
         </svg>
       </div></figure>
       <p class="credit">Photo: Scott Flathouse (<a href="https://www.instagram.com/scottflathousephoto/" rel="noopener">@scottflathousephoto</a>) · <a href="https://www.scottflathousephoto.com/events/" rel="noopener">scottflathousephoto.com/events</a></p>
       <div class="bk-txt">
-        <div class="bk-step on"><p class="kick">Knee at the bottom</p><div class="big">145°</div><p class="ln">The Kona pros' median. Yours comes with the saddle fix in millimetres.</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">Pros</span><div class="rg-t"><i class="rg-q" style="left:36.67%;width:calc(70.00% - 36.67%)"></i><i class="rg-m" style="left:50.00%"><b>145°</b></i></div></div><div class="rg-r"><span class="rg-n">Age-groupers</span><div class="rg-t ag"><i class="rg-q" style="left:43.33%;width:calc(66.67% - 43.33%)"></i><i class="rg-m" style="left:53.33%"><b>146°</b></i></div></div><div class="rg-r rg-ax"><span class="rg-n"></span><div><span>130°</span><span>160°</span></div></div><p class="rg-k"><i class='kq'></i>middle half of riders <i class='km'></i>median · 31 pros, 68 age-groupers</p></div></div>
-        <div class="bk-step"><p class="kick">Hip over the crank</p><div class="big">88°</div><p class="ln">The Kona pros' median, 4–5 cm further forward than age-groupers at 85°.</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">Pros</span><div class="rg-t"><i class="rg-q" style="left:44.44%;width:calc(66.67% - 44.44%)"></i><i class="rg-m" style="left:55.56%"><b>88°</b></i></div></div><div class="rg-r"><span class="rg-n">Age-groupers</span><div class="rg-t ag"><i class="rg-q" style="left:27.78%;width:calc(50.00% - 27.78%)"></i><i class="rg-m" style="left:38.89%"><b>85°</b></i></div></div><div class="rg-r rg-ax"><span class="rg-n"></span><div><span>78°</span><span>96°</span></div></div><p class="rg-k"><i class='kq'></i>middle half of riders <i class='km'></i>median · 31 pros, 68 age-groupers</p></div></div>
-        <div class="bk-step"><p class="kick">Trunk</p><div class="big">20°</div><p class="ln">The pros' median. This rider 26°. Every degree turned into drag and minutes.</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">32 pros</span><div class="rg-t"><i class="rg-l" style="left:11.00%;width:calc(85.50% - 11.00%)"></i><i class="rg-q" style="left:43.50%;width:calc(61.00% - 43.50%)"></i><i class="rg-m" style="left:51.00%"><b>20°</b></i><i class="rg-y" style="left:78.50%"><b>26°</b></i></div></div><div class="rg-r rg-ax"><span class="rg-n"></span><div><span>10°</span><span>30°</span></div></div><p class="rg-k"><i class='kl'></i>all 32 <i class='kq'></i>middle half <i class='km'></i>median <i class='ky'></i>this rider</p></div></div>
-        <div class="bk-step"><p class="kick">Helmet above the back</p><div class="big">+18%</div><p class="ln">The pros' median. This rider +28%. Head height is drag you can read from the side.</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">31 pros</span><div class="rg-t"><i class="rg-l" style="left:18.61%;width:calc(91.67% - 18.61%)"></i><i class="rg-q" style="left:38.89%;width:calc(59.44% - 38.89%)"></i><i class="rg-m" style="left:51.11%"><b>+18%</b></i><i class="rg-y" style="left:78.06%"><b>+28%</b></i></div></div><div class="rg-r rg-ax"><span class="rg-n"></span><div><span>+0%</span><span>+36%</span></div></div><p class="rg-k"><i class='kl'></i>all 31 <i class='kq'></i>middle half <i class='km'></i>median <i class='ky'></i>this rider</p></div></div>
+        <div class="bk-step on"><p class="kick">Knee at the bottom</p><div class="big">145°</div><p class="ln">The Kona pros' median, and this rider's, with the pedal at the bottom. Yours comes with the saddle fix in millimetres.</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">Pros</span><div class="rg-t"><i class="rg-q" style="left:36.67%;width:calc(70.00% - 36.67%)"></i><i class="rg-m" style="left:50.00%"><b>145°</b></i><i class="rg-y" style="left:49.00%"><b>145°</b></i></div></div><div class="rg-r"><span class="rg-n">Age-groupers</span><div class="rg-t ag"><i class="rg-q" style="left:43.33%;width:calc(66.67% - 43.33%)"></i><i class="rg-m" style="left:53.33%"><b>146°</b></i></div></div><div class="rg-r rg-ax"><span class="rg-n"></span><div><span>130°</span><span>160°</span></div></div><p class="rg-k"><i class='kq'></i>middle half <i class='km'></i>median <i class='ky'></i>this rider · 31 pros, 68 age-groupers</p></div></div>
+        <div class="bk-step"><p class="kick">Hip over the crank</p><div class="big">88°</div><p class="ln">The line from the crank axle to the hip, against the horizontal. The pros' median, 4–5 cm further forward than age-groupers at 85°. This rider 87°.</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">Pros</span><div class="rg-t"><i class="rg-q" style="left:44.44%;width:calc(66.67% - 44.44%)"></i><i class="rg-m" style="left:55.56%"><b>88°</b></i><i class="rg-y" style="left:48.33%"><b>87°</b></i></div></div><div class="rg-r"><span class="rg-n">Age-groupers</span><div class="rg-t ag"><i class="rg-q" style="left:27.78%;width:calc(50.00% - 27.78%)"></i><i class="rg-m" style="left:38.89%"><b>85°</b></i></div></div><div class="rg-r rg-ax"><span class="rg-n"></span><div><span>78°</span><span>96°</span></div></div><p class="rg-k"><i class='kq'></i>middle half <i class='km'></i>median <i class='ky'></i>this rider · 31 pros, 68 age-groupers</p></div></div>
+        <div class="bk-step"><p class="kick">Trunk</p><div class="big">20°</div><p class="ln">Hip to shoulder, against the horizontal. The pros' median; this rider 27°. Every degree turned into drag and minutes.</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">32 pros</span><div class="rg-t"><i class="rg-l" style="left:11.00%;width:calc(85.50% - 11.00%)"></i><i class="rg-q" style="left:43.50%;width:calc(61.00% - 43.50%)"></i><i class="rg-m" style="left:51.00%"><b>20°</b></i><i class="rg-y" style="left:86.50%"><b>27°</b></i></div></div><div class="rg-r rg-ax"><span class="rg-n"></span><div><span>10°</span><span>30°</span></div></div><p class="rg-k"><i class='kl'></i>all 32 <i class='kq'></i>middle half <i class='km'></i>median <i class='ky'></i>this rider</p></div></div>
+        <div class="bk-step"><p class="kick">Helmet above the back</p><div class="big">+18%</div><p class="ln">The helmet's top above the top of the back, as a share of the torso. The pros' median; this rider +13%, lower than three pros in four.</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">31 pros</span><div class="rg-t"><i class="rg-l" style="left:18.61%;width:calc(91.67% - 18.61%)"></i><i class="rg-q" style="left:38.89%;width:calc(59.44% - 38.89%)"></i><i class="rg-m" style="left:51.11%"><b>+18%</b></i><i class="rg-y" style="left:35.00%"><b>+13%</b></i></div></div><div class="rg-r rg-ax"><span class="rg-n"></span><div><span>+0%</span><span>+36%</span></div></div><p class="rg-k"><i class='kl'></i>all 31 <i class='kq'></i>middle half <i class='km'></i>median <i class='ky'></i>this rider</p></div></div>
       </div>
       <p class="src bk-src">Medians from our <a href="#kona">Kona 2026 study</a></p>
     </div>
@@ -2503,16 +2517,26 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* The bike chapter's camera: it travels from joint to joint inside a fixed
      frame, in fractions of that frame. */
   var cam=document.getElementById('bikeCam'), bike=cam&&cam.closest('[data-scene]');
-  var STOPS=[[.55,.433,1.55],[.356,.307,1.55],[.464,.253,1.5],[.62,.09,1.6]];
+  var STOPS=[[0.376, 0.766, 1.55], [0.324, 0.586, 1.32], [0.511, 0.257, 1.5], [0.688, 0.09, 1.6]];
+  var guides=bike?[].slice.call(bike.querySelectorAll('.gd')):[];
   function ease(t){ return t*t*(3-2*t); }
   function moveCamera(p){
-    var pos=Math.min(1,p/.88)*(STOPS.length-1), a=Math.min(STOPS.length-2,Math.floor(pos));
+    var pos=clamp((p-.1)/.78)*(STOPS.length-1), a=Math.min(STOPS.length-2,Math.floor(pos));
     var f=ease(clamp((pos-a-.3)/.4)), s0=STOPS[a], s1=STOPS[a+1];
     var fx=s0[0]+(s1[0]-s0[0])*f, fy=s0[1]+(s1[1]-s0[1])*f, z=s0[2]+(s1[2]-s0[2])*f;
     /* From the whole rider down to the first joint. */
     z=1+(z-1)*ease(clamp(p/.1));
     var x=Math.min(0,Math.max(1-z,.5-fx*z)), y=Math.min(0,Math.max(1-z,.48-fy*z));
     cam.style.transform='translate('+(x*100).toFixed(2)+'%,'+(y*100).toFixed(2)+'%) scale('+z.toFixed(3)+')';
+    /* Each stop's construction draws in once the camera has settled on it and
+       is gone before it moves on: the camera travels between .3 and .7. */
+    guides.forEach(function(g,k){
+      var t=clamp((.3-Math.abs(pos-k))/.16);
+      if(k===0) t*=clamp((p-.07)/.04);
+      if(k===STOPS.length-1) t*=clamp((.97-p)/.06);
+      t=ease(t);
+      g.style.opacity=t>0?1:0; g.style.setProperty('--t',t.toFixed(3));
+    });
   }
   /* The coaches' board: its own camera. [x, y of the board, zoom, tilt]. */
   var csCam=document.getElementById('csCam'), csScene=csCam&&csCam.closest('[data-scene]'), csFrame=document.getElementById('csFrame');
@@ -2534,8 +2558,9 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function paint(s,p){
     s.style.setProperty('--p',p.toFixed(4));
     if(s._n){
-      /* Reached at 88%, so the last step holds before the scene dissolves. */
-      var pos=Math.min(1,p/.88)*(s._n-1), i=Math.round(pos);
+      /* Reached at 88%, so the last step holds before the scene dissolves. A
+         scene's data-lead holds the first step while its camera moves in. */
+      var lead=+s.dataset.lead||0, pos=clamp((p-lead)/(.88-lead))*(s._n-1), i=Math.round(pos);
       s._lists.forEach(function(list){
         list.forEach(function(el,k){
           var d=k-pos, a=Math.abs(d);
