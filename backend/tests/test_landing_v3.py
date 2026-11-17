@@ -230,3 +230,22 @@ def test_the_coach_plan_on_the_page_is_the_plan_in_the_code(html):
     assert len(pics) >= 8
     for src in pics:
         assert (STATIC / src).is_file(), src
+
+
+def test_the_coach_plan_panel_is_a_landing_preview_and_reads_the_code():
+    """PROTOTYPE (2026-11-16): the Coach plan shows in the landing's price list
+    only. The app's block must not offer a plan nobody can buy yet, and the
+    panel's numbers are the ones the plan runs on."""
+    from app.models import user as u
+    from app.services import pricing
+
+    land, app_ = pricing.render_pricing("landing"), pricing.render_pricing("app")
+    assert 'id="pr-coachplan"' in land and "pr-coachplan" not in app_
+    panel = land[land.index('id="pr-coachplan"'):land.index('class="pr-ask"')]
+    clips, per = u.TIER_LIMITS[u.TIER_COACH]
+    assert f"{u.athlete_limit(u.TIER_COACH)} clients you film for" in panel
+    assert f"{clips} clips a {per}" in panel
+    assert pricing.usd(pricing.COACH_PLAN_MONTH) in panel and pricing.usd(pricing.COACH_PLAN_YEAR) in panel
+    # both periods are in the markup, so the page's Monthly/Yearly switch moves it
+    assert 'class="py"' in panel and 'class="pm"' in panel
+    assert 'href="/app#signup"' not in panel

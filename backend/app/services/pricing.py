@@ -996,6 +996,71 @@ def _swim(mode: str) -> str:
     )
 
 
+# ---- The Coach plan (PROTOTYPE, landing draft only, 2026-11-16) ----
+# Artur asked to see the price on the landing before it goes anywhere. The
+# amounts are the ones core/config.py names for STRIPE_PRICE_COACH_M / _Y; the
+# limits are read from models/user.py and services/retention.py so the panel
+# cannot drift from what the plan does. It is not rendered in the app's block,
+# and nothing can be bought from it: the Stripe prices do not exist yet.
+COACH_PLAN_PREVIEW = True
+COACH_PLAN_MONTH = 2500
+COACH_PLAN_YEAR = 19900
+COACH_PLAN_HREF = "/app?goal=coach"
+
+
+def _coach_plan(mode: str) -> str:
+    if mode != "landing" or not COACH_PLAN_PREVIEW:
+        return ""
+    from app.models.user import TIER_COACH, athlete_limit
+    from app.services.retention import RETENTION_DAYS
+
+    seats = athlete_limit(TIER_COACH)
+    clips, per = tier_limit(TIER_COACH)
+    keep = RETENTION_DAYS.get(TIER_COACH)
+    kept = "kept a year" if keep and keep >= 365 else f"kept {keep} days"
+    saved = round((1 - COACH_PLAN_YEAR / (COACH_PLAN_MONTH * 12)) * 100)
+    per_client = COACH_PLAN_MONTH / seats / 100
+    full_m = _prices(CARD_BY_ID["full"])[1].amount
+    ent_m = _prices(CARD_BY_ID["enthusiast"])[1].amount
+    feats = (
+        ("Squad", "who to review, who races next, what changed"),
+        (f"{seats} clients you film for", "athletes on their own plan link in and use no seat"),
+        (f"{clips} clips a {per}", kept),
+        ("A link for clients", "they film and send, no account"),
+        ("A whole session at once", "drop the clips in together"),
+        ("Your note on every report", "by email and in the app"),
+        ("Your name and logo", "on the report page and the PDF"),
+        ("Measured CdA", "your field tests, logged per bike setup"),
+    )
+    lis = "".join(f'<li><span class="pr-cp-ok">✓</span><span><b>{a}</b><small>{b}</small></span></li>' for a, b in feats)
+    return (
+        '<div class="pr-cp" id="pr-coachplan">'
+        '<div class="pr-cp-head"><p class="pr-eyebrow">For coaches and bike fitters <span class="pr-cp-new">New</span></p>'
+        '<h3 class="pr-h3">Coach. Everyone you work with, on one screen.</h3></div>'
+        '<div class="pr-cp-body">'
+        '<div class="pr-cp-price">'
+        f'<span class="pr-amt"><span class="py">{usd(round(COACH_PLAN_YEAR / 12))}</span>'
+        f'<span class="pm">{usd(COACH_PLAN_MONTH)}</span><span class="pr-per"> /mo</span></span>'
+        f'<span class="pr-billed"><span class="py">billed yearly as {usd(COACH_PLAN_YEAR)} · save {saved}%</span>'
+        '<span class="pm">billed monthly</span></span>'
+        f'<a class="pr-btn pr-btn-enthusiast" href="{COACH_PLAN_HREF}">Start with your squad</a>'
+        '<p class="pr-cp-inc">Everything in <b>Full</b> for your own clips'
+        '<span class="py">, and one Expert Review a year</span>.</p>'
+        '</div>'
+        f'<ul class="pr-cp-list">{lis}</ul>'
+        '</div>'
+        '<div class="pr-cp-math">'
+        '<div><p class="pr-eyebrow">You film your clients</p>'
+        f'<p><b>{usd(COACH_PLAN_MONTH)}</b> a month for {seats} clients: about <b>US${per_client:.2f}</b> a client.</p></div>'
+        '<div><p class="pr-eyebrow">Your athletes film themselves</p>'
+        f'<p>Each keeps their own plan, <b>{usd(ent_m)}–{usd(full_m).replace("US$", "")}</b> a month. '
+        'They link to you and use <b>no seat</b>.</p></div>'
+        '<div><p class="pr-eyebrow">A club or a fit studio</p>'
+        f'<p>More than {seats} clients? <a href="mailto:{SUPPORT_EMAIL}?subject=Coach%20plan%20for%20a%20club">Write to us</a>.</p></div>'
+        '</div></div>'
+    )
+
+
 def _ask() -> str:
     return (
         '<div class="pr-ask"><div><h3 class="pr-h3">Not sure which plan fits?</h3>'
@@ -1023,7 +1088,7 @@ def render_pricing(mode: str = "landing") -> str:
         f"<style>{PRICING_CSS}</style>"
         f'<div class="pr" data-mode="{mode}" data-period="month" data-pick="E,F" data-hide="S">'
         f"{_period_toggle()}{_desk_table(tiers, mode)}{_mob(tiers, mode)}"
-        f"{_coach(mode)}{_swim(mode)}{_ask()}{research}"
+        f"{_coach(mode)}{_swim(mode)}{_coach_plan(mode)}{_ask()}{research}"
         f'<p class="pr-foot">{FOOTNOTE}</p></div>'
     )
 
@@ -1400,6 +1465,28 @@ PRICING_CSS = """
 .pr-swbtn:hover{filter:brightness(.93)}
 .pr-swic{width:132px;height:132px;flex:none;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#AFC3E8}
 .pr-swic svg{width:76px;height:76px}
+.pr-cp{display:flex;flex-direction:column;gap:20px;background:var(--c-bg);border:1.5px solid color-mix(in srgb,var(--c-coral-btn) 55%,var(--c-bg));border-radius:14px;padding:26px 22px;margin-top:6px;
+  background-image:linear-gradient(180deg,color-mix(in srgb,var(--c-coral-btn) 9%,transparent),transparent 42%)}
+.pr-cp-head{display:flex;flex-direction:column;gap:8px}
+.pr-cp .pr-eyebrow{color:var(--c-coral-btn)}
+.pr-cp-new{margin-left:8px;padding:2px 7px;border-radius:999px;background:var(--c-coral-btn);color:#fff;font-weight:600}
+.pr-cp-body{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:20px 40px;align-items:start}
+.pr-cp-price{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.pr-cp-price .pr-amt{font-size:46px}
+.pr-cp-price .pr-btn{margin-top:12px}
+.pr-cp-inc{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--c-ink-soft)}
+.pr-cp-inc b{color:var(--c-ink)}
+.pr-cp-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px}
+.pr-cp-list li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font-size:15.5px;line-height:1.35}
+.pr-cp-list b{display:block;color:var(--c-head);font-weight:600}
+.pr-cp-list small{display:block;font-size:13.5px;color:var(--c-ink-soft);margin-top:1px}
+.pr-cp-ok{color:var(--st-good,#2E9E5B);font-weight:700}
+.pr-cp-math{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 28px;border-top:1px solid var(--c-line);padding-top:18px}
+.pr-cp-math .pr-eyebrow{color:var(--c-ink-faint)}
+.pr-cp-math p+p{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--c-ink-soft)}
+.pr-cp-math b{color:var(--c-head)}
+.pr-cp-math a{color:var(--c-head)}
+@container (max-width:760px){.pr-cp-body{grid-template-columns:minmax(0,1fr)}.pr-cp-list,.pr-cp-math{grid-template-columns:minmax(0,1fr)}.pr-cp-price{align-items:stretch}}
 .pr-ask{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;background:var(--c-bg);border:1px solid var(--c-line);border-radius:10px;padding:22px}
 .pr-ask p{margin:6px 0 0;font-size:15px;line-height:1.5;color:var(--c-ink-soft)}
 .pr-research{display:flex;flex-direction:column;gap:12px}
