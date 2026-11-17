@@ -547,10 +547,15 @@ html:not(.m) .hero .pin,html:not(.m) .bk .pin{position:relative}
   background:radial-gradient(ellipse calc(var(--cw)*.62) 62% at 50% 42%,rgba(8,9,12,.78),rgba(8,9,12,.4) 60%,transparent 100%)}
 .hf{position:absolute;bottom:0;margin:0;will-change:transform}
 /* the rider's head sits ~25% into the frame: at 1.3x the side room it clears the column */
-.hf-bike{right:0;height:min(calc(100% - 92px),calc(var(--side)*1.3));aspect-ratio:1/1;
-  transform:scale(calc(1 + var(--p,0)*.03));transform-origin:85% 100%}
-.hf-run{left:0;height:min(calc(100% - 92px),calc((var(--side) + 60px)*1.241));aspect-ratio:1856/2304;
-  transform:scale(calc(1 + var(--p,0)*.03));transform-origin:15% 100%}
+/* As the headline leaves, each athlete grows from its outer foot corner toward
+   the middle, by --ws and down by --wy: as much as the script found room for
+   beside the line (see "Hero, wide screens"). */
+.hf-bike{right:0;height:min(calc(100% - 92px),calc(var(--side)*1.3));aspect-ratio:1/1;transform-origin:100% 100%;
+  --wt:clamp(0,(var(--p,0) - .18)/.16,1);
+  transform:translateY(calc(var(--wt)*var(--wy,0px))) scale(calc(1 + var(--wt)*(var(--ws,1.03) - 1)))}
+.hf-run{left:0;height:min(calc(100% - 92px),calc((var(--side) + 60px)*1.241));aspect-ratio:1856/2304;transform-origin:0% 100%;
+  --wt:clamp(0,(var(--p,0) - .18)/.16,1);
+  transform:translateY(calc(var(--wt)*var(--wy,0px))) scale(calc(1 + var(--wt)*(var(--ws,1.03) - 1)))}
 .hf>img{-webkit-mask-composite:source-in;mask-composite:intersect}
 /* both athletes stand on a ground close to the page's, so only short fades */
 .hf-bike>img{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10%),linear-gradient(180deg,transparent 0,#000 3%,#000 93%,transparent);
@@ -577,6 +582,11 @@ html:not(.m) .hf svg{display:none}
 html:not(.m) .he{display:none}
 /* .ln is a 30ch box; centred text needs the box centred too */
 .he .ln{margin-left:auto;margin-right:auto}
+/* .he lies over the headline's buttons while it is invisible: it must not take
+   their clicks. Its own button wakes up once the headline is gone. */
+.he{pointer-events:none}
+.he-cta{margin-top:22px;padding:12px 22px;font-size:15px}
+.past .he .he-cta{pointer-events:auto}
 /* 11.9em is the wider line, "starts with one change": the line never breaks inside itself. */
 .hero h1{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:min(clamp(32px,min(3.4vw,6svh),64px),calc(var(--cw)/11.9));line-height:1.02;letter-spacing:-.02em;margin:0 0 16px}
 .hero h1 .accent{color:var(--c-coral)}
@@ -612,15 +622,27 @@ html.in-hero .rail{opacity:0;pointer-events:none}
   /* On scroll the runner grows to fill the screen under the line, then gives
      way to the rider: side by side they are too small to read. --zx/--zy/--zs
      are set by the script from the screen (see "Hero, tall screens"). */
-  .hero{--len:3.2}
+  .hero{--len:3.8}
   .hf-run{left:calc(50% - var(--hfw)/2);transform-origin:50% 50%;
     --zt:clamp(0,(var(--p,0) - .2)/.12,1);
     transform:translate(calc(var(--zt)*var(--zx,0px)),calc(var(--zt)*var(--zy,0px))) scale(calc(1 + var(--zt)*(var(--zs,1) - 1)));
-    opacity:calc(1 - clamp(0,(var(--p,0) - .7)/.06,1))}
+    opacity:calc(1 - clamp(0,(var(--p,0) - .6)/.06,1))}
   .hf-bike{right:calc(50% - var(--hfw)/2);transform-origin:50% 50%;
-    --zt:clamp(0,(var(--p,0) - .7)/.1,1);
+    --zt:clamp(0,(var(--p,0) - .6)/.1,1);
     transform:translate(calc(var(--zt)*var(--zx,0px)),calc(var(--zt)*var(--zy,0px))) scale(calc(1 + var(--zt)*(var(--zs,1) - 1)));
-    opacity:max(calc(1 - clamp(0,(var(--p,0) - .2)/.06,1)),clamp(0,(var(--p,0) - .7)/.06,1))}
+    opacity:max(calc(1 - clamp(0,(var(--p,0) - .2)/.06,1)),clamp(0,(var(--p,0) - .6)/.06,1))}
+  /* Arrive, then get measured: the runner's skeleton draws .2-.36 and its chips
+     come in .36-.44; the rider lands at .7, skeleton .7-.78, chips .78-.84.
+     --a runs .14-.47 on both; it is remapped into each athlete's window. */
+  .hf-run .bone{stroke-dashoffset:calc(1 - clamp(0,(var(--p,1) - (.2 + (var(--a) - .14)*.48))/.05,1))}
+  .hf-run .jt{opacity:clamp(0,(var(--p,1) - (.2 + (var(--a) - .14)*.48))/.03,1)}
+  .hf-run .hf-ov{opacity:clamp(0,(var(--p,1) - .36)/.08,1)}
+  .hf-run svg{opacity:calc(1 - clamp(0,(var(--p,0) - .44)/.04,1))}
+  .hf-bike .bone{stroke-dashoffset:calc(1 - clamp(0,(var(--p,1) - (.7 + (var(--a) - .14)*.24))/.04,1))}
+  .hf-bike .jt{opacity:clamp(0,(var(--p,1) - (.7 + (var(--a) - .14)*.24))/.03,1)}
+  .hf-bike .hf-ov{opacity:clamp(0,(var(--p,1) - .78)/.06,1)}
+  .hf-bike svg{opacity:calc(1 - clamp(0,(var(--p,0) - .84)/.04,1))}
+  .hf-run,.hf-bike{--ws:1;--wy:0px}
   html:not(.m) .hf-run,html:not(.m) .hf-bike{transform:none;opacity:1}
   .hf-run>img{-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 12%),linear-gradient(180deg,transparent 0,#000 10%,#000 92%,transparent);
     mask-image:linear-gradient(270deg,transparent 0,#000 12%),linear-gradient(180deg,transparent 0,#000 10%,#000 92%,transparent)}
@@ -1523,15 +1545,16 @@ footer{background:var(--g)}
             <a class="goal-btn" id="goalRace" href="/app?goal=race"><span>Check my position before a race</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             <a class="goal-btn" id="goalRun" href="/app?goal=run"><span>Improve my running form</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           </div>
-          <div class="hero-cta"><a class="btn btn-accent btn-lg" id="heroGo" href="/app">Analyze my video free</a><a class="btn btn-ghost btn-lg" id="heroSample" href="/examples/bike-road" data-sample="bike-road">See a sample report</a></div>
+          <div class="hero-cta"><a class="btn btn-accent btn-lg" id="heroGo" href="/app">Analyze my video free</a><a class="btn btn-ghost btn-lg" id="heroSample" href="/examples/bike-road" data-sample="bike-road" data-sample-open>See a sample report</a></div>
           <p class="trust"><span>Phone clip or one photo</span><i></i><span><!--FREE-LIMIT--> free analyses / month</span></p>
         </div>
       </div>
 
-      <div class="he" aria-hidden="true">
+      <div class="he">
         <p class="kick">One run · one ride</p>
         <p class="h">Every joint<br><span class="accent">Measured</span></p>
         <p class="ln">The same overlay your clip gets, on a run and on a ride.</p>
+        <a class="btn btn-ghost he-cta" href="/examples/bike-road" data-sample="bike-road" data-sample-open>See a sample report</a>
       </div>
       <p class="scroll-cue" aria-hidden="true">Scroll</p>
     </div>
@@ -2452,8 +2475,8 @@ footer{background:var(--g)}
 
 /* Sample report window. No JS, or no <dialog>: the link opens the page itself. */
 (function(){
-  var dlg=document.getElementById('sampleDlg'), btn=document.getElementById('heroSample');
-  if(!dlg||!btn||typeof dlg.showModal!=='function') return;
+  var dlg=document.getElementById('sampleDlg'), btns=[].slice.call(document.querySelectorAll('[data-sample-open]'));
+  if(!dlg||!btns.length||typeof dlg.showModal!=='function') return;
   var frame=document.getElementById('sdlgFrame'), body=frame.parentNode, full=document.getElementById('sdlgFull');
   var tabs=[].slice.call(dlg.querySelectorAll('.sdlg-tabs button'));
   function track(n,p){ try{ if(window.flappAnalytics) window.flappAnalytics.capture(n,p||{}); }catch(e){} }
@@ -2473,19 +2496,64 @@ footer{background:var(--g)}
     full.href='/examples/'+slug;
     if(frame.dataset.slug!==slug){ body.classList.remove('ready'); frame.dataset.slug=slug; frame.src='/examples/'+slug; }
   }
-  btn.addEventListener('click',function(e){
+  btns.forEach(function(btn){ btn.addEventListener('click',function(e){
     if(e.metaKey||e.ctrlKey||e.shiftKey) return;
     e.preventDefault();
     show(btn.dataset.sample||'bike-road');
     document.documentElement.classList.add('sdlg-on');
     dlg.showModal();
-    track('landing_sample_open',{sample:frame.dataset.slug});
-  });
+    track('landing_sample_open',{sample:frame.dataset.slug, from:btn.id||'overlay'});
+  }); });
   tabs.forEach(function(t){ t.addEventListener('click',function(){ show(t.dataset.sample); track('landing_sample_tab',{sample:t.dataset.sample}); }); });
   dlg.querySelector('.sdlg-x').addEventListener('click',function(){ dlg.close(); });
   /* a click on the dimmed page around the window closes it */
   dlg.addEventListener('click',function(e){ if(e.target===dlg) dlg.close(); });
   dlg.addEventListener('close',function(){ document.documentElement.classList.remove('sdlg-on'); });
+})();
+
+/* Hero, wide screens: how far each athlete may grow toward the middle. Each
+   figure grows from its outer foot corner; the boxes below are where its head
+   and hands sit, as fractions of the frame, and none of them may reach the
+   line's text. Up to 1.3x, and down by up to 9% if that buys more. */
+(function(){
+  var pin=document.querySelector('#heroScene .pin'), he=pin&&pin.querySelector('.he');
+  if(!pin||!he||!window.matchMedia) return;
+  var tall=matchMedia('(max-aspect-ratio:13/10),(max-width:899px)');
+  /* top: where the head starts, as a fraction of the frame; it must stay under the nav */
+  var FIG={'hf-run':{o:[0,1],top:.09,boxes:[[.55,.1,.77,.45]]},'hf-bike':{o:[1,1],top:.08,boxes:[[.16,.09,.39,.26],[.09,.26,.2,.36]]}};
+  var NAV=96;
+  function rects(){
+    var p=pin.getBoundingClientRect();
+    /* the ink, not the boxes: a <p> is as wide as the column, its text is not */
+    return [].slice.call(he.children).map(function(c){ var g=document.createRange(); g.selectNodeContents(c); var r=g.getBoundingClientRect(); return [r.left-p.left-14,r.top-p.top-10,r.right-p.left+14,r.bottom-p.top+10]; });
+  }
+  function hit(a,b){ return a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]; }
+  function fit(){
+    var figs=[].slice.call(pin.querySelectorAll('.hf'));
+    figs.forEach(function(f){ f.style.removeProperty('--ws'); f.style.removeProperty('--wy'); });
+    if(tall.matches) return;
+    var text=rects();
+    figs.forEach(function(f){
+      var k=f.classList.contains('hf-run')?'hf-run':'hf-bike', d=FIG[k], w=f.offsetWidth, h=f.offsetHeight, x0=f.offsetLeft, y0=f.offsetTop;
+      var ox=x0+d.o[0]*w, oy=y0+d.o[1]*h, best=[1.03,0];
+      for(var s=1.3;s>1.03;s-=.01){
+        var done=false;
+        for(var dy=0;dy<=.09*h;dy+=.015*h){
+          if(oy+(y0+d.top*h-oy)*s+dy<NAV) continue;
+          var ok=d.boxes.every(function(b){
+            var bx=[ox+(x0+b[0]*w-ox)*s, oy+(y0+b[1]*h-oy)*s+dy, ox+(x0+b[2]*w-ox)*s, oy+(y0+b[3]*h-oy)*s+dy];
+            return !text.some(function(t){ return hit(bx,t); });
+          });
+          if(ok){ best=[s,dy]; done=true; break; }
+        }
+        if(done) break;
+      }
+      f.style.setProperty('--ws',best[0].toFixed(3));
+      f.style.setProperty('--wy',best[1].toFixed(1)+'px');
+    });
+  }
+  fit(); addEventListener('resize',fit); addEventListener('load',fit);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
 })();
 
 /* Hero, tall screens: where each athlete grows to. The box under the line
