@@ -812,29 +812,26 @@ html:not(.m) .bk .credit{position:static;margin:8px 16px}
 .aero-ctl output{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:42px;letter-spacing:-.02em;color:#fff}
 .aero-ctl input[type=range]{width:100%;height:44px;margin:6px 0 2px;accent-color:var(--c-coral);cursor:ew-resize}
 .aero-ends{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:11px;color:var(--w2)}
-/* The rider beside the calculator (2026-11-16): the torso turns about the hip
-   as the slider moves, the pads rise with it, the legs keep pedalling. The
-   dashed torso is the Kona pros' median; the wedge between is the extra air. */
-.aero-fig{margin:0 0 6px}
-.aero-fig svg{display:block;width:100%;height:auto;overflow:visible}
-.af-bike circle,.af-bike path{fill:none;stroke:rgba(244,243,239,.32);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.af-bike .af-rim{stroke:rgba(244,243,239,.12);stroke-width:7}
-.af-bike .af-ring{stroke:rgba(244,243,239,.28)}
-#afCock{stroke:rgba(244,243,239,.6);stroke-width:2.6}
-.af-wedge{fill:rgba(241,85,63,.22);stroke:none;transition:fill .2s}
-.af-ghost line,.af-ghost circle{fill:none;stroke:rgba(244,243,239,.55);stroke-width:1.6;stroke-dasharray:4 4}
-.af-far{stroke:rgba(61,255,110,.28);stroke-width:3;stroke-linecap:round}
-.af-ref{stroke:rgba(244,243,239,.4);stroke-width:1.2;stroke-dasharray:3 4}
-.af-arc{fill:none;stroke-width:3;stroke-linecap:round}
-.af-sk line{stroke:#3DFF6E;stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(30,190,80,.55))}
-.af-face{fill:none;stroke:#3DFF6E;stroke-width:3}
-.af-helm{fill:#1B1F27;stroke:rgba(244,243,239,.75);stroke-width:1.6;stroke-linejoin:round}
-.af-j circle{fill:#3DFF6E;stroke:#08090C;stroke-width:1.5}
-.af-chip rect{fill:rgba(20,23,29,.9);stroke:rgba(255,255,255,.2)}
-.af-chip line{stroke:rgba(236,239,243,.85);stroke-width:1.3}
-.af-cl{font:500 10.5px 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.04em;fill:#E9ECF1}
-.af-cv{font:700 17px 'IBM Plex Sans',system-ui,sans-serif;fill:#58EE80}
-.af-tag{font:10.5px var(--f-mono,ui-monospace,monospace);fill:var(--w2);text-anchor:middle}
+/* The rider beside the calculator (2026-11-17): one AI-generated still per
+   degree (Nano Banana edits of one base, in-betweens by optical flow), each
+   one's trunk measured by Flapp. The slider crossfades the two nearest
+   frames; the overlay is the app's trunk reading. Dashed: the pros' median. */
+.aero-fig{position:relative;margin:0 0 6px;border-radius:12px;overflow:hidden;aspect-ratio:1100/908;background:#14171D}
+.af-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.af-ph img.on{opacity:1}
+.aero-fig svg{position:absolute;inset:0;width:100%;height:100%}
+.af-wedge{fill:rgba(241,85,63,.28);stroke:none}
+.af-ghost{stroke:#fff;stroke-width:4;stroke-dasharray:14 12;stroke-linecap:round;opacity:.9}
+.af-ref{stroke:rgba(255,255,255,.85);stroke-width:3;stroke-dasharray:8 10}
+.af-arc{fill:none;stroke-width:7;stroke-linecap:round}
+.af-t{stroke:#3DFF6E;stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(30,190,80,.6))}
+.af-j{fill:#3DFF6E;stroke:#08090C;stroke-width:3}
+.af-chip rect{fill:rgba(20,23,29,.88);stroke:rgba(255,255,255,.25);stroke-width:2}
+.af-chip line{stroke:rgba(236,239,243,.9);stroke-width:2.5}
+.af-cl{font:600 22px 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.06em;fill:#E9ECF1}
+.af-cv{font:700 36px 'IBM Plex Sans',system-ui,sans-serif;fill:#58EE80}
+.af-cap{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 8px;background:linear-gradient(transparent,rgba(8,9,12,.75));font:10.5px var(--f-mono,ui-monospace,monospace);color:rgba(244,243,239,.8);text-align:right}
+.aero-ends span:nth-child(2){color:#fff}
 .aero-dist{display:flex;gap:8px;margin-top:22px}
 .aero-dist button{flex:1;min-height:44px;background:transparent;border:1px solid rgba(255,255,255,.3);border-radius:var(--radius-btn);color:#fff;font-family:var(--f-mono);font-size:13px;cursor:pointer;transition:background-color .15s ease-out,border-color .15s ease-out}
 .aero-dist button:hover{border-color:#fff}
@@ -1638,32 +1635,22 @@ footer{background:var(--g)}
       </div>
       <div class="aero-ctl">
         <figure class="aero-fig" aria-hidden="true">
-          <svg id="aeroFig" viewBox="0 0 440 262">
-            <g class="af-bike">
-              <circle cx="88" cy="196" r="60"/><circle cx="88" cy="196" r="52" class="af-rim"/>
-              <circle cx="338" cy="196" r="60"/><circle cx="338" cy="196" r="52" class="af-rim"/>
-              <path d="M190 200 L160 104 M150 102 H182 M170 108 L300 120 M190 200 L308 152 M300 120 L308 152 L338 196 M190 200 L88 196 L164 112"/>
-              <circle cx="190" cy="200" r="13" class="af-ring"/>
-              <path id="afCock" d=""/>
-            </g>
+          <div class="af-ph"><img src="media/v3/aero/aero-17.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="17"><img src="media/v3/aero/aero-18.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="18"><img src="media/v3/aero/aero-19.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="19"><img src="media/v3/aero/aero-20.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="20"><img src="media/v3/aero/aero-21.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="21"><img src="media/v3/aero/aero-22.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="22"><img src="media/v3/aero/aero-23.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="23"><img src="media/v3/aero/aero-24.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="24"><img src="media/v3/aero/aero-25.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="25"><img src="media/v3/aero/aero-26.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="26"><img src="media/v3/aero/aero-27.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="27"><img src="media/v3/aero/aero-28.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="28"><img src="media/v3/aero/aero-29.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="29"><img src="media/v3/aero/aero-30.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="30" class=on></div>
+          <svg id="aeroFig" viewBox="0 0 1100 908">
             <path id="afWedge" class="af-wedge" d=""/>
-            <g class="af-ghost"><line id="afGT" x1="0" y1="0" x2="0" y2="0"/><circle id="afGH" r="14"/></g>
-            <line id="afFar1" class="af-far"/><line id="afFar2" class="af-far"/>
-            <line class="af-ref" id="afRef"/>
+            <line id="afGhost" class="af-ghost"/>
+            <line id="afRef" class="af-ref"/>
             <path id="afArc" class="af-arc" d=""/>
-            <g class="af-sk">
-              <line id="afT"/><line id="afU"/><line id="afF"/><line id="afTh"/><line id="afSh"/><line id="afFt"/>
-            </g>
-            <circle id="afFace" class="af-face" r="9"/><path id="afHelm" class="af-helm" d=""/>
-            <g class="af-j" id="afJ"></g>
-            <g id="afChip" class="af-chip"><line id="afLead"/><rect id="afCR" rx="7" width="118" height="30"/>
+            <line id="afT" class="af-t"/>
+            <circle id="afH" class="af-j" r="9"/><circle id="afS" class="af-j" r="9"/>
+            <g id="afChip" class="af-chip"><line id="afLead"/><rect id="afCR" rx="14" width="236" height="60"/>
               <text id="afCL" class="af-cl">TRUNK</text><text id="afCV" class="af-cv">30°</text></g>
-            <text class="af-tag" x="300" y="254" id="afTag">dashed: Kona pros' median 20°</text>
           </svg>
+          <figcaption class="af-cap">AI-generated rider · trunk measured on each frame by Flapp · dashed: Kona pros' median 20°</figcaption>
         </figure>
         <label for="aeroTrunk">Your trunk angle <output id="aeroOut" for="aeroTrunk">30°</output></label>
-        <input type="range" id="aeroTrunk" min="20" max="33" step="1" value="30">
-        <div class="aero-ends"><span>20° pros' median</span><span>33° road drops</span></div>
+        <input type="range" id="aeroTrunk" min="17" max="30" step="1" value="30">
+        <div class="aero-ends"><span>17° flattest</span><span>20° pros' median</span><span>30°</span></div>
         <div class="aero-dist" role="group" aria-label="Race distance">
           <button type="button" data-km="40" aria-pressed="false">40 km</button>
           <button type="button" data-km="90" aria-pressed="true">90 km</button>
@@ -2693,64 +2680,50 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   function track(){ try{ if(window.flappAnalytics) window.flappAnalytics.capture('landing_aero_tool',{trunk:+input.value,km:km}); }catch(e){} }
 
-  /* the rider: see .aero-fig */
-  var fig=document.getElementById('aeroFig'), figA=+input.value, figGoal=figA, phi=0.6, last=0, running=false;
+  /* the rider: see .aero-fig. FR = hip and shoulder per degree, in the
+     frames' own pixels, from Flapp's reading of each frame. */
+  var FR={"17":[284.2,448.3,658.8,334.1],"18":[285.6,451.1,655.1,331.5],"19":[287.0,453.9,651.3,328.9],"20":[288.3,456.7,647.6,326.3],"21":[290.4,460.0,644.4,324.2],"22":[295.5,465.2,644.1,324.4],"23":[294.5,466.2,644.2,317.5],"24":[291.9,466.1,644.5,308.9],"25":[286.8,464.2,627.5,305.4],"26":[290.4,465.4,628.1,300.9],"27":[294.1,466.8,628.5,296.6],"28":[297.9,468.1,629.0,292.1],"29":[301.6,469.4,629.5,287.7],"30":[304.3,470.3,629.9,284.6]};
+  var LO=17, HI=30;
+  var fig=document.getElementById('aeroFig'), imgs=[].slice.call(document.querySelectorAll('.af-ph img'));
+  var figA=+input.value, figGoal=figA, last=0, running=false;
   var $=function(id){ return document.getElementById(id); };
-  var H=[166,92], BB=[190,200], CR=30, L1=72, L2=72, TOR=95, UA=55, FA=50;
   function ln(el,a,b){ el.setAttribute('x1',a[0].toFixed(1)); el.setAttribute('y1',a[1].toFixed(1)); el.setAttribute('x2',b[0].toFixed(1)); el.setAttribute('y2',b[1].toFixed(1)); }
-  function add(a,b,k){ return [a[0]+b[0]*(k||1), a[1]+b[1]*(k||1)]; }
-  function leg(ph){
-    var p=[BB[0]+CR*Math.cos(ph), BB[1]+CR*Math.sin(ph)], dx=p[0]-H[0], dy=p[1]-H[1], d=Math.min(Math.hypot(dx,dy),L1+L2-.01);
-    var al=Math.acos((L1*L1+d*d-L2*L2)/(2*L1*d)), b=Math.atan2(dy,dx), k1=b-al, k2=b+al;
-    var ka=[H[0]+L1*Math.cos(k1),H[1]+L1*Math.sin(k1)], kb=[H[0]+L1*Math.cos(k2),H[1]+L1*Math.sin(k2)];
-    var k=ka[0]>kb[0]?ka:kb, an=[p[0]-9,p[1]-9], toe=[p[0]+15,p[1]+1];
-    return {k:k,a:an,t:toe};
+  function pts(a){
+    var i=Math.max(LO,Math.min(HI-1,Math.floor(a))), t=Math.max(0,Math.min(1,a-i)), p=FR[i], q=FR[i+1];
+    return p.map(function(v,k){ return v+(q[k]-v)*t; });
   }
-  function torso(a){ var r=a*Math.PI/180, u=[Math.cos(r),-Math.sin(r)], n=[-Math.sin(r),-Math.cos(r)], S=add(H,u,TOR); return {u:u,n:n,S:S}; }
   function frame(){
-    var a=figA, T=torso(a), G=torso(20), S=T.S, u=T.u, n=T.n;
-    var E=add(S,[-n[0],-n[1]],UA), W=add(E,[Math.cos(.26),-Math.sin(.26)],FA);
-    ln($('afT'),H,S); ln($('afU'),S,E); ln($('afF'),E,W);
-    var C=[S[0]+u[0]*24, S[1]+u[1]*24-10], GC=[G.S[0]+G.u[0]*24, G.S[1]+G.u[1]*24-10];
-    ln($('afGT'),H,G.S); $('afGH').setAttribute('cx',GC[0].toFixed(1)); $('afGH').setAttribute('cy',GC[1].toFixed(1));
-    $('afWedge').setAttribute('d', a>20.5 ? 'M'+H+' L'+G.S+' L'+S+' Z' : '');
-    var tl=[C[0]-u[0]*34, C[1]-u[1]*34-4], P2=function(x,y){ return (C[0]+x).toFixed(1)+' '+(C[1]+y).toFixed(1); };
-    $('afHelm').setAttribute('d','M'+P2(14,3)+' C'+P2(16,-12)+' '+P2(4,-17)+' '+P2(-6,-15)+' L'+tl[0].toFixed(1)+' '+tl[1].toFixed(1)+' L'+P2(-8,2)+' C'+P2(-2,6)+' '+P2(8,6)+' '+P2(14,3)+' Z');
-    $('afFace').setAttribute('cx',(C[0]+5).toFixed(1)); $('afFace').setAttribute('cy',(C[1]+6).toFixed(1));
-    var pad=[E[0]+4,E[1]+7];
-    $('afCock').setAttribute('d','M300 120 L'+pad[0].toFixed(1)+' 117 L'+pad[0].toFixed(1)+' '+pad[1].toFixed(1)+' M'+(pad[0]-11).toFixed(1)+' '+pad[1].toFixed(1)+' H'+(pad[0]+11).toFixed(1)+
-      ' M'+pad[0].toFixed(1)+' '+pad[1].toFixed(1)+' L'+(W[0]+10).toFixed(1)+' '+(W[1]+2).toFixed(1));
-    var L=leg(phi), R=leg(phi+Math.PI);
-    ln($('afFar1'),H,R.k); ln($('afFar2'),R.k,R.a);
-    ln($('afTh'),H,L.k); ln($('afSh'),L.k,L.a); ln($('afFt'),L.a,L.t);
-    ln($('afRef'),H,[H[0]+70,H[1]]);
-    var st=a<=22.2?'#58EE80':a<27.1?'#FFBF48':'#FF6458', r=a*Math.PI/180, ar=40;
-    var arc=$('afArc'); arc.setAttribute('d','M'+(H[0]+ar)+' '+H[1]+' A'+ar+' '+ar+' 0 0 0 '+(H[0]+ar*Math.cos(r)).toFixed(1)+' '+(H[1]-ar*Math.sin(r)).toFixed(1)); arc.style.stroke=st;
-    var js='', pts=[H,S,E,W,L.k,L.a];
-    for(var i=0;i<pts.length;i++) js+='<circle cx="'+pts[i][0].toFixed(1)+'" cy="'+pts[i][1].toFixed(1)+'" r="4.5"/>';
-    $('afJ').innerHTML=js;
-    var cx=16, cy=40; $('afCR').setAttribute('x',cx); $('afCR').setAttribute('y',cy);
-    $('afCL').setAttribute('x',cx+12); $('afCL').setAttribute('y',cy+19.5);
-    $('afCV').setAttribute('x',cx+66); $('afCV').setAttribute('y',cy+21.5); $('afCV').textContent=Math.round(a)+'°'; $('afCV').style.fill=st;
-    ln($('afLead'),[cx+118,cy+15],[H[0]-6,H[1]-4]);
+    var a=Math.max(LO,Math.min(HI,figA)), lo=Math.floor(a), fr=a-lo;
+    imgs.forEach(function(im){ var d=+im.dataset.a; im.style.opacity=d===lo?1:(d===lo+1?fr.toFixed(3):0); });
+    var p=pts(a), H=[p[0],p[1]], S=[p[2],p[3]], L=Math.hypot(S[0]-H[0],S[1]-H[1]);
+    /* the line is drawn at the frame's own measured angle, so it sits on the back */
+    var r=20*Math.PI/180, G=[H[0]+L*Math.cos(r),H[1]-L*Math.sin(r)];
+    ln($('afT'),H,S); ln($('afGhost'),H,G); ln($('afRef'),H,[H[0]+L*1.05,H[1]]);
+    $('afH').setAttribute('cx',H[0].toFixed(1)); $('afH').setAttribute('cy',H[1].toFixed(1));
+    $('afS').setAttribute('cx',S[0].toFixed(1)); $('afS').setAttribute('cy',S[1].toFixed(1));
+    $('afWedge').setAttribute('d', a>20.5 ? 'M'+H[0].toFixed(1)+' '+H[1].toFixed(1)+' L'+G[0].toFixed(1)+' '+G[1].toFixed(1)+' L'+S[0].toFixed(1)+' '+S[1].toFixed(1)+' Z' : '');
+    var st=a<=22.2?'#58EE80':a<27.1?'#FFBF48':'#FF6458', ta=Math.atan2(H[1]-S[1],S[0]-H[0]), ar=L*.42;
+    var arc=$('afArc'); arc.setAttribute('d','M'+(H[0]+ar).toFixed(1)+' '+H[1].toFixed(1)+' A'+ar.toFixed(1)+' '+ar.toFixed(1)+' 0 0 0 '+(H[0]+ar*Math.cos(ta)).toFixed(1)+' '+(H[1]-ar*Math.sin(ta)).toFixed(1)); arc.style.stroke=st;
+    var cx=28, cy=28; $('afCR').setAttribute('x',cx); $('afCR').setAttribute('y',cy);
+    $('afCL').setAttribute('x',cx+24); $('afCL').setAttribute('y',cy+38);
+    $('afCV').setAttribute('x',cx+134); $('afCV').setAttribute('y',cy+43); $('afCV').textContent=Math.round(a)+'°'; $('afCV').style.fill=st;
+    ln($('afLead'),[cx+236,cy+30],[H[0]-12,H[1]-12]);
   }
   function tick(t){
-    if(!running) return;
     var dt=last?Math.min(50,t-last):16; last=t;
-    phi+=dt/1000*2*Math.PI*1.35;
-    figA+=(figGoal-figA)*Math.min(1,dt/90);
-    frame(); requestAnimationFrame(tick);
+    figA+=(figGoal-figA)*Math.min(1,dt/110);
+    if(Math.abs(figGoal-figA)<.01){ figA=figGoal; running=false; }
+    frame(); if(running) requestAnimationFrame(tick);
   }
   var still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function setFig(){ figGoal=+input.value; if(still||!running){ figA=figGoal; frame(); } }
+  function setFig(){ figGoal=+input.value; if(still){ figA=figGoal; frame(); return; } if(!running){ running=true; last=0; requestAnimationFrame(tick); } }
   input.addEventListener('input',setFig);
   if(fig){
     frame();
-    if(!still && 'IntersectionObserver' in window){
-      new IntersectionObserver(function(es){ es.forEach(function(e){
-        if(e.isIntersecting&&!running){ running=true; last=0; requestAnimationFrame(tick); }
-        else if(!e.isIntersecting){ running=false; }
-      }); }).observe(fig);
+    /* the frames come in once the tool is near, and all of them: a slide must never wait on the network */
+    if('IntersectionObserver' in window){
+      var io=new IntersectionObserver(function(es){ if(es[0].isIntersecting){ imgs.forEach(function(im){ im.loading='eager'; }); io.disconnect(); } },{rootMargin:'600px 0px'});
+      io.observe(fig);
     }
   }
   input.addEventListener('input',draw);
