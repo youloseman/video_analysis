@@ -559,6 +559,8 @@ html:not(.m) .hf svg{display:none}
 .he{position:absolute;left:0;right:0;top:clamp(110px,20svh,220px);
   opacity:clamp(0,(var(--p,0) - .56)/.12,1)}
 html:not(.m) .he{display:none}
+/* .ln is a 30ch box; centred text needs the box centred too */
+.he .ln{margin-left:auto;margin-right:auto}
 /* 11.9em is the wider line, "starts with one change": the line never breaks inside itself. */
 .hero h1{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:min(clamp(32px,min(3.4vw,6svh),64px),calc(var(--cw)/11.9));line-height:1.02;letter-spacing:-.02em;margin:0 0 16px}
 .hero h1 .accent{color:var(--c-coral)}
