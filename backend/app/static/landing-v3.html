@@ -185,7 +185,8 @@ h2.sec::after{content:"";display:block;width:72px;height:4px;border-radius:999px
 .nav-cta{margin-left:auto;display:flex;align-items:center;gap:12px}
 .nav-cta .login{color:rgba(255,255,255,.8);text-decoration:none;font-weight:700;font-size:14px}
 .nav-cta .login:hover{color:#fff}
-.nav .btn{padding:10px 20px;font-size:14px;border-radius:999px}
+.nav .btn{padding:10px 20px;font-size:14px;border-radius:999px;transition:opacity .15s ease-out}
+.nav:not(.cta) .nav-cta .btn{opacity:0;pointer-events:none}
 .nav-links a,.nav-cta a{white-space:nowrap}
 /* Between the phone and a full desktop the pill is too narrow for 26px gaps:
    tighten before anything wraps onto a second line. */
@@ -485,18 +486,26 @@ body{background:var(--g);overflow-x:clip}
 .tail{margin-top:clamp(28px,4vw,48px);display:flex;gap:18px;flex-wrap:wrap;align-items:center}
 .tail .plain{color:#fff;font-weight:600}
 
-/* ---------- Hero: a Kona frame, and the skeleton draws itself on it ---------- */
+/* ---------- Hero: a runner and a rider, the line between them ---------- */
+/* Wide screens: the runner bleeds off the left, the rider off the right, the
+   line sits in the middle over a dark pool. Both athletes are sized from the
+   room beside the column, so neither is lost behind the text. */
 .hero{background:var(--g);color:#fff;--len:2.5}
-.hero .pin{min-height:100svh;overflow:hidden}
+.hero .pin{min-height:100svh;overflow:hidden;--cw:clamp(440px,40vw,720px);--side:calc((100vw - var(--cw))/2)}
 html:not(.m) .hero .pin,html:not(.m) .bk .pin{position:relative}
-/* The photo bleeds off the right edge while the headline is up; once the
-   overlay comes in, it slides back so the angle chips (baked into the right
-   of hf-ov) are fully on screen. */
-.hf{position:absolute;bottom:0;right:calc(-.1*100svh);height:calc(100% - 40px);aspect-ratio:1000/950;margin:0;
-  transform:translateX(calc(clamp(0,(var(--p,0) - .42)/.14,1)*-13svh)) scale(calc(1 + var(--p,0)*.03));transform-origin:40% 100%;will-change:transform}
-.hf>img:not(.hf-chip){-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.4) 9%,#000 24%),linear-gradient(180deg,transparent 0,#000 11%,#000 90%,transparent);
-  mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.4) 9%,#000 24%),linear-gradient(180deg,transparent 0,#000 11%,#000 90%,transparent);
-  -webkit-mask-composite:source-in;mask-composite:intersect}
+.hero .pin::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse calc(var(--cw)*.62) 62% at 50% 42%,rgba(8,9,12,.78),rgba(8,9,12,.4) 60%,transparent 100%)}
+.hf{position:absolute;bottom:0;margin:0;will-change:transform}
+/* the rider's head sits ~30% into the frame: at 1.4x the side room it clears the column */
+.hf-bike{right:0;height:min(calc(100% - 92px),calc(var(--side)*1.4*.95));aspect-ratio:1000/950;
+  transform:scale(calc(1 + var(--p,0)*.03));transform-origin:85% 100%}
+.hf-run{left:0;height:min(calc(100% - 92px),calc((var(--side) + 40px)*1.3763));aspect-ratio:930/1280;
+  transform:scale(calc(1 + var(--p,0)*.03));transform-origin:15% 100%}
+.hf>img:not(.hf-chip){-webkit-mask-composite:source-in;mask-composite:intersect}
+.hf-bike>img:not(.hf-chip){-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.4) 9%,#000 24%),linear-gradient(180deg,transparent 0,#000 11%,#000 90%,transparent);
+  mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.4) 9%,#000 24%),linear-gradient(180deg,transparent 0,#000 11%,#000 90%,transparent)}
+.hf-run>img{-webkit-mask-image:linear-gradient(270deg,transparent 0,rgba(0,0,0,.5) 9%,#000 22%),linear-gradient(180deg,transparent 0,#000 9%,#000 90%,transparent);
+  mask-image:linear-gradient(270deg,transparent 0,rgba(0,0,0,.5) 9%,#000 22%),linear-gradient(180deg,transparent 0,#000 9%,#000 90%,transparent)}
 .hf .hf-chip{position:absolute;left:42.8%;top:7.79%;width:31.25%;height:auto;opacity:clamp(0,(var(--p,1) - .5)/.1,1)}
 .hf img{display:block;width:100%;height:100%;object-fit:cover}
 .hf .hf-ov{position:absolute;inset:0;opacity:clamp(0,(var(--p,1) - .5)/.1,1)}
@@ -507,50 +516,67 @@ html:not(.m) .hf svg{display:none}
   stroke-dashoffset:calc(1 - clamp(0,(var(--p,1) - var(--a))/.06,1))}
 .bone.gl{stroke:#1EBE50;stroke-width:8;opacity:.4}
 .jt{fill:#3DFF6E;opacity:clamp(0,(var(--p,1) - var(--a))/.03,1)}
-.hc,.he{position:relative;z-index:2;width:min(calc(100vw - 80svh - 6vw),660px);margin-left:clamp(24px,6vw,104px)}
-.hc{padding-top:clamp(92px,19svh,210px);
+.hc,.he{position:relative;z-index:2;width:var(--cw);margin:0 auto;text-align:center}
+.hc{padding-top:clamp(88px,13svh,170px);
   opacity:calc(1 - clamp(0,(var(--p,0) - .04)/.14,1));transform:translateY(calc(var(--p,0)*-70px))}
 .past .hc{pointer-events:none;visibility:hidden}
-.he{position:absolute;left:0;top:clamp(110px,22svh,240px);
+.he{position:absolute;left:0;right:0;top:clamp(110px,20svh,220px);
   opacity:clamp(0,(var(--p,0) - .56)/.12,1)}
 html:not(.m) .he{display:none}
-.hero h1{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:clamp(34px,min(3.9vw,6.4svh),74px);line-height:1;letter-spacing:-.02em;margin:0 0 16px}
+/* 11.9em is the wider line, "starts with one change": the line never breaks inside itself. */
+.hero h1{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:min(clamp(32px,min(3.4vw,6svh),64px),calc(var(--cw)/11.9));line-height:1.02;letter-spacing:-.02em;margin:0 0 16px}
 .hero h1 .accent{color:var(--c-coral)}
-.hero .sub{font-size:clamp(16px,1.5vw,20px);line-height:1.4;color:var(--w);margin-bottom:22px}
+.hero h1 .nw,.hero h1 .accent{white-space:nowrap}
+.hero .sub{font-size:clamp(16px,1.3vw,19px);line-height:1.45;color:var(--w);margin:0 auto 22px;max-width:34em}
+.hero .sub b{color:#fff}
 .goal-q{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--w2);margin-bottom:10px}
-.goal-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
-.goal-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:var(--radius-btn);
-  background:rgba(8,9,12,.62);border:1px solid rgba(255,255,255,.3);color:#fff;font-weight:600;font-size:14px;line-height:1.25;text-decoration:none;
+.goal-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;text-align:left}
+.goal-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:14px 16px;border-radius:var(--radius-btn);
+  background:#161618;border:1px solid rgba(255,255,255,.16);color:#fff;font-weight:600;font-size:15px;line-height:1.25;text-decoration:none;
   transition:background-color .15s ease-out,border-color .15s ease-out}
-.goal-btn:hover{background:rgba(8,9,12,.85);border-color:#fff}
-.goal-btn svg{flex:none;width:15px;height:15px;color:var(--c-coral)}
-.goal-alt{display:flex;gap:10px;flex-wrap:wrap;font-size:14px;margin-bottom:10px}
-.goal-alt a{color:#fff}
-.goal-alt i{width:1px;background:rgba(255,255,255,.3)}
-.trust{display:flex;gap:10px;flex-wrap:wrap;font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;color:var(--w2)}
+.goal-btn:hover,.goal-btn:focus-visible{background:#1D1D20;border-color:var(--c-coral)}
+.goal-btn svg{flex:none;width:16px;height:16px;color:var(--c-coral)}
+.hero-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.hero-cta .btn{white-space:nowrap;padding:14px 22px;font-size:15.5px}
+.trust{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;color:var(--w2)}
 .trust i{width:1px;background:rgba(255,255,255,.3)}
-.hf-credit{position:absolute;right:16px;bottom:12px;z-index:3;text-shadow:0 1px 3px #000}
+.hf-credit{position:absolute;bottom:12px;z-index:3;text-shadow:0 1px 3px #000}
+.hf-credit-bike{right:16px}
+.hf-credit-run{left:16px}
 .scroll-cue{position:absolute;left:50%;bottom:16px;z-index:3;transform:translateX(-50%);font-family:var(--f-mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--w2);
   opacity:calc(1 - clamp(0,var(--p,0)/.05,1))}
 html:not(.m) .scroll-cue{display:none}
-@media(max-aspect-ratio:13/10){
-  .hero .pin{--hfw:min(100vw,calc(100svh - 420px));--hfb:clamp(160px,21svh,204px)}
-  .hf{top:auto;left:50%;right:auto;bottom:var(--hfb);width:var(--hfw);height:auto;
-    transform:translateX(-50%) scale(calc(1 + var(--p,0)*.03));transform-origin:50% 100%}
-  .hf>img:not(.hf-chip){-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 10%,#000 92%,transparent),linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent);
-    mask-image:linear-gradient(180deg,transparent 0,#000 10%,#000 92%,transparent),linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent)}
+@media(max-width:1279px){.scroll-cue{display:none}}
+/* The chapter rail stays out of the first frame: it sat on the rider's chips. */
+.rail{transition:opacity .15s ease-out}
+html.in-hero .rail{opacity:0;pointer-events:none}
+/* Tall or narrow screens: the line on top, the ways in at the foot, and the
+   two athletes side by side between them at one height. */
+@media(max-aspect-ratio:13/10),(max-width:899px){
+  .hero .pin{--hfb:clamp(196px,27svh,236px);--hfw:min(100vw,calc((100svh - var(--hfb) - 290px)*1.78),760px);--hfh:calc(var(--hfw)/1.7792)}
+  .hero .pin::before{display:none}
+  .hf{bottom:var(--hfb);height:var(--hfh)}
+  .hf-run{left:calc(50% - var(--hfw)/2);transform-origin:50% 100%}
+  .hf-bike{right:calc(50% - var(--hfw)/2);transform-origin:50% 100%}
+  .hf-run>img{-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 12%),linear-gradient(180deg,transparent 0,#000 10%,#000 92%,transparent);
+    mask-image:linear-gradient(270deg,transparent 0,#000 12%),linear-gradient(180deg,transparent 0,#000 10%,#000 92%,transparent)}
+  .hf-bike>img:not(.hf-chip){-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10%),linear-gradient(180deg,transparent 0,#000 10%,#000 92%,transparent);
+    mask-image:linear-gradient(90deg,transparent 0,#000 10%),linear-gradient(180deg,transparent 0,#000 10%,#000 92%,transparent)}
   .hc,.he{width:auto;margin:0 16px}
   .hc{padding-top:78px;display:flex;flex-direction:column;min-height:100svh}
-  .he{top:84px;left:0;right:0}
-  .goal-wrap{margin-top:auto;padding-bottom:20px}
+  .he{top:84px}
+  .goal-wrap{margin-top:auto;padding-bottom:16px;position:relative;z-index:3}
   .goal-q,.trust{display:none}
-  .goal-btn{font-size:13px;padding:9px 11px}
-  .goal-alt{font-size:13px;margin:0}
-  .hero h1{font-size:clamp(30px,8.6vw,58px)}
-  .hero .sub{margin-bottom:0}
-  .hf-credit{left:16px;right:16px;bottom:var(--hfb);font-size:9px;letter-spacing:0;line-height:1.35;text-align:center}
+  .goal-row{gap:8px;margin-bottom:10px}
+  .goal-btn{font-size:14px;min-height:50px;padding:11px 12px}
+  .hero-cta{margin:0;flex-wrap:nowrap}
+  .hero-cta .btn{flex:1 1 0;min-width:0;padding:13px 10px;font-size:14.5px}
+  .hero h1{font-size:min(clamp(28px,8.2vw,56px),calc((100vw - 32px)/11.9))}
+  .hero .sub{margin-bottom:0;font-size:15.5px}
+  .hf-credit{bottom:calc(var(--hfb) + 4px);font-size:8.5px;letter-spacing:0;line-height:1.3}
+  .hf-credit-run{left:calc(50% - var(--hfw)/2 + 8px)}
+  .hf-credit-bike{right:calc(50% - var(--hfw)/2 + 8px);left:auto;max-width:calc(var(--hfw)*.5);text-align:right}
   .scroll-cue{display:none}
-  .goal-wrap{position:relative;z-index:3}
 }
 .hero-news{display:inline-flex;align-items:center;gap:8px;margin-bottom:16px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(8,9,12,.62);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:13px;font-weight:600;text-decoration:none;width:max-content;max-width:100%}
 .hero-news b{background:var(--c-coral);color:#14181F;font-family:var(--f-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:999px;font-weight:600}
@@ -1341,17 +1367,47 @@ footer{background:var(--g)}
   <a href="#coaches"><span>For coaches</span><i></i></a>
 </nav>
 <!-- ================= HERO ================= -->
-<!-- A Kona frame, and the page draws the measurement on it as the visitor
-     scrolls. The joints and the angles are the field study's hand-checked ones
+<!-- A runner and a Kona rider (2026-11-17: the page sells both sports, so
+     both are in the first frame), and the page draws the measurement on them as
+     the visitor scrolls. The rider: The joints and the angles are the field study's hand-checked ones
      (upload/field-study/kona2026/corrections/p17.json, backend/scripts/
      landing_v3_media.py); no score on him, the study never gave one. -->
 <header class="hero">
   <div class="scene" data-scene id="heroScene">
     <div class="pin">
-      <figure class="hf">
-        <img src="media/v3/kona-hero-raw-2000.webp" srcset="media/v3/kona-hero-raw-1200.webp 1200w, media/v3/kona-hero-raw-2000.webp 2000w" sizes="(max-aspect-ratio:13/10) 100vw, 100vh" width="2000" height="1900" fetchpriority="high"
+      <!-- The runner: a NYC Marathon frame, in ref/ like every photo whose rights
+           are open, so test_no_reference_photo_ships keeps it off prod, read by the app's photo pipeline as it stands,
+           drawn without the score header (scratchpad g16/render_run.py). -->
+      <figure class="hf hf-run">
+        <img src="media/v3/ref/hero-run-raw-930.webp" srcset="media/v3/ref/hero-run-raw-600.webp 600w, media/v3/ref/hero-run-raw-930.webp 930w" sizes="(max-aspect-ratio:13/10) 40vw, 36vw" width="930" height="1280" fetchpriority="high"
+             alt="An elite marathon runner side-on, mid-stride, at the New York City Marathon">
+        <img class="hf-ov" src="media/v3/ref/hero-run-ov-930.webp" srcset="media/v3/ref/hero-run-ov-600.webp 600w, media/v3/ref/hero-run-ov-930.webp 930w" sizes="(max-aspect-ratio:13/10) 40vw, 36vw" width="930" height="1280" loading="lazy"
+             alt="The same frame with Flapp's overlay: trunk lean 4 degrees, elbow 54, hip 137, knee 144, shin minus 3 at touchdown, ankle 102">
+        <svg viewBox="0 0 1000 1376" aria-hidden="true">
+          <line class="bone gl" pathLength="1" style="--a:0.140" x1="538" y1="362" x2="695" y2="463"/><line class="bone" pathLength="1" style="--a:0.140" x1="538" y1="362" x2="695" y2="463"/>
+          <line class="bone gl" pathLength="1" style="--a:0.182" x1="695" y1="463" x2="555" y2="518"/><line class="bone" pathLength="1" style="--a:0.182" x1="695" y1="463" x2="555" y2="518"/>
+          <line class="bone gl" pathLength="1" style="--a:0.224" x1="538" y1="362" x2="560" y2="678"/><line class="bone" pathLength="1" style="--a:0.224" x1="538" y1="362" x2="560" y2="678"/>
+          <line class="bone gl" pathLength="1" style="--a:0.266" x1="560" y1="678" x2="394" y2="883"/><line class="bone" pathLength="1" style="--a:0.266" x1="560" y1="678" x2="394" y2="883"/>
+          <line class="bone gl" pathLength="1" style="--a:0.308" x1="394" y1="883" x2="381" y2="1151"/><line class="bone" pathLength="1" style="--a:0.308" x1="394" y1="883" x2="381" y2="1151"/>
+          <line class="bone gl" pathLength="1" style="--a:0.350" x1="381" y1="1151" x2="419" y2="1193"/><line class="bone" pathLength="1" style="--a:0.350" x1="381" y1="1151" x2="419" y2="1193"/>
+          <line class="bone gl" pathLength="1" style="--a:0.392" x1="419" y1="1193" x2="246" y2="1223"/><line class="bone" pathLength="1" style="--a:0.392" x1="419" y1="1193" x2="246" y2="1223"/>
+          <line class="bone gl" pathLength="1" style="--a:0.434" x1="246" y1="1223" x2="381" y2="1151"/><line class="bone" pathLength="1" style="--a:0.434" x1="246" y1="1223" x2="381" y2="1151"/>
+          <circle class="jt" style="--a:0.140" cx="538" cy="362" r="7"/>
+          <circle class="jt" style="--a:0.140" cx="695" cy="463" r="7"/>
+          <circle class="jt" style="--a:0.182" cx="555" cy="518" r="7"/>
+          <circle class="jt" style="--a:0.224" cx="560" cy="678" r="7"/>
+          <circle class="jt" style="--a:0.266" cx="394" cy="883" r="7"/>
+          <circle class="jt" style="--a:0.308" cx="381" cy="1151" r="7"/>
+          <circle class="jt" style="--a:0.350" cx="419" cy="1193" r="7"/>
+          <circle class="jt" style="--a:0.392" cx="246" cy="1223" r="7"/>
+        </svg>
+      </figure>
+      <p class="credit hf-credit hf-credit-run">Reference photo · rights pending</p>
+
+      <figure class="hf hf-bike">
+        <img src="media/v3/kona-hero-raw-2000.webp" srcset="media/v3/kona-hero-raw-1200.webp 1200w, media/v3/kona-hero-raw-2000.webp 2000w" sizes="(max-aspect-ratio:13/10) 60vw, 50vw" width="2000" height="1900" fetchpriority="high"
              alt="A professional triathlete on a time-trial bike at the Ironman World Championship 2026, side-on">
-        <img class="hf-ov" src="media/v3/kona-hero-ov-2000.webp" srcset="media/v3/kona-hero-ov-1200.webp 1200w, media/v3/kona-hero-ov-2000.webp 2000w" sizes="(max-aspect-ratio:13/10) 100vw, 100vh" width="2000" height="1900" loading="lazy"
+        <img class="hf-ov" src="media/v3/kona-hero-ov-2000.webp" srcset="media/v3/kona-hero-ov-1200.webp 1200w, media/v3/kona-hero-ov-2000.webp 2000w" sizes="(max-aspect-ratio:13/10) 60vw, 50vw" width="2000" height="1900" loading="lazy"
              alt="The same frame with Flapp's overlay: trunk 21 degrees, shoulder 86, elbow 86, forearm tilt 21, helmet 18 percent above the back">
         <img class="hf-chip" src="media/v3/kona-hero-chip.webp" width="625" height="102" loading="lazy" alt="">
         <svg viewBox="0 0 1000 950" aria-hidden="true">
@@ -1374,14 +1430,14 @@ footer{background:var(--g)}
           <circle class="jt" style="--a:.3" cx="181" cy="313" r="5"/>
         </svg>
       </figure>
-      <p class="credit hf-credit">Photo: Scott Flathouse (<a href="https://www.instagram.com/scottflathousephoto/" rel="noopener">@scottflathousephoto</a>) · <a href="https://www.scottflathousephoto.com/events/" rel="noopener">scottflathousephoto.com/events</a></p>
+      <p class="credit hf-credit hf-credit-bike">Photo: Scott Flathouse (<a href="https://www.instagram.com/scottflathousephoto/" rel="noopener">@scottflathousephoto</a>) · <a href="https://www.scottflathousephoto.com/events/" rel="noopener">scottflathousephoto.com/events</a></p>
 
       <div class="hc">
         <div>
           <a class="hero-news" href="#pr-swim"><b>New</b>Swim stroke reviews by a pro triathlete
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-          <h1>Faster and pain-free<br><span class="accent">starts with one change</span></h1>
-          <p class="sub">Film <b>10 seconds</b> from the side. Get <b>the one change</b> that matters.</p>
+          <h1><span class="nw">Faster and pain-free</span><br><span class="accent">starts with one change</span></h1>
+          <p class="sub"><b>Running form</b> and <b>bike fit</b>, measured from a 10-second clip filmed side-on. Get <b>the one change</b> that matters.</p>
         </div>
         <div class="goal-wrap">
           <!-- Ways in, by problem: each lands in the app with ?goal=, so PostHog
@@ -1393,15 +1449,15 @@ footer{background:var(--g)}
             <a class="goal-btn" id="goalRace" href="/app?goal=race"><span>Check my position before a race</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             <a class="goal-btn" id="goalRun" href="/app?goal=run"><span>Improve my running form</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           </div>
-          <p class="goal-alt"><a id="heroGo" href="/app">Just looking - open the app</a><i></i><a href="#report">See a real report</a></p>
+          <div class="hero-cta"><a class="btn btn-accent btn-lg" id="heroGo" href="/app">Analyze my video free</a><a class="btn btn-ghost btn-lg" href="#report">See a sample report</a></div>
           <p class="trust"><span>Phone clip or one photo</span><i></i><span><!--FREE-LIMIT--> free analyses / month</span></p>
         </div>
       </div>
 
       <div class="he" aria-hidden="true">
-        <p class="kick">One frame · Kona 2026</p>
+        <p class="kick">One run · one ride</p>
         <p class="h">Every joint<br><span class="accent">Measured</span></p>
-        <p class="ln">The same overlay your clip gets. Every point on this pro checked by hand.</p>
+        <p class="ln">The same overlay your clip gets, on a run and on a ride.</p>
       </div>
       <p class="scroll-cue" aria-hidden="true">Scroll</p>
     </div>
@@ -2300,11 +2356,17 @@ footer{background:var(--g)}
 /* Nav: heavier shadow once the page scrolls. */
 (function(){
   var nav=document.getElementById('nav');
-  var on=false;
-  addEventListener('scroll',function(){
-    var s=scrollY>10;
+  var on=false, cta=null;
+  /* One filled button on screen: the hero has its own, so the nav's waits
+     until the hero's has scrolled away. */
+  function check(){
+    var s=scrollY>10, c=scrollY>innerHeight*.3;
     if(s!==on){ on=s; nav.classList.toggle('scrolled',s); }
-  },{passive:true});
+    if(c!==cta){ cta=c; nav.classList.toggle('cta',c); }
+    var h=document.getElementById('heroScene');
+    document.documentElement.classList.toggle('in-hero',!!h && scrollY<h.offsetTop+h.offsetHeight-innerHeight*.6);
+  }
+  addEventListener('scroll',check,{passive:true}); check();
 })();
 
 var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
