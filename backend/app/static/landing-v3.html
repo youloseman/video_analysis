@@ -1043,6 +1043,12 @@ html:not(.m) .bk .credit{position:static;margin:8px 16px}
 .cs-loop b{display:block;margin-top:8px;font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:clamp(22px,2.2vw,30px);line-height:1.05;color:#fff}
 .cs-loop p{margin-top:8px;font-size:15px;line-height:1.5;color:var(--w2)}
 .cs-k2{margin-top:clamp(44px,6vw,80px)}
+.cs-mhead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,5vw,70px);align-items:end;margin-bottom:clamp(20px,3vw,36px)}
+.cs-mhead .h{font-size:clamp(34px,4.4vw,64px)}
+.cs-mhead .ln{margin:0 0 6px;max-width:32ch}
+.cs-quote{margin:clamp(44px,6vw,84px) 0 0;padding:0 0 0 clamp(18px,2.4vw,30px);border-left:3px solid #F1553F}
+.cs-quote p{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:clamp(28px,3.6vw,54px);line-height:1.06;letter-spacing:-.015em;color:#fff;max-width:26ch;margin:0}
+.cs-quote footer{margin-top:16px;padding:0;border:0;background:none;font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--w2)}
 .cs-ways3{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
 .cs-ways3 li{border-top:1px solid var(--hair);padding-top:18px}
 .cs-ways3 i{display:block;font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:44px;line-height:1;color:#F1553F}
@@ -1059,6 +1065,7 @@ html:not(.m) .bk .credit{position:static;margin:8px 16px}
   .cs-step .ln{max-width:none}
   .cs-ways3{grid-template-columns:minmax(0,1fr)}
   .cs-loop{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cs-mhead{grid-template-columns:minmax(0,1fr)}
   .cs-loop li+li::before{display:none}
 }
 html:not(.m) .cs-scene .pin{min-height:0;height:auto;padding:70px 16px 30px}
@@ -1900,7 +1907,14 @@ footer{background:var(--g)}
 </section>
 
 <!-- ================= FOR COACHES (draft 2026-11-16, scroll scene) ================= -->
-<!-- The coach area as a board the camera moves over: wide, in on the review
+<!-- The framing is a pilot coach's own (John Bye's letter to his team, 2026-11-12):
+     position measured, drag measured by the coach, every change proven, one
+     change at a time. CLOSE TO HIS WORDING, ask him before these go public:
+     "Every change, proven", "This position, this number", "The software
+     measures. The coaching is still...", "You, with better instruments",
+     "no pretty positions that test slow", "If the number improved, the change
+     stays...", and the quote, which is his sentence verbatim.
+     The coach area as a board the camera moves over: wide, in on the review
      list, in on one athlete's row, a clip opened with the coach's note, out on
      the plan. Drawn in this page's own language rather than screenshotted; the
      readings are the app's own on a demo squad (made-up names, Artur's clips),
@@ -1967,23 +1981,25 @@ footer{background:var(--g)}
         </div>
       </figure>
       <div class="cs-txt">
-        <div class="cs-step on"><p class="kick"><b class="cs-new">New</b>For coaches and bike fitters</p><h2 class="h">Every change,<br><span class="accent">proved</span></h2><p class="ln">One change at a time. A clip of each setup, the number you measured beside it, for everyone you coach.</p></div>
+        <div class="cs-step on"><p class="kick"><b class="cs-new">New</b>For coaches and bike fitters</p><h2 class="h">Every change,<br><span class="accent">proven</span></h2><p class="ln">Their position, measured. Their drag, measured by you. One change at a time, for everyone you coach.</p></div>
         <div class="cs-step"><p class="kick">Data now</p><div class="big">5 days</div><p class="ln">to Jonas's race. His new clip is first in your list.</p></div>
-        <div class="cs-step"><p class="kick">Data over time</p><div class="big">−0.011</div><p class="ln">Maya's CdA after one change, measured by you. The two clips show what it cost: the hip closed 7° at the top.</p></div>
-        <div class="cs-step"><p class="kick">So what</p><div class="big">Sent</div><p class="ln">Your call, in your words. It leads their report and goes out under your name.</p></div>
+        <div class="cs-step"><p class="kick">Data over time</p><div class="big">−0.011</div><p class="ln">This position, this number. One change between Maya's two setups, so you know what moved it, and what it cost: the hip closed 7°.</p></div>
+        <div class="cs-step"><p class="kick">So what</p><div class="big">Sent</div><p class="ln">The software measures. The coaching is still yours: your call leads their report, under your name.</p></div>
         <div class="cs-step"><p class="kick">Coach plan</p><div class="big">$25<small>/month</small></div><p class="ln">15 clients you film for, 150 clips a month. Athletes on their own plan link in and don't use a seat.</p>
           <div class="tail"><a class="btn btn-accent" id="coachAreaGo" href="/app?goal=coach">Open the coach area</a><a class="plain" href="#pr-coachplan">What's in the plan</a><span class="cs-alt">or $199 a year</span></div></div>
       </div>
     </div>
   </div>
   <div class="wrap cs-after">
-    <p class="kick">The method</p>
+    <div class="cs-mhead"><div><p class="kick">The method</p><h3 class="h">You, with better<br><span class="accent">instruments</span></h3></div>
+      <p class="ln">A degree and a centimetre at a time. No guessing, and no pretty positions that test slow.</p></div>
     <ol class="cs-loop">
       <li><i>01</i><b>Change one thing</b><p>5 mm of stack, a saddle, a helmet. One at a time.</p></li>
       <li><i>02</i><b>Film it</b><p>Ten seconds from the side. Flapp reads the angles of that setup.</p></li>
       <li><i>03</i><b>Measure it</b><p>Log the CdA from your field test or tunnel on the same setup. Flapp does not calculate it.</p></li>
-      <li><i>04</i><b>Decide</b><p>The clip shows what moved, your number says what it was worth. Keep it, or go back.</p></li>
+      <li><i>04</i><b>Decide</b><p>If the number improved, the change stays. If it did not, it goes. The clip shows what moved.</p></li>
     </ol>
+    <blockquote class="cs-quote"><p>One test is a snapshot.<br>A season of tests is a road map.</p><footer>A triathlon coach in the Flapp pilot</footer></blockquote>
     <p class="kick cs-k2">Three ways a clip reaches you</p>
     <ol class="cs-ways3">
       <li><i>01</i><b>Their account</b><p>An athlete on their own Flapp plan links to you with a code. Every clip they analyse shows up in your Squad.</p></li>
