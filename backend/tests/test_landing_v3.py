@@ -103,11 +103,9 @@ def test_every_kona_frame_on_the_wall_is_credited(html):
 def test_scott_is_credited_wherever_his_frames_are_full_size(html):
     sections = re.findall(r"<(?:section|header)[^>]*>.*?</(?:section|header)>", html, flags=re.S)
     using = [s for s in sections if "media/v3/kona-" in s]
-    assert len(using) == 3    # hero, the speed beat, the bike chapter
+    assert len(using) == 2    # the speed beat, the bike chapter (the hero is AI-generated since 2026-11-17)
     for sec in using:
         assert CREDIT in sec
-    hero = next(s for s in using if "kona-hero" in s)
-    assert "scottflathousephoto.com/events" in hero
 
 
 def test_every_local_media_file_exists(html):
