@@ -622,7 +622,7 @@ COMPARE: tuple[tuple[str, tuple[Row, ...]], ...] = (
 )
 
 # The human add-ons, said as when to take each and what arrives.
-COACH_TITLE = "A pro triathlete watches your clip. Then tells you what to change."
+COACH_TITLE = "A pro triathlete watches your clip. Then tells you what to change"
 COACH_POINTS = (
     ("person", "Personal analysis"),
     ("eye", "A pro's eye"),
@@ -947,7 +947,7 @@ def _coach(mode: str) -> str:
 # above: it is the one product here with no automatic analysis behind it, and
 # a line in a table would not say so. Coach-only -- nothing measures a swimmer
 # yet (services/swim.py).
-SWIM_TITLE = "Your swim stroke, watched by a pro."
+SWIM_TITLE = "Your swim stroke, watched by a pro"
 SWIM_LEDE = (
     "Film yourself in the pool and upload the clip. A pro triathlete who was a "
     "swimmer first watches it and tells you what to change: body line, "
@@ -1036,7 +1036,7 @@ def _coach_plan(mode: str) -> str:
     return (
         '<div class="pr-cp" id="pr-coachplan">'
         '<div class="pr-cp-head"><p class="pr-eyebrow">For coaches and bike fitters <span class="pr-cp-new">New</span></p>'
-        '<h3 class="pr-h3">Coach. Everyone you work with, on one screen.</h3></div>'
+        '<h3 class="pr-h3">Coach. Everyone you work with, on one screen</h3></div>'
         '<div class="pr-cp-body">'
         '<div class="pr-cp-price">'
         f'<span class="pr-amt"><span class="py">{usd(round(COACH_PLAN_YEAR / 12))}</span>'

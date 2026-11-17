@@ -9,7 +9,7 @@
 /* Runs before anything paints, so a returning user never sees the pitch flash.
    Two jobs:
      1. App-intent hashes (old share links, Academy nav) belong to /app.
-     2. A stored session means this visitor has already signed up — send them
+     2. A stored session means this visitor has already signed up - send them
         straight into the app instead of the marketing page.
    `?stay=1` is the escape hatch for reading the landing page while signed in,
    and `location.replace` keeps Back from bouncing between the two. Crawlers
@@ -31,7 +31,7 @@
    motion; everyone else, and anyone without JS, gets the same page as blocks. */
 try{ if(!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('m'); }catch(e){}
 </script>
-<title>Flapp — Running &amp; Cycling Form Analysis from Video</title>
+<title>Flapp - Running &amp; Cycling Form Analysis from Video</title>
 <meta name="description" content="Upload a side-view clip of your run or ride. Flapp tracks 33 body landmarks, measures your joint angles against recommended ranges and returns a technique score, an annotated overlay video and a coaching plan.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -53,12 +53,12 @@ try{ if(!matchMedia('(prefers-reduced-motion: reduce)').matches) document.docume
      root route so link previews resolve regardless of host. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Flapp">
-<meta property="og:title" content="Flapp — Running &amp; Cycling Form Analysis from Video">
-<meta property="og:description" content="Film a side-view clip. Computer vision tracks 33 body landmarks and measures every joint angle against published reference ranges — technique score, annotated overlay, and what to change first.">
+<meta property="og:title" content="Flapp - Running &amp; Cycling Form Analysis from Video">
+<meta property="og:description" content="Film a side-view clip. Computer vision tracks 33 body landmarks and measures every joint angle against published reference ranges - technique score, annotated overlay, and what to change first.">
 <meta property="og:image" content="/og-image.png">
 <meta property="og:url" content="/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Flapp — Running &amp; Cycling Form Analysis from Video">
+<meta name="twitter:title" content="Flapp - Running &amp; Cycling Form Analysis from Video">
 <meta name="twitter:description" content="Film a side-view clip. Computer vision tracks 33 body landmarks and measures every joint angle against published reference ranges.">
 <meta name="twitter:image" content="/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -169,7 +169,7 @@ h2.sec::after{content:"";display:block;width:72px;height:4px;border-radius:999px
 .nav.scrolled .nav-inner{background:rgba(11,24,47,.94);box-shadow:0 14px 44px rgba(3,10,24,.5)}
 @media(max-width:960px){.nav{padding:0 14px}}
 /* Kept in lock-step with the app shell's .wordmark (static/index.html) so the
-   mark reads identically on both — only the colour flips for the dark ground. */
+   mark reads identically on both - only the colour flips for the dark ground. */
 .wordmark{
   font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:22px;
   text-transform:none;letter-spacing:-.02em;color:#fff;text-decoration:none;
@@ -1393,14 +1393,14 @@ footer{background:var(--g)}
             <a class="goal-btn" id="goalRace" href="/app?goal=race"><span>Check my position before a race</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             <a class="goal-btn" id="goalRun" href="/app?goal=run"><span>Improve my running form</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           </div>
-          <p class="goal-alt"><a id="heroGo" href="/app">Just looking — open the app</a><i></i><a href="#report">See a real report</a></p>
+          <p class="goal-alt"><a id="heroGo" href="/app">Just looking - open the app</a><i></i><a href="#report">See a real report</a></p>
           <p class="trust"><span>Phone clip or one photo</span><i></i><span><!--FREE-LIMIT--> free analyses / month</span></p>
         </div>
       </div>
 
       <div class="he" aria-hidden="true">
         <p class="kick">One frame · Kona 2026</p>
-        <p class="h">Every joint.<br><span class="accent">Measured.</span></p>
+        <p class="h">Every joint<br><span class="accent">Measured</span></p>
         <p class="ln">The same overlay your clip gets. Every point on this pro checked by hand.</p>
       </div>
       <p class="scroll-cue" aria-hidden="true">Scroll</p>
@@ -1418,7 +1418,7 @@ footer{background:var(--g)}
     </figure>
     <div>
       <p class="kick">From your phone</p>
-      <h2 class="h">No lab.<br>No <span class="accent">booking.</span></h2>
+      <h2 class="h">No lab<br>No <span class="accent">booking</span></h2>
       <div class="figs">
         <div class="fig"><div class="v">10<small>s</small></div><p>of filming, side-on. One photo works too.</p></div>
         <div class="fig"><div class="v">33</div><p>body landmarks tracked on every frame.</p></div>
@@ -1504,7 +1504,7 @@ footer{background:var(--g)}
   </div>
 </section>
 
-<!-- ================= PROOF — before / after ================= -->
+<!-- ================= PROOF - before / after ================= -->
 <!-- The wipe follows the scroll until the visitor takes the handle. -->
 <section id="proof" class="proof dk">
   <div class="scene proof-scene" data-scene>
@@ -1517,8 +1517,8 @@ footer{background:var(--g)}
         <div class="plancard">
         <div class="pc-lbl"><i></i>The plan Flapp gave</div>
         <ul>
-          <li><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Open the hip</b> — 35° vs 45–62°</span></li>
-          <li><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Rotate the pelvis</b> — 1.4× vs 2–4×</span></li>
+          <li><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Open the hip</b> - 35° vs 45–62°</span></li>
+          <li><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Rotate the pelvis</b> - 1.4× vs 2–4×</span></li>
         </ul>
       </div>
       </div>
@@ -1579,7 +1579,7 @@ footer{background:var(--g)}
          detected, so a saddle change can be watched, not just read. -->
     <div class="proof-clips">
       <div class="browser" role="button" tabindex="0" aria-label="Enlarge this screenshot">
-        <div class="bar"><i></i><i></i><i></i><span class="url">getflapp.com/app — before / after</span></div>
+        <div class="bar"><i></i><i></i><i></i><span class="url">getflapp.com/app - before / after</span></div>
         <img src="media/compare.webp" width="1052" height="725" alt="Two trainer clips of the same rider side by side, locked stroke to stroke: the before on the left, the after on the right, one control row, and a strip of detected strokes with the playhead on stroke 5 of 8" loading="lazy">
         <span class="zoomtag"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5L18 18M9 6.5v5M6.5 9h5"/></svg>Click to enlarge</span>
       </div>
@@ -1587,7 +1587,7 @@ footer{background:var(--g)}
     </div>
 
     <div class="proof-cta">
-      <a class="btn btn-accent btn-lg" href="/app">Analyze your form — free
+      <a class="btn btn-accent btn-lg" href="/app">Analyze your form - free
         <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       
     </div>
@@ -1669,7 +1669,7 @@ footer{background:var(--g)}
           <button type="button" data-km="90" aria-pressed="true">90 km</button>
           <button type="button" data-km="180" aria-pressed="false">180 km</button>
         </div>
-        <div class="tail"><a class="btn btn-accent" id="aeroGo" href="/app?goal=faster">Measure your angle — free</a></div>
+        <div class="tail"><a class="btn btn-accent" id="aeroGo" href="/app?goal=faster">Measure your angle - free</a></div>
       </div>
     </div>
   </div>
@@ -1736,7 +1736,7 @@ footer{background:var(--g)}
         <li><span class="clk">0:17</span><div><h4>The verdict lands on your own frame</h4><p>Green, amber, red, and <b>one fix first</b>.</p></div></li>
         <li><span class="clk">Re-check</span><div><h4>Know the fix worked, before race day</h4><p>Film again. See <b>what moved</b>, and what's just noise.</p></div></li>
       </ol>
-      <div class="tail"><a class="btn btn-accent btn-lg" href="/app">Analyze your form — free</a></div>
+      <div class="tail"><a class="btn btn-accent btn-lg" href="/app">Analyze your form - free</a></div>
     </div>
     <figure class="tripod">
       <div class="tr-fr">
@@ -1756,7 +1756,7 @@ footer{background:var(--g)}
   <div class="strip-head">
     <div><p class="kick">Run · Bike · Tri</p>
       <h2 class="h">Built for the way<br>you <span class="accent">train</span></h2></div>
-    <a class="btn btn-accent btn-lg" href="/app">Analyze your form — free
+    <a class="btn btn-accent btn-lg" href="/app">Analyze your form - free
       <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </div>
   <div class="strip-row">
@@ -1775,7 +1775,7 @@ footer{background:var(--g)}
   <div class="wrap">
     <div class="pricing-head">
       <p class="eyebrow">Pricing</p>
-      <h2 class="sec">Find it. Fix it. <span class="accent">Prove it.</span></h2>
+      <h2 class="sec">Find it. Fix it. <span class="accent">Prove it</span></h2>
       <p class="lede">Every plan covers <b>running and cycling</b>, from a <b>video or a single photo</b>.</p>
     </div>
     <!--PRICING-->
@@ -1827,7 +1827,7 @@ footer{background:var(--g)}
     <div class="wrap kona-duo">
       <article class="kona-card">
         <p class="kc-tag">Study 1 · 32 pros</p>
-        <h3>Hands up. Torso low, never flat.</h3>
+        <h3>Hands up. Torso low, never flat</h3>
         <div class="kona-stats">
           <div class="kona-stat"><div class="ks-num">26°</div><div class="ks-lbl">Forearm tilt, median. No pro rode flat.</div></div>
           <div class="kona-stat"><div class="ks-num">20°</div><div class="ks-lbl">Torso from horizontal, median.</div></div>
@@ -1843,7 +1843,7 @@ footer{background:var(--g)}
       </article>
       <article class="kona-card kona-card-new">
         <p class="kc-tag"><b>New</b>Study 2 · 31 pros, 68 age-groupers</p>
-        <h3>Pros don't sit higher. They sit further forward.</h3>
+        <h3>Pros don't sit higher. They sit further forward</h3>
         <div class="kona-stats">
           <div class="kona-stat"><div class="ks-num">88° <small>vs 85°</small></div><div class="ks-lbl">Hip over the crank: 4–5 cm further forward.</div></div>
           <div class="kona-stat"><div class="ks-num">145° <small>vs 146°</small></div><div class="ks-lbl">Knee at the bottom. A tie: it isn't saddle height.</div></div>
@@ -1908,7 +1908,7 @@ footer{background:var(--g)}
         </div>
         <div class="feat-item" data-panel="work" data-pill="What's working">
           <h4>What's already working</h4>
-          <p>The angles to protect — so you don't break a strength.</p>
+          <p>The angles to protect - so you don't break a strength.</p>
         </div>
         <div class="feat-item" data-panel="next" data-pill="Next session">
           <h4>One focus for next session</h4>
@@ -1956,7 +1956,7 @@ footer{background:var(--g)}
   </div>
   <div class="cb-panel cb-table">
     <div class="cb-th"><span style="left:126px">Athlete</span><span style="left:366px">Key readings · change since last clip</span><span style="left:640px">CdA</span><span style="left:728px">Score</span></div>
-    <div class="cb-row" data-k="jonas" style="top:36px"><img src="media/v3/cs-t-jonas.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Jonas Weber</b><span>TT · position locked</span><span class="cb-race hot">Ironman Arizona · 5 days</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>143.7°</b></span><span class="cb-rd "><i>Trunk</i><b>23.2°</b></span><span class="cb-rd "><i>Hip TDC</i><b>50.7°</b></span></div><div class="cb-cda"><i>Field test</i><b>0.238</b></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:138.2 138.2"/><text x="27" y="32.5">100</text></svg></div><div class="cb-row" data-k="lena" style="top:136px"><img src="media/v3/cs-t-lena.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Lena Novak</b><u>linked</u><span>Triathlon · her own account</span><span class="cb-race warm">70.3 Indian Wells · 19 days</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>142.2°</b></span><span class="cb-rd "><i>Trunk</i><b>22.2°</b></span><span class="cb-rd "><i>Hip TDC</i><b>56.7°</b></span></div><div class="cb-cda"><s>—</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:138.2 138.2"/><text x="27" y="32.5">100</text></svg></div><div class="cb-row" data-k="maya" style="top:236px"><img src="media/v3/cs-t-maya.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Maya Chen</b><span>TT · new saddle in October</span><span class="cb-race ">70.3 Oceanside · 20 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>152.8°</b><em>▲3</em></span><span class="cb-rd "><i>Trunk</i><b>23.0°</b><em>0</em></span><span class="cb-rd "><i>Hip TDC</i><b>57.3°</b><em>▼7</em></span></div><div class="cb-cda"><i>Field test</i><b>0.251</b></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:138.2 138.2"/><text x="27" y="32.5">100</text></svg></div><div class="cb-row" data-k="priya" style="top:336px"><img src="media/v3/cs-t-priya.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Priya Nair</b><span>Run · first marathon block</span><span class="cb-race ">Victoria Half · 4 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Cadence</i><b>175</b></span><span class="cb-rd bad"><i>Overstride</i><b>0.35×</b></span><span class="cb-rd "><i>Lean</i><b>5.3°</b></span></div><div class="cb-cda"><s>—</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:131.3 138.2"/><text x="27" y="32.5">95</text></svg></div><div class="cb-row" data-k="sam" style="top:436px"><img src="media/v3/cs-t-sam.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Sam Okafor</b><span>Road · neck sore after 2 h</span><span class="cb-race ">Whistler Gran Fondo · 43 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>148.9°</b></span><span class="cb-rd warn"><i>Trunk</i><b>35.5°</b></span><span class="cb-rd bad"><i>Elbow</i><b>131°</b></span></div><div class="cb-cda"><s>—</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:118.9 138.2"/><text x="27" y="32.5">86</text></svg></div><div class="cb-row" data-k="tom" style="top:536px"><img src="media/v3/cs-t-tom.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Tom Reid</b><span>Run · back from a knee niggle</span><span class="cb-race ">Vancouver Marathon · 24 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Cadence</i><b>175</b></span><span class="cb-rd bad"><i>Overstride</i><b>0.34×</b></span><span class="cb-rd "><i>Lean</i><b>2.7°</b></span></div><div class="cb-cda"><s>—</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:128.6 138.2"/><text x="27" y="32.5">93</text></svg></div>
+    <div class="cb-row" data-k="jonas" style="top:36px"><img src="media/v3/cs-t-jonas.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Jonas Weber</b><span>TT · position locked</span><span class="cb-race hot">Ironman Arizona · 5 days</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>143.7°</b></span><span class="cb-rd "><i>Trunk</i><b>23.2°</b></span><span class="cb-rd "><i>Hip TDC</i><b>50.7°</b></span></div><div class="cb-cda"><i>Field test</i><b>0.238</b></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:138.2 138.2"/><text x="27" y="32.5">100</text></svg></div><div class="cb-row" data-k="lena" style="top:136px"><img src="media/v3/cs-t-lena.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Lena Novak</b><u>linked</u><span>Triathlon · her own account</span><span class="cb-race warm">70.3 Indian Wells · 19 days</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>142.2°</b></span><span class="cb-rd "><i>Trunk</i><b>22.2°</b></span><span class="cb-rd "><i>Hip TDC</i><b>56.7°</b></span></div><div class="cb-cda"><s>-</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:138.2 138.2"/><text x="27" y="32.5">100</text></svg></div><div class="cb-row" data-k="maya" style="top:236px"><img src="media/v3/cs-t-maya.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Maya Chen</b><span>TT · new saddle in October</span><span class="cb-race ">70.3 Oceanside · 20 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>152.8°</b><em>▲3</em></span><span class="cb-rd "><i>Trunk</i><b>23.0°</b><em>0</em></span><span class="cb-rd "><i>Hip TDC</i><b>57.3°</b><em>▼7</em></span></div><div class="cb-cda"><i>Field test</i><b>0.251</b></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:138.2 138.2"/><text x="27" y="32.5">100</text></svg></div><div class="cb-row" data-k="priya" style="top:336px"><img src="media/v3/cs-t-priya.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Priya Nair</b><span>Run · first marathon block</span><span class="cb-race ">Victoria Half · 4 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Cadence</i><b>175</b></span><span class="cb-rd bad"><i>Overstride</i><b>0.35×</b></span><span class="cb-rd "><i>Lean</i><b>5.3°</b></span></div><div class="cb-cda"><s>-</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:131.3 138.2"/><text x="27" y="32.5">95</text></svg></div><div class="cb-row" data-k="sam" style="top:436px"><img src="media/v3/cs-t-sam.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Sam Okafor</b><span>Road · neck sore after 2 h</span><span class="cb-race ">Whistler Gran Fondo · 43 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>148.9°</b></span><span class="cb-rd warn"><i>Trunk</i><b>35.5°</b></span><span class="cb-rd bad"><i>Elbow</i><b>131°</b></span></div><div class="cb-cda"><s>-</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:118.9 138.2"/><text x="27" y="32.5">86</text></svg></div><div class="cb-row" data-k="tom" style="top:536px"><img src="media/v3/cs-t-tom.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Tom Reid</b><span>Run · back from a knee niggle</span><span class="cb-race ">Vancouver Marathon · 24 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Cadence</i><b>175</b></span><span class="cb-rd bad"><i>Overstride</i><b>0.34×</b></span><span class="cb-rd "><i>Lean</i><b>2.7°</b></span></div><div class="cb-cda"><s>-</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:128.6 138.2"/><text x="27" y="32.5">93</text></svg></div>
   </div>
   <div class="cs-setups">
     <div class="st-head"><div><b>Maya Chen</b><i>Cervelo P5 · setup log · one change at a time</i></div><em>70.3 Oceanside · 20 weeks</em></div>
@@ -2055,7 +2055,7 @@ footer{background:var(--g)}
       <a class="wn-card" id="whyNowPain" href="/app?goal=pain">
         <span class="wn-n">01</span>
         <h3>It started to hurt</h3>
-        <p>Don't train through it for months. Check what loads it — today.</p>
+        <p>Don't train through it for months. Check what loads it - today.</p>
         <span class="wn-go">Check now <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
       <a class="wn-card" id="whyNowRace" href="/app?goal=race">
@@ -2073,7 +2073,7 @@ footer{background:var(--g)}
       <a class="wn-card" id="whyNowDoubt" href="/app?goal=doubt">
         <span class="wn-n">04</span>
         <h3>Saw yourself on video?</h3>
-        <p>Or got advice that contradicts the last? Stop guessing — measure.</p>
+        <p>Or got advice that contradicts the last? Stop guessing - measure.</p>
         <span class="wn-go">Check now <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
     </div>
@@ -2094,19 +2094,19 @@ footer{background:var(--g)}
       </details>
       <details>
         <summary>How accurate is the analysis?<span class="pm">+</span></summary>
-        <div class="a">Flapp uses pose estimation that tracks <b>33 body landmarks per frame</b> — the same
+        <div class="a">Flapp uses pose estimation that tracks <b>33 body landmarks per frame</b> - the same
           class of technology used in sports-science research. It's not a lab motion-capture rig, and we
           don't pretend it is: each report includes a confidence read-out, and low-quality footage is
           flagged rather than silently scored.</div>
       </details>
       <details>
         <summary>Do I need any sensors or special equipment?<span class="pm">+</span></summary>
-        <div class="a">No. <b>Your phone is the sensor.</b> No wearables, no markers, no app to install —
+        <div class="a">No. <b>Your phone is the sensor.</b> No wearables, no markers, no app to install -
           Flapp runs in the browser.</div>
       </details>
       <details>
         <summary>Can it replace a professional bike fit or running coach?<span class="pm">+</span></summary>
-        <div class="a">No — and it doesn't try to. Think of Flapp as the <b>check between the fits</b> and
+        <div class="a">No - and it doesn't try to. Think of Flapp as the <b>check between the fits</b> and
           the coach's second pair of eyes: it puts numbers on what changed after a saddle swap, a training
           block or an injury, and tells you when something drifted out of range. If you want a person in
           the loop, <b>Coach Notes</b> gets three things a coach sees written on your report, and the
@@ -2115,13 +2115,13 @@ footer{background:var(--g)}
       <details>
         <summary>What happens to my videos?<span class="pm">+</span></summary>
         <div class="a">Your clip is used to run your analysis, and your results belong to you. Reports
-          live in <b>your private cloud history</b> on every plan — free included — so you can track
+          live in <b>your private cloud history</b> on every plan - free included - so you can track
           progress; clips themselves auto-delete on your plan's schedule. See the
           <a href="/privacy">privacy policy</a> for details.</div>
       </details>
       <details>
         <summary>Is it really free to try?<span class="pm">+</span></summary>
-        <div class="a">Yes — <b><!--FREE-LIMIT--> analyses every month, no card required</b>, and your
+        <div class="a">Yes - <b><!--FREE-LIMIT--> analyses every month, no card required</b>, and your
           first report comes in full. After that the free tier shows your skeleton overlay and
           technique score; the exact angle numbers, the coaching notes and the overlay video are part of the
           paid plans.</div>
@@ -2137,7 +2137,7 @@ footer{background:var(--g)}
     <div class="cta-copy">
     <h2 >Ready to see your<br><span class="accent">real form?</span></h2>
     <p >Your next easy session is all the data you need.</p>
-    <a class="btn btn-accent btn-lg" id="ctaGo" href="/app">Analyze your form — free
+    <a class="btn btn-accent btn-lg" id="ctaGo" href="/app">Analyze your form - free
       <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     <p class="mono-note">Free account · <!--FREE-LIMIT--> analyses / month · no card required</p>
     <!-- The one link on this page that answers "what do I actually get"
@@ -2148,7 +2148,7 @@ footer{background:var(--g)}
     <!-- "in the app": this page itself may load Meta's pixel, with consent
          (services/ad_pixel.py); the app never does. -->
     <p class="mono-note trust-note">Your clip never reaches an AI service · clips auto-delete ·
-      no ad trackers in the app &mdash; <a href="/privacy">privacy policy</a></p>
+      no ad trackers in the app - <a href="/privacy">privacy policy</a></p>
     </div>
     <figure class="cta-shot">
       <img src="media/v3/gen-phone.webp" width="900" height="1698" loading="lazy"
@@ -2202,11 +2202,11 @@ footer{background:var(--g)}
 </div>
 
 <script>
-/* Hash forwarding and the signed-in redirect both run in <head> — see the
+/* Hash forwarding and the signed-in redirect both run in <head> - see the
    script there. Anything below only affects visitors who stay on the page. */
 
 /* Signed-in visitors (here via ?stay=1) get "Open app" instead of the CTAs, and
-   every sign-up link drops its #signup hash — they already have an account. */
+   every sign-up link drops its #signup hash - they already have an account. */
 (function(){
   var tok=null;
   try{ tok=localStorage.getItem('flapp_token'); }catch(e){}
@@ -2351,7 +2351,7 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   wire('featsCoach','coachFrame','coachImg','coachPill');
 })();
 
-/* Lightbox — the app's own type is small inside a landing-page frame, so every
+/* Lightbox - the app's own type is small inside a landing-page frame, so every
    product screenshot opens full size. Returns focus where it came from. */
 (function(){
   var frames=[].slice.call(document.querySelectorAll('.shotframe,.browser'));
@@ -2475,8 +2475,8 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(o==='paid'||o==='cancelled'){
     var done=$id('goDone');
     $id('goDoneTxt').textContent = o==='paid'
-      ? 'Payment received — your clip is with the coach. Check your email: we sent a link to set your password and follow your order.'
-      : 'Checkout cancelled — no charge was made. You can send the clip again any time.';
+      ? 'Payment received - your clip is with the coach. Check your email: we sent a link to set your password and follow your order.'
+      : 'Checkout cancelled - no charge was made. You can send the clip again any time.';
     done.hidden=false;
     $id('goDoneX').addEventListener('click',function(){ done.hidden=true; });
     track('guest_checkout_returned',{result:o,plan:q.get('plan')||null});

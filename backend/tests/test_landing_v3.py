@@ -249,3 +249,23 @@ def test_the_coach_plan_panel_is_a_landing_preview_and_reads_the_code():
     # both periods are in the markup, so the page's Monthly/Yearly switch moves it
     assert 'class="py"' in panel and 'class="pm"' in panel
     assert 'href="/app#signup"' not in panel
+
+
+# Artur, 2026-11-17: headings never end with a full stop, and the copy uses a
+# plain hyphen, never an em dash. The pricing comparison table keeps its
+# "not included" mark, which is a table symbol, not punctuation.
+_HEADING = re.compile(r'<(h[1-6])\b[^>]*>(.*?)</\1>|<p class="h"[^>]*>(.*?)</p>', re.S)
+
+
+def test_headings_have_no_closing_full_stop():
+    with TestClient(app) as client:
+        page = client.get("/v3").text
+    for m in _HEADING.finditer(page):
+        inner = m.group(2) if m.group(2) is not None else m.group(3)
+        for line in re.split(r"<br\s*/?>", inner):
+            text = re.sub(r"<[^>]+>", "", line).strip()
+            assert not text.endswith("."), text
+
+
+def test_no_em_dash_in_the_page_copy(html):
+    assert "—" not in html and "&mdash;" not in html
