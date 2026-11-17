@@ -268,3 +268,12 @@ def test_headings_have_no_closing_full_stop():
 
 def test_no_em_dash_in_the_page_copy(html):
     assert "—" not in html and "&mdash;" not in html
+
+
+def test_the_sample_window_may_frame_samples_and_nothing_else(html):
+    """The hero opens /examples in a window over the page: only our own origin
+    may frame a sample, and the app itself is never framed."""
+    assert 'id="heroSample" href="/examples/bike-road"' in html
+    with TestClient(app) as client:
+        assert client.get("/examples/bike-road").headers["x-frame-options"] == "SAMEORIGIN"
+        assert client.get("/app").headers["x-frame-options"] == "DENY"
