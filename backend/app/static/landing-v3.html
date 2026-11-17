@@ -868,6 +868,67 @@ html:not(.m) .bk .credit{position:static;margin:8px 16px}
 .tripod figcaption{margin-top:8px}
 @media(max-width:860px){.tripod{width:min(82%,340px)}}
 
+/* ---------- For coaches (draft 2026-11-16) ---------- */
+.cs{padding-top:clamp(40px,7vw,90px)}
+.cs-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,5vw,70px);align-items:end;margin-bottom:clamp(28px,4vw,52px)}
+.cs-head .ln{margin:0 0 6px;max-width:34ch}
+.cs-new{display:inline-block;margin-right:10px;padding:3px 8px;border-radius:999px;background:#F1553F;color:#fff;font-weight:600;letter-spacing:.1em}
+.cs-win{margin:0;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.16);background:#F6F4EF;box-shadow:0 50px 140px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.4)}
+.cs-bar{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;background:#14181F;border-bottom:1px solid rgba(255,255,255,.08)}
+.cs-bar i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.22)}
+.cs-bar span{margin-left:14px;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.04em;color:var(--w2)}
+.cs-shot{position:relative;overflow:hidden}
+.cs-shot img{display:block;width:100%;height:auto}
+.cs-pin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#F1553F;color:#fff;box-shadow:0 0 0 4px rgba(241,85,63,.25),0 4px 12px rgba(0,0,0,.3);
+  font:700 13px/26px var(--f-mono,ui-monospace,monospace);text-align:center}
+.cs-pin::before{content:attr(data-n)}
+.cs-keys{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:k}
+.cs-keys li{counter-increment:k;position:relative;padding-left:36px;font-size:14.5px;line-height:1.45;color:var(--w2)}
+.cs-keys li::before{content:counter(k);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:#F1553F;color:#fff;font:700 12px/24px var(--f-mono,ui-monospace,monospace);text-align:center}
+.cs-keys b{display:block;color:#fff;font-size:15.5px;font-weight:600;margin-bottom:2px}
+.cs-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,6vw,90px);align-items:center;margin-top:clamp(56px,8vw,120px)}
+.cs-row.rev .cs-vis{order:2}
+.cs-txt h3{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:clamp(26px,2.6vw,38px);line-height:1.05;letter-spacing:-.01em;color:#fff}
+.cs-txt h3~h3{margin-top:34px}
+.cs-txt p{margin-top:10px;font-size:17px;line-height:1.5;color:var(--w2);max-width:38ch}
+.cs-ways{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:18px}
+.cs-ways li{padding-left:16px;border-left:2px solid #F1553F;font-size:16px;line-height:1.5;color:var(--w2);max-width:40ch}
+.cs-ways b{display:block;color:#fff;font-weight:600;font-size:17px}
+.cs-phones{display:flex;justify-content:center;gap:clamp(14px,2.4vw,30px)}
+.cs-phone{margin:0;width:min(46%,290px);border-radius:28px;overflow:hidden;border:6px solid #1B1F27;outline:1px solid rgba(255,255,255,.16);background:#F6F4EF;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.cs-phone.up{transform:translateY(-34px)}
+.cs-phones.one .cs-phone{width:min(64%,320px)}
+.cs-phone img{display:block;width:100%;height:auto}
+.cs-win.sm img{display:block;width:100%;height:auto}
+.cs-stack{margin-top:clamp(56px,8vw,120px)}
+.cs-stack .cs-txt{margin-bottom:26px}
+.cs-stack .cs-txt p{max-width:62ch}
+.cs-plan{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(24px,5vw,70px);align-items:center;margin-top:clamp(44px,6vw,84px);
+  padding:clamp(22px,3vw,36px) clamp(22px,3.4vw,44px);border:1px solid var(--hair);border-radius:18px;background:var(--g2)}
+.cs-price .num{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:clamp(52px,6vw,84px);line-height:.95;letter-spacing:-.02em;color:#fff;white-space:nowrap}
+.cs-price .num small{font-size:.3em;letter-spacing:0;margin-left:.15em}
+.cs-price .kick{margin-bottom:6px}
+.cs-alt{margin-top:6px;font-family:var(--f-mono);font-size:12px;color:var(--w2)}
+.cs-facts{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15.5px;color:var(--w2)}
+.cs-facts li{display:grid;grid-template-columns:3.4em minmax(0,1fr);align-items:baseline}
+.cs-facts b{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:22px;color:#fff}
+.cs-cta .src{margin-top:12px;max-width:30ch}
+@media(max-width:900px){
+  .cs-head{grid-template-columns:minmax(0,1fr)}
+  .cs-keys{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cs-row{grid-template-columns:minmax(0,1fr)}
+  .cs-row.rev .cs-vis{order:0}
+  .cs-plan{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .cs-shot img{width:230%;max-width:none}
+  .cs-shot{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .cs-pin{display:none}
+  .cs-win.sm{overflow-x:auto}.cs-win.sm img{width:230%;max-width:none}
+  .cs-keys{grid-template-columns:minmax(0,1fr);gap:14px}
+  .cs-phone.up{transform:translateY(-18px)}
+}
+
 /* ---------- Coach ---------- */
 .coach-grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,6vw,80px);align-items:center}
 @media(max-width:860px){.coach-grid{grid-template-columns:minmax(0,1fr)}}
@@ -1113,6 +1174,7 @@ footer{background:var(--g)}
   <a href="#pricing"><span>Pricing</span><i></i></a>
   <a href="#kona"><span>Research</span><i></i></a>
   <a href="#coach"><span>Coach</span><i></i></a>
+  <a href="#coaches"><span>For coaches</span><i></i></a>
 </nav>
 <!-- ================= HERO ================= -->
 <!-- A Kona frame, and the page draws the measurement on it as the visitor
@@ -1701,6 +1763,91 @@ footer{background:var(--g)}
   </div>
 </section>
 
+<!-- ================= FOR COACHES (draft 2026-11-16) ================= -->
+<!-- The coach area: Squad, the two ways a clip arrives, the coach's note, the
+     branded report. Every screen is the app itself on a demo roster (made-up
+     names, Artur's own clips); nothing here is a mock-up. -->
+<section id="coaches" class="dk sec-pad cs">
+  <div class="wrap">
+    <header class="cs-head">
+      <div>
+        <p class="kick"><b class="cs-new">New</b> For coaches and bike fitters</p>
+        <h2 class="h">Your squad on<br><span class="accent">one screen</span></h2>
+      </div>
+      <p class="ln">Every athlete's latest clip, what changed since the one before, and who races next.</p>
+    </header>
+
+    <figure class="cs-win" id="csWin">
+      <div class="cs-bar"><i></i><i></i><i></i><span>getflapp.com/app · Squad</span></div>
+      <div class="cs-shot">
+        <img src="media/v3/coach-squad.webp" width="2192" height="2350" loading="lazy"
+             alt="Flapp's Squad screen for a coach with six athletes: groups, five clips to review with days to each athlete's race, a needs-attention list, and a table with each athlete's last clip, key angles and measured CdA">
+        <span class="cs-pin" style="left:1.2%;top:27.8%" data-n="1"></span>
+        <span class="cs-pin" style="left:1.2%;top:43.5%" data-n="2"></span>
+        <span class="cs-pin" style="left:50.2%;top:53.9%" data-n="3"></span>
+        <span class="cs-pin" style="left:80.8%;top:53.9%" data-n="4"></span>
+      </div>
+    </figure>
+    <ol class="cs-keys">
+      <li><b>To review</b>New clips since you last looked, soonest race first.</li>
+      <li><b>Needs attention</b>A clip to film again, a reading outside its range.</li>
+      <li><b>Key readings</b>Each athlete's angles, and the change since their last clip.</li>
+      <li><b>Measured CdA</b>Your field-test numbers, logged per bike setup.</li>
+    </ol>
+
+    <div class="cs-row">
+      <div class="cs-vis cs-phones">
+        <figure class="cs-phone"><img src="media/v3/coach-report.webp" width="780" height="1320" loading="lazy" alt="A client's report on a phone under the coach's name and logo: Technique Report, score 86 out of 100, and what the score is built from"></figure>
+        <figure class="cs-phone up"><img src="media/v3/coach-note.webp" width="780" height="1320" loading="lazy" alt="The same report further down: the coach's own note in his words, above the measurements Flapp flagged"></figure>
+      </div>
+      <div class="cs-txt">
+        <h3>A report with your name on it</h3>
+        <p>A page and a PDF under your logo. One link, no login for the client.</p>
+        <h3>Your note beside the numbers</h3>
+        <p>Write what you see. It leads the report, above what Flapp measured, and reaches the athlete by email and in the app.</p>
+      </div>
+    </div>
+
+    <div class="cs-row rev">
+      <div class="cs-vis cs-phones one">
+        <figure class="cs-phone"><img src="media/v3/coach-intake.webp" width="780" height="1633" loading="lazy" alt="The page a client opens from the coach's link: how to film, choose the sport, pick the clip, send it to the coach"></figure>
+      </div>
+      <div class="cs-txt">
+        <h3>Three ways a clip reaches you</h3>
+        <ul class="cs-ways">
+          <li><b>Their account</b>An athlete on their own Flapp plan links to you with a code. Every clip they analyse shows up in your Squad.</li>
+          <li><b>Your link</b>A client with no account opens your link, films and sends. They hear at once if it needs filming again.</li>
+          <li><b>Your camera</b>Film a whole session yourself and drop the clips in together.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cs-stack">
+      <div class="cs-txt">
+        <h3>Proof the change worked</h3>
+        <p>Every clip in order with the change since the one before, the race it is all for, and the CdA you measured on each setup.</p>
+      </div>
+      <figure class="cs-win sm">
+        <div class="cs-bar"><i></i><i></i><i></i><span>getflapp.com/app · Maya Chen</span></div>
+        <img src="media/v3/coach-progress.webp" width="2192" height="2040" loading="lazy" alt="One athlete's page: her race, her bike setup with two measured CdA values, her clips in order with the change in each angle since the one before, and the coach's notes">
+      </figure>
+    </div>
+
+    <div class="cs-plan">
+      <div class="cs-price"><p class="kick">Coach plan</p><div class="num">$25<small>/month</small></div><p class="cs-alt">or $199 a year</p></div>
+      <ul class="cs-facts">
+        <li><b>15</b> clients you film for</li>
+        <li><b>150</b> clips a month</li>
+        <li><b>+</b> linked athletes, who don't use a seat</li>
+      </ul>
+      <div class="cs-cta">
+        <a class="btn btn-accent" id="coachAreaGo" href="/app?goal=coach">Open the coach area</a>
+        <p class="src">Athletes see what you will see before they link, and can unlink at any time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= SWIM ================= -->
 <!-- Coach-only: no model reads a stroke here, and the copy says who does. -->
 <section id="swim" class="swim-sec">
@@ -1936,7 +2083,7 @@ footer{background:var(--g)}
         track('landing_section_viewed', {section:en.target.id});
       });
     },{rootMargin:'-50% 0px -50% 0px'});
-    ['figures','outcomes','report','proof','kona','bike','run','how','coach','whynow','swim','pricing','faq'].forEach(function(id){
+    ['figures','outcomes','report','proof','kona','bike','run','how','coach','coaches','whynow','swim','pricing','faq'].forEach(function(id){
       var el=document.getElementById(id); if(el) io.observe(el);
     });
   }

@@ -46,7 +46,7 @@ def test_the_whole_product_then_prices_then_the_extras(html):
     """Artur's order, 2026-11-06: the prices come straight after the product."""
     ids = re.findall(r'<section id="([a-z]+)"', html)
     assert ids == ["figures", "outcomes", "report", "proof", "bike", "run", "how", "pricing",
-                   "kona", "coach", "swim", "whynow", "faq"]
+                   "kona", "coach", "coaches", "swim", "whynow", "faq"]
 
 
 def test_no_video_downloads_before_it_is_near(html):
@@ -211,3 +211,19 @@ def test_pricing_is_dark_here_and_only_here(html):
 def test_one_ground_to_the_foot_of_the_page(html):
     for rule in (".pricing{background:var(--g)", ".faq{background:var(--g)", "footer{background:var(--g)}"):
         assert rule in html, rule
+
+
+def test_the_coach_plan_on_the_page_is_the_plan_in_the_code(html):
+    """The coaches section quotes the roster and the monthly clips; both live in
+    models/user.py and the page must not drift from them."""
+    from app.models import user as u
+
+    sec = html[html.index('<section id="coaches"'):]
+    sec = sec[:sec.index("</section>")]
+    assert f"<b>{u.athlete_limit(u.TIER_COACH)}</b> clients you film for" in sec
+    clips, per = u.TIER_LIMITS[u.TIER_COACH]
+    assert f"<b>{clips}</b> clips a {per}" in sec
+    assert 'href="/app#signup"' not in sec
+    # every screen in the section is a file that ships
+    for src in re.findall(r'src="(media/v3/coach-[a-z]+\.webp)"', sec):
+        assert (STATIC / src).is_file(), src
