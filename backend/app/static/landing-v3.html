@@ -499,13 +499,14 @@ html:not(.m) .hero .pin,html:not(.m) .bk .pin{position:relative}
 /* the rider's head sits ~30% into the frame: at 1.4x the side room it clears the column */
 .hf-bike{right:0;height:min(calc(100% - 92px),calc(var(--side)*1.4*.95));aspect-ratio:1000/950;
   transform:scale(calc(1 + var(--p,0)*.03));transform-origin:85% 100%}
-.hf-run{left:0;height:min(calc(100% - 92px),calc((var(--side) + 40px)*1.3763));aspect-ratio:930/1280;
+.hf-run{left:0;height:min(calc(100% - 92px),calc((var(--side) + 60px)*1.241));aspect-ratio:1856/2304;
   transform:scale(calc(1 + var(--p,0)*.03));transform-origin:15% 100%}
 .hf>img:not(.hf-chip){-webkit-mask-composite:source-in;mask-composite:intersect}
 .hf-bike>img:not(.hf-chip){-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.4) 9%,#000 24%),linear-gradient(180deg,transparent 0,#000 11%,#000 90%,transparent);
   mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.4) 9%,#000 24%),linear-gradient(180deg,transparent 0,#000 11%,#000 90%,transparent)}
-.hf-run>img{-webkit-mask-image:linear-gradient(270deg,transparent 0,rgba(0,0,0,.5) 9%,#000 22%),linear-gradient(180deg,transparent 0,#000 9%,#000 90%,transparent);
-  mask-image:linear-gradient(270deg,transparent 0,rgba(0,0,0,.5) 9%,#000 22%),linear-gradient(180deg,transparent 0,#000 9%,#000 90%,transparent)}
+/* the generated runner stands on a ground close to the page's, so only a short fade */
+.hf-run>img{-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 8%),linear-gradient(180deg,transparent 0,#000 6%,#000 92%,transparent);
+  mask-image:linear-gradient(270deg,transparent 0,#000 8%),linear-gradient(180deg,transparent 0,#000 6%,#000 92%,transparent)}
 .hf .hf-chip{position:absolute;left:42.8%;top:7.79%;width:31.25%;height:auto;opacity:clamp(0,(var(--p,1) - .5)/.1,1)}
 .hf img{display:block;width:100%;height:100%;object-fit:cover}
 .hf .hf-ov{position:absolute;inset:0;opacity:clamp(0,(var(--p,1) - .5)/.1,1)}
@@ -553,7 +554,7 @@ html.in-hero .rail{opacity:0;pointer-events:none}
 /* Tall or narrow screens: the line on top, the ways in at the foot, and the
    two athletes side by side between them at one height. */
 @media(max-aspect-ratio:13/10),(max-width:899px){
-  .hero .pin{--hfb:clamp(196px,27svh,236px);--hfw:min(100vw,calc((100svh - var(--hfb) - 290px)*1.78),760px);--hfh:calc(var(--hfw)/1.7792)}
+  .hero .pin{--hfb:clamp(196px,27svh,236px);--hfw:min(100vw,calc((100svh - var(--hfb) - 290px)*1.78),760px);--hfh:calc(var(--hfw)/1.8582)}
   .hero .pin::before{display:none}
   .hf{bottom:var(--hfb);height:var(--hfh)}
   .hf-run{left:calc(50% - var(--hfw)/2);transform-origin:50% 100%}
@@ -1375,34 +1376,35 @@ footer{background:var(--g)}
 <header class="hero">
   <div class="scene" data-scene id="heroScene">
     <div class="pin">
-      <!-- The runner: a NYC Marathon frame, in ref/ like every photo whose rights
-           are open, so test_no_reference_photo_ships keeps it off prod, read by the app's photo pipeline as it stands,
-           drawn without the score header (scratchpad g16/render_run.py). -->
+      <!-- The runner: an AI-generated athlete (Nano Banana, 2026-11-17) on a dark
+           ground, read by the app's photo pipeline as it stands and drawn
+           without the score header (scratchpad g16/probe_gen.py,
+           gen_run_assets.py). In ref/ until the shoe logos are edited out. -->
       <figure class="hf hf-run">
-        <img src="media/v3/ref/hero-run-raw-930.webp" srcset="media/v3/ref/hero-run-raw-600.webp 600w, media/v3/ref/hero-run-raw-930.webp 930w" sizes="(max-aspect-ratio:13/10) 40vw, 36vw" width="930" height="1280" fetchpriority="high"
-             alt="An elite marathon runner side-on, mid-stride, at the New York City Marathon">
-        <img class="hf-ov" src="media/v3/ref/hero-run-ov-930.webp" srcset="media/v3/ref/hero-run-ov-600.webp 600w, media/v3/ref/hero-run-ov-930.webp 930w" sizes="(max-aspect-ratio:13/10) 40vw, 36vw" width="930" height="1280" loading="lazy"
-             alt="The same frame with Flapp's overlay: trunk lean 4 degrees, elbow 54, hip 137, knee 144, shin minus 3 at touchdown, ankle 102">
-        <svg viewBox="0 0 1000 1376" aria-hidden="true">
-          <line class="bone gl" pathLength="1" style="--a:0.140" x1="538" y1="362" x2="695" y2="463"/><line class="bone" pathLength="1" style="--a:0.140" x1="538" y1="362" x2="695" y2="463"/>
-          <line class="bone gl" pathLength="1" style="--a:0.182" x1="695" y1="463" x2="555" y2="518"/><line class="bone" pathLength="1" style="--a:0.182" x1="695" y1="463" x2="555" y2="518"/>
-          <line class="bone gl" pathLength="1" style="--a:0.224" x1="538" y1="362" x2="560" y2="678"/><line class="bone" pathLength="1" style="--a:0.224" x1="538" y1="362" x2="560" y2="678"/>
-          <line class="bone gl" pathLength="1" style="--a:0.266" x1="560" y1="678" x2="394" y2="883"/><line class="bone" pathLength="1" style="--a:0.266" x1="560" y1="678" x2="394" y2="883"/>
-          <line class="bone gl" pathLength="1" style="--a:0.308" x1="394" y1="883" x2="381" y2="1151"/><line class="bone" pathLength="1" style="--a:0.308" x1="394" y1="883" x2="381" y2="1151"/>
-          <line class="bone gl" pathLength="1" style="--a:0.350" x1="381" y1="1151" x2="419" y2="1193"/><line class="bone" pathLength="1" style="--a:0.350" x1="381" y1="1151" x2="419" y2="1193"/>
-          <line class="bone gl" pathLength="1" style="--a:0.392" x1="419" y1="1193" x2="246" y2="1223"/><line class="bone" pathLength="1" style="--a:0.392" x1="419" y1="1193" x2="246" y2="1223"/>
-          <line class="bone gl" pathLength="1" style="--a:0.434" x1="246" y1="1223" x2="381" y2="1151"/><line class="bone" pathLength="1" style="--a:0.434" x1="246" y1="1223" x2="381" y2="1151"/>
-          <circle class="jt" style="--a:0.140" cx="538" cy="362" r="7"/>
-          <circle class="jt" style="--a:0.140" cx="695" cy="463" r="7"/>
-          <circle class="jt" style="--a:0.182" cx="555" cy="518" r="7"/>
-          <circle class="jt" style="--a:0.224" cx="560" cy="678" r="7"/>
-          <circle class="jt" style="--a:0.266" cx="394" cy="883" r="7"/>
-          <circle class="jt" style="--a:0.308" cx="381" cy="1151" r="7"/>
-          <circle class="jt" style="--a:0.350" cx="419" cy="1193" r="7"/>
-          <circle class="jt" style="--a:0.392" cx="246" cy="1223" r="7"/>
+        <img src="media/v3/ref/hero-run-raw-1000.webp" srcset="media/v3/ref/hero-run-raw-640.webp 640w, media/v3/ref/hero-run-raw-1000.webp 1000w" sizes="(max-aspect-ratio:13/10) 45vw, 40vw" width="1000" height="1241" fetchpriority="high"
+             alt="A runner side-on, mid-stride, the front foot touching down (AI-generated image)">
+        <img class="hf-ov" src="media/v3/ref/hero-run-ov-1000.webp" srcset="media/v3/ref/hero-run-ov-640.webp 640w, media/v3/ref/hero-run-ov-1000.webp 1000w" sizes="(max-aspect-ratio:13/10) 45vw, 40vw" width="1000" height="1241" loading="lazy"
+             alt="The same frame with Flapp's overlay: trunk lean minus 3 degrees, elbow 73, hip 155, knee 157, shin minus 5 at touchdown, ankle 106">
+        <svg viewBox="0 0 1000 1241" aria-hidden="true">
+          <line class="bone gl" pathLength="1" style="--a:0.140" x1="605" y1="315" x2="484" y2="430"/><line class="bone" pathLength="1" style="--a:0.140" x1="605" y1="315" x2="484" y2="430"/>
+          <line class="bone gl" pathLength="1" style="--a:0.182" x1="484" y1="430" x2="604" y2="498"/><line class="bone" pathLength="1" style="--a:0.182" x1="484" y1="430" x2="604" y2="498"/>
+          <line class="bone gl" pathLength="1" style="--a:0.224" x1="605" y1="315" x2="620" y2="600"/><line class="bone" pathLength="1" style="--a:0.224" x1="605" y1="315" x2="620" y2="600"/>
+          <line class="bone gl" pathLength="1" style="--a:0.266" x1="620" y1="600" x2="736" y2="814"/><line class="bone" pathLength="1" style="--a:0.266" x1="620" y1="600" x2="736" y2="814"/>
+          <line class="bone gl" pathLength="1" style="--a:0.308" x1="736" y1="814" x2="756" y2="1050"/><line class="bone" pathLength="1" style="--a:0.308" x1="736" y1="814" x2="756" y2="1050"/>
+          <line class="bone gl" pathLength="1" style="--a:0.350" x1="756" y1="1050" x2="728" y2="1087"/><line class="bone" pathLength="1" style="--a:0.350" x1="756" y1="1050" x2="728" y2="1087"/>
+          <line class="bone gl" pathLength="1" style="--a:0.392" x1="728" y1="1087" x2="848" y2="1110"/><line class="bone" pathLength="1" style="--a:0.392" x1="728" y1="1087" x2="848" y2="1110"/>
+          <line class="bone gl" pathLength="1" style="--a:0.434" x1="848" y1="1110" x2="756" y2="1050"/><line class="bone" pathLength="1" style="--a:0.434" x1="848" y1="1110" x2="756" y2="1050"/>
+          <circle class="jt" style="--a:0.140" cx="605" cy="315" r="7"/>
+          <circle class="jt" style="--a:0.140" cx="484" cy="430" r="7"/>
+          <circle class="jt" style="--a:0.182" cx="604" cy="498" r="7"/>
+          <circle class="jt" style="--a:0.224" cx="620" cy="600" r="7"/>
+          <circle class="jt" style="--a:0.266" cx="736" cy="814" r="7"/>
+          <circle class="jt" style="--a:0.308" cx="756" cy="1050" r="7"/>
+          <circle class="jt" style="--a:0.350" cx="728" cy="1087" r="7"/>
+          <circle class="jt" style="--a:0.392" cx="848" cy="1110" r="7"/>
         </svg>
       </figure>
-      <p class="credit hf-credit hf-credit-run">Reference photo · rights pending</p>
+      <p class="credit hf-credit hf-credit-run">AI-generated athlete</p>
 
       <figure class="hf hf-bike">
         <img src="media/v3/kona-hero-raw-2000.webp" srcset="media/v3/kona-hero-raw-1200.webp 1200w, media/v3/kona-hero-raw-2000.webp 2000w" sizes="(max-aspect-ratio:13/10) 60vw, 50vw" width="2000" height="1900" fetchpriority="high"
