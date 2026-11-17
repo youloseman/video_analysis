@@ -195,7 +195,8 @@ def test_every_full_size_scott_frame_links_to_his_events_page(html):
     for sec in re.findall(r"<(?:header|article|section)[^>]*>.*?</(?:header|article|section)>", html, flags=re.S):
         if "media/v3/kona-" in sec and "<article" in sec[:10]:
             assert "scottflathousephoto.com/events" in sec
-    assert html.count('href="https://www.scottflathousephoto.com/events/"') >= 4
+    # the hero left his frame for an AI-generated rider on 2026-11-17
+    assert html.count('href="https://www.scottflathousephoto.com/events/"') >= 3
 
 
 def test_pricing_is_dark_here_and_only_here(html):
