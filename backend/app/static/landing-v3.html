@@ -2522,21 +2522,19 @@ footer{background:var(--g)}
   dlg.addEventListener('close',function(){ document.documentElement.classList.remove('sdlg-on'); });
 })();
 
-/* Hero, wide screens: the overlay stage. Both athletes grow by one scale about
-   their common floor, as far as her cap can go under the nav (she is the
-   taller), up to 1.35x and 86% of the screen; they may drop a little into the
-   floor to buy room, and no further than brings his hands to the same distance
-   from the centre as her cap's brim, after she moves in: the pair is
-   symmetric. Never outward: the chips sit at the frames' outer edges. They may
-   overlap the heading's letters. */
+/* Hero, wide screens: a clean black corridor down the middle (Artur chose it
+   2026-11-17 over athletes overlapping the text). First frame: both athletes at
+   most 0.91 of the room beside the column, smaller still until no helmet, arm
+   or cap comes within 18 px of the headline, cards or buttons. Overlay stage:
+   one scale for both about their common floor (up to 1.35x, 86% of the screen,
+   her cap under the nav), the largest at which both stay clear of the line;
+   the runner then moves in toward his gap from the centre as far as she stays
+   clear. Never outward: the chips sit at the frames' outer edges. */
 (function(){
   var pin=document.querySelector('#heroScene .pin');
   if(!pin||!window.matchMedia) return;
   var tall=matchMedia('(max-aspect-ratio:13/10),(max-width:899px)');
   var NAV=96, SMAX=1.35;
-  /* Variant B, for comparison: /v3?hero=b. A clean corridor down the middle. */
-  var B=/[?&]hero=b\b/.test(location.search);
-  if(B) document.documentElement.classList.add('hero-b');
   /* where each athlete's helmet/cap, arms and body sit, as fractions of the frame */
   var BOX={run:[[.40,.1,.87,.22],[.38,.2,.75,.46],[.2,.46,.76,.92]],
            bike:[[.15,.08,.42,.27],[.07,.24,.36,.39],[.3,.13,.68,.5]]};
@@ -2553,7 +2551,12 @@ footer{background:var(--g)}
     return list.map(function(q){ return [ox+(x0+q[0]*w-ox)*s+dx,oy+(y0+q[1]*h-oy)*s+dy,ox+(x0+q[2]*w-ox)*s+dx,oy+(y0+q[3]*h-oy)*s+dy]; });
   }
   function clear(bx,ob){ return bx.every(function(a){ return !ob.some(function(t){ return a[0]<t[2]&&a[2]>t[0]&&a[1]<t[3]&&a[3]>t[1]; }); }); }
-  function fitB(run,bike,H,W){
+  function fit(){
+    var run=pin.querySelector('.hf-run'), bike=pin.querySelector('.hf-bike');
+    [run,bike].forEach(function(f){ ['--ws','--wy','--wx'].forEach(function(k){ f.style.removeProperty(k); }); });
+    pin.style.removeProperty('--hk');
+    if(tall.matches) return;
+    var H=pin.clientHeight, W=pin.clientWidth;
     /* first frame: shrink both about their outer foot corners */
     var ob=obst('.hc h1>span,.hc .sub,.hc .goal-q,.hc .trust',true).concat(obst('.hc .hero-news,.hc .goal-btn,.hc .hero-cta .btn',false));
     var k=.91;
@@ -2574,28 +2577,8 @@ footer{background:var(--g)}
     run.style.setProperty('--wx',best[1].toFixed(1)+'px'); bike.style.setProperty('--wx','0px');
     [run,bike].forEach(function(f){ f.style.setProperty('--ws',best[0].toFixed(3)); f.style.setProperty('--wy',dy.toFixed(1)+'px'); });
   }
-  function fit(){
-    var run=pin.querySelector('.hf-run'), bike=pin.querySelector('.hf-bike');
-    [run,bike].forEach(function(f){ ['--ws','--wy','--wx'].forEach(function(k){ f.style.removeProperty(k); }); });
-    pin.style.removeProperty('--hk');
-    if(tall.matches) return;
-    if(B) return fitB(run,bike,pin.clientHeight,pin.clientWidth);
-    var H=pin.clientHeight, W=pin.clientWidth, cw=Math.max(440,Math.min(720,.4*W));
-    var rh=run.offsetHeight, rw=run.offsetWidth, bh=bike.offsetHeight, bw=bike.offsetWidth;
-    var floor=bike.offsetTop+.905*bh, ink=(.909-.108)*rh;           /* her height on screen */
-    var dy=Math.min(.05*bh,H-8-floor);                                /* into the floor, tyres stay on */
-    /* inner edges: her brim at 86.8% of her frame (she grows from her left edge),
-       his hands at 7% of his (he grows from his right edge). He cannot move
-       out, so his scale is the one that brings his hands to g from the centre;
-       she then moves in to the same g on her side. */
-    var g=.16*cw, sym=(bike.offsetLeft+bw-W/2-g)/((1-.07)*bw);
-    var s=Math.max(1,Math.min(SMAX,.86*H/ink,(floor+dy-NAV-12)/ink,sym));
-    var rin=run.offsetLeft+.868*rw*s, bin=bike.offsetLeft+bw-(1-.07)*bw*s;
-    var rx=Math.max(0,W/2-g-rin), bx=Math.min(0,W/2+g-bin);
-    run.style.setProperty('--wx',rx.toFixed(1)+'px'); bike.style.setProperty('--wx',bx.toFixed(1)+'px');
-    [run,bike].forEach(function(f){ f.style.setProperty('--ws',s.toFixed(3)); f.style.setProperty('--wy',dy.toFixed(1)+'px'); });
-  }
   fit(); addEventListener('resize',fit); addEventListener('load',fit);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
 })();
 
 /* Hero, tall screens: where each athlete grows to. The box under the line
