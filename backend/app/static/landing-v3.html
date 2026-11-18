@@ -185,8 +185,12 @@ h2.sec::after{content:"";display:block;width:72px;height:4px;border-radius:999px
 .nav-cta{margin-left:auto;display:flex;align-items:center;gap:12px}
 .nav-cta .login{color:rgba(255,255,255,.8);text-decoration:none;font-weight:700;font-size:14px}
 .nav-cta .login:hover{color:#fff}
-.nav .btn{padding:10px 20px;font-size:14px;border-radius:999px;transition:opacity .15s ease-out}
-.nav:not(.cta) .nav-cta .btn{opacity:0;pointer-events:none}
+.nav .btn{padding:10px 20px;font-size:14px;border-radius:999px;transition:background-color .2s ease-out,border-color .2s ease-out}
+/* Over the headline the nav's button is an outline, so it does not compete with
+   the filled CTA in the middle; it fills once the page scrolls. Always there,
+   so the pill keeps one width and no dark tail after Log in. */
+.nav:not(.cta) .nav-cta .btn{background:transparent;border-color:rgba(255,255,255,.4)}
+.nav:not(.cta) .nav-cta .btn:hover{background:rgba(255,255,255,.1);border-color:#fff}
 .nav-links a,.nav-cta a{white-space:nowrap}
 /* Between the phone and a full desktop the pill is too narrow for 26px gaps:
    tighten before anything wraps onto a second line. */
@@ -542,7 +546,7 @@ body{background:var(--g);overflow-x:clip}
    room beside the column, so neither is lost behind the text. */
 .hero{background:var(--g);color:#fff;--len:2.5}
 .hero .pin{min-height:100svh;overflow:hidden;--cw:clamp(440px,40vw,720px);--side:calc((100vw - var(--cw))/2);
-  --hb:min(calc(100% - 92px),calc(var(--side)*1.3))}
+  --hb:calc(min(calc(100% - 92px),calc(var(--side)*1.3))*var(--hk,1))}
 html:not(.m) .hero .pin,html:not(.m) .bk .pin{position:relative}
 .hero .pin::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
   background:radial-gradient(ellipse calc(var(--cw)*.62) 62% at 50% 42%,rgba(8,9,12,.78),rgba(8,9,12,.4) 60%,transparent 100%)}
@@ -564,8 +568,8 @@ html:not(.m) .hero .pin,html:not(.m) .bk .pin{position:relative}
   transform:translate(calc(var(--wt)*var(--wx,0px)),calc(var(--wt)*var(--wy,0px))) scale(calc(1 + var(--wt)*(var(--ws,1) - 1)))}
 .hf>img{-webkit-mask-composite:source-in;mask-composite:intersect}
 /* both athletes stand on a ground close to the page's, so only short fades */
-.hf-bike>img{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10%),linear-gradient(180deg,transparent 0,#000 3%,#000 93%,transparent);
-  mask-image:linear-gradient(90deg,transparent 0,#000 10%),linear-gradient(180deg,transparent 0,#000 3%,#000 93%,transparent)}
+.hf-bike>img{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10%),linear-gradient(180deg,transparent 0,#000 8%,#000 93%,transparent);
+  mask-image:linear-gradient(90deg,transparent 0,#000 10%),linear-gradient(180deg,transparent 0,#000 8%,#000 93%,transparent)}
 .hf-run>img{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 88%,transparent),linear-gradient(180deg,transparent 0,#000 9%,#000 92%,transparent);
   mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 88%,transparent),linear-gradient(180deg,transparent 0,#000 9%,#000 92%,transparent)}
 .hf img{display:block;width:100%;height:100%;object-fit:cover}
@@ -2530,10 +2534,52 @@ footer{background:var(--g)}
   if(!pin||!window.matchMedia) return;
   var tall=matchMedia('(max-aspect-ratio:13/10),(max-width:899px)');
   var NAV=96, SMAX=1.35;
+  /* Variant B, for comparison: /v3?hero=b. A clean corridor down the middle. */
+  var B=/[?&]hero=b\b/.test(location.search);
+  if(B) document.documentElement.classList.add('hero-b');
+  /* where each athlete's helmet/cap, arms and body sit, as fractions of the frame */
+  var BOX={run:[[.40,.1,.87,.22],[.38,.2,.75,.46],[.2,.46,.76,.92]],
+           bike:[[.15,.08,.42,.27],[.07,.24,.36,.39],[.3,.13,.68,.5]]};
+  function obst(sel,ink){
+    var p=pin.getBoundingClientRect(), out=[];
+    [].forEach.call(pin.querySelectorAll(sel),function(el){
+      var r; if(ink){ var g=document.createRange(); g.selectNodeContents(el); r=g.getBoundingClientRect(); } else r=el.getBoundingClientRect();
+      if(r.width) out.push([r.left-p.left-18,r.top-p.top-18,r.right-p.left+18,r.bottom-p.top+18]);
+    });
+    return out;
+  }
+  function boxes(f,list,s,dx,dy,o){
+    var w=f.offsetWidth,h=f.offsetHeight,x0=f.offsetLeft,y0=f.offsetTop,ox=x0+o[0]*w,oy=y0+o[1]*h;
+    return list.map(function(q){ return [ox+(x0+q[0]*w-ox)*s+dx,oy+(y0+q[1]*h-oy)*s+dy,ox+(x0+q[2]*w-ox)*s+dx,oy+(y0+q[3]*h-oy)*s+dy]; });
+  }
+  function clear(bx,ob){ return bx.every(function(a){ return !ob.some(function(t){ return a[0]<t[2]&&a[2]>t[0]&&a[1]<t[3]&&a[3]>t[1]; }); }); }
+  function fitB(run,bike,H,W){
+    /* first frame: shrink both about their outer foot corners */
+    var ob=obst('.hc h1>span,.hc .sub,.hc .goal-q,.hc .trust',true).concat(obst('.hc .hero-news,.hc .goal-btn,.hc .hero-cta .btn',false));
+    var k=.91;
+    while(k>.6&&!(clear(boxes(run,BOX.run,k,0,0,[0,1]),ob)&&clear(boxes(bike,BOX.bike,k,0,0,[1,1]),ob))) k-=.01;
+    pin.style.setProperty('--hk',k.toFixed(3));
+    /* overlay stage */
+    var ol=obst('.he>:not(.he-cta)',true).concat(obst('.he .he-cta',false));
+    var rh=run.offsetHeight, rw=run.offsetWidth, bh=bike.offsetHeight, bw=bike.offsetWidth;
+    var floor=bike.offsetTop+.905*bh, ink=(.909-.108)*rh, dy=Math.min(.05*bh,H-8-floor);
+    var top=Math.max(1,Math.min(SMAX,.86*H/ink,(floor+dy-NAV-12)/ink)), best=[1,0];
+    for(var s=top;s>=1;s-=.01){
+      if(!clear(boxes(bike,BOX.bike,s,0,dy,[1,.905]),ol)) continue;
+      if(!clear(boxes(run,BOX.run,s,0,dy,[0,.909]),ol)) continue;
+      var gap=bike.offsetLeft+bw-(1-.07)*bw*s-W/2, rx=Math.max(0,W/2-gap-(run.offsetLeft+.868*rw*s));
+      while(rx>0&&!clear(boxes(run,BOX.run,s,rx,dy,[0,.909]),ol)) rx=Math.max(0,rx-4);
+      best=[s,rx]; break;
+    }
+    run.style.setProperty('--wx',best[1].toFixed(1)+'px'); bike.style.setProperty('--wx','0px');
+    [run,bike].forEach(function(f){ f.style.setProperty('--ws',best[0].toFixed(3)); f.style.setProperty('--wy',dy.toFixed(1)+'px'); });
+  }
   function fit(){
     var run=pin.querySelector('.hf-run'), bike=pin.querySelector('.hf-bike');
     [run,bike].forEach(function(f){ ['--ws','--wy','--wx'].forEach(function(k){ f.style.removeProperty(k); }); });
+    pin.style.removeProperty('--hk');
     if(tall.matches) return;
+    if(B) return fitB(run,bike,pin.clientHeight,pin.clientWidth);
     var H=pin.clientHeight, W=pin.clientWidth, cw=Math.max(440,Math.min(720,.4*W));
     var rh=run.offsetHeight, rw=run.offsetWidth, bh=bike.offsetHeight, bw=bike.offsetWidth;
     var floor=bike.offsetTop+.905*bh, ink=(.909-.108)*rh;           /* her height on screen */
