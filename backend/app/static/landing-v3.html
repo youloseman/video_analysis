@@ -622,6 +622,26 @@ html:not(.m) .scroll-cue{display:none}
 /* The chapter rail stays out of the first frame: it sat on the rider's chips. */
 .rail{transition:opacity .15s ease-out}
 html.in-hero .rail{opacity:0;pointer-events:none}
+/* Light hero, for comparison only: /v3?hero=light (Artur 2026-11-18). The app's
+   light ground (--c-ground #F6F5F2) and ink; the same athletes cut out of their
+   dark studio (ISNet matte, scratchpad g19) and read again by the app on the
+   light frame. The dark hero stays the default. */
+html.hero-light .hero{background:#F7F5F4;color:#14181F;--w:#14181F;--w2:rgba(20,24,31,.62);--hair:#DEDBD4}
+html.hero-light .hero .pin::before{background:radial-gradient(ellipse calc(var(--cw)*.62) 62% at 50% 42%,rgba(247,245,244,.86),rgba(247,245,244,.45) 60%,transparent 100%)}
+html.hero-light .hero .sub{color:#3B4250}
+html.hero-light .hero .sub b{color:#14181F}
+html.hero-light .goal-btn{background:#fff;border-color:#DEDBD4;color:#14181F;box-shadow:0 1px 2px rgba(20,24,31,.05)}
+html.hero-light .goal-btn:hover,html.hero-light .goal-btn:focus-visible{background:#fff;border-color:var(--c-coral)}
+html.hero-light .hero-news{background:#fff;border-color:#DEDBD4;color:#14181F}
+html.hero-light .trust i{background:#C9C5BC}
+html.hero-light .hero .btn-ghost{color:#14181F;border-color:rgba(20,24,31,.35)}
+html.hero-light .hero .btn-ghost:hover{background:rgba(20,24,31,.05);border-color:#14181F}
+html.hero-light.in-hero .nav-inner{background:rgba(255,255,255,.88);border-color:#DEDBD4;box-shadow:0 8px 30px rgba(20,24,31,.08)}
+html.hero-light.in-hero .wordmark{color:#14181F}
+html.hero-light.in-hero .nav-links a,html.hero-light.in-hero .nav-cta .login{color:#3B4250}
+html.hero-light.in-hero .nav-links a:hover,html.hero-light.in-hero .nav-cta .login:hover{color:#14181F}
+html.hero-light.in-hero .nav:not(.cta) .nav-cta .btn{color:#14181F;border-color:rgba(20,24,31,.35)}
+html.hero-light .scroll-cue{color:rgba(20,24,31,.5)}
 /* Tall or narrow screens: the line on top, the ways in at the foot, and the
    two athletes side by side between them at one height. */
 @media(max-aspect-ratio:13/10),(max-width:899px){
@@ -1607,6 +1627,17 @@ footer{background:var(--g)}
       <p class="scroll-cue" aria-hidden="true">Scroll</p>
     </div>
   </div>
+  <script>
+  /* Light hero for comparison: /v3?hero=light swaps the four athlete files for
+     their light-ground versions (same names with -light-). */
+  (function(){
+    if(!/[?&]hero=light\b/.test(location.search)) return;
+    document.documentElement.classList.add('hero-light');
+    [].forEach.call(document.querySelectorAll('.hero .hf img'),function(im){
+      ['src','srcset'].forEach(function(a){ var v=im.getAttribute(a); if(v) im.setAttribute(a,v.replace(/hero-(bike|run)-(raw|ov)-/g,'hero-$1-$2-light-')); });
+    });
+  })();
+  </script>
 </header>
 
 <!-- ================= KEY FIGURES ================= -->
