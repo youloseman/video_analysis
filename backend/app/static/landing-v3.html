@@ -548,25 +548,26 @@ html:not(.m) .hero .pin,html:not(.m) .bk .pin{position:relative}
   background:radial-gradient(ellipse calc(var(--cw)*.62) 62% at 50% 42%,rgba(8,9,12,.78),rgba(8,9,12,.4) 60%,transparent 100%)}
 .hf{position:absolute;bottom:0;margin:0;will-change:transform}
 /* the rider's head sits ~25% into the frame: at 1.3x the side room it clears the column */
-/* One level: the rider's frame is --hb tall, the athlete inside it runs from
-   the helmet at 9.9% to the wheels at 99.6%; the runner's cap is at 10.8% and
-   her lowest foot at 91.1% of hers. So her frame is 1.117x his and sits 9.5%
-   of his below the floor: same top, same floor, same height on screen.
-   As the headline leaves, both grow by the SAME --ws about that floor and move
-   down by the SAME --wy, so they stay level (see "Hero, wide screens"). No
-   sideways slide: the chips sit at the frames' outer edges and would be cut. */
-.hf-bike{right:0;height:var(--hb);aspect-ratio:1/1;transform-origin:100% 99.6%;
+/* One floor: the rider's frame is --hb tall, his helmet at 9.9% of it and his
+   tyres ending at 90.5%; the runner's cap is at 10.8% of hers and her lowest
+   foot at 90.9%. Her frame is 1.046x his, so on screen she is 1.04x his height
+   (a runner stands taller than a rider on the aerobars) and her foot lands on
+   his floor with both frames on the bottom.
+   As the headline leaves, both grow by the SAME --ws about that floor, drop by
+   the SAME --wy, and move in toward the middle by their own --wx (see "Hero,
+   wide screens"). */
+.hf-bike{right:0;height:var(--hb);aspect-ratio:1/1;transform-origin:100% 90.5%;
   --wt:clamp(0,(var(--p,0) - .18)/.16,1);
-  transform:translateY(calc(var(--wt)*var(--wy,0px))) scale(calc(1 + var(--wt)*(var(--ws,1) - 1)))}
-.hf-run{left:0;bottom:calc(var(--hb)*-.095);height:calc(var(--hb)*1.117);aspect-ratio:1856/2304;transform-origin:0% 91.1%;
+  transform:translate(calc(var(--wt)*var(--wx,0px)),calc(var(--wt)*var(--wy,0px))) scale(calc(1 + var(--wt)*(var(--ws,1) - 1)))}
+.hf-run{left:0;height:calc(var(--hb)*1.046);aspect-ratio:1856/2304;transform-origin:0% 90.9%;
   --wt:clamp(0,(var(--p,0) - .18)/.16,1);
-  transform:translateY(calc(var(--wt)*var(--wy,0px))) scale(calc(1 + var(--wt)*(var(--ws,1) - 1)))}
+  transform:translate(calc(var(--wt)*var(--wx,0px)),calc(var(--wt)*var(--wy,0px))) scale(calc(1 + var(--wt)*(var(--ws,1) - 1)))}
 .hf>img{-webkit-mask-composite:source-in;mask-composite:intersect}
 /* both athletes stand on a ground close to the page's, so only short fades */
 .hf-bike>img{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10%),linear-gradient(180deg,transparent 0,#000 3%,#000 93%,transparent);
   mask-image:linear-gradient(90deg,transparent 0,#000 10%),linear-gradient(180deg,transparent 0,#000 3%,#000 93%,transparent)}
-.hf-run>img{-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 12%),linear-gradient(180deg,transparent 0,#000 9%,#000 92%,transparent);
-  mask-image:linear-gradient(270deg,transparent 0,#000 12%),linear-gradient(180deg,transparent 0,#000 9%,#000 92%,transparent)}
+.hf-run>img{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 88%,transparent),linear-gradient(180deg,transparent 0,#000 9%,#000 92%,transparent);
+  mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 88%,transparent),linear-gradient(180deg,transparent 0,#000 9%,#000 92%,transparent)}
 .hf img{display:block;width:100%;height:100%;object-fit:cover}
 .hf .hf-ov{position:absolute;inset:0;opacity:clamp(0,(var(--p,1) - .5)/.1,1)}
 .hf svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:calc(1 - clamp(0,(var(--p,0) - .58)/.04,1))}
@@ -587,8 +588,7 @@ html:not(.m) .hf svg{display:none}
 html:not(.m) .he{display:none}
 /* .ln is a 30ch box; centred text needs the box centred too */
 .he .ln{margin-left:auto;margin-right:auto}
-/* smaller than a chapter heading: the athletes grow toward it */
-.he .h{font-size:min(72px,calc(var(--cw)/9))}
+.he .h{font-size:clamp(36px,6.2vw,92px)}
 /* .he lies over the headline's buttons while it is invisible: it must not take
    their clicks. Its own button wakes up once the headline is gone. */
 .he{pointer-events:none}
@@ -649,7 +649,7 @@ html.in-hero .rail{opacity:0;pointer-events:none}
   .hf-bike .jt{opacity:clamp(0,(var(--p,1) - (.7 + (var(--a) - .14)*.24))/.03,1)}
   .hf-bike .hf-ov{opacity:clamp(0,(var(--p,1) - .78)/.06,1)}
   .hf-bike svg{opacity:calc(1 - clamp(0,(var(--p,0) - .84)/.04,1))}
-  .hf-run,.hf-bike{--ws:1;--wy:0px}
+  .hf-run,.hf-bike{--ws:1;--wy:0px;--wx:0px}
   html:not(.m) .hf-run,html:not(.m) .hf-bike{transform:none;opacity:1}
   .hf-run>img{-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 12%),linear-gradient(180deg,transparent 0,#000 10%,#000 92%,transparent);
     mask-image:linear-gradient(270deg,transparent 0,#000 12%),linear-gradient(180deg,transparent 0,#000 10%,#000 92%,transparent)}
@@ -2518,53 +2518,38 @@ footer{background:var(--g)}
   dlg.addEventListener('close',function(){ document.documentElement.classList.remove('sdlg-on'); });
 })();
 
-/* Hero, wide screens: how far both athletes may grow. One scale and one drop
-   for both, so they stay on one level. The boxes are where a head and hands
-   sit, as fractions of the frame: none may reach the line's text, and no head
-   may go under the nav. Up to 1.2x and 85% of the screen's height, down by up
-   to 2% (more would cut her foot off the screen). */
+/* Hero, wide screens: the overlay stage. Both athletes grow by one scale about
+   their common floor, as far as her cap can go under the nav (she is the
+   taller), up to 1.35x and 86% of the screen; they may drop a little into the
+   floor to buy room, and no further than brings his hands to the same distance
+   from the centre as her cap's brim, after she moves in: the pair is
+   symmetric. Never outward: the chips sit at the frames' outer edges. They may
+   overlap the heading's letters. */
 (function(){
-  var pin=document.querySelector('#heroScene .pin'), he=pin&&pin.querySelector('.he');
-  if(!pin||!he||!window.matchMedia) return;
+  var pin=document.querySelector('#heroScene .pin');
+  if(!pin||!window.matchMedia) return;
   var tall=matchMedia('(max-aspect-ratio:13/10),(max-width:899px)');
-  /* o: the scale origin, on the floor; top: the head's top */
-  var FIG={'hf-run':{o:[0,.911],top:.108,boxes:[[.55,.1,.77,.45]]},
-           'hf-bike':{o:[1,.996],top:.099,boxes:[[.16,.09,.39,.26],[.09,.26,.2,.36]]}};
-  var NAV=96, SMAX=1.2;
-  function rects(){
-    var p=pin.getBoundingClientRect();
-    /* the ink, not the boxes: a <p> is as wide as the column, its text is not */
-    return [].slice.call(he.children).map(function(c){ var g=document.createRange(); g.selectNodeContents(c); var r=g.getBoundingClientRect(); return [r.left-p.left-14,r.top-p.top-10,r.right-p.left+14,r.bottom-p.top+10]; });
-  }
-  function hit(a,b){ return a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]; }
-  function clear(f,s,dy,text){
-    var d=FIG[f.classList.contains('hf-run')?'hf-run':'hf-bike'];
-    var w=f.offsetWidth, h=f.offsetHeight, x0=f.offsetLeft, y0=f.offsetTop, ox=x0+d.o[0]*w, oy=y0+d.o[1]*h;
-    if(oy+(y0+d.top*h-oy)*s+dy<NAV) return false;
-    return d.boxes.every(function(b){
-      var bx=[ox+(x0+b[0]*w-ox)*s, oy+(y0+b[1]*h-oy)*s+dy, ox+(x0+b[2]*w-ox)*s, oy+(y0+b[3]*h-oy)*s+dy];
-      return !text.some(function(t){ return hit(bx,t); });
-    });
-  }
+  var NAV=96, SMAX=1.35;
   function fit(){
-    var figs=[].slice.call(pin.querySelectorAll('.hf'));
-    figs.forEach(function(f){ f.style.removeProperty('--ws'); f.style.removeProperty('--wy'); });
+    var run=pin.querySelector('.hf-run'), bike=pin.querySelector('.hf-bike');
+    [run,bike].forEach(function(f){ ['--ws','--wy','--wx'].forEach(function(k){ f.style.removeProperty(k); }); });
     if(tall.matches) return;
-    var text=rects(), H=pin.clientHeight, best=[1,0];
-    /* no taller on screen than 85% of it: the rider's ink is 89.7% of his frame */
-    var bike=pin.querySelector('.hf-bike'), top=Math.min(SMAX,.85*H/(.897*bike.offsetHeight)), found=false;
-    for(var s=top;s>1.001&&!found;s-=.01){
-      for(var dy=0;dy<=.02*H&&!found;dy+=.005*H){
-        if(figs.every(function(f){ return clear(f,s,dy,text); })){ best=[s,dy]; found=true; }
-      }
-    }
-    figs.forEach(function(f){
-      f.style.setProperty('--ws',best[0].toFixed(3));
-      f.style.setProperty('--wy',best[1].toFixed(1)+'px');
-    });
+    var H=pin.clientHeight, W=pin.clientWidth, cw=Math.max(440,Math.min(720,.4*W));
+    var rh=run.offsetHeight, rw=run.offsetWidth, bh=bike.offsetHeight, bw=bike.offsetWidth;
+    var floor=bike.offsetTop+.905*bh, ink=(.909-.108)*rh;           /* her height on screen */
+    var dy=Math.min(.05*bh,H-8-floor);                                /* into the floor, tyres stay on */
+    /* inner edges: her brim at 86.8% of her frame (she grows from her left edge),
+       his hands at 7% of his (he grows from his right edge). He cannot move
+       out, so his scale is the one that brings his hands to g from the centre;
+       she then moves in to the same g on her side. */
+    var g=.16*cw, sym=(bike.offsetLeft+bw-W/2-g)/((1-.07)*bw);
+    var s=Math.max(1,Math.min(SMAX,.86*H/ink,(floor+dy-NAV-12)/ink,sym));
+    var rin=run.offsetLeft+.868*rw*s, bin=bike.offsetLeft+bw-(1-.07)*bw*s;
+    var rx=Math.max(0,W/2-g-rin), bx=Math.min(0,W/2+g-bin);
+    run.style.setProperty('--wx',rx.toFixed(1)+'px'); bike.style.setProperty('--wx',bx.toFixed(1)+'px');
+    [run,bike].forEach(function(f){ f.style.setProperty('--ws',s.toFixed(3)); f.style.setProperty('--wy',dy.toFixed(1)+'px'); });
   }
   fit(); addEventListener('resize',fit); addEventListener('load',fit);
-  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
 })();
 
 /* Hero, tall screens: where each athlete grows to. The box under the line
