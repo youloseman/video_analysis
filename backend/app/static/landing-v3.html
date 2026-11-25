@@ -725,18 +725,20 @@ html.hero-navy .m .hero .pin::after,html.m.hero-navy .hero .pin::after{backgroun
 .clip{position:relative;margin:0;justify-self:center;width:min(100%,400px)}
 .clip video,.clip img{display:block;width:100%;height:auto;border-radius:var(--radius-xl);background:#000;border:1px solid var(--hair)}
 .clip figcaption{margin-top:10px}
-/* The clip: 20% larger than it was, a sport switch above it, the verdict the
-   analysis returned in a card under it (never on it), and a faint
-   glow so the player lifts off the black. One stage size for both sports: the
-   bike clip fills it, the taller run clip stands centred in it. */
-#figClip{width:min(100%,480px);justify-self:start}
-#figClip .clip-tabs{display:inline-flex;margin-bottom:14px}
-.clip-stage{position:relative;aspect-ratio:720/810;display:flex;justify-content:center}
-.clip-stage::before{content:"";position:absolute;inset:-14% -18%;z-index:0;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(241,85,63,.11),rgba(241,85,63,.04) 55%,transparent 100%)}
-#figClip video{position:relative;z-index:1;width:auto;height:100%;max-width:100%;object-fit:contain}
-.verdict{display:flex;gap:18px;align-items:center;margin-top:12px;padding:14px 16px;border-radius:var(--radius-lg);
-  background:#111215;border:1px solid rgba(255,255,255,.08)}
+/* The clip is one report card (Artur 2026-11-25: a frame, not faded edges -
+   the score, the wordmark and the chips sit at the frame's edges and must stay
+   crisp): the sport switch in its head, the clip inside with a smaller corner,
+   the verdict the analysis returned as its foot, the caption last. A soft
+   shadow and a faint coral glow lift it off the black. One stage size for both
+   sports: the bike clip fills it, the taller run clip stands centred in it. */
+#figClip{width:min(100%,500px);justify-self:start;padding:10px;border-radius:20px;
+  background:#111215;border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 110px rgba(241,85,63,.09)}
+#figClip .clip-tabs{display:inline-flex;margin:0 0 10px}
+.clip-stage{position:relative;aspect-ratio:720/810;display:flex;justify-content:center;border-radius:12px;background:#0A0B0E;overflow:hidden}
+#figClip video{width:auto;height:100%;max-width:100%;object-fit:contain;border:0;border-radius:0;background:transparent}
+#figClip figcaption{margin:10px 6px 2px}
+.verdict{display:flex;gap:18px;align-items:center;margin-top:10px;padding:12px 8px 6px;border-top:1px solid rgba(255,255,255,.07)}
 .verdict[hidden]{display:none}
 .vd-a{flex:none}
 .vd-b{flex:1;min-width:0;border-left:1px solid rgba(255,255,255,.08);padding-left:16px}
@@ -760,10 +762,9 @@ html.hero-navy .m .hero .pin::after,html.m.hero-navy .hero .pin::after{backgroun
 .fig .v small{font-size:.42em;letter-spacing:-.01em;margin-left:.08em}
 .fig p{margin-top:10px;font-size:15px;line-height:1.35;color:var(--w2)}
 @media(max-width:820px){.figs-grid{grid-template-columns:minmax(0,1fr)}.clip{order:2;width:min(78%,340px)}
-  #figClip{order:2;width:100%;max-width:440px;justify-self:center}
+  #figClip{order:2;width:100%;max-width:440px;justify-self:center;padding:8px;border-radius:16px}
   .verdict{flex-direction:column;align-items:stretch;gap:10px}.vd-b{border-left:0;padding-left:0}
-  .clip-stage{aspect-ratio:auto;flex-direction:column;align-items:center}
-  .clip-stage::before{inset:0 -10% 30%}
+  .clip-stage{aspect-ratio:auto;flex-direction:column;align-items:center;border-radius:10px}
   #figClip video{height:auto;width:100%;max-height:70vh}
   .fig .v{font-size:clamp(38px,11vw,56px)}}
 
