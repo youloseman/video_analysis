@@ -574,6 +574,7 @@ html:not(.m) .hero .pin,html:not(.m) .bk .pin{position:relative}
   mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 88%,transparent),linear-gradient(180deg,transparent 0,#000 9%,#000 92%,transparent)}
 .hf img{display:block;width:100%;height:100%;object-fit:cover}
 .hf .hf-ov{position:absolute;inset:0;opacity:clamp(0,(var(--p,1) - .5)/.1,1)}
+.hf>img.hf-ov{-webkit-mask-image:none;mask-image:none}
 .hf svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:calc(1 - clamp(0,(var(--p,0) - .58)/.04,1))}
 html:not(.m) .hf svg{display:none}
 /* The same neon and glow as overlay_style.py: NEON over NEON_DIM. */
@@ -745,8 +746,8 @@ html.in-hero .rail{opacity:0;pointer-events:none}
 .m .ob{position:absolute;inset:0;min-height:0;opacity:0;pointer-events:none}
 .m .ob.on{pointer-events:auto}
 .ob>img{position:absolute;top:0;right:0;width:62%;height:100%;object-fit:cover;object-position:var(--op,50% 50%);padding-top:var(--pt,66px);box-sizing:border-box;will-change:transform;transform:scale(calc(1 + var(--p,0)*.06));transform-origin:60% 8%;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24%),linear-gradient(180deg,transparent var(--mt0,3%),#000 var(--mt1,12%),#000 90%,transparent);
-  mask-image:linear-gradient(90deg,transparent 0,#000 24%),linear-gradient(180deg,transparent var(--mt0,3%),#000 var(--mt1,12%),#000 90%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--ml,24%)),linear-gradient(180deg,transparent var(--mt0,3%),#000 var(--mt1,12%),#000 90%,transparent);
+  mask-image:linear-gradient(90deg,transparent 0,#000 var(--ml,24%)),linear-gradient(180deg,transparent var(--mt0,3%),#000 var(--mt1,12%),#000 90%,transparent);
   -webkit-mask-composite:source-in;mask-composite:intersect}
 .ob>.credit{opacity:clamp(0,(.4 - var(--a,0))/.1,1)}
 .ob-txt{opacity:clamp(0,(.4 - var(--a,0))/.1,1);transform:translateY(calc(var(--d,0)*60px));position:absolute;left:clamp(24px,6vw,104px);right:clamp(24px,6vw,104px);bottom:clamp(40px,11svh,120px);z-index:2}
@@ -1023,10 +1024,10 @@ html:not(.m) .bk .credit{position:static;margin:8px 16px}
 .af-arc{fill:none;stroke-width:7;stroke-linecap:round}
 .af-t{stroke:#3DFF6E;stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(30,190,80,.6))}
 .af-j{fill:#3DFF6E;stroke:#08090C;stroke-width:3}
-.af-chip rect{fill:rgba(20,23,29,.88);stroke:rgba(255,255,255,.25);stroke-width:2}
+.af-chip rect{fill:#fff;stroke:#14181F;stroke-width:2}
 .af-chip line{stroke:rgba(236,239,243,.9);stroke-width:2.5}
-.af-cl{font:600 22px 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.06em;fill:#E9ECF1}
-.af-cv{font:700 36px 'IBM Plex Sans',system-ui,sans-serif;fill:#58EE80}
+.af-cl{font:400 22px 'DejaVu Sans',Verdana,system-ui,sans-serif;fill:#14181F}
+.af-cv{font:700 36px 'DejaVu Sans',Verdana,system-ui,sans-serif;fill:rgb(20,83,42)}
 .af-cap{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 8px;background:linear-gradient(transparent,rgba(8,9,12,.75));font:10.5px var(--f-mono,ui-monospace,monospace);color:rgba(244,243,239,.8);text-align:right}
 .aero-ends span:nth-child(2){color:#fff}
 .aero-dist{display:flex;gap:8px;margin-top:22px}
@@ -1398,6 +1399,18 @@ html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;m
 .pc.warn b,.sc.warn b{color:#FFBF48}.pc.bad b,.sc.bad b{color:#FF6458}
 .pg{display:block;width:22px;height:22px;flex:none;overflow:visible;fill:none;stroke:#E2E6EC;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .pg .gd{stroke-dasharray:2.6 2.6;opacity:.75;stroke-width:1.4}
+/* Artur 2026-11-25: the landing shows the overlay the app gives today
+   (overlay_style._render_chip): a solid card on a 2 px radius, white or the
+   status tint, edged in ink or the status line, ink label, value in the status
+   text colour. No glyphs, no glass. */
+.pc,.sc{border-radius:2px;background:#fff;border:1px solid #14181F;box-shadow:0 2px 6px rgba(0,0,0,.28);
+  -webkit-backdrop-filter:none;backdrop-filter:none;color:#14181F;gap:6px;font-family:'DejaVu Sans',Verdana,system-ui,sans-serif}
+.pc em,.sc em{font-weight:400;letter-spacing:0}
+.pc b,.sc b{color:#14181F;font-weight:700;font-size:1.5em}
+.pc.good,.sc.good{background:rgb(213,235,217);border-color:rgb(46,125,58)}.pc.good b,.sc.good b{color:rgb(20,83,42)}
+.pc.warn,.sc.warn{background:rgb(247,234,200);border-color:rgb(183,121,31)}.pc.warn b,.sc.warn b{color:rgb(107,78,6)}
+.pc.bad,.sc.bad{background:rgb(246,217,214);border-color:rgb(197,34,31)}.pc.bad b,.sc.bad b{color:rgb(126,22,17)}
+.pc .pg,.sc .pg{display:none}
 .pg .ga{stroke:#58EE80;stroke-width:2.6}.pg .gp{fill:#58EE80;stroke:none}
 .warn .pg .ga{stroke:#FFBF48}.warn .pg .gp{fill:#FFBF48}
 .bad .pg .ga{stroke:#FF6458}.bad .pg .gp{fill:#FF6458}
@@ -1706,8 +1719,8 @@ footer{background:var(--g)}
         <p class="credit">Photo: Scott Flathouse (<a href="https://www.instagram.com/scottflathousephoto/" rel="noopener">@scottflathousephoto</a>) · <a href="https://www.scottflathousephoto.com/events/" rel="noopener">scottflathousephoto.com/events</a></p>
       </article>
       <article class="ob">
-        <img src="media/v3/gen-run-ov.webp" width="1180" height="1080" loading="lazy" style="--op:50% 10%"
-             alt="A generated image of a runner on a coastal road, side-on, with Flapp's overlay measured on it: trunk lean 7 degrees, elbow 71, hip 162, knee 141, ankle 89">
+        <img src="media/v3/gen-run-ov.webp" width="1350" height="1220" loading="lazy" style="--op:50% 0%;--pt:110px;--mt0:5%;--mt1:9%;--ml:7%"
+             alt="A generated image of a runner on a coastal road, side-on, the front foot touching down, with Flapp's overlay measured on it: trunk lean 11 degrees, hip 130 flagged, knee 150, shin minus 9, ankle 90, the foot landing 0.40 of a leg length ahead of the hip">
         <div class="ob-txt">
           <p class="out-tag both">Speed + knees · run</p>
           <div class="num">+5–10<small style="font-size:.4em">%</small></div>
@@ -1718,8 +1731,8 @@ footer{background:var(--g)}
         <p class="credit">Generated image · measured on this image</p>
       </article>
       <article class="ob">
-        <img src="media/v3/knee-bottom.webp" width="700" height="725" loading="lazy" style="--op:50% 60%"
-             alt="A triathlete's leg at the bottom of the pedal stroke on a trainer, with Flapp's overlay: knee 140 degrees, in range">
+        <img src="media/v3/knee-bottom.webp" width="640" height="663" loading="lazy" style="--op:50% 60%"
+             alt="A triathlete's leg at the bottom of the pedal stroke on a trainer, with Flapp's overlay: knee 142 degrees, in range">
         <div class="ob-txt">
           <p class="out-tag pain">Pain · bike</p>
           <div class="num">5<small style="font-size:.4em">%</small></div>
@@ -1740,9 +1753,9 @@ footer{background:var(--g)}
   <div class="scene rp" data-scene data-steps=".rp-step,.rp-stage figure">
     <div class="pin">
       <div class="rp-stage">
-        <figure class="rp-frame shotframe" role="button" tabindex="0" aria-label="Enlarge this frame"><img src="media/v3/report-road.webp" width="1440" height="2560" loading="lazy"
+        <figure class="rp-frame shotframe" role="button" tabindex="0" aria-label="Enlarge this frame"><img src="media/v3/report-road.webp" width="720" height="1280" loading="lazy"
              alt="A road rider on an indoor trainer, filmed from the side, with the pose skeleton drawn on and the trunk, hip, elbow and knee angles labelled"></figure>
-        <figure class="rp-table"><figcaption>Measured against published ranges</figcaption><ol><li class="out" style="--i:0"><div class="m"><img class="ic" src="media/angle-icons/elbow_angle_avg.png" width="72" height="54" alt=""><div><b>Elbow angle</b><span>Retul standard road fit window</span></div></div><div class="v">129.3°</div><div class="b"><i class="bar"><i class="band" style="left:33.1%;width:33.7%"></i><i class="mk" style="--to:6.7%;--from:50.0%"></i></i><span>145–165°</span></div><div class="s"><b>Too low</b><span>−15.7°</span></div></li><li class="out" style="--i:1"><div class="m"><img class="ic" src="media/angle-icons/shoulder_angle_avg.png" width="72" height="54" alt=""><div><b>Shoulder angle</b><span>BikeDynamics fit guidelines (upper arm to torso 85-90 deg); BikeFit (~90 deg)</span></div></div><div class="v">68.8°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:9.2%;--from:50.0%"></i></i><span>80–100°</span></div><div class="s"><b>Too low</b><span>−11.2°</span></div></li><li class="near" style="--i:2"><div class="m"><img class="ic" src="media/angle-icons/trunk_angle_avg.png" width="72" height="54" alt=""><div><b>Trunk angle</b><span>Retul; recreational rider norms</span></div></div><div class="v">35.4°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:19.0%;--from:50.0%"></i></i><span>40–55°</span></div><div class="s"><b>Borderline</b><span>−4.6°</span></div></li><li class="ok" style="--i:3"><div class="m"><img class="ic" src="media/angle-icons/knee_at_bdc.png" width="72" height="54" alt=""><div><b>Knee at the bottom of the stroke</b><span>Retul fit window; Burt 'Bike Fit' 2014</span></div></div><div class="v">142.1°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:58.2%;--from:50.0%"></i></i><span>135–145°</span></div><div class="s"><b>In range</b></div></li><li class="ok" style="--i:4"><div class="m"><img class="ic" src="media/angle-icons/knee_at_tdc.png" width="72" height="54" alt=""><div><b>Knee at the top of the stroke</b><span>Retul fit window</span></div></div><div class="v">67.6°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:40.7%;--from:50.0%"></i></i><span>65–75°</span></div><div class="s"><b>In range</b></div></li><li class="ok" style="--i:5"><div class="m"><img class="ic" src="media/angle-icons/pelvic_ratio.png" width="72" height="54" alt=""><div><b>Pelvic tilt ratio</b></div></div><div class="v">2.3</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:46.3%;--from:50.0%"></i></i><span>1.5–3.5</span></div><div class="s"><b>In range</b></div></li></ol></figure>
+        <figure class="rp-table"><figcaption>Measured against published ranges</figcaption><ol><li class="out" style="--i:0"><div class="m"><img class="ic" src="media/angle-icons/elbow_angle_avg.png" width="72" height="54" alt=""><div><b>Elbow angle</b><span>Retul standard road fit window</span></div></div><div class="v">129.3°</div><div class="b"><i class="bar"><i class="band" style="left:33.1%;width:33.7%"></i><i class="mk" style="--to:6.7%;--from:50.0%"></i></i><span>145–165°</span></div><div class="s"><b>Too low</b><span>−15.7°</span></div></li><li class="out" style="--i:1"><div class="m"><img class="ic" src="media/angle-icons/shoulder_angle_avg.png" width="72" height="54" alt=""><div><b>Shoulder angle</b><span>BikeDynamics fit guidelines (upper arm to torso 85-90 deg); BikeFit (~90 deg)</span></div></div><div class="v">68.8°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:9.2%;--from:50.0%"></i></i><span>80–100°</span></div><div class="s"><b>Too low</b><span>−11.2°</span></div></li><li class="out" style="--i:2"><div class="m"><img class="ic" src="media/angle-icons/trunk_angle_avg.png" width="72" height="54" alt=""><div><b>Trunk angle</b><span>Retul; recreational rider norms</span></div></div><div class="v">36.6°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:22.1%;--from:50.0%"></i></i><span>40–55°</span></div><div class="s"><b>Too low</b><span>−3.4°</span></div></li><li class="ok" style="--i:3"><div class="m"><img class="ic" src="media/angle-icons/knee_at_bdc.png" width="72" height="54" alt=""><div><b>Knee at the bottom of the stroke</b><span>Retul fit window; Burt 'Bike Fit' 2014</span></div></div><div class="v">142.1°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:58.2%;--from:50.0%"></i></i><span>135–145°</span></div><div class="s"><b>In range</b></div></li><li class="ok" style="--i:4"><div class="m"><img class="ic" src="media/angle-icons/knee_at_tdc.png" width="72" height="54" alt=""><div><b>Knee at the top of the stroke</b><span>Retul fit window</span></div></div><div class="v">67.6°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:40.7%;--from:50.0%"></i></i><span>65–75°</span></div><div class="s"><b>In range</b></div></li><li class="ok" style="--i:5"><div class="m"><img class="ic" src="media/angle-icons/pelvic_ratio.png" width="72" height="54" alt=""><div><b>Pelvic tilt ratio</b></div></div><div class="v">2.2</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:44.8%;--from:50.0%"></i></i><span>1.5–3.5</span></div><div class="s"><b>In range</b></div></li></ol></figure>
         <figure class="rp-curve">
           <figcaption><b>Knee</b> · bottom of each stroke marked · target 135–145°</figcaption>
           <svg viewBox="0 0 1000 440" role="img" aria-label="The knee angle over five pedal strokes of a real clip, with the bottom of each stroke marked against the target band">
@@ -1915,7 +1928,7 @@ footer{background:var(--g)}
             <path id="afArc" class="af-arc" d=""/>
             <line id="afT" class="af-t"/>
             <circle id="afH" class="af-j" r="9"/><circle id="afS" class="af-j" r="9"/>
-            <g id="afChip" class="af-chip"><line id="afLead"/><rect id="afCR" rx="14" width="236" height="60"/>
+            <g id="afChip" class="af-chip"><line id="afLead"/><rect id="afCR" rx="3" width="236" height="60"/>
               <text id="afCL" class="af-cl">TRUNK</text><text id="afCV" class="af-cv">30°</text></g>
           </svg>
           <figcaption class="af-cap">AI-generated rider · trunk measured on each frame by Flapp · dashed: Kona pros' median 20°</figcaption>
@@ -2633,6 +2646,11 @@ footer{background:var(--g)}
   /* where each athlete's helmet/cap, arms and body sit, as fractions of the frame */
   var BOX={run:[[.40,.1,.87,.22],[.38,.2,.75,.46],[.2,.46,.76,.92]],
            bike:[[.15,.08,.42,.27],[.07,.24,.36,.39],[.3,.13,.68,.5]]};
+  /* the overlay stage also carries the app's chips, which sit beside the joints
+     (prod overlay, 2026-11-25): her chips reach toward the middle, his helmet,
+     elbow and knee chips too. They must clear the line as well. */
+  var BOXO={run:BOX.run.concat([[.6,.12,.8,.29],[.75,.38,.93,.43],[.8,.63,1,.68],[.8,.9,1,.94]]),
+            bike:BOX.bike.concat([[0,.07,.34,.12],[.06,.28,.26,.33],[.15,.43,.34,.49]])};
   function obst(sel,ink){
     var p=pin.getBoundingClientRect(), out=[];
     [].forEach.call(pin.querySelectorAll(sel),function(el){
@@ -2663,10 +2681,10 @@ footer{background:var(--g)}
     var floor=bike.offsetTop+.905*bh, ink=(.909-.108)*rh, dy=Math.min(.05*bh,H-8-floor);
     var top=Math.max(1,Math.min(SMAX,.86*H/ink,(floor+dy-NAV-12)/ink)), best=[1,0];
     for(var s=top;s>=1;s-=.01){
-      if(!clear(boxes(bike,BOX.bike,s,0,dy,[1,.905]),ol)) continue;
-      if(!clear(boxes(run,BOX.run,s,0,dy,[0,.909]),ol)) continue;
+      if(!clear(boxes(bike,BOXO.bike,s,0,dy,[1,.905]),ol)) continue;
+      if(!clear(boxes(run,BOXO.run,s,0,dy,[0,.909]),ol)) continue;
       var gap=bike.offsetLeft+bw-(1-.07)*bw*s-W/2, rx=Math.max(0,W/2-gap-(run.offsetLeft+.868*rw*s));
-      while(rx>0&&!clear(boxes(run,BOX.run,s,rx,dy,[0,.909]),ol)) rx=Math.max(0,rx-4);
+      while(rx>0&&!clear(boxes(run,BOXO.run,s,rx,dy,[0,.909]),ol)) rx=Math.max(0,rx-4);
       best=[s,rx]; break;
     }
     run.style.setProperty('--wx',best[1].toFixed(1)+'px'); bike.style.setProperty('--wx','0px');
@@ -3165,7 +3183,11 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
     var arc=$('afArc'); arc.setAttribute('d','M'+(H[0]+ar).toFixed(1)+' '+H[1].toFixed(1)+' A'+ar.toFixed(1)+' '+ar.toFixed(1)+' 0 0 0 '+(H[0]+ar*Math.cos(ta)).toFixed(1)+' '+(H[1]-ar*Math.sin(ta)).toFixed(1)); arc.style.stroke=st;
     var cx=28, cy=28; $('afCR').setAttribute('x',cx); $('afCR').setAttribute('y',cy);
     $('afCL').setAttribute('x',cx+24); $('afCL').setAttribute('y',cy+38);
-    $('afCV').setAttribute('x',cx+134); $('afCV').setAttribute('y',cy+43); $('afCV').textContent=Math.round(a)+'°'; $('afCV').style.fill=st;
+    /* the chip as the app draws it: status tint, status edge, status text */
+    var k=a<=22.2?0:a<27.1?1:2;
+    $('afCR').style.fill=['rgb(213,235,217)','rgb(247,234,200)','rgb(246,217,214)'][k];
+    $('afCR').style.stroke=['rgb(46,125,58)','rgb(183,121,31)','rgb(197,34,31)'][k];
+    $('afCV').setAttribute('x',cx+134); $('afCV').setAttribute('y',cy+43); $('afCV').textContent=Math.round(a)+'°'; $('afCV').style.fill=['rgb(20,83,42)','rgb(107,78,6)','rgb(126,22,17)'][k];
     ln($('afLead'),[cx+236,cy+30],[H[0]-12,H[1]-12]);
   }
   function tick(t){

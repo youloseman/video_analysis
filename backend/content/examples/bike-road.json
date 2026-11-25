@@ -187,13 +187,13 @@
    "artefact_pct": 0.0
   },
   "trunk_angle": {
-   "min": 33.6,
-   "max": 36.9,
-   "p05": 34.0,
-   "p95": 36.4,
-   "mean": 35.4,
-   "std": 0.7,
-   "range": 3.3,
+   "min": 34.4,
+   "max": 38.5,
+   "p05": 34.8,
+   "p95": 37.7,
+   "mean": 36.6,
+   "std": 0.9,
+   "range": 4.1,
    "valid_frames": 151,
    "nan_frames": 0,
    "nan_pct": 0.0,
@@ -204,12 +204,12 @@
  "sport_specific_metrics": {
   "knee_at_bdc": 142.12,
   "knee_at_tdc": 67.58,
-  "trunk_angle_avg": 35.41,
+  "trunk_angle_avg": 36.63,
   "hip_angle_avg": 81.74,
   "elbow_angle_avg": 129.35,
   "shoulder_angle_avg": 68.77,
   "head_alignment_avg": 100.0,
-  "pelvic_ratio": 2.31,
+  "pelvic_ratio": 2.23,
   "forearm_tilt_avg": -24.0,
   "saddle_height_assessment": "optimal",
   "pedaling_style": {
@@ -225,7 +225,7 @@
    "readable_pct": 93
   },
   "aero_estimate": {
-   "trunk_angle": 35.4,
+   "trunk_angle": 36.6,
    "zone_key": "dropped_low",
    "zone_label": "Dropped, low torso",
    "cda_reference": 0.231,
@@ -406,14 +406,14 @@
    },
    {
     "metric": "trunk_angle",
-    "value": 35.4,
+    "value": 36.6,
     "range": [
      40,
      55
     ],
     "label": "Trunk angle",
     "borderline": true,
-    "note": "Trunk angle is 35 deg. Lower than the 40-55 deg band -- a racing position, not a fault, and it costs only a little in the score. Keep it if you can hold it comfortably, breathe and still see the road; if your neck or lower back complains, a shorter or higher reach is the usual fix."
+    "note": "Trunk angle is 37 deg. Lower than the 40-55 deg band -- a racing position, not a fault, and it costs only a little in the score. Keep it if you can hold it comfortably, breathe and still see the road; if your neck or lower back complains, a shorter or higher reach is the usual fix."
    },
    {
     "metric": "knee_at_tdc",
@@ -473,7 +473,7 @@
  },
  "slug": "bike-road",
  "title": "Road bike on a trainer",
- "blurb": "A road position on the hoods: three readings outside their ranges, and why the plan still leaves the saddle and bars alone.",
+ "blurb": "A road position on the hoods, with real fit findings: what to change, with the measurement each one fired on.",
  "mode": "video",
  "source_clip": "IMG_4529.MOV",
  "keyframe_url": "/media/examples/bike-road.webp",
