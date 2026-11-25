@@ -622,49 +622,16 @@ html:not(.m) .scroll-cue{display:none}
 /* The chapter rail stays out of the first frame: it sat on the rider's chips. */
 .rail{transition:opacity .15s ease-out}
 html.in-hero .rail{opacity:0;pointer-events:none}
-/* Light hero, for comparison only: /v3?hero=light (Artur 2026-11-18). The app's
-   light ground (--c-ground #F6F5F2) and ink; the same athletes cut out of their
-   dark studio (ISNet matte, scratchpad g19) and read again by the app on the
-   light frame. The dark hero stays the default. */
-html.hero-light .hero{background:#F7F5F4;color:#14181F;--w:#14181F;--w2:rgba(20,24,31,.62);--hair:#DEDBD4}
-html.hero-light .hero .pin::before{background:radial-gradient(ellipse calc(var(--cw)*.62) 62% at 50% 42%,rgba(247,245,244,.86),rgba(247,245,244,.45) 60%,transparent 100%)}
-html.hero-light .hero .sub{color:#3B4250}
-html.hero-light .hero .sub b{color:#14181F}
-html.hero-light .goal-btn{background:#fff;border-color:#DEDBD4;color:#14181F;box-shadow:0 1px 2px rgba(20,24,31,.05)}
-html.hero-light .goal-btn:hover,html.hero-light .goal-btn:focus-visible{background:#fff;border-color:var(--c-coral)}
-html.hero-light .hero-news{background:#fff;border-color:#DEDBD4;color:#14181F}
-html.hero-light .trust i{background:#C9C5BC}
-html.hero-light .hero .btn-ghost{color:#14181F;border-color:rgba(20,24,31,.35)}
-html.hero-light .hero .btn-ghost:hover{background:rgba(20,24,31,.05);border-color:#14181F}
-html.hero-light.in-hero .nav-inner{background:rgba(255,255,255,.88);border-color:#DEDBD4;box-shadow:0 8px 30px rgba(20,24,31,.08)}
-html.hero-light.in-hero .wordmark{color:#14181F}
-html.hero-light.in-hero .nav-links a,html.hero-light.in-hero .nav-cta .login{color:#3B4250}
-html.hero-light.in-hero .nav-links a:hover,html.hero-light.in-hero .nav-cta .login:hover{color:#14181F}
-html.hero-light.in-hero .nav:not(.cta) .nav-cta .btn{color:#14181F;border-color:rgba(20,24,31,.35)}
-html.hero-light .scroll-cue{color:rgba(20,24,31,.5)}
-/* Navy hero (Artur 2026-11-25, from the share banner): brand navy gradient and a
-   faint grid; the athletes are cut-outs, so the grid runs behind them. */
-html.hero-navy .hero{background:
-  linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px) 50% 0/56px 56px,
-  linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) 50% 0/56px 56px,
-  radial-gradient(ellipse 80% 70% at 50% 35%,#16305A 0%,#0E1D38 55%,#0A1528 100%)}
-html.hero-navy .hero .pin::before{background:radial-gradient(ellipse calc(var(--cw)*.62) 62% at 50% 42%,rgba(14,29,56,.82),rgba(14,29,56,.4) 60%,transparent 100%)}
-html.hero-navy .hf>img{-webkit-mask-image:none;mask-image:none}
-/* Black hero with a grid (Artur 2026-11-25: black over navy, plus a grey grid,
-   and the ORIGINAL athletes, which look more natural than any cut-out): the
-   page's black, grey hairlines fading to the edges. The athlete files keep their
-   whole frame; only their dark studio is partly transparent, so the grid shows
-   through it while the athlete and the overlay stay solid (scratchpad
-   g20/build_grid_old.py). */
-html.hero-grid .hero{background:var(--g)}
-html.hero-grid .hero .pin{background:
+/* The measuring grid (Artur 2026-11-25): grey hairlines on the black, only on
+   the screens where something is being measured - the hero's two athletes, the
+   bike chapter's angle constructions, the Kona study. Strongest in the middle,
+   fading to the edges, so it reads as a ground and never as wallpaper. The hero
+   athletes keep their whole frames; their dark studio is partial alpha so the
+   grid runs through it (scratchpad g20/build_grid_old.py). */
+.hero .pin,.bk .pin,.kw-scene .pin{background:
   radial-gradient(ellipse 95% 85% at 50% 40%,rgba(8,9,12,0) 50%,rgba(8,9,12,.7) 100%),
   linear-gradient(rgba(255,255,255,.075) 1px,transparent 1px) 50% 0/56px 56px,
   linear-gradient(90deg,rgba(255,255,255,.075) 1px,transparent 1px) 50% 0/56px 56px}
-html.hero-navy .goal-btn{background:rgba(14,29,56,.72);border-color:rgba(255,255,255,.16)}
-html.hero-navy .goal-btn:hover,html.hero-navy .goal-btn:focus-visible{background:#14294B;border-color:var(--c-coral)}
-html.hero-navy .hero-news{background:rgba(14,29,56,.72)}
-html.hero-navy .m .hero .pin::after,html.m.hero-navy .hero .pin::after{background:#0E1D38}
 /* Tall or narrow screens: the line on top, the ways in at the foot, and the
    two athletes side by side between them at one height. */
 @media(max-aspect-ratio:13/10),(max-width:899px){
@@ -734,6 +701,10 @@ html.hero-navy .m .hero .pin::after,html.m.hero-navy .hero .pin::after{backgroun
 #figClip{width:min(100%,500px);justify-self:start;padding:10px;border-radius:20px;
   background:#111215;border:1px solid rgba(255,255,255,.09);
   box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 110px rgba(241,85,63,.09)}
+#figClip{position:relative;overflow:hidden}
+/* the brand gradient, as the app's report scorecard wears it: a top edge only,
+   never on a score or a reading. Brightened for the black, as the app's drop zone does. */
+#figClip::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--g-speed);filter:brightness(1.35) saturate(1.1)}
 #figClip .clip-tabs{display:inline-flex;margin:0 0 10px}
 .clip-stage{position:relative;aspect-ratio:720/810;display:flex;justify-content:center;border-radius:12px;background:#0A0B0E;overflow:hidden}
 #figClip video{width:auto;height:100%;max-width:100%;object-fit:contain;border:0;border-radius:0;background:transparent}
@@ -1651,32 +1622,6 @@ footer{background:var(--g)}
       <p class="scroll-cue" aria-hidden="true">Scroll</p>
     </div>
   </div>
-  <!-- Navy hero: the green-screen athletes (Nano Banana 2026-11-25) have their own
-       skeleton points; the switch below swaps them in (scratchpad g20/build.py). -->
-  <template id="hfSvgNavyRun"><line class="bone gl" pathLength="1" style="--a:0.140" x1="591" y1="311" x2="473" y2="432"/><line class="bone" pathLength="1" style="--a:0.140" x1="591" y1="311" x2="473" y2="432"/><line class="bone gl" pathLength="1" style="--a:0.182" x1="473" y1="432" x2="595" y2="496"/><line class="bone" pathLength="1" style="--a:0.182" x1="473" y1="432" x2="595" y2="496"/><line class="bone gl" pathLength="1" style="--a:0.224" x1="591" y1="311" x2="605" y2="596"/><line class="bone" pathLength="1" style="--a:0.224" x1="591" y1="311" x2="605" y2="596"/><line class="bone gl" pathLength="1" style="--a:0.266" x1="605" y1="596" x2="732" y2="811"/><line class="bone" pathLength="1" style="--a:0.266" x1="605" y1="596" x2="732" y2="811"/><line class="bone gl" pathLength="1" style="--a:0.308" x1="732" y1="811" x2="758" y2="1043"/><line class="bone" pathLength="1" style="--a:0.308" x1="732" y1="811" x2="758" y2="1043"/><line class="bone gl" pathLength="1" style="--a:0.350" x1="758" y1="1043" x2="729" y2="1085"/><line class="bone" pathLength="1" style="--a:0.350" x1="758" y1="1043" x2="729" y2="1085"/><line class="bone gl" pathLength="1" style="--a:0.392" x1="729" y1="1085" x2="851" y2="1111"/><line class="bone" pathLength="1" style="--a:0.392" x1="729" y1="1085" x2="851" y2="1111"/><line class="bone gl" pathLength="1" style="--a:0.434" x1="851" y1="1111" x2="758" y2="1043"/><line class="bone" pathLength="1" style="--a:0.434" x1="851" y1="1111" x2="758" y2="1043"/><circle class="jt" style="--a:0.140" cx="591" cy="311" r="7"/><circle class="jt" style="--a:0.140" cx="473" cy="432" r="7"/><circle class="jt" style="--a:0.182" cx="595" cy="496" r="7"/><circle class="jt" style="--a:0.224" cx="605" cy="596" r="7"/><circle class="jt" style="--a:0.266" cx="732" cy="811" r="7"/><circle class="jt" style="--a:0.308" cx="758" cy="1043" r="7"/><circle class="jt" style="--a:0.350" cx="729" cy="1085" r="7"/><circle class="jt" style="--a:0.392" cx="851" cy="1111" r="7"/></template>
-  <template id="hfSvgNavyBike"><line class="bone gl" pathLength="1" style="--a:0.140" x1="360" y1="212" x2="317" y2="352"/><line class="bone" pathLength="1" style="--a:0.140" x1="360" y1="212" x2="317" y2="352"/><line class="bone gl" pathLength="1" style="--a:0.182" x1="317" y1="352" x2="190" y2="312"/><line class="bone" pathLength="1" style="--a:0.182" x1="317" y1="352" x2="190" y2="312"/><line class="bone gl" pathLength="1" style="--a:0.224" x1="360" y1="212" x2="602" y2="313"/><line class="bone" pathLength="1" style="--a:0.224" x1="360" y1="212" x2="602" y2="313"/><line class="bone gl" pathLength="1" style="--a:0.266" x1="602" y1="313" x2="418" y2="466"/><line class="bone" pathLength="1" style="--a:0.266" x1="602" y1="313" x2="418" y2="466"/><line class="bone gl" pathLength="1" style="--a:0.308" x1="418" y1="466" x2="572" y2="646"/><line class="bone" pathLength="1" style="--a:0.308" x1="418" y1="466" x2="572" y2="646"/><line class="bone gl" pathLength="1" style="--a:0.350" x1="572" y1="646" x2="613" y2="670"/><line class="bone" pathLength="1" style="--a:0.350" x1="572" y1="646" x2="613" y2="670"/><line class="bone gl" pathLength="1" style="--a:0.392" x1="613" y1="670" x2="470" y2="704"/><line class="bone" pathLength="1" style="--a:0.392" x1="613" y1="670" x2="470" y2="704"/><line class="bone gl" pathLength="1" style="--a:0.434" x1="470" y1="704" x2="572" y2="646"/><line class="bone" pathLength="1" style="--a:0.434" x1="470" y1="704" x2="572" y2="646"/><circle class="jt" style="--a:0.140" cx="360" cy="212" r="6"/><circle class="jt" style="--a:0.140" cx="317" cy="352" r="6"/><circle class="jt" style="--a:0.182" cx="190" cy="312" r="6"/><circle class="jt" style="--a:0.224" cx="602" cy="313" r="6"/><circle class="jt" style="--a:0.266" cx="418" cy="466" r="6"/><circle class="jt" style="--a:0.308" cx="572" cy="646" r="6"/><circle class="jt" style="--a:0.350" cx="613" cy="670" r="6"/><circle class="jt" style="--a:0.392" cx="470" cy="704" r="6"/></template>
-  <script>
-  /* Hero grounds for comparison: /v3?hero=light (the app's light ground) and
-     /v3?hero=navy (navy gradient with a grid, athletes as transparent cut-outs)
-     swap the four athlete files for their -light- / -navy- versions. */
-  (function(){
-    var m=/[?&]hero=(light|navy|grid)\b/.exec(location.search); if(!m) return;
-    document.documentElement.classList.add('hero-'+m[1]);
-    [].forEach.call(document.querySelectorAll('.hero .hf img'),function(im){
-      ['src','srcset'].forEach(function(a){ var v=im.getAttribute(a); if(v) im.setAttribute(a,v.replace(/hero-(bike|run)-(raw|ov)-/g,'hero-$1-$2-'+m[1]+'-')); });
-    });
-    var K={navy:'Navy'}[m[1]];
-    if(K) [['.hf-run','hfSvg'+K+'Run'],['.hf-bike','hfSvg'+K+'Bike']].forEach(function(p){
-      var sv=document.querySelector('.hero '+p[0]+' svg'), t=document.getElementById(p[1]);
-      if(sv&&t) sv.innerHTML=t.innerHTML;
-    });
-    if(K){
-      var ar=document.querySelector('.hero .hf-run .hf-ov'), ab=document.querySelector('.hero .hf-bike .hf-ov');
-      if(ar) ar.alt="The same frame with Flapp's overlay: trunk lean minus 3 degrees, elbow 74, hip 152, knee 155, shin minus 6 at touchdown, ankle 108";
-      if(ab) ab.alt="The same frame with Flapp's overlay: helmet 11 percent above the back, shoulder 84 degrees, trunk 23, elbow 89; knee 89 and hip 62 shown without a verdict, the crank being mid-stroke; ankle 79";
-    }
-  })();
-  </script>
 </header>
 
 <!-- ================= KEY FIGURES ================= -->
