@@ -745,9 +745,9 @@ html.in-hero .rail{opacity:0;pointer-events:none}
 .ob{background:var(--g);color:#fff;position:relative;overflow:hidden;min-height:92svh}
 .m .ob{position:absolute;inset:0;min-height:0;opacity:0;pointer-events:none}
 .m .ob.on{pointer-events:auto}
-.ob>img{position:absolute;top:0;right:0;width:62%;height:100%;object-fit:cover;object-position:var(--op,50% 50%);padding-top:var(--pt,66px);box-sizing:border-box;will-change:transform;transform:scale(calc(1 + var(--p,0)*.06));transform-origin:60% 8%;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--ml,24%)),linear-gradient(180deg,transparent var(--mt0,3%),#000 var(--mt1,12%),#000 90%,transparent);
-  mask-image:linear-gradient(90deg,transparent 0,#000 var(--ml,24%)),linear-gradient(180deg,transparent var(--mt0,3%),#000 var(--mt1,12%),#000 90%,transparent);
+.ob>img{position:absolute;top:0;right:0;width:62%;height:100%;object-fit:var(--fit,cover);object-position:var(--op,50% 50%);padding-top:var(--pt,66px);box-sizing:border-box;will-change:transform;transform:scale(calc(1 + var(--p,0)*.06));transform-origin:60% 8%;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--ml,24%)),linear-gradient(180deg,transparent var(--pt,66px),#000 calc(var(--pt,66px) + var(--fade,72px)),#000 var(--mb,90%),transparent);
+  mask-image:linear-gradient(90deg,transparent 0,#000 var(--ml,24%)),linear-gradient(180deg,transparent var(--pt,66px),#000 calc(var(--pt,66px) + var(--fade,72px)),#000 var(--mb,90%),transparent);
   -webkit-mask-composite:source-in;mask-composite:intersect}
 .ob>.credit{opacity:clamp(0,(.4 - var(--a,0))/.1,1)}
 .ob-txt{opacity:clamp(0,(.4 - var(--a,0))/.1,1);transform:translateY(calc(var(--d,0)*60px));position:absolute;left:clamp(24px,6vw,104px);right:clamp(24px,6vw,104px);bottom:clamp(40px,11svh,120px);z-index:2}
@@ -763,7 +763,7 @@ html.in-hero .rail{opacity:0;pointer-events:none}
 .ob-txt .src a{color:inherit}
 .ob .credit{position:absolute;right:16px;bottom:12px;z-index:3;text-shadow:0 1px 3px #000}
 @media(max-aspect-ratio:13/10){
-  .ob>img{width:100%;height:64%;padding-top:64px;-webkit-mask-image:linear-gradient(180deg,#000 66%,transparent);mask-image:linear-gradient(180deg,#000 66%,transparent)}
+  .ob>img{object-fit:cover;object-position:var(--opm,var(--op,50% 50%));width:100%;height:64%;padding-top:64px;-webkit-mask-image:linear-gradient(180deg,#000 66%,transparent);mask-image:linear-gradient(180deg,#000 66%,transparent)}
   .ob-txt{bottom:calc(env(safe-area-inset-bottom,0px) + 40px);left:16px;right:16px}
   /* the photo credit sits at the foot, under the source line: with the beat's
      button the text block is taller and met the credit on the picture's edge */
@@ -1707,7 +1707,7 @@ footer{background:var(--g)}
   <div class="scene beats" data-scene data-steps=".ob" aria-label="What changes for you">
     <div class="pin">
       <article class="ob on">
-        <img src="media/v3/kona-bike-ov-1200.webp" srcset="media/v3/kona-bike-ov-1200.webp 1200w, media/v3/kona-bike-ov-2000.webp 2000w" sizes="(max-aspect-ratio:13/10) 100vw, 62vw" width="2000" height="1900" loading="lazy" style="--op:50% 0%;--pt:110px;--mt0:5%;--mt1:9%"
+        <img src="media/v3/kona-bike-ov-1200.webp" srcset="media/v3/kona-bike-ov-1200.webp 1200w, media/v3/kona-bike-ov-2000.webp 2000w" sizes="(max-aspect-ratio:13/10) 100vw, 62vw" width="2000" height="1900" loading="lazy" style="--op:50% 0%;--pt:110px;--fade:56px"
              alt="A professional triathlete at the Ironman World Championship 2026, side-on, with Flapp's overlay of her measured angles">
         <div class="ob-txt">
           <p class="out-tag speed">Speed · bike</p>
@@ -1719,8 +1719,8 @@ footer{background:var(--g)}
         <p class="credit">Photo: Scott Flathouse (<a href="https://www.instagram.com/scottflathousephoto/" rel="noopener">@scottflathousephoto</a>) · <a href="https://www.scottflathousephoto.com/events/" rel="noopener">scottflathousephoto.com/events</a></p>
       </article>
       <article class="ob">
-        <img src="media/v3/gen-run-ov.webp" width="1350" height="1220" loading="lazy" style="--op:50% 0%;--pt:110px;--mt0:5%;--mt1:9%;--ml:7%"
-             alt="A generated image of a runner on a coastal road, side-on, the front foot touching down, with Flapp's overlay measured on it: trunk lean 11 degrees, hip 130 flagged, knee 150, shin minus 9, ankle 90, the foot landing 0.40 of a leg length ahead of the hip">
+        <img src="media/v3/gen-run-ov.webp" width="1440" height="1290" loading="lazy" style="--fit:contain;--op:100% 0%;--opm:36% 0%;--pt:110px;--ml:0%;--mb:100%"
+             alt="A generated image of a runner on a coastal road, side-on, the front foot touching down, with Flapp's overlay measured on it: trunk lean 11 degrees, hip 132 flagged, knee 150, shin minus 8, ankle 92, the foot landing 0.39 of a leg length ahead of the hip">
         <div class="ob-txt">
           <p class="out-tag both">Speed + knees · run</p>
           <div class="num">+5–10<small style="font-size:.4em">%</small></div>
