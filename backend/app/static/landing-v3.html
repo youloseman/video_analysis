@@ -642,6 +642,18 @@ html.hero-light.in-hero .nav-links a,html.hero-light.in-hero .nav-cta .login{col
 html.hero-light.in-hero .nav-links a:hover,html.hero-light.in-hero .nav-cta .login:hover{color:#14181F}
 html.hero-light.in-hero .nav:not(.cta) .nav-cta .btn{color:#14181F;border-color:rgba(20,24,31,.35)}
 html.hero-light .scroll-cue{color:rgba(20,24,31,.5)}
+/* Navy hero (Artur 2026-11-25, from the share banner): brand navy gradient and a
+   faint grid; the athletes are cut-outs, so the grid runs behind them. */
+html.hero-navy .hero{background:
+  linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px) 50% 0/56px 56px,
+  linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) 50% 0/56px 56px,
+  radial-gradient(ellipse 80% 70% at 50% 35%,#16305A 0%,#0E1D38 55%,#0A1528 100%)}
+html.hero-navy .hero .pin::before{background:radial-gradient(ellipse calc(var(--cw)*.62) 62% at 50% 42%,rgba(14,29,56,.82),rgba(14,29,56,.4) 60%,transparent 100%)}
+html.hero-navy .hf>img{-webkit-mask-image:none;mask-image:none}
+html.hero-navy .goal-btn{background:rgba(14,29,56,.72);border-color:rgba(255,255,255,.16)}
+html.hero-navy .goal-btn:hover,html.hero-navy .goal-btn:focus-visible{background:#14294B;border-color:var(--c-coral)}
+html.hero-navy .hero-news{background:rgba(14,29,56,.72)}
+html.hero-navy .m .hero .pin::after,html.m.hero-navy .hero .pin::after{background:#0E1D38}
 /* Tall or narrow screens: the line on top, the ways in at the foot, and the
    two athletes side by side between them at one height. */
 @media(max-aspect-ratio:13/10),(max-width:899px){
@@ -1628,13 +1640,14 @@ footer{background:var(--g)}
     </div>
   </div>
   <script>
-  /* Light hero for comparison: /v3?hero=light swaps the four athlete files for
-     their light-ground versions (same names with -light-). */
+  /* Hero grounds for comparison: /v3?hero=light (the app's light ground) and
+     /v3?hero=navy (navy gradient with a grid, athletes as transparent cut-outs)
+     swap the four athlete files for their -light- / -navy- versions. */
   (function(){
-    if(!/[?&]hero=light\b/.test(location.search)) return;
-    document.documentElement.classList.add('hero-light');
+    var m=/[?&]hero=(light|navy)\b/.exec(location.search); if(!m) return;
+    document.documentElement.classList.add('hero-'+m[1]);
     [].forEach.call(document.querySelectorAll('.hero .hf img'),function(im){
-      ['src','srcset'].forEach(function(a){ var v=im.getAttribute(a); if(v) im.setAttribute(a,v.replace(/hero-(bike|run)-(raw|ov)-/g,'hero-$1-$2-light-')); });
+      ['src','srcset'].forEach(function(a){ var v=im.getAttribute(a); if(v) im.setAttribute(a,v.replace(/hero-(bike|run)-(raw|ov)-/g,'hero-$1-$2-'+m[1]+'-')); });
     });
   })();
   </script>
