@@ -744,18 +744,30 @@ html.in-hero .rail{opacity:0;pointer-events:none}
 .ob{background:var(--g);color:#fff;position:relative;overflow:hidden;min-height:92svh}
 .m .ob{position:absolute;inset:0;min-height:0;opacity:0;pointer-events:none}
 .m .ob.on{pointer-events:auto}
-.ob>img{position:absolute;top:0;right:0;width:62%;height:100%;object-fit:cover;object-position:var(--op,50% 50%);padding-top:66px;box-sizing:border-box;will-change:transform;transform:scale(calc(1 + var(--p,0)*.06));transform-origin:60% 8%;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24%),linear-gradient(180deg,transparent 3%,#000 12%,#000 90%,transparent);
-  mask-image:linear-gradient(90deg,transparent 0,#000 24%),linear-gradient(180deg,transparent 3%,#000 12%,#000 90%,transparent);
+.ob>img{position:absolute;top:0;right:0;width:62%;height:100%;object-fit:cover;object-position:var(--op,50% 50%);padding-top:var(--pt,66px);box-sizing:border-box;will-change:transform;transform:scale(calc(1 + var(--p,0)*.06));transform-origin:60% 8%;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24%),linear-gradient(180deg,transparent var(--mt0,3%),#000 var(--mt1,12%),#000 90%,transparent);
+  mask-image:linear-gradient(90deg,transparent 0,#000 24%),linear-gradient(180deg,transparent var(--mt0,3%),#000 var(--mt1,12%),#000 90%,transparent);
   -webkit-mask-composite:source-in;mask-composite:intersect}
 .ob>.credit{opacity:clamp(0,(.4 - var(--a,0))/.1,1)}
 .ob-txt{opacity:clamp(0,(.4 - var(--a,0))/.1,1);transform:translateY(calc(var(--d,0)*60px));position:absolute;left:clamp(24px,6vw,104px);right:clamp(24px,6vw,104px);bottom:clamp(40px,11svh,120px);z-index:2}
 .out-tag{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin-bottom:10px;color:var(--w2)}
+/* Wide screens: the beat's text sits level with the athlete's torso, not on the
+   floor of the screen; each beat ends in its own way into the app (?goal= as on
+   the hero's buttons) and its source reads without squinting. */
+@media(min-aspect-ratio:13/10){
+  .ob-txt{top:50%;bottom:auto;transform:translateY(calc(-50% + var(--d,0)*60px))}
+}
+.ob-cta{margin-top:22px;padding:12px 20px;font-size:15px}
+.ob-txt .src{font-size:12px;color:rgba(244,243,239,.78);margin-top:16px}
+.ob-txt .src a{color:inherit}
 .ob .credit{position:absolute;right:16px;bottom:12px;z-index:3;text-shadow:0 1px 3px #000}
 @media(max-aspect-ratio:13/10){
   .ob>img{width:100%;height:64%;padding-top:64px;-webkit-mask-image:linear-gradient(180deg,#000 66%,transparent);mask-image:linear-gradient(180deg,#000 66%,transparent)}
-  .ob-txt{bottom:calc(env(safe-area-inset-bottom,0px) + 26px);left:16px;right:16px}
-  .ob .credit{bottom:auto;top:calc(64% - 26px);right:auto;left:16px;font-size:9.5px}
+  .ob-txt{bottom:calc(env(safe-area-inset-bottom,0px) + 40px);left:16px;right:16px}
+  /* the photo credit sits at the foot, under the source line: with the beat's
+     button the text block is taller and met the credit on the picture's edge */
+  .ob .credit{bottom:calc(env(safe-area-inset-bottom,0px) + 12px);top:auto;right:16px;left:16px;font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ob-cta{margin-top:16px;padding:10px 16px;font-size:14px}
 }
 
 /* ---------- The report: frames change, text steps ---------- */
@@ -1682,12 +1694,13 @@ footer{background:var(--g)}
   <div class="scene beats" data-scene data-steps=".ob" aria-label="What changes for you">
     <div class="pin">
       <article class="ob on">
-        <img src="media/v3/kona-bike-ov-1200.webp" srcset="media/v3/kona-bike-ov-1200.webp 1200w, media/v3/kona-bike-ov-2000.webp 2000w" sizes="(max-aspect-ratio:13/10) 100vw, 62vw" width="2000" height="1900" loading="lazy" style="--op:50% 30%"
+        <img src="media/v3/kona-bike-ov-1200.webp" srcset="media/v3/kona-bike-ov-1200.webp 1200w, media/v3/kona-bike-ov-2000.webp 2000w" sizes="(max-aspect-ratio:13/10) 100vw, 62vw" width="2000" height="1900" loading="lazy" style="--op:50% 0%;--pt:110px;--mt0:5%;--mt1:9%"
              alt="A professional triathlete at the Ironman World Championship 2026, side-on, with Flapp's overlay of her measured angles">
         <div class="ob-txt">
           <p class="out-tag speed">Speed · bike</p>
           <div class="num">3.9<small style="font-size:.34em"> min</small></div>
           <p class="ln">Trunk from 30° to 20°, over 90 km. Find yours, beside 32 pros</p>
+          <a class="btn btn-ghost ob-cta" href="/app?goal=faster">Compare your position →</a>
           <p class="src">Estimate at 35 km/h · Fintelman et al. 2015 · <a href="/academy/kona-2026-pro-bike-positions">Flapp Kona 2026 study</a></p>
         </div>
         <p class="credit">Photo: Scott Flathouse (<a href="https://www.instagram.com/scottflathousephoto/" rel="noopener">@scottflathousephoto</a>) · <a href="https://www.scottflathousephoto.com/events/" rel="noopener">scottflathousephoto.com/events</a></p>
@@ -1699,6 +1712,7 @@ footer{background:var(--g)}
           <p class="out-tag both">Speed + knees · run</p>
           <div class="num">+5–10<small style="font-size:.4em">%</small></div>
           <p class="ln">Cadence cuts the braking on every stride, and the load on the knee</p>
+          <a class="btn btn-ghost ob-cta" href="/app?goal=run">Check your cadence →</a>
           <p class="src">Heiderscheit et al. 2011</p>
         </div>
         <p class="credit">Generated image · measured on this image</p>
@@ -1710,6 +1724,7 @@ footer{background:var(--g)}
           <p class="out-tag pain">Pain · bike</p>
           <div class="num">5<small style="font-size:.4em">%</small></div>
           <p class="ln">A saddle that far off changes knee angles by a third. Get the fix in millimetres</p>
+          <a class="btn btn-ghost ob-cta" href="/app?goal=knee">Check your saddle height →</a>
           <p class="src">Bini, Hume &amp; Croft 2011</p>
         </div>
       </article>
