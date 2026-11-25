@@ -67,25 +67,6 @@ try{ if(!matchMedia('(prefers-reduced-motion: reduce)').matches) document.docume
 <!-- Shared design tokens (static/tokens.css), before this page's own styles
      so the overrides below win. -->
 <link rel="stylesheet" href="/tokens.css">
-<script>
-/* Chip style for comparison: /v3?chips=glass (Artur 2026-11-25). Same chip
-   placement as the app, painted as frosted dark glass; every analysed picture
-   and clip has a -glass twin (scratchpad g22). The app's own style stays the
-   default. */
-(function(){
-  if(!/[?&]chips=glass\b/.test(location.search)) return;
-  document.documentElement.classList.add('chips-glass');
-  var MAP=[[/hero-(bike|run)-ov-(\d+)\.webp/g,'hero-$1-ov-glass-$2.webp'],[/gen-run-ov\.webp/g,'gen-run-ov-glass.webp'],
-    [/kona-bike-ov-(\d+)\.webp/g,'kona-bike-ov-glass-$1.webp'],[/knee-bottom\.webp/g,'knee-bottom-glass.webp'],
-    [/report-road\.webp/g,'report-road-glass.webp'],[/(tt|run)-artur\.mp4/g,'$1-artur-glass.mp4'],
-    [/(tt|run)-artur-poster\.webp/g,'$1-artur-glass-poster.webp']];
-  var ATTR=['src','srcset','data-src','poster','data-bike-src','data-run-src','data-bike-poster','data-run-poster'];
-  function swap(el){ ATTR.forEach(function(a){ var v=el.getAttribute(a); if(!v) return; var w=v; MAP.forEach(function(m){ w=w.replace(m[0],m[1]); }); if(w!==v) el.setAttribute(a,w); }); }
-  new MutationObserver(function(ms){ ms.forEach(function(m){ [].forEach.call(m.addedNodes,function(n){ if(n.nodeType===1&&(n.tagName==='IMG'||n.tagName==='VIDEO')) swap(n); }); }); })
-    .observe(document.documentElement,{childList:true,subtree:true});
-  document.addEventListener('DOMContentLoaded',function(){ [].forEach.call(document.querySelectorAll('img,video'),swap); });
-})();
-</script>
 <style>
 :root{
   --c-dark:#0B182F; --c-dark2:#0E1D38; --c-dark3:#122647;
@@ -1418,10 +1399,9 @@ html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;m
 .pc.warn b,.sc.warn b{color:#FFBF48}.pc.bad b,.sc.bad b{color:#FF6458}
 .pg{display:block;width:22px;height:22px;flex:none;overflow:visible;fill:none;stroke:#E2E6EC;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .pg .gd{stroke-dasharray:2.6 2.6;opacity:.75;stroke-width:1.4}
-/* Artur 2026-11-25: the landing shows the overlay the app gives today
-   (overlay_style._render_chip): a solid card on a 2 px radius, white or the
-   status tint, edged in ink or the status line, ink label, value in the status
-   text colour. No glyphs, no glass. */
+/* Artur 2026-11-25: the landing's chips are frosted dark glass (the app's
+   placement, painted as rgba(15,17,22,.78) over a blur, a hairline edge, the
+   value in a bright status colour); the rules below the light card win. */
 .pc,.sc{border-radius:2px;background:#fff;border:1px solid #14181F;box-shadow:0 2px 6px rgba(0,0,0,.28);
   -webkit-backdrop-filter:none;backdrop-filter:none;color:#14181F;gap:6px;font-family:'DejaVu Sans',Verdana,system-ui,sans-serif}
 .pc em,.sc em{font-weight:400;letter-spacing:0}
@@ -1430,14 +1410,14 @@ html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;m
 .pc.warn,.sc.warn{background:rgb(247,234,200);border-color:rgb(183,121,31)}.pc.warn b,.sc.warn b{color:rgb(107,78,6)}
 .pc.bad,.sc.bad{background:rgb(246,217,214);border-color:rgb(197,34,31)}.pc.bad b,.sc.bad b{color:rgb(126,22,17)}
 .pc .pg,.sc .pg{display:none}
-html.chips-glass .pc,html.chips-glass .sc{border-radius:8px;background:rgba(15,17,22,.78);border:1px solid rgba(255,255,255,.18);
+.pc,.sc{border-radius:8px;background:rgba(15,17,22,.78);border:1px solid rgba(255,255,255,.18);
   box-shadow:0 6px 18px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#E2E6EC}
-html.chips-glass .pc b,html.chips-glass .sc b{color:#58EE80}
-html.chips-glass .pc.warn b,html.chips-glass .sc.warn b{color:#FFBF48}
-html.chips-glass .pc.bad b,html.chips-glass .sc.bad b{color:#FF6458}
-html.chips-glass .af-chip rect{fill:rgba(15,17,22,.78)!important;stroke:rgba(255,255,255,.22)!important}
-html.chips-glass .af-cl{fill:#E2E6EC}
-html.chips-glass .af-chip rect.afcr{rx:14px}
+.pc b,.sc b{color:#58EE80}
+.pc.warn b,.sc.warn b{color:#FFBF48}
+.pc.bad b,.sc.bad b{color:#FF6458}
+.af-chip rect{fill:rgba(15,17,22,.78)!important;stroke:rgba(255,255,255,.22)!important}
+.af-cl{fill:#E2E6EC}
+.af-chip rect.afcr{rx:14px}
 .pg .ga{stroke:#58EE80;stroke-width:2.6}.pg .gp{fill:#58EE80;stroke:none}
 .warn .pg .ga{stroke:#FFBF48}.warn .pg .gp{fill:#FFBF48}
 .bad .pg .ga{stroke:#FF6458}.bad .pg .gp{fill:#FF6458}
@@ -3211,7 +3191,7 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
     var k=a<=22.2?0:a<27.1?1:2;
     $('afCR').style.fill=['rgb(213,235,217)','rgb(247,234,200)','rgb(246,217,214)'][k];
     $('afCR').style.stroke=['rgb(46,125,58)','rgb(183,121,31)','rgb(197,34,31)'][k];
-    $('afCV').setAttribute('x',cx+134); $('afCV').setAttribute('y',cy+43); $('afCV').textContent=Math.round(a)+'°'; $('afCV').style.fill=(document.documentElement.classList.contains('chips-glass')?['#58EE80','#FFBF48','#FF6458']:['rgb(20,83,42)','rgb(107,78,6)','rgb(126,22,17)'])[k];
+    $('afCV').setAttribute('x',cx+134); $('afCV').setAttribute('y',cy+43); $('afCV').textContent=Math.round(a)+'°'; $('afCV').style.fill=['#58EE80','#FFBF48','#FF6458'][k];
     ln($('afLead'),[cx+236,cy+30],[H[0]-12,H[1]-12]);
   }
   function tick(t){
