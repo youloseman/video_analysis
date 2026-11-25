@@ -146,12 +146,11 @@ def test_no_edited_race_photo_is_left(html):
     assert "Race photo" not in html
 
 
-def test_every_generated_runner_says_what_it_is(html):
-    for sec in re.findall(r"<(?:section|article|figure)[^>]*>.*?</(?:section|article|figure)>", html, flags=re.S):
-        if "gen-run-ov.webp" in sec and "<article" in sec[:10]:
-            assert "Generated image" in sec
-    how = html[html.index('<section id="how"'):]
-    assert "Generated scene" in how[:how.index("</section>")]
+def test_no_picture_is_labelled_generated(html):
+    """Artur 2026-11-25: the page does not caption its pictures as generated."""
+    text = re.sub(r"<!--.*?-->|<script.*?</script>|<style.*?</style>", "", html, flags=re.S)
+    assert "Generated image" not in text and "Generated scene" not in text
+    assert "AI-generated" not in text
     run = html[html.index('<section id="run"'):]
     run = run[:run.index("</section>")]
     # Each landing-pair frame says what it is: an illustration, or (draft) a
@@ -172,7 +171,6 @@ def test_swim_is_one_chapter_with_its_prices(html):
     sec = html[html.index('<section id="swim"'):]
     sec = sec[:sec.index("</section>")]
     assert 'id="swimSlot"' in sec
-    assert "Generated image" in sec
     assert "slot.appendChild(block)" in html
 
 
