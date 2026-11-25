@@ -754,7 +754,7 @@ html.in-hero .rail{opacity:0;pointer-events:none}
 .ob{background:var(--g);color:#fff;position:relative;overflow:hidden;min-height:92svh}
 .m .ob{position:absolute;inset:0;min-height:0;opacity:0;pointer-events:none}
 .m .ob.on{pointer-events:auto}
-.ob>img{position:absolute;top:0;right:0;width:62%;height:100%;object-fit:var(--fit,cover);object-position:var(--op,50% 50%);padding-top:var(--pt,66px);box-sizing:border-box;will-change:transform;transform:scale(calc(1 + var(--p,0)*.06));transform-origin:60% 8%;
+.ob>img{position:absolute;top:0;right:0;width:62%;height:100%;object-fit:var(--fit,cover);object-position:var(--op,50% 50%);padding-top:var(--pt,66px);box-sizing:border-box;will-change:transform;transform:scale(calc(1 + var(--p,0)*var(--zs,.06)));transform-origin:60% 8%;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--ml,24%)),linear-gradient(180deg,transparent var(--pt,66px),#000 calc(var(--pt,66px) + var(--fade,72px)),#000 var(--mb,90%),transparent);
   mask-image:linear-gradient(90deg,transparent 0,#000 var(--ml,24%)),linear-gradient(180deg,transparent var(--pt,66px),#000 calc(var(--pt,66px) + var(--fade,72px)),#000 var(--mb,90%),transparent);
   -webkit-mask-composite:source-in;mask-composite:intersect}
@@ -1747,14 +1747,14 @@ footer{background:var(--g)}
         </div>
       </article>
       <article class="ob">
-        <img src="media/v3/knee-bottom.webp" width="1680" height="1450" loading="lazy" style="--fit:contain;--op:100% 0%;--opm:62% 0%;--pt:110px;--ml:0%;--mb:100%"
-             alt="A triathlete on a time-trial bike on a trainer, the pedal at the bottom, with Flapp's overlay: knee 148 degrees in red, above the 138 to 145 degree fit window: the saddle is high">
+        <img src="media/v3/knee-bottom.webp" width="1800" height="1513" loading="lazy" style="--zs:0;--fit:contain;--op:100% 0%;--opm:100% 0%;--pt:110px;--ml:0%;--mb:100%"
+             alt="A triathlete on a time-trial bike on the road, side-on, the pedal at the bottom, with Flapp's overlay: knee 151 degrees in red, above the 138 to 145 degree fit window: the saddle is high; hip 99, trunk 17, shoulder 89, elbow 89, in range">
         <div class="ob-txt">
           <p class="out-tag pain">Pain · bike</p>
           <div class="num">5<small style="font-size:.4em">%</small></div>
           <p class="ln">A saddle that far off changes knee angles by a third. Get the fix in millimetres</p>
           <a class="btn btn-ghost ob-cta" href="/app?goal=knee">Check your saddle height →</a>
-          <p class="src">This rider: knee 148° at the bottom, fit window 138–145° · Bini, Hume &amp; Croft 2011</p>
+          <p class="src">This rider: knee 151° at the bottom, fit window 138–145° · Bini, Hume &amp; Croft 2011</p>
         </div>
       </article>
     </div>
