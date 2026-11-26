@@ -776,7 +776,17 @@ html.in-hero .rail{opacity:0;pointer-events:none}
 .m #outcomes.pop .pin,.m #report.pop .rp>.pin{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.m #outcomes .pin,.m #report .rp>.pin{opacity:1;transform:none;transition:none}}
 /* ---------- Beats: one picture, one number, one line ---------- */
-.beats{--len:2.7}
+/* The pain beat's camera (Artur 2026-11-26): the picture scales in about the
+   knee (a fixed point, so the focus hole never has to move), and a dark, soft
+   veil covers everything but an ellipse round the knee and its chip. */
+.ob-knee>img{transform:translateX(var(--ktx,0px)) scale(var(--kz,1))!important;transform-origin:var(--kox,60%) var(--koy,50%)!important}
+.ob-focus{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:var(--kf,0);
+  -webkit-backdrop-filter:blur(7px) brightness(.45);backdrop-filter:blur(7px) brightness(.45);
+  -webkit-mask-image:radial-gradient(ellipse var(--krx,300px) var(--kry,140px) at var(--kfx,70%) var(--kfy,50%),transparent 62%,#000 100%);
+  mask-image:radial-gradient(ellipse var(--krx,300px) var(--kry,140px) at var(--kfx,70%) var(--kfy,50%),transparent 62%,#000 100%)}
+html:not(.m) .ob-focus{display:none}
+@media(prefers-reduced-motion:reduce){.ob-focus{display:none}.ob-knee>img{transform:none!important}}
+.beats{--len:3.1}
 .ob{background:var(--g);color:#fff;position:relative;overflow:hidden;min-height:92svh}
 .m .ob{position:absolute;inset:0;min-height:0;opacity:0;pointer-events:none}
 .m .ob.on{pointer-events:auto}
@@ -2069,7 +2079,8 @@ footer{background:var(--g)}
           <p class="src">Heiderscheit et al. 2011</p>
         </div>
       </article>
-      <article class="ob" style="--ia:1.061">
+      <article class="ob ob-knee" style="--ia:1.061" data-focus="1000,881,340,150" data-nat="1800,1696">
+        <i class="ob-focus" aria-hidden="true"></i>
         <img src="media/v3/knee-bottom.webp" width="1800" height="1696" loading="lazy" style="--zs:0;--fit:contain;--op:100% 0%;--opm:100% 0%;--pt:110px;--ml:0%;--mb:100%"
              alt="A triathlete on a time-trial bike on the road, side-on, the pedal at the bottom, with Flapp's overlay: knee 151 degrees in red, above the 138 to 145 degree fit window: the saddle is high; hip 99, trunk 17, shoulder 89, elbow 89, in range">
         <div class="ob-txt">
@@ -3779,6 +3790,51 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
     else if(box.parentNode){ head.appendChild(box.querySelector('.eyebrow')); head.appendChild(box.querySelector('h2')); pr.insertBefore(sw,pr.firstChild); box.remove(); head.hidden=false; }
   }
   place(); mq.addEventListener('change',place);
+})();
+</script>
+<script>
+/* The pain beat's camera: from where the beat is fully in to just before the
+   scene dissolves (scene progress .72 to .94), zoom 1 -> 1.7 about the knee
+   and bring the veil up. The focus point is found in the picture as drawn
+   (object-fit and object-position read from the page), so it holds on any
+   screen. */
+(function(){
+  var R=document.documentElement; if(!R.classList.contains('m')) return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var art=document.querySelector('.ob-knee'); if(!art) return;
+  var img=art.querySelector('img'), sc=art.closest('.scene');
+  var F=art.dataset.focus.split(',').map(Number), N=art.dataset.nat.split(',').map(Number);
+  function clamp(x){ return Math.min(1,Math.max(0,x)); }
+  function ease(t){ return t*t*(3-2*t); }
+  var geo=null;
+  function measure(){
+    var cs=getComputedStyle(img);
+    var pt=parseFloat(cs.paddingTop)||0, bw=img.offsetWidth, bh=img.offsetHeight-pt;
+    var cover=cs.objectFit==='cover', s=cover?Math.max(bw/N[0],bh/N[1]):Math.min(bw/N[0],bh/N[1]);
+    var op=cs.objectPosition.split(' ').map(function(v){ return parseFloat(v)/100; });
+    var ox=(bw-N[0]*s)*op[0], oy=pt+(bh-N[1]*s)*op[1];
+    var fx=ox+F[0]*s, fy=oy+F[1]*s;            /* in the img box */
+    /* offsetLeft/Top are layout positions, untouched by the zoom */
+    geo={fx:fx, fy:fy, ax:fx+img.offsetLeft, ay:fy+img.offsetTop, s:s};
+  }
+  function paint(){
+    var r=sc.getBoundingClientRect(), span=r.height-innerHeight; if(span<=0) return;
+    var p=clamp(-r.top/span), t=ease(clamp((p-.72)/.22)), z=1+.7*t;
+    if(!geo) measure();
+    art.style.setProperty('--kz',z.toFixed(4));
+    art.style.setProperty('--kox',geo.fx.toFixed(1)+'px'); art.style.setProperty('--koy',geo.fy.toFixed(1)+'px');
+    /* on a tall screen the knee sits at the picture's left edge: the camera
+       also pans it toward the middle (the knee and its chip, centred) */
+    var tx=innerWidth/innerHeight<1.3?(art.offsetWidth*.5-geo.ax)*t:0;
+    art.style.setProperty('--ktx',tx.toFixed(1)+'px');
+    art.style.setProperty('--kfx',(geo.ax+tx).toFixed(1)+'px'); art.style.setProperty('--kfy',geo.ay.toFixed(1)+'px');
+    art.style.setProperty('--krx',(F[2]*geo.s*z).toFixed(1)+'px'); art.style.setProperty('--kry',(F[3]*geo.s*z).toFixed(1)+'px');
+    art.style.setProperty('--kf',t.toFixed(3));
+  }
+  addEventListener('scroll',paint,{passive:true});
+  addEventListener('resize',function(){ art.style.setProperty('--kz',1); geo=null; measure(); paint(); });
+  addEventListener('load',function(){ geo=null; paint(); });
+  paint();
 })();
 </script>
 </body>
