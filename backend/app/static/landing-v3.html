@@ -1594,6 +1594,49 @@ html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;m
    over the navy */
 .m .nv .rp .pin::after{display:none}
 
+/* ---------- What you get: the bento ---------- */
+.get-sec{padding:clamp(110px,12vw,170px) 0 clamp(50px,6vw,80px)}
+.get-sec .wrap{max-width:1280px}
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(190px,auto);gap:14px;margin-top:clamp(28px,4vw,48px)}
+.bt{position:relative;overflow:hidden;border-radius:22px;padding:clamp(18px,2vw,26px);background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);display:flex;flex-direction:column;gap:8px}
+.bt h3{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:clamp(20px,1.9vw,27px);line-height:1.08;letter-spacing:-.01em;color:#fff}
+.bt h3 b{font-style:italic;color:#fff}.bt h3 b.bad{color:#FF8E7C}
+.bt p{font-size:14.5px;line-height:1.4;color:var(--w2)}
+.bt-k1{font-family:var(--f-mono);font-size:11px!important;letter-spacing:.14em;text-transform:uppercase;color:#9DB8F2!important}
+.bt-a{grid-column:span 2;grid-row:span 2;padding:0;justify-content:flex-end;min-height:420px}
+.bt-a img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 55%}
+.bt-a::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,12,22,0) 45%,rgba(8,12,22,.92))}
+.bt-a .bt-tx{position:relative;z-index:1;padding:clamp(18px,2vw,28px);display:flex;flex-direction:column;gap:8px}
+.bt-a h3{font-size:clamp(26px,2.8vw,40px)}
+.bt-b{grid-column:span 2;justify-content:space-between}
+.bt-k{display:block;width:100%;height:34px;margin:4px 0}
+.bt-k .r1{fill:rgba(157,184,242,.16)}.bt-k .r2{fill:rgba(157,184,242,.42)}
+.bt-k .md{stroke:#fff;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.bt-k .you{stroke:#FF6B57;stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.bt-big{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:clamp(56px,6vw,92px);line-height:.95;letter-spacing:-.03em;color:#fff;margin:auto 0 4px}
+.bt-c .bt-big{color:var(--c-coral)}
+.bt-d .bt-big{font-size:clamp(44px,4.4vw,72px);white-space:nowrap}
+.bt-d .bt-big span{font-style:normal;font-weight:400;font-size:.5em;color:var(--w2);margin:0 .12em;vertical-align:.25em}
+.bt-d .bt-big em{font-style:italic;color:#6BF08A}
+.bt-pics{display:flex;gap:4px;margin-bottom:auto}
+.bt-pics .rp-pm{width:64px;height:64px;margin:0;--c-bg:#0D1A32;--pm-dot:var(--c-coral)}
+.bt-f{grid-column:span 2;background:linear-gradient(135deg,rgba(29,62,119,.55),rgba(20,41,75,.35));justify-content:flex-end}
+.bt-g{justify-content:flex-end}
+.m .bento .bt{opacity:0;transform:translateY(34px) scale(.98);transition:opacity .7s ease-out,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--k,0)*70ms)}
+.m .bento.in .bt{opacity:1;transform:none}
+@media(max-width:900px){
+  .bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(170px,auto);gap:10px}
+  .bt-a{min-height:360px}
+  .bt{border-radius:18px}
+  .bt p{font-size:13.5px}
+}
+@media(max-width:520px){
+  .bento{grid-auto-flow:row dense}
+  .bt-d .bt-big{font-size:40px}
+  .bt-b,.bt-f{grid-column:span 2}
+  .bt-a{grid-column:span 2;grid-row:span 1;min-height:340px}
+}
+
 /* ---------- Apple-style beats (Artur 2026-11-25) ----------
    A line alone on the screen whose words light from slate to white (coral for
    the accent word) as it is scrolled; headings that open a section do the same
@@ -1926,6 +1969,9 @@ footer{background:var(--g)}
   <symbol id="pm-knee_tdc" viewBox="2 0.5 87.5 87.5"><use href="#pmb-2"/><path class="pg-fa" d="M38.7 40.5 A15.5 15.5 0 0 0 45.9 58.9"/><circle class="pg-fj" cx="53.4" cy="45.4" r="8.2"/></symbol>
   <symbol id="pm-shoulder" viewBox="2 0.5 87.5 87.5"><use href="#pmb-3"/><path class="pg-fa" d="M39.7 32.1 A15.5 15.5 0 0 0 50 38.8"/><circle class="pg-fj" cx="52.5" cy="23.5" r="8.2"/></symbol>
   <symbol id="pm-elbow" viewBox="2 0.5 87.5 87.5"><use href="#pmb-3"/><path class="pg-fa" d="M52.2 25.4 A13 13 0 0 1 61.7 44.1"/><circle class="pg-fj" cx="50.1" cy="38.3" r="8.2"/></symbol>
+  <symbol id="pmb-5" viewBox="2 0.5 87.5 87.5"><g class="pg-fbk"><path class="pg-ff pg-fg" d="M8 86 L88 86"/></g><g class="pg-fkf"><path d="M37.1 41 L28.5 58 L34.4 61.4 L44.7 45.4Z"/><path d="M33 56.4 L21.3 50.8 L18.9 55.1 L29.6 62.3Z"/><circle cx="41" cy="43" r="4.4"/><circle cx="31.5" cy="59.5" r="3.4"/><circle cx="20.3" cy="53.1" r="2.5"/><path d="M15.1 47.9 L10 55.3 Q8 58.1 9.9 58.9 Q11.4 59.3 13.6 57.2 Q15.9 54.9 18 54.7 L20.1 55.5 L22.4 52.4 Q19.8 48.1 15.1 47.9Z" stroke-width="1.6"/><path d="M43.2 17.3 L34.8 26.4 L38.6 30.3 L47.8 21.8Z"/><path d="M35.2 30.5 L44.8 36.9 L47.6 33 L38.4 26.1Z"/><circle cx="45.6" cy="19.4" r="3.2"/><circle cx="36.7" cy="28.3" r="2.7"/><circle cx="46.2" cy="34.9" r="2.4"/><circle cx="46.2" cy="34.9" r="3"/></g><g class="pg-fbody pg-fo"><path d="M37.1 41 L28.5 58 L34.4 61.4 L44.7 45.4Z"/><path d="M33 56.4 L21.3 50.8 L18.9 55.1 L29.6 62.3Z"/><circle cx="41" cy="43" r="4.4"/><circle cx="31.5" cy="59.5" r="3.4"/><circle cx="20.3" cy="53.1" r="2.5"/><path d="M15.1 47.9 L10 55.3 Q8 58.1 9.9 58.9 Q11.4 59.3 13.6 57.2 Q15.9 54.9 18 54.7 L20.1 55.5 L22.4 52.4 Q19.8 48.1 15.1 47.9Z" stroke-width="1.6"/><path d="M43.2 17.3 L34.8 26.4 L38.6 30.3 L47.8 21.8Z"/><path d="M35.2 30.5 L44.8 36.9 L47.6 33 L38.4 26.1Z"/><circle cx="45.6" cy="19.4" r="3.2"/><circle cx="36.7" cy="28.3" r="2.7"/><circle cx="46.2" cy="34.9" r="2.4"/><circle cx="46.2" cy="34.9" r="3"/></g><g class="pg-fbody"><path d="M45.9 44.8 L52.2 27.9 L39.5 24.3 L35.9 42Z"/><circle cx="41" cy="43" r="5.2"/><circle cx="46" cy="25.6" r="6.6"/><circle cx="45.3" cy="20.9" r="5.6"/><path d="M37.4 46.1 L50 60.9 L55.8 56.6 L45 40.4Z"/><path d="M49.3 57.7 L44.4 76.5 L49.4 78.1 L56.1 59.8Z"/><circle cx="41" cy="43" r="4.8"/><circle cx="52.8" cy="58.6" r="3.6"/><circle cx="46.9" cy="77.2" r="2.6"/><path d="M45.6 84.3 L54.6 84.3 Q58.1 84.3 57.6 82.3 Q57.1 80.8 54.2 80.3 Q50.9 79.7 49.6 78.1 L49 75.9 L45.1 75.8 Q43.1 80.4 45.6 84.3Z" stroke-width="1.6"/><path d="M43.1 21.7 L51.5 30.9 L55.8 27.3 L48.2 17.4Z"/><path d="M55.6 30.9 L63.6 22.6 L60 19.1 L51.7 27Z"/><circle cx="45.6" cy="19.4" r="3.3"/><circle cx="53.6" cy="29" r="2.8"/><circle cx="61.8" cy="20.9" r="2.5"/><circle cx="61.8" cy="20.9" r="3.1"/><circle cx="50" cy="8" r="7"/></g></symbol>
+  <symbol id="pic-run" viewBox="2 0.5 87.5 87.5"><use href="#pmb-5"/></symbol>
+  <symbol id="pic-bike" viewBox="2 0.5 87.5 87.5"><use href="#pmb-3"/></symbol>
 </svg>
 <!-- ================= REPORT SHOWCASE ================= -->
 <!-- One real report: the app's reading of one photo (a Kona-style TT frame
@@ -2256,7 +2302,55 @@ footer{background:var(--g)}
 </section>
 
 <!-- ================= PRICING ================= -->
-<section id="pricing" class="pricing nv">
+<!-- ================= WHAT YOU GET (bento) ================= -->
+<!-- Apple's "Here's what you get", for a report: one look at everything a clip
+     returns, just before the prices. Numbers are the page's own: the report
+     screen's photo (tests/data/landing_report_tt.json) and the before/after. -->
+<section id="get" class="dk nv nv-b0 get-sec">
+  <div class="wrap">
+    <p class="kick">What you get</p>
+    <h2 class="h lit">One clip<br>The <span class="accent">whole picture</span></h2>
+    <div class="bento">
+      <article class="bt bt-a">
+        <img src="media/v3/report-tt.webp" width="1400" height="1647" loading="lazy" alt="">
+        <div class="bt-tx"><p class="bt-k1">On your own frame</p><h3>Every joint, measured</h3><p>A score out of 100 and each angle against the range fitters use</p></div>
+      </article>
+      <article class="bt bt-b">
+        <p class="bt-k1">Kona 2026 beside you</p>
+        <h3>Your elbow <b class="bad">71°</b> · pros <b>76–88°</b></h3>
+        <svg class="bt-k" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><rect class="r1" x="12.8" y="13" width="71.8" height="8" rx="4"/><rect class="r2" x="32.8" y="13" width="22.6" height="8" rx="4"/><line class="md" x1="47.4" x2="47.4" y1="9" y2="25"/><line class="you" x1="22.0" x2="22.0" y1="5" y2="29"/></svg>
+        <p>32 pro positions, every point checked by hand</p>
+      </article>
+      <article class="bt bt-c">
+        <p class="bt-k1">One fix first</p>
+        <div class="bt-big">1</div>
+        <p>Not a list of twelve. The change that matters most, and why</p>
+      </article>
+      <article class="bt bt-d">
+        <p class="bt-k1">Before / after</p>
+        <div class="bt-big">85<span>→</span><em>99</em></div>
+        <p>Film again. See what moved, and what is noise</p>
+      </article>
+      <article class="bt bt-e">
+        <div class="bt-pics"><svg class="rp-pm" aria-hidden="true"><use href="#pic-run"/></svg><svg class="rp-pm" aria-hidden="true"><use href="#pic-bike"/></svg></div>
+        <h3>Run and ride</h3>
+        <p>Stride and fit, one account</p>
+      </article>
+      <article class="bt bt-f">
+        <p class="bt-k1">A person, when you want one</p>
+        <h3>A pro triathlete reads your clip</h3>
+        <p>Coach Notes or a full Expert Review, in plain words, on top of any plan</p>
+      </article>
+      <article class="bt bt-g">
+        <p class="bt-k1">Take it with you</p>
+        <h3>PDF report</h3>
+        <p>Or paste your numbers into any AI</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" class="pricing nv nv-t0">
   <div class="wrap">
     <div class="pricing-head">
       <p class="eyebrow">Pricing</p>
@@ -2766,7 +2860,7 @@ footer{background:var(--g)}
         track('landing_section_viewed', {section:en.target.id});
       });
     },{rootMargin:'-50% 0px -50% 0px'});
-    ['figures','outcomes','report','proof','kona','bike','run','how','coach','coaches','whynow','swim','pricing','faq'].forEach(function(id){
+    ['figures','outcomes','report','proof','kona','bike','run','how','coach','coaches','whynow','swim','get','pricing','faq'].forEach(function(id){
       var el=document.getElementById(id); if(el) io.observe(el);
     });
   }
@@ -3346,6 +3440,15 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   addEventListener('resize',function(){ measure(); ask(); });
   addEventListener('load',function(){ measure(); ask(); });
   measure(); paint();
+})();
+
+/* the bento: tiles rise one after another the first time it is seen */
+(function(){
+  var b=document.querySelector('.bento'); if(!b) return;
+  [].forEach.call(b.children,function(t,i){ t.style.setProperty('--k',i); });
+  if(!document.documentElement.classList.contains('m')||!('IntersectionObserver' in window)){ b.classList.add('in'); return; }
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ b.classList.add('in'); io.disconnect(); } }); },{threshold:.15});
+  io.observe(b);
 })();
 
 /* The coaches' board is drawn at 1200px and scaled to its frame, with or
