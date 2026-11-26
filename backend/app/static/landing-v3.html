@@ -67,6 +67,11 @@ try{ if(!matchMedia('(prefers-reduced-motion: reduce)').matches) document.docume
 <!-- Shared design tokens (static/tokens.css), before this page's own styles
      so the overrides below win. -->
 <link rel="stylesheet" href="/tokens.css">
+<script>
+/* Hero -> No lab, three ways to compare (Artur 2026-11-25): ?tr=1 sheet,
+   ?tr=2 dissolve and pop, ?tr=3 card opening to full width. */
+(function(){ var m=/[?&]tr=([123])/.exec(location.search); document.documentElement.classList.add('tr'+(m?m[1]:'1')); })();
+</script>
 <style>
 :root{
   --c-dark:#0B182F; --c-dark2:#0E1D38; --c-dark3:#122647;
@@ -546,14 +551,38 @@ body{background:var(--g);overflow-x:clip}
    pages): it starts a little smaller with rounded top corners and a soft edge
    of light, rides up over the hero's foot, and opens to full width as it
    reaches the top. --in (0..1) is set by the script at the page's end. */
-.m #figures{position:relative;z-index:3;margin-top:-14svh;background:var(--g);
-  transform:scale(calc(.9 + .1*var(--in,0)));transform-origin:50% 0;
-  border-radius:calc((1 - var(--in,0))*36px) calc((1 - var(--in,0))*36px) 0 0;
-  box-shadow:0 -1px 0 rgba(255,255,255,calc(.1*(1 - var(--in,0)))),0 -40px 90px rgba(0,0,0,calc(.65*(1 - var(--in,0))));
-  will-change:transform}
+.m #figures{position:relative;z-index:3}
 .m #figures .figs-grid>*{opacity:0;transform:translateY(42px);transition:opacity .8s ease-out,transform .9s cubic-bezier(.2,.7,.2,1)}
 .m #figures .figs-grid>*+*{transition-delay:.12s}
 .m #figures.in .figs-grid>*{opacity:1;transform:none}
+/* --- 1. Sheet: the hero holds still for one more screen while No lab slides
+   over it as a graphite sheet (round top, a hairline of light, a deep shadow
+   upward); under it the hero sinks back (scale .96) and darkens. --cov (0..1)
+   is how far the sheet has come up. */
+.tr1 .hero{--len:3.5;--hold:1}
+.m.tr1 #figures{margin-top:-100svh;background:linear-gradient(180deg,#111318 0,#0D0F13 55%,var(--g) 100%);
+  border-radius:calc((1 - var(--in,0))*32px) calc((1 - var(--in,0))*32px) 0 0;
+  box-shadow:0 -1px 0 rgba(255,255,255,calc(.12*(1 - var(--in,0)))),0 -24px 80px rgba(0,0,0,calc(.85*(1 - var(--in,0)*.6)))}
+.m.tr1 .hero .pin{transform:scale(calc(1 - .04*var(--cov,0)));transform-origin:50% 40%;filter:brightness(calc(1 - .55*var(--cov,0)))}
+/* --- 2. Dissolve and pop: the hero's grid melts into the black at its foot,
+   nothing overlaps, and No lab's card and words spring in. */
+.tr2 .hero .pin,.tr3 .hero .pin{background:
+  linear-gradient(180deg,rgba(8,9,12,0) 58%,rgba(8,9,12,.85) 88%,var(--g) 100%),
+  radial-gradient(ellipse 95% 85% at 50% 40%,rgba(8,9,12,0) 50%,rgba(8,9,12,.7) 100%),
+  linear-gradient(rgba(255,255,255,.075) 1px,transparent 1px) 50% 0/56px 56px,
+  linear-gradient(90deg,rgba(255,255,255,.075) 1px,transparent 1px) 50% 0/56px 56px}
+.tr2 .hero .pin>.hfoot,.tr3 .hero .pin>.hfoot{opacity:clamp(0,(var(--p,0) - .8)/.2,1)}
+.m.tr2 #figures{margin-top:0;background:var(--g)}
+.m.tr2 #figures .figs-grid>*{transform:translateY(48px) scale(.94);transition:opacity .7s ease-out,transform 1.1s cubic-bezier(.16,1,.3,1)}
+.m.tr2 #figures .figs-grid>*+*{transition-delay:.1s}
+.m.tr2 #figures.in .figs-grid>*{transform:none}
+/* --- 3. Card to full width: No lab comes up as a large rounded card a little
+   lighter than the page, a hairline around it, and opens to the full width by
+   the time it reaches the middle of the screen. */
+.m.tr3 #figures{margin-top:-10svh;background:color-mix(in oklab,#10131A calc((1 - var(--in,0))*100%),var(--g));
+  transform:scale(calc(.94 + .06*var(--in,0)));transform-origin:50% 0;
+  border-radius:calc((1 - var(--in,0))*28px);
+  box-shadow:0 0 0 1px rgba(255,255,255,calc(.1*(1 - var(--in,0)))),0 30px 80px rgba(0,0,0,calc(.5*(1 - var(--in,0))));will-change:transform}
 .tail{margin-top:clamp(28px,4vw,48px);display:flex;gap:18px;flex-wrap:wrap;align-items:center}
 .tail .plain{color:#fff;font-weight:600}
 
@@ -663,6 +692,7 @@ html.in-hero .rail{opacity:0;pointer-events:none}
      way to the rider: side by side they are too small to read. --zx/--zy/--zs
      are set by the script from the screen (see "Hero, tall screens"). */
   .hero{--len:3.8}
+  .tr1 .hero{--len:4.8}
   .hf-run{left:calc(50% - var(--hfw)/2);transform-origin:50% 50%;
     --zt:clamp(0,(var(--p,0) - .2)/.12,1);
     transform:translate(calc(var(--zt)*var(--zx,0px)),calc(var(--zt)*var(--zy,0px))) scale(calc(1 + var(--zt)*(var(--zs,1) - 1)));
@@ -3349,6 +3379,7 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
     s._lists=s.dataset.steps ? s.dataset.steps.split(',').map(function(sel){ return [].slice.call(s.querySelectorAll(sel)); }) : [];
     s._n=s._lists.length ? s._lists[0].length : 0;
     s._p=0;
+    s._hold=parseFloat(getComputedStyle(s).getPropertyValue('--hold'))||0;
   });
   var hero=document.getElementById('heroScene');
   var cmp=document.getElementById('cmp'), range=cmp&&cmp.querySelector('input[type=range]'), proof=cmp&&cmp.closest('[data-scene]'), held=false;
@@ -3430,7 +3461,7 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
     var vh=innerHeight, moving=false, dt=Math.min(64,now-last||16), k=1-Math.exp(-dt/85);
     last=now;
     scenes.forEach(function(s){
-      var r=s.getBoundingClientRect(), span=r.height-vh;
+      var r=s.getBoundingClientRect(), span=r.height-vh*(1+(s._hold||0));
       var t=span>0?clamp(-r.top/span):1;
       /* Off screen there is nothing to ease; arrive at the right place. */
       var seen=r.bottom>-vh*.5 && r.top<vh*1.5;
@@ -3728,7 +3759,9 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(document.documentElement.classList.contains('m')){
     var raf=0;
     var upd=function(){ raf=0; var r=f.getBoundingClientRect(), h=innerHeight;
-      var t=Math.max(0,Math.min(1,(h-r.top)/(h*.75))); f.style.setProperty('--in',t.toFixed(3)); };
+      var R=document.documentElement, k=R.classList.contains('tr1')?1:(R.classList.contains('tr3')?.5:.75);
+      var t=Math.max(0,Math.min(1,(h-r.top)/(h*k))); f.style.setProperty('--in',t.toFixed(3));
+      if(R.classList.contains('tr1')) R.style.setProperty('--cov',t.toFixed(3)); };
     addEventListener('scroll',function(){ if(!raf) raf=requestAnimationFrame(upd); },{passive:true});
     addEventListener('resize',upd); upd();
   }
