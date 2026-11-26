@@ -1594,6 +1594,27 @@ html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;m
    over the navy */
 .m .nv .rp .pin::after{display:none}
 
+/* the coach area's tools, in the bento's tiles */
+.cs-tools{margin-top:clamp(56px,7vw,96px)}
+.cs-mark{position:absolute;top:clamp(18px,2vw,26px);right:clamp(18px,2vw,26px);display:flex;align-items:center;gap:10px}
+.cs-mark svg{width:40px;height:40px}
+.cs-mark span{font-size:12px;color:var(--w2);line-height:1.3}.cs-mark b{display:block;color:#fff;font-size:13.5px}
+@media(max-width:520px){.cs-mark{position:static;margin-bottom:4px}}
+.cs-bento{grid-auto-rows:minmax(200px,auto)}
+.cs-bento .bt-w{grid-column:span 2}
+.cs-bento .bt{justify-content:flex-start}
+.bt-navy{background:linear-gradient(135deg,rgba(29,62,119,.55),rgba(20,41,75,.35))}
+.cs-cues,.cs-gng,.cs-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:12px}
+.cs-cues span{padding:7px 12px;border-radius:999px;background:rgba(61,123,240,.16);border:1px solid rgba(61,123,240,.4);color:#CFE0FF;font-size:13px}
+.cs-gng span{padding:6px 14px;border-radius:8px;font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.06em}
+.cs-gng .g1{background:rgba(107,240,138,.14);border:1px solid #6BF08A;color:#6BF08A}
+.cs-gng .g0{background:rgba(255,107,87,.14);border:1px solid #FF6B57;color:#FF8E7C}
+.cs-lane{list-style:none;margin:auto 0 0;padding:12px 0 0;display:grid;gap:6px}
+.cs-lane li{display:flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:12px;color:#E9ECF1}
+.cs-lane i{width:8px;height:8px;border-radius:50%;background:#6BF08A}.cs-lane i.w{background:#F2C14E}
+.cs-tabs span{flex:1;min-width:0;text-align:center;padding:9px 4px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12.5px;font-weight:600;color:var(--w2)}
+.cs-tabs span.on{background:#fff;color:#101318}
+@media(max-width:520px){.cs-bento .bt-w{grid-column:span 2}.cs-bento .bt:not(.bt-w){grid-column:span 2}}
 /* ---------- What you get: the bento ---------- */
 .get-sec{padding:clamp(110px,12vw,170px) 0 clamp(50px,6vw,80px)}
 .get-sec .wrap{max-width:1280px}
@@ -2515,7 +2536,7 @@ footer{background:var(--g)}
 <section id="coaches" class="dk cs nv nv-t0">
   <div class="scene cs-scene" data-scene data-steps=".cs-step" id="csScene">
     <div class="pin">
-      <figure class="cs-frame" id="csFrame" aria-label="A coach's Squad board: six athletes with their latest clip, key angles, measured CdA and score, a list of clips to review ordered by race date, and one clip opened with the coach's note being sent">
+      <figure class="cs-frame" id="csFrame" aria-label="A coach's Squad board: six athletes with their latest clip, key angles, measured CdA and score, a list of clips to review ordered by race date, and one clip opened with Flapp's draft of the report, edited by the coach and approved">
         <div class="cs-cam" id="csCam">
 <div class="cs-board" id="csBoard" aria-hidden="true">
   <div class="cb-head"><svg class="cb-logo" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#17335F"/><path d="M10 34 24 11l14 23h-7L24 22l-7 12z" fill="#fff"/><rect x="10" y="37" width="28" height="3" fill="#F1553F"/></svg><div><i>Rivers Endurance</i><b>Squad</b></div>
@@ -2535,19 +2556,19 @@ footer{background:var(--g)}
   </div>
   <div class="cb-panel cb-table">
     <div class="cb-th"><span style="left:126px">Athlete</span><span style="left:366px">Key readings · change since last clip</span><span style="left:640px">CdA</span><span style="left:728px">Score</span></div>
-    <div class="cb-row" data-k="jonas" style="top:36px"><img src="media/v3/cs-t-jonas.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Jonas Weber</b><span>TT · position locked</span><span class="cb-race hot">Ironman Arizona · 5 days</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>143.7°</b></span><span class="cb-rd "><i>Trunk</i><b>23.2°</b></span><span class="cb-rd "><i>Hip TDC</i><b>50.7°</b></span></div><div class="cb-cda"><i>Field test</i><b>0.238</b></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:138.2 138.2"/><text x="27" y="32.5">100</text></svg></div><div class="cb-row" data-k="lena" style="top:136px"><img src="media/v3/cs-t-lena.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Lena Novak</b><u>linked</u><span>Triathlon · her own account</span><span class="cb-race warm">70.3 Indian Wells · 19 days</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>142.2°</b></span><span class="cb-rd "><i>Trunk</i><b>22.2°</b></span><span class="cb-rd "><i>Hip TDC</i><b>56.7°</b></span></div><div class="cb-cda"><s>-</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:138.2 138.2"/><text x="27" y="32.5">100</text></svg></div><div class="cb-row" data-k="maya" style="top:236px"><img src="media/v3/cs-t-maya.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Maya Chen</b><span>TT · new saddle in October</span><span class="cb-race ">70.3 Oceanside · 20 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>152.8°</b><em>▲3</em></span><span class="cb-rd "><i>Trunk</i><b>23.0°</b><em>0</em></span><span class="cb-rd "><i>Hip TDC</i><b>57.3°</b><em>▼7</em></span></div><div class="cb-cda"><i>Field test</i><b>0.251</b></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:138.2 138.2"/><text x="27" y="32.5">100</text></svg></div><div class="cb-row" data-k="priya" style="top:336px"><img src="media/v3/cs-t-priya.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Priya Nair</b><span>Run · first marathon block</span><span class="cb-race ">Victoria Half · 4 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Cadence</i><b>175</b></span><span class="cb-rd bad"><i>Overstride</i><b>0.35×</b></span><span class="cb-rd "><i>Lean</i><b>5.3°</b></span></div><div class="cb-cda"><s>-</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:131.3 138.2"/><text x="27" y="32.5">95</text></svg></div><div class="cb-row" data-k="sam" style="top:436px"><img src="media/v3/cs-t-sam.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Sam Okafor</b><span>Road · neck sore after 2 h</span><span class="cb-race ">Whistler Gran Fondo · 43 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>148.9°</b></span><span class="cb-rd warn"><i>Trunk</i><b>35.5°</b></span><span class="cb-rd bad"><i>Elbow</i><b>131°</b></span></div><div class="cb-cda"><s>-</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:118.9 138.2"/><text x="27" y="32.5">86</text></svg></div><div class="cb-row" data-k="tom" style="top:536px"><img src="media/v3/cs-t-tom.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Tom Reid</b><span>Run · back from a knee niggle</span><span class="cb-race ">Vancouver Marathon · 24 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Cadence</i><b>175</b></span><span class="cb-rd bad"><i>Overstride</i><b>0.34×</b></span><span class="cb-rd "><i>Lean</i><b>2.7°</b></span></div><div class="cb-cda"><s>-</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:128.6 138.2"/><text x="27" y="32.5">93</text></svg></div>
+    <div class="cb-row" data-k="jonas" style="top:36px"><img src="media/v3/cs-t-jonas.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Jonas Weber</b><span>TT · position locked</span><span class="cb-race hot">Ironman Arizona · 5 days</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>143.7°</b></span><span class="cb-rd "><i>Trunk</i><b>23.2°</b></span><span class="cb-rd "><i>Hip TDC</i><b>50.7°</b></span></div><div class="cb-cda"><i>Field test</i><b>0.238</b></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:138.2 138.2"/><text x="27" y="32.5">100</text></svg></div><div class="cb-row" data-k="lena" style="top:136px"><img src="media/v3/cs-t-lena.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Lena Novak</b><u>linked</u><span>Triathlon · her own account</span><span class="cb-race warm">70.3 Indian Wells · 19 days</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>142.2°</b></span><span class="cb-rd "><i>Trunk</i><b>22.2°</b></span><span class="cb-rd "><i>Hip TDC</i><b>56.7°</b></span></div><div class="cb-cda"><s>-</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:138.2 138.2"/><text x="27" y="32.5">100</text></svg></div><div class="cb-row" data-k="maya" style="top:236px"><img src="media/v3/cs-t-maya.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Maya Chen</b><span>TT · new saddle in October</span><span class="cb-race ">70.3 Oceanside · 20 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>143.5°</b><em>▲3</em></span><span class="cb-rd "><i>Trunk</i><b>23.0°</b><em>0</em></span><span class="cb-rd "><i>Hip TDC</i><b>57.3°</b><em>▼7</em></span></div><div class="cb-cda"><i>Field test</i><b>0.251</b></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:138.2 138.2"/><text x="27" y="32.5">100</text></svg></div><div class="cb-row" data-k="priya" style="top:336px"><img src="media/v3/cs-t-priya.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Priya Nair</b><span>Run · first marathon block</span><span class="cb-race ">Victoria Half · 4 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Cadence</i><b>175</b></span><span class="cb-rd bad"><i>Overstride</i><b>0.35×</b></span><span class="cb-rd "><i>Lean</i><b>5.3°</b></span></div><div class="cb-cda"><s>-</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:131.3 138.2"/><text x="27" y="32.5">95</text></svg></div><div class="cb-row" data-k="sam" style="top:436px"><img src="media/v3/cs-t-sam.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Sam Okafor</b><span>Road · neck sore after 2 h</span><span class="cb-race ">Whistler Gran Fondo · 43 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee BDC</i><b>142.1°</b></span><span class="cb-rd "><i>Trunk</i><b>36.6°</b></span><span class="cb-rd bad"><i>Elbow</i><b>129°</b></span></div><div class="cb-cda"><s>-</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:121.6 138.2"/><text x="27" y="32.5">88</text></svg></div><div class="cb-row" data-k="tom" style="top:536px"><img src="media/v3/cs-t-tom.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Tom Reid</b><span>Run · back from a knee niggle</span><span class="cb-race ">Vancouver Marathon · 24 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Cadence</i><b>175</b></span><span class="cb-rd bad"><i>Overstride</i><b>0.34×</b></span><span class="cb-rd "><i>Lean</i><b>2.7°</b></span></div><div class="cb-cda"><s>-</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:128.6 138.2"/><text x="27" y="32.5">93</text></svg></div>
   </div>
   <div class="cs-setups">
     <div class="st-head"><div><b>Maya Chen</b><i>Cervelo P5 · setup log · one change at a time</i></div><em>70.3 Oceanside · 20 weeks</em></div>
     <div class="st-pair">
       <div class="st-card"><p class="st-tag">Setup 1 · Oct 13</p><img src="media/v3/cs-set-a.webp" width="760" height="600" alt="" loading="lazy">
         <p class="st-what">Old saddle</p>
-        <div class="st-rds"><span><i>Knee BDC</i><b>149.9°</b></span><span><i>Trunk</i><b>23.1°</b></span><span><i>Hip TDC</i><b>64.6°</b></span></div>
+        <div class="st-rds"><span><i>Knee BDC</i><b>140.6°</b></span><span><i>Trunk</i><b>23.1°</b></span><span><i>Hip TDC</i><b>64.6°</b></span></div>
         <div class="st-cda"><i>Measured CdA</i><b>0.262</b></div></div>
       <div class="st-change"><i>one change</i><b>New saddle,<br>pads 10 mm<br>narrower</b><svg viewBox="0 0 60 16"><path d="M0 8h54M46 2l8 6-8 6"/></svg></div>
       <div class="st-card now"><p class="st-tag">Setup 2 · Nov 14</p><img src="media/v3/cs-set-b.webp" width="760" height="600" alt="" loading="lazy">
         <p class="st-what">New saddle, narrower pads</p>
-        <div class="st-rds"><span><i>Knee BDC</i><b>152.8°</b><em>▲3</em></span><span><i>Trunk</i><b>23.0°</b><em>0</em></span><span class="warn"><i>Hip TDC</i><b>57.3°</b><em>▼7</em></span></div>
+        <div class="st-rds"><span><i>Knee BDC</i><b>143.5°</b><em>▲3</em></span><span><i>Trunk</i><b>23.0°</b><em>0</em></span><span class="warn"><i>Hip TDC</i><b>57.3°</b><em>▼7</em></span></div>
         <div class="st-cda good"><i>Measured CdA</i><em>−0.011 · −4%</em><b>0.251</b></div></div>
     </div>
     <div class="st-next"><span><i>What the clip shows</i>Faster, and the hip closed 7° at the top</span><span><i>Next test</i>Stack +5 mm. Film again after</span></div>
@@ -2555,18 +2576,17 @@ footer{background:var(--g)}
   <div class="cs-detail">
     <img class="cd-clip" src="media/v3/cs-clip-sam.webp" width="720" height="1280" alt="" loading="lazy">
     <div class="cd-col">
-      <div class="cd-head"><div><b>Sam Okafor</b><i>Road · hoods · filmed Nov 13</i></div><svg class="cb-ring" viewBox="0 0 54 54" width="64" height="64"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:118.9 138.2"/><text x="27" y="32.5">86</text></svg></div>
-      <h5>Outside its range</h5>
-      <div class="cd-fl bad"><span>Elbow</span><b>131°</b><i class="cb-bar"><i class="band" style="left:41.7%;width:33.3%"></i><i class="mk bad" style="left:18.3%"></i></i><i>145–165°</i></div>
-      <div class="cd-fl bad"><span>Shoulder</span><b>69°</b><i class="cb-bar"><i class="band" style="left:36.4%;width:36.4%"></i><i class="mk bad" style="left:16.4%"></i></i><i>80–100°</i></div>
-      <div class="cd-fl warn"><span>Trunk</span><b>35.5°</b><i class="cb-bar"><i class="band" style="left:31.6%;width:39.5%"></i><i class="mk warn" style="left:19.7%"></i></i><i>40–55°</i></div>
-      <h5>Your note</h5>
+      <div class="cd-head"><div><b>Sam Okafor</b><i>Road · hoods · filmed Nov 13</i></div><svg class="cb-ring" viewBox="0 0 54 54" width="64" height="64"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:121.6 138.2"/><text x="27" y="32.5">88</text></svg></div>
+      <h5>1 outside range · 1 at the edge</h5>
+      <div class="cd-fl bad"><span>Elbow</span><b>129°</b><i class="cb-bar"><i class="band" style="left:41.7%;width:41.7%"></i><i class="mk bad" style="left:15%"></i></i><i>145–170°</i></div>
+      <div class="cd-fl warn"><span>Shoulder</span><b>69°</b><i class="cb-bar"><i class="band" style="left:18.2%;width:36.4%"></i><i class="mk warn" style="left:16.4%"></i></i><i>70–90°</i></div>
+      <h5>Flapp's draft · you change the words</h5>
       <div class="cd-note"><svg class="cb-logo" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#17335F"/><path d="M10 34 24 11l14 23h-7L24 22l-7 12z" fill="#fff"/><rect x="10" y="37" width="28" height="3" fill="#F1553F"/></svg><p><b>Alex Rivers</b>
-        <span class="tl" style="--k:0">Sam, your elbows are close to locked: 131°.</span>
-        <span class="tl" style="--k:1">Slide your hands back on the hoods and let</span>
-        <span class="tl" style="--k:2">them soften. That takes the load off your neck.</span>
-        <span class="tl" style="--k:3">Film again after Thursday's ride.</span></p></div>
-      <div class="cd-send"><span class="snd">Send to Sam</span><span class="snt">Sent · under your logo</span></div>
+        <span class="tl" style="--k:0">Sam, your elbows sit at 129°,</span>
+        <span class="tl" style="--k:1">under the 145–170° band: the bars</span>
+        <span class="tl" style="--k:2">may be too close. Try a stem</span>
+        <span class="tl" style="--k:3">10 mm longer, then film again</span></p></div>
+      <div class="cd-send"><span class="snd">Approve and send</span><span class="snt">Sent · under your logo</span></div>
     </div>
     <div class="cd-phone"><img src="media/v3/coach-report.webp" width="780" height="1320" alt="" loading="lazy"></div>
   </div>
@@ -2577,7 +2597,7 @@ footer{background:var(--g)}
         <div class="cs-step on"><p class="kick"><b class="cs-new">New</b>For coaches and bike fitters</p><h2 class="h">Every change,<br><span class="accent">proven</span></h2><p class="ln">Their position, measured. Their drag, measured by you. One change at a time, for everyone you coach</p></div>
         <div class="cs-step"><p class="kick">Data now</p><div class="big">5 days</div><p class="ln">to Jonas's race. His new clip is first in your list</p></div>
         <div class="cs-step"><p class="kick">Data over time</p><div class="big">−0.011</div><p class="ln">This position, this number. One change between Maya's two setups, so you know what moved it, and what it cost: the hip closed 7°</p></div>
-        <div class="cs-step"><p class="kick">So what</p><div class="big">Sent</div><p class="ln">The software measures. The coaching is still yours: your call leads their report, under your name</p></div>
+        <div class="cs-step"><p class="kick">So what</p><div class="big">Sent</div><p class="ln">Flapp drafts the report. You change the words, never the numbers, and approve it. It goes out under your name</p></div>
         <div class="cs-step"><p class="kick">Coach plan</p><div class="big">$25<small>/month</small></div><p class="ln">15 clients you film for, 150 clips a month. Athletes on their own plan link in and don't use a seat</p>
           <div class="tail"><a class="btn btn-accent" id="coachAreaGo" href="/app?goal=coach">Open the coach area</a><a class="plain" href="#pr-coachplan">What's in the plan</a><span class="cs-alt">or $199 a year</span></div></div>
       </div>
@@ -2599,6 +2619,40 @@ footer{background:var(--g)}
       <li><i>02</i><b>Your link</b><p>A client with no account opens your link, films and sends. They hear at once if it needs filming again</p></li>
       <li><i>03</i><b>Your camera</b><p>Film a whole session yourself and drop the clips in together</p></li>
     </ol>
+
+    <div class="cs-mhead cs-tools"><div><p class="kick">The coach area</p><h3 class="h">Built for how<br>you <span class="accent">coach</span></h3></div>
+      <p class="ln">The tools that came out of the pilot, one screen each</p></div>
+    <div class="bento cs-bento">
+      <article class="bt bt-w">
+        <p class="bt-k1">Your name on it</p>
+        <div class="cs-mark"><svg class="cb-logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#17335F"/><path d="M10 34 24 11l14 23h-7L24 22l-7 12z" fill="#fff"/><rect x="10" y="37" width="28" height="3" fill="#F1553F"/></svg><span><b>Alex Rivers</b>Rivers Endurance · demo</span></div>
+        <h3>Your mark, your words</h3>
+        <p>Your logo on the report, the PDF and the link. Up to 40 cues of your own, one tap into a note</p>
+        <div class="cs-cues"><span>Land under your hips</span><span>Quiet upper body</span><span>Soften the elbows</span></div>
+      </article>
+      <article class="bt">
+        <p class="bt-k1">Your bar for a usable clip</p>
+        <h3>Your framing bars</h3>
+        <p>Set when a clip is good enough. Under your bar it goes back to be filmed again</p>
+        <div class="cs-gng"><span class="g1">GO</span><span class="g0">NO-GO</span></div>
+      </article>
+      <article class="bt">
+        <p class="bt-k1">A whole session</p>
+        <h3>Drop it all in</h3>
+        <p>Flapp reads run or ride, and the position, clip by clip</p>
+        <ul class="cs-lane"><li><i></i>Run · auto</li><li><i></i>TT · auto</li><li><i class="w"></i>Road · auto</li></ul>
+      </article>
+      <article class="bt bt-w">
+        <p class="bt-k1">Side by side</p>
+        <h3>Two athletes, or one over a season</h3>
+        <p>Two riders on the same angles, or one rider's progress, left side against left side</p>
+      </article>
+      <article class="bt bt-w bt-navy">
+        <p class="bt-k1">In your pocket</p>
+        <h3>The Squad on your phone</h3>
+        <div class="cs-tabs"><span class="on">Squad</span><span>History</span><span>Analyze</span><span>Compare</span><span>More</span></div>
+      </article>
+    </div>
     <p class="src">Athletes see what you will see before they link, and can unlink at any time. Board shown with a demo squad</p>
   </div>
 </section>
@@ -3444,11 +3498,12 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* the bento: tiles rise one after another the first time it is seen */
 (function(){
-  var b=document.querySelector('.bento'); if(!b) return;
-  [].forEach.call(b.children,function(t,i){ t.style.setProperty('--k',i); });
-  if(!document.documentElement.classList.contains('m')||!('IntersectionObserver' in window)){ b.classList.add('in'); return; }
-  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ b.classList.add('in'); io.disconnect(); } }); },{threshold:.15});
-  io.observe(b);
+  [].forEach.call(document.querySelectorAll('.bento'),function(b){
+    [].forEach.call(b.children,function(t,i){ t.style.setProperty('--k',i); });
+    if(!document.documentElement.classList.contains('m')||!('IntersectionObserver' in window)){ b.classList.add('in'); return; }
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ b.classList.add('in'); io.disconnect(); } }); },{threshold:.15});
+    io.observe(b);
+  });
 })();
 
 /* The coaches' board is drawn at 1200px and scaled to its frame, with or
