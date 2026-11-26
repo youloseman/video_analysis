@@ -6,6 +6,7 @@ a number copied from the backend, a credit, or a link.
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -174,20 +175,24 @@ def test_swim_is_one_chapter_with_its_prices(html):
     assert "slot.appendChild(block)" in html
 
 
-def test_the_report_table_is_the_sample_report(html):
-    from app.services import examples
-
-    data = examples.get_sample("bike-road").data
-    assert f'<div class="big">{data["technique_score"]}<small> / 100</small>' in html
-    assert data["cycling_position"] == "road_hoods"
+def test_the_report_table_is_the_apps_reading_of_its_photo(html):
+    """Every number on the report screen is what the app read on that photo
+    (origin/main, 2026-11-25), in whole degrees as the app shows them."""
+    data = json.loads((Path(__file__).parent / "data" / "landing_report_tt.json").read_text(encoding="utf-8"))
+    ang = data["angles"]
+    assert f'<div class="big">{data["score"]}<small> / 100</small></div>' in html
+    assert data["cycling_position"] == "tt_aero"
     table = html[html.index('class="rp-table"'):]
     table = table[:table.index("</figure>")]
-    assert table.count("<li ") == 6
-    # every value on the landing is the sample's own reading, in whole degrees
-    # as the app shows it since 2026-11-10
-    for key in ("elbow_angle_avg", "shoulder_angle_avg", "trunk_angle_avg", "knee_at_bdc", "knee_at_tdc"):
-        assert f'<div class="v">{int(data["sport_specific_metrics"][key] + 0.5)}°</div>' in table, key
-    assert data["sport_specific_metrics"]["saddle_height_assessment"] == "optimal"
+    assert table.count("<li ") == 7
+    for key in ("elbow", "shoulder", "knee", "hip", "trunk", "forearm_tilt"):
+        assert f'<div class="v">{int(ang[key]["value"] + 0.5)}°</div>' in table, key
+    assert f'<div class="v">+{ang["helmet_above_back"]["value"]:.0f}%</div>' in table
+    # the one red row and the one at the edge are the app's own verdicts
+    assert ang["elbow"]["status"] == "needs_work" and ang["shoulder"]["status"] == "acceptable"
+    assert sum(v["status"] in ("optimal", "acceptable") for v in ang.values()) == 6
+    assert '<li class="out"' in table and table.count('<li class="near"') == 1
+    assert "media/v3/report-tt.webp" in html and "report-road.webp" not in html
 
 
 def test_every_full_size_scott_frame_links_to_his_events_page(html):

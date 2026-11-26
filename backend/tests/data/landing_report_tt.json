@@ -1,0 +1,102 @@
+{
+ "source": "upload/landing/tt-cervelo-gemini.jpg (edited in Gemini by Artur 2026-11-25, git-ignored)",
+ "source_sha256": "3003bcc8f59630161c83dc939bdc6bc11e5fda7e428c7c69a312eda27dce7e67",
+ "read_with": "origin/main 7fa6559, photo_analyzer.analyze_photo(bike, contact_metrics=True)",
+ "score": 89,
+ "grade": "Good",
+ "cycling_position": "tt_aero",
+ "pedal_phase": "tdc",
+ "angles": {
+  "knee": {
+   "value": 68.3,
+   "optimal_min": 60,
+   "optimal_max": 72,
+   "status": "optimal"
+  },
+  "hip": {
+   "value": 53.4,
+   "optimal_min": 42,
+   "optimal_max": 60,
+   "status": "optimal"
+  },
+  "ankle": {
+   "value": 119.1,
+   "optimal_min": null,
+   "optimal_max": null,
+   "status": "phase_dependent"
+  },
+  "elbow": {
+   "value": 71.0,
+   "optimal_min": 75,
+   "optimal_max": 110,
+   "status": "needs_work"
+  },
+  "shoulder": {
+   "value": 75.6,
+   "optimal_min": 80,
+   "optimal_max": 100,
+   "status": "acceptable"
+  },
+  "trunk": {
+   "value": 19.1,
+   "optimal_min": 15,
+   "optimal_max": 25,
+   "status": "optimal"
+  },
+  "forearm_tilt": {
+   "value": 23.7,
+   "optimal_min": 5,
+   "optimal_max": 30,
+   "status": "optimal"
+  },
+  "helmet_above_back": {
+   "value": 5.9,
+   "optimal_min": null,
+   "optimal_max": 23.0,
+   "status": "optimal"
+  },
+  "pelvic_ratio": {
+   "value": 2.8,
+   "optimal_min": null,
+   "optimal_max": null,
+   "status": "phase_dependent"
+  }
+ },
+ "kona_pro_field": {
+  "trunk_angle_avg": {
+   "median": 20.2,
+   "q1": 18.7,
+   "q3": 22.2,
+   "lo": 12.2,
+   "hi": 27.1
+  },
+  "shoulder_angle_avg": {
+   "median": 87.7,
+   "q1": 83.0,
+   "q3": 91.7,
+   "lo": 74.1,
+   "hi": 99.6
+  },
+  "elbow_angle_avg": {
+   "median": 83.7,
+   "q1": 76.4,
+   "q3": 87.7,
+   "lo": 66.4,
+   "hi": 102.3
+  },
+  "forearm_tilt_avg": {
+   "median": 25.9,
+   "q1": 23.4,
+   "q3": 28.4,
+   "lo": 18.8,
+   "hi": 32.0
+  },
+  "helmet_above_back": {
+   "median": 18.4,
+   "q1": 14.0,
+   "q3": 21.4,
+   "lo": 6.7,
+   "hi": 33.0
+  }
+ }
+}
