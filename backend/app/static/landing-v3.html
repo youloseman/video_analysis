@@ -1015,6 +1015,37 @@ html:not(.m) .rp-frame img{height:auto;aspect-ratio:720/820}
 .pr-br{display:none}
 .pricing .pr-what .pr-br{display:inline}
 
+/* Pricing scene (Artur 2026-11-26). --u: 0 tiles under a big heading, 1 the
+   table head; rows unfold after it (script sets them one by one). */
+.pr-big{display:none}
+@media(min-width:861px){
+  .m .pr-scene{height:calc(2.4*100svh)}
+  .m .pr-scene>.pr-pin{position:sticky;top:0;height:100svh;box-sizing:border-box;padding-top:76px}
+  .m .pr-scene .pr-desk{transform:translateY(calc((1 - var(--u,1))*var(--dy,0px)))}
+  .m .pr-scene .pr-tablewrap{background:color-mix(in srgb,var(--c-bg) calc(var(--u,1)*100%),transparent)}
+  .m .pr-scene .pr-tablewrap::before{opacity:var(--u,1)}
+  /* the sheet unrolls downward with the rows, not ahead of them */
+  .m .pr-scene .pr-tablewrap{clip-path:inset(-12px -12px calc((1 - var(--sv,1))*var(--bh,0px)) -12px)}
+  .m .pr-scene .pr-table thead th{border-bottom-color:color-mix(in srgb,var(--c-brand-navy) calc(var(--u,1)*100%),transparent)}
+  .m .pr-scene .pr-table thead th.pr-col-enthusiast{background:color-mix(in srgb,color-mix(in srgb,var(--c-ink) 4%,var(--c-bg)) calc(var(--u,1)*100%),transparent)}
+  .m .pr-scene .pr-table thead th[class*="pr-col-"]{position:relative;transform:translateX(calc((1 - var(--u,1))*var(--sx,0px)))}
+  .m .pr-scene .pr-table thead th[class*="pr-col-"]::before{content:"";position:absolute;inset:-6px 8px 0;border-radius:18px;pointer-events:none;z-index:0;
+    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.13);opacity:calc(1 - var(--u,1))}
+  .m .pr-scene .pr-table thead th.pr-col-enthusiast::before{border-color:rgba(255,120,100,.4)}
+  .m .pr-scene .pr-table thead th.pr-col-full::before{border-color:rgba(110,139,255,.45)}
+  .m .pr-scene .pr-table thead .pr-head{position:relative;z-index:1}
+  .m .pr-scene .pr-what .pr-whead{opacity:var(--u,1)}
+  .m .pr-scene .pr-big{display:block;position:absolute;left:0;right:0;top:var(--bt,120px);text-align:center;pointer-events:none;
+    opacity:clamp(0,1 - var(--u,1)*1.8,1);transform:translateY(calc(var(--u,1)*-40px)) scale(calc(1 - var(--u,1)*.15))}
+  /* collapsed borders do not fade with the row: each row's rules follow its --ra */
+  .m .pr-scene .pr-table tbody tr>*{border-bottom-color:color-mix(in srgb,var(--c-line) calc(var(--ra,1)*100%),transparent)}
+  .m .pr-scene .pr-table tbody tr.pr-grp>*{border-bottom-color:color-mix(in srgb,color-mix(in srgb,var(--c-head) 30%,var(--c-bg)) calc(var(--ra,1)*100%),transparent)}
+  .m .pr-scene .pr-table{border-bottom-color:color-mix(in srgb,var(--c-brand-navy) calc(var(--tb,1)*100%),transparent)}
+  .m .pr-scene .pr-big .eyebrow{margin:0 0 10px}
+  .m .pr-scene .pr-big h2{margin:0;font-size:clamp(48px,5.4vw,84px);line-height:1}
+}
+@media(prefers-reduced-motion:reduce){.m .pr-scene{height:auto}.m .pr-scene>.pr-pin{position:static;height:auto;padding:0}.m .pr-scene .pr-big{display:none}}
+
 /* ---------- Proof, dark, wiped by the scroll ---------- */
 .proof.dk{padding:0;background:var(--g);color:var(--w)}
 .proof-scene{--len:2.3}
@@ -3833,6 +3864,55 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   addEventListener('scroll',paint,{passive:true});
   addEventListener('resize',function(){ art.style.setProperty('--kz',1); geo=null; measure(); paint(); });
+  addEventListener('load',function(){ geo=null; paint(); });
+  paint();
+})();
+</script>
+<script>
+/* Pricing scene: wraps the wide table in a pinned scene of its own (the scene
+   engine has already started, so this one reads the page itself). */
+(function(){
+  var R=document.documentElement; if(!R.classList.contains('m')) return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var sec=document.getElementById('pricing'), desk=sec&&sec.querySelector('.pr-desk'); if(!desk) return;
+  var mq=matchMedia('(min-width:861px)');
+  var scene=document.createElement('div'); scene.className='pr-scene';
+  var pin=document.createElement('div'); pin.className='pr-pin'; scene.appendChild(pin);
+  desk.parentNode.insertBefore(scene,desk); pin.appendChild(desk);
+  /* the review bump, when it shows, sits under the table, not inside the pin */
+  var bump=desk.querySelector('.pr-bumprow'); if(bump) scene.parentNode.insertBefore(bump,scene.nextSibling);
+  var big=document.createElement('div'); big.className='pr-big'; big.setAttribute('aria-hidden','true');
+  big.innerHTML='<p class="eyebrow">Pricing</p><h2 class="sec">Find it. Fix it. <span class="accent">Prove it</span></h2>';
+  pin.appendChild(big);
+  var thead=desk.querySelector('thead'), rows=[].slice.call(desk.querySelectorAll('tbody tr')), what=desk.querySelector('.pr-what');
+  function clamp(x){ return Math.min(1,Math.max(0,x)); }
+  function ease(t){ return t*t*(3-2*t); }
+  var geo=null;
+  function measure(){
+    scene.style.setProperty('--u',1);
+    var pr=pin.getBoundingClientRect(), th=thead.getBoundingClientRect(), vh=innerHeight;
+    var bh=big.offsetHeight||140, gap=34, top=th.top-pr.top, H=th.height;
+    var g=Math.max(80,(vh-(bh+gap+H))/2+24);
+    var tw=desk.querySelector('.pr-tablewrap').getBoundingClientRect();
+    geo={dy:(g+bh+gap)-top, bt:g, sx:-(what?what.offsetWidth:0)/2, bh:tw.bottom-th.bottom};
+  }
+  function paint(){
+    if(!mq.matches){ scene.style.removeProperty('--u'); scene.style.removeProperty('--tb'); scene.style.removeProperty('--sv'); rows.forEach(function(r){ r.style.opacity=''; r.style.transform=''; r.style.removeProperty('--ra'); }); return; }
+    if(!geo) measure();
+    var r=scene.getBoundingClientRect(), span=r.height-innerHeight; if(span<=0) return;
+    var q=clamp(-r.top/span), u=ease(clamp((q-.06)/.34)), v=clamp((q-.42)/.48), N=rows.length;
+    scene.style.setProperty('--u',u.toFixed(4));
+    scene.style.setProperty('--dy',geo.dy.toFixed(1)+'px'); scene.style.setProperty('--sx',geo.sx.toFixed(1)+'px');
+    scene.style.setProperty('--bt',geo.bt.toFixed(1)+'px');
+    scene.style.setProperty('--sv',clamp(v*1.08).toFixed(4)); scene.style.setProperty('--bh',geo.bh.toFixed(1)+'px');
+    rows.forEach(function(tr,i){
+      var a=ease(clamp((v*(N+4)-i)/4));
+      tr.style.opacity=a.toFixed(3); tr.style.setProperty('--ra',a.toFixed(3)); tr.style.transform=a<1?'translateY('+((1-a)*-14).toFixed(1)+'px)':'';
+      if(i===N-1) scene.style.setProperty('--tb',a.toFixed(3));
+    });
+  }
+  addEventListener('scroll',paint,{passive:true});
+  addEventListener('resize',function(){ geo=null; paint(); });
   addEventListener('load',function(){ geo=null; paint(); });
   paint();
 })();
