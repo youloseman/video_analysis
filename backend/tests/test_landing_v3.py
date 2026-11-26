@@ -54,7 +54,10 @@ def test_no_video_downloads_before_it_is_near(html):
     """autoplay or a src in the markup fetches the whole file on open."""
     assert not re.search(r"<video[^>]*\sautoplay", html)
     assert not re.search(r"<video[^>]*\ssrc=", html)
-    assert len(re.findall(r"<video[^>]*\sdata-src=", html)) == 3
+    # four tags, two files: the tripod phone and the fly-through's full-size
+    # hand-off play the same clip as No lab (cached by then)
+    assert len(re.findall(r"<video[^>]*\sdata-src=", html)) == 4
+    assert len(set(re.findall(r'<video[^>]*\sdata-src="([^"]+)"', html))) == 2
 
 
 def test_every_clip_on_the_page_reaches_the_deploy(html):

@@ -1593,6 +1593,39 @@ html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;m
 /* the report's pin leaves by fading its content, not by laying a black sheet
    over the navy */
 .m .nv .rp .pin::after{display:none}
+
+/* ---------- Apple-style beats (Artur 2026-11-25) ----------
+   A line alone on the screen whose words light from slate to white (coral for
+   the accent word) as it is scrolled; headings that open a section do the same
+   as they come in. Without the scroll engine every word is simply lit. */
+.lit .lw{color:color-mix(in oklab,var(--to,#fff) calc(var(--l,1)*100%),#2A313D)}
+.lit .accent .lw{--to:var(--c-coral)}
+.say{--len:1.7}
+.say .pin{display:flex;align-items:center;justify-content:center;padding:84px 24px 24px;text-align:center}
+.say-t{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:clamp(48px,9vw,148px);line-height:.95;letter-spacing:-.025em;color:#fff}
+html:not(.m) .say .pin{padding:120px 24px 40px}
+/* The fly-through: the frame scales about the phone's screen while it moves
+   to the middle of the screen; the clip in the phone and the clip on the page
+   are one size at the hand-off, so the swap does not show. */
+.hz{--len:3.4}
+.hz .pin{display:flex;align-items:center;padding:84px 0 24px}
+.hz .how-grid{width:100%}
+.hz .tripod{position:relative;z-index:2}
+.m .hz .tr-fr{will-change:transform}
+.hz-full{position:absolute;inset:0;z-index:4;display:none;align-items:center;justify-content:center;pointer-events:none;opacity:0}
+.m .hz-full{display:flex}
+.hz-full video{display:block;height:var(--hf,78svh);width:auto;max-width:94vw;border-radius:18px;background:#000;box-shadow:0 40px 120px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
+.hz-cap{position:absolute;left:0;right:0;bottom:clamp(14px,3svh,30px);text-align:center;font-size:clamp(15px,1.4vw,19px);color:var(--w2);opacity:var(--cap,0)}
+.hz-cap b{font-family:var(--f-brand);font-style:italic;font-weight:900;color:#fff;margin-right:8px}
+.how-steps-m{display:none}
+html:not(.m) .hz .pin{padding:clamp(90px,10vw,150px) 0 60px}
+@media(max-width:860px){
+  .m .hz .how-txt .steps,.m .hz .how-txt .tail{display:none}
+  .m .how-steps-m{display:block;padding-bottom:60px}
+  .m .hz .how-grid{gap:18px;align-content:center}
+  .m .hz .tripod{width:min(72%,300px,calc((100svh - 330px)*.558))}
+  .say-t{font-size:clamp(44px,14vw,72px)}
+}
 .m .nv .rp .pin>*{opacity:calc(1 - clamp(0,(var(--p,0) - .92)/.08,1))}
 .faq .wrap>.eyebrow{display:flex;justify-content:center}
 .faq .wrap>h2.sec{text-align:center}
@@ -2153,26 +2186,51 @@ footer{background:var(--g)}
 </section>
 
 <!-- ================= HOW IT WORKS ================= -->
-<section id="how" class="dk nv sec-pad">
-  <div class="wrap how-grid">
-    <div>
-      <p class="kick">How it works</p>
-      <h2 class="h">Shoot, fix,<br><span class="accent">re-check</span></h2>
-      <ol class="steps">
+<section id="how" class="dk nv">
+  <!-- A line on its own, lit word by word as it is scrolled (the Apple
+       "Magic on tap" beat), then the camera flies into the tripod phone's
+       screen until its clip, the overlay a rider gets, fills the page. -->
+  <div class="scene say" data-scene>
+    <div class="pin"><p class="say-t lit">Your phone<br>is the <span class="accent">lab</span></p></div>
+  </div>
+  <div class="scene hz" data-scene id="hzScene">
+    <div class="pin">
+      <div class="wrap how-grid">
+        <div class="how-txt">
+          <p class="kick">How it works</p>
+          <h2 class="h">Shoot, fix,<br><span class="accent">re-check</span></h2>
+          <ol class="steps">
         <li><span class="clk">0:00</span><div><h4>Film a clip, or snap a photo</h4><p>Side-on, hip height, <b>8–15 s</b></p></div></li>
         <li><span class="clk">0:12</span><div><h4>Upload where you're standing</h4><p>In the browser. Nothing to install</p></div></li>
         <li><span class="clk">0:17</span><div><h4>The verdict lands on your own frame</h4><p>Green, amber, red, and <b>one fix first</b></p></div></li>
         <li><span class="clk">Re-check</span><div><h4>Know the fix worked, before race day</h4><p>Film again. See <b>what moved</b>, and what's just noise</p></div></li>
       </ol>
-      <div class="tail"><a class="btn btn-accent btn-lg" href="/app">Analyze your form - free</a></div>
-    </div>
-    <figure class="tripod">
-      <div class="tr-fr">
-        <img src="media/v3/gen-tripod.webp" width="768" height="1376" loading="lazy" alt="A phone upright on a small tripod in a garage, filming a cyclist on a trainer side-on; its screen shows Flapp's overlay on a rider">
-        <video data-src="media/v3/tt-artur.mp4" poster="media/v3/tt-artur-poster.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
-        <i aria-hidden="true"></i>
+          <div class="tail"><a class="btn btn-accent btn-lg" href="/app">Analyze your form - free</a></div>
+        </div>
+        <figure class="tripod">
+          <div class="tr-fr" id="hzFrame">
+            <img src="media/v3/gen-tripod.webp" width="768" height="1376" loading="lazy" alt="A phone upright on a small tripod in a garage, filming a cyclist on a trainer side-on; its screen shows Flapp's overlay on a rider">
+            <video data-src="media/v3/tt-artur.mp4" poster="media/v3/tt-artur-poster.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+            <i aria-hidden="true"></i>
+          </div>
+        </figure>
       </div>
-    </figure>
+      <div class="hz-full" id="hzFull" aria-hidden="true">
+        <video data-src="media/v3/tt-artur.mp4" poster="media/v3/tt-artur-poster.webp" muted loop playsinline preload="none"></video>
+        <p class="hz-cap"><b>0:17</b> The verdict lands on your own frame</p>
+      </div>
+    </div>
+  </div>
+  <!-- On a phone the pinned screen holds the heading and the tripod only; the
+       four steps follow it here. -->
+  <div class="wrap how-steps-m">
+    <ol class="steps">
+        <li><span class="clk">0:00</span><div><h4>Film a clip, or snap a photo</h4><p>Side-on, hip height, <b>8–15 s</b></p></div></li>
+        <li><span class="clk">0:12</span><div><h4>Upload where you're standing</h4><p>In the browser. Nothing to install</p></div></li>
+        <li><span class="clk">0:17</span><div><h4>The verdict lands on your own frame</h4><p>Green, amber, red, and <b>one fix first</b></p></div></li>
+        <li><span class="clk">Re-check</span><div><h4>Know the fix worked, before race day</h4><p>Film again. See <b>what moved</b>, and what's just noise</p></div></li>
+      </ol>
+    <div class="tail"><a class="btn btn-accent btn-lg" href="/app">Analyze your form - free</a></div>
   </div>
 </section>
 
@@ -2182,7 +2240,7 @@ footer{background:var(--g)}
 <section class="strip" aria-label="Runners and triathletes">
   <div class="strip-head">
     <div><p class="kick">Run · Bike · Tri</p>
-      <h2 class="h">Built for the way<br>you <span class="accent">train</span></h2></div>
+      <h2 class="h lit">Built for the way<br>you <span class="accent">train</span></h2></div>
     <a class="btn btn-accent btn-lg" href="/app">Analyze your form - free
       <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </div>
@@ -2202,7 +2260,7 @@ footer{background:var(--g)}
   <div class="wrap">
     <div class="pricing-head">
       <p class="eyebrow">Pricing</p>
-      <h2 class="sec">Find it. Fix it. <span class="accent">Prove it</span></h2>
+      <h2 class="sec lit">Find it. Fix it. <span class="accent">Prove it</span></h2>
       <p class="lede">Every plan covers <b>running and cycling</b>, from a <b>video or a single photo</b></p>
     </div>
     <!--PRICING-->
@@ -2476,7 +2534,7 @@ footer{background:var(--g)}
 <section id="whynow" class="whynow on-dark nv nv-b0">
   <div class="wrap">
     <p class="eyebrow">Why now</p>
-    <h2 class="sec">Don't wait <span class="accent">six months</span></h2>
+    <h2 class="sec lit">Don't wait <span class="accent">six months</span></h2>
     <div class="wn-grid">
       <a class="wn-card" id="whyNowPain" href="/app?goal=pain">
         <span class="wn-n">01</span>
@@ -2561,7 +2619,7 @@ footer{background:var(--g)}
 <div class="cta-band has-photo">
   <div class="wrap cta-grid">
     <div class="cta-copy">
-    <h2 >Ready to see your<br><span class="accent">real form?</span></h2>
+    <h2 class="lit">Ready to see your<br><span class="accent">real form?</span></h2>
     <p >Your next easy session is all the data you need</p>
     <a class="btn btn-accent btn-lg" id="ctaGo" href="/app">Analyze your form - free
       <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -3212,6 +3270,82 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
     var top=sc.getBoundingClientRect().top+scrollY, span=sc.offsetHeight-innerHeight;
     scrollTo({top:top+span*.88*k/(tabs.length-1)+2,behavior:'smooth'});
   }); });
+})();
+
+/* Apple-style beats: words that light as they are scrolled, and the flight
+   into the tripod phone. Both read the page position themselves (the scene
+   engine only paints its own steps). */
+(function(){
+  var root=document.documentElement;
+  if(!root.classList.contains('m')) return;
+  function clamp(x){ return Math.min(1,Math.max(0,x)); }
+  function ease(t){ return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2; }
+  /* words: every text node inside a .lit is cut into spans, nested accents kept */
+  var lits=[].slice.call(document.querySelectorAll('.lit')).map(function(el){
+    var words=[];
+    (function walk(n){
+      [].slice.call(n.childNodes).forEach(function(c){
+        if(c.nodeType===3){
+          var parts=c.textContent.split(/(\s+)/), frag=document.createDocumentFragment();
+          parts.forEach(function(p){
+            if(!p) return;
+            if(/^\s+$/.test(p)){ frag.appendChild(document.createTextNode(p)); return; }
+            var sp=document.createElement('span'); sp.className='lw'; sp.textContent=p; frag.appendChild(sp); words.push(sp);
+          });
+          c.parentNode.replaceChild(frag,c);
+        } else if(c.nodeType===1 && c.tagName!=='BR') walk(c);
+      });
+    })(el);
+    return {el:el, words:words, scene:el.closest('.say')};
+  });
+  var hz=document.getElementById('hzScene'), fr=document.getElementById('hzFrame'), full=document.getElementById('hzFull');
+  var txt=hz&&hz.querySelector('.how-txt'), pin=hz&&hz.querySelector('.pin');
+  var fv=full&&full.querySelector('video'), pv=fr&&fr.querySelector('video');
+  var geo=null;
+  /* the screen inside gen-tripod.webp, as fractions of the frame (the same
+     numbers place the clip in it, see .tr-fr video) */
+  var SX=.4154, SY=.4113, SW=.1901, SH=.2246, VA=720/810;
+  function measure(){
+    if(!hz) return;
+    var keep=fr.style.transform; fr.style.transform='none';
+    var r=fr.getBoundingClientRect(), p=pin.getBoundingClientRect();
+    fr.style.transform=keep;
+    var W=p.width, H=innerHeight;
+    var sw=r.width*SW, cx=r.left-p.left+r.width*(SX+SW/2), cy=r.top-p.top+r.height*(SY+SH/2);
+    var hf=Math.min(H*.78, W*.94/VA);
+    full.style.setProperty('--hf',hf+'px');
+    geo={W:W,H:H,cx:cx,cy:cy,ox:r.width*(SX+SW/2),oy:r.height*(SY+SH/2),end:hf*VA/sw};
+    fr.style.transformOrigin=geo.ox+'px '+geo.oy+'px';
+  }
+  function progress(sc){ var r=sc.getBoundingClientRect(), span=r.height-innerHeight; return span>0?clamp(-r.top/span):1; }
+  function paint(){
+    var vh=innerHeight;
+    lits.forEach(function(o){
+      var t;
+      if(o.scene) t=clamp((progress(o.scene)-.06)/.6);
+      else { var r=o.el.getBoundingClientRect(); t=clamp((vh*.92-r.top)/(vh*.5)); }
+      var n=o.words.length;
+      o.words.forEach(function(w,i){ w.style.setProperty('--l',clamp((t-i/n*.55)/.45).toFixed(3)); });
+    });
+    if(hz&&geo){
+      var p=progress(hz), z=ease(clamp((p-.12)/.6));
+      var s=Math.pow(geo.end,z);
+      fr.style.transform='translate('+((geo.W/2-geo.cx)*z).toFixed(1)+'px,'+((geo.H/2-geo.cy)*z).toFixed(1)+'px) scale('+s.toFixed(4)+')';
+      txt.style.opacity=(1-clamp((p-.1)/.2)).toFixed(3);
+      var hand=clamp((p-.66)/.08);
+      full.style.opacity=hand.toFixed(3);
+      fr.style.opacity=(1-clamp((p-.7)/.06)).toFixed(3);
+      full.style.setProperty('--cap',clamp((p-.76)/.08).toFixed(3));
+      if(hand>0&&!full._synced&&fv.src&&pv.src){ try{ fv.currentTime=pv.currentTime; }catch(e){} full._synced=1; }
+      if(hand===0) full._synced=0;
+    }
+  }
+  var ticking=false;
+  function ask(){ if(!ticking){ ticking=true; requestAnimationFrame(function(){ ticking=false; paint(); }); } }
+  addEventListener('scroll',ask,{passive:true});
+  addEventListener('resize',function(){ measure(); ask(); });
+  addEventListener('load',function(){ measure(); ask(); });
+  measure(); paint();
 })();
 
 /* The coaches' board is drawn at 1200px and scaled to its frame, with or
