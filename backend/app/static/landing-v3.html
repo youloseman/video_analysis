@@ -1054,6 +1054,52 @@ html:not(.m) .rp-frame img{height:auto;aspect-ratio:720/820}
 .pricing .pr>.pr-cp{order:2}
 .pricing .pr>.pr-foot{margin-top:-6px}
 
+/* ---------- Fit is a process: the season line (coach area) ---------- */
+.pg-scene{position:relative;width:100vw;margin:clamp(40px,6vw,90px) 0 clamp(30px,4vw,60px) calc(50% - 50vw)}
+.pg-pin{position:relative;height:100svh;overflow:hidden;
+  background:radial-gradient(70% 60% at 60% 55%,rgba(61,123,240,.16),transparent 70%)}
+.m .pg-scene{height:calc(4.6*100svh)}
+.m .pg-pin{position:sticky;top:0}
+.pg-stage{position:absolute;inset:0}
+.pg-cam{position:absolute;left:0;top:0;width:2600px;height:1000px;transform-origin:0 0;will-change:transform}
+.pg-svg{display:block;overflow:visible;width:2600px!important;height:1000px!important;max-width:none!important}
+.pg-grid{stroke:rgba(255,255,255,.07);stroke-width:1.5}
+.pg-gl{fill:rgba(233,236,241,.35);font:600 22px var(--f-mono)}
+.pg-azone{fill:rgba(107,240,138,.05)}
+.pg-aline{stroke:rgba(107,240,138,.5);stroke-width:2;stroke-dasharray:10 10}
+.pg-al{fill:#6BF08A;font:600 22px var(--f-mono);text-anchor:end;letter-spacing:.06em}
+.pg-area{fill:url(#pgArea)}
+.pg-ghost{fill:none;stroke:rgba(255,255,255,.08);stroke-width:4;stroke-dasharray:4 12}
+.pg-line{fill:none;stroke:url(#pgLine);stroke-width:9;stroke-linecap:round;filter:drop-shadow(0 0 14px rgba(110,139,255,.55))}
+.pg-stem{stroke:rgba(255,255,255,.12);stroke-width:2;stroke-dasharray:3 8}
+.pg-halo{fill:rgba(110,139,255,.18);transform-box:fill-box;transform-origin:center}
+.pg-dot{fill:#fff;stroke:#0B182F;stroke-width:5}
+.pg-chip rect{fill:rgba(12,20,38,.9);stroke:rgba(255,255,255,.16);stroke-width:2}
+.pg-ch{fill:#fff;font:700 25px var(--f-body);text-anchor:middle}
+.pg-cs{fill:#9DB8F2;font:600 20px var(--f-mono);text-anchor:middle}
+.pg-date{fill:rgba(233,236,241,.55);font:600 24px var(--f-mono);text-anchor:middle;letter-spacing:.04em}
+.pg-node,.pg-date{opacity:var(--o,1);transition:opacity .35s}
+.pg-node.on .pg-halo{animation:pgPulse 1.6s ease-out 1}
+@keyframes pgPulse{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.2);opacity:0}}
+.pg-pen{fill:#fff;filter:drop-shadow(0 0 12px #fff) drop-shadow(0 0 30px rgba(255,107,87,.8))}
+.pg-head{position:absolute;left:clamp(16px,6vw,104px);top:clamp(84px,13svh,140px);max-width:440px;z-index:2;pointer-events:none}
+.pg-head .h{font-size:clamp(34px,4vw,60px);line-height:1}
+.pg-hud{position:absolute;right:clamp(16px,6vw,104px);top:clamp(84px,13svh,140px);text-align:right;z-index:2;pointer-events:none}
+.pg-who{margin:0;font:600 12px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--w2)}
+.pg-score{display:flex;align-items:baseline;justify-content:flex-end;gap:6px;margin-top:6px}
+.pg-score b{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:clamp(72px,9vw,150px);line-height:.9;color:#fff;font-variant-numeric:tabular-nums}
+.pg-score span{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:clamp(20px,2vw,32px);color:var(--w2)}
+.pg-score i{font-style:normal;margin-left:10px;align-self:center;padding:4px 12px;border-radius:10px;font:800 clamp(18px,1.8vw,26px) var(--f-body);background:rgba(242,193,78,.16);color:#F2C14E;border:1px solid rgba(242,193,78,.5)}
+.pg-score i.a{background:rgba(107,240,138,.15);color:#6BF08A;border-color:rgba(107,240,138,.5)}
+.pg-now{margin:10px 0 0;font-size:clamp(15px,1.3vw,19px);color:#fff;font-weight:600}
+.pg-tr{margin:4px 0 0;font:600 14px var(--f-mono);color:var(--w2)}
+.pg-tr b{color:#6BF08A}
+@media(max-aspect-ratio:13/10){
+  .pg-head{top:84px;left:16px;right:16px;max-width:none}
+  .pg-head .ln{display:none}
+  .pg-hud{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);right:16px}
+}
+
 /* ---------- Proof, dark, wiped by the scroll ---------- */
 .proof.dk{padding:0;background:var(--g);color:var(--w)}
 .proof-scene{--len:2.3}
@@ -2369,6 +2415,35 @@ footer{background:var(--g)}
       <li><i>04</i><b>Decide</b><p>If the number improved, the change stays. If it did not, it goes. The clip shows what moved</p></li>
     </ol>
     <blockquote class="cs-quote"><p>One test is a snapshot.<br>A season of tests is a road map</p><footer>A triathlon coach in the Flapp pilot</footer></blockquote>
+    <!-- Fit is a process (Artur 2026-11-26): one demo athlete's season on one
+         line, the camera riding it clip by clip. Demo numbers, like the board. -->
+    <div class="pg-scene" id="pgScene" aria-label="One athlete's season: the score from 74 in June to 100 in November, one change at a time">
+      <div class="pg-pin">
+        <div class="pg-stage"><div class="pg-cam" id="pgCam">
+          <svg class="pg-svg" viewBox="0 0 2600 1000" width="2600" height="1000" aria-hidden="true">
+            <defs>
+              <linearGradient id="pgArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D7BF0" stop-opacity=".38"/><stop offset="1" stop-color="#3D7BF0" stop-opacity="0"/></linearGradient>
+              <linearGradient id="pgLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3D7BF0"/><stop offset=".6" stop-color="#9B6CFF"/><stop offset="1" stop-color="#FF6B57"/></linearGradient>
+              <clipPath id="pgClip"><rect id="pgClipR" x="0" y="0" width="0" height="1000"/></clipPath>
+            </defs>
+            <line class="pg-grid" x1="0" y1="860.0" x2="2600" y2="860.0"/><text class="pg-gl" x="24" y="850.0">70</text><line class="pg-grid" x1="0" y1="620.0" x2="2600" y2="620.0"/><text class="pg-gl" x="24" y="610.0">80</text><line class="pg-grid" x1="0" y1="380.0" x2="2600" y2="380.0"/><text class="pg-gl" x="24" y="370.0">90</text><line class="pg-grid" x1="0" y1="140.0" x2="2600" y2="140.0"/><text class="pg-gl" x="24" y="130.0">100</text>
+            <rect class="pg-azone" x="0" y="100.0" width="2600" height="280.0"/>
+            <line class="pg-aline" x1="0" y1="380.0" x2="2600" y2="380.0"/><text class="pg-al" x="2576" y="366.0">A from 90</text>
+            <path class="pg-area" clip-path="url(#pgClip)" d="M180.0 764.0 C241.7 744.0 426.7 680.0 550.0 644.0 C673.3 608.0 796.7 584.0 920.0 548.0 C1043.3 512.0 1166.7 464.0 1290.0 428.0 C1413.3 392.0 1536.7 368.0 1660.0 332.0 C1783.3 296.0 1906.7 244.0 2030.0 212.0 C2153.3 180.0 2338.3 152.0 2400.0 140.0 L2400.0 940 L180.0 940 Z"/>
+            <path class="pg-ghost" d="M180.0 764.0 C241.7 744.0 426.7 680.0 550.0 644.0 C673.3 608.0 796.7 584.0 920.0 548.0 C1043.3 512.0 1166.7 464.0 1290.0 428.0 C1413.3 392.0 1536.7 368.0 1660.0 332.0 C1783.3 296.0 1906.7 244.0 2030.0 212.0 C2153.3 180.0 2338.3 152.0 2400.0 140.0"/>
+            <path class="pg-line" id="pgLinePath" d="M180.0 764.0 C241.7 744.0 426.7 680.0 550.0 644.0 C673.3 608.0 796.7 584.0 920.0 548.0 C1043.3 512.0 1166.7 464.0 1290.0 428.0 C1413.3 392.0 1536.7 368.0 1660.0 332.0 C1783.3 296.0 1906.7 244.0 2030.0 212.0 C2153.3 180.0 2338.3 152.0 2400.0 140.0"/>
+            <g class="pg-node" data-i="0" data-x="180.0"><line class="pg-stem" x1="180.0" y1="764.0" x2="180.0" y2="940"/><circle class="pg-halo" cx="180.0" cy="764.0" r="26"/><circle class="pg-dot" cx="180.0" cy="764.0" r="11"/><g class="pg-chip" transform="translate(180.0 690.0)"><rect x="-130" y="-40" width="260" height="66" rx="14"/><text class="pg-ch" x="0" y="-13">First clip</text><text class="pg-cs" x="0" y="15">74 · B · trunk 32.0°</text></g></g><g class="pg-node" data-i="1" data-x="550.0"><line class="pg-stem" x1="550.0" y1="644.0" x2="550.0" y2="940"/><circle class="pg-halo" cx="550.0" cy="644.0" r="26"/><circle class="pg-dot" cx="550.0" cy="644.0" r="11"/><g class="pg-chip" transform="translate(550.0 740.0)"><rect x="-130" y="-40" width="260" height="66" rx="14"/><text class="pg-ch" x="0" y="-13">Saddle up 6 mm</text><text class="pg-cs" x="0" y="15">79 · B · trunk 31.2°</text></g></g><g class="pg-node" data-i="2" data-x="920.0"><line class="pg-stem" x1="920.0" y1="548.0" x2="920.0" y2="940"/><circle class="pg-halo" cx="920.0" cy="548.0" r="26"/><circle class="pg-dot" cx="920.0" cy="548.0" r="11"/><g class="pg-chip" transform="translate(920.0 474.0)"><rect x="-130" y="-40" width="260" height="66" rx="14"/><text class="pg-ch" x="0" y="-13">Stack down 10 mm</text><text class="pg-cs" x="0" y="15">83 · B · trunk 28.4°</text></g></g><g class="pg-node" data-i="3" data-x="1290.0"><line class="pg-stem" x1="1290.0" y1="428.0" x2="1290.0" y2="940"/><circle class="pg-halo" cx="1290.0" cy="428.0" r="26"/><circle class="pg-dot" cx="1290.0" cy="428.0" r="11"/><g class="pg-chip" transform="translate(1290.0 524.0)"><rect x="-130" y="-40" width="260" height="66" rx="14"/><text class="pg-ch" x="0" y="-13">Pads 15 mm forward</text><text class="pg-cs" x="0" y="15">88 · B · trunk 26.1°</text></g></g><g class="pg-node" data-i="4" data-x="1660.0"><line class="pg-stem" x1="1660.0" y1="332.0" x2="1660.0" y2="940"/><circle class="pg-halo" cx="1660.0" cy="332.0" r="26"/><circle class="pg-dot" cx="1660.0" cy="332.0" r="11"/><g class="pg-chip" transform="translate(1660.0 258.0)"><rect x="-130" y="-40" width="260" height="66" rx="14"/><text class="pg-ch" x="0" y="-13">Narrower pads</text><text class="pg-cs" x="0" y="15">92 · A · trunk 25.0°</text></g></g><g class="pg-node" data-i="5" data-x="2030.0"><line class="pg-stem" x1="2030.0" y1="212.0" x2="2030.0" y2="940"/><circle class="pg-halo" cx="2030.0" cy="212.0" r="26"/><circle class="pg-dot" cx="2030.0" cy="212.0" r="11"/><g class="pg-chip" transform="translate(2030.0 308.0)"><rect x="-130" y="-40" width="260" height="66" rx="14"/><text class="pg-ch" x="0" y="-13">Stack down 5 mm</text><text class="pg-cs" x="0" y="15">97 · A · trunk 24.1°</text></g></g><g class="pg-node" data-i="6" data-x="2400.0"><line class="pg-stem" x1="2400.0" y1="140.0" x2="2400.0" y2="940"/><circle class="pg-halo" cx="2400.0" cy="140.0" r="26"/><circle class="pg-dot" cx="2400.0" cy="140.0" r="11"/><g class="pg-chip" transform="translate(2400.0 66.0)"><rect x="-130" y="-40" width="260" height="66" rx="14"/><text class="pg-ch" x="0" y="-13">Position locked</text><text class="pg-cs" x="0" y="15">100 · A · trunk 23.2°</text></g></g><text class="pg-date" data-i="0" x="180.0" y="982">Jun 8</text><text class="pg-date" data-i="1" x="550.0" y="982">Jun 29</text><text class="pg-date" data-i="2" x="920.0" y="982">Jul 20</text><text class="pg-date" data-i="3" x="1290.0" y="982">Aug 17</text><text class="pg-date" data-i="4" x="1660.0" y="982">Sep 14</text><text class="pg-date" data-i="5" x="2030.0" y="982">Oct 12</text><text class="pg-date" data-i="6" x="2400.0" y="982">Nov 9</text>
+            <circle class="pg-pen" id="pgPen" r="15" cx="180.0" cy="764.0"/>
+          </svg>
+        </div></div>
+        <div class="pg-head"><p class="kick">One athlete · one season</p><h3 class="h">A position is<br>a <span class="accent">process</span></h3>
+          <p class="ln">Change one thing, film again. Every clip lands on the same line</p></div>
+        <div class="pg-hud" aria-hidden="true"><p class="pg-who">Jonas Weber · TT · demo</p>
+          <div class="pg-score"><b id="pgScore">74</b><span>/100</span><i id="pgGrade">B</i></div>
+          <p class="pg-now"><span id="pgDate">Jun 8</span> · <span id="pgChange">First clip</span></p>
+          <p class="pg-tr">Trunk <b id="pgTrunk">32.0°</b></p></div>
+      </div>
+    </div>
     <p class="kick cs-k2">Three ways a clip reaches you</p>
     <ol class="cs-ways3">
       <li><i>01</i><b>Their account</b><p>An athlete on their own Flapp plan links to you with a code. Every clip they analyze shows up in your Squad</p></li>
@@ -3964,6 +4039,59 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   addEventListener('resize',function(){ geo=null; paint(); });
   addEventListener('load',function(){ geo=null; paint(); });
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ geo=null; paint(); });
+  paint();
+})();
+</script>
+<script>
+/* The season line: the pen draws the line, the camera rides the pen, and the
+   score, date, change and trunk follow the last clip reached. Scene progress:
+   0-.06 hold on the first clip, .06-.82 the season, .82-.94 pull back to the
+   whole line, then it holds. Without motion: the whole season at once. */
+(function(){
+  var sc=document.getElementById('pgScene'); if(!sc) return;
+  var cam=document.getElementById('pgCam'), path=document.getElementById('pgLinePath'), pen=document.getElementById('pgPen');
+  var clip=document.getElementById('pgClipR'), nodes=[].slice.call(sc.querySelectorAll('.pg-node')), dates=[].slice.call(sc.querySelectorAll('.pg-date'));
+  var D=[[74,32.0],[79,31.2],[83,28.4],[88,26.1],[92,25.0],[97,24.1],[100,23.2]], W=2600, H=1000;
+  var $=function(id){ return document.getElementById(id); };
+  var L=path.getTotalLength(), NL=nodes.map(function(n){
+    var x=+n.dataset.x, lo=0, hi=L; for(var k=0;k<30;k++){ var m=(lo+hi)/2; if(path.getPointAtLength(m).x<x) lo=m; else hi=m; } return hi; });
+  path.style.strokeDasharray=L;
+  function clamp(x){ return Math.min(1,Math.max(0,x)); }
+  function ease(t){ return t*t*(3-2*t); }
+  var motion=document.documentElement.classList.contains('m')&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var last=-1;
+  function hud(len){
+    var i=0; while(i<NL.length-1&&len>=NL[i+1]-1) i++;
+    /* the number holds the clip's own score and counts up only on the way into the next */
+    var f=i<NL.length-1?ease(clamp(((len-NL[i])/(NL[i+1]-NL[i])-.55)/.45)):0;
+    var s=D[i][0]+(i<D.length-1?(D[i+1][0]-D[i][0])*f:0);
+    $('pgScore').textContent=Math.round(s);
+    var g=$('pgGrade'); g.textContent=s>=89.5?'A':'B'; g.className=s>=89.5?'a':'';
+    $('pgTrunk').textContent=(D[i][1]+(i<D.length-1?(D[i+1][1]-D[i][1])*f:0)).toFixed(1)+'\u00b0';
+    if(i!==last){ last=i;
+      $('pgDate').textContent=dates[i].textContent; $('pgChange').textContent=nodes[i].querySelector('.pg-ch').textContent; }
+    nodes.forEach(function(n,k){ var on=len>=NL[k]-1; n.style.setProperty('--o',on?1:.0); n.classList.toggle('on',on); });
+    dates.forEach(function(d,k){ d.style.setProperty('--o',len>=NL[k]-1?1:.25); });
+  }
+  function paint(){
+    var vw=sc.clientWidth, vh=innerHeight, r=sc.getBoundingClientRect(), span=r.height-vh;
+    var p=motion&&span>0?clamp(-r.top/span):1;
+    var t=ease(clamp((p-.06)/.76)), back=ease(clamp((p-.82)/.12));
+    var len=L*t, pt=path.getPointAtLength(len);
+    path.style.strokeDashoffset=(L-len).toFixed(1);
+    clip.setAttribute('width',pt.x.toFixed(1));
+    pen.setAttribute('cx',pt.x.toFixed(1)); pen.setAttribute('cy',pt.y.toFixed(1));
+    pen.style.opacity=back>.98?0:1;
+    hud(len);
+    /* follow: the pen a little right of centre, zoomed in; fit: the whole season */
+    var tall=vw/vh<1.3, z=tall?Math.max(.62,vh/H*.7):Math.max(1.05,vh/H*1.25);
+    var fx=vw*(tall?.5:.52)-pt.x*z, fy=vh*(tall?.52:.6)-pt.y*z;
+    var fz=Math.min(vw*.92/W,vh*.6/H), gx=(vw-W*fz)/2, gy=vh-H*fz-vh*(tall?.16:.04);
+    var Z=z+(fz-z)*back, X=fx+(gx-fx)*back, Y=fy+(gy-fy)*back;
+    cam.style.transform='translate('+X.toFixed(1)+'px,'+Y.toFixed(1)+'px) scale('+Z.toFixed(4)+')';
+  }
+  addEventListener('scroll',paint,{passive:true}); addEventListener('resize',paint);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(paint);
   paint();
 })();
 </script>
