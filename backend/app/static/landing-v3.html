@@ -546,7 +546,7 @@ body{background:var(--g);overflow-x:clip}
    pages): it starts a little smaller with rounded top corners and a soft edge
    of light, rides up over the hero's foot, and opens to full width as it
    reaches the top. --in (0..1) is set by the script at the page's end. */
-.m #figures{position:relative;z-index:3;margin-top:-14svh;background:var(--g);
+.m #figures{position:relative;z-index:3;margin-top:-14svh;
   transform:scale(calc(.9 + .1*var(--in,0)));transform-origin:50% 0;
   border-radius:calc((1 - var(--in,0))*36px) calc((1 - var(--in,0))*36px) 0 0;
   box-shadow:0 -1px 0 rgba(255,255,255,calc(.1*(1 - var(--in,0)))),0 -40px 90px rgba(0,0,0,calc(.65*(1 - var(--in,0))));
@@ -1551,6 +1551,27 @@ html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;m
 .faq .a{color:var(--w2)}
 .faq .a b{color:#fff}
 .faq .a a{color:#fff}
+
+/* ---------- Navy between the black (Artur 2026-11-25) ----------
+   The photo chapters stay on black: their pictures are baked into it (hero
+   grid, the beats, the bike, the run, Kona, swim). The screens of text and
+   cards sit on the brand's dark navy (--c-dark/--c-dark2, the Why-now ground),
+   faded to black over the first and last 140px so no seam shows. -nv-t0/-b0
+   drop a fade where the neighbour is navy too. */
+.nv{--n1:var(--c-dark);--n2:var(--c-dark2);--g2:#0F1B33;--hair:rgba(255,255,255,.12);
+  background:linear-gradient(180deg,var(--g) 0,var(--n1) var(--nt,140px),var(--n2) 50%,var(--n1) calc(100% - var(--nb,140px)),var(--g) 100%)}
+.nv.nv-t0{--nt:0px}.nv.nv-b0{--nb:0px}
+.nv.sec-pad{padding-top:clamp(90px,10vw,150px)}
+.nv .cs-scene .pin{background:radial-gradient(60% 55% at 32% 52%,rgba(60,110,200,.18),transparent 70%)}
+.nv .rp-card{background:#0A1426;border-color:rgba(255,255,255,.1)}
+.nv .rp-stage{background:#08101F}
+.nv .rt-fix{background:linear-gradient(135deg,#14294B,#1D3E77)}
+.nv .pr,.nv .go{--c-bg:#0C1729;--c-panel:#13213C;--c-panel-blue:#16284A}
+.faq.nv{background:linear-gradient(180deg,var(--c-dark2) 0,var(--c-dark) 60%,var(--g) 100%)}
+/* the No lab panel rides up over the black hero in navy */
+.m #figures,#figures{background:linear-gradient(180deg,var(--c-dark2) 0,var(--c-dark) 55%,var(--g) 100%)}
+#figures #figClip,#figures .fig{background:#0A1426;border-color:rgba(255,255,255,.1)}
+#figures .clip-stage{background:#08101F}
 .faq .wrap>.eyebrow{display:flex;justify-content:center}
 .faq .wrap>h2.sec{text-align:center}
 .faq-list{margin-left:auto;margin-right:auto}
@@ -1856,7 +1877,7 @@ footer{background:var(--g)}
      edited in Gemini by Artur 2026-11-25, tests/data/landing_report_tt.json).
      A reading flagged on purpose: a showcase where everything is green says
      nothing about what the tool finds. -->
-<section id="report" class="dk">
+<section id="report" class="dk nv">
   <div class="scene rp" data-scene data-steps=".rp-step,.rp-stage figure">
     <div class="pin">
       <div class="rp-card">
@@ -2110,7 +2131,7 @@ footer{background:var(--g)}
 </section>
 
 <!-- ================= HOW IT WORKS ================= -->
-<section id="how" class="dk sec-pad" style="padding-top:0">
+<section id="how" class="dk nv sec-pad">
   <div class="wrap how-grid">
     <div>
       <p class="kick">How it works</p>
@@ -2155,7 +2176,7 @@ footer{background:var(--g)}
 </section>
 
 <!-- ================= PRICING ================= -->
-<section id="pricing" class="pricing">
+<section id="pricing" class="pricing nv">
   <div class="wrap">
     <div class="pricing-head">
       <p class="eyebrow">Pricing</p>
@@ -2246,7 +2267,7 @@ footer{background:var(--g)}
 </section>
 
 <!-- ================= COACH ================= -->
-<section id="coach" class="dk sec-pad" style="padding-top:0">
+<section id="coach" class="dk nv nv-b0 sec-pad">
   <div class="wrap coach-grid">
     <div class="coach-card" id="coachFrame" data-panel="fix" aria-live="polite">
       <figure class="cfig">
@@ -2317,7 +2338,7 @@ footer{background:var(--g)}
      the plan. Drawn in this page's own language rather than screenshotted; the
      readings are the app's own on a demo squad (made-up names, Artur's clips),
      and the phone shows the real report page. -->
-<section id="coaches" class="dk cs">
+<section id="coaches" class="dk cs nv nv-t0">
   <div class="scene cs-scene" data-scene data-steps=".cs-step" id="csScene">
     <div class="pin">
       <figure class="cs-frame" id="csFrame" aria-label="A coach's Squad board: six athletes with their latest clip, key angles, measured CdA and score, a list of clips to review ordered by race date, and one clip opened with the coach's note being sent">
@@ -2464,7 +2485,7 @@ footer{background:var(--g)}
 </section>
 
 <!-- ================= FAQ ================= -->
-<section id="faq" class="faq">
+<section id="faq" class="faq nv nv-t0">
   <div class="wrap">
     <p class="eyebrow">FAQ</p>
     <h2 class="sec">Fair questions</h2>
