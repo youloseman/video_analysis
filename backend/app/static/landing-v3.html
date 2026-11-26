@@ -1019,8 +1019,9 @@ html:not(.m) .rp-frame img{height:auto;aspect-ratio:720/820}
    table head; rows unfold after it (script sets them one by one). */
 .pr-big{display:none}
 @media(min-width:861px){
-  .m .pr-scene{height:calc(2.4*100svh)}
-  .m .pr-scene>.pr-pin{position:sticky;top:0;height:100svh;box-sizing:border-box;padding-top:76px}
+  .m .pr-scene{height:calc(3.3*100svh)}
+  .m .pr-scene>.pr-pin{position:sticky;top:0;height:100svh;box-sizing:border-box;padding-top:var(--pt,96px)}
+  .m .pr-scene .pr-table tbody th,.m .pr-scene .pr-table tbody td{padding-top:4px;padding-bottom:4px}
   .m .pr-scene .pr-desk{transform:translateY(calc((1 - var(--u,1))*var(--dy,0px)))}
   .m .pr-scene .pr-tablewrap{background:color-mix(in srgb,var(--c-bg) calc(var(--u,1)*100%),transparent)}
   .m .pr-scene .pr-tablewrap::before{opacity:var(--u,1)}
@@ -1028,15 +1029,17 @@ html:not(.m) .rp-frame img{height:auto;aspect-ratio:720/820}
   .m .pr-scene .pr-tablewrap{clip-path:inset(-12px -12px calc((1 - var(--sv,1))*var(--bh,0px)) -12px)}
   .m .pr-scene .pr-table thead th{border-bottom-color:color-mix(in srgb,var(--c-brand-navy) calc(var(--u,1)*100%),transparent)}
   .m .pr-scene .pr-table thead th.pr-col-enthusiast{background:color-mix(in srgb,color-mix(in srgb,var(--c-ink) 4%,var(--c-bg)) calc(var(--u,1)*100%),transparent)}
-  .m .pr-scene .pr-table thead th[class*="pr-col-"]{position:relative;transform:translateX(calc((1 - var(--u,1))*var(--sx,0px)))}
+  .m .pr-scene .pr-table thead th[class*="pr-col-"]{position:relative;transform:translateX(calc((1 - var(--ux,1))*var(--sx,0px)))}
   .m .pr-scene .pr-table thead th[class*="pr-col-"]::before{content:"";position:absolute;inset:-6px 8px 0;border-radius:18px;pointer-events:none;z-index:0;
     background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.13);opacity:calc(1 - var(--u,1))}
   .m .pr-scene .pr-table thead th.pr-col-enthusiast::before{border-color:rgba(255,120,100,.4)}
   .m .pr-scene .pr-table thead th.pr-col-full::before{border-color:rgba(110,139,255,.45)}
   .m .pr-scene .pr-table thead .pr-head{position:relative;z-index:1}
-  .m .pr-scene .pr-what .pr-whead{opacity:var(--u,1)}
-  .m .pr-scene .pr-big{display:block;position:absolute;left:0;right:0;top:var(--bt,120px);text-align:center;pointer-events:none;
-    opacity:clamp(0,1 - var(--u,1)*1.8,1);transform:translateY(calc(var(--u,1)*-40px)) scale(calc(1 - var(--u,1)*.15))}
+  /* the cell keeps its heading place; the flying copy is what is seen */
+  .m .pr-scene .pr-what .pr-whead h2,.m .pr-scene .pr-what .pr-whead .eyebrow{visibility:hidden}
+  .m .pr-scene .pr-what .pr-whead .pr-period{opacity:var(--u,1)}
+  .m .pr-scene .pr-big{display:block;position:absolute;left:0;right:0;top:var(--bt,120px);text-align:center;pointer-events:none;z-index:3}
+  .m .pr-scene .pr-big .pf{display:inline-block;transform-origin:0 0;will-change:transform}
   /* collapsed borders do not fade with the row: each row's rules follow its --ra */
   .m .pr-scene .pr-table tbody tr>*{border-bottom-color:color-mix(in srgb,var(--c-line) calc(var(--ra,1)*100%),transparent)}
   .m .pr-scene .pr-table tbody tr.pr-grp>*{border-bottom-color:color-mix(in srgb,color-mix(in srgb,var(--c-head) 30%,var(--c-bg)) calc(var(--ra,1)*100%),transparent)}
@@ -3876,7 +3879,10 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 </script>
 <script>
 /* Pricing scene: wraps the wide table in a pinned scene of its own (the scene
-   engine has already started, so this one reads the page itself). */
+   engine has already started, so this one reads the page itself).
+   q 0-.04 tiles under the big heading; .04-.32 the heading flies phrase by
+   phrase into the first cell while the tiles close into the table head;
+   .34-.68 the rows and their sheet unroll; .68-1 the open table holds. */
 (function(){
   var R=document.documentElement; if(!R.classList.contains('m')) return;
   if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
@@ -3888,29 +3894,66 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* the review bump, when it shows, sits under the table, not inside the pin */
   var bump=desk.querySelector('.pr-bumprow'); if(bump) scene.parentNode.insertBefore(bump,scene.nextSibling);
   var big=document.createElement('div'); big.className='pr-big'; big.setAttribute('aria-hidden','true');
-  big.innerHTML='<p class="eyebrow">Pricing</p><h2 class="sec">Find it. Fix it. <span class="accent">Prove it</span></h2>';
+  big.innerHTML='<p class="eyebrow"><span class="pf">Pricing</span></p><h2 class="sec"><span class="pf">Find it.</span> <span class="pf">Fix it.</span> <span class="pf accent">Prove it</span></h2>';
   pin.appendChild(big);
+  var fly=[].slice.call(big.querySelectorAll('.pf'));
   var thead=desk.querySelector('thead'), rows=[].slice.call(desk.querySelectorAll('tbody tr')), what=desk.querySelector('.pr-what');
   function clamp(x){ return Math.min(1,Math.max(0,x)); }
   function ease(t){ return t*t*(3-2*t); }
+  function rel(r,p){ return {l:r.left-p.left, t:r.top-p.top, h:r.height}; }
+  /* where each phrase lands: the cell heading words two by two, the eyebrow whole */
+  function targets(){
+    var wh=desk.querySelector('.pr-whead'), eb=wh&&wh.querySelector('.eyebrow'), h2=wh&&wh.querySelector('h2');
+    if(!eb||!h2) return null;
+    var w=[].slice.call(h2.querySelectorAll('.lw')), out=[eb.getBoundingClientRect()];
+    if(w.length>=6){
+      for(var i=0;i<6;i+=2){ var rg=document.createRange(); rg.setStartBefore(w[i]); rg.setEndAfter(w[i+1]); out.push(rg.getBoundingClientRect()); }
+    } else {
+      var r=h2.getBoundingClientRect(), lh=r.height/3;
+      for(var j=0;j<3;j++) out.push({left:r.left, top:r.top+lh*j, height:lh});
+    }
+    return {rects:out, fe:parseFloat(getComputedStyle(eb).fontSize), fh:parseFloat(getComputedStyle(h2).fontSize)};
+  }
   var geo=null;
   function measure(){
-    scene.style.setProperty('--u',1);
-    var pr=pin.getBoundingClientRect(), th=thead.getBoundingClientRect(), vh=innerHeight;
+    scene.style.setProperty('--u',1); fly.forEach(function(f){ f.style.transform=''; });
+    var vh=innerHeight, dh=desk.offsetHeight;
+    var pt=Math.max(96,Math.round((vh-dh)/2+34)); scene.style.setProperty('--pt',pt+'px');
+    var pr=pin.getBoundingClientRect(), th=thead.getBoundingClientRect();
     var bh=big.offsetHeight||140, gap=34, top=th.top-pr.top, H=th.height;
     var g=Math.max(80,(vh-(bh+gap+H))/2+24);
     var tw=desk.querySelector('.pr-tablewrap').getBoundingClientRect();
-    geo={dy:(g+bh+gap)-top, bt:g, sx:-(what?what.offsetWidth:0)/2, bh:tw.bottom-th.bottom};
+    geo={dy:(g+bh+gap)-top, bt:g, sx:-(what?what.offsetWidth:0)/2, bh:tw.bottom-th.bottom, fly:[]};
+    scene.style.setProperty('--bt',g.toFixed(1)+'px');
+    var T=targets(); if(!T) return;
+    pr=pin.getBoundingClientRect();
+    var be=parseFloat(getComputedStyle(big.querySelector('.eyebrow')).fontSize), bf=parseFloat(getComputedStyle(big.querySelector('h2')).fontSize);
+    var S=fly.map(function(f){ return rel(f.getBoundingClientRect(),pr); }), Tt=T.rects.map(function(x){ return rel(x,pr); });
+    fly.forEach(function(f,i){
+      var s=S[i], t=Tt[i], k=i===0?T.fe/be:T.fh/bf;
+      /* the move splits in two: stacking into lines (rides the slide) and the
+         stack as a whole settling into the cell (rides the drop) */
+      var stack=(t.t-Tt[1].t)-(s.t-S[1].t);
+      geo.fly.push({dx:t.l-s.l, st:stack, dy:t.t-s.t-stack, k:k});
+    });
   }
   function paint(){
-    if(!mq.matches){ scene.style.removeProperty('--u'); scene.style.removeProperty('--tb'); scene.style.removeProperty('--sv'); rows.forEach(function(r){ r.style.opacity=''; r.style.transform=''; r.style.removeProperty('--ra'); }); return; }
+    if(!mq.matches){ ['--u','--ux','--tb','--sv','--pt'].forEach(function(k){ scene.style.removeProperty(k); }); rows.forEach(function(r){ r.style.opacity=''; r.style.transform=''; r.style.removeProperty('--ra'); }); return; }
     if(!geo) measure();
     var r=scene.getBoundingClientRect(), span=r.height-innerHeight; if(span<=0) return;
-    var q=clamp(-r.top/span), u=ease(clamp((q-.06)/.34)), v=clamp((q-.42)/.48), N=rows.length;
+    /* two beats: the phrases slide left above the tiles while the tiles step right
+       out of the first column (ux); then the phrases settle into the cell while
+       the tiles rise into the table head (u) - their paths never cross */
+    var q=clamp(-r.top/span), lin=clamp((q-.04)/.28), ux=ease(clamp(lin/.5)), u=ease(clamp((lin-.4)/.6)), v=clamp((q-.34)/.34), N=rows.length;
+    scene.style.setProperty('--ux',ux.toFixed(4));
     scene.style.setProperty('--u',u.toFixed(4));
     scene.style.setProperty('--dy',geo.dy.toFixed(1)+'px'); scene.style.setProperty('--sx',geo.sx.toFixed(1)+'px');
-    scene.style.setProperty('--bt',geo.bt.toFixed(1)+'px');
     scene.style.setProperty('--sv',clamp(v*1.08).toFixed(4)); scene.style.setProperty('--bh',geo.bh.toFixed(1)+'px');
+    geo.fly.forEach(function(g,i){
+      /* one phrase after another, so they peel off instead of colliding */
+      var j=Math.max(0,i-1), px=ease(clamp((lin-j*.06)/.5)), py=ease(clamp((lin-.4)/.56));
+      fly[i].style.transform='translate('+(g.dx*px).toFixed(1)+'px,'+(g.st*px+g.dy*py).toFixed(1)+'px) scale('+(1+(g.k-1)*px).toFixed(4)+')';
+    });
     rows.forEach(function(tr,i){
       var a=ease(clamp((v*(N+4)-i)/4));
       tr.style.opacity=a.toFixed(3); tr.style.setProperty('--ra',a.toFixed(3)); tr.style.transform=a<1?'translateY('+((1-a)*-14).toFixed(1)+'px)':'';
@@ -3920,6 +3963,7 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   addEventListener('scroll',paint,{passive:true});
   addEventListener('resize',function(){ geo=null; paint(); });
   addEventListener('load',function(){ geo=null; paint(); });
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ geo=null; paint(); });
   paint();
 })();
 </script>
