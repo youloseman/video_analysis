@@ -1615,6 +1615,39 @@ html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;m
 .cs-tabs span{flex:1;min-width:0;text-align:center;padding:9px 4px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12.5px;font-weight:600;color:var(--w2)}
 .cs-tabs span.on{background:#fff;color:#101318}
 @media(max-width:520px){.cs-bento .bt-w{grid-column:span 2}.cs-bento .bt:not(.bt-w){grid-column:span 2}}
+/* GO / NO-GO: one rider walking up to the camera through the three verdicts.
+   Bars as heights: the rider is drawn 560 px tall at full scale, so 300 px is
+   53.6% of the frame and 400 px 71.4%. Without motion it rests on GO. */
+.vf{position:relative;margin-top:auto;height:clamp(170px,15vw,210px);border-radius:14px;overflow:hidden;
+  background:radial-gradient(80% 90% at 50% 100%,rgba(61,123,240,.14),transparent 70%),#0A1222;
+  border:2px solid #6BF08A;animation:vfB 9s infinite}
+.vf-c{position:absolute;inset:10px;pointer-events:none;
+  background:linear-gradient(#fff,#fff) 0 0/16px 2px,linear-gradient(#fff,#fff) 0 0/2px 16px,
+    linear-gradient(#fff,#fff) 100% 0/16px 2px,linear-gradient(#fff,#fff) 100% 0/2px 16px,
+    linear-gradient(#fff,#fff) 0 100%/16px 2px,linear-gradient(#fff,#fff) 0 100%/2px 16px,
+    linear-gradient(#fff,#fff) 100% 100%/16px 2px,linear-gradient(#fff,#fff) 100% 100%/2px 16px;background-repeat:no-repeat;opacity:.5}
+.vf-l{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.35)}
+.vf-l.l1{bottom:53.6%}.vf-l.l2{bottom:71.4%;border-color:rgba(242,193,78,.45)}
+.vf-l span{position:absolute;right:12px;top:3px;font-family:var(--f-mono);font-size:10px;letter-spacing:.06em;color:rgba(255,255,255,.55)}
+.vf-l.l2 span{color:rgba(242,193,78,.75)}
+.vf-r{position:absolute;left:34%;bottom:0;width:auto!important;height:100%!important;margin:0!important;transform-origin:50% 100%;
+  transform:scale(.86);--c-bg:#0A1222;--pm-dot:#9DB8F2;color:#E6E9EE;animation:vfR 9s infinite}
+.vf-tag{position:absolute;left:12px;top:12px;display:grid}
+.vf-tag b,.vf-say em{grid-area:1/1;opacity:0;animation:vfS 9s infinite}
+.vf-tag b{padding:4px 10px;border-radius:7px;font-family:var(--f-mono);font-size:11.5px;font-weight:600;letter-spacing:.06em}
+.vf-tag .s0{background:rgba(255,107,87,.18);color:#FF8E7C;border:1px solid #FF6B57}
+.vf-tag .s1{background:rgba(242,193,78,.16);color:#F2C14E;border:1px solid #F2C14E}
+.vf-tag .s2{background:rgba(107,240,138,.15);color:#6BF08A;border:1px solid #6BF08A}
+.vf-say{position:absolute;left:12px;right:12px;bottom:10px;display:grid}
+.vf-say em{font-style:normal;font-size:12px;color:#E9ECF1;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.vf .s0{animation-name:vfS0}.vf .s1{animation-name:vfS1}.vf .s2{animation-name:vfS2}
+.vf .s2{opacity:1}
+@keyframes vfR{0%,28%{transform:scale(.42)}36%,61%{transform:scale(.625)}69%,94%{transform:scale(.86)}100%{transform:scale(.42)}}
+@keyframes vfB{0%,30%{border-color:#FF6B57}34%,63%{border-color:#F2C14E}67%,96%{border-color:#6BF08A}100%{border-color:#FF6B57}}
+@keyframes vfS0{0%,30%{opacity:1}33%,97%{opacity:0}100%{opacity:1}}
+@keyframes vfS1{0%,31%{opacity:0}34%,63%{opacity:1}66%,100%{opacity:0}}
+@keyframes vfS2{0%,64%{opacity:0}67%,96%{opacity:1}99%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.vf,.vf *{animation:none!important}}
 /* ---------- What you get: the bento ---------- */
 .get-sec{padding:clamp(110px,12vw,170px) 0 clamp(50px,6vw,80px)}
 .get-sec .wrap{max-width:1280px}
@@ -2623,6 +2656,18 @@ footer{background:var(--g)}
     <div class="cs-mhead cs-tools"><div><p class="kick">The coach area</p><h3 class="h">Built for how<br>you <span class="accent">coach</span></h3></div>
       <p class="ln">The tools that came out of the pilot, one screen each</p></div>
     <div class="bento cs-bento">
+      <article class="bt bt-w cs-gt">
+        <p class="bt-k1">Your bar for a usable clip</p>
+        <h3>GO or NO-GO, by your numbers</h3>
+        <p>The rider's size in the frame against your bars. Under them, the clip goes back to be filmed again</p>
+        <div class="vf" aria-hidden="true">
+          <i class="vf-c"></i>
+          <i class="vf-l l1"><span>NO-GO under 300 px</span></i><i class="vf-l l2"><span>Warn under 400 px</span></i>
+          <svg class="vf-r rp-pm"><use href="#pic-bike"/></svg>
+          <span class="vf-tag"><b class="s0">NO-GO</b><b class="s1">CHECK</b><b class="s2">GO</b></span>
+          <span class="vf-say"><em class="s0">235 px · Move closer. You're too small to measure</em><em class="s1">350 px · A bit closer for cleaner angles</em><em class="s2">480 px · Good to analyze</em></span>
+        </div>
+      </article>
       <article class="bt bt-w">
         <p class="bt-k1">Your name on it</p>
         <div class="cs-mark"><svg class="cb-logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#17335F"/><path d="M10 34 24 11l14 23h-7L24 22l-7 12z" fill="#fff"/><rect x="10" y="37" width="28" height="3" fill="#F1553F"/></svg><span><b>Alex Rivers</b>Rivers Endurance · demo</span></div>
@@ -2631,18 +2676,12 @@ footer{background:var(--g)}
         <div class="cs-cues"><span>Land under your hips</span><span>Quiet upper body</span><span>Soften the elbows</span></div>
       </article>
       <article class="bt">
-        <p class="bt-k1">Your bar for a usable clip</p>
-        <h3>Your framing bars</h3>
-        <p>Set when a clip is good enough. Under your bar it goes back to be filmed again</p>
-        <div class="cs-gng"><span class="g1">GO</span><span class="g0">NO-GO</span></div>
-      </article>
-      <article class="bt">
         <p class="bt-k1">A whole session</p>
         <h3>Drop it all in</h3>
         <p>Flapp reads run or ride, and the position, clip by clip</p>
         <ul class="cs-lane"><li><i></i>Run · auto</li><li><i></i>TT · auto</li><li><i class="w"></i>Road · auto</li></ul>
       </article>
-      <article class="bt bt-w">
+      <article class="bt">
         <p class="bt-k1">Side by side</p>
         <h3>Two athletes, or one over a season</h3>
         <p>Two riders on the same angles, or one rider's progress, left side against left side</p>
