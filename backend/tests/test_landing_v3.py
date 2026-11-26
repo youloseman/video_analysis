@@ -47,8 +47,8 @@ def test_the_whole_product_then_prices_then_the_extras(html):
     """Artur's order, 2026-11-06, and 2026-11-25: the prices come straight after
     the proof (the report, then before/after), the chapters after them."""
     ids = re.findall(r'<section id="([a-z]+)"', html)
-    assert ids == ["figures", "outcomes", "report", "proof", "pricing", "bike", "run", "how",
-                   "kona", "coach", "coaches", "swim", "whynow", "faq"]
+    assert ids == ["figures", "outcomes", "report", "proof", "pricing", "coaches", "bike", "run",
+                   "how", "kona", "coach", "swim", "whynow", "faq"]
 
 
 def test_no_video_downloads_before_it_is_near(html):
