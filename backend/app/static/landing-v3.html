@@ -814,35 +814,60 @@ html.in-hero .rail{opacity:0;pointer-events:none}
 .rp-frame{cursor:zoom-in}
 .rp-frame img{display:block;width:100%;height:100%;max-height:100%;object-fit:cover;object-position:50% 70%}
 .rp-table,.rp-curve{padding:clamp(14px,2vw,26px)}
-.rp-card .rp-table .m span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.rp-card .rp-table li{grid-template-columns:minmax(0,1.7fr) minmax(84px,.6fr) minmax(0,1.6fr) minmax(76px,.6fr)}
-.rp-card .rp-table .v{font-size:clamp(19px,1.6vw,25px)}
 /* the frame fills its stage edge to edge: it fades, it does not slide */
 .m .rp-stage .rp-frame{transform:none}
-.rp-table{display:flex;flex-direction:column;justify-content:center;align-items:stretch!important;gap:10px}
+.rp-table{display:flex;flex-direction:column;justify-content:center;align-items:stretch!important;gap:12px}
 .rp-table figcaption,.rp-curve figcaption{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--w2)}
-.rp-table ol{list-style:none;margin:0;padding:0;width:100%}
-.rp-table li{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(62px,.55fr) minmax(0,1.9fr) minmax(84px,.7fr);gap:14px;align-items:center;padding:clamp(7px,1.25svh,13px) 0;border-top:1px solid var(--hair)}
-.rp-table .m{display:flex;align-items:center;gap:12px;min-width:0}
-.rp-table .m .ic{flex:none;width:64px;height:48px;object-fit:contain;opacity:.95}
-.rp-table .m>div{min-width:0}
-.rp-table .m b{display:block;font-size:15px;font-weight:600;color:#fff;line-height:1.2}
-.rp-table .m span{display:block;font-size:11.5px;line-height:1.25;color:var(--w2);margin-top:2px}
-.rp-table .v{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:clamp(20px,1.9vw,27px);letter-spacing:-.01em;white-space:nowrap}
-.rp-table .bar{display:block;position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.1)}
-.rp-table .band{position:absolute;top:0;bottom:0;border-radius:3px;background:rgba(107,240,138,.32)}
-.rp-table .mk{position:absolute;top:-5px;width:4px;height:16px;margin-left:-2px;border-radius:2px;left:var(--to)}
-.m .rp-table .mk{left:var(--from);transition:left .55s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i)*45ms)}
-.m .rp-table.on .mk{left:var(--to)}
-.rp-table .b span{display:block;margin-top:6px;font-family:var(--f-mono);font-size:11px;color:var(--w2)}
-.rp-table .s b{display:block;font-size:13.5px;font-weight:600}
-.rp-table .s span{display:block;font-family:var(--f-mono);font-size:11.5px;color:var(--w2)}
-.rp-table li.out .v,.rp-table li.out .s b{color:#FF8E7C}
-.rp-table li.near .v,.rp-table li.near .s b{color:#F2C14E}
-.rp-table li.ok .v,.rp-table li.ok .s b{color:#6BF08A}
-.rp-table li.out .mk{background:#FF6B57}
-.rp-table li.near .mk{background:#F2C14E}
-.rp-table li.ok .mk{background:#6BF08A}
+/* The table as the app draws it now (Artur 2026-11-25): fix first, then the
+   rows grouped "Needs attention" / "In range", the app's pictograms, whole
+   degrees, a status pill; the app's light colours turned for the dark card. */
+.rp-table{--out:#FF8E7C;--near:#F2C14E;--ok:#6BF08A}
+.rt-fix{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#14213D,#101827);border:1px solid rgba(255,255,255,.07)}
+.rt-ring{position:relative;flex:none;width:64px;height:64px}
+.rt-ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
+.rt-ring circle{fill:none;stroke-width:4.5}
+.rt-ring .trk{stroke:rgba(255,255,255,.12)}
+.rt-ring .arc{stroke:#6FE39A;stroke-linecap:round;stroke-dasharray:88 100}
+.rt-ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:24px;color:#fff}
+.rt-gr{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px}
+.rt-gr span{padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.08);font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap}
+.rt-gr small{font-size:11.5px;color:var(--w2)}
+.rt-ff{min-width:0;border-left:1px solid rgba(255,255,255,.08);padding-left:16px}
+.rt-tag{display:inline-block;padding:2px 8px;border-radius:6px;background:rgba(255,107,87,.16);color:var(--out);font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
+.rt-ff>b{display:block;margin-top:4px;font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:clamp(18px,1.6vw,23px);line-height:1.1;color:#fff}
+.rt-ff p{margin-top:6px;font-size:12.5px;color:var(--w2)}
+.rt-do{display:inline-block;margin-right:6px;padding:3px 10px;border-radius:999px;background:#fff;color:#101318;font-weight:600;white-space:nowrap}
+.rt{border-radius:12px;border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.rt-hd,.rt li{display:grid;grid-template-columns:minmax(0,1.5fr) 74px minmax(0,1.45fr) minmax(0,1.05fr);gap:12px;align-items:center;padding:0 14px}
+.rt-hd{padding-top:9px;padding-bottom:9px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--w2);background:rgba(255,255,255,.03)}
+.rt-hd span:nth-child(2){text-align:right}
+.rt-grp{padding:7px 14px;font-size:12px;font-weight:700;color:#fff;background:rgba(255,255,255,.05);border-top:1px solid rgba(255,255,255,.06)}
+.rt ol{list-style:none;margin:0;padding:0}
+.rt li{min-height:clamp(42px,5.6svh,56px);border-top:1px solid rgba(255,255,255,.06)}
+.rt .m{display:flex;align-items:center;gap:10px;min-width:0}
+.rt .m b{font-size:14.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp-pm{width:40px;height:40px;flex:none;margin:-6px -2px -6px -6px;fill:none;stroke-linecap:round;stroke-linejoin:round;color:#E6E9EE;--c-bg:#0A0B0E}
+.rt li.out .rp-pm{--pm-dot:var(--out)} .rt li.near .rp-pm{--pm-dot:var(--near)} .rt li.ok .rp-pm{--pm-dot:var(--ok)}
+.rt .v{text-align:right;font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:clamp(18px,1.5vw,22px);white-space:nowrap}
+.rt li.sh .v{font-family:var(--f-body);font-style:normal;font-weight:700;font-size:14px}
+.rt li.out .v{color:var(--out)} .rt li.near .v{color:var(--near)} .rt li.ok .v{color:var(--ok)}
+.rt .bar{display:block;position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.1)}
+.rt .band{position:absolute;top:0;bottom:0;border-radius:3px;background:rgba(107,240,138,.28)}
+.rt .mk{position:absolute;top:-5px;width:4px;height:16px;margin-left:-2px;border-radius:2px;left:var(--to)}
+.m .rt .mk{left:var(--from);transition:left .55s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i)*45ms)}
+.m .rp-table.on .rt .mk{left:var(--to)}
+.rt li.out .mk{background:var(--out)} .rt li.near .mk{background:var(--near)} .rt li.ok .mk{background:var(--ok)}
+.rt .b span{display:flex;align-items:center;gap:5px;margin-top:5px;font-family:var(--f-mono);font-size:11px;color:var(--w2)}
+.rt li.sh .b span{margin-top:0}
+.rt .q{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid rgba(255,255,255,.28);font-family:var(--f-body);font-style:normal;font-size:9.5px;font-weight:700;color:rgba(255,255,255,.7)}
+.rt .s{display:flex;align-items:center;gap:8px;min-width:0}
+.rt .s em{font-style:normal;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.rt li.out .s em{background:rgba(255,107,87,.16);color:var(--out)} .rt li.near .s em{background:rgba(242,193,78,.15);color:var(--near)} .rt li.ok .s em{background:rgba(107,240,138,.13);color:var(--ok)}
+.rt .s span{font-family:var(--f-mono);font-size:11.5px;color:var(--w2);white-space:nowrap}
+.rt-ng{padding:10px 14px;font-size:12px;color:var(--w2);background:rgba(255,255,255,.03);border-top:1px solid rgba(255,255,255,.06)}
+.rt-ng b{color:#fff;font-weight:600}
+/* a tall screen gives the card a tall stage: the table grows into it */
+@media(min-height:1100px) and (min-aspect-ratio:13/10){.rp-table .rt-fix,.rp-table .rt,.rp-table figcaption{zoom:1.2}}
 .rp-curve{flex-direction:column;align-items:stretch!important;justify-content:center!important;gap:12px}
 .rp-curve figcaption b{color:#fff;font-weight:600}
 .rp-curve svg{display:block;width:100%;height:auto;overflow:visible}
@@ -868,13 +893,14 @@ html:not(.m) .rp-frame img{height:auto;aspect-ratio:720/820}
   .rp-tabs button{padding:6px 11px;font-size:13px}
   .rp-more{font-size:13px;padding-right:4px}
   .rp-table,.rp-curve{padding:12px}
-  .rp-card .rp-table li{grid-template-columns:minmax(0,1.6fr) 70px minmax(0,1fr)}
-  .rp-card .rp-table .v{font-size:19px}
-  .rp-table li{grid-template-columns:minmax(0,1.6fr) 62px minmax(0,1fr);gap:10px;padding:7px 0}
-  .rp-table .m span,.rp-table .s,.rp-table .b span{display:none}
-  .rp-table .m b{font-size:13.5px}
-  .rp-table .m .ic{width:40px;height:30px}.rp-table .m{gap:8px}
-  .rp-table .v{font-size:19px}
+  .rp-table{gap:8px}
+  .rt-fix{padding:10px 12px;gap:12px}.rt-ring{width:50px;height:50px}.rt-ring b{font-size:19px}
+  .rt-gr,.rt-ff p,.rt-hd,.rt .b,.rt .s span,.rt-ng{display:none}
+  .rt-ff{border:0;padding:0}.rt-ff>b{font-size:17px}
+  .rt-hd,.rt li{grid-template-columns:minmax(0,1fr) 62px 84px;gap:8px;padding:0 10px}
+  .rt li{min-height:38px}.rt-grp{padding:5px 10px;font-size:11.5px}
+  .rt .m b{font-size:13.5px}.rp-pm{width:34px;height:34px}
+  .rt .v{font-size:17px}
   .rp-curve{justify-content:flex-start!important}
   .rp-step{padding:0}
   .m .rp-step{top:0;transform:translateY(calc(var(--d,0)*50px))}
@@ -1792,6 +1818,31 @@ footer{background:var(--g)}
   </div>
 </section>
 
+<!-- The app's pictograms (static/media/pictograms.svg on main), the five this table uses -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><style>.pg-fbk{opacity:.3}
+.pg-fw{stroke:currentColor;stroke-width:3.6}
+.pg-ff{stroke:currentColor;stroke-width:2.4}
+.pg-fs{stroke-width:3.2}
+.pg-fg{stroke-width:3.4}
+.pg-fbar{stroke-width:6.5}
+.pg-fbody{fill:currentColor;stroke:currentColor;stroke-width:0}
+.pg-fkf{fill:var(--c-bg);stroke:var(--c-bg);stroke-width:0}
+.pg-fshoe{fill:var(--pm-dot,var(--c-coral));stroke:var(--pm-dot,var(--c-coral))}
+.pg-fo{opacity:.35}
+.pg-fr{stroke:currentColor;stroke-width:2.8;stroke-dasharray:.1 4.6;opacity:.75}
+.pg-fa{stroke:var(--pm-dot,var(--c-coral));stroke-width:4.4}
+.pg-fm{stroke:var(--pm-dot,var(--c-coral));stroke-width:4.4}
+.pg-fj{fill:var(--pm-dot,var(--c-coral));stroke:var(--c-bg);stroke-width:2.8}
+.pg-fhm{fill:var(--pm-dot,var(--c-coral));stroke:var(--c-bg);stroke-width:2;paint-order:stroke}</style>
+  <symbol id="pmb-2" viewBox="2 0.5 87.5 87.5"><g class="pg-fbk"><circle class="pg-fw" cx="25" cy="72" r="13.5"/><circle class="pg-fw" cx="65" cy="72" r="13.5"/><path class="pg-ff" d="M25 72 L42 74 L34 47 L25 72"/><path class="pg-ff" d="M34 47 L60 48"/><path class="pg-ff" d="M42 74 L61.5 55"/><path class="pg-ff" d="M60 48 L61.5 55 L65 72"/><path class="pg-ff" d="M60 48 L63.5 45"/><path class="pg-ff" d="M34 47 L32 43.8"/><path class="pg-ff pg-fs" d="M27.5 43.8 L36 43.8"/><path class="pg-ff" d="M42 74 L42 66"/></g><g class="pg-fkf"><path d="M27.3 40.4 L40 60.2 L45.9 56.8 L34.9 36Z"/><path d="M39.4 58.4 L39.5 82 L44.5 82.2 L46.2 58.7Z"/><circle cx="31" cy="38" r="4.4"/><circle cx="42.8" cy="58.4" r="3.4"/><circle cx="42" cy="82" r="2.5"/><path d="M42 84.6 L47.6 84.7 L48.1 81 L42.7 79.5Z"/><circle cx="42" cy="82" r="2.6"/><circle cx="47.6" cy="82.8" r="1.9"/></g><g class="pg-fbody pg-fo"><path d="M27.3 40.4 L40 60.2 L45.9 56.8 L34.9 36Z"/><path d="M39.4 58.4 L39.5 82 L44.5 82.2 L46.2 58.7Z"/><circle cx="31" cy="38" r="4.4"/><circle cx="42.8" cy="58.4" r="3.4"/><circle cx="42" cy="82" r="2.5"/><path d="M42 84.6 L47.6 84.7 L48.1 81 L42.7 79.5Z"/><circle cx="42" cy="82" r="2.6"/><circle cx="47.6" cy="82.8" r="1.9"/></g><g class="pg-fbody"><path d="M34.2 42.6 L49.8 31.6 L41.6 21.2 L27.3 33.8Z"/><circle cx="31" cy="38" r="5.6"/><circle cx="46" cy="26.2" r="6.6"/><circle cx="52.3" cy="23.1" r="5.4"/><path d="M29.7 42.6 L52.5 48.8 L54.7 42 L32.7 33.5Z"/><path d="M50.2 43.7 L39.7 64.8 L44.2 67.3 L56.5 47.2Z"/><circle cx="31" cy="38" r="4.8"/><circle cx="53.4" cy="45.4" r="3.6"/><circle cx="42" cy="66" r="2.6"/><path d="M42 68.6 L47.6 68.7 L48.1 65 L42.7 63.5Z"/><circle cx="42" cy="66" r="2.6"/><circle cx="47.6" cy="66.8" r="1.9"/><path d="M49.3 23 L47.3 37.9 L52.9 38.8 L55.8 24.1Z"/><path d="M48.9 40.8 L62.4 47.3 L64.7 42.8 L51.4 35.8Z"/><circle cx="52.5" cy="23.5" r="3.3"/><circle cx="50.1" cy="38.3" r="2.8"/><circle cx="63.5" cy="45" r="2.5"/><circle cx="63.5" cy="45" r="3.1"/><circle cx="63.4" cy="14.1" r="7"/></g></symbol>
+  <symbol id="pmb-1" viewBox="2 0.5 87.5 87.5"><g class="pg-fbk"><circle class="pg-fw" cx="25" cy="72" r="13.5"/><circle class="pg-fw" cx="65" cy="72" r="13.5"/><path class="pg-ff" d="M25 72 L42 74 L34 47 L25 72"/><path class="pg-ff" d="M34 47 L60 48"/><path class="pg-ff" d="M42 74 L61.5 55"/><path class="pg-ff" d="M60 48 L61.5 55 L65 72"/><path class="pg-ff" d="M60 48 L63.5 45"/><path class="pg-ff" d="M34 47 L32 43.8"/><path class="pg-ff pg-fs" d="M27.5 43.8 L36 43.8"/><path class="pg-ff" d="M42 74 L42 82"/></g><g class="pg-fkf"><path d="M29.8 42.2 L52.5 48.6 L54.6 42.2 L32.5 33.9Z"/><path d="M50.4 43.8 L39.8 64.9 L44.1 67.3 L56.3 47.1Z"/><circle cx="31" cy="38" r="4.4"/><circle cx="53.4" cy="45.4" r="3.4"/><circle cx="42" cy="66" r="2.5"/><path d="M42 68.6 L47.6 68.7 L48.1 65 L42.7 63.5Z"/><circle cx="42" cy="66" r="2.6"/><circle cx="47.6" cy="66.8" r="1.9"/></g><g class="pg-fbody pg-fo"><path d="M29.8 42.2 L52.5 48.6 L54.6 42.2 L32.5 33.9Z"/><path d="M50.4 43.8 L39.8 64.9 L44.1 67.3 L56.3 47.1Z"/><circle cx="31" cy="38" r="4.4"/><circle cx="53.4" cy="45.4" r="3.4"/><circle cx="42" cy="66" r="2.5"/><path d="M42 68.6 L47.6 68.7 L48.1 65 L42.7 63.5Z"/><circle cx="42" cy="66" r="2.6"/><circle cx="47.6" cy="66.8" r="1.9"/></g><g class="pg-fbody"><path d="M34.2 42.6 L49.8 31.6 L41.6 21.2 L27.3 33.8Z"/><circle cx="31" cy="38" r="5.6"/><circle cx="46" cy="26.2" r="6.6"/><circle cx="52.3" cy="23.1" r="5.4"/><path d="M27 40.6 L39.8 60.4 L46 56.8 L35.3 35.8Z"/><path d="M39.2 58.4 L39.4 82 L44.6 82.2 L46.4 58.7Z"/><circle cx="31" cy="38" r="4.8"/><circle cx="42.8" cy="58.4" r="3.6"/><circle cx="42" cy="82" r="2.6"/><path d="M42 84.6 L47.6 84.7 L48.1 81 L42.7 79.5Z"/><circle cx="42" cy="82" r="2.6"/><circle cx="47.6" cy="82.8" r="1.9"/><path d="M49.3 23 L47.3 37.9 L52.9 38.8 L55.8 24.1Z"/><path d="M48.9 40.8 L62.4 47.3 L64.7 42.8 L51.4 35.8Z"/><circle cx="52.5" cy="23.5" r="3.3"/><circle cx="50.1" cy="38.3" r="2.8"/><circle cx="63.5" cy="45" r="2.5"/><circle cx="63.5" cy="45" r="3.1"/><circle cx="63.4" cy="14.1" r="7"/></g></symbol>
+  <symbol id="pmb-3" viewBox="2 0.5 87.5 87.5"><g class="pg-fbk"><circle class="pg-fw" cx="25" cy="72" r="13.5"/><circle class="pg-fw" cx="65" cy="72" r="13.5"/><path class="pg-ff" d="M25 72 L42 74 L34 47 L25 72"/><path class="pg-ff" d="M34 47 L60 48"/><path class="pg-ff" d="M42 74 L61.5 55"/><path class="pg-ff" d="M60 48 L61.5 55 L65 72"/><path class="pg-ff" d="M60 48 L63.5 45"/><path class="pg-ff" d="M34 47 L32 43.8"/><path class="pg-ff pg-fs" d="M27.5 43.8 L36 43.8"/><path class="pg-ff" d="M42 74 L50 74"/></g><g class="pg-fkf"><path d="M28 41.2 L45.3 57.2 L50.1 52.5 L34.2 35Z"/><path d="M44.8 52.9 L31.9 72.6 L36 75.5 L50.3 56.8Z"/><circle cx="31" cy="38" r="4.4"/><circle cx="47.6" cy="54.7" r="3.4"/><circle cx="34" cy="74" r="2.5"/><path d="M34 76.6 L39.6 76.7 L40.1 73 L34.7 71.5Z"/><circle cx="34" cy="74" r="2.6"/><circle cx="39.6" cy="74.8" r="1.9"/></g><g class="pg-fbody pg-fo"><path d="M28 41.2 L45.3 57.2 L50.1 52.5 L34.2 35Z"/><path d="M44.8 52.9 L31.9 72.6 L36 75.5 L50.3 56.8Z"/><circle cx="31" cy="38" r="4.4"/><circle cx="47.6" cy="54.7" r="3.4"/><circle cx="34" cy="74" r="2.5"/><path d="M34 76.6 L39.6 76.7 L40.1 73 L34.7 71.5Z"/><circle cx="34" cy="74" r="2.6"/><circle cx="39.6" cy="74.8" r="1.9"/></g><g class="pg-fbody"><path d="M34.2 42.6 L49.8 31.6 L41.6 21.2 L27.3 33.8Z"/><circle cx="31" cy="38" r="5.6"/><circle cx="46" cy="26.2" r="6.6"/><circle cx="52.3" cy="23.1" r="5.4"/><path d="M28.7 42.2 L49.3 53.6 L53.1 47.5 L33.7 34Z"/><path d="M47.5 50.4 L47.4 74 L52.6 74.2 L54.6 50.7Z"/><circle cx="31" cy="38" r="4.8"/><circle cx="51.1" cy="50.4" r="3.6"/><circle cx="50" cy="74" r="2.6"/><path d="M50 76.6 L55.6 76.7 L56.1 73 L50.7 71.5Z"/><circle cx="50" cy="74" r="2.6"/><circle cx="55.6" cy="74.8" r="1.9"/><path d="M49.3 23 L47.3 37.9 L52.9 38.8 L55.8 24.1Z"/><path d="M48.9 40.8 L62.4 47.3 L64.7 42.8 L51.4 35.8Z"/><circle cx="52.5" cy="23.5" r="3.3"/><circle cx="50.1" cy="38.3" r="2.8"/><circle cx="63.5" cy="45" r="2.5"/><circle cx="63.5" cy="45" r="3.1"/><circle cx="63.4" cy="14.1" r="7"/></g></symbol>
+  <symbol id="pm-trunk" viewBox="2 0.5 87.5 87.5"><use href="#pmb-3"/><path class="pg-fr" d="M31 38 L61 38"/><path class="pg-fa" d="M47.6 26.8 A20 20 0 0 1 51 38"/><circle class="pg-fj" cx="31" cy="38" r="8.2"/></symbol>
+  <symbol id="pm-knee_tdc" viewBox="2 0.5 87.5 87.5"><use href="#pmb-2"/><path class="pg-fa" d="M38.7 40.5 A15.5 15.5 0 0 0 45.9 58.9"/><circle class="pg-fj" cx="53.4" cy="45.4" r="8.2"/></symbol>
+  <symbol id="pm-knee_bdc" viewBox="2 0.5 87.5 87.5"><use href="#pmb-1"/><path class="pg-fa" d="M35.1 45 A15.5 15.5 0 0 0 42.3 73.9"/><circle class="pg-fj" cx="42.8" cy="58.4" r="8.2"/></symbol>
+  <symbol id="pm-shoulder" viewBox="2 0.5 87.5 87.5"><use href="#pmb-3"/><path class="pg-fa" d="M39.7 32.1 A15.5 15.5 0 0 0 50 38.8"/><circle class="pg-fj" cx="52.5" cy="23.5" r="8.2"/></symbol>
+  <symbol id="pm-elbow" viewBox="2 0.5 87.5 87.5"><use href="#pmb-3"/><path class="pg-fa" d="M52.2 25.4 A13 13 0 0 1 61.7 44.1"/><circle class="pg-fj" cx="50.1" cy="38.3" r="8.2"/></symbol>
+</svg>
 <!-- ================= REPORT SHOWCASE ================= -->
 <!-- One real report, /examples/bike-road: a rider with readings flagged, on
      purpose -- a showcase where everything is green says nothing about what the
@@ -1807,7 +1858,7 @@ footer{background:var(--g)}
       <div class="rp-stage">
         <figure class="rp-frame shotframe" role="button" tabindex="0" aria-label="Enlarge this frame"><img src="media/v3/report-road.webp" width="720" height="1280" loading="lazy"
              alt="A road rider on an indoor trainer, filmed from the side, with the pose skeleton drawn on and the trunk, hip, elbow and knee angles labelled"></figure>
-        <figure class="rp-table"><figcaption>Measured against published ranges</figcaption><ol><li class="out" style="--i:0"><div class="m"><img class="ic" src="media/angle-icons/elbow_angle_avg.png" width="72" height="54" alt=""><div><b>Elbow angle</b><span>Holliday & Swart 2021 (n=50, 161 +/- 8); Holliday 2017 (n=19, 157 static, 145 riding); Holliday 2019 (n=17, 3D, 137-149); Bouillod 2016 (n=3, 158)</span></div></div><div class="v">129.3°</div><div class="b"><i class="bar"><i class="band" style="left:31.1%;width:37.7%"></i><i class="mk" style="--to:7.5%;--from:50.0%"></i></i><span>145–170°</span></div><div class="s"><b>Too low</b><span>−15.7°</span></div></li><li class="out" style="--i:1"><div class="m"><img class="ic" src="media/angle-icons/shoulder_angle_avg.png" width="72" height="54" alt=""><div><b>Shoulder angle</b><span>Bouillod 2016 icSPORTS (n=3, 77.7); Branco 2022 J Sci Cycling (n=10, 76.2, 65-88); fitters ~90 static (BikeFit 2019)</span></div></div><div class="v">68.8°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:28.4%;--from:50.0%"></i></i><span>70–90°</span></div><div class="s"><b>Too low</b><span>−1.2°</span></div></li><li class="ok" style="--i:2"><div class="m"><img class="ic" src="media/angle-icons/trunk_angle_avg.png" width="72" height="54" alt=""><div><b>Trunk angle</b><span>Skovereng 2020 PLoS ONE (pros 38, recreational 42, 3D); Jongerius 2022 J Biomech (road group of 55 club riders, 42); Bini, Hume & Croft 2014 (competitive 37-38, recreational 41-43)</span></div></div><div class="v">36.6°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:40.7%;--from:50.0%"></i></i><span>32–50°</span></div><div class="s"><b>In range</b></div></li><li class="ok" style="--i:3"><div class="m"><img class="ic" src="media/angle-icons/knee_at_bdc.png" width="72" height="54" alt=""><div><b>Knee at the bottom of the stroke</b><span>Retul fit window; Burt 'Bike Fit' 2014</span></div></div><div class="v">142.1°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:58.2%;--from:50.0%"></i></i><span>135–145°</span></div><div class="s"><b>In range</b></div></li><li class="ok" style="--i:4"><div class="m"><img class="ic" src="media/angle-icons/knee_at_tdc.png" width="72" height="54" alt=""><div><b>Knee at the top of the stroke</b><span>Retul fit window</span></div></div><div class="v">67.6°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:40.7%;--from:50.0%"></i></i><span>65–75°</span></div><div class="s"><b>In range</b></div></li><li class="ok" style="--i:5"><div class="m"><img class="ic" src="media/angle-icons/pelvic_ratio.png" width="72" height="54" alt=""><div><b>Pelvic tilt ratio</b></div></div><div class="v">2.2</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:44.8%;--from:50.0%"></i></i><span>1.5–3.5</span></div><div class="s"><b>In range</b></div></li></ol></figure>
+        <figure class="rp-table"><div class="rt-fix"><div class="rt-ring" role="img" aria-label="Score 88 out of 100"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="trk" cx="22" cy="22" r="19"/><circle class="arc" cx="22" cy="22" r="19" pathLength="100"/></svg><b>88</b></div><div class="rt-gr"><span>B · Good</span><small>A from 90</small></div><div class="rt-ff"><span class="rt-tag">Fix first</span><b>Elbow is too low</b><p><span class="rt-do">→ Stem <b>+10 mm</b></span> the bars may sit too close</p></div></div><figcaption>Measured against published ranges</figcaption><div class="rt"><div class="rt-hd" aria-hidden="true"><span>Measurement</span><span>Yours</span><span>Vs reference</span><span>Status</span></div><p class="rt-grp">Needs attention · 2</p><ol><li class="out" style="--i:0"><div class="m"><svg class="rp-pm" aria-hidden="true"><use href="#pm-elbow"/></svg><b>Elbow</b></div><div class="v">129°</div><div class="b"><i class="bar"><i class="band" style="left:31.1%;width:37.7%"></i><i class="mk" style="--to:7.5%;--from:50.0%"></i></i><span>145–170° <i class="q" aria-hidden="true">?</i></span></div><div class="s"><em>Too low</em><span>−15.7°</span></div></li><li class="near" style="--i:1"><div class="m"><svg class="rp-pm" aria-hidden="true"><use href="#pm-shoulder"/></svg><b>Shoulder</b></div><div class="v">69°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:28.4%;--from:50.0%"></i></i><span>70–90° <i class="q" aria-hidden="true">?</i></span></div><div class="s"><em>Borderline</em><span>−1.2°</span></div></li></ol><p class="rt-grp">In range · 4</p><ol><li class="ok" style="--i:2"><div class="m"><svg class="rp-pm" aria-hidden="true"><use href="#pm-knee_bdc"/></svg><b>Knee · bottom</b></div><div class="v">142°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:58.2%;--from:50.0%"></i></i><span>135–145° <i class="q" aria-hidden="true">?</i></span></div><div class="s"><em>In range</em></div></li><li class="ok" style="--i:3"><div class="m"><svg class="rp-pm" aria-hidden="true"><use href="#pm-knee_tdc"/></svg><b>Knee · top</b></div><div class="v">68°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:40.7%;--from:50.0%"></i></i><span>65–75° <i class="q" aria-hidden="true">?</i></span></div><div class="s"><em>In range</em></div></li><li class="ok" style="--i:4"><div class="m"><svg class="rp-pm" aria-hidden="true"><use href="#pm-trunk"/></svg><b>Trunk</b></div><div class="v">37°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:40.7%;--from:50.0%"></i></i><span>32–50° <i class="q" aria-hidden="true">?</i></span></div><div class="s"><em>In range</em></div></li><li class="ok sh" style="--i:5"><div class="m"><b>Saddle height</b></div><div class="v">Optimal</div><div class="b"><span>no published range</span></div><div class="s"><em>In range</em></div></li></ol><p class="rt-ng"><b>Shown, not graded</b> · 3 · hip, foot through the stroke, pelvic ratio</p></div></figure>
         <figure class="rp-curve">
           <figcaption><b>Knee</b> · bottom of each stroke marked · target 135–145°</figcaption>
           <svg viewBox="0 0 1000 440" role="img" aria-label="The knee angle over five pedal strokes of a real clip, with the bottom of each stroke marked against the target band">
@@ -1821,7 +1872,7 @@ footer{background:var(--g)}
       </div>
       <div class="rp-txt">
         <div class="rp-step on"><p class="kick">A real report</p><div class="big">88<small> / 100</small></div><p class="ln">Your own frame, every angle on it, from one short clip</p></div>
-        <div class="rp-step"><p class="kick">Every joint vs its source</p><div class="big">2 flags</div><p class="ln">Your value, the reference band, the study behind it</p></div>
+        <div class="rp-step"><p class="kick">Every joint vs its source</p><div class="big">1 to fix</div><p class="ln">One more at the edge, four in range. Each against the study behind it</p></div>
         <div class="rp-step"><p class="kick">Under the video</p><div class="big">Every stroke</div><p class="ln">Step frame by frame. Every joint as a curve</p></div>
       </div>
     </div>

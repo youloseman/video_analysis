@@ -183,9 +183,11 @@ def test_the_report_table_is_the_sample_report(html):
     table = html[html.index('class="rp-table"'):]
     table = table[:table.index("</figure>")]
     assert table.count("<li ") == 6
-    # every value on the landing is the sample's own reading, to the decimal
+    # every value on the landing is the sample's own reading, in whole degrees
+    # as the app shows it since 2026-11-10
     for key in ("elbow_angle_avg", "shoulder_angle_avg", "trunk_angle_avg", "knee_at_bdc", "knee_at_tdc"):
-        assert f'<div class="v">{data["sport_specific_metrics"][key]:.1f}°</div>' in table, key
+        assert f'<div class="v">{int(data["sport_specific_metrics"][key] + 0.5)}°</div>' in table, key
+    assert data["sport_specific_metrics"]["saddle_height_assessment"] == "optimal"
 
 
 def test_every_full_size_scott_frame_links_to_his_events_page(html):
