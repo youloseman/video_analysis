@@ -419,6 +419,7 @@ html.sdlg-on{overflow:hidden}
 .proof-clips-cap{margin:18px auto 0;text-align:center;max-width:62ch;font-size:15px;line-height:1.55;color:var(--c-ink-soft)}
 .proof-clips-cap b{color:var(--c-ink)}
 .proof-cta{display:flex;justify-content:center;margin-top:28px}
+.proof-head .proof-cta{justify-content:flex-start;margin-top:22px}
 /* ---------- Why now: dark, four moments, each a way in ---------- */
 .whynow{background:linear-gradient(180deg,var(--c-dark) 0%,var(--c-dark2) 100%);color:#fff;padding:80px 0}
 .wn-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:24px}
@@ -2154,6 +2155,8 @@ footer{background:var(--g)}
           <li><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Rotate the pelvis</b> - 1.4× vs 2–4×</span></li>
         </ul>
       </div>
+      <div class="proof-cta"><a class="btn btn-accent" href="/app">Analyze your form - free
+        <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
       </div>
       <div class="cmp-wrap">
       <!-- Outside .cmp on purpose. Overlaid on the frame at desktop widths,
@@ -2178,53 +2181,6 @@ footer{background:var(--g)}
     <p class="cmp-hint">◂ Drag to compare ▸</p>
     </div>
   </div>
-  <div class="proof-rest"><div class="wrap">
-    <div class="deltas">
-      <div class="delta hero-delta">
-        <div class="d-lbl">Technique score</div>
-        <div class="d-row"><span class="d-was">85</span><span class="d-arrow">→</span><span class="d-now">99</span></div>
-        <span class="d-chip">+14 pts</span>
-      </div>
-      <div class="delta">
-        <div class="d-lbl">Hip angle</div>
-        <div class="d-row"><span class="d-was bad">35°</span><span class="d-arrow">→</span><span class="d-now">46°</span></div>
-        <span class="d-chip">Back in range</span>
-      </div>
-      <div class="delta">
-        <div class="d-lbl">Pelvic rotation</div>
-        <div class="d-row"><span class="d-was bad">1.4×</span><span class="d-arrow">→</span><span class="d-now">2.5×</span></div>
-        <span class="d-chip">Back in range</span>
-      </div>
-      <div class="delta">
-        <div class="d-lbl">Trunk angle</div>
-        <div class="d-row"><span class="d-was">24°</span><span class="d-arrow">→</span><span class="d-now">19°</span></div>
-        <span class="d-chip">Aero gain</span>
-      </div>
-      <div class="delta">
-        <div class="d-lbl">Head tuck</div>
-        <div class="d-row"><span class="d-was">78</span><span class="d-arrow">→</span><span class="d-now">90</span></div>
-        <span class="d-chip">+12 pts</span>
-      </div>
-    </div>
-
-    <!-- The same idea on clips: Compare plays the two overlays side by side,
-         locked stroke to stroke (or step to step) on the events the analysis
-         detected, so a saddle change can be watched, not just read. -->
-    <div class="proof-clips">
-      <div class="browser" role="button" tabindex="0" aria-label="Enlarge this screenshot">
-        <div class="bar"><i></i><i></i><i></i><span class="url">getflapp.com/app - before / after</span></div>
-        <img src="media/compare.webp" width="1052" height="725" alt="Two trainer clips of the same rider side by side, locked stroke to stroke: the before on the left, the after on the right, one control row, and a strip of detected strokes with the playhead on stroke 5 of 8" loading="lazy">
-        <span class="zoomtag"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5L18 18M9 6.5v5M6.5 9h5"/></svg>Click to enlarge</span>
-      </div>
-      <p class="proof-clips-cap">Clips too: before and after, <b>locked stroke to stroke</b></p>
-    </div>
-
-    <div class="proof-cta">
-      <a class="btn btn-accent btn-lg" href="/app">Analyze your form - free
-        <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      
-    </div>
-  </div></div>
 </section>
 
 <!-- ================= PRICING ================= -->
