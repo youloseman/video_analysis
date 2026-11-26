@@ -546,7 +546,7 @@ body{background:var(--g);overflow-x:clip}
    pages): it starts a little smaller with rounded top corners and a soft edge
    of light, rides up over the hero's foot, and opens to full width as it
    reaches the top. --in (0..1) is set by the script at the page's end. */
-.m #figures{position:relative;z-index:3;margin-top:-14svh;
+.m #figures{position:relative;z-index:3;margin-top:-14svh;background:var(--g);
   transform:scale(calc(.9 + .1*var(--in,0)));transform-origin:50% 0;
   border-radius:calc((1 - var(--in,0))*36px) calc((1 - var(--in,0))*36px) 0 0;
   box-shadow:0 -1px 0 rgba(255,255,255,calc(.1*(1 - var(--in,0)))),0 -40px 90px rgba(0,0,0,calc(.65*(1 - var(--in,0))));
@@ -1567,11 +1567,20 @@ html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;m
 .nv .rp-stage{background:#08101F}
 .nv .rt-fix{background:linear-gradient(135deg,#14294B,#1D3E77)}
 .nv .pr,.nv .go{--c-bg:#0C1729;--c-panel:#13213C;--c-panel-blue:#16284A}
-.faq.nv{background:linear-gradient(180deg,var(--c-dark2) 0,var(--c-dark) 60%,var(--g) 100%)}
-/* the No lab panel rides up over the black hero in navy */
-.m #figures,#figures{background:linear-gradient(180deg,var(--c-dark2) 0,var(--c-dark) 55%,var(--g) 100%)}
-#figures #figClip,#figures .fig{background:#0A1426;border-color:rgba(255,255,255,.1)}
-#figures .clip-stage{background:#08101F}
+/* The blueprint on the navy: fine 28px squares inside 112px ones, blue-white
+   hairlines, fading out with the navy at the ends and towards the sides. The
+   hero's grey grid measures; this one is the drawing board. */
+.nv{position:relative;isolation:isolate}
+.nv::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(rgba(150,185,255,.085) 1px,transparent 1px) 50% 0/112px 112px,
+    linear-gradient(90deg,rgba(150,185,255,.085) 1px,transparent 1px) 50% 0/112px 112px,
+    linear-gradient(rgba(150,185,255,.035) 1px,transparent 1px) 50% 0/28px 28px,
+    linear-gradient(90deg,rgba(150,185,255,.035) 1px,transparent 1px) 50% 0/28px 28px;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 calc(var(--nt,140px) + 120px),#000 calc(100% - var(--nb,140px) - 120px),transparent 100%),radial-gradient(ellipse 75% 120% at 50% 50%,#000 45%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 calc(var(--nt,140px) + 120px),#000 calc(100% - var(--nb,140px) - 120px),transparent 100%),radial-gradient(ellipse 75% 120% at 50% 50%,#000 45%,transparent 100%);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+.nv.nv-t0::before{--nt:-120px}.nv.nv-b0::before{--nb:-120px}
 .faq .wrap>.eyebrow{display:flex;justify-content:center}
 .faq .wrap>h2.sec{text-align:center}
 .faq-list{margin-left:auto;margin-right:auto}
@@ -1583,7 +1592,7 @@ h2.sec::after{display:none}
 .lede{color:var(--w2)}
 .lede b{color:#fff}
 /* Navy swells in the middle of Why now and is gone at both edges. */
-.whynow{background:linear-gradient(180deg,var(--g) 0,#0D1730 34%,#0D1730 66%,var(--g) 100%)}
+/* .whynow takes the .nv ground (navy + blueprint), joined to the FAQ below */
 footer{background:var(--g)}
 /* A pinned scene dissolves to the ground in its last moments, so it leaves as
    nothing rather than as a hard edge scrolling away. */
@@ -2451,7 +2460,7 @@ footer{background:var(--g)}
      into the app with its own ?goal=, so PostHog can say which moment brings
      the people who pay. No countdowns, no "only 3 left": urgency here is the
      athlete's own calendar, never one we invent. -->
-<section id="whynow" class="whynow on-dark">
+<section id="whynow" class="whynow on-dark nv nv-b0">
   <div class="wrap">
     <p class="eyebrow">Why now</p>
     <h2 class="sec">Don't wait <span class="accent">six months</span></h2>
