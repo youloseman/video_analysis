@@ -44,9 +44,10 @@ def test_the_preview_is_not_indexed(html):
 
 
 def test_the_whole_product_then_prices_then_the_extras(html):
-    """Artur's order, 2026-11-06: the prices come straight after the product."""
+    """Artur's order, 2026-11-06, and 2026-11-25: the prices come straight after
+    the proof (the report, then before/after), the chapters after them."""
     ids = re.findall(r'<section id="([a-z]+)"', html)
-    assert ids == ["figures", "outcomes", "report", "proof", "bike", "run", "how", "get", "pricing",
+    assert ids == ["figures", "outcomes", "report", "proof", "get", "pricing", "bike", "run", "how",
                    "kona", "coach", "coaches", "swim", "whynow", "faq"]
 
 
