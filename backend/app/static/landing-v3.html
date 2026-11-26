@@ -766,6 +766,12 @@ html.in-hero .rail{opacity:0;pointer-events:none}
   #figClip video{height:auto;width:100%;max-height:70vh}
   .fig .v{font-size:clamp(38px,11vw,56px)}}
 
+/* No lab -> outcomes pops (Artur 2026-11-26): the screen is dark while it
+   rises, springs in whole once a third of it is up, and the scroll settles
+   on its top when the reader stops (script below). */
+.m #outcomes .pin{opacity:0;transform:scale(.86);transition:opacity .18s ease-out,transform .55s cubic-bezier(.2,1.35,.35,1)}
+.m #outcomes.pop .pin{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.m #outcomes .pin{opacity:1;transform:none;transition:none}}
 /* ---------- Beats: one picture, one number, one line ---------- */
 .beats{--len:2.7}
 .ob{background:var(--g);color:#fff;position:relative;overflow:hidden;min-height:92svh}
@@ -3735,6 +3741,27 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!('IntersectionObserver' in window)){ f.classList.add('in'); return; }
   var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ f.classList.add('in'); io.disconnect(); } }); },{threshold:.12});
   io.observe(f);
+})();
+</script>
+<script>
+/* Outcomes pops in once a third of it is up, and hides again when it drops
+   back near the foot, so it pops each time it is reached. Going down, when
+   the reader stops with it part-way up, the page settles on its top. */
+(function(){
+  var o=document.getElementById('outcomes'); if(!o) return;
+  var R=document.documentElement, last=scrollY, down=true, idle;
+  function chk(){
+    var t=o.getBoundingClientRect().top, h=innerHeight;
+    down=scrollY>=last; last=scrollY;
+    if(t<h*.68) o.classList.add('pop'); else if(t>h*.85) o.classList.remove('pop');
+    clearTimeout(idle);
+    if(!R.classList.contains('m')||matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    idle=setTimeout(function(){
+      var t=o.getBoundingClientRect().top;
+      if(down&&t>2&&t<innerHeight*.68) scrollTo({top:scrollY+t,behavior:'smooth'});
+    },140);
+  }
+  addEventListener('scroll',chk,{passive:true}); addEventListener('resize',chk); chk();
 })();
 </script>
 </body>
