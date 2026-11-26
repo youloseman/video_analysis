@@ -906,16 +906,24 @@ def _coach(mode: str) -> str:
         n_sub = '<span class="pr-slot" data-slot="notes-sub"></span>'
         e_sub = '<span class="pr-slot" data-slot="expert-sub"></span>'
         sample = '<span class="pr-slot" data-slot="sample"></span>'
+        e_member = ""
     else:
         e_price = usd(expert.prices[0].amount)
         # No account needed: the form takes the clip, the email and the
         # payment in one go (services/guest.py; landing.html opens it).
-        n_cta = '<button class="pr-btn-s" type="button" data-guest-order="notes">Send a clip for notes</button>'
-        e_cta = ('<button class="pr-btn-s" type="button" data-guest-order="expert">'
+        n_cta = ('<button class="pr-btn-s pr-btn-s-quiet" type="button" data-guest-order="notes">'
+                 "Send a clip for notes</button>")
+        e_cta = ('<button class="pr-btn-s pr-btn-s-main" type="button" data-guest-order="expert">'
                  "Send a clip for a review</button>")
-        n_sub = f"Then: a full review of your next clip, {usd(RECHECK_AMOUNT)}"
+        # The re-check (billing.recheck_offer): a full review of a NEW clip at
+        # RECHECK_AMOUNT, open for recheck_window_days (45) after the notes are
+        # delivered, once per delivery -- so the notes plus it cost the review.
+        n_sub = (f"Your {usd(notes.prices[0].amount)} counts: a full review of your next clip "
+                 f"is then {usd(RECHECK_AMOUNT)}, within 45 days")
         e_sub = "Included once a year with Full, on the yearly plan"
-        sample = (f'<a href="{SAMPLE_REVIEW_PDF}" target="_blank" rel="noopener">'
+        e_member = (f'<small class="pr-cmember">{usd(REVIEW_MEMBER_AMOUNT)}–'
+                    f"{usd(REVIEW_BUMP_AMOUNT).replace('US$', '')} for members</small>")
+        sample = (f'<a class="pr-sample" href="{SAMPLE_REVIEW_PDF}" target="_blank" rel="noopener">'
                   "see a sample</a>")
     n_price = usd(notes.prices[0].amount)
     rows = []
@@ -928,7 +936,7 @@ def _coach(mode: str) -> str:
     table = (
         '<div class="pr-tablewrap pr-coachdesk"><table class="pr-coachtable"><thead><tr><th></th>'
         f'<th scope="col"><span class="pr-cname">Coach Notes <span>{n_price}</span></span></th>'
-        f'<th scope="col"><span class="pr-cname">Expert Review <span>{e_price}</span></span></th>'
+        f'<th scope="col"><span class="pr-cname">Expert Review <span>{e_price}</span></span>{e_member}</th>'
         f'</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
     )
     cards = (
@@ -936,7 +944,7 @@ def _coach(mode: str) -> str:
         f'<div class="pr-ccard"><div class="pr-cname">Coach Notes <span>{n_price}</span></div>'
         "<p><b>One report, one question.</b> The first thing to change and 3 notes on your frames.</p>"
         f'<p class="pr-mono">Ready in 72 hours · {n_sub}</p>{n_cta}</div>'
-        f'<div class="pr-ccard"><div class="pr-cname">Expert Review <span>{e_price}</span></div>'
+        f'<div class="pr-ccard"><div class="pr-cname">Expert Review <span>{e_price}</span></div>{e_member}'
         "<p><b>Race coming, something hurts, new bike?</b> What to fix in what order for "
         "4 weeks, with drills.</p>"
         f'<p class="pr-mono">Ready in 5 days · a PDF to keep · {sample}</p>{e_cta}'
@@ -1346,6 +1354,11 @@ PRICING_CSS = """
 .pr-btn-dead{background:var(--c-panel);color:var(--c-ink-disabled);cursor:default}
 .pr-slot{display:block;width:100%}
 .pr-slot[data-slot=expert-price],.pr-slot[data-slot=sample]{display:inline;width:auto}
+.pr-btn-s-main{background:var(--c-coral-btn)!important;color:#fff}
+.pr-btn-s-quiet{background:transparent!important;color:var(--c-head);box-shadow:inset 0 0 0 1.5px var(--c-head)}
+.pr-sample{color:var(--c-head);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.pr-cmember{display:block;margin-top:4px;font:500 12px var(--f-body);color:var(--c-ink-soft)}
+.pr-coachtable thead th{vertical-align:top}
 .pr-btn-s{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:42px;padding:9px 18px;border-radius:999px;background:var(--c-brand-navy);color:#fff;font:700 14px var(--f-body);text-decoration:none;border:0;cursor:pointer}
 .pr-btn-o{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;padding:10px 18px;border-radius:8px;border:1.5px solid var(--c-head);color:var(--c-head);font:700 15px var(--f-body);text-decoration:none;background:var(--c-bg)}
 .pr-yes{color:var(--c-ink);font-weight:600;font-size:15px}
