@@ -91,6 +91,8 @@ class Card:
     # the caller's tier (current-plan badge, Manage subscription, Checkout) and
     # ignores these two.
     cta_label: str = ""
+    # The label on the monthly side when it should differ from cta_label.
+    cta_label_month: str = ""
     cta_href: str = "/app#pricing"
     # Who the plan is for, as pills under its name ("Recommended for" Runner,
     # Cyclist), and the one-word version for the phone's three-column overview.
@@ -241,7 +243,10 @@ CARDS: tuple[Card, ...] = (
                     note="member price · one a year is included on the yearly plan"),
             Feature("Branded PDF report", note="to keep, or to hand to a coach"),
         ),
+        # The pro review is included on the yearly plan only, so the monthly
+        # button does not promise a coach (Artur 2026-11-26).
         cta_label="Get a coach + every bike",
+        cta_label_month="Track every bike",
         fits=("Triathlete", "Road + TT bike"),
         fits_short="Triathlete",
         plus_from="Enthusiast",
@@ -576,14 +581,14 @@ COMPARE: tuple[tuple[str, tuple[Row, ...]], ...] = (
     ("What's off and what to change", (
         Row("Full reports", "", (
             Cell("<b>1 free report</b>",
-                 f"what's off and why · the drills and angles open <b>only for {usd(UNLOCK_AMOUNT)}</b>"),
+                 f"drills and angles: <b>{usd(UNLOCK_AMOUNT)}</b>"),
             Cell("<b>Every clip</b>", f"up to <b>{_E_LIMIT}</b> clips a month"),
             Cell("<b>Every clip</b>", f"up to <b>{_F_LIMIT}</b> clips a month"),
         )),
         Row("Score and angles", "", ("Score on every clip", YES, YES)),
         Row("Overlay video, frame by frame", "", (NO, YES, YES)),
-        Row("AI coach notes, tips to improve, your angles vs the healthy range", "", (
-                Cell("AI notes in your free report", f"tips and angles: {usd(UNLOCK_AMOUNT)}"),
+        Row("AI coach notes and tips to improve", "", (
+                "Notes only",
                 YES, YES),
             fn="Healthy ranges come from published research and pro-athlete measures."),
         Row("Adjust landmarks manually",
@@ -611,12 +616,12 @@ COMPARE: tuple[tuple[str, tuple[Row, ...]], ...] = (
             {"year": Cell("<b>1 a year included</b>",
                           f"every other one {usd(REVIEW_MEMBER_AMOUNT)}"),
              "month": Cell(usd(REVIEW_MEMBER_AMOUNT),
-                           "member price · 1 a year included on the yearly plan")},
+                           "member price · 1 a year free on yearly")},
         )),
     )),
     ("Keep and share", (
         Row("Easy-read file for AI", "",
-            (f"With a {usd(UNLOCK_AMOUNT)} report", YES, YES)),
+            ("With an unlocked report", YES, YES)),
         Row("Branded PDF report", "", (NO, NO, YES)),
     )),
 )
@@ -727,6 +732,9 @@ def _cta(card: Card, mode: str) -> str:
             return f'<span class="pr-slot" data-slot="cta" data-card="{card.id}"></span>'
         return (f'<span class="pr-slot py" data-slot="cta" data-card="{card.id}" data-cycle="year"></span>'
                 f'<span class="pr-slot pm" data-slot="cta" data-card="{card.id}" data-cycle="month"></span>')
+    if card.cta_label_month:
+        return (f'<a class="{cls} py" href="{card.cta_href}">{card.cta_label}</a>'
+                f'<a class="{cls} pm" href="{card.cta_href}">{card.cta_label_month}</a>')
     return f'<a class="{cls}" href="{card.cta_href}">{card.cta_label}</a>'
 
 
