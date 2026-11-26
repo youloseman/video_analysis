@@ -791,17 +791,34 @@ html.in-hero .rail{opacity:0;pointer-events:none}
 
 /* ---------- The report: frames change, text steps ---------- */
 .rp{--len:2.7}
-.rp .pin{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,4vw,64px);align-items:center;padding:84px clamp(24px,6vw,104px) 40px}
-.rp-stage{position:relative;height:100%;min-height:0}
+.rp .pin{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,4vw,64px);align-items:center;
+  padding:84px max(clamp(24px,6vw,104px),calc((100% - 1320px)/2)) 40px}
+/* The report as one card, like the No lab clip (Artur 2026-11-25): the brand
+   gradient as a top edge, the frame inside with its own corner, no faded edges
+   (the chips sit at the frame's edges and must stay whole). The card is never
+   wider than the frame can fill without losing the head or the trainer. */
+.rp-card{position:relative;overflow:hidden;height:100%;min-height:0;display:flex;flex-direction:column;justify-self:end;
+  width:min(100%,calc((100svh - 190px)*.95 + 20px));padding:10px;border-radius:20px;
+  background:#111215;border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 110px rgba(241,85,63,.09)}
+.rp-card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--g-speed);filter:brightness(1.35) saturate(1.1)}
+.rp-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.rp-tabs button[aria-selected="true"]{background:#fff;color:#101318}
+.rp-more{font-size:14px;font-weight:600;color:var(--w2);text-decoration:none;white-space:nowrap;padding-right:6px}
+.rp-more:hover{color:#fff}
+.rp-stage{position:relative;flex:1;min-height:0;border-radius:12px;background:#0A0B0E;overflow:hidden}
 .rp-stage figure{margin:0;height:100%;display:flex;align-items:center;justify-content:center}
 .m .rp-stage figure{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateY(calc(var(--d,0)*60px))}
 .m .rp-stage figure.on{pointer-events:auto}
 .rp-stage>figure{width:100%}
 .rp-frame{cursor:zoom-in}
-.rp-frame img{display:block;width:100%;height:100%;max-height:100%;object-fit:cover;object-position:50% 74%;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10%,#000 90%,transparent),linear-gradient(180deg,transparent 0,#000 12%,#000 88%,transparent);
-  mask-image:linear-gradient(90deg,transparent 0,#000 10%,#000 90%,transparent),linear-gradient(180deg,transparent 0,#000 12%,#000 88%,transparent);
-  -webkit-mask-composite:source-in;mask-composite:intersect}
+.rp-frame img{display:block;width:100%;height:100%;max-height:100%;object-fit:cover;object-position:50% 70%}
+.rp-table,.rp-curve{padding:clamp(14px,2vw,26px)}
+.rp-card .rp-table .m span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rp-card .rp-table li{grid-template-columns:minmax(0,1.7fr) minmax(84px,.6fr) minmax(0,1.6fr) minmax(76px,.6fr)}
+.rp-card .rp-table .v{font-size:clamp(19px,1.6vw,25px)}
+/* the frame fills its stage edge to edge: it fades, it does not slide */
+.m .rp-stage .rp-frame{transform:none}
 .rp-table{display:flex;flex-direction:column;justify-content:center;align-items:stretch!important;gap:10px}
 .rp-table figcaption,.rp-curve figcaption{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--w2)}
 .rp-table ol{list-style:none;margin:0;padding:0;width:100%}
@@ -841,13 +858,18 @@ html:not(.m) .cv-dot{opacity:1}
 .rp-step{padding:18px 0}
 .rp-step .big{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:clamp(46px,6.4vw,92px);line-height:.98;letter-spacing:-.02em;color:#fff}
 .rp-step .big small{font-size:.42em}
-.rp-foot{position:absolute;left:clamp(24px,6vw,104px);bottom:14px;font-size:14px;color:var(--w2);z-index:3}
-.rp-foot a{color:#fff}
 html:not(.m) .rp .pin{grid-template-columns:1fr;height:auto}
-html:not(.m) .rp-foot{position:static}
+html:not(.m) .rp-card{height:auto;width:100%;justify-self:center;max-width:720px}
+html:not(.m) .rp-frame img{height:auto;aspect-ratio:720/820}
 @media(max-aspect-ratio:13/10){
-  .m .rp .pin{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 168px;padding:78px 16px 38px;gap:8px}
-  .rp-foot{left:16px;bottom:8px;font-size:13px}
+  .m .rp .pin{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 160px;padding:78px 16px 38px;gap:18px}
+  .rp-card{width:100%;justify-self:stretch;padding:8px;border-radius:16px}
+  .rp-head{margin-bottom:8px}
+  .rp-tabs button{padding:6px 11px;font-size:13px}
+  .rp-more{font-size:13px;padding-right:4px}
+  .rp-table,.rp-curve{padding:12px}
+  .rp-card .rp-table li{grid-template-columns:minmax(0,1.6fr) 70px minmax(0,1fr)}
+  .rp-card .rp-table .v{font-size:19px}
   .rp-table li{grid-template-columns:minmax(0,1.6fr) 62px minmax(0,1fr);gap:10px;padding:7px 0}
   .rp-table .m span,.rp-table .s,.rp-table .b span{display:none}
   .rp-table .m b{font-size:13.5px}
@@ -1777,6 +1799,11 @@ footer{background:var(--g)}
 <section id="report" class="dk">
   <div class="scene rp" data-scene data-steps=".rp-step,.rp-stage figure">
     <div class="pin">
+      <div class="rp-card">
+      <div class="rp-head">
+        <div class="sdlg-tabs rp-tabs" aria-label="Jump to a part of the report"><button type="button" data-k="0">Frame</button><button type="button" data-k="1">Angles</button><button type="button" data-k="2">Curves</button></div>
+        <a class="rp-more" href="/examples">Sample reports →</a>
+      </div>
       <div class="rp-stage">
         <figure class="rp-frame shotframe" role="button" tabindex="0" aria-label="Enlarge this frame"><img src="media/v3/report-road.webp" width="720" height="1280" loading="lazy"
              alt="A road rider on an indoor trainer, filmed from the side, with the pose skeleton drawn on and the trunk, hip, elbow and knee angles labelled"></figure>
@@ -1791,12 +1818,12 @@ footer{background:var(--g)}
           <p class="credit">From the analysis of a real 5-second clip. Every frame, not a sketch</p>
         </figure>
       </div>
+      </div>
       <div class="rp-txt">
         <div class="rp-step on"><p class="kick">A real report</p><div class="big">88<small> / 100</small></div><p class="ln">Your own frame, every angle on it, from one short clip</p></div>
         <div class="rp-step"><p class="kick">Every joint vs its source</p><div class="big">2 flags</div><p class="ln">Your value, the reference band, the study behind it</p></div>
         <div class="rp-step"><p class="kick">Under the video</p><div class="big">Every stroke</div><p class="ln">Step frame by frame. Every joint as a curve</p></div>
       </div>
-      <p class="rp-foot"><a href="/examples">See 4 sample reports</a></p>
     </div>
   </div>
 </section>
@@ -3067,6 +3094,20 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   addEventListener('resize',function(){ measure(); ask(); });
   addEventListener('load',function(){ measure(); ask(); });
   measure(); ask();
+})();
+
+/* The report card's tabs: the lit one is the step on show; a click scrolls
+   the scene to that step (steps are reached at 88% of the scene). */
+(function(){
+  var sc=document.querySelector('#report .scene'); if(!sc) return;
+  var tabs=[].slice.call(sc.querySelectorAll('.rp-tabs button'));
+  function lit(){ var i=+(sc.dataset.i||0); tabs.forEach(function(b,k){ b.setAttribute('aria-selected',k===i?'true':'false'); }); }
+  lit(); new MutationObserver(lit).observe(sc,{attributes:true,attributeFilter:['data-i']});
+  tabs.forEach(function(b,k){ b.addEventListener('click',function(){
+    if(!document.documentElement.classList.contains('m')) return;
+    var top=sc.getBoundingClientRect().top+scrollY, span=sc.offsetHeight-innerHeight;
+    scrollTo({top:top+span*.88*k/(tabs.length-1)+2,behavior:'smooth'});
+  }); });
 })();
 
 /* The coaches' board is drawn at 1200px and scaled to its frame, with or
