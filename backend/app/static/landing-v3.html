@@ -1558,8 +1558,12 @@ html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;m
    cards sit on the brand's dark navy (--c-dark/--c-dark2, the Why-now ground),
    faded to black over the first and last 140px so no seam shows. -nv-t0/-b0
    drop a fade where the neighbour is navy too. */
-.nv{--n1:var(--c-dark);--n2:var(--c-dark2);--g2:#0F1B33;--hair:rgba(255,255,255,.12);
-  background:linear-gradient(180deg,var(--g) 0,var(--n1) var(--nt,140px),var(--n2) 50%,var(--n1) calc(100% - var(--nb,140px)),var(--g) 100%)}
+/* Black to navy without a seam (Artur 2026-11-25): each end eases over
+   40% of a screen on a smoothstep (six stops mixed in oklab, not one straight
+   line), a faint brand-blue glow rises where the navy arrives, and a 5% grain
+   breaks up the banding an 8-bit screen draws on so shallow a ramp. */
+.nv{--n1:var(--c-dark);--n2:var(--c-dark2);--g2:#0F1B33;--hair:rgba(255,255,255,.12);--nt:clamp(220px,40svh,460px);--nb:clamp(220px,40svh,460px);
+  background:radial-gradient(1000px 300px at 50% var(--nt),rgba(47,109,224,.15),transparent 70%),linear-gradient(180deg,var(--g) 0,color-mix(in oklab,var(--n1) 10%,var(--g)) calc(var(--nt)*0.2),color-mix(in oklab,var(--n1) 32%,var(--g)) calc(var(--nt)*0.38),color-mix(in oklab,var(--n1) 58%,var(--g)) calc(var(--nt)*0.55),color-mix(in oklab,var(--n1) 81%,var(--g)) calc(var(--nt)*0.72),color-mix(in oklab,var(--n1) 97%,var(--g)) calc(var(--nt)*0.88),var(--n1) var(--nt),var(--n2) 50%,var(--n1) calc(100% - var(--nb)),color-mix(in oklab,var(--n1) 97%,var(--g)) calc(100% - var(--nb)*0.88),color-mix(in oklab,var(--n1) 81%,var(--g)) calc(100% - var(--nb)*0.72),color-mix(in oklab,var(--n1) 58%,var(--g)) calc(100% - var(--nb)*0.55),color-mix(in oklab,var(--n1) 32%,var(--g)) calc(100% - var(--nb)*0.38),color-mix(in oklab,var(--n1) 10%,var(--g)) calc(100% - var(--nb)*0.2),var(--g) 100%)}
 .nv.nv-t0{--nt:0px}.nv.nv-b0{--nb:0px}
 .nv.sec-pad{padding-top:clamp(90px,10vw,150px)}
 .nv .cs-scene .pin{background:radial-gradient(60% 55% at 32% 52%,rgba(60,110,200,.18),transparent 70%)}
@@ -1581,6 +1585,15 @@ html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;m
   mask-image:linear-gradient(180deg,transparent 0,#000 calc(var(--nt,140px) + 120px),#000 calc(100% - var(--nb,140px) - 120px),transparent 100%),radial-gradient(ellipse 75% 120% at 50% 50%,#000 45%,transparent 100%);
   -webkit-mask-composite:source-in;mask-composite:intersect}
 .nv.nv-t0::before{--nt:-120px}.nv.nv-b0::before{--nb:-120px}
+/* the grain lives only where the navy is: a layer on the ground would lift the
+   black at the section's first pixel and draw the very seam it is there to hide */
+.nv::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 var(--nt),#000 calc(100% - var(--nb)),transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 var(--nt),#000 calc(100% - var(--nb)),transparent 100%)}
+/* the report's pin leaves by fading its content, not by laying a black sheet
+   over the navy */
+.m .nv .rp .pin::after{display:none}
+.m .nv .rp .pin>*{opacity:calc(1 - clamp(0,(var(--p,0) - .92)/.08,1))}
 .faq .wrap>.eyebrow{display:flex;justify-content:center}
 .faq .wrap>h2.sec{text-align:center}
 .faq-list{margin-left:auto;margin-right:auto}
