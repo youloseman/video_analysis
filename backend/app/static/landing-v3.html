@@ -789,6 +789,13 @@ html.in-hero .rail{opacity:0;pointer-events:none}
    the hero's buttons) and its source reads without squinting. */
 @media(min-aspect-ratio:13/10){
   .ob-txt{top:50%;bottom:auto;transform:translateY(calc(-50% + var(--d,0)*60px))}
+  /* the line in two confident lines, not three narrow ones */
+  .ob-txt .ln{max-width:40ch}
+  /* A picture drawn whole leaves a gap on a wide screen: its left edge is
+     where its height runs out (100svh less the 110px top), at most 38vw in.
+     The words sit 600px before that edge, never closer than the page margin,
+     so they and the rider read as one block (Artur 2026-11-26). */
+  .ob[style*="--ia"] .ob-txt{left:max(clamp(24px,6vw,104px),calc(max(38vw,100vw - (100svh - 110px)*var(--ia)) - 600px));right:auto}
 }
 .ob-cta{margin-top:22px;padding:12px 20px;font-size:15px}
 .ob-txt .src{font-size:12px;color:rgba(244,243,239,.78);margin-top:16px;max-width:34em}
@@ -1981,7 +1988,7 @@ footer{background:var(--g)}
         </div>
         <p class="credit">Photo: Scott Flathouse (<a href="https://www.instagram.com/scottflathousephoto/" rel="noopener">@scottflathousephoto</a>) · <a href="https://www.scottflathousephoto.com/events/" rel="noopener">scottflathousephoto.com/events</a></p>
       </article>
-      <article class="ob">
+      <article class="ob" style="--ia:1.116">
         <img src="media/v3/gen-run-ov.webp" width="1440" height="1290" loading="lazy" style="--fit:contain;--op:100% 0%;--opm:36% 0%;--pt:110px;--ml:0%;--mb:100%"
              alt="A runner on a coastal road, side-on, the front foot touching down, with Flapp's overlay measured on it: trunk lean 11 degrees, hip 132 flagged, knee 150, shin minus 8, ankle 92, the foot landing 0.39 of a leg length ahead of the hip">
         <div class="ob-txt">
@@ -1992,13 +1999,13 @@ footer{background:var(--g)}
           <p class="src">Heiderscheit et al. 2011</p>
         </div>
       </article>
-      <article class="ob">
-        <img src="media/v3/knee-bottom.webp" width="1800" height="1513" loading="lazy" style="--zs:0;--fit:contain;--op:100% 0%;--opm:100% 0%;--pt:110px;--ml:0%;--mb:100%"
+      <article class="ob" style="--ia:1.061">
+        <img src="media/v3/knee-bottom.webp" width="1800" height="1696" loading="lazy" style="--zs:0;--fit:contain;--op:100% 0%;--opm:100% 0%;--pt:110px;--ml:0%;--mb:100%"
              alt="A triathlete on a time-trial bike on the road, side-on, the pedal at the bottom, with Flapp's overlay: knee 151 degrees in red, above the 138 to 145 degree fit window: the saddle is high; hip 99, trunk 17, shoulder 89, elbow 89, in range">
         <div class="ob-txt">
           <p class="out-tag pain">Pain · bike</p>
           <div class="num">5<small style="font-size:.4em">%</small></div>
-          <p class="ln">A saddle that far off changes knee angles by a third. Get the fix in millimetres</p>
+          <p class="ln">A saddle that far off changes knee angles by a third. Get the fix in millimeters</p>
           <a class="btn btn-ghost ob-cta" href="/app?goal=knee">Check your saddle height →</a>
           <p class="src">This rider: knee 151° at the bottom, fit window 138–145° · Bini, Hume &amp; Croft 2011</p>
         </div>
@@ -2264,7 +2271,7 @@ footer{background:var(--g)}
       </div></figure>
       <p class="credit">Photo: Scott Flathouse (<a href="https://www.instagram.com/scottflathousephoto/" rel="noopener">@scottflathousephoto</a>) · <a href="https://www.scottflathousephoto.com/events/" rel="noopener">scottflathousephoto.com/events</a></p>
       <div class="bk-txt">
-        <div class="bk-step on"><p class="kick">Knee at the bottom</p><div class="big">145°</div><p class="ln">The Kona pros' median, and this rider's, with the pedal at the bottom. Yours comes with the saddle fix in millimetres</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">Pros</span><div class="rg-t"><i class="rg-q" style="left:36.67%;width:calc(70.00% - 36.67%)"></i><i class="rg-m" style="left:50.00%"><b>145°</b></i><i class="rg-y" style="left:49.00%"><b>145°</b></i></div></div><div class="rg-r"><span class="rg-n">Age-groupers</span><div class="rg-t ag"><i class="rg-q" style="left:43.33%;width:calc(66.67% - 43.33%)"></i><i class="rg-m" style="left:53.33%"><b>146°</b></i></div></div><div class="rg-r rg-ax"><span class="rg-n"></span><div><span>130°</span><span>160°</span></div></div><p class="rg-k"><i class='kq'></i>middle half <i class='km'></i>median <i class='ky'></i>this rider · 31 pros, 68 age-groupers</p></div></div>
+        <div class="bk-step on"><p class="kick">Knee at the bottom</p><div class="big">145°</div><p class="ln">The Kona pros' median, and this rider's, with the pedal at the bottom. Yours comes with the saddle fix in millimeters</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">Pros</span><div class="rg-t"><i class="rg-q" style="left:36.67%;width:calc(70.00% - 36.67%)"></i><i class="rg-m" style="left:50.00%"><b>145°</b></i><i class="rg-y" style="left:49.00%"><b>145°</b></i></div></div><div class="rg-r"><span class="rg-n">Age-groupers</span><div class="rg-t ag"><i class="rg-q" style="left:43.33%;width:calc(66.67% - 43.33%)"></i><i class="rg-m" style="left:53.33%"><b>146°</b></i></div></div><div class="rg-r rg-ax"><span class="rg-n"></span><div><span>130°</span><span>160°</span></div></div><p class="rg-k"><i class='kq'></i>middle half <i class='km'></i>median <i class='ky'></i>this rider · 31 pros, 68 age-groupers</p></div></div>
         <div class="bk-step"><p class="kick">Hip over the crank</p><div class="big">88°</div><p class="ln">The line from the crank axle to the hip, against the horizontal. The pros' median, 4–5 cm further forward than age-groupers at 85°. This rider 87°</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">Pros</span><div class="rg-t"><i class="rg-q" style="left:44.44%;width:calc(66.67% - 44.44%)"></i><i class="rg-m" style="left:55.56%"><b>88°</b></i><i class="rg-y" style="left:48.33%"><b>87°</b></i></div></div><div class="rg-r"><span class="rg-n">Age-groupers</span><div class="rg-t ag"><i class="rg-q" style="left:27.78%;width:calc(50.00% - 27.78%)"></i><i class="rg-m" style="left:38.89%"><b>85°</b></i></div></div><div class="rg-r rg-ax"><span class="rg-n"></span><div><span>78°</span><span>96°</span></div></div><p class="rg-k"><i class='kq'></i>middle half <i class='km'></i>median <i class='ky'></i>this rider · 31 pros, 68 age-groupers</p></div></div>
         <div class="bk-step"><p class="kick">Trunk</p><div class="big">20°</div><p class="ln">Hip to shoulder, against the horizontal. The pros' median; this rider 27°. Every degree turned into drag and minutes</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">32 pros</span><div class="rg-t"><i class="rg-l" style="left:11.00%;width:calc(85.50% - 11.00%)"></i><i class="rg-q" style="left:43.50%;width:calc(61.00% - 43.50%)"></i><i class="rg-m" style="left:51.00%"><b>20°</b></i><i class="rg-y" style="left:86.50%"><b>27°</b></i></div></div><div class="rg-r rg-ax"><span class="rg-n"></span><div><span>10°</span><span>30°</span></div></div><p class="rg-k"><i class='kl'></i>all 32 <i class='kq'></i>middle half <i class='km'></i>median <i class='ky'></i>this rider</p></div></div>
         <div class="bk-step"><p class="kick">Helmet above the back</p><div class="big">+18%</div><p class="ln">The helmet's top above the top of the back, as a share of the torso. The pros' median; this rider +13%, lower than three pros in four</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">31 pros</span><div class="rg-t"><i class="rg-l" style="left:18.61%;width:calc(91.67% - 18.61%)"></i><i class="rg-q" style="left:38.89%;width:calc(59.44% - 38.89%)"></i><i class="rg-m" style="left:51.11%"><b>+18%</b></i><i class="rg-y" style="left:35.00%"><b>+13%</b></i></div></div><div class="rg-r rg-ax"><span class="rg-n"></span><div><span>+0%</span><span>+36%</span></div></div><p class="rg-k"><i class='kl'></i>all 31 <i class='kq'></i>middle half <i class='km'></i>median <i class='ky'></i>this rider</p></div></div>
@@ -2651,7 +2658,7 @@ footer{background:var(--g)}
   </div>
   <div class="wrap cs-after">
     <div class="cs-mhead"><div><p class="kick">The method</p><h3 class="h">You, with better<br><span class="accent">instruments</span></h3></div>
-      <p class="ln">A degree and a centimetre at a time. No guessing, and no pretty positions that test slow</p></div>
+      <p class="ln">A degree and a centimeter at a time. No guessing, and no pretty positions that test slow</p></div>
     <ol class="cs-loop">
       <li><i>01</i><b>Change one thing</b><p>5 mm of stack, a saddle, a helmet. One at a time</p></li>
       <li><i>02</i><b>Film it</b><p>Ten seconds from the side. Flapp reads the angles of that setup</p></li>
