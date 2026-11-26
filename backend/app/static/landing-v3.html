@@ -325,7 +325,9 @@ html.sdlg-on{overflow:hidden}
 .cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none}
 /* Both sides stay in full colour: the flagged angles on the "before" frame are
    printed in red by the analyser, and desaturating them threw that away. */
-.cmp .before{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+/* The after grows from the left as the handle moves right (Artur 2026-11-26):
+   the before is what is still to the right of it. */
+.cmp .before{clip-path:inset(0 0 0 var(--pos))}
 .cmp .divider{
   position:absolute;top:0;bottom:0;left:var(--pos);width:3px;margin-left:-1.5px;
   background:#fff;box-shadow:0 0 18px rgba(3,10,24,.5);pointer-events:none;z-index:3;
@@ -2158,8 +2160,8 @@ footer{background:var(--g)}
            these become a row above it on a phone: at 390px the two pills
            covered the very angle labels the section exists to show off. -->
       <div class="cmp-tags">
-        <span class="cmp-tag b">Before · <em>85/100</em></span>
         <span class="cmp-tag a">After · <em>99/100</em></span>
+        <span class="cmp-tag b">Before · <em>85/100</em></span>
       </div>
       <div class="cmp" id="cmp">
         <img class="after" src="media/after.webp" width="1600" height="974" alt="After: time-trial position scored 99 out of 100, trunk angle 19 degrees, hip angle 46 degrees, all angles in range" loading="lazy">
@@ -3302,8 +3304,8 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!cmp) return;
   var range=cmp.querySelector('input[type=range]');
   var live=document.getElementById('liveScore');
-  /* 85 at the before, 99 at the after: the two measured scores and the wipe between. */
-  cmp._score=function(v){ if(live) live.textContent=Math.round(99-(v/100)*14); };
+  /* 85 with the handle at the left (all before), 99 at the right (all after). */
+  cmp._score=function(v){ if(live) live.textContent=Math.round(85+(v/100)*14); };
   function set(v){ cmp.style.setProperty('--pos', v+'%'); }
   range.addEventListener('input',function(){ set(range.value); cmp._score(+range.value); });
   set(range.value);
@@ -3494,7 +3496,7 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(csCam && s===csScene) moveCs(p);
     /* The wipe follows the scroll until the visitor takes the handle. */
     if(s===proof && !held){
-      var v=100-clamp((p-.08)/.8)*100;
+      var v=clamp((p-.08)/.8)*100;
       range.value=v; cmp.style.setProperty('--pos',v+'%');
       if(cmp._score) cmp._score(v);
     }
