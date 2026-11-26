@@ -935,6 +935,44 @@ html:not(.m) .rp-frame img{height:auto;aspect-ratio:720/820}
   .rp-step .ln{margin-top:8px;font-size:16px}
 }
 
+/* The report's contents: the right column names the three parts of the
+   report, the one on show lit (Artur 2026-11-26) */
+.rp-toc{display:none}
+.m .rp-txt{display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,3svh,34px)}
+.m .rp-toc{display:block}
+.m .rp-steps{position:relative;height:clamp(330px,44svh,420px)}
+.m .rp-steps .rp-step{top:0;transform:translateY(calc(var(--d,0)*90px))}
+.m .rp-step:not(.on){pointer-events:none}
+.rp-toc ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px;max-width:420px}
+.rp-toc button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;
+  padding:9px 12px;border-radius:10px;border-left:2px solid rgba(255,255,255,.12);color:rgba(233,236,241,.5);transition:color .3s,background .3s,border-color .3s}
+.rp-toc button:hover{color:#fff}
+.rp-toc button:focus-visible{outline:2px solid #6E8BFF;outline-offset:2px}
+.rp-toc i{font-style:normal;font-family:var(--f-mono);font-size:12px;letter-spacing:.08em}
+.rp-toc span{font-size:15px;font-weight:600}
+.rp-toc em{font-style:normal;font-family:var(--f-mono);font-size:12.5px}
+.rp-toc button[aria-current="step"]{color:#fff;background:rgba(255,255,255,.06);border-left-color:transparent;
+  border-image:linear-gradient(180deg,#3D7BF0,#F1553F) 1}
+.rp-toc button[aria-current="step"] i{color:#F1553F}
+.rp-toc button[aria-current="step"] em{color:#CFE0FF}
+.rp-cta{margin-top:22px}
+/* what the clip measured, under the curve */
+.cv-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cv-stats>div{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.cv-stats span{display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--w2)}
+.cv-stats b{display:block;margin-top:6px;font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:clamp(22px,2.2vw,30px);line-height:1;color:#6BF08A}
+.cv-stats b em{font-size:.55em;color:#E9ECF1}
+.cv-stats small{display:block;margin-top:6px;font-size:12.5px;color:var(--w2)}
+@media(max-aspect-ratio:13/10){
+  .m .rp-toc{display:none}
+  .m .rp-steps{height:100%}
+  .m .rp-txt{display:block}
+  .cv-stats{gap:6px}.cv-stats>div{padding:8px 9px}.cv-stats small{display:none}.cv-stats span{font-size:9.5px}
+  .cv-stats b{font-size:16px;white-space:nowrap}.cv-stats span{letter-spacing:.04em}
+  .rp-cta{margin-top:8px;padding:9px 16px;font-size:14px}
+  .rp-steps .rp-step .ln{font-size:15px}
+}
+
 /* ---------- Proof, dark, wiped by the scroll ---------- */
 .proof.dk{padding:0;background:var(--g);color:var(--w)}
 .proof-scene{--len:2.3}
@@ -2069,14 +2107,29 @@ footer{background:var(--g)}
             <path class="cv-line" pathLength="1" d="M0.0 401.6 L8.5 391.2 L16.9 369.7 L25.4 336.0 L33.9 292.5 L42.4 242.4 L50.8 192.4 L59.3 147.9 L67.8 113.4 L76.3 91.0 L84.7 84.5 L93.2 95.7 L101.7 125.1 L110.2 169.1 L118.6 218.7 L127.1 267.4 L135.6 311.0 L144.1 349.0 L152.5 380.0 L161.0 401.6 L169.5 409.8 L178.0 402.9 L186.4 382.2 L194.9 349.8 L203.4 307.6 L211.9 258.8 L220.3 207.9 L228.8 160.9 L237.3 122.9 L245.8 97.5 L254.2 88.0 L262.7 96.6 L271.2 123.3 L279.7 163.9 L288.1 211.8 L296.6 259.7 L305.1 303.2 L313.6 340.8 L322.0 368.2 L330.5 395.6 L339.0 406.3 L347.5 401.2 L355.9 380.9 L364.4 348.1 L372.9 306.7 L381.4 257.9 L389.8 206.6 L398.3 158.3 L406.8 118.6 L415.3 93.1 L423.7 84.1 L432.2 93.6 L440.7 121.6 L449.2 165.6 L457.6 217.0 L466.1 265.7 L474.6 305.0 L483.1 350.9 L491.5 373.9 L500.0 385.4 L508.5 396.9 L516.9 385.8 L525.4 374.8 L533.9 340.8 L542.4 297.2 L550.8 249.3 L559.3 201.4 L567.8 157.9 L576.3 122.0 L584.7 97.9 L593.2 89.3 L601.7 98.8 L610.2 126.8 L618.6 169.5 L627.1 219.5 L635.6 269.6 L644.1 314.9 L652.5 353.7 L661.0 383.9 L669.5 403.3 L678.0 407.6 L686.4 396.4 L694.9 370.5 L703.4 334.3 L711.9 290.3 L720.3 241.5 L728.8 191.5 L737.3 145.3 L745.8 108.2 L754.2 85.8 L762.7 81.5 L771.2 97.5 L779.7 132.4 L788.1 181.1 L796.6 234.6 L805.1 285.5 L813.6 329.1 L822.0 364.5 L830.5 391.7 L839.0 406.8 L847.5 406.8 L855.9 391.2 L864.4 362.3 L872.9 323.9 L881.4 279.5 L889.8 231.2 L898.3 182.4 L906.8 138.4 L915.3 104.4 L923.7 85.8 L932.2 87.1 L940.7 109.5 L949.2 149.7 L957.6 200.6 L966.1 251.9 L974.6 296.3 L983.1 344.2 L991.5 368.2 L1000.0 392.1"/>
             <g class="cv-dot" style="--o:0.1"><circle cx="84.7" cy="84.5" r="6"/><text x="84.7" y="68.5">142°</text></g><g class="cv-dot" style="--o:0.3"><circle cx="254.2" cy="88.0" r="6"/><text x="254.2" y="72.0">142°</text></g><g class="cv-dot" style="--o:0.5"><circle cx="423.7" cy="84.1" r="6"/><text x="423.7" y="68.1">142°</text></g><g class="cv-dot" style="--o:0.7"><circle cx="593.2" cy="89.3" r="6"/><text x="593.2" y="73.3">141°</text></g><g class="cv-dot" style="--o:0.9"><circle cx="762.7" cy="81.5" r="6"/><text x="762.7" y="65.5">143°</text></g>
           </svg>
-          <p class="credit">From the analysis of a real 5-second clip. Every frame, not a sketch</p>
+          <div class="cv-stats">
+            <div class="ok"><span>Knee · bottom</span><b>141–143°</b><small>Every stroke in 135–145°</small></div>
+            <div class="ok"><span>Knee · top</span><b>68°</b><small>In 65–75°</small></div>
+            <div class="ok"><span>Trunk</span><b>37° <em>±0.9°</em></b><small>Steady over the clip</small></div>
+          </div>
+          <p class="credit">From the analysis of a real clip, frame by frame. Not a sketch</p>
         </figure>
       </div>
       </div>
       <div class="rp-txt">
+        <nav class="rp-toc" aria-label="Your report">
+          <p class="kick">Your report</p>
+          <ol>
+            <li><button type="button" data-k="0"><i>01</i><span>The score</span><em>89/100</em></button></li>
+            <li><button type="button" data-k="1"><i>02</i><span>What to fix</span><em>Elbow 71°</em></button></li>
+            <li><button type="button" data-k="2"><i>03</i><span>What next</span><em>Film a clip</em></button></li>
+          </ol>
+        </nav>
+        <div class="rp-steps">
         <div class="rp-step on"><p class="kick">A real report</p><div class="big">89<small> / 100</small></div><p class="ln">One photo, every angle on it, against the ranges fitters use</p></div>
         <div class="rp-step"><p class="kick">Every joint vs its source</p><div class="big">1 to fix</div><p class="ln">The elbow, under its range. One more at the edge, five in range</p></div>
-        <div class="rp-step"><p class="kick">Then film a clip</p><div class="big">Every stroke</div><p class="ln">A photo is one instant. A 10-second clip measures the whole stroke</p></div>
+        <div class="rp-step"><p class="kick">Then film a clip</p><div class="big">Every stroke</div><p class="ln">The knee within 2° on every stroke, the trunk barely moving. No single photo shows that</p><a class="btn btn-primary rp-cta" href="/app">Analyze your clip →</a></div>
+        </div>
       </div>
     </div>
   </div>
@@ -3472,10 +3525,12 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
    the scene to that step (steps are reached at 88% of the scene). */
 (function(){
   var sc=document.querySelector('#report .scene'); if(!sc) return;
-  var tabs=[].slice.call(sc.querySelectorAll('.rp-tabs button'));
-  function lit(){ var i=+(sc.dataset.i||0); tabs.forEach(function(b,k){ b.setAttribute('aria-selected',k===i?'true':'false'); }); }
+  var tabs=[].slice.call(sc.querySelectorAll('.rp-tabs button')), toc=[].slice.call(sc.querySelectorAll('.rp-toc button'));
+  function lit(){ var i=+(sc.dataset.i||0);
+    tabs.forEach(function(b,k){ b.setAttribute('aria-selected',k===i?'true':'false'); });
+    toc.forEach(function(b,k){ if(k===i) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); }); }
   lit(); new MutationObserver(lit).observe(sc,{attributes:true,attributeFilter:['data-i']});
-  tabs.forEach(function(b,k){ b.addEventListener('click',function(){
+  tabs.concat(toc).forEach(function(b){ var k=+b.dataset.k; b.addEventListener('click',function(){
     if(!document.documentElement.classList.contains('m')) return;
     var top=sc.getBoundingClientRect().top+scrollY, span=sc.offsetHeight-innerHeight;
     scrollTo({top:top+span*.88*k/(tabs.length-1)+2,behavior:'smooth'});
