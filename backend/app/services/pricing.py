@@ -1002,15 +1002,13 @@ def _coach_plan(mode: str) -> str:
     kept = "kept a year" if keep and keep >= 365 else f"kept {keep} days"
     saved = round((1 - COACH_PLAN_YEAR / (COACH_PLAN_MONTH * 12)) * 100)
     per_client = COACH_PLAN_MONTH / seats / 100
-    brand = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19 12 5l8 14z" fill="none" stroke="currentColor" '
-             'stroke-width="2" stroke-linejoin="round"/><path d="M7 21h10" stroke="#F1553F" stroke-width="2.4" stroke-linecap="round"/></svg>')
     cards = (
         ('<span class="pr-cpn">' + str(seats) + '</span>', "clients you film for",
          f"About US${per_client:.2f} a client, all on one Squad screen. Athletes on their own plan "
          "link in and use no seat", ""),
         ('<span class="pr-cpn">' + str(clips) + '</span>', f"clips a {per}",
          f"Drop a whole session at once, or send clients a link, no account needed. {kept.capitalize()}", ""),
-        (f'<span class="pr-cpn pr-cpi">{brand}</span>', "Your name and logo",
+        ('<span class="pr-cpn pr-cplogo">Your logo</span>', "Your name and logo",
          "On every report and PDF. Your note reaches them in the app and by email", ""),
         ('<span class="pr-cpn">CdA</span>', "Measured, per setup",
          "Log each field test against the bike setup it was ridden on, beside the angles that changed",
@@ -1020,7 +1018,7 @@ def _coach_plan(mode: str) -> str:
     return (
         '<div class="pr-cp" id="pr-coachplan">'
         '<p class="pr-cp-eye">For coaches &amp; bike fitters <span class="pr-cp-new">New</span></p>'
-        '<h3 class="pr-cph"><span>Flapp Coach.</span> <span class="dim">Everyone you work with, on one screen</span></h3>'
+        '<h3 class="pr-cph"><span>Flapp Coach.</span> <span class="dim">Your whole squad, one screen</span></h3>'
         f'<div class="pr-cp-bento">{bento}</div>'
         '<div class="pr-cp-offer">'
         '<div class="pr-cp-price">'
@@ -1033,8 +1031,9 @@ def _coach_plan(mode: str) -> str:
         '<div class="pr-cp-act">'
         f'<a class="pr-btn pr-btn-enthusiast" href="{COACH_PLAN_HREF}">Start with your squad</a>'
         '<a class="pr-cp-tour" href="#coaches">Explore the dashboard ↓</a>'
-        f'<small>More than {seats} clients? <a href="mailto:{SUPPORT_EMAIL}?subject=Coach%20plan%20for%20a%20club">Write to us</a></small>'
-        '</div></div></div>'
+        '</div></div>'
+        f'<p class="pr-cp-club">More than {seats} clients? <a href="mailto:{SUPPORT_EMAIL}?subject=Coach%20plan%20for%20a%20club">Write to us</a></p>'
+        '</div>'
     )
 
 
@@ -1466,8 +1465,7 @@ PRICING_CSS = """
 .pr-cpc-hot{background:linear-gradient(180deg,rgba(61,123,240,.12),rgba(255,255,255,.03));border-color:rgba(110,139,255,.35)}
 .pr-cpn{font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:44px;line-height:1;color:#fff}
 .pr-cpc-hot .pr-cpn{color:#9DB8FF}
-.pr-cpi{display:inline-flex;width:44px;height:44px;color:#fff}
-.pr-cpi svg{width:44px;height:44px}
+.pr-cplogo{align-self:flex-start;display:inline-flex;align-items:center;height:44px;padding:0 12px;border:1.5px dashed rgba(233,236,241,.45);border-radius:10px;font:600 13px var(--f-mono);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:rgba(233,236,241,.85)}
 .pr-cpc h4{margin:4px 0 0;font:600 16px/1.3 var(--f-body);color:#fff}
 .pr-cpc p{margin:0;font-size:13.5px;line-height:1.45;color:rgba(206,212,224,.68)}
 .pr-cp-offer{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;margin-top:6px;padding:18px 20px;border-radius:18px;
@@ -1476,15 +1474,15 @@ PRICING_CSS = """
 .pr-cp-price .pr-amt{font-size:40px;color:#fff}
 .pr-cp-terms{font-size:13px;color:rgba(206,212,224,.68)}
 .pr-cp-terms b{color:#fff}
-.pr-cp-act{display:grid;grid-template-columns:auto auto;align-items:center;justify-items:start;gap:6px 20px}
+.pr-cp-act{display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap}
 .pr-cp-act .pr-btn{width:auto;padding:10px 22px}
 .pr-cp-tour{font-weight:700;font-size:14px;color:#fff;text-decoration:none}
 .pr-cp-tour:hover{text-decoration:underline;text-underline-offset:3px}
-.pr-cp-act small{grid-column:1/-1;font-size:12px;color:rgba(206,212,224,.55)}
-.pr-cp-act small a{color:rgba(233,236,241,.85)}
+.pr-cp-club{margin:-4px 4px 0 0;text-align:right;font-size:12.5px;color:rgba(206,212,224,.55)}
+.pr-cp-club a{color:rgba(233,236,241,.85)}
 @container (max-width:960px){.pr-cp-bento{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container (max-width:760px){.pr-cp{padding:24px 18px 18px}.pr-cp-bento{grid-template-columns:minmax(0,1fr)}.pr-cpn{font-size:36px}
-  .pr-cp-act{grid-template-columns:minmax(0,1fr)}.pr-cp-act .pr-btn{width:100%}}
+  .pr-cp-act{flex-direction:column;align-items:stretch}.pr-cp-act .pr-btn{width:100%}.pr-cp-club{text-align:left}}
 .pr-ask{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;background:var(--c-bg);border:1px solid var(--c-line);border-radius:10px;padding:22px}
 .pr-ask p{margin:6px 0 0;font-size:15px;line-height:1.5;color:var(--c-ink-soft)}
 .pr-research{display:flex;flex-direction:column;gap:12px}

@@ -1384,13 +1384,20 @@ html:not(.m) .bk .credit{position:static;margin:8px 16px}
    the camera (#csCam) moves in fractions of the frame, like the bike chapter. */
 .cs-scene{--len:5.2}
 .cs-scene .pin{min-height:100svh;overflow:hidden;background:radial-gradient(60% 55% at 32% 52%,rgba(40,84,160,.2),transparent 70%),var(--g)}
-.cs-scene .pin{--fw:min(calc(63vw - 50px),calc((100svh - 150px)*1.3953))}
-.cs-frame{position:absolute;left:clamp(16px,3.2vw,60px);top:calc(50% + 22px);margin:0;
-  width:var(--fw);height:calc(var(--fw)*.71667);border-radius:18px;overflow:hidden;background:#0B0E14;border:1px solid rgba(255,255,255,.14);
-  box-shadow:0 60px 160px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.5);
+.cs-scene .pin{--fw:min(calc(63vw - 50px),calc((100svh - 190px)*1.5))}
+/* a laptop drawn in CSS: the lid is the figure, the screen clips the camera,
+   the deck hangs under it; the tilt moves the whole machine */
+.cs-frame{position:absolute;left:clamp(16px,3.2vw,60px);top:calc(50% + 4px);margin:0;--bz:calc(var(--fw)*.018);
+  width:var(--fw);height:calc(var(--fw)*.6282);
   transform:translateY(-50%) perspective(1900px) rotateY(calc(var(--tilt,0)*13deg)) rotateX(calc(var(--tilt,0)*4deg)) scale(calc(1 - var(--tilt,0)*.07))}
+.cs-screen{position:absolute;inset:0;box-sizing:border-box;overflow:hidden;background:#F6F5F2;border:var(--bz) solid #0C0E12;border-radius:calc(var(--bz)*1.4);
+  box-shadow:0 0 0 1.5px #3A3E46,0 50px 140px rgba(0,0,0,.55)}
+.cs-frame::before{content:"";position:absolute;z-index:2;left:50%;top:calc(var(--bz)*.42);width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#2A2E36;box-shadow:inset 0 0 0 1.5px #3E4450}
+.cs-frame::after{content:"";position:absolute;left:-7%;right:-7%;top:100%;height:calc(var(--fw)*.032);border-radius:2px 2px 50% 50%/2px 2px 100% 100%;
+  background:radial-gradient(ellipse 9% 42% at 50% 0,#14161A 92%,transparent 100%),linear-gradient(180deg,#666B75 0,#3A3E46 18%,#22252B 60%,#141619 100%);
+  box-shadow:0 26px 50px rgba(0,0,0,.5)}
 .cs-cam{position:absolute;inset:0;transform-origin:0 0}
-.cs-board{position:absolute;left:0;top:0;width:1200px;height:860px;transform-origin:0 0;transform:scale(var(--bs,.7));
+.cs-board{position:absolute;left:0;top:0;width:1400px;height:860px;transform-origin:0 0;transform:scale(var(--bs,.6));
   font-family:'IBM Plex Sans',system-ui,sans-serif;color:#E9ECF1;background:
   linear-gradient(180deg,rgba(255,255,255,.03),transparent 30%),#0B0E14}
 .cs-board i,.cs-board em,.cs-board u,.cs-board s{font-style:normal;text-decoration:none}
@@ -1535,6 +1542,111 @@ html:not(.m) .bk .credit{position:static;margin:8px 16px}
   box-shadow:0 26px 60px rgba(0,0,0,.7);transform:translateY(120%) rotate(-5deg);transition:transform .3s}
 .cd-phone img{display:block;width:100%;height:auto}
 .cs-scene[data-i="3"] .cd-phone{transform:rotate(-5deg);transition:transform .6s cubic-bezier(.2,.8,.2,1) 3.1s}
+
+/* ---------- the board in the app's own light theme (tokens.css; the Squad
+   page, scratchpad g13/coachrig/f_squad.png). Overrides the dark draft above. */
+.cs-board{color:#14181F;background:#F6F5F2}
+.cb-main{position:absolute;left:200px;top:0;width:1200px;height:860px}
+.cb-side{position:absolute;left:0;top:0;width:200px;height:860px;box-sizing:border-box;padding:18px 10px;background:#fff;border-right:1px solid #DEDBD4;display:flex;flex-direction:column;gap:2px}
+.cb-side p{display:flex;align-items:center;gap:11px;margin:0;padding:9px 12px;border-radius:8px;font-size:14px;color:#3C424C}
+.cb-side p svg{width:17px;height:17px;flex:none;color:#5B6470}
+.cb-side p.on{background:#EDF2FD;color:#14181F;font-weight:600;box-shadow:inset 2px 0 0 #2457C5}
+.cb-side p.on svg{color:#14294B}
+.cb-wm{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:21px!important;color:#14294B!important;letter-spacing:-.02em;padding:4px 8px 18px!important;margin-bottom:6px!important;border-bottom:1px solid #DEDBD4;border-radius:0!important}
+.cb-wm .wm-tile{flex:none;width:28px;height:28px;border-radius:6px;background:#14294B;display:flex;align-items:center;justify-content:center}
+.cb-wm .wm-tile .mark{width:19px;height:15px;color:#fff}
+.cb-an{margin-top:10px!important;font-weight:600;color:#14181F!important}
+.cb-an i{width:30px;height:30px;border-radius:50%;background:#CE3F2B;position:relative;flex:none}
+.cb-an i::after{content:"";position:absolute;left:9px;top:10px;width:9px;height:9px;border:1.8px solid #fff;border-radius:2px}
+.cb-sfoot{margin-top:auto;border-top:1px solid #DEDBD4;padding-top:8px}
+.cb-sfoot span{display:flex;justify-content:space-between;padding:12px 12px 0;font-family:var(--f-mono);font-size:10.5px;color:#5B6470}
+.cb-head{top:20px;height:56px}
+.cb-head>div i{display:flex;align-items:center;gap:7px;color:#5B6470;font-size:10px}
+.cb-head>div i b{display:inline-block;width:6px;height:6px;border-radius:50%;background:#F1553F;font-size:0}
+.cb-head>div b{color:#14294B;font-size:32px;margin-top:4px}
+.cb-pills span{border-color:#DEDBD4;background:#fff;color:#14181F}
+.cb-pills span.on{background:#14294B;color:#fff;border-color:#14294B}
+.cb-act{margin-left:auto;padding:10px 18px;border-radius:8px;background:#CE3F2B;color:#fff;font:600 14px var(--f-body)!important;letter-spacing:0!important;text-transform:none!important}
+.cb-tiles>div{border-color:#DEDBD4;background:#fff}
+.cb-tiles b{color:#14294B}
+.cb-tiles i{color:#5B6470}
+.cb-tiles .hot{border-color:#DEDBD4;background:#fff}
+.cb-tiles .hot b{color:#14294B}
+.cb-ways p{color:#3C424C}
+.cb-ways p b{color:#2E7D3A}
+.cb-panel{border-color:#DEDBD4;background:#fff}
+.cb-panel h4{color:#14181F}
+.cb-panel h4 i{color:#5B6470}
+.cb-review{border-left:3px solid #2457C5}
+.cb-item p b{color:#14181F;text-decoration:underline;text-decoration-color:rgba(20,41,75,.3);text-underline-offset:3px}
+.cb-item p span{color:#5B6470}
+.cb-item em{border-color:#DEDBD4;color:#3C424C;background:#fff}
+.cb-item em.hot{background:#CE3F2B;border-color:#CE3F2B;color:#fff}
+.cb-item em.warm{border-color:#B7791F;color:#6B4E06;background:#F7EAC8}
+.cb-attn{border-left:3px solid #C5221F}
+.cb-attn p{color:#3C424C}
+.cb-attn p b{color:#14181F}
+.cb-k span{color:#3C424C}
+.cb-k b{color:#14181F}
+.cb-kbar .all{background:#DEDBD4}
+.cb-kbar .mid{background:#B9B5AC}
+.cb-kbar .med{background:#14181F}
+.cb-kbar .you{background:#2457C5;box-shadow:0 0 0 3px #fff,0 0 0 4px #2457C5}
+.cb-th{border-bottom-color:#DEDBD4}
+.cb-th span{color:#5B6470}
+.cb-row{border-bottom-color:#ECE9E1}
+.cb-who{width:205px}
+.cb-who b{color:#14294B;text-decoration:underline;text-decoration-color:rgba(20,41,75,.35);text-underline-offset:3px}
+.cb-row.new .cb-who b::after{content:"1 NEW";display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;background:#14294B;color:#fff;font:700 10px var(--f-mono);letter-spacing:.04em;vertical-align:2px;text-decoration:none}
+.cb-who u{border-color:#2457C5;color:#2457C5}
+.cb-who span{color:#5B6470}
+.cb-who .cb-race{color:#6B4E06}
+.cb-who .cb-race.hot{color:#6B4E06;font-weight:600}
+.cb-who .cb-race.warm{color:#6B4E06}
+.cb-rds{left:336px;top:38px;gap:14px}
+.cb-rd{min-width:0}
+.cb-rd i{display:inline;margin-right:5px;font:400 11.5px var(--f-body);letter-spacing:0;text-transform:none;color:#5B6470}
+.cb-rd b{font-size:15px;color:#14181F}
+.cb-rd em{color:#2E7D3A}
+.cb-rd.bad b{color:#C5221F;font-weight:600}.cb-rd.warn b{color:#B7791F;font-weight:600}
+.cb-cda{left:672px;top:30px}
+.cb-cda i{color:#5B6470}
+.cb-cda b{color:#14181F}
+.cb-cda s{color:#B9B5AC}
+.cb-sc{position:absolute;right:22px;top:40px;font:500 16px var(--f-mono);color:#14181F}
+.cs-scene[data-i="1"] .cb-review{box-shadow:0 0 0 2px rgba(36,87,197,.55),0 18px 50px rgba(20,41,75,.18)}
+/* the setup log and the opened clip, as cards of the app */
+.cs-setups,.cs-detail{background:#fff;border-color:#DEDBD4;box-shadow:0 40px 100px rgba(20,24,31,.28),0 0 0 1px rgba(20,24,31,.04)}
+.st-head b,.cd-head b{color:#14294B}
+.st-head i,.st-head em,.cd-head i{color:#5B6470}
+.st-card{background:#fff;border-color:#DEDBD4}
+.st-card.now{border-color:#2E7D3A;box-shadow:0 0 0 3px #D5EBD9}
+.st-tag,.st-rds i,.st-cda i,.st-change i,.st-next i,.cd-col h5,.cd-fl>i{color:#5B6470}
+.st-what,.st-change b{color:#14181F}
+.st-rds b{color:#14181F}
+.st-rds em,.st-cda em{color:#2E7D3A}
+.st-rds span.bad b{color:#C5221F}
+.st-cda{border-top-color:#ECE9E1}
+.st-cda b{color:#14294B}
+.st-cda.good b{color:#2E7D3A}
+.st-change svg{stroke:#CE3F2B}
+.st-next span{background:#F6F5F2;border-color:#DEDBD4;color:#14181F}
+.cd-fl{border-top-color:#ECE9E1}
+.cd-fl span{color:#14181F}
+.cd-fl.bad b{color:#C5221F}.cd-fl.warn b{color:#B7791F}
+.cb-bar{background:#ECE9E1}
+.cb-bar .band{background:#B9DDC1}
+.cb-bar .mk{background:#C5221F}
+.cb-bar .mk.warn{background:#B7791F}
+.cd-head .cb-ring circle{stroke:#ECE9E1}
+.cd-head .cb-ring .v{stroke:#2E7D3A!important}
+.cd-head .cb-ring text{fill:#14294B}
+.cd-note{background:#EDF2FD;border-color:rgba(36,87,197,.35)}
+.cd-note p{color:#14181F}
+.cd-note p b{color:#1C46A3}
+.cd-send .snd{background:#CE3F2B}
+.cd-send .snt{background:#D5EBD9;border-color:#2E7D3A;color:#14532A}
+.cd-phone{border-color:#1B1F27}
 /* the words */
 .cs-txt{position:absolute;right:clamp(24px,5vw,90px);top:50%;transform:translateY(-50%);width:min(31vw,440px);z-index:2}
 .m .cs-txt{height:62%}
@@ -1567,9 +1679,9 @@ html:not(.m) .bk .credit{position:static;margin:8px 16px}
 .cs-ways3 b{display:block;margin-top:12px;font-size:20px;font-weight:600;color:#fff}
 .cs-ways3 p{margin-top:8px;font-size:15.5px;line-height:1.5;color:var(--w2);max-width:34ch}
 @media(max-aspect-ratio:13/10){
-  .cs-scene .pin{--fw:min(calc(100vw - 24px),calc((100svh - 400px)*1.3953));--ft:max(78px,calc(50% - (var(--fw)*.71667 + 290px)/2))}
-  .cs-frame{left:50%;top:var(--ft);transform:translateX(-50%) perspective(1900px) rotateX(calc(var(--tilt,0)*10deg)) scale(calc(1 - var(--tilt,0)*.05));border-radius:12px}
-  .cs-txt,.m .cs-txt{left:16px;right:16px;width:auto;top:calc(var(--ft) + var(--fw)*.71667 + 26px);bottom:auto;transform:none;height:264px}
+  .cs-scene .pin{--fw:min(calc(100vw - 40px),calc((100svh - 410px)*1.5));--ft:max(78px,calc(50% - (var(--fw)*.67 + 290px)/2))}
+  .cs-frame{left:50%;top:var(--ft);transform:translateX(-50%) perspective(1900px) rotateX(calc(var(--tilt,0)*10deg)) scale(calc(1 - var(--tilt,0)*.05))}
+  .cs-txt,.m .cs-txt{left:16px;right:16px;width:auto;top:calc(var(--ft) + var(--fw)*.67 + 30px);bottom:auto;transform:none;height:264px}
   .m .cs-step{top:0;bottom:auto;transform:translateY(calc(var(--d,0)*50px))}
   .cs-step{padding:0}
   .cs-step .h{font-size:clamp(34px,9.6vw,52px)}
@@ -1581,7 +1693,7 @@ html:not(.m) .bk .credit{position:static;margin:8px 16px}
   .cs-loop li+li::before{display:none}
 }
 html:not(.m) .cs-scene .pin{min-height:0;height:auto;padding:70px 16px 30px}
-html:not(.m) .cs-frame{position:relative;left:auto;top:auto;transform:none;margin:0 auto 28px;width:min(100%,1100px);height:auto;aspect-ratio:1200/860}
+html:not(.m) .cs-frame{position:relative;left:auto;top:auto;transform:none;margin:0 auto 60px;--fw:min(100vw - 40px,1100px);width:var(--fw);height:calc(var(--fw)*.6282)}
 html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;margin:0 auto}
 
 /* ---------- Coach ---------- */
@@ -2379,11 +2491,11 @@ footer{background:var(--g)}
   <div class="scene cs-scene" data-scene data-steps=".cs-step" id="csScene">
     <div class="pin">
       <figure class="cs-frame" id="csFrame" aria-label="A coach's Squad board: five athletes with their latest clip, key angles, measured CdA and score, a list of clips to review ordered by race date, and one clip opened with Flapp's draft of the report, edited by the coach and approved">
-        <div class="cs-cam" id="csCam">
-<div class="cs-board" id="csBoard" aria-hidden="true">
-  <div class="cb-head"><svg class="cb-logo" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#17335F"/><path d="M10 34 24 11l14 23h-7L24 22l-7 12z" fill="#fff"/><rect x="10" y="37" width="28" height="3" fill="#F1553F"/></svg><div><i>Rivers Endurance</i><b>Squad</b></div>
+        <div class="cs-screen" id="csScreen"><div class="cs-cam" id="csCam">
+<div class="cs-board" id="csBoard" aria-hidden="true"><div class="cb-side"><p class="cb-wm"><span class="wm-tile"><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg></span>Flapp</p><p class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 5.6M18 14c2 .7 3 2.6 3 6"/></svg>Squad</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg>Progress</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>History</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5v16h4M15 4h4v16h-4"/></svg>Compare</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9l2 7"/></svg>Profiles</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/></svg>Athletes</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v5h16v-5"/></svg>Upload several clips</p><p class="cb-an"><i></i>Analyze</p><div class="cb-sfoot"><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12 12 3h8v8l-9 9z"/><circle cx="16" cy="8" r="1.4"/></svg>Pricing</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z"/></svg>Academy</p><span>Coach<em>alex</em></span></div></div><div class="cb-main">
+  <div class="cb-head"><div><i><b></b>Monday, November 16</i><b>Squad</b></div>
     <p class="cb-pills"><span class="on">Everyone <i>5</i></span><span>Long course <i>2</i></span><span>Run group <i>2</i></span></p>
-    <em>Mon · Nov 16</em></div>
+    <em class="cb-act">Analyze a clip</em></div>
   <div class="cb-tiles">
     <div><b>5</b><i>Athletes</i></div><div class="hot"><b>4</b><i>To review</i></div><div><b>6</b><i>Clips · 30 days</i></div><div><b>2</b><i>Races this month</i></div>
     <div class="cb-ways"><i>How the clips came in</i><p><span><b>1</b> their own account</span><span><b>2</b> your link</span><span><b>3</b> your camera</span></p></div>
@@ -2397,8 +2509,8 @@ footer{background:var(--g)}
     <div class="cb-k"><span>Jonas</span><i class="cb-kbar"><i class="all"></i><i class="mid"></i><i class="med"></i><i class="you" style="left:62.0%"></i></i><b>22°</b></div><div class="cb-k"><span>Maya</span><i class="cb-kbar"><i class="all"></i><i class="mid"></i><i class="med"></i><i class="you" style="left:59.5%"></i></i><b>22°</b></div>
   </div>
   <div class="cb-panel cb-table">
-    <div class="cb-th"><span style="left:126px">Athlete</span><span style="left:366px">Key readings · change since last clip</span><span style="left:640px">CdA</span><span style="left:728px">Score</span></div>
-    <div class="cb-row" data-k="jonas" style="top:36px;height:120px"><img src="media/v3/cs-t-jonas.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Jonas Weber</b><span>TT · race week</span><span class="cb-race hot">Ironman Arizona · 5 days</span></div><div class="cb-rds"><span class="cb-rd bad"><i>Knee TDC</i><b>82.3°</b></span><span class="cb-rd "><i>Trunk</i><b>22.4°</b></span><span class="cb-rd "><i>Hip TDC</i><b>57.9°</b></span></div><div class="cb-cda"><i>Field test</i><b>0.238</b></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:123.0 138.2"/><text x="27" y="32.5">89</text></svg></div><div class="cb-row" data-k="priya" style="top:156px;height:120px"><img src="media/v3/cs-t-priya.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Priya Nair</b><u>linked</u><span>Run · her own account</span><span class="cb-race warm">Victoria Half · 19 days</span></div><div class="cb-rds"><span class="cb-rd "><i>Shin</i><b>−5.0°</b></span><span class="cb-rd "><i>Knee</i><b>156.7°</b></span><span class="cb-rd warn"><i>Trunk</i><b>−3.0°</b></span></div><div class="cb-cda"><s>-</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:136.8 138.2"/><text x="27" y="32.5">99</text></svg></div><div class="cb-row" data-k="maya" style="top:276px;height:120px"><img src="media/v3/cs-t-maya.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Maya Chen</b><span>TT · lower since Oct 13</span><span class="cb-race ">70.3 Oceanside · 20 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee TDC</i><b>71.4°</b><em>▼6</em></span><span class="cb-rd "><i>Trunk</i><b>21.9°</b><em>▼8</em></span><span class="cb-rd "><i>Hip TDC</i><b>57.4°</b><em>▼10</em></span></div><div class="cb-cda"><i>Field test</i><b>0.249</b></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:136.8 138.2"/><text x="27" y="32.5">99</text></svg></div><div class="cb-row" data-k="sam" style="top:396px;height:120px"><img src="media/v3/cs-t-sam.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Sam Okafor</b><span>Road · first gran fondo</span><span class="cb-race ">Whistler Gran Fondo · 43 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Trunk</i><b>37.3°</b></span><span class="cb-rd "><i>Elbow</i><b>149.7°</b></span><span class="cb-rd "><i>Shoulder</i><b>73.2°</b></span></div><div class="cb-cda"><s>-</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:138.2 138.2"/><text x="27" y="32.5">100</text></svg></div><div class="cb-row" data-k="tom" style="top:516px;height:120px"><img src="media/v3/cs-t-tom.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Tom Reid</b><span>Run · back from a knee niggle</span><span class="cb-race ">Vancouver Marathon · 24 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Shin</i><b>−8.1°</b></span><span class="cb-rd bad"><i>Hip</i><b>129.1°</b></span><span class="cb-rd warn"><i>Trunk</i><b>12.2°</b></span></div><div class="cb-cda"><s>-</s></div><svg class="cb-ring" viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="22"/><circle class="v" cx="27" cy="27" r="22" style="stroke:#6BF08A;stroke-dasharray:125.8 138.2"/><text x="27" y="32.5">91</text></svg></div>
+    <div class="cb-th"><span style="left:126px">Athlete</span><span style="left:336px">Key readings · change since last clip</span><span style="left:672px">CdA</span><span style="right:22px">Score</span></div>
+    <div class="cb-row new" data-k="jonas" style="top:36px;height:120px"><img src="media/v3/cs-t-jonas.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Jonas Weber</b><span>TT · race week</span><span class="cb-race hot">Ironman Arizona · 5 days</span></div><div class="cb-rds"><span class="cb-rd bad"><i>Knee TDC</i><b>82.3°</b></span><span class="cb-rd "><i>Trunk</i><b>22.4°</b></span><span class="cb-rd "><i>Hip TDC</i><b>57.9°</b></span></div><div class="cb-cda"><i>Field test</i><b>0.238</b></div><b class="cb-sc">89</b></div><div class="cb-row new" data-k="priya" style="top:156px;height:120px"><img src="media/v3/cs-t-priya.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Priya Nair</b><u>linked</u><span>Run · her own account</span><span class="cb-race warm">Victoria Half · 19 days</span></div><div class="cb-rds"><span class="cb-rd "><i>Shin</i><b>−5.0°</b></span><span class="cb-rd "><i>Knee</i><b>156.7°</b></span><span class="cb-rd warn"><i>Trunk</i><b>−3.0°</b></span></div><div class="cb-cda"><s>-</s></div><b class="cb-sc">99</b></div><div class="cb-row new" data-k="maya" style="top:276px;height:120px"><img src="media/v3/cs-t-maya.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Maya Chen</b><span>TT · lower since Oct 13</span><span class="cb-race ">70.3 Oceanside · 20 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee TDC</i><b>71.4°</b><em>▼6</em></span><span class="cb-rd "><i>Trunk</i><b>21.9°</b><em>▼8</em></span><span class="cb-rd "><i>Hip TDC</i><b>57.4°</b><em>▼10</em></span></div><div class="cb-cda"><i>Field test</i><b>0.249</b></div><b class="cb-sc">99</b></div><div class="cb-row" data-k="sam" style="top:396px;height:120px"><img src="media/v3/cs-t-sam.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Sam Okafor</b><span>Road · first gran fondo</span><span class="cb-race ">Whistler Gran Fondo · 43 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Trunk</i><b>37.3°</b></span><span class="cb-rd "><i>Elbow</i><b>149.7°</b></span><span class="cb-rd "><i>Shoulder</i><b>73.2°</b></span></div><div class="cb-cda"><s>-</s></div><b class="cb-sc">100</b></div><div class="cb-row new" data-k="tom" style="top:516px;height:120px"><img src="media/v3/cs-t-tom.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Tom Reid</b><span>Run · back from a knee niggle</span><span class="cb-race ">Vancouver Marathon · 24 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Shin</i><b>−8.1°</b></span><span class="cb-rd bad"><i>Hip</i><b>129.1°</b></span><span class="cb-rd warn"><i>Trunk</i><b>12.2°</b></span></div><div class="cb-cda"><s>-</s></div><b class="cb-sc">91</b></div>
   </div>
   <div class="cs-setups">
     <div class="st-head"><div><b>Maya Chen</b><i>X-Lab TT · setup log · same test road · one change at a time</i></div><em>70.3 Oceanside · 20 weeks</em></div>
@@ -2432,8 +2544,8 @@ footer{background:var(--g)}
     </div>
     <div class="cd-phone"><img src="media/v3/coach-report.webp" width="780" height="1320" alt="" loading="lazy"></div>
   </div>
-</div>
-        </div>
+</div></div>
+        </div></div>
       </figure>
       <div class="cs-txt">
         <div class="cs-step on"><p class="kick"><b class="cs-new">New</b>For coaches and bike fitters</p><h2 class="h">Every change,<br><span class="accent">proven</span></h2><p class="ln">Their position, measured. Their drag, measured by you. One change at a time, for everyone you coach</p></div>
@@ -3560,8 +3672,8 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   /* The coaches' board: its own camera. [x, y of the board, zoom, tilt]. */
   var csCam=document.getElementById('csCam'), csScene=csCam&&csCam.closest('[data-scene]'), csFrame=document.getElementById('csFrame');
-  var CS_WIDE=[[.5,.5,1,1],[.2,.42,2.3,0],[.6,.512,1.2,0],[.6,.512,1.2,0],[.5,.5,1,.55]];
-  var CS_TALL=[[.5,.5,1,1],[.17,.4,3.2,0],[.82,.56,2.3,0],[.8,.47,2.2,0],[.5,.5,1,.55]];
+  var CS_WIDE=[[.5,.5,1,1],[.36,.42,2.3,0],[.657,.512,1.2,0],[.657,.512,1.2,0],[.5,.5,1,.55]];
+  var CS_TALL=[[.5,.5,1,1],[.31,.4,3.2,0],[.846,.56,2.3,0],[.829,.47,2.2,0],[.5,.5,1,.55]];
   function moveCs(p){
     var S=innerWidth/innerHeight<1.3?CS_TALL:CS_WIDE;
     var pos=Math.min(1,p/.88)*(S.length-1), a=Math.min(S.length-2,Math.floor(pos));
@@ -3734,9 +3846,10 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 (function(){
   var f=document.getElementById('csFrame'), b=document.getElementById('csBoard');
   if(!f||!b) return;
-  function fit(){ b.style.setProperty('--bs',(f.clientWidth/1200).toFixed(4)); }
+  var s=document.getElementById('csScreen')||f;
+  function fit(){ b.style.setProperty('--bs',(s.clientWidth/1400).toFixed(4)); }
   fit(); addEventListener('resize',fit); addEventListener('load',fit);
-  if('ResizeObserver' in window) new ResizeObserver(fit).observe(f);
+  if('ResizeObserver' in window) new ResizeObserver(fit).observe(s);
 })();
 
 /* The swim block of the price list belongs to the swim chapter on this page. */
