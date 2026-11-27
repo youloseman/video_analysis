@@ -631,13 +631,12 @@ COMPARE: tuple[tuple[str, tuple[Row, ...]], ...] = (
 # The human add-ons, said as when to take each and what arrives.
 COACH_TITLE = "A pro triathlete watches your clip"
 # Each tile: a picture, one line, price and time, one button.
-COACH_NOTES_LINE = "The first fix and 3 short notes, inside your report"
-COACH_EXPERT_LINE = "What to fix, in what order, for 4 weeks. Drills, as a PDF"
+COACH_NOTES_LINES = ("The first thing to change, plus 3 short notes", "Inside your report")
+COACH_EXPERT_LINES = ("What to fix, in what order, for 4 weeks", "Drills, in a PDF to keep")
 # Who writes them. A name and verifiable results, nothing added.
 COACH_BY = "Bogdan Kovalenko"
 COACH_BY_LINE = "Pro triathlete · 2nd at Challenge Gunsan 2026 · Kazakhstan's top-ranked pro (PTO)"
 SAMPLE_REVIEW_PDF = "/media/expert-review-sample.pdf"
-SAMPLE_REVIEW_PAGES = ("/media/expert-review-sample-p1.webp", "/media/expert-review-sample-p2.webp")
 SUPPORT_EMAIL = "support@getflapp.com"
 
 _TIERS = ("starter", "enthusiast", "full")
@@ -898,36 +897,31 @@ def _coach(mode: str) -> str:
                     f"{usd(REVIEW_BUMP_AMOUNT).replace('US$', '')} for members</small>")
         open_pdf = f'href="{SAMPLE_REVIEW_PDF}" target="_blank" rel="noopener"'
     n_price = usd(notes.prices[0].amount)
-    # The notes picture: the report frame with three numbered notes pinned to
-    # the joints a coach would talk about (shoulder, elbow, hip on that frame).
-    pins = "".join(f'<i class="pr-tpin" style="left:{x}%;top:{y}%">{n}</i>'
-                   for n, x, y in ((1, 67.9, 59.8), (2, 40.1, 31.4), (3, 19.5, 64.8)))
-    notes_vis = (f'<div class="pr-tvis pr-tvis-notes" aria-hidden="true">{pins}'
-                 '<span class="pr-bub"><b>1</b><i></i><i></i></span></div>')
-    pages = "".join(f'<img src="{src}" alt="" width="300" height="263" loading="lazy">'
-                    for src in SAMPLE_REVIEW_PAGES)
-    review_vis = (f'<a class="pr-tvis pr-tvis-pdf" {open_pdf} aria-label="Open a sample Expert Review PDF">'
-                  f'<span class="pr-cpages">{pages}</span></a>')
-    tiles = (
-        '<div class="pr-cgrid">'
-        f'<article class="pr-tile">{notes_vis}'
-        f'<h4 class="pr-tname">Coach Notes</h4><p class="pr-tline">{COACH_NOTES_LINE}</p>'
-        f'<p class="pr-tprice">{n_price}<span> · ready in 72 hours</span></p>'
-        f'<div class="pr-tcta">{n_cta}</div><small class="pr-tsub">{n_sub}</small></article>'
-        f'<article class="pr-tile pr-tile-main">{review_vis}'
-        f'<h4 class="pr-tname">Expert Review</h4><p class="pr-tline">{COACH_EXPERT_LINE}</p>'
-        f'<p class="pr-tprice">{e_price}<span> · ready in 5 days</span></p>{e_member}'
-        f'<div class="pr-tcta">{e_cta}<a class="pr-tlink" {open_pdf}>See a sample ›</a></div>'
-        f'<small class="pr-tsub pr-good-sub">{e_sub}</small></article>'
+
+    def lines(items: tuple[str, ...]) -> str:
+        return "".join(f'<p class="pr-ccline">{t}</p>' for t in items)
+
+    cards = (
+        '<div class="pr-ccgrid">'
+        '<article class="pr-ccard">'
+        f'<div class="pr-cctop"><h4 class="pr-ccname">Coach Notes</h4><b class="pr-ccprice">{n_price}</b></div>'
+        f'{lines(COACH_NOTES_LINES)}<span class="pr-ccbadge">Ready in 72 hours</span>'
+        f'<div class="pr-cccta">{n_cta}</div><small class="pr-ccsub">{n_sub}</small></article>'
+        '<article class="pr-ccard pr-ccard-main">'
+        f'<div class="pr-cctop"><h4 class="pr-ccname">Expert Review</h4>'
+        f'<span class="pr-ccpr"><b class="pr-ccprice">{e_price}</b>{e_member}</span></div>'
+        f'{lines(COACH_EXPERT_LINES)}<span class="pr-ccbadge">Ready in 5 days</span>'
+        f'<div class="pr-cccta">{e_cta}<a class="pr-cclink" {open_pdf}>See sample PDF →</a></div>'
+        f'<small class="pr-ccsub pr-good-sub">{e_sub}</small></article>'
         '</div>'
     )
     return (
         '<section class="pr-coach" aria-label="Advice from a person">'
-        '<div class="pr-chead"><div><p class="pr-eyebrow">Optional · on top of any plan · a person, not AI</p>'
+        '<div class="pr-cohead"><div><p class="pr-eyebrow">Optional · on top of any plan · a person, not AI</p>'
         f'<h3 class="pr-ctitle">{COACH_TITLE}</h3></div>'
         '<p class="pr-cby"><span class="pr-bk" aria-hidden="true">BK</span>'
         f'<span><b>{COACH_BY}</b><small>{COACH_BY_LINE}</small></span></p></div>'
-        f'{tiles}</section>'
+        f'{cards}</section>'
     )
 
 
@@ -1414,39 +1408,29 @@ PRICING_CSS = """
 .pr-cname{display:flex;align-items:baseline;gap:10px;white-space:nowrap;font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:24px;color:var(--c-head)}
 .pr-cname span{font:inherit}
 .pr-good-sub{color:var(--st-good-fill)!important;font-weight:600!important}
-.pr-cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.pr-tile{text-align:left;display:grid;grid-template-columns:42% minmax(0,1fr);grid-template-rows:repeat(6,auto) 1fr;column-gap:20px;row-gap:4px;align-items:start;background:var(--c-panel);border-radius:20px;padding:14px 20px 14px 14px}
-.pr-tile>.pr-tvis{grid-column:1;grid-row:1/-1;align-self:stretch}
-.pr-tile>:not(.pr-tvis){grid-column:2}
-.pr-tvis{position:relative;display:block;width:100%;min-height:170px;border-radius:14px;overflow:hidden;isolation:isolate}
-.pr-tvis-notes{background:#0B0E14}
-.pr-tvis-notes::before{content:"";position:absolute;inset:-6px;z-index:-1;background:url(/media/v3/report-tt.webp) 50% 40%/175% auto no-repeat;filter:blur(2px) brightness(.5) saturate(.8)}
-.pr-tpin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--c-coral-btn);color:#fff;font:800 13px/26px var(--f-body);font-style:normal;text-align:center;box-shadow:0 0 0 4px rgba(241,85,63,.28),0 6px 16px rgba(0,0,0,.4)}
-.pr-bub{position:absolute;right:10px;top:10px;display:grid;grid-template-columns:22px 1fr;grid-template-rows:auto auto;gap:6px 10px;align-items:center;width:52%;padding:9px 11px;border-radius:11px;background:rgba(255,255,255,.94);box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.pr-bub b{grid-row:1/3;width:22px;height:22px;border-radius:50%;background:var(--c-coral-btn);color:#fff;font:800 12px/22px var(--f-body);text-align:center}
-.pr-bub i{display:block;height:7px;border-radius:9px;background:#C9D1DE}
-.pr-bub i+i{width:64%}
-.pr-tvis-pdf{display:flex;align-items:center;justify-content:center;background:radial-gradient(70% 90% at 50% 100%,rgba(241,85,63,.22),transparent 70%),radial-gradient(60% 80% at 50% 0%,rgba(61,123,240,.2),transparent 70%),#0B0E14}
-.pr-tvis-pdf .pr-cpages{position:relative;display:block;width:150px;height:130px;margin-top:34px}
-.pr-tvis-pdf .pr-cpages img{position:absolute;top:0;width:104px;height:auto;border-radius:5px;box-shadow:0 14px 34px rgba(0,0,0,.5);transition:transform .35s}
-.pr-tvis-pdf .pr-cpages img:first-child{left:0;z-index:2;transform:rotate(-6deg)}
-.pr-tvis-pdf .pr-cpages img:last-child{right:0;top:10px;transform:rotate(6deg)}
-.pr-tvis-pdf:hover .pr-cpages img:first-child{transform:rotate(-9deg) translate(-6px,-6px)}
-.pr-tvis-pdf:hover .pr-cpages img:last-child{transform:rotate(9deg) translate(6px,-2px)}
-.pr-tname{margin:4px 0 0;font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:22px;line-height:1.1;color:var(--c-head)}
-.pr-tline{margin:0;font-size:14px;line-height:1.4;color:var(--c-ink-soft)}
-.pr-tprice{margin:4px 0 0;font-weight:700;font-size:16px;color:var(--c-head)}
-.pr-tprice span{font-weight:500;font-size:13px;color:var(--c-ink-soft)}
-.pr-tile .pr-cmember{margin:0}
-.pr-tcta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:8px}
-.pr-tcta .pr-btn-s{min-height:36px;padding:7px 16px;font-size:13.5px}
-.pr-tlink{font-weight:700;font-size:14px;color:var(--c-head);text-decoration:none}
-.pr-tlink:hover{text-decoration:underline}
-.pr-tsub{font-size:11.5px;line-height:1.45;color:var(--c-ink-faint)}
-.pr-tsub.pr-good-sub{font-size:11.5px!important}
-.pr-chead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 32px;flex-wrap:wrap}
+.pr-ccgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pr-ccard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:var(--c-bg);border:1px solid var(--c-line);border-radius:16px;padding:22px 24px}
+.pr-ccard-main{border-color:color-mix(in srgb,var(--c-coral-btn) 40%,var(--c-line))}
+.pr-cctop{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;width:100%;margin-bottom:10px}
+.pr-ccname{margin:2px 0 0;font:700 19px/1.2 var(--f-body);color:var(--c-head)}
+.pr-ccpr{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.pr-ccprice{font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:34px;line-height:1;color:var(--c-head)}
+.pr-ccpr .pr-cmember{margin:0;text-align:right}
+.pr-ccline{margin:0;font-size:15px;line-height:1.45;color:var(--c-ink-soft)}
+.pr-ccbadge{margin-top:10px;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--c-line);font:500 12px var(--f-mono);letter-spacing:.04em;color:var(--c-ink-soft)}
+.pr-ccbadge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--st-good-fill)}
+.pr-cccta{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin-top:auto;padding-top:18px}
+.pr-cclink{font-weight:700;font-size:14px;color:var(--c-head);text-decoration:none;white-space:nowrap}
+.pr-cclink:hover{text-decoration:underline;text-underline-offset:3px}
+.pr-ccsub{margin-top:8px;font-size:12px;line-height:1.45;color:var(--c-ink-faint)}
+.pr-ccsub.pr-good-sub{font-size:12px!important}
+.pr-cohead{display:flex;align-items:center;justify-content:space-between;gap:14px 32px;flex-wrap:wrap}
 .pr-ctitle{margin:4px 0 0;font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:26px;line-height:1.1;color:var(--c-head)}
-.pr-cby{display:flex;align-items:center;gap:10px;margin:0;max-width:430px}
+/* the coach, on a dark glass plate so the line does not hang in the air */
+.pr-cby{display:flex;align-items:center;gap:12px;margin:0;max-width:460px;padding:10px 16px 10px 10px;border-radius:14px;
+  background:color-mix(in srgb,var(--c-panel) 70%,transparent);border:1px solid rgba(255,255,255,.1);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 10px 30px rgba(3,10,24,.25)}
+.pr-cby .pr-bk{width:44px;height:44px;font-size:14px}
 .pr-cby b{display:block;font-size:14px;color:var(--c-head)}
 .pr-cby small{display:block;font-size:12.5px;line-height:1.4;color:var(--c-ink-soft)}
 .pr-bk{width:32px;height:32px;flex:none;border-radius:999px;background:var(--c-brand-navy);color:#fff;display:flex;align-items:center;justify-content:center;font:italic 900 12px var(--f-brand)}
@@ -1506,10 +1490,9 @@ PRICING_CSS = """
 /* Last, so it wins over the defaults above. */
 @container (max-width:760px){
   .pr-desk{display:none}
-  .pr-cgrid{grid-template-columns:1fr}
-  .pr-tile{grid-template-columns:1fr;padding:12px 14px 16px}
-  .pr-tile>.pr-tvis,.pr-tile>:not(.pr-tvis){grid-column:1;grid-row:auto}
-  .pr-tvis{min-height:0;aspect-ratio:16/8;margin-bottom:6px}
+  .pr-ccgrid{grid-template-columns:1fr}
+  .pr-ccard{padding:18px}
+  .pr-ccprice{font-size:28px}
   .pr-ctitle{font-size:22px}
   .pr-mob{display:flex}
   .pr-h2{font-size:26px}
