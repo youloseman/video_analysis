@@ -576,6 +576,7 @@ class Row:
 
 _E_LIMIT = tier_limit("enthusiast")[0]
 _F_LIMIT = tier_limit("full")[0]
+_S_LIMIT = tier_limit("starter")[0]
 
 COMPARE: tuple[tuple[str, tuple[Row, ...]], ...] = (
     ("What's off and what to change", (
@@ -585,7 +586,8 @@ COMPARE: tuple[tuple[str, tuple[Row, ...]], ...] = (
             Cell("<b>Every clip</b>", f"up to <b>{_E_LIMIT}</b> clips a month"),
             Cell("<b>Every clip</b>", f"up to <b>{_F_LIMIT}</b> clips a month"),
         )),
-        Row("Score and angles", "", ("Score on every clip", YES, YES)),
+        Row("Score and angles", "", (
+            Cell("Score on every clip", f"up to <b>{_S_LIMIT}</b> clips a month"), YES, YES)),
         Row("Overlay video, frame by frame", "", (NO, YES, YES)),
         Row("AI coach notes and tips to improve", "", (
                 "Notes only",
