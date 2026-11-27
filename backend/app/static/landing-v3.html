@@ -991,8 +991,10 @@ html:not(.m) .rp-frame img{height:auto;aspect-ratio:720/820}
    row explanations and the table notes are off, the top rule is the brand's. */
 .pricing.nv{padding-top:clamp(56px,8svh,88px);padding-bottom:clamp(40px,6svh,72px)}
 .pricing .pr{margin-top:0;gap:16px}
-.pricing .pr-tablewrap{position:relative;padding:0 20px 8px;border-radius:14px 14px 0 0}
-.pricing .pr-tablewrap::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:3px 3px 0 0;background:var(--g-speed);filter:brightness(1.35) saturate(1.1)}
+.pricing .pr-tablewrap{--tsh:rgba(0,0,0,.55);position:relative;padding:0 20px 8px;border-radius:14px;
+  box-shadow:0 0 0 1px var(--trg,rgba(150,185,255,.07)),0 28px 70px -18px var(--tsh),0 10px 24px -10px var(--tsh)}
+/* the rule sits above the column heads (they are positioned), so it runs unbroken */
+.pricing .pr-tablewrap::before{content:"";position:absolute;z-index:4;left:0;right:0;top:0;height:3px;border-radius:14px 14px 0 0;background:var(--g-speed);filter:brightness(1.35) saturate(1.1);pointer-events:none}
 .pricing .pr-table{border-top:0}
 .pricing .pr-table th,.pricing .pr-table td{padding:5px 14px;line-height:1.3;vertical-align:middle}
 .pricing .pr-table thead th{padding:12px 12px 10px;vertical-align:bottom}
@@ -1023,10 +1025,12 @@ html:not(.m) .rp-frame img{height:auto;aspect-ratio:720/820}
   .m .pr-scene>.pr-pin{position:sticky;top:0;height:100svh;box-sizing:border-box;padding-top:var(--pt,96px)}
   .m .pr-scene .pr-table tbody th,.m .pr-scene .pr-table tbody td{padding-top:4px;padding-bottom:4px}
   .m .pr-scene .pr-desk{transform:translateY(calc((1 - var(--u,1))*var(--dy,0px)))}
-  .m .pr-scene .pr-tablewrap{background:color-mix(in srgb,var(--c-bg) calc(var(--u,1)*100%),transparent)}
+  .m .pr-scene .pr-tablewrap{background:color-mix(in srgb,var(--c-bg) calc(var(--u,1)*100%),transparent);
+    --tsh:color-mix(in srgb,rgba(0,0,0,.55) calc(var(--u,1)*100%),transparent);
+    --trg:color-mix(in srgb,rgba(150,185,255,.07) calc(var(--u,1)*100%),transparent)}
   .m .pr-scene .pr-tablewrap::before{opacity:var(--u,1)}
   /* the sheet unrolls downward with the rows, not ahead of them */
-  .m .pr-scene .pr-tablewrap{clip-path:inset(-12px -12px calc((1 - var(--sv,1))*var(--bh,0px)) -12px)}
+  .m .pr-scene .pr-tablewrap{clip-path:inset(-90px -90px calc((1 - var(--sv,1))*(var(--bh,0px) + 90px) - 90px) -90px)}
   .m .pr-scene .pr-table thead th{border-bottom-color:color-mix(in srgb,var(--c-brand-navy) calc(var(--u,1)*100%),transparent)}
   .m .pr-scene .pr-table thead th.pr-col-enthusiast{background:color-mix(in srgb,color-mix(in srgb,var(--c-ink) 4%,var(--c-bg)) calc(var(--u,1)*100%),transparent)}
   .m .pr-scene .pr-table thead th[class*="pr-col-"]{position:relative;transform:translateX(calc((1 - var(--ux,1))*var(--sx,0px)))}
