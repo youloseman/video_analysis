@@ -970,6 +970,35 @@ html:not(.m) .rp-frame img{height:auto;aspect-ratio:720/820}
 .rp-toc button[aria-current="step"] i{color:#F1553F}
 .rp-toc button[aria-current="step"] em{color:#CFE0FF}
 .rp-cta{margin-top:22px}
+/* the one change: each joint on its band, an arrow for where the change takes it */
+.fx-crop{aspect-ratio:2.5/1;border-radius:12px;background:url(media/v3/report-tt.webp) 70% 39%/135% auto no-repeat #0B0E14;border:1px solid rgba(255,255,255,.08)}
+.fx-rows{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.fx{display:grid;grid-template-columns:118px minmax(0,1fr) 190px;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.fx-m b{display:block;font-size:14px;font-weight:600;color:#fff}
+.fx-m span{display:block;margin-top:2px;font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:24px;line-height:1}
+.fx.out .fx-m span{color:#FF6B57}.fx.near .fx-m span{color:#FFC24A}.fx.ok .fx-m span{color:#6BF08A}
+.fx-bar{position:relative;display:block;height:10px;border-radius:99px;background:rgba(255,255,255,.08)}
+.fx-band{position:absolute;top:0;bottom:0;border-radius:99px;background:rgba(107,240,138,.32)}
+.fx-dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #0B0E14}
+.fx.out .fx-dot{background:#FF6B57}.fx.near .fx-dot{background:#FFC24A}
+.fx-arr{position:absolute;top:50%;left:var(--a);width:var(--w);height:0;border-top:2px dashed #CFE0FF;transform:scaleX(0);transition:transform .9s cubic-bezier(.2,.7,.2,1) .25s}
+.fx-arr[data-dir=r]{transform-origin:0 50%}.fx-arr[data-dir=l]{transform-origin:100% 50%}
+.fx-arr::after{content:"";position:absolute;top:-6px;width:0;height:0;border:5px solid transparent}
+.fx-arr[data-dir=r]::after{right:-8px;border-left:7px solid #CFE0FF}
+.fx-arr[data-dir=l]::after{left:-8px;border-right:7px solid #CFE0FF}
+.rp-stage figure.on .fx-arr,html:not(.m) .fx-arr{transform:scaleX(1)}
+.fx em{font-style:normal;font-size:13px;line-height:1.35;color:var(--w2)}
+@media(max-aspect-ratio:13/10){
+  .fx{grid-template-columns:76px minmax(0,1fr);gap:4px 10px;padding:8px 10px}
+  .fx em{grid-column:1/-1;font-size:11.5px}
+  .fx-m span{font-size:18px}
+  .fx.ok{display:none}
+  .fx-crop{aspect-ratio:3/1}
+  .rp-fix{gap:8px}
+  .rp-fix figcaption,.rp-fix .rp-next p{display:none}
+  .rp-fix .rp-next{padding:10px 12px}
+  .rp-fix .credit{font-size:10.5px;margin:0}
+}
 /* what the clip measured, under the curve */
 .cv-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .cv-stats>div{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
@@ -2225,27 +2254,19 @@ footer{background:var(--g)}
     <div class="pin">
       <div class="rp-card">
       <div class="rp-head">
-        <div class="sdlg-tabs rp-tabs" aria-label="Jump to a part of the report"><button type="button" data-k="0">Frame</button><button type="button" data-k="1">Angles</button><button type="button" data-k="2">Next</button></div>
+        <div class="sdlg-tabs rp-tabs" aria-label="Jump to a part of the report"><button type="button" data-k="0">Frame</button><button type="button" data-k="1">Angles</button><button type="button" data-k="2">Fix</button></div>
         <a class="rp-more" href="/examples">Sample reports →</a>
       </div>
       <div class="rp-stage">
         <figure class="rp-frame shotframe" role="button" tabindex="0" aria-label="Enlarge this frame"><img src="media/v3/report-tt.webp" width="1400" height="1647" loading="lazy"
              alt="A triathlete on a time-trial bike at sunset, filmed from the side, with Flapp's overlay: elbow 71 degrees in red, under the 75 to 110 degree range; shoulder 76 at the edge; knee, hip, trunk, forearm tilt and helmet height in range"></figure>
         <figure class="rp-table"><div class="rt-fix"><div class="rt-ring" role="img" aria-label="Score 89 out of 100"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="trk" cx="22" cy="22" r="19"/><circle class="arc" cx="22" cy="22" r="19" pathLength="100" style="stroke-dasharray:89 100"/></svg><b>89</b></div><div class="rt-gr"><span>B · Good</span><small>A from 90</small></div><div class="rt-ff"><span class="rt-tag">1 outside range</span><b>Elbow 71°</b><p>Out of range <span class="rt-d">-4°</span> · band 75–110° · 1 at the edge, 5 in range</p></div></div><figcaption>Measured against published ranges</figcaption><div class="rt"><div class="rt-hd" aria-hidden="true"><span>Measurement</span><span>Yours</span><span>Vs reference</span><span>Kona 2026</span><span>Status</span></div><p class="rt-grp">Needs attention · 2</p><ol><li class="out" style="--i:0"><div class="m"><svg class="rp-pm" aria-hidden="true"><use href="#pm-elbow"/></svg><b>Elbow</b></div><div class="v">71°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:26.4%;--from:50.0%"></i></i><span>75–110° <i class="q" aria-hidden="true">?</i></span></div><div class="k">84°<small>76–88</small></div><div class="s"><em>Out of range</em></div></li><li class="near" style="--i:1"><div class="m"><svg class="rp-pm" aria-hidden="true"><use href="#pm-shoulder"/></svg><b>Shoulder</b></div><div class="v">76°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:22.3%;--from:50.0%"></i></i><span>80–100° <i class="q" aria-hidden="true">?</i></span></div><div class="k">88°<small>83–92</small></div><div class="s"><em>Borderline</em></div></li></ol><p class="rt-grp">In range · 5</p><ol><li class="ok" style="--i:2"><div class="m"><svg class="rp-pm" aria-hidden="true"><use href="#pm-knee_tdc"/></svg><b>Knee · top</b></div><div class="v">68°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:57.4%;--from:50.0%"></i></i><span>60–72° <i class="q" aria-hidden="true">?</i></span></div><div class="k">-</div><div class="s"><em>In range</em></div></li><li class="ok" style="--i:3"><div class="m"><svg class="rp-pm" aria-hidden="true"><use href="#pm-hip_tdc"/></svg><b>Hip · top</b></div><div class="v">53°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:55.1%;--from:50.0%"></i></i><span>42–60° <i class="q" aria-hidden="true">?</i></span></div><div class="k">-</div><div class="s"><em>In range</em></div></li><li class="ok" style="--i:4"><div class="m"><svg class="rp-pm" aria-hidden="true"><use href="#pm-trunk"/></svg><b>Trunk</b></div><div class="v">19°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:46.5%;--from:50.0%"></i></i><span>15–25° <i class="q" aria-hidden="true">?</i></span></div><div class="k">20°<small>19–22</small></div><div class="s"><em>In range</em></div></li><li class="ok" style="--i:5"><div class="m"><svg class="rp-pm" aria-hidden="true"><use href="#pm-forearm"/></svg><b>Forearm tilt</b></div><div class="v">24°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:59.5%;--from:50.0%"></i></i><span>5–30° <i class="q" aria-hidden="true">?</i></span></div><div class="k">26°<small>23–28</small></div><div class="s"><em>In range</em></div></li><li class="ok" style="--i:6"><div class="m"><svg class="rp-pm" aria-hidden="true"><use href="#pm-helmet"/></svg><b>Helmet above back</b></div><div class="v">+6%</div><div class="b"><span>≤ 23%</span></div><div class="k">+18%<small>14–21</small></div><div class="s"><em>In range</em></div></li></ol><p class="rt-ng"><b>Not graded on this photo</b> · ankle, pelvic rotation</p></div></figure>
-        <figure class="rp-curve">
-          <div class="rp-next"><span class="rt-tag nx">Next</span><b>Film a 10-second clip</b><p>A photo is one instant. A side-on clip measures the whole stroke: the knee at the top and the bottom, the hip through the revolution, how steady the position is</p></div>
-          <figcaption><b>What a clip adds</b> · the knee on every stroke · target 135–145°</figcaption>
-          <svg viewBox="0 0 1000 440" role="img" aria-label="The knee angle over five pedal strokes of a real clip, with the bottom of each stroke marked against the target band">
-            <rect class="cv-band" x="0" y="73.3" width="1000" height="43.1"/>
-            <path class="cv-line" pathLength="1" d="M0.0 401.6 L8.5 391.2 L16.9 369.7 L25.4 336.0 L33.9 292.5 L42.4 242.4 L50.8 192.4 L59.3 147.9 L67.8 113.4 L76.3 91.0 L84.7 84.5 L93.2 95.7 L101.7 125.1 L110.2 169.1 L118.6 218.7 L127.1 267.4 L135.6 311.0 L144.1 349.0 L152.5 380.0 L161.0 401.6 L169.5 409.8 L178.0 402.9 L186.4 382.2 L194.9 349.8 L203.4 307.6 L211.9 258.8 L220.3 207.9 L228.8 160.9 L237.3 122.9 L245.8 97.5 L254.2 88.0 L262.7 96.6 L271.2 123.3 L279.7 163.9 L288.1 211.8 L296.6 259.7 L305.1 303.2 L313.6 340.8 L322.0 368.2 L330.5 395.6 L339.0 406.3 L347.5 401.2 L355.9 380.9 L364.4 348.1 L372.9 306.7 L381.4 257.9 L389.8 206.6 L398.3 158.3 L406.8 118.6 L415.3 93.1 L423.7 84.1 L432.2 93.6 L440.7 121.6 L449.2 165.6 L457.6 217.0 L466.1 265.7 L474.6 305.0 L483.1 350.9 L491.5 373.9 L500.0 385.4 L508.5 396.9 L516.9 385.8 L525.4 374.8 L533.9 340.8 L542.4 297.2 L550.8 249.3 L559.3 201.4 L567.8 157.9 L576.3 122.0 L584.7 97.9 L593.2 89.3 L601.7 98.8 L610.2 126.8 L618.6 169.5 L627.1 219.5 L635.6 269.6 L644.1 314.9 L652.5 353.7 L661.0 383.9 L669.5 403.3 L678.0 407.6 L686.4 396.4 L694.9 370.5 L703.4 334.3 L711.9 290.3 L720.3 241.5 L728.8 191.5 L737.3 145.3 L745.8 108.2 L754.2 85.8 L762.7 81.5 L771.2 97.5 L779.7 132.4 L788.1 181.1 L796.6 234.6 L805.1 285.5 L813.6 329.1 L822.0 364.5 L830.5 391.7 L839.0 406.8 L847.5 406.8 L855.9 391.2 L864.4 362.3 L872.9 323.9 L881.4 279.5 L889.8 231.2 L898.3 182.4 L906.8 138.4 L915.3 104.4 L923.7 85.8 L932.2 87.1 L940.7 109.5 L949.2 149.7 L957.6 200.6 L966.1 251.9 L974.6 296.3 L983.1 344.2 L991.5 368.2 L1000.0 392.1"/>
-            <g class="cv-dot" style="--o:0.1"><circle cx="84.7" cy="84.5" r="6"/><text x="84.7" y="68.5">142°</text></g><g class="cv-dot" style="--o:0.3"><circle cx="254.2" cy="88.0" r="6"/><text x="254.2" y="72.0">142°</text></g><g class="cv-dot" style="--o:0.5"><circle cx="423.7" cy="84.1" r="6"/><text x="423.7" y="68.1">142°</text></g><g class="cv-dot" style="--o:0.7"><circle cx="593.2" cy="89.3" r="6"/><text x="593.2" y="73.3">141°</text></g><g class="cv-dot" style="--o:0.9"><circle cx="762.7" cy="81.5" r="6"/><text x="762.7" y="65.5">143°</text></g>
-          </svg>
-          <div class="cv-stats">
-            <div class="ok"><span>Knee · bottom</span><b>141–143°</b><small>Every stroke in 135–145°</small></div>
-            <div class="ok"><span>Knee · top</span><b>68°</b><small>In 65–75°</small></div>
-            <div class="ok"><span>Trunk</span><b>37° <em>±0.9°</em></b><small>Steady over the clip</small></div>
-          </div>
-          <p class="credit">From the analysis of a real clip, frame by frame. Not a sketch</p>
+        <figure class="rp-curve rp-fix">
+          <div class="fx-crop" role="img" aria-label="The same frame, closer on the arms: elbow 71 degrees in red, shoulder 76 at the edge"></div>
+          <div class="rp-next"><span class="rt-tag nx">The one change</span><b>A longer reach</b><p>Pads or extensions a step forward. One move for both rows the report flagged</p></div>
+          <figcaption><b>What it moves</b> · the fitting rule the report's coach works from</figcaption>
+          <ol class="fx-rows"><li class="fx out"><div class="fx-m"><b>Elbow</b><span>71°</span></div><i class="fx-bar"><i class="fx-band" style="left:31.2%;width:43.8%"></i><i class="fx-arr" style="--a:26.2%;--w:11.2%" data-dir="r"></i><i class="fx-dot" style="left:26.2%"></i></i><em>Opens toward 75–110°</em></li><li class="fx near"><div class="fx-m"><b>Shoulder</b><span>76°</span></div><i class="fx-bar"><i class="fx-band" style="left:40.0%;width:40.0%"></i><i class="fx-arr" style="--a:32.0%;--w:16.0%" data-dir="r"></i><i class="fx-dot" style="left:32.0%"></i></i><em>Opens toward 80–100°</em></li><li class="fx ok"><div class="fx-m"><b>Trunk</b><span>19°</span></div><i class="fx-bar"><i class="fx-band" style="left:25.0%;width:25.0%"></i><i class="fx-arr" style="--a:28.7%;--w:6.3%" data-dir="l"></i><i class="fx-dot" style="left:35.0%"></i></i><em>A little lower, still in 15–25°</em></li></ol>
+          <p class="credit">Directions, not promises: how far each joint moves is what the next clip measures</p>
         </figure>
       </div>
       </div>
@@ -2255,13 +2276,13 @@ footer{background:var(--g)}
           <ol>
             <li><button type="button" data-k="0"><i>01</i><span>The score</span><em>89/100</em></button></li>
             <li><button type="button" data-k="1"><i>02</i><span>What to fix</span><em>Elbow 71°</em></button></li>
-            <li><button type="button" data-k="2"><i>03</i><span>What next</span><em>Film a clip</em></button></li>
+            <li><button type="button" data-k="2"><i>03</i><span>The one change</span><em>Longer reach</em></button></li>
           </ol>
         </nav>
         <div class="rp-steps">
         <div class="rp-step on"><p class="kick">A real report</p><div class="big">89<small> / 100</small></div><p class="ln">One photo, every angle on it, against the ranges fitters use</p></div>
         <div class="rp-step"><p class="kick">Every joint vs its source</p><div class="big">1 to fix</div><p class="ln">The elbow, under its range. One more at the edge, five in range</p></div>
-        <div class="rp-step"><p class="kick">Then film a clip</p><div class="big">Every stroke</div><p class="ln">The knee within 2° on every stroke, the trunk barely moving. No single photo shows that</p><a class="btn btn-primary rp-cta" href="/app">Analyze your clip →</a></div>
+        <div class="rp-step"><p class="kick">The one change</p><div class="big">1 move</div><p class="ln">A longer reach opens the elbow and the shoulder together. Change it, film again, and the next report shows what moved</p><a class="btn btn-primary rp-cta" href="/app">Analyze your clip →</a></div>
         </div>
       </div>
     </div>
