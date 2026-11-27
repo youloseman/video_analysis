@@ -1002,44 +1002,39 @@ def _coach_plan(mode: str) -> str:
     kept = "kept a year" if keep and keep >= 365 else f"kept {keep} days"
     saved = round((1 - COACH_PLAN_YEAR / (COACH_PLAN_MONTH * 12)) * 100)
     per_client = COACH_PLAN_MONTH / seats / 100
-    full_m = _prices(CARD_BY_ID["full"])[1].amount
-    ent_m = _prices(CARD_BY_ID["enthusiast"])[1].amount
-    feats = (
-        ("Squad", "who to review, who races next, what changed"),
-        (f"{seats} clients you film for", "athletes on their own plan link in and use no seat"),
-        (f"{clips} clips a {per}", kept),
-        ("A link for clients", "they film and send, no account"),
-        ("A whole session at once", "drop the clips in together"),
-        ("Your note on every report", "by email and in the app"),
-        ("Your name and logo", "on the report page and the PDF"),
-        ("Measured CdA", "your field tests, logged per bike setup"),
+    brand = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19 12 5l8 14z" fill="none" stroke="currentColor" '
+             'stroke-width="2" stroke-linejoin="round"/><path d="M7 21h10" stroke="#F1553F" stroke-width="2.4" stroke-linecap="round"/></svg>')
+    cards = (
+        ('<span class="pr-cpn">' + str(seats) + '</span>', "clients you film for",
+         f"About US${per_client:.2f} a client, all on one Squad screen. Athletes on their own plan "
+         "link in and use no seat", ""),
+        ('<span class="pr-cpn">' + str(clips) + '</span>', f"clips a {per}",
+         f"Drop a whole session at once, or send clients a link, no account needed. {kept.capitalize()}", ""),
+        (f'<span class="pr-cpn pr-cpi">{brand}</span>', "Your name and logo",
+         "On every report and PDF. Your note reaches them in the app and by email", ""),
+        ('<span class="pr-cpn">CdA</span>', "Measured, per setup",
+         "Log each field test against the bike setup it was ridden on, beside the angles that changed",
+         " pr-cpc-hot"),
     )
-    lis = "".join(f'<li><span class="pr-cp-ok">✓</span><span><b>{a}</b><small>{b}</small></span></li>' for a, b in feats)
+    bento = "".join(f'<div class="pr-cpc{hot}">{n}<h4>{t}</h4><p>{d}</p></div>' for n, t, d, hot in cards)
     return (
         '<div class="pr-cp" id="pr-coachplan">'
-        '<div class="pr-cp-head"><p class="pr-eyebrow">For coaches and bike fitters <span class="pr-cp-new">New</span></p>'
-        '<h3 class="pr-h3">Coach. Everyone you work with, on one screen</h3></div>'
-        '<div class="pr-cp-body">'
+        '<p class="pr-cp-eye">For coaches &amp; bike fitters <span class="pr-cp-new">New</span></p>'
+        '<h3 class="pr-cph"><span>Flapp Coach.</span> <span class="dim">Everyone you work with, on one screen</span></h3>'
+        f'<div class="pr-cp-bento">{bento}</div>'
+        '<div class="pr-cp-offer">'
         '<div class="pr-cp-price">'
         f'<span class="pr-amt"><span class="py">{usd(round(COACH_PLAN_YEAR / 12))}</span>'
         f'<span class="pm">{usd(COACH_PLAN_MONTH)}</span><span class="pr-per"> /mo</span></span>'
-        f'<span class="pr-billed"><span class="py">billed yearly as {usd(COACH_PLAN_YEAR)} · save {saved}%</span>'
-        '<span class="pm">billed monthly</span></span>'
+        f'<span class="pr-cp-terms"><span class="py">billed yearly as {usd(COACH_PLAN_YEAR)} · save {saved}%</span>'
+        '<span class="pm">billed monthly</span> · Everything in <b>Full</b> for your own clips'
+        '<span class="py">, and one Expert Review a year</span></span>'
+        '</div>'
+        '<div class="pr-cp-act">'
         f'<a class="pr-btn pr-btn-enthusiast" href="{COACH_PLAN_HREF}">Start with your squad</a>'
-        '<p class="pr-cp-inc">Everything in <b>Full</b> for your own clips'
-        '<span class="py">, and one Expert Review a year</span>.</p>'
-        '</div>'
-        f'<ul class="pr-cp-list">{lis}</ul>'
-        '</div>'
-        '<div class="pr-cp-math">'
-        '<div><p class="pr-eyebrow">You film your clients</p>'
-        f'<p><b>{usd(COACH_PLAN_MONTH)}</b> a month for {seats} clients: about <b>US${per_client:.2f}</b> a client.</p></div>'
-        '<div><p class="pr-eyebrow">Your athletes film themselves</p>'
-        f'<p>Each keeps their own plan, <b>{usd(ent_m)}–{usd(full_m).replace("US$", "")}</b> a month. '
-        'They link to you and use <b>no seat</b>.</p></div>'
-        '<div><p class="pr-eyebrow">A club or a fit studio</p>'
-        f'<p>More than {seats} clients? <a href="mailto:{SUPPORT_EMAIL}?subject=Coach%20plan%20for%20a%20club">Write to us</a>.</p></div>'
-        '</div></div>'
+        '<a class="pr-cp-tour" href="#coaches">Explore the dashboard ↓</a>'
+        f'<small>More than {seats} clients? <a href="mailto:{SUPPORT_EMAIL}?subject=Coach%20plan%20for%20a%20club">Write to us</a></small>'
+        '</div></div></div>'
     )
 
 
@@ -1457,28 +1452,39 @@ PRICING_CSS = """
 .pr-swbtn:hover{filter:brightness(.93)}
 .pr-swic{width:132px;height:132px;flex:none;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#AFC3E8}
 .pr-swic svg{width:76px;height:76px}
-.pr-cp{display:flex;flex-direction:column;gap:20px;background:var(--c-bg);border:1.5px solid color-mix(in srgb,var(--c-coral-btn) 55%,var(--c-bg));border-radius:14px;padding:26px 22px;margin-top:6px;
-  background-image:linear-gradient(180deg,color-mix(in srgb,var(--c-coral-btn) 9%,transparent),transparent 42%)}
-.pr-cp-head{display:flex;flex-direction:column;gap:8px}
-.pr-cp .pr-eyebrow{color:var(--c-coral-btn)}
-.pr-cp-new{margin-left:8px;padding:2px 7px;border-radius:999px;background:var(--c-coral-btn);color:#fff;font-weight:600}
-.pr-cp-body{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:20px 40px;align-items:start}
-.pr-cp-price{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-.pr-cp-price .pr-amt{font-size:46px}
-.pr-cp-price .pr-btn{margin-top:12px}
-.pr-cp-inc{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--c-ink-soft)}
-.pr-cp-inc b{color:var(--c-ink)}
-.pr-cp-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px}
-.pr-cp-list li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font-size:15.5px;line-height:1.35}
-.pr-cp-list b{display:block;color:var(--c-head);font-weight:600}
-.pr-cp-list small{display:block;font-size:13.5px;color:var(--c-ink-soft);margin-top:1px}
-.pr-cp-ok{color:var(--st-good,#2E9E5B);font-weight:700}
-.pr-cp-math{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 28px;border-top:1px solid var(--c-line);padding-top:18px}
-.pr-cp-math .pr-eyebrow{color:var(--c-ink-faint)}
-.pr-cp-math p+p{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--c-ink-soft)}
-.pr-cp-math b{color:var(--c-head)}
-.pr-cp-math a{color:var(--c-head)}
-@container (max-width:760px){.pr-cp-body{grid-template-columns:minmax(0,1fr)}.pr-cp-list,.pr-cp-math{grid-template-columns:minmax(0,1fr)}.pr-cp-price{align-items:stretch}}
+/* the coach plan: a pro surface, no frame -- a deeper ground, a hairline of
+   light on top, a faint glow from above; four bento cards, one offer bar */
+.pr-cp{position:relative;display:flex;flex-direction:column;gap:14px;padding:30px 28px 24px;margin-top:6px;border-radius:22px;
+  background:radial-gradient(60% 55% at 50% 0%,rgba(61,123,240,.16),transparent 70%),radial-gradient(40% 40% at 85% 0%,rgba(241,85,63,.08),transparent 70%),#0B0D12;
+  border:0;border-top:1px solid rgba(255,255,255,.15);box-shadow:0 30px 80px -30px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.04)}
+.pr-cp-eye{margin:0;display:flex;align-items:center;gap:8px;font:500 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(233,236,241,.6)}
+.pr-cp-new{padding:2px 8px;border-radius:999px;background:var(--c-coral-btn);color:#fff;font-weight:600}
+.pr-cph{margin:0 0 10px;font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:clamp(28px,3vw,40px);line-height:1.08;color:#fff}
+.pr-cph .dim{color:rgba(206,212,224,.55)}
+.pr-cp-bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pr-cpc{display:flex;flex-direction:column;gap:6px;padding:20px 18px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
+.pr-cpc-hot{background:linear-gradient(180deg,rgba(61,123,240,.12),rgba(255,255,255,.03));border-color:rgba(110,139,255,.35)}
+.pr-cpn{font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:44px;line-height:1;color:#fff}
+.pr-cpc-hot .pr-cpn{color:#9DB8FF}
+.pr-cpi{display:inline-flex;width:44px;height:44px;color:#fff}
+.pr-cpi svg{width:44px;height:44px}
+.pr-cpc h4{margin:4px 0 0;font:600 16px/1.3 var(--f-body);color:#fff}
+.pr-cpc p{margin:0;font-size:13.5px;line-height:1.45;color:rgba(206,212,224,.68)}
+.pr-cp-offer{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;margin-top:6px;padding:18px 20px;border-radius:18px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.pr-cp-price{display:flex;flex-direction:column;gap:4px}
+.pr-cp-price .pr-amt{font-size:40px;color:#fff}
+.pr-cp-terms{font-size:13px;color:rgba(206,212,224,.68)}
+.pr-cp-terms b{color:#fff}
+.pr-cp-act{display:grid;grid-template-columns:auto auto;align-items:center;justify-items:start;gap:6px 20px}
+.pr-cp-act .pr-btn{width:auto;padding:10px 22px}
+.pr-cp-tour{font-weight:700;font-size:14px;color:#fff;text-decoration:none}
+.pr-cp-tour:hover{text-decoration:underline;text-underline-offset:3px}
+.pr-cp-act small{grid-column:1/-1;font-size:12px;color:rgba(206,212,224,.55)}
+.pr-cp-act small a{color:rgba(233,236,241,.85)}
+@container (max-width:960px){.pr-cp-bento{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:760px){.pr-cp{padding:24px 18px 18px}.pr-cp-bento{grid-template-columns:minmax(0,1fr)}.pr-cpn{font-size:36px}
+  .pr-cp-act{grid-template-columns:minmax(0,1fr)}.pr-cp-act .pr-btn{width:100%}}
 .pr-ask{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;background:var(--c-bg);border:1px solid var(--c-line);border-radius:10px;padding:22px}
 .pr-ask p{margin:6px 0 0;font-size:15px;line-height:1.5;color:var(--c-ink-soft)}
 .pr-research{display:flex;flex-direction:column;gap:12px}

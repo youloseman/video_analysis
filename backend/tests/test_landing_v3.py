@@ -251,8 +251,8 @@ def test_the_coach_plan_panel_is_a_landing_preview_and_reads_the_code():
     assert 'id="pr-coachplan"' in land and "pr-coachplan" not in app_
     panel = land[land.index('id="pr-coachplan"'):land.index('class="pr-ask"')]
     clips, per = u.TIER_LIMITS[u.TIER_COACH]
-    assert f"{u.athlete_limit(u.TIER_COACH)} clients you film for" in panel
-    assert f"{clips} clips a {per}" in panel
+    assert f'<span class="pr-cpn">{u.athlete_limit(u.TIER_COACH)}</span><h4>clients you film for</h4>' in panel
+    assert f'<span class="pr-cpn">{clips}</span><h4>clips a {per}</h4>' in panel
     assert pricing.usd(pricing.COACH_PLAN_MONTH) in panel and pricing.usd(pricing.COACH_PLAN_YEAR) in panel
     # both periods are in the markup, so the page's Monthly/Yearly switch moves it
     assert 'class="py"' in panel and 'class="pm"' in panel
