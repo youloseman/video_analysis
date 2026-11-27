@@ -630,19 +630,19 @@ COMPARE: tuple[tuple[str, tuple[Row, ...]], ...] = (
 
 # The human add-ons, said as when to take each and what arrives.
 COACH_TITLE = "A pro triathlete watches your clip. Then tells you what to change"
-COACH_POINTS = (
-    ("person", "Personal analysis"),
-    ("eye", "A pro's eye"),
-    ("target", "One main point, then the plan"),
+# Each card: when to take it, then three lines -- what you get, how it
+# arrives, how fast. Said once; the title already says a person watches.
+COACH_NOTES_WHEN = "One report, one question"
+COACH_NOTES_LINES = (
+    "The first thing to change, plus 3 short notes",
+    "Inside your report",
+    "Ready in 72 hours",
 )
-COACH_ROWS = (
-    ("Take it when", "You have one report and one question",
-     "A race is coming, something hurts, or you got a new bike"),
-    ("You get", "The first thing to change, and 3 short notes on your report",
-     "What he sees, what to fix in what order for 4 weeks, drills, and what to "
-     "film to check it worked. Written for you, not copied from a list"),
-    ("Arrives as", "Notes inside your report", "A PDF to keep, your numbers at the back"),
-    ("Ready in", "72 hours", "5 days"),
+COACH_EXPERT_WHEN = "A race is coming, something hurts, or a new bike"
+COACH_EXPERT_LINES = (
+    "What to fix, in what order, for 4 weeks, with drills",
+    "A PDF to keep, your numbers at the back",
+    "Ready in 5 days",
 )
 # Who writes them. A name and verifiable results, nothing added.
 COACH_CREDIT = (
@@ -650,25 +650,11 @@ COACH_CREDIT = (
     "triathlete · 2nd at Challenge Gunsan 2026 · Kazakhstan's top-ranked pro (PTO)"
 )
 SAMPLE_REVIEW_PDF = "/media/expert-review-sample.pdf"
+SAMPLE_REVIEW_PAGES = ("/media/expert-review-sample-p1.webp", "/media/expert-review-sample-p2.webp")
 SUPPORT_EMAIL = "support@getflapp.com"
 
 _TIERS = ("starter", "enthusiast", "full")
 _COL = dict(zip(_TIERS, "SEF"))
-_ICONS = {
-    "person": '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
-    "eye": '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-    "target": ('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>'
-               '<circle cx="12" cy="12" r="1.5" fill="currentColor"/>'),
-}
-
-
-def _icon(name: str) -> str:
-    return (
-        '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-        f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{_ICONS[name]}</svg>'
-    )
-
-
 def _one(v: Any) -> str:
     if v == YES:
         return '<span class="pr-yes" role="img" aria-label="Included">✓</span>'
@@ -899,16 +885,14 @@ def _compare(tiers: list[Card]) -> str:
 
 def _coach(mode: str) -> str:
     notes, expert = CARD_BY_ID["notes"], CARD_BY_ID["expert"]
-    points = "".join(f'<span class="pr-point"><span class="pr-ic">{_icon(i)}</span>{t}</span>'
-                     for i, t in COACH_POINTS)
     if mode == "app":
         e_price = '<span class="pr-slot" data-slot="expert-price"></span>'
         n_cta = '<span class="pr-slot" data-slot="notes-cta"></span>'
         e_cta = '<span class="pr-slot" data-slot="expert-cta"></span>'
         n_sub = '<span class="pr-slot" data-slot="notes-sub"></span>'
         e_sub = '<span class="pr-slot" data-slot="expert-sub"></span>'
-        sample = '<span class="pr-slot" data-slot="sample"></span>'
         e_member = ""
+        open_pdf = 'href="#" onclick="event.preventDefault();openSampleReport()"'
     else:
         e_price = usd(expert.prices[0].amount)
         # No account needed: the form takes the clip, the email and the
@@ -925,38 +909,34 @@ def _coach(mode: str) -> str:
         e_sub = "Included once a year with Full, on the yearly plan"
         e_member = (f'<small class="pr-cmember">{usd(REVIEW_MEMBER_AMOUNT)}–'
                     f"{usd(REVIEW_BUMP_AMOUNT).replace('US$', '')} for members</small>")
-        sample = (f'<a class="pr-sample" href="{SAMPLE_REVIEW_PDF}" target="_blank" rel="noopener">'
-                  "see a sample</a>")
+        open_pdf = f'href="{SAMPLE_REVIEW_PDF}" target="_blank" rel="noopener"'
     n_price = usd(notes.prices[0].amount)
-    rows = []
-    for label, a, b in COACH_ROWS:
-        if label == "Arrives as":
-            b = f"{b} · {sample}"
-        rows.append(f'<tr><th scope="row">{label}</th><td>{a}</td><td>{b}</td></tr>')
-    rows.append(f'<tr class="pr-coachcta"><th></th><td>{n_cta}<small>{n_sub}</small></td>'
-                f"<td>{e_cta}<small class=\"pr-good-sub\">{e_sub}</small></td></tr>")
-    table = (
-        '<div class="pr-tablewrap pr-coachdesk"><table class="pr-coachtable"><thead><tr><th></th>'
-        f'<th scope="col"><span class="pr-cname">Coach Notes <span>{n_price}</span></span></th>'
-        f'<th scope="col"><span class="pr-cname">Expert Review <span>{e_price}</span></span>{e_member}</th>'
-        f'</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
-    )
+
+    def lines(items: tuple[str, ...]) -> str:
+        return '<ul class="pr-clist">' + "".join(f"<li>{t}</li>" for t in items) + "</ul>"
+
+    pages = "".join(f'<img src="{src}" alt="" width="300" height="263" loading="lazy">'
+                    for src in SAMPLE_REVIEW_PAGES)
+    preview = (f'<a class="pr-cpdf" {open_pdf}><span class="pr-cpages" aria-hidden="true">{pages}</span>'
+               '<span class="pr-cpdf-l">See a sample PDF →</span></a>')
     cards = (
-        '<div class="pr-coachmob">'
-        f'<div class="pr-ccard"><div class="pr-cname">Coach Notes <span>{n_price}</span></div>'
-        "<p><b>One report, one question.</b> The first thing to change and 3 notes on your frames.</p>"
-        f'<p class="pr-mono">Ready in 72 hours · {n_sub}</p>{n_cta}</div>'
-        f'<div class="pr-ccard"><div class="pr-cname">Expert Review <span>{e_price}</span></div>{e_member}'
-        "<p><b>Race coming, something hurts, new bike?</b> What to fix in what order for "
-        "4 weeks, with drills.</p>"
-        f'<p class="pr-mono">Ready in 5 days · a PDF to keep · {sample}</p>{e_cta}'
-        f'<small class="pr-good-sub">{e_sub}</small></div></div>'
+        '<div class="pr-cgrid">'
+        '<article class="pr-cc">'
+        f'<div class="pr-cname">Coach Notes <span>{n_price}</span></div>'
+        f'<p class="pr-cwhen">{COACH_NOTES_WHEN}</p>{lines(COACH_NOTES_LINES)}'
+        f'<div class="pr-cact">{n_cta}<small>{n_sub}</small></div></article>'
+        '<article class="pr-cc pr-cc-main">'
+        f'<div class="pr-cname">Expert Review <span>{e_price}</span></div>{e_member}'
+        f'<div class="pr-cbody"><div><p class="pr-cwhen">{COACH_EXPERT_WHEN}</p>'
+        f'{lines(COACH_EXPERT_LINES)}</div>{preview}</div>'
+        f'<div class="pr-cact">{e_cta}<small class="pr-good-sub">{e_sub}</small></div></article>'
+        '</div>'
     )
     return (
         '<section class="pr-coach" aria-label="Advice from a person">'
         '<p class="pr-eyebrow">Optional · on top of any plan · a person, not AI</p>'
-        f'<h3 class="pr-h2">{COACH_TITLE}</h3><div class="pr-points">{points}</div>'
-        f'{table}{cards}<p class="pr-credit"><span class="pr-bk" aria-hidden="true">BK</span>'
+        f'<h3 class="pr-h2">{COACH_TITLE}</h3>'
+        f'{cards}<p class="pr-credit"><span class="pr-bk" aria-hidden="true">BK</span>'
         f"<span>{COACH_CREDIT}</span></p></section>"
     )
 
@@ -1360,7 +1340,6 @@ PRICING_CSS = """
 .pr-btn-s-quiet{background:transparent!important;color:var(--c-head);box-shadow:inset 0 0 0 1.5px var(--c-head)}
 .pr-sample{color:var(--c-head);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .pr-cmember{display:block;margin-top:4px;font:500 12px var(--f-body);color:var(--c-ink-soft)}
-.pr-coachtable thead th{vertical-align:top}
 .pr-btn-s{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:42px;padding:9px 18px;border-radius:999px;background:var(--c-brand-navy);color:#fff;font:700 14px var(--f-body);text-decoration:none;border:0;cursor:pointer}
 .pr-btn-o{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;padding:10px 18px;border-radius:8px;border:1.5px solid var(--c-head);color:var(--c-head);font:700 15px var(--f-body);text-decoration:none;background:var(--c-bg)}
 .pr-yes{color:var(--c-ink);font-weight:600;font-size:15px}
@@ -1442,26 +1421,29 @@ PRICING_CSS = """
 .pr-coach{display:flex;flex-direction:column;gap:16px;background:var(--c-panel-blue);border:1.5px solid color-mix(in srgb,var(--c-blue) 35%,var(--c-bg));border-radius:14px;padding:26px 22px;margin-top:6px}
 .pr-eyebrow{margin:0;font:500 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--c-blue)}
 .pr-h2{margin:0;font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:30px;line-height:1.1;color:var(--c-head)}
-.pr-points{display:flex;flex-wrap:wrap;gap:12px 36px}
-.pr-point{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;color:var(--c-head)}
-.pr-ic{width:36px;height:36px;flex:none;border-radius:999px;background:var(--c-bg);border:1px solid color-mix(in srgb,var(--c-blue) 35%,var(--c-bg));display:flex;align-items:center;justify-content:center;color:var(--c-blue)}
-.pr-ic svg{width:18px;height:18px}
-.pr-coachtable{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums lining-nums;min-width:600px;table-layout:fixed;border-top:2px solid var(--c-brand-navy);border-bottom:2px solid var(--c-brand-navy)}
-.pr-coachtable th,.pr-coachtable td{padding:10px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--c-line)}
-.pr-coachtable thead th{vertical-align:bottom;border-bottom:1px solid var(--c-brand-navy)}
-.pr-coachtable tbody th{font-weight:500;color:var(--c-ink-faint);width:24%}
-.pr-coachtable td{color:var(--c-ink)}
-.pr-coachtable tr:last-child>*{border-bottom:0}
-.pr-coachtable small{margin-top:8px}
 .pr-cname{display:flex;align-items:baseline;gap:10px;white-space:nowrap;font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:24px;color:var(--c-head)}
 .pr-cname span{font:inherit}
 .pr-good-sub{color:var(--st-good-fill)!important;font-weight:600!important}
-.pr-coachmob{display:none;flex-direction:column;gap:12px}
-.pr-ccard{background:var(--c-bg);border:1px solid var(--c-line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.pr-ccard .pr-cname{justify-content:space-between;width:100%}
-.pr-ccard p{margin:0;font-size:16px;line-height:1.45;color:var(--c-ink-soft)}
-.pr-ccard p b{color:var(--c-ink)}
-.pr-ccard .pr-mono{font-size:13.5px;color:var(--c-ink-faint)}
+.pr-cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pr-cc{display:flex;flex-direction:column;gap:12px;background:var(--c-bg);border:1px solid var(--c-line);border-radius:14px;padding:22px}
+.pr-cc-main{border-color:color-mix(in srgb,var(--c-coral-btn) 45%,var(--c-line))}
+.pr-cc .pr-cname{justify-content:space-between}
+.pr-cc .pr-cmember{margin-top:-8px}
+.pr-cwhen{margin:0;font-weight:700;font-size:16px;line-height:1.4;color:var(--c-head)}
+.pr-clist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px;font-size:14.5px;line-height:1.4;color:var(--c-ink-soft)}
+.pr-clist li{position:relative;padding-left:22px}
+.pr-clist li::before{content:"";position:absolute;left:2px;top:.32em;width:10px;height:6px;border-left:2px solid var(--st-good-fill);border-bottom:2px solid var(--st-good-fill);transform:rotate(-45deg)}
+.pr-cbody{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:16px;align-items:start}
+.pr-cpdf{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--c-head)}
+.pr-cpages{position:relative;display:block;height:128px}
+.pr-cpages img{position:absolute;top:0;width:96px;height:auto;border-radius:4px;box-shadow:0 6px 18px rgba(3,10,24,.35);border:1px solid rgba(255,255,255,.12);transition:transform .25s}
+.pr-cpages img:first-child{left:0;z-index:2;transform:rotate(-4deg)}
+.pr-cpages img:last-child{left:30px;top:8px;transform:rotate(5deg)}
+.pr-cpdf:hover .pr-cpages img:first-child{transform:rotate(-7deg) translateY(-3px)}
+.pr-cpdf:hover .pr-cpages img:last-child{transform:rotate(8deg) translateX(4px)}
+.pr-cpdf-l{font-weight:700;font-size:13.5px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.pr-cact{margin-top:auto;padding-top:8px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.pr-cact small{font-size:12.5px;line-height:1.45;color:var(--c-ink-soft)}
 .pr-credit{display:flex;align-items:flex-start;gap:10px;margin:0;font-size:13.5px;line-height:1.5;color:var(--c-ink-soft)}
 .pr-credit b{color:var(--c-head)}
 .pr-bk{width:32px;height:32px;flex:none;border-radius:999px;background:var(--c-brand-navy);color:#fff;display:flex;align-items:center;justify-content:center;font:italic 900 12px var(--f-brand)}
@@ -1520,11 +1502,14 @@ PRICING_CSS = """
 .pr-foot{margin:0;text-align:center;font:12px var(--f-mono);color:var(--c-ink-faint)}
 /* Last, so it wins over the defaults above. */
 @container (max-width:760px){
-  .pr-desk,.pr-coachdesk{display:none}
+  .pr-desk{display:none}
+  .pr-cgrid{grid-template-columns:1fr}
+  .pr-cbody{grid-template-columns:1fr}
+  .pr-cpdf{flex-direction:row;align-items:center;gap:14px}
+  .pr-cpages{width:130px;height:104px;flex:none}
+  .pr-cpages img{width:80px}
   .pr-mob{display:flex}
-  .pr-coachmob{display:flex}
   .pr-h2{font-size:26px}
-  .pr-points{flex-direction:column;gap:10px}
   .pr-ask{flex-direction:column;align-items:stretch}
   .pr-research>div{grid-template-columns:1fr}
   .pr-swim{grid-template-columns:1fr;padding:24px 20px}
