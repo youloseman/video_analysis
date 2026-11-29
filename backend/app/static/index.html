@@ -5633,7 +5633,8 @@ function setPhotoPartial(sc){
   const el=$('#pPartial'); if(!el) return;
   const p=sc&&sc.partial;
   el.classList.toggle('hidden',!p);
-  el.textContent=p?`${p}: ${(sc&&sc.partial_hint)||'mark the pedal position below to score the knee and hip'}`:'';
+  const stop=(p&&sc.ceiling&&sc.ceiling.max!=null)?`, so the score stops at ${sc.ceiling.max}`:'';
+  el.textContent=p?`${p}${stop}: ${(sc&&sc.partial_hint)||'mark the pedal position below to score the knee and hip'}`:'';
 }
 /* Where to go from here, whatever the score -- the photo's block and the
    clip's. Served with the result (free readers included: it is how to get a
@@ -7262,7 +7263,11 @@ function renderPhoto(res,opts){
   // The banner's job is to send the reader to the clip, whatever they pay.
   // Information, not an alarm (Artur 2026-11-22: simpler): one line and the
   // way to the clip, which is the banner's job.
-  $('#pAccNote').innerHTML=`<div class="banner ph-limit"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span><b>Photo: one frame, approximate angles.</b> A video measures ${sport==='bike'?'every pedal stroke':'every stride'}<br><a href="#" class="ph-limit-go" onclick="event.preventDefault();switchToVideo('banner')">Analyze a video instead <svg class="ic arr-r" aria-hidden="true"><use href="#i-arr-r"/></svg></a></span></div>`;
+  // What the score does not cover, from the server (photo_analyzer.
+  // PHOTO_LIMITS): the grade can stand on a photo, the report says what it
+  // leaves out. Older saved results carry none and keep the one line.
+  const limits=res.photo_limits||[];
+  $('#pAccNote').innerHTML=`<div class="banner ph-limit"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span><b>Photo: one frame, approximate angles.</b> ${limits.length?`<ul class="ph-limits">${limits.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:`A video measures ${sport==='bike'?'every pedal stroke':'every stride'}<br>`}<a href="#" class="ph-limit-go" onclick="event.preventDefault();switchToVideo('banner')">Analyze a video instead <svg class="ic arr-r" aria-hidden="true"><use href="#i-arr-r"/></svg></a></span></div>`;
 
   // Free-tier teaser: hide paid sections, show upgrade panel, stop early.
   $('#pUpsellHost').classList.add('hidden');
@@ -11063,6 +11068,11 @@ function coverageLine(cov){
   if(why.length) line+=`<br><span class="cov-why">Not graded: ${why.join('; ')}</span>`;
   else if(missing.length) line+=`<br><span class="cov-why">Not measured on this clip: ${missing.join(', ')}</span>`;
   if(capLine) line+=`<br>${capLine}`;
+  /* A 100 is every measure graded and in range: a clean reading with part of
+     the rubric not graded stops at the ceiling, and says so
+     (technique_scorer.apply_coverage_ceiling). */
+  const ceil=cov.ceiling;
+  if(ceil&&ceil.max!=null) line+=`<br><span class="cov-why">Score stops at <span class="mono">${esc(String(ceil.max))}</span>: a 100 is every measure graded and in range</span>`;
   return line;
 }
 

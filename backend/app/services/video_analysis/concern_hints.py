@@ -235,7 +235,8 @@ def _line(c: dict[str, Any]) -> str:
     else:
         band = f"{_num(c['lo'], unit)}-{_num(c['hi'], unit)}{unit}"
     where = ("outside the band" if c["material"] else
-             f"inside the band, at its {'upper' if c['side'] == 'high' else 'lower'} limit"
+             f"inside the band, {'near' if c.get('near') else 'at'} its "
+             f"{'upper' if c['side'] == 'high' else 'lower'} limit"
              if c.get("edge") else "on the edge of the band")
     return (f"- **{c['label']}**: {value}{unit} vs {band}, {where}. "
             f"{c['hint']}")
@@ -355,6 +356,23 @@ def drop_idle_next_session(report: str) -> str:
     if not m or not _IDLE_CUE.match(m.group("body").strip()):
         return report
     return (report[:m.start()] + report[m.end():]).rstrip() + "\n"
+
+
+PHOTO_LIMITS_TITLE = "What one photo cannot tell"
+
+
+def with_photo_limits(report: str, limits: list[str]) -> str:
+    """The photo's limits as their own section, before Next session like the
+    checklist. Written by code, not by the model: a report that reads
+    "nothing to fix" over a single frame must still say what a single frame
+    leaves out (photo_analyzer.PHOTO_LIMITS)."""
+    if not limits or PHOTO_LIMITS_TITLE in report:
+        return report
+    section = f"**{PHOTO_LIMITS_TITLE}**\n" + "\n".join(f"- {line}" for line in limits)
+    m = _NEXT_SESSION.search(report)
+    if not m:
+        return report.rstrip() + "\n\n" + section
+    return report[:m.start()].rstrip() + "\n\n" + section + "\n\n" + report[m.start():].lstrip("\n")
 
 
 def with_worth_a_look(report: str, concerns: list[dict[str, Any]],

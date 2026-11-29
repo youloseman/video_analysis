@@ -2997,6 +2997,8 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 .banner.ph-limit{background:var(--c-panel-blue);border-color:var(--c-blue);border-left-width:3px;font-size:14px;line-height:1.5}
 .banner.ph-limit .ic{color:var(--c-blue)}
 .banner.ph-limit>span>b:first-child{font-size:16px;font-family:var(--f-display);color:var(--c-head)}
+.banner.ph-limit .ph-limits{margin:4px 0 0;padding-left:18px}
+.banner.ph-limit .ph-limits li{margin:2px 0}
 .banner.ph-limit .ph-limit-go{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-weight:600;color:var(--c-blue);text-decoration:underline;min-height:32px}
 .banner.ph-limit .ph-limit-go .ic{width:14px;height:14px;color:currentColor}
 .banner.ok{background:var(--c-panel-blue);border-color:var(--c-blue);border-left-width:3px;color:var(--c-ink)}

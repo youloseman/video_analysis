@@ -772,13 +772,21 @@ def _metric_statuses(
 
 
 # Inside the band but this close to a limit, as a share of the band's width.
+# Within a tenth the reading is AT the limit: the coach is told so and may not
+# call it optimal. Within a fifth it is NEAR the limit (Artur, 2026-11-28: say
+# more of what is worth a look, also on a high score): listed in the checklist
+# under the report, with its hint, and nothing more. On the knee at the bottom
+# of the stroke (138-145) a tenth is 0.7 deg, inside the +/-2-3 deg the reading
+# is good to; a fifth is 1.4 deg there and 5 deg on a 25-deg band.
 _EDGE_SHARE = 0.10
+_NEAR_SHARE = 0.20
 
 
 def _edge_side(field: str, value: float, lo: float, hi: float,
-               position: str | None) -> str | None:
+               position: str | None, share: float = _EDGE_SHARE) -> str | None:
     """"high"/"low" when a value inside its band sits at a limit whose
-    crossing would cost points; None otherwise.
+    crossing would cost points (within ``share`` of the band's width of it);
+    None otherwise.
 
     A Coach Notes client asked about her saddle (2026-10-14): knee at the
     bottom 144.7 against 138-145, 0.3 deg from the top, measured +/-2-3 -- and
@@ -789,7 +797,7 @@ def _edge_side(field: str, value: float, lo: float, hi: float,
     """
     if not lo < hi or not lo <= value <= hi:
         return None
-    m = _EDGE_SHARE * (hi - lo)
+    m = share * (hi - lo)
     side = "high" if hi - value <= m else "low" if value - lo <= m else None
     if side is None:
         return None
@@ -926,13 +934,15 @@ def _video_concerns(
         for field, (status, value, lo, hi) in statuses.items()
         if status in ("bad", "warn")
     ]
-    # Inside the band, at a limit that costs points to cross (see _edge_side).
+    # Inside the band, at or near a limit that costs points to cross (see
+    # _edge_side): at it within a tenth of the band, near it within a fifth.
     for field, (status, value, lo, hi) in statuses.items():
-        side = _edge_side(field, value, lo, hi, position) if status == "good" else None
+        side = _edge_side(field, value, lo, hi, position, _NEAR_SHARE) if status == "good" else None
         if side:
             c = concern_hints.concern(field, _METRIC_LABELS.get(field, field.replace("_", " ")),
                                       value, lo, hi, material=False)
-            c.update(side=side, hint=concern_hints.hint_for(field, side), edge=True)
+            c.update(side=side, hint=concern_hints.hint_for(field, side), edge=True,
+                     near=_edge_side(field, value, lo, hi, position) is None)
             out.append(c)
     from app.services.video_analysis.biomechanics.head_silhouette import graded_helmet
 
@@ -1609,4 +1619,9 @@ def generate_photo_recommendations(
     as_summary["helmet_check"] = bool((photo_result.get("helmet_points") or {}).get("check"))
     gaps = pro_gaps(photo_result.get("cycling_position"), as_summary) if sport == "bike" else []
     road = sport == "bike" and bool(_road_kit_note(photo_result.get("cycling_position")))
-    return _coach(prompt, _photo_concerns(sport, photo_result), tag="photo", gaps=gaps, road=road)
+    out = _coach(prompt, _photo_concerns(sport, photo_result), tag="photo", gaps=gaps, road=road)
+    if out and out.get("report"):
+        out["report"] = concern_hints.with_photo_limits(
+            out["report"], photo_result.get("photo_limits") or [],
+        )
+    return out

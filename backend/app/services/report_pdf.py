@@ -117,6 +117,9 @@ def _score_notes(result: dict[str, Any], score: Any) -> list[str]:
         one = len(ungraded) == 1
         notes.append(f"No study has measured the {names} {'angle' if one else 'angles'} in the drops, "
                      f"so {'it does' if one else 'they do'} not count on this position.")
+    ceiling = (result.get("score_coverage") or {}).get("ceiling") or {}
+    if ceiling.get("max") is not None and score >= ceiling["max"]:
+        notes.append(ceiling_note(ceiling))
     candidates = {k: v for k, v in scored.items() if k not in CYCLING_DERIVED_COMPONENTS}
     if sport == "bike" and candidates:
         mean = sum(v * weights[k] for k, v in scored.items()) / sum(weights[k] for k in scored)
@@ -129,6 +132,16 @@ def _score_notes(result: dict[str, Any], score: Any) -> list[str]:
             notes.append(f"These average {mean:.0f}. The weakest, {_PART_NAMES.get(worst, worst)} at "
                          f"{candidates[worst]:.0f}, pulls the score down to {score:.0f}.")
     return notes
+
+
+def ceiling_note(ceiling: dict[str, Any]) -> str:
+    """Why a clean reading stops short of 100
+    (technique_scorer.apply_coverage_ceiling)."""
+    names = [_PART_NAMES.get(k, k) for k in ceiling.get("because") or []]
+    which = (names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]) if names else "part of it"
+    verb = "was" if len(names) <= 1 else "were"
+    return (f"The score stops at {ceiling['max']}: {which} {verb} not graded on this clip, "
+            f"and a 100 is every measure graded and in range.")
 
 
 def capped_note(capped: list[str], mean: float | None = None) -> str:

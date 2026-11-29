@@ -48,6 +48,9 @@ _SAFE_KEYS = frozenset({
     # moved, what the geometry said about it, and that the score is the
     # automatic one. Names and offsets, never an angle value.
     "corrections", "plausibility_warnings", "score_kept",
+    # What a photo's score does not cover (photo_analyzer.PHOTO_LIMITS): the
+    # caveat on the number a free reader is shown, and no measurement in it.
+    "photo_limits",
 })
 
 # Fields lifted out of the (paid) ``sport_specific_metrics`` blob into a compact

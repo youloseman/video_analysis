@@ -219,6 +219,30 @@ def score_coverage(
     }
 
 
+# The most a score can read when part of its rubric was not graded.
+#
+# ``compute_weighted_score`` averages over what was measured, so a clip whose
+# knee at the bottom of the stroke was never read could still say 100: the
+# missing quarter of the rubric was counted as if it were perfect. The
+# coverage line already said "scored on 5 of 7"; the number above it did not.
+# Artur, 2026-11-28: a 100 is every measure graded and in range, and nothing
+# less. 95 keeps the A a clean partial has earned and leaves the top of the
+# scale to a complete reading. A measure that does not apply to the position
+# (the forearm off aero bars, an ungraded band) is not in the rubric at all,
+# so it holds nothing back.
+PARTIAL_COVERAGE_MAX = 95
+
+
+def apply_coverage_ceiling(overall: int, coverage: dict[str, Any]) -> int:
+    """``overall`` held at :data:`PARTIAL_COVERAGE_MAX` when a measure in the
+    rubric was not graded; the coverage says which (``ceiling``)."""
+    held = list(coverage.get("missing") or [])
+    if held and overall > PARTIAL_COVERAGE_MAX:
+        coverage["ceiling"] = {"max": PARTIAL_COVERAGE_MAX, "because": held}
+        return PARTIAL_COVERAGE_MAX
+    return overall
+
+
 def assign_grade(score: int) -> str:
     """Convert 0-100 score to letter grade."""
     if score >= 90:
@@ -409,11 +433,13 @@ def score_running(
             )
 
     overall = compute_weighted_score(components, RUNNING_WEIGHTS)
+    coverage = score_coverage(components, RUNNING_WEIGHTS, excluded)
+    overall = apply_coverage_ceiling(overall, coverage)
     return {
         "overall_score": overall,
         "letter_grade": assign_grade(overall),
         "component_scores": components,
-        "coverage": score_coverage(components, RUNNING_WEIGHTS, excluded),
+        "coverage": coverage,
     }
 
 
@@ -564,6 +590,7 @@ def score_cycling(
         exclude_from_worst=CYCLING_DERIVED_COMPONENTS,
     )
     coverage = score_coverage(components, weights, excluded)
+    overall = apply_coverage_ceiling(overall, coverage)
     # An A is a position with nothing red in it. Gona's clip (2026-11-11) read
     # 90/A in green beside a knee at the top 7 deg past its band: the mean and
     # the pull toward the worst part both left it at 90. A row the table shows

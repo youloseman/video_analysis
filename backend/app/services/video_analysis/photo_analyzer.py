@@ -988,6 +988,53 @@ def _score_photo_angles(
 _PHOTO_EXCELLENT_MIN = 90  # _assign_photo_grade's "Excellent"
 
 
+# What a still cannot tell, said with every photo result -- the free score, the
+# bought report, the coach's text (Artur, 2026-11-28). A rider read 99 "A,
+# Excellent" off a frame from a ride video and had no reason to film a clip:
+# the grade can stand, but the report has to say what the grade does not
+# cover. Each line names something a clip measures and a photo does not, so it
+# is also the reason to film one. No period at the end: these are list items.
+PHOTO_LIMITS: dict[str, tuple[str, ...]] = {
+    "bike": (
+        "One frame is one moment of the pedal stroke: a video reads the knee "
+        "at the bottom and the top of every revolution",
+        "It cannot show how steady you sit: rocking hips and a knee that reads "
+        "differently from stroke to stroke only show on video",
+        "Angles from one frame are good to a few degrees, so a reading near "
+        "the edge of its range can fall either side",
+        "It is the position at this instant, not the one you hold an hour "
+        "into a ride",
+    ),
+    "run": (
+        "One frame is one instant of the stride: cadence, ground contact and "
+        "vertical oscillation come from a video",
+        "The same runner reads differently at touchdown, mid-stance and "
+        "push-off, so the angles depend on the instant caught",
+        "Angles from one frame are good to a few degrees, so a reading near "
+        "the edge of its range can fall either side",
+    ),
+}
+
+
+def photo_limits(sport: str) -> list[str]:
+    return list(PHOTO_LIMITS.get(sport, ()))
+
+
+def _hold_partial(score_data: dict[str, Any]) -> None:
+    """A photo scored without the knee and hip stops at the clip's ceiling
+    for a partial reading (technique_scorer.PARTIAL_COVERAGE_MAX): the part
+    that was not graded is not a part that was perfect."""
+    from app.services.video_analysis.biomechanics.technique_scorer import (
+        PARTIAL_COVERAGE_MAX,
+    )
+
+    overall = score_data.get("overall_score")
+    if overall is not None and overall > PARTIAL_COVERAGE_MAX:
+        score_data["overall_score"] = PARTIAL_COVERAGE_MAX
+        score_data["grade"] = _assign_photo_grade(PARTIAL_COVERAGE_MAX)
+        score_data["ceiling"] = {"max": PARTIAL_COVERAGE_MAX}
+
+
 def _row_is_red(
     angle_key: str, value: float, opt_min: float, opt_max: float,
     low_tol: float, slack: tuple[float, float] | None,
@@ -3212,6 +3259,7 @@ def analyze_from_pose(
         # picker. A bare 100 on such a frame read as a perfect position
         # (Gabriel's photo, 2026-10-13); it was four measures out of six.
         score_by_phase["uncertain"]["partial"] = "upper body only"
+        _hold_partial(score_by_phase["uncertain"])
         score_data = score_by_phase[pedal_phase]
     elif sport == "run" and contact and contact.get("shin_status"):
         # Footstrike with a measured shin: the shin is scored alongside the
@@ -3246,6 +3294,7 @@ def analyze_from_pose(
             # three measures out of five. Same flag, in the sport's own words
             # -- the bike's say "upper body" and "mark the pedal position".
             score_data["partial"] = "without the knee or hip"
+            _hold_partial(score_data)
             score_data["partial_badge"] = "partial"
             score_data["partial_hint"] = (
                 "a frame at the instant the foot lands scores the knee, the hip "
@@ -3292,6 +3341,9 @@ def analyze_from_pose(
         # measurement for an automatic one.
         "corrections": list(corrections) if corrections else None,
     }
+    if not withheld:
+        # With every scored photo: what the score does not cover (PHOTO_LIMITS).
+        response["photo_limits"] = photo_limits(sport)
     if helmet_research is not None:
         response["helmet_research"] = helmet_research
     if helmet is not None:

@@ -24,7 +24,7 @@ ORDER_2 = {
 # Clean means inside every band, off its limits (see _edge_side), AND inside
 # the Kona field: either of the others gets a "Worth a look" of its own now.
 CLEAN = {**ORDER_2, "knee_at_bdc": 141.0, "knee_at_tdc": 66.0,
-         "trunk_angle_avg": 22.5, "pelvic_ratio": 3.0, "forearm_tilt_avg": 25.0}
+         "trunk_angle_avg": 22.5, "pelvic_ratio": 3.0, "forearm_tilt_avg": 22.0}
 
 THE_REPORT_IT_WROTE = (
     "**Overall** — Your 15.4° trunk angle is lower than the band.\n\n"
@@ -203,10 +203,14 @@ SEAT = {"knee_at_bdc": 144.66, "knee_at_tdc": 65.67, "hip_at_tdc": 48.55, "trunk
 def test_a_reading_at_the_limit_is_listed_and_never_called_optimal(monkeypatch):
     concerns = llm._video_concerns("bike", "triathlon", SEAT)
     edges = {c["field"]: c for c in concerns if c.get("edge")}
-    assert set(edges) == {"knee_at_bdc"}, "a flat torso on aero bars costs nothing: not an edge"
+    at = {f for f, c in edges.items() if not c.get("near")}
+    assert at == {"knee_at_bdc"}, "a flat torso on aero bars costs nothing: not an edge"
     assert edges["knee_at_bdc"]["side"] == "high" and not edges["knee_at_bdc"]["material"]
+    # Within a fifth of the band of a limit: listed as near it, since 2026-11-28.
+    assert set(edges) - at == {"shoulder_angle_avg", "elbow_angle_avg"}
     section = concern_hints.worth_a_look(concerns)
     assert "145° vs 138-145°, inside the band, at its upper limit" in section
+    assert "84° vs 80-105°, inside the band, near its lower limit" in section
     assert "saddle may be a touch high" in section
     prompts = _scripted(monkeypatch, "**Overall** — fine.\n\n**Nothing to fix** — Hold it.\n\n**Next session** — Relax.")
     llm.generate_recommendations("bike", 100, "A", [], {}, SEAT, cycling_position="triathlon",
