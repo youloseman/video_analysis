@@ -333,7 +333,7 @@ def _advanced(result: dict[str, Any]) -> str:
     stability = (bio.get("phase_portraits") or {}).get("overall_stability_score")
     if stability is not None:
         items.append(
-            f"- Movement stability (phase-portrait, 0-100): {_num(stability)}, "
+            f"- Movement stability (0-100): {_num(stability)}, "
             "how repeatable the joint trajectories are cycle to cycle."
         )
     bsi = (bio.get("symmetry") or {}).get("bilateral_symmetry_index")

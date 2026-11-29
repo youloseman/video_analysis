@@ -11195,10 +11195,10 @@ const SCORE_PARTS={
   bike:{knee_bdc:['Knee at bottom',.25],trunk_angle:['Trunk',.20],knee_tdc:['Knee at top',.17],
         elbow_angle:['Elbow',.11],shoulder_angle:['Shoulder',.11],helmet_above_back:['Helmet above back',.10],
         forearm_tilt:['Forearm',.06]},
-  run:{cadence:['Cadence',.16],trunk_lean:['Trunk lean',.13],
-       knee_contact:['Knee at contact',.12],phase_stability:['Stride stability',.12],
-       elbow_swing:['Arm swing',.09],vertical_osc:['Vertical oscillation',.09],
-       knee_swing:['Knee in swing',.08],waveform_similarity:['Stride shape',.08]},
+  run:{cadence:['Cadence',.21],trunk_lean:['Trunk lean',.17],
+       knee_contact:['Knee at contact',.15],phase_stability:['Stride stability',.15],
+       elbow_swing:['Arm swing',.11],vertical_osc:['Vertical oscillation',.11],
+       knee_swing:['Knee in swing',.10]},
 };
 /* One component row: name, a bar of its score, the score, its weight. A
    component that was not scored is listed greyed, not dropped. */
@@ -15065,16 +15065,19 @@ function coordinationChart(pr){
 /* --- Orchestrator: build the whole Advanced biomechanics section --- */
 /* The two OVERALL figures, in the fold header and again in words inside it.
 
-   The cards are per-joint; the SCORE uses the overall numbers, and only for a
-   run -- CYCLING_WEIGHTS contains neither, so for a ride these are measured and
-   not scored. Nothing said so, and the section opened on a red "23% match"
+   The cards are per-joint; the SCORE uses the overall repeatability, and only
+   for a run -- CYCLING_WEIGHTS contains neither, so for a ride these are
+   measured and not scored. The reference match is scored nowhere, and for a
+   run it is not shown (technique_scorer.RUNNING_WEIGHTS says why). Nothing said so, and the section opened on a red "23% match"
    directly beneath an A grade with no way to reconcile the two. The
    relationship is stated rather than the weight: a percentage printed here
    would be a second copy of a number that lives in technique_scorer.py, and
    copies drift. */
 function renderBiomechSummary(bio, sport){
   const stab=(bio.phase_portraits||{}).overall_stability_score;
-  const sim=(bio.waveform||{}).overall_similarity_score;
+  /* A run saved before 2026-11-29 still carries a reference match; it is not
+     shown (see renderBiomechanics). */
+  const sim=sport==='run' ? null : (bio.waveform||{}).overall_similarity_score;
   const peek=$('#biomechPeek'), out=$('#biomechVerdict');
   const bits=[];
   if(stab!=null) bits.push(`repeatability <b>${num(stab,0)}/100</b>`);
@@ -15084,8 +15087,8 @@ function renderBiomechSummary(bio, sport){
   if(!bits.length){ out.innerHTML=''; return; }
   const isRun = sport==='run';
   out.innerHTML=`<p class="bm-verdict"><b>Overall:</b> ${bits.join(' · ')}. ` + (isRun
-    ? `Both feed your technique score: these overall figures, not the individual cards below, `
-      + `which are here to show you <i>where</i> the difference is.`
+    ? `This feeds your technique score as Stride stability: how far the knee and hip `
+      + `end points move from one stride to the next.`
     : `A ride is scored on its fit angles, so these do not feed your score. They are here to `
       + `compare against your own later clips.`) + `</p>`;
 }
@@ -15096,8 +15099,10 @@ function renderBiomechanics(bio, sport){
   if(!bio){ block.classList.add('hidden'); host.innerHTML=''; return; }
   const cards=[];
 
-  // Waveform comparison (most valuable: athlete vs literature reference)
-  const wf=bio.waveform;
+  // Waveform comparison (athlete vs literature reference). Not for a run: the
+  // running reference is unverified (advanced_pipeline.py, Module 5), and a
+  // run saved before that still carries the cards it was drawn with.
+  const wf=sport==='run' ? null : bio.waveform;
   if(wf && (wf.comparisons||[]).length){
     for(const c of wf.comparisons){
       const chart=waveformChart(c); if(!chart) continue;
@@ -15124,13 +15129,15 @@ function renderBiomechanics(bio, sport){
       e.jr._joint=e.k;
       const color=BM_SERIES[ci++%BM_SERIES.length];
       const chart=phasePortraitChart(e.jr,color); if(!chart) continue;
-      const b=bmBadge(e.jr.stability_score);
+      const st=e.jr.stability_score, sd=e.jr.steadiness;
       cards.push(`<div class="bmcard">
         <div class="bm-head"><span class="bm-title">${esc(bmJoint(e.k))} · movement stability</span>
-          <span class="bm-badge ${b}">${num(e.jr.stability_score,0)}/100</span></div>
+          ${st!=null?`<span class="bm-badge ${bmBadge(st)}">${num(st,0)}/100</span>`:''}</div>
         <div class="bm-sub">Angle vs how fast it's changing. A tight, repeatable loop = consistent form</div>
         ${chart}
-        <div class="bm-metrics"><span>Range of motion <b>${num(e.jr.angle_range,0)}°</b></span><span>Cycles <b>${(e.jr.cycles||[]).length}</b></span></div>
+        <div class="bm-metrics"><span>Range of motion <b>${num(e.jr.angle_range,0)}°</b></span>${sd
+          ?`<span>Stride to stride <b>±${num(sd.variation_deg,1)}°</b></span><span>Strides <b>${sd.strides}</b></span>`
+          :`<span>Cycles <b>${(e.jr.cycles||[]).length}</b></span>`}</div>
       </div>`);
     }
   }

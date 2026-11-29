@@ -56,10 +56,8 @@
    "elbow_swing": 100.0,
    "knee_contact": 100.0,
    "knee_swing": 100.0,
-   "phase_stability": 99.2,
    "trunk_lean": 100.0,
-   "vertical_osc": 100.0,
-   "waveform_similarity": 58.9
+   "vertical_osc": 100.0
   },
   "stability.flip_pct": 0.0,
   "stability.leg_collapse_pct": 0.0,
@@ -84,21 +82,20 @@
    "excluded": [
     "cadence"
    ],
-   "measures_scored": 7,
-   "measures_total": 8,
+   "measures_scored": 5,
+   "measures_total": 7,
    "missing": [
-    "cadence"
+    "cadence",
+    "phase_stability"
    ],
    "scored": [
     "elbow_swing",
     "knee_contact",
     "knee_swing",
-    "phase_stability",
     "trunk_lean",
-    "vertical_osc",
-    "waveform_similarity"
+    "vertical_osc"
    ],
-   "weight_covered": 0.816
+   "weight_covered": 0.64
   },
   "cycling_position": null,
   "fit_plan": [],
@@ -118,10 +115,8 @@
    "elbow_swing",
    "knee_contact",
    "knee_swing",
-   "phase_stability",
    "trunk_lean",
-   "vertical_osc",
-   "waveform_similarity"
+   "vertical_osc"
   ],
   "score_withheld": null,
   "sport_type": "run",

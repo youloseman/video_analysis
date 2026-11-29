@@ -146,6 +146,107 @@ def _detect_cycles(angles: np.ndarray, timestamps: np.ndarray) -> list[dict[str,
     return cycles
 
 
+# A stride cut on contacts is kept when its length is within this share of the
+# median: one missed contact makes a cycle twice as long, and that is two
+# strides, not a slow one.
+STRIDE_LENGTH_TOLERANCE = 0.35
+
+
+def _cycles_from_starts(
+    starts: list[int], timestamps: np.ndarray,
+) -> list[dict[str, Any]]:
+    """Cycles between consecutive stride starts (near-foot contacts).
+
+    Empty when fewer than MIN_CYCLES plausible strides remain; the caller then
+    falls back to peak detection.
+    """
+    n = len(timestamps)
+    frames = sorted({int(s) for s in starts if 0 <= int(s) < n})
+    if len(frames) < MIN_CYCLES + 1:
+        return []
+    lengths = np.diff(frames)
+    median = float(np.median(lengths))
+    if median <= 0:
+        return []
+    cycles = []
+    for start_idx, end_idx in zip(frames[:-1], frames[1:]):
+        if abs((end_idx - start_idx) - median) > STRIDE_LENGTH_TOLERANCE * median:
+            continue
+        cycles.append({
+            "start_idx": start_idx,
+            "end_idx": end_idx,
+            "start_time": float(timestamps[start_idx]),
+            "end_time": float(timestamps[end_idx]),
+            "duration": float(timestamps[end_idx] - timestamps[start_idx]),
+        })
+    return cycles if len(cycles) >= MIN_CYCLES else []
+
+
+# --- stride-to-stride steadiness (running) ---------------------------------
+#
+# What "stride stability" is graded on for a run. It used to be the hull area
+# of the phase portrait over the range squared, and that is a function of how
+# FAST the joint cycles, not of how alike the cycles are: a clean sinusoid
+# scores 100 - (pi * omega / 8), about 96 at running cadence whatever the
+# runner does. Once the hip's range was read in full (unfolded_hip_series)
+# five real clips scored 94.9 to 95.8 -- one point off for everybody.
+#
+# This is the thing the name says: each stride, cut contact to contact, has a
+# most-flexed and a most-extended position of the joint, and the spread of
+# those across strides is how far the runner's stride wanders. The extremes
+# rather than the whole curve, because a cut that lands one frame early shifts
+# the curve by 20 deg where the knee is moving fastest and by nothing where it
+# turns around.
+#
+# Strides needed before a spread means anything.
+MIN_STRIDES_FOR_STEADINESS = 3
+# A stride with more of its frames missing than this is not read.
+MAX_STRIDE_GAP_SHARE = 0.2
+# Spread the instrument makes by itself: full marks up to here.
+STEADINESS_FLOOR_DEG = 2.0
+# Points lost per degree of spread past the floor.
+STEADINESS_SLOPE = 8.0
+
+
+def stride_steadiness(
+    angles: np.ndarray, cycles: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Spread of a joint's two extremes across strides, in degrees.
+
+    None with fewer than MIN_STRIDES_FOR_STEADINESS readable strides.
+    """
+    lows: list[float] = []
+    highs: list[float] = []
+    for cycle in cycles:
+        segment = angles[cycle["start_idx"]:cycle["end_idx"] + 1]
+        if len(segment) < 4:
+            continue
+        finite = np.isfinite(segment)
+        if 1.0 - finite.mean() > MAX_STRIDE_GAP_SHARE:
+            continue
+        lows.append(float(np.min(segment[finite])))
+        highs.append(float(np.max(segment[finite])))
+    if len(lows) < MIN_STRIDES_FOR_STEADINESS:
+        return None
+    low_sd = float(np.std(lows, ddof=1))
+    high_sd = float(np.std(highs, ddof=1))
+    variation = (low_sd + high_sd) / 2.0
+    return {
+        "strides": len(lows),
+        "variation_deg": round(variation, 1),
+        "flexed_sd_deg": round(low_sd, 1),
+        "extended_sd_deg": round(high_sd, 1),
+        "score": steadiness_score(variation),
+    }
+
+
+def steadiness_score(variation_deg: float) -> float:
+    """0-100 from the stride-to-stride spread: full marks inside the
+    instrument's own spread, STEADINESS_SLOPE points a degree past it."""
+    over = max(0.0, variation_deg - STEADINESS_FLOOR_DEG)
+    return round(max(0.0, 100.0 - over * STEADINESS_SLOPE), 1)
+
+
 def _compute_hull_area(angles: np.ndarray, velocities: np.ndarray) -> float:
     """Compute ConvexHull area of the phase portrait scatter.
 
@@ -224,6 +325,9 @@ def compute_phase_portraits(
     timestamps: list[float],
     sport_type: str,
     camera_side: str | None = None,
+    *,
+    series_override: dict[str, list[float]] | None = None,
+    cycle_starts: list[int] | None = None,
 ) -> dict[str, Any]:
     """Compute phase portraits for sport-relevant joints.
 
@@ -232,21 +336,33 @@ def compute_phase_portraits(
         timestamps: Time in seconds for each frame.
         sport_type: 'run', 'bike', or 'swim'.
         camera_side: 'left' or 'right' -- side facing camera (for tagging).
+        series_override: Filtered series to read INSTEAD of angle_history for
+            the named joints. Running passes the hip unfolded through 180 deg
+            (RunningAnalyzer.unfolded_hip_series), so range and repeatability
+            see the whole swing of the thigh, not its reflection.
+        cycle_starts: Frames where a stride starts (near-foot contacts). When
+            they give at least MIN_CYCLES plausible strides, every joint is cut
+            on them; otherwise each joint keeps its own peak detection.
 
     Returns:
         Dict with per-joint phase portrait data and overall stability score.
     """
     joints = _get_joints_for_sport(sport_type, camera_side)
     ts = np.array(timestamps, dtype=np.float64)
+    overrides = series_override or {}
+    stride_cycles = _cycles_from_starts(cycle_starts, ts) if cycle_starts else []
 
     joint_results: dict[str, Any] = {}
     stability_scores: list[float] = []
 
     for joint in joints:
-        if joint not in angle_history or len(angle_history[joint]) < MIN_POINTS:
+        series = overrides.get(joint)
+        if series is None or len(series) != len(angle_history.get(joint, [])):
+            series = angle_history.get(joint)
+        if series is None or len(series) < MIN_POINTS:
             continue
 
-        angles = np.array(angle_history[joint], dtype=np.float64)
+        angles = np.array(series, dtype=np.float64)
 
         # Ensure same length as timestamps
         min_len = min(len(angles), len(ts))
@@ -256,8 +372,13 @@ def compute_phase_portraits(
         # Compute angular velocity
         velocity = _compute_angular_velocity(angles, t)
 
-        # Detect cycles
-        cycles = _detect_cycles(angles, t)
+        # Cycles: the stride's own contacts when the caller has them, else
+        # this joint's peaks.
+        cycles = [c for c in stride_cycles if c["end_idx"] < min_len]
+        cycles_from = "contacts"
+        if len(cycles) < MIN_CYCLES:
+            cycles = _detect_cycles(angles, t)
+            cycles_from = "peaks"
 
         # Skip joints with 0 cycles (far-side noisy data, no meaningful pattern)
         if len(cycles) == 0:
@@ -268,8 +389,21 @@ def compute_phase_portraits(
         hull_area = _compute_hull_area(angles, velocity)
         valid_angles = angles[~np.isnan(angles)]
         angle_range = float(np.max(valid_angles) - np.min(valid_angles)) if len(valid_angles) > 0 else 0.0
-        stability = _hull_area_to_score(hull_area, angle_range, joint_name=joint, sport_type=sport_type)
-        stability_scores.append(stability)
+        steadiness = None
+        if sport_type == "run":
+            # A run is graded on how alike its strides are, and only strides
+            # cut on contacts can say (see stride_steadiness). No such strides,
+            # no score: the scorer then reports the measure as not graded.
+            steadiness = (
+                stride_steadiness(angles, cycles) if cycles_from == "contacts" else None
+            )
+            stability = steadiness["score"] if steadiness else None
+        else:
+            stability = _hull_area_to_score(
+                hull_area, angle_range, joint_name=joint, sport_type=sport_type,
+            )
+        if stability is not None:
+            stability_scores.append(stability)
 
         # Downsample data points for JSON (keep max 200 points, skip NaN)
         step = max(1, len(angles) // 200)
@@ -300,7 +434,9 @@ def compute_phase_portraits(
             "data_points": data_points,
             "hull_area": round(hull_area, 1),
             "stability_score": stability,
+            "steadiness": steadiness,
             "cycles": cycles,
+            "cycles_from": cycles_from,
             "angle_range": round(angle_range, 1),
             "velocity_range": round(vel_range, 1),
             # How fast the joint opens and closes (deg/s). Already implied by

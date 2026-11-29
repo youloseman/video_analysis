@@ -3,52 +3,52 @@
   "angles": {
    "ankle": {
     "artefact_frames": 1,
-    "max": 115.5,
-    "mean": 92.2,
+    "max": 115.7,
+    "mean": 92.4,
     "min": 50.2,
-    "nan_pct": 16.4,
-    "range": 65.4,
+    "nan_pct": 16.9,
+    "range": 65.5,
     "std": 13.7,
-    "valid_frames": 500
+    "valid_frames": 497
    },
    "elbow": {
     "artefact_frames": 0,
-    "max": 113.1,
+    "max": 111.8,
     "mean": 96.1,
-    "min": 85.5,
+    "min": 85.8,
     "nan_pct": 0.0,
-    "range": 27.6,
-    "std": 6.4,
+    "range": 26.1,
+    "std": 6.3,
     "valid_frames": 599
    },
    "hip": {
     "artefact_frames": 0,
-    "max": 175.0,
+    "max": 174.7,
     "mean": 162.1,
     "min": 126.4,
-    "nan_pct": 16.4,
-    "range": 48.5,
-    "std": 11.1,
-    "valid_frames": 501
+    "nan_pct": 16.9,
+    "range": 48.3,
+    "std": 11.2,
+    "valid_frames": 498
    },
    "knee": {
     "artefact_frames": 0,
     "max": 167.4,
-    "mean": 128.5,
+    "mean": 128.4,
     "min": 58.2,
-    "nan_pct": 16.4,
+    "nan_pct": 16.9,
     "range": 109.2,
-    "std": 37.3,
-    "valid_frames": 501
+    "std": 37.2,
+    "valid_frames": 498
    },
    "trunk": {
     "artefact_frames": 0,
-    "max": 13.4,
-    "mean": 4.9,
+    "max": 13.2,
+    "mean": 5.0,
     "min": -2.7,
     "nan_pct": 0.0,
-    "range": 16.1,
-    "std": 4.4,
+    "range": 15.9,
+    "std": 4.3,
     "valid_frames": 599
    }
   },
@@ -57,25 +57,24 @@
    "elbow_swing": 100.0,
    "knee_contact": 100.0,
    "knee_swing": 100.0,
-   "phase_stability": 95.4,
+   "phase_stability": 97.8,
    "trunk_lean": 100.0,
-   "vertical_osc": 100.0,
-   "waveform_similarity": 60.0
+   "vertical_osc": 100.0
   },
   "stability.flip_pct": 0.0,
-  "stability.leg_collapse_pct": 2.7,
-  "stability.leg_swap_pct": 30.5,
+  "stability.leg_collapse_pct": 3.0,
+  "stability.leg_swap_pct": 30.6,
   "subject_height_px": 639.0,
   "summary.cadence_spm": 177.3,
   "summary.flight_time_ms": 116.7,
   "summary.ground_contact_ms": 216.7,
-  "summary.knee_extension_velocity_dps": 355.4,
-  "summary.knee_flexion_velocity_dps": 634.3,
-  "summary.overstride_ratio": 0.378,
-  "summary.stance_fraction": 0.633,
-  "summary.trunk_lean_avg": 4.9,
-  "summary.vertical_oscillation_m": 0.0837,
-  "technique_score": 95.0
+  "summary.knee_extension_velocity_dps": 357.9,
+  "summary.knee_flexion_velocity_dps": 634.4,
+  "summary.overstride_ratio": 0.376,
+  "summary.stance_fraction": 0.634,
+  "summary.trunk_lean_avg": 5.0,
+  "summary.vertical_oscillation_m": 0.0835,
+  "technique_score": 99.0
  },
  "exact": {
   "camera_side": "right",
@@ -83,8 +82,8 @@
   "confidence_level": "low",
   "coverage": {
    "excluded": [],
-   "measures_scored": 8,
-   "measures_total": 8,
+   "measures_scored": 7,
+   "measures_total": 7,
    "missing": [],
    "scored": [
     "cadence",
@@ -93,8 +92,7 @@
     "knee_swing",
     "phase_stability",
     "trunk_lean",
-    "vertical_osc",
-    "waveform_similarity"
+    "vertical_osc"
    ],
    "weight_covered": 1.0
   },
@@ -119,8 +117,7 @@
    "knee_swing",
    "phase_stability",
    "trunk_lean",
-   "vertical_osc",
-   "waveform_similarity"
+   "vertical_osc"
   ],
   "score_withheld": null,
   "sport_type": "run",

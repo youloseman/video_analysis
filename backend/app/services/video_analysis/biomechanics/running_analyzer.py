@@ -57,6 +57,21 @@ RUNNING_ANKLE_LANDMARKS: dict[str, tuple[int, int, int, int]] = {
     "right": (26, 28, 30, 32),
 }
 
+def _thigh_side(landmarks: Any, sh_i: int, hp_i: int, kn_i: int) -> float:
+    """Which side of the trunk line the thigh is on, as a cross product.
+
+    The sign means nothing until it is multiplied by the direction of travel:
+    positive then is a knee ahead of the shoulder-hip line, negative one behind
+    it. NaN when a point is missing. See RunningAnalyzer.unfolded_hip_series.
+    """
+    try:
+        sh, hp, kn = landmarks[sh_i], landmarks[hp_i], landmarks[kn_i]
+        cross = (sh.x - hp.x) * (kn.y - hp.y) - (sh.y - hp.y) * (kn.x - hp.x)
+    except (IndexError, TypeError, AttributeError):
+        return float("nan")
+    return float(cross) if cross == cross else float("nan")
+
+
 TRUNK_LANDMARKS: dict[str, tuple[int, int]] = {
     "left":  (11, 23),   # LEFT_SHOULDER, LEFT_HIP
     "right": (12, 24),   # RIGHT_SHOULDER, RIGHT_HIP
@@ -1514,8 +1529,9 @@ class RunningAnalyzer(SportAnalyzer):
         # nothing and a whole clip of them yields None rather than a number
         # whose sign nobody can vouch for.
         sh_idx, hp_idx = TRUNK_LANDMARKS[near]
+        forward_sign = calculate_forward_sign(al)
         trunk_val = calculate_signed_segment_to_vertical(
-            al, sh_idx, hp_idx, calculate_forward_sign(al),
+            al, sh_idx, hp_idx, forward_sign,
         )
         angles["trunk"] = trunk_val
         self.trunk_lean_values.append(trunk_val)
@@ -1559,9 +1575,78 @@ class RunningAnalyzer(SportAnalyzer):
                 # can sample only the contact frames after the fact.
                 "_world_landmarks": wl,
                 "_norm_landmarks": nl,
+                # The thigh's side of the trunk line and the direction of
+                # travel, for unfolded_hip_series.
+                "_hip_cross": _thigh_side(al, *angle_defs["hip"]),
+                "_forward_sign": forward_sign,
             },
         )
         return frame
+
+    def unfolded_hip_series(self) -> list[float] | None:
+        """The near hip angle with extension carried THROUGH 180 degrees.
+
+        ``hip`` is the interior angle shoulder-hip-knee, and an interior angle
+        cannot pass 180: a thigh 15 deg behind the trunk line reads 165, the
+        same as one 15 deg ahead of it. So the back half of every stride
+        folded onto the front half, and the range of motion read off the
+        series came out short by exactly the hip extension. Measured on a fast
+        runner (2026-11-29): 74 deg of travel, 49 ahead to 25 behind, read as
+        34 -- and the phase portrait's range-of-motion penalty then took a
+        quarter off the hip's stability score. The better the extension, the
+        bigger the penalty.
+
+        Here a thigh behind the trunk line reads ``360 - angle``, so 195 is 15
+        deg of extension and the series is continuous through 180. Only range
+        and repeatability read it; the table, the overlay and the bands keep
+        the interior angle they were written for.
+
+        Call it BEFORE the Butterworth pass: it reads the raw series, and the
+        caller filters the result the same way. None when the direction of
+        travel is unknown or the series does not line up with the frames.
+        """
+        hip = self.angle_history.get("hip")
+        if not hip or len(hip) != len(self.frame_results):
+            return None
+        votes = sum(
+            fr.extra_metrics.get("_forward_sign") or 0.0 for fr in self.frame_results
+        )
+        if not votes:
+            return None
+        forward = 1.0 if votes > 0 else -1.0
+        out: list[float] = []
+        for value, fr in zip(hip, self.frame_results):
+            cross = fr.extra_metrics.get("_hip_cross")
+            if value is None or cross is None or math.isnan(value) or math.isnan(cross):
+                out.append(float("nan"))
+            else:
+                out.append(float(value) if cross * forward >= 0 else 360.0 - float(value))
+        return out
+
+    def stride_start_frames(self) -> list[int] | None:
+        """Frames where the NEAR foot lands: one per stride, in order.
+
+        What a gait cycle is cut on. The phase portrait used to cut on maxima
+        of the knee angle, and a runner's knee has two of them per stride,
+        nearly equal: straight at contact and straight again at toe-off. The
+        cuts landed on either, so "cycles" of 23, 13, 18 and 24 frames were
+        averaged into one curve against a true stride of 18 (2026-11-29), and
+        that smear was what got compared with the reference.
+
+        None when the clip cannot say: no whole-clip gait phases, or contacts
+        the near foot could not be told apart in. The caller then keeps the
+        peak detection it had.
+        """
+        try:
+            if self.recompute_gait_phases() is None:
+                return None
+            starts = self._contact_frame_indices()
+        except Exception as e:  # noqa: BLE001 -- fall back to peak detection
+            logger.warning("STRIDE_STARTS_FAILED", err=str(e))
+            return None
+        if getattr(self, "_contacts_unfiltered", False):
+            return None
+        return starts or None
 
     def compute_summary(self) -> dict[str, Any]:
         """Aggregate running metrics from near-side only angles.

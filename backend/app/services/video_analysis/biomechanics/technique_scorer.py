@@ -23,23 +23,38 @@ ASYMMETRY_NAN_PCT_LIMIT = 40.0
 # Unilateral focus: symmetry/bilateral_crp removed (unreliable from side view).
 # Redistributed to near-side metrics and advanced biomechanics.
 RUNNING_WEIGHTS = {
-    "trunk_lean": 0.13,
+    "trunk_lean": 0.17,
     # Knee is scored at two gait phases (like bike BDC/TDC), NOT as a
     # full-cycle mean -- the cycle mean (~110-130 deg for a healthy runner)
     # sits well below the midstance band and used to fail every runner.
-    "knee_contact": 0.12,      # knee_max vs knee_at_initial_contact (extension at footstrike)
-    "knee_swing": 0.08,        # knee_min vs knee_at_swing (peak flexion in swing)
-    "cadence": 0.16,
-    "elbow_swing": 0.09,
-    "vertical_osc": 0.09,
+    "knee_contact": 0.15,      # knee_max vs knee_at_initial_contact (extension at footstrike)
+    "knee_swing": 0.10,        # knee_min vs knee_at_swing (peak flexion in swing)
+    "cadence": 0.21,
+    "elbow_swing": 0.11,
+    "vertical_osc": 0.11,
     # "overstride" (0.13) left the score on 2026-11-02 and is shown, not
     # graded. It never graded anything: score_in_range's 2.0 DEGREE tolerance
     # swallowed its whole 0-0.15 ratio band, so every clip scored 100 on it.
     # And it cannot be graded honestly yet -- the contact event fires 1-2 real
     # frames before touchdown, while at race pace the reading moves ~0.25 leg
     # lengths in 40 ms (IMG_5455: 0.49 at the event, ~0.36 at touchdown).
-    "phase_stability": 0.12,
-    "waveform_similarity": 0.08,
+    # How alike the strides are: the spread of the knee and hip end points
+    # across contact-cut strides (phase_portrait.stride_steadiness). Absent,
+    # and so not graded, on a clip with fewer than three such strides.
+    "phase_stability": 0.15,
+    # "waveform_similarity" (0.08) left the score on 2026-11-29 and is shown,
+    # not graded. It compared the runner with ONE curve, "recreational runners
+    # at moderate pace", inside a band of 4-7 deg: a fast runner folds the knee
+    # 25 deg deeper than that, which the knee_swing component above grades at
+    # full marks, and lost 4 points here for the same thing. The curve it
+    # compared was also cut on knee maxima, two per stride, so it was a smear
+    # of half strides (RunningAnalyzer.stride_start_frames), and once cut on
+    # contacts the reference's own timing does not survive: its swing knee
+    # peaks at 50% of the cycle and it needs a three-quarter-cycle shift to
+    # correlate. Back in the score when the reference is matched to pace and
+    # checked against its source. The seven weights left were scaled to sum
+    # to 1 again, as the bike's were on 2026-11-10; they had summed to 0.87
+    # since overstride left.
 }
 
 # 2026-11-10: "saddle_fit" (0.05) and "pelvic_ratio" (0.05) left the score.
@@ -424,13 +439,7 @@ def score_running(
                 "phase_stability", float(pp["overall_stability_score"]),
             )
 
-        # Waveform similarity: the same series compared against a reference,
-        # so it inherits the same problem.
-        wf = bio.get("waveform")
-        if wf and "overall_similarity_score" in wf and wf["overall_similarity_score"] is not None:
-            _score_or_exclude(
-                "waveform_similarity", float(wf["overall_similarity_score"]),
-            )
+        # Waveform similarity is reported, not scored (see RUNNING_WEIGHTS).
 
     overall = compute_weighted_score(components, RUNNING_WEIGHTS)
     coverage = score_coverage(components, RUNNING_WEIGHTS, excluded)

@@ -57,10 +57,9 @@
    "elbow_swing": 100.0,
    "knee_contact": 100.0,
    "knee_swing": 100.0,
-   "phase_stability": 86.5,
+   "phase_stability": 98.0,
    "trunk_lean": 100.0,
-   "vertical_osc": 91.25,
-   "waveform_similarity": 48.3
+   "vertical_osc": 91.25
   },
   "stability.flip_pct": 0.0,
   "stability.leg_collapse_pct": 0.0,
@@ -75,7 +74,7 @@
   "summary.stance_fraction": 0.567,
   "summary.trunk_lean_avg": -0.3,
   "summary.vertical_oscillation_m": 0.127,
-  "technique_score": 92.0
+  "technique_score": 98.0
  },
  "exact": {
   "camera_side": "right",
@@ -83,8 +82,8 @@
   "confidence_level": "medium",
   "coverage": {
    "excluded": [],
-   "measures_scored": 8,
-   "measures_total": 8,
+   "measures_scored": 7,
+   "measures_total": 7,
    "missing": [],
    "scored": [
     "cadence",
@@ -93,8 +92,7 @@
     "knee_swing",
     "phase_stability",
     "trunk_lean",
-    "vertical_osc",
-    "waveform_similarity"
+    "vertical_osc"
    ],
    "weight_covered": 1.0
   },
@@ -119,8 +117,7 @@
    "knee_swing",
    "phase_stability",
    "trunk_lean",
-   "vertical_osc",
-   "waveform_similarity"
+   "vertical_osc"
   ],
   "score_withheld": null,
   "second_look": true,
