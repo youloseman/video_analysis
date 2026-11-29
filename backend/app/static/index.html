@@ -7267,10 +7267,15 @@ function renderPhoto(res,opts){
   // Free-tier teaser: hide paid sections, show upgrade panel, stop early.
   $('#pUpsellHost').classList.add('hidden');
   if(res.locked){
-    renderPhotoUpsell('pUpsellHost', res.locked, ['pCoachBlock','pAnglesBlock','pFindings']);
+    // Saved first, so the card can sell this entry for $4: the server holds
+    // the photo's report under res.photo_token and files it on this save (a
+    // bike photo, not a withheld one -- services/photo_stash). A re-measure
+    // replaces the entry, as on a plan, so the bought report is the adjusted one.
+    state.photoHistId=saveToHistory('photo', res, opts.reuseHistId||null);
+    renderPhotoUpsell('pUpsellHost', res.locked, ['pCoachBlock','pAnglesBlock','pFindings'], res.photo_token?state.photoHistId:null);
     $('#pContactBlock').classList.add('hidden');
     renderQuota();
-    mountFeedback('pFbHost','photo',res,saveToHistory('photo', res));
+    mountFeedback('pFbHost','photo',res,state.photoHistId);
     state.photoRes=res; $('#pShareBtn').classList.remove('hidden');
     placePhotoActs();
     setState('photoresults',{focus:'#pResultsTitle'});
@@ -9551,18 +9556,26 @@ function previewCardHtml(locked, unlockId, offer, ctx){
    that report, on the first side-on clip. The plan stays as the second
    offer; there is no $4 here because nothing full is stored behind a photo
    (the server keeps full results for jobs only, api/me._attach_result). */
-function renderPhotoUpsell(containerId, locked, blockIds){
+/* `unlockId`: the history entry when this photo can be bought on its own --
+   the server holds its full result (services/photo_stash). Artur,
+   2026-11-28: a rider who changes the position once a quarter wants one
+   report, not a plan. The clip stays the card's other offer. */
+function renderPhotoUpsell(containerId, locked, blockIds, unlockId){
   (blockIds||[]).forEach(id=>{ const el=$('#'+id); if(el) el.classList.add('hidden'); });
   const host=$('#'+containerId); if(!host) return false;
   locked=locked||{};
   const waiting=!!locked.preview_waiting;
   const plan=auth?cheapestMonthly():null;
+  const sellable=!!(unlockId && auth && (unlockPrice() || freeUnlocks()>0));
+  const unlock=sellable ? unlockOfferHtml(unlockId, 'Open this photo',
+    'Every angle with its range, what to change and the coaching. No subscription.') : '';
   host.innerHTML=`<div class="upsell upsell-photo">
     <span class="lock-chip"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg> Score only</span>
     <h3>${waiting?'Your free full report is still unused':'A photo shows the score and the skeleton'}</h3>
     <p>${waiting
       ?'It opens on your first side-on <b>video</b>: the findings, the coaching, and every angle measured across every stroke. A photo cannot give you that'
       :'A side-on <b>video</b> is the accurate read: every angle, every stroke. The full report of a clip comes with a plan'}</p>
+    ${unlock}
     <div class="cta-row">
       <button class="btn btn-go btn-unlock" type="button" data-src="photo" onclick="switchToVideo('card')"><svg class="ic" aria-hidden="true"><use href="#i-arr-r"/></svg> ${waiting?'Analyze a video: free, in full':'Analyze a video'}</button>
       ${plan?`<button class="btn btn-primary" type="button" data-src="photo" onclick="startCheckout(${esc(JSON.stringify(plan.plan))})">Start ${esc(plan.name)} · ${esc(plan.display)}/mo</button>`:''}
@@ -9571,7 +9584,7 @@ function renderPhotoUpsell(containerId, locked, blockIds){
   </div>`;
   host.classList.remove('hidden');
   track('paywall_shown', {
-    reason: locked.reason||'locked', where: containerId, sellable: false,
+    reason: locked.reason||'locked', where: containerId, sellable: sellable,
     plan_buy: !!plan, card: 'c_photo', preview_waiting: waiting,
     tier: auth ? auth.tier : 'anonymous', paywall_version: PAYWALL_VERSION,
   });
@@ -13891,6 +13904,9 @@ function entryFromResult(kind,res,base){
         agreement:res.bilateral.agreement?{agree:res.bilateral.agreement.agree,worst:res.bilateral.agreement.worst,gaps:res.bilateral.agreement.gaps||{}}:null,
         slots_swapped:!!res.bilateral.slots_swapped,
         sides:(res.bilateral.sides||[]).map(c=>({camera_side:c.camera_side,revolutions:c.revolutions==null?null:c.revolutions,frames_analyzed:c.frames_analyzed}))}:null,
+      // A free photo's claim on its full result, held on the server: the save
+      // turns it into the stored report a $4 unlock opens (api/me._upsert).
+      ...(!isV&&res.photo_token?{photoToken:res.photo_token}:{}),
       score:isV?res.technique_score:sc.overall_score, grade:isV?res.letter_grade:sc.grade,
       keyframe:res.keyframe_base64||res.thumbnail_base64||b.keyframe||null, report:(res.ai_recommendations||{}).report||null,
       metrics:isV?metricsFromVideo(res):metricsFromPhoto(res) };
@@ -14601,7 +14617,7 @@ function renderHistoryUpsell(e){
     host.classList.toggle('hidden', !host.innerHTML);
     return;
   }
-  if(e.kind==='photo'){ renderPhotoUpsell('hdUpsellHost', {reason:'teaser'}, []); return; }
+  if(e.kind==='photo'){ renderPhotoUpsell('hdUpsellHost', {reason:'teaser'}, [], (auth && (e.sellable===true || (e.sellable==null && e.photoToken))) ? e.id : null); return; }
   const preview = e.access==='preview';
   const unlockId = (auth && e.sellable!==false) ? e.id : null;
   // What the $4 buys here is what it buys on the fresh report, minus nothing:

@@ -148,6 +148,9 @@ async def _upsert(db: AsyncSession, user: User, entry: dict[str, Any]) -> None:
     ).scalar_one_or_none()
     # ``has_keyframe`` is a transport flag from the thin list, never stored.
     entry.pop("has_keyframe", None)
+    # A free photo's full result, held by the photo route under this token
+    # (services/photo_stash): the row takes it below, the entry never keeps it.
+    photo_token = entry.pop("photoToken", None)
     # Likewise the coach's "seen" mark: it lives in ``clip_reviews`` and is
     # laid over the entry on the way out (api/squad.py), never kept in it.
     entry.pop("reviewedAt", None)
@@ -191,6 +194,7 @@ async def _upsert(db: AsyncSession, user: User, entry: dict[str, Any]) -> None:
         if job_id:
             row.job_id = job_id
             _attach_result(row, job_id)
+        _attach_photo_result(row, user, kind, photo_token)
         row.sport = sport
         row.kind = kind
         row.score = score
@@ -209,6 +213,7 @@ async def _upsert(db: AsyncSession, user: User, entry: dict[str, Any]) -> None:
         )
         if job_id:
             _attach_result(row, job_id)
+        _attach_photo_result(row, user, kind, photo_token)
         db.add(row)
     if athlete_id is not None and entry.get("coachNote"):
         # A coach's note on their own clip arrives through this door (the
@@ -316,6 +321,28 @@ def _attach_result(row: Analysis, job_id: str) -> None:
     # shows what it showed on the day.
     if job.get("preview"):
         row.preview = True
+
+
+def _attach_photo_result(row: Analysis, user: User, kind: Any, token: Any) -> None:
+    """Put a free photo's full result on its row, from the photo route's stash.
+
+    What ``_attach_result`` does for a clip, for a photo, which has no job: the
+    client only ever held the teaser, so the full result comes from the server
+    (services/photo_stash), owner-checked. A re-measure with adjusted joints
+    re-saves the same entry with a new token and replaces the result -- but
+    never once the report is bought: what was paid for stays what it was.
+    """
+    if kind != "photo" or not token or getattr(row, "unlocked_at_ms", None):
+        return
+    from app.services import photo_stash
+
+    result = photo_stash.get(user.id, token)
+    if result is None:
+        return
+    prev = row.result or {}
+    if prev.get("coach_edits") and not result.get("coach_edits"):
+        result = {**result, "coach_edits": prev["coach_edits"]}
+    row.result = result
 
 
 async def _delete_stored_clips(
@@ -963,7 +990,32 @@ async def _ensure_coaching(db: AsyncSession, row: Analysis) -> None:
     would be a strange way to treat somebody who has just paid.
     """
     result = row.result or {}
-    if result.get("ai_recommendations") or result.get("kind") == "photo":
+    if result.get("ai_recommendations"):
+        return
+    if result.get("kind") == "photo":
+        # A free photo bought for $4 (services/photo_stash): its coaching was
+        # never written, for the same reason as a clip's. A withheld score
+        # gets none -- coaching a pose we could not measure is that rule
+        # broken in prose (main.analyze_photo_endpoint).
+        if (result.get("score") or {}).get("withheld"):
+            return
+        try:
+            from app.services.video_analysis.llm_recommendations import (
+                generate_photo_recommendations,
+            )
+
+            notes = await run_in_threadpool(
+                generate_photo_recommendations,
+                row.sport or result.get("sport") or "bike", result,
+            )
+        except Exception as e:  # noqa: BLE001
+            logger.warning("LAZY_COACHING_FAILED", analysis=row.client_id, err=str(e))
+            return
+        if not notes:
+            return
+        row.result = {**result, "ai_recommendations": notes}
+        await db.commit()
+        logger.info("LAZY_COACHING_WRITTEN", analysis=row.client_id, kind="photo")
         return
     try:
         from app.services.video_analysis.llm_recommendations import (

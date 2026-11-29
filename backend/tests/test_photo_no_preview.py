@@ -64,7 +64,8 @@ def test_the_spa_renders_the_photo_card_and_the_loud_banner():
     assert "function renderPhotoUpsell(" in spa
     assert "renderPhotoUpsell('pUpsellHost', res.locked" in spa
     assert "renderUpsell('pUpsellHost'" not in spa
-    # A saved photo in the cabinet gets the same card, never the $4 one.
+    # A saved photo in the cabinet gets the same card; since 2026-11-28 it
+    # carries the $4 offer when the server holds the report (test_photo_unlock).
     assert "if(e.kind==='photo'){ renderPhotoUpsell('hdUpsellHost'" in spa
     # The banner, on every photo report whatever the tier: one line and the
     # way to the clip (2026-11-22: information, not an alarm).

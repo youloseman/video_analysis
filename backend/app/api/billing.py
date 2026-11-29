@@ -1069,7 +1069,12 @@ async def _analysis_media(
     if row is None:
         return {"keyframe": None, "kinogram": None}
     res = row.result or {}
-    keyframe = res.get("keyframe_base64") or row.keyframe or (row.data or {}).get("keyframe")
+    # A bought photo keeps one picture, under ``thumbnail_base64``
+    # (main._hold_free_photo); the row's own keyframe is the free reader's,
+    # numbers held back.
+    photo = res.get("thumbnail_base64") if res.get("kind") == "photo" else None
+    keyframe = (res.get("keyframe_base64") or photo or row.keyframe
+                or (row.data or {}).get("keyframe"))
     kinogram = res.get("kinogram_base64")
     return {
         "keyframe": keyframe if isinstance(keyframe, str) else None,
@@ -1206,6 +1211,11 @@ async def admin_order_detail(
     }
 
 
+def _photo_score(res: dict[str, Any]) -> dict[str, Any] | None:
+    score = res.get("score")
+    return score if res.get("kind") == "photo" and isinstance(score, dict) else None
+
+
 async def _check_detail(db: AsyncSession, order: Order, email: str) -> dict[str, Any]:
     """What a paid report showed the athlete, for a person to check."""
     row = None
@@ -1236,7 +1246,9 @@ async def _check_detail(db: AsyncSession, order: Order, email: str) -> dict[str,
         "result": {
             "sport": res.get("sport_type") or (row.sport if row is not None else None),
             "kind": row.kind if row is not None else None,
-            "score": res.get("technique_score"), "grade": res.get("letter_grade"),
+            # A bought photo (services/photo_stash) keeps its score in ``score``.
+            "score": res.get("technique_score") or (_photo_score(res) or {}).get("overall_score"),
+            "grade": res.get("letter_grade") or (_photo_score(res) or {}).get("grade"),
             "position": res.get("cycling_position"), "camera_side": res.get("camera_side"),
             "metrics": {k: metrics.get(k) for k in keep if metrics.get(k) is not None},
             "helmet_check": metrics.get("helmet_check"),

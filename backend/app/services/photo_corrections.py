@@ -296,6 +296,75 @@ def recompute_photo(
     return result
 
 
+# The longest side of the frame kept for a free photo's report. The report is
+# read on a phone three times out of four; a full-size frame costs up to a
+# megabyte in the database for every free photo, and few are ever bought.
+REPORT_FRAME_MAX_SIDE = 1080
+
+
+def report_frame(
+    image_bytes: bytes,
+    sport: str,
+    cycling_position: str | None,
+    pose_blob: dict[str, Any],
+    corrections_raw: list[dict[str, Any]] | None = None,
+) -> str | None:
+    """The report's picture of a free photo: skeleton, chips and their numbers,
+    drawn on a reduced copy.
+
+    A free photo is drawn for its reader without numbers, at full size, as it
+    always was. This is the frame a $4 unlock opens (services/photo_stash),
+    drawn here from the pose already found -- no second model pass -- on a copy
+    no wider than ``REPORT_FRAME_MAX_SIDE``. It is the annotated still the
+    privacy policy says a saved analysis keeps; the upload itself is not kept.
+
+    ``pose_blob`` must be the server's own: built in this request, or verified
+    against the upload (``recompute_photo``). It is not verified again here,
+    because the picture is drawn on a copy whose bytes are not the upload's.
+    ``corrections_raw`` draws it on the athlete's adjusted points. None when
+    the frame cannot be drawn; the photo is then not for sale.
+    """
+    import cv2
+
+    from app.services.video_analysis.photo_analyzer import (
+        analyze_from_pose,
+        decode_photo,
+    )
+
+    if not isinstance(pose_blob, dict) or pose_blob.get("sport", "bike") != sport:
+        return None
+    run = sport == "run"
+    side = pose_blob["camera_side"]
+    corrections = normalize_corrections(
+        corrections_raw or [], side, extra_points=None if run else HELMET_POINT_NAMES,
+    )
+    joints = [c for c in corrections if c["landmark"] not in HELMET_POINT_NAMES]
+    helmet_offsets = {c["landmark"]: (c["dx"], c["dy"])
+                      for c in corrections if c["landmark"] in HELMET_POINT_NAMES}
+    image = decode_photo(image_bytes)
+    h, w = image.shape[:2]
+    scale = REPORT_FRAME_MAX_SIDE / max(h, w)
+    if scale < 1.0:
+        image = cv2.resize(image, (max(1, round(w * scale)), max(1, round(h * scale))),
+                           interpolation=cv2.INTER_AREA)
+        h, w = image.shape[:2]
+    frame = {
+        "normalized_landmarks": _unpack(pose_blob["landmarks"]),
+        "world_landmarks": _unpack(pose_blob["world"]),
+        "frame_width": w, "frame_height": h,
+    }
+    if joints:
+        apply_corrections([frame], joints, sport, image_plane_angles=True)
+    drawn = analyze_from_pose(
+        image, frame["world_landmarks"], frame["normalized_landmarks"], side,
+        list(pose_blob.get("warnings") or []), sport, cycling_position,
+        corrections=corrections or None,
+        silhouette_top=pose_blob.get("silhouette_top"), helmet_offsets=helmet_offsets,
+        contact_metrics=run,
+    )
+    return drawn.get("thumbnail_base64")
+
+
 def _with_hip_over_bb(thumb: Any, hob: dict[str, Any]) -> Any:
     """The annotated photo with the crank line drawn on, or unchanged."""
     if not isinstance(thumb, str) or not thumb.startswith("data:image/"):

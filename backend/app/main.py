@@ -2665,11 +2665,23 @@ async def analyze_photo_endpoint(
             generate_photo_recommendations, sport, result,
         )
 
+    # A free photo is for sale at $4 (Artur, 2026-11-28). What it would open is
+    # held for the history save: the numbers already measured above, and the
+    # report's frame (services/photo_stash). No LLM call: the coaching is
+    # written when somebody may read it (api/me._ensure_coaching).
+    photo_token = (
+        await _hold_free_photo(user, data, sport, result, focus=_clean_focus(focus))
+        if free else None
+    )
     if free:
         result = gate_for_access(result, photo_access(user))
         # Whether the first side-on clip would still open in full -- the photo
         # card's main offer is that clip, and it should say so only when true.
         result["locked"]["preview_waiting"] = preview_available(user)
+        if photo_token:
+            # The history save hands this back, and the row gets the full
+            # result (api/me._upsert) -- which is what makes it sellable.
+            result["photo_token"] = photo_token
 
     await _record_and_headers(response, request, user, db, "photo")
     logger.info(
@@ -2677,6 +2689,50 @@ async def analyze_photo_endpoint(
         score=(result.get("score") or {}).get("overall_score"),
     )
     return _json_safe(result)
+
+
+async def _hold_free_photo(
+    user: User, data: bytes, sport: str, result: dict[str, Any], *,
+    focus: str | None, corrections: list[dict[str, Any]] | None = None,
+) -> str | None:
+    """Hold what a $4 unlock of this free photo would open; returns its token.
+
+    ``result`` is the photo as measured, before the free gate: every number is
+    already in it (only the picture was drawn without them). Held with it is
+    the report's frame, numbers on, drawn on a reduced copy from the pose just
+    found -- measured on real photos at 0.04-0.2 s and 100-240 KB, against a
+    second full-size render and up to a megabyte. Nothing else is prepared: a
+    free photo is uploaded far more often than it is bought.
+
+    None, and the photo is not for sale, when there is no report behind it: a
+    withheld score (only a reshoot helps -- the score-withheld rule), a photo
+    without a pose to draw from (a run photo outside the run-photo read), or
+    a frame that would not draw.
+    """
+    if (result.get("score") or {}).get("withheld") or not isinstance(result.get("pose"), dict):
+        return None
+    from app.services import photo_stash
+    from app.services.photo_corrections import report_frame
+
+    try:
+        frame = await run_in_threadpool(
+            report_frame, data, sport, result.get("cycling_position"),
+            result["pose"], corrections,
+        )
+    except Exception as e:  # noqa: BLE001
+        logger.warning("PHOTO_REPORT_FRAME_FAILED", err=str(e), sport=sport)
+        frame = None
+    # The drawing comes back at the renderer's own JPEG quality, 200-400 KB
+    # on an outdoor photo; re-encoded it is about half that and reads the same.
+    frame = _small_keyframe(frame, max_w=1080, quality=80) if frame else None
+    if not frame:
+        return None
+    # ``kind`` lets the readers that already tell a photo from a clip (report
+    # PDF, compare, lazy coaching) do so on the stored result. One picture is
+    # kept, not two: the readers fall back from keyframe to thumbnail.
+    held = {k: v for k, v in result.items() if k != "keyframe_base64"}
+    held.update(kind="photo", focus=focus, thumbnail_base64=frame)
+    return photo_stash.put(user.id, held)
 
 
 @app.post("/analyze-photo/recompute", status_code=200)
@@ -2796,12 +2852,20 @@ async def analyze_photo_recompute_endpoint(
     if isinstance(result.get("hip_over_bb"), dict):
         result["hip_over_bb"]["c_source"] = _clean_c_source(c_source)
     if free:
+        # What a $4 unlock opens is the photo as re-measured, score included,
+        # the way a plan would have re-measured it -- held before the free
+        # reader's copy goes back to the automatic score.
+        photo_token = await _hold_free_photo(
+            user, data, sport, result, focus=_clean_focus(focus), corrections=corr_obj,
+        )
         # The picture follows the athlete's points; the score does not.
         base_score = (result.get("baseline") or {}).get("score")
         if base_score is not None:
             result["score"] = base_score
         result["score_kept"] = True
         result = gate_for_access(result, ACCESS_TEASER)
+        if photo_token:
+            result["photo_token"] = photo_token
         logger.info("PHOTO_RECOMPUTE_FREE", ip=ip, user_id=user.id,
                     corrections=len(result.get("corrections") or []))
         return _json_safe(result)
