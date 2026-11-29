@@ -112,3 +112,21 @@ class TestTheHelmetOffAeroBars:
         res = self._run(monkeypatch, "triathlon")
         assert res["angles"]["helmet_above_back"] == 36.0
         assert "helmet_points" in res and "helmet_research" not in res
+
+
+class TestTheRunPhoto:
+    """2026-11-29: a run photo read 91 "Excellent" beside a red hip at contact.
+    Excellent has nothing red in it on the run too."""
+
+    RANGES = {"knee": (80.0, 175.0), "hip": (138.0, 165.0), "trunk": (-2.0, 10.0), "ankle": (65.0, 115.0)}
+
+    def test_a_red_hip_holds_the_grade(self):
+        r = PA._score_photo_angles(
+            {"knee": 145.9, "hip": 127.2, "trunk": 11.6, "ankle": 94.6}, self.RANGES, "run")
+        assert r["red_rows"] == ["hip"]
+        assert r["overall_score"] == 89 and r["grade"] == "Good"
+
+    def test_an_amber_trunk_does_not(self):
+        r = PA._score_photo_angles(
+            {"knee": 150.0, "hip": 150.0, "trunk": 11.6, "ankle": 94.6}, self.RANGES, "run")
+        assert "red_rows" not in r and r["overall_score"] >= 90

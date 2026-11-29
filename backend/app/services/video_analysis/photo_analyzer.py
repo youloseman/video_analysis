@@ -879,7 +879,7 @@ def _score_photo_angles(
     """
     weights = weights_override or _PHOTO_WEIGHTS.get(sport, PHOTO_RUNNING_WEIGHTS)
     tolerances = _position_tolerances(sport, cycling_position)
-    reds: list[str] = []  # graded bike rows the table shows red
+    reds: list[str] = []  # graded rows the table shows red (bike and run)
     per_angle: dict[str, dict[str, Any]] = {}
     total_weight = 0.0
     weighted_sum = 0.0
@@ -925,6 +925,13 @@ def _score_photo_angles(
             slack if angle_key == "knee" and pedal_phase in _KNEE_SLACK else None,
         ):
             reds.append(angle_key)
+        # The run: the same rule, by the table's own verdict for the row
+        # (2026-11-29: a runner read 91 "Excellent" beside a red hip at contact,
+        # 129 against 138-165, and the coach page showed both side by side).
+        elif sport == "run" and _classify_angle_status(
+            value, opt_min, opt_max, metric=angle_key,
+        ) == "needs_work":
+            reds.append(angle_key)
 
         per_angle[angle_key] = {
             "score": score,
@@ -965,6 +972,7 @@ def _score_photo_angles(
     # "Excellent" has nothing red in it -- the clip's rule (technique_scorer,
     # c6759bd) on the photo. Ten road photos (2026-11-13) read 91-95
     # "Excellent" beside a red row; the same reading on a clip stops at 89/B.
+    # A run photo holds to it too (2026-11-29).
     if reds and overall >= _PHOTO_EXCELLENT_MIN:
         overall = _PHOTO_EXCELLENT_MIN - 1
 
