@@ -311,7 +311,7 @@ def helmet_lever(
     # wearing, and telling riders in aero helmets to put one on cost a review.
     if graded_helmet(helmet_above_back, helmet_check) is None:
         return {"key": "head", "label": "Head", "status": "unknown", "qualitative": True,
-                "cue": "We could not tell where your back ends and the helmet begins on "
+                "cue": "We could not tell where your back ends and the head begins on "
                        "this clip, so the head is not graded on it."}
     now = float(helmet_above_back)
     lower_bound = bool(helmet_check)
@@ -323,12 +323,12 @@ def helmet_lever(
                  "level with your back" if round(now) == 0 else
                  f"{now:+.0f}% of a torso above your back")
         return {"key": "head", "label": "Head", "status": "ok", "now": round(now, 1),
-                "cue": f"Helmet {where}: lower than every Kona pro we measured "
+                "cue": f"Head {where}: lower than every Kona pro we measured "
                        f"(+{HEAD_FIELD[0]:.0f}% to +{HEAD_FIELD[1]:.0f}%). Nothing more to "
                        "gain here, as long as you can still see the road."}
     if now <= KONA_PRO_FREE_UP_TO:
         return {"key": "head", "label": "Head", "status": "ok", "now": round(now, 1),
-                "cue": f"Helmet {now:+.0f}% of a torso above your back: "
+                "cue": f"Head {now:+.0f}% of a torso above your back: "
                        f"where {KONA_PRO_UNDER_FREE} Kona pros rode."}
     lo, hi = head_drag_reduction(now, HEAD_TARGET)
     return {
@@ -337,7 +337,7 @@ def helmet_lever(
         "drag_reduction_range_pct": [lo, hi],
         "drag_reduction_pct": round((lo + hi) / 2.0, 1),
         "source": HEAD_SOURCE,
-        "cue": f"Your helmet sits {'at least ' if lower_bound else ''}{now:+.0f}% of a torso "
+        "cue": f"Your head sits {'at least ' if lower_bound else ''}{now:+.0f}% of a torso "
                f"above your back, higher than {KONA_PRO_UNDER_FREE} Kona pros (up to "
                f"+{KONA_PRO_FREE_UP_TO:.0f}%). Dropping it toward the pros' median "
                f"(+{HEAD_TARGET:.0f}%) is worth about {lo:.1f}-{hi:.1f}% of drag"

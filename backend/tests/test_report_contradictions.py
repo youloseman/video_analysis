@@ -31,7 +31,7 @@ CLEAN = {
 # --------------------------------------------------------------------------
 def test_a_head_the_table_paints_red_is_a_material_problem():
     block = llm._materiality_block("bike", "triathlon", {**CLEAN, "helmet_above_back": 35.0})
-    assert "MATERIAL PROBLEMS (only these" in block and "Helmet +35%" in block
+    assert "MATERIAL PROBLEMS (only these" in block and "Head (top of helmet or head) +35%" in block
     concern = next(c for c in llm._video_concerns("bike", "triathlon", {**CLEAN, "helmet_above_back": 35.0})
                    if c["field"] == "helmet_above_back")
     assert concern["material"] is True
@@ -40,7 +40,7 @@ def test_a_head_the_table_paints_red_is_a_material_problem():
 
 def test_a_head_just_past_the_free_band_stays_on_the_edge():
     block = llm._materiality_block("bike", "triathlon", {**CLEAN, "helmet_above_back": 25.0})
-    assert "MATERIAL PROBLEMS: NONE" in block and "Helmet +25%" in block
+    assert "MATERIAL PROBLEMS: NONE" in block and "Head (top of helmet or head) +25%" in block
     concern = next(c for c in llm._video_concerns("bike", "triathlon", {**CLEAN, "helmet_above_back": 25.0})
                    if c["field"] == "helmet_above_back")
     assert concern["material"] is False
@@ -133,3 +133,19 @@ def test_the_preview_names_the_red_row_shows_the_frame_and_asks_for_branding():
     assert "Add your ${COACH.name?'logo':'name & logo'}" in src and "openCoachProfile" in src
     assert "No email on file for" in src and "button reads" not in src
     assert "'On the edge',by.edge" in SPA
+
+
+# --------------------------------------------------------------------------
+# No helmet on: the top of the outline is the head
+# --------------------------------------------------------------------------
+def test_a_bare_head_is_not_called_a_helmet():
+    """Artur, 2026-11-29: a rider filmed without a helmet, head up, was told
+    the helmet sits high. The reading is the top of whatever is on the head."""
+    from app.services.video_analysis.biomechanics import aero_estimator
+
+    hint = concern_hints.hint_for("helmet_above_back", "high")
+    assert hint.startswith("The head sits higher") and "helmet" not in hint.lower()
+    line = llm._helmet_prompt_line({"helmet_above_back": 35.0})
+    assert "no helmet on" in line and "never say a helmet is worn" in line
+    cue = aero_estimator.helmet_lever(35.0, False, "triathlon")["cue"]
+    assert cue.startswith("Your head sits") and "helmet" not in cue.lower()

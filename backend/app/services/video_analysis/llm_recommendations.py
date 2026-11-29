@@ -852,7 +852,7 @@ def _materiality_block(
             KONA_PRO_FREE_UP_TO,
         )
 
-        shown = (f"Helmet {helmet:+.0f}% of torso above the back "
+        shown = (f"Head (top of helmet or head) {helmet:+.0f}% of torso above the back "
                  f"(Kona pros: up to +{KONA_PRO_FREE_UP_TO:.0f}%)")
         if helmet > HELMET_RED_ABOVE:
             material.append(shown + ": a position change (lower the head and "
@@ -1365,8 +1365,8 @@ def _helmet_prompt_line(summary: dict[str, Any]) -> str:
                 " -- graded: the outline shows no clear edge between back and helmet, as "
                 "usual for an aero tail lying on the back; the reading may be a little "
                 "low, never high")
-    return (f"- Helmet above the back: {v:+.1f}% of torso length [how far the top of "
-            f"the helmet rises above a level line through the top of the back; NOT "
+    return (f"- Helmet above the back: {v:+.1f}% of torso length [how far "
+            f"the top of the helmet, or of the head when the rider has no helmet on (a trainer at home): call it the head, and never say a helmet is worn rises above a level line through the top of the back; NOT "
             f"degrees]. Kona pros {KONA_PRO_RANGE[0]:+.0f}% to {KONA_PRO_RANGE[1]:+.0f}%, "
             f"median {KONA_PRO_MEDIAN:+.0f}%, free up to +{KONA_PRO_FREE_UP_TO:.0f}%{note}")
 
@@ -1424,11 +1424,11 @@ def _build_photo_prompt(sport: str, res: dict[str, Any]) -> str:
                 "point, or the position is not an aero one) -- do NOT judge it"
             )
             lines.append(
-                f"- {v.get('label', k)}: {v.get('value')}% of torso length [how far the "
-                f"top of the helmet rises above a level line through the top of the "
+                f"- {v.get('label', k)}: {v.get('value')}% of torso length [how far "
+                f"the top of the helmet, or of the head when the rider has no helmet on (a trainer at home): call it the head, and never say a helmet is worn rises above a level line through the top of the "
                 f"back; NOT degrees]. Kona 2026 pros: {KONA_PRO_RANGE[0]:+.0f}% "
                 f"to {KONA_PRO_RANGE[1]:+.0f}%, median {KONA_PRO_MEDIAN:+.0f}%. "
-                f"Verdict: {verdict}. Some helmet above the back is normal."
+                f"Verdict: {verdict}. A head somewhat above the back is normal."
             )
             continue
         # Unresolved pedal-phase joints (ankle always; hip when the crank

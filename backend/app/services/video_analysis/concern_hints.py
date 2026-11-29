@@ -98,7 +98,7 @@ _HINTS: dict[tuple[str, str], str] = {
         "split-nose saddle) opens the hip."
     ),
     ("helmet_above_back", "high"): (
-        "The helmet sits higher above the back than 28 of the 31 Kona pros. "
+        "The head sits higher above the back than 28 of the 31 Kona pros. "
         "Lowering the head a little cuts drag; lowering only the eyes to the "
         "ground adds it. Keep looking up the road."
     ),

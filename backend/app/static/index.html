@@ -5156,7 +5156,7 @@ function bikeTiles(s, position, plan){
      The old 'Head align /100' tile showed a score every aero rider passed. */
   if(s.helmet_above_back!=null){ const hv=s.helmet_above_back;
     t.push(tile('Helmet above back',(hv>=0?'+':'')+num(hv,1),'%',
-      (s.helmet_check&&hv<=23)?'no clear edge between back and helmet (usual for an aero tail): drag the point if it sits on the helmet':
+      (s.helmet_check&&hv<=23)?'no clear edge between back and head (usual for an aero tail or no helmet): drag the point if it sits on the helmet or neck':
         (state.pro&&state.pro.metrics&&state.pro.metrics.helmet_above_back
           ? `of torso · Kona pros +${num(state.pro.metrics.helmet_above_back.median,0)}%, middle half +${num(state.pro.metrics.helmet_above_back.q1,0)} to +${num(state.pro.metrics.helmet_above_back.q3,0)}%`
           : 'of torso · Kona pros +7 to +33%'),

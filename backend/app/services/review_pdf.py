@@ -51,7 +51,7 @@ HOW_MEASURED = {
     "forearm_tilt_avg": "The elbow-to-wrist line against the horizontal; above 0° the hands sit higher than the elbows.",
     "pelvic_ratio": ("The average hip angle divided by the torso angle. Higher: the pelvis rolls "
                      "forward and the back stays long; lower: the hip closes and the back rounds."),
-    "helmet_above_back": "How far the top of the helmet rises above the top of the back, as a share of torso length.",
+    "helmet_above_back": "How far the top of the helmet (or the head, without one) rises above the top of the back, as a share of torso length.",
 }
 
 _SUBTITLE = {

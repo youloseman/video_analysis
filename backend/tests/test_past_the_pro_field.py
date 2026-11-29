@@ -105,7 +105,7 @@ def test_the_coach_is_not_told_to_announce_a_gain(monkeypatch):
 def test_the_head_cue_below_the_field_does_not_claim_the_pros_rode_there():
     cue = AE.helmet_lever(-2.6, False, "tt_aero")["cue"]
     assert "28 of the 31" not in cue
-    assert cue.startswith("Helmet 3% of a torso below the line of your back: lower than every Kona pro")
+    assert cue.startswith("Head 3% of a torso below the line of your back: lower than every Kona pro")
     assert "(+7% to +33%)" in cue
     assert AE.helmet_lever(-2.6, False, "tt_aero")["status"] == "ok"
     # Between the lowest pro and the free band the old sentence is true.

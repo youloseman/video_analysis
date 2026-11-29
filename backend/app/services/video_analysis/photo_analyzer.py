@@ -787,10 +787,11 @@ _SHOULDER_CLOSED_ROAD_NOTE = (
 )
 
 _HELMET_NOTE = (
-    "How far the top of the helmet rises above a level line through the top of "
-    "your back -- level because the wind is -- as a share of torso length. "
+    "How far the top of your helmet (your head, if you rode without one) rises "
+    "above a level line through the top of your back -- level because the wind "
+    "is -- as a share of torso length. "
     f"The Kona 2026 pros ranged from {KONA_PRO_RANGE[0]:+.0f}% to "
-    f"{KONA_PRO_RANGE[1]:+.0f}%, median {KONA_PRO_MEDIAN:+.0f}%. Some helmet above "
+    f"{KONA_PRO_RANGE[1]:+.0f}%, median {KONA_PRO_MEDIAN:+.0f}%. A head somewhat above "
     "the back is normal -- you have to see the road."
 )
 
@@ -819,9 +820,10 @@ def _with_helmet_band(
 # person has placed the point, and the reading compares with pros in aero
 # helmets, so it means most with the race helmet on.
 _HELMET_CHECK_WARNING = (
-    "We couldn't find a clear edge where your back ends and your helmet begins, "
-    "as is usual with an aero helmet whose tail lies on the back. The reading is "
-    "taken from the green point: if it sits on the helmet rather than your back, "
+    "We couldn't find a clear edge where your back ends and your head or helmet "
+    "begins, as is usual with an aero helmet whose tail lies on the back, or with "
+    "no helmet on. The reading is taken from the green point: if it sits on the "
+    "helmet or the neck rather than your back, "
     "use Adjust joints to drag it to the highest point of your back."
 )
 

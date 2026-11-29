@@ -75,7 +75,7 @@ CHECK_CLIMB = 0.04
 # 33 MediaPipe ones (photo corrections address points by index).
 BACK_TOP_POINT = 100
 HELMET_TOP_POINT = 101
-HELMET_POINT_NAMES = {BACK_TOP_POINT: "top of the back", HELMET_TOP_POINT: "top of the helmet"}
+HELMET_POINT_NAMES = {BACK_TOP_POINT: "top of the back", HELMET_TOP_POINT: "top of the helmet or head"}
 
 _HELMET_FIELD = KONA_PRO_FIELD["helmet_above_back"]
 
