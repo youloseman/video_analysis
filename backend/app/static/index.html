@@ -9699,7 +9699,8 @@ function prCoachFill(root){
   fill('notes-sub', credits>0
     ? 'Your plan already includes a full Expert Review, the complete version of these notes. Use that first'
     : (re ? `Then: a full review of your next clip, US${esc(re.display)}` : ''));
-  fill('sample', '<a href="#" onclick="event.preventDefault();openSampleReport()">see a sample</a>');
+  // Under the Expert Review price (pricing.SAMPLE_LINK_TEXT, the landing's words).
+  fill('sample', '<a href="#" onclick="event.preventDefault();openSampleReport()">See a sample review</a>');
 }
 
 function drawPricing(){

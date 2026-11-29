@@ -643,6 +643,11 @@ COACH_CREDIT = (
     "triathlete · 2nd at Challenge Gunsan 2026 · Kazakhstan's top-ranked pro (PTO)"
 )
 SAMPLE_REVIEW_PDF = "/media/expert-review-sample.pdf"
+# Under the Expert Review price, in both shells (index.html fills the app's
+# slot with the same words). It used to be "see a sample" at the end of the
+# small "Arrives as" line, where a reader looking for exactly this missed it
+# (David, 2026-11-29).
+SAMPLE_LINK_TEXT = "See a sample review"
 SUPPORT_EMAIL = "support@getflapp.com"
 
 _TIERS = ("starter", "enthusiast", "full")
@@ -897,7 +902,7 @@ def _coach(mode: str) -> str:
         e_cta = '<span class="pr-slot" data-slot="expert-cta"></span>'
         n_sub = '<span class="pr-slot" data-slot="notes-sub"></span>'
         e_sub = '<span class="pr-slot" data-slot="expert-sub"></span>'
-        sample = '<span class="pr-slot" data-slot="sample"></span>'
+        sample = '<span class="pr-slot pr-sample" data-slot="sample"></span>'
     else:
         e_price = usd(expert.prices[0].amount)
         # No account needed: the form takes the clip, the email and the
@@ -907,20 +912,18 @@ def _coach(mode: str) -> str:
                  "Send a clip for a review</button>")
         n_sub = f"Then: a full review of your next clip, {usd(RECHECK_AMOUNT)}"
         e_sub = "Included once a year with Full, on the yearly plan"
-        sample = (f'<a href="{SAMPLE_REVIEW_PDF}" target="_blank" rel="noopener">'
-                  "see a sample</a>")
+        sample = (f'<a class="pr-sample" href="{SAMPLE_REVIEW_PDF}" target="_blank" rel="noopener">'
+                  f"{SAMPLE_LINK_TEXT}</a>")
     n_price = usd(notes.prices[0].amount)
     rows = []
     for label, a, b in COACH_ROWS:
-        if label == "Arrives as":
-            b = f"{b} · {sample}"
         rows.append(f'<tr><th scope="row">{label}</th><td>{a}</td><td>{b}</td></tr>')
     rows.append(f'<tr class="pr-coachcta"><th></th><td>{n_cta}<small>{n_sub}</small></td>'
                 f"<td>{e_cta}<small class=\"pr-good-sub\">{e_sub}</small></td></tr>")
     table = (
         '<div class="pr-tablewrap pr-coachdesk"><table class="pr-coachtable"><thead><tr><th></th>'
         f'<th scope="col"><span class="pr-cname">Coach Notes <span>{n_price}</span></span></th>'
-        f'<th scope="col"><span class="pr-cname">Expert Review <span>{e_price}</span></span></th>'
+        f'<th scope="col"><span class="pr-cname">Expert Review <span>{e_price}</span></span>{sample}</th>'
         f'</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
     )
     cards = (
@@ -928,10 +931,10 @@ def _coach(mode: str) -> str:
         f'<div class="pr-ccard"><div class="pr-cname">Coach Notes <span>{n_price}</span></div>'
         "<p><b>One report, one question.</b> The first thing to change and 3 notes on your frames.</p>"
         f'<p class="pr-mono">Ready in 72 hours · {n_sub}</p>{n_cta}</div>'
-        f'<div class="pr-ccard"><div class="pr-cname">Expert Review <span>{e_price}</span></div>'
+        f'<div class="pr-ccard"><div class="pr-cname">Expert Review <span>{e_price}</span></div>{sample}'
         "<p><b>Race coming, something hurts, new bike?</b> What to fix in what order for "
         "4 weeks, with drills.</p>"
-        f'<p class="pr-mono">Ready in 5 days · a PDF to keep · {sample}</p>{e_cta}'
+        f'<p class="pr-mono">Ready in 5 days · a PDF to keep</p>{e_cta}'
         f'<small class="pr-good-sub">{e_sub}</small></div></div>'
     )
     return (
@@ -1366,13 +1369,15 @@ PRICING_CSS = """
 .pr-ic svg{width:18px;height:18px}
 .pr-coachtable{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums lining-nums;min-width:600px;table-layout:fixed;border-top:2px solid var(--c-brand-navy);border-bottom:2px solid var(--c-brand-navy)}
 .pr-coachtable th,.pr-coachtable td{padding:10px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--c-line)}
-.pr-coachtable thead th{vertical-align:bottom;border-bottom:1px solid var(--c-brand-navy)}
+.pr-coachtable thead th{vertical-align:top;border-bottom:1px solid var(--c-brand-navy)}
 .pr-coachtable tbody th{font-weight:500;color:var(--c-ink-faint);width:24%}
 .pr-coachtable td{color:var(--c-ink)}
 .pr-coachtable tr:last-child>*{border-bottom:0}
 .pr-coachtable small{margin-top:8px}
 .pr-cname{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;white-space:nowrap;font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:24px;color:var(--c-head)}
 .pr-cname span{font:inherit}
+.pr-sample{display:inline-flex;align-items:center;min-height:32px;margin-top:4px;font-weight:700;font-size:14px;color:var(--c-blue);text-decoration:underline;text-underline-offset:3px}
+.pr-sample a{color:inherit}
 .pr-good-sub{color:var(--st-good-fill)!important;font-weight:600!important}
 .pr-coachmob{display:none;flex-direction:column;gap:12px}
 .pr-ccard{background:var(--c-bg);border:1px solid var(--c-line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
