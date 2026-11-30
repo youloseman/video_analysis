@@ -5616,7 +5616,10 @@ function photoGradeWord(sc){
   const L=n!=null?scoreLetter(n):null, word=L&&GRADE_WORD[L];
   g.classList.toggle('grade-pill', !!word);
   if(word){ g.textContent=`${L} · ${word}`; g.setAttribute('aria-label',`Grade ${L}, ${word}`); }
-  const t=word&&GRADE_NEXT[L]?`${GRADE_NEXT[L][0]} from ${GRADE_NEXT[L][1]}`:'';
+  /* A run photo stops one point under an A (photo_analyzer.RUN_PHOTO_MAX):
+     the way up is a clip, not a better frame. */
+  const oneFrame=sc&&sc.ceiling&&sc.ceiling.because==='one_frame';
+  const t=word&&oneFrame?'A needs a clip':word&&GRADE_NEXT[L]?`${GRADE_NEXT[L][0]} from ${GRADE_NEXT[L][1]}`:'';
   nx.textContent=t; nx.classList.toggle('hidden', !t);
 }
 /* Share: beside the title on a wide screen, in the card on a phone. */
@@ -5632,9 +5635,13 @@ function placePhotoActs(){
 function setPhotoPartial(sc){
   const el=$('#pPartial'); if(!el) return;
   const p=sc&&sc.partial;
-  el.classList.toggle('hidden',!p);
+  /* A run photo held at its ceiling (photo_analyzer.RUN_PHOTO_MAX): said here
+     too, or a clean frame reads 89 with nothing in the table to explain it. */
+  const oneFrame=sc&&sc.ceiling&&sc.ceiling.because==='one_frame';
+  el.classList.toggle('hidden',!p&&!oneFrame);
   const stop=(p&&sc.ceiling&&sc.ceiling.max!=null)?`, so the score stops at ${sc.ceiling.max}`:'';
-  el.textContent=p?`${p}${stop}: ${(sc&&sc.partial_hint)||'mark the pedal position below to score the knee and hip'}`:'';
+  el.textContent=oneFrame?`One photo is one instant of the stride, so the score stops at ${sc.ceiling.max}: film a clip for the full score`
+    :p?`${p}${stop}: ${(sc&&sc.partial_hint)||'mark the pedal position below to score the knee and hip'}`:'';
 }
 /* Where to go from here, whatever the score -- the photo's block and the
    clip's. Served with the result (free readers included: it is how to get a
@@ -11072,7 +11079,9 @@ function coverageLine(cov){
      the rubric not graded stops at the ceiling, and says so
      (technique_scorer.apply_coverage_ceiling). */
   const ceil=cov.ceiling;
-  if(ceil&&ceil.max!=null) line+=`<br><span class="cov-why">Score stops at <span class="mono">${esc(String(ceil.max))}</span>: a 100 is every measure graded and in range</span>`;
+  /* Under 90 it is the run's ceiling (RUN_PARTIAL_COVERAGE_MAX): what it keeps
+     for a complete reading is the A, not the 100. */
+  if(ceil&&ceil.max!=null) line+=`<br><span class="cov-why">Score stops at <span class="mono">${esc(String(ceil.max))}</span>: ${ceil.max>=90?'a 100':'an A'} is every measure graded and in range</span>`;
   return line;
 }
 
@@ -11457,7 +11466,11 @@ function renderGradeNext(r, sport, v){
   if(on){ g.textContent=`${L} · ${word}`; g.setAttribute('aria-label',`Grade ${L}, ${word}`); }
   let t='';
   const capped=((r.score_coverage||{}).capped_by||[]).map(covName);
+  /* Held under an A because part of the rubric was not graded: points will
+     not get there, a clip that measures everything will. */
+  const ceil=(r.score_coverage||{}).ceiling;
   if(on && capped.length) t=`A needs ${capped.join(', ')} in range`;
+  else if(on && ceil && ceil.max<90 && r.technique_score>=ceil.max) t='A needs every measure graded';
   else if(on && GRADE_NEXT[L]){
     const [n,at]=GRADE_NEXT[L];
     t=`${n} from ${at}`;   // what to fix to get there is said right under it

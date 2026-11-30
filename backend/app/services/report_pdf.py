@@ -131,6 +131,10 @@ def _score_notes(result: dict[str, Any], score: Any) -> list[str]:
         elif mean - score >= 1.5 and abs(pulled - score) <= 1.5:
             notes.append(f"These average {mean:.0f}. The weakest, {_PART_NAMES.get(worst, worst)} at "
                          f"{candidates[worst]:.0f}, pulls the score down to {score:.0f}.")
+    if sport == "run":
+        capped = (result.get("score_coverage") or {}).get("capped_by") or []
+        if capped:
+            notes.append(capped_note(capped))
     return notes
 
 
@@ -140,8 +144,11 @@ def ceiling_note(ceiling: dict[str, Any]) -> str:
     names = [_PART_NAMES.get(k, k) for k in ceiling.get("because") or []]
     which = (names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]) if names else "part of it"
     verb = "was" if len(names) <= 1 else "were"
+    # Under 90 the ceiling is the run's (RUN_PARTIAL_COVERAGE_MAX): what it
+    # keeps for a complete reading is the A, not the 100.
+    top = "a 100" if ceiling["max"] >= 90 else "an A"
     return (f"The score stops at {ceiling['max']}: {which} {verb} not graded on this clip, "
-            f"and a 100 is every measure graded and in range.")
+            f"and {top} is every measure graded and in range.")
 
 
 def capped_note(capped: list[str], mean: float | None = None) -> str:

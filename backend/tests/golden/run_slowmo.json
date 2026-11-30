@@ -72,7 +72,7 @@
   "summary.stance_fraction": 0.746,
   "summary.trunk_lean_avg": 4.6,
   "summary.vertical_oscillation_m": 0.0907,
-  "technique_score": 95.0
+  "technique_score": 89.0
  },
  "exact": {
   "camera_side": "right",
@@ -106,7 +106,7 @@
   "has_kinogram": true,
   "has_pedaling_style": false,
   "issues": [],
-  "letter_grade": "A",
+  "letter_grade": "B",
   "pose_detector": "mediapipe_tasks+rtmpose_m",
   "quality_gate_profile": null,
   "quality_gate_triggered": false,

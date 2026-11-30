@@ -68,11 +68,12 @@ def test_a_red_row_still_holds_the_grade_at_b_below_the_ceiling():
     assert out["overall_score"] <= ts.GRADE_A_MIN - 1
 
 
-def test_running_has_the_same_ceiling():
+def test_running_has_a_ceiling_too_and_a_lower_one():
+    """A run stops one point under an A (tests/test_run_grade_a.py says why)."""
     import inspect
 
     src = inspect.getsource(ts.score_running)
-    assert "apply_coverage_ceiling(overall, coverage)" in src
+    assert "apply_coverage_ceiling(overall, coverage, RUN_PARTIAL_COVERAGE_MAX)" in src
 
 
 def test_a_partial_photo_stops_at_the_ceiling_too():
@@ -96,5 +97,5 @@ def test_every_surface_says_why():
     note = report_pdf.ceiling_note({"max": 95, "because": ["knee_tdc"]})
     assert note.startswith("The score stops at 95:") and "not graded on this clip" in note
     spa = SPA.read_text(encoding="utf-8")
-    assert "Score stops at <span class=\"mono\">${esc(String(ceil.max))}</span>: a 100 is every measure graded and in range" in spa
+    assert "Score stops at <span class=\"mono\">${esc(String(ceil.max))}</span>: ${ceil.max>=90?'a 100':'an A'} is every measure graded and in range" in spa
     assert ", so the score stops at ${sc.ceiling.max}" in spa

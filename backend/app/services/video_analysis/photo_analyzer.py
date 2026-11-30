@@ -1035,6 +1035,27 @@ def _hold_partial(score_data: dict[str, Any]) -> None:
         score_data["ceiling"] = {"max": PARTIAL_COVERAGE_MAX}
 
 
+# The most a single photo of a run can score: one point under an A.
+#
+# One frame is one instant of a stride, and the bands a frame is read against
+# have to accept every instant: knee 80-175, elbow 70-135, ankle 65-115. Of
+# thirty-eight run photos read on 2026-11-29, thirty-one came back Excellent
+# and the median was 100 -- the number said "a person is running". A photo can
+# still find a fault and score lower; what it cannot do is certify a stride it
+# saw a fiftieth of a second of. Artur, 2026-11-29 (for running this replaces
+# his call of the day before that a photo keeps its A).
+RUN_PHOTO_MAX = 89
+
+
+def _hold_run_photo(score_data: dict[str, Any]) -> None:
+    """A run photo's score stops at RUN_PHOTO_MAX, and says why."""
+    overall = score_data.get("overall_score")
+    if overall is not None and overall > RUN_PHOTO_MAX:
+        score_data["overall_score"] = RUN_PHOTO_MAX
+        score_data["grade"] = _assign_photo_grade(RUN_PHOTO_MAX)
+        score_data["ceiling"] = {"max": RUN_PHOTO_MAX, "because": "one_frame"}
+
+
 def _row_is_red(
     angle_key: str, value: float, opt_min: float, opt_max: float,
     low_tol: float, slack: tuple[float, float] | None,
@@ -3300,6 +3321,9 @@ def analyze_from_pose(
                 "a frame at the instant the foot lands scores the knee, the hip "
                 "and the shin"
             )
+
+    if sport == "run":
+        _hold_run_photo(score_data)
 
     # 7. Thumbnail
     thumbnail_b64: str | None = None

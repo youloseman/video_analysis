@@ -1,6 +1,6 @@
 ---
 audience: everyone
-summary: Run scores no longer lose points for a fast stride
+summary: Run scores no longer lose points for a fast stride, and an A on a run is harder to get
 ---
 # Run score: a fast stride is not a fault
 
@@ -10,6 +10,10 @@ A runner with every reading in range could still stop at 94. The missing points 
 - **Stride shape has left the run report.** It compared your stride with one reference runner at an easy pace, so a faster stride read as a difference. It comes back when the reference fits the pace.
 - **Strides are cut where the foot lands.** Every stride now starts at a contact, not at whichever moment the knee was straightest.
 
-Stride stability needs three full strides. A shorter clip is scored without it and stops at 95.
+With those points back, an A has to mean more than a good average.
+
+- **An A has nothing red.** One reading far outside its range holds the grade at B, whatever the rest averages to.
+- **An A is every measure graded.** A clip where a measure could not be read stops at 89, and says which one. Stride stability needs three full strides, and cadence needs normal speed, not slow motion.
+- **A run photo stops at 89.** One frame is one instant of the stride. It can still find a fault, and a clip gets the full score.
 
 Run scores from before today were built on the old rules, so a "vs last run" across this date compares two different rulers. Bike scores are unchanged.

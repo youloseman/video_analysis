@@ -247,14 +247,27 @@ def score_coverage(
 # so it holds nothing back.
 PARTIAL_COVERAGE_MAX = 95
 
+# A run stops lower: one point under an A (GRADE_A_MIN - 1).
+#
+# Twenty-eight run clips and thirty-eight run photos were read on 2026-11-29
+# and every scored one came back an A, a clip filmed as the WRONG example
+# among them. The run rubric finds gross faults and little else -- what
+# separates runners (overstride, contact time) moves with pace and is shown,
+# not graded -- so an A already means "nothing wrong in what was measured".
+# With part of the rubric not measured it does not mean even that. Artur,
+# 2026-11-29: an A on a run is every measure graded, and nothing red.
+RUN_PARTIAL_COVERAGE_MAX = 89
 
-def apply_coverage_ceiling(overall: int, coverage: dict[str, Any]) -> int:
-    """``overall`` held at :data:`PARTIAL_COVERAGE_MAX` when a measure in the
-    rubric was not graded; the coverage says which (``ceiling``)."""
+
+def apply_coverage_ceiling(
+    overall: int, coverage: dict[str, Any], maximum: int = PARTIAL_COVERAGE_MAX,
+) -> int:
+    """``overall`` held at ``maximum`` when a measure in the rubric was not
+    graded; the coverage says which (``ceiling``)."""
     held = list(coverage.get("missing") or [])
-    if held and overall > PARTIAL_COVERAGE_MAX:
-        coverage["ceiling"] = {"max": PARTIAL_COVERAGE_MAX, "because": held}
-        return PARTIAL_COVERAGE_MAX
+    if held and overall > maximum:
+        coverage["ceiling"] = {"max": maximum, "because": held}
+        return maximum
     return overall
 
 
@@ -443,13 +456,53 @@ def score_running(
 
     overall = compute_weighted_score(components, RUNNING_WEIGHTS)
     coverage = score_coverage(components, RUNNING_WEIGHTS, excluded)
-    overall = apply_coverage_ceiling(overall, coverage)
+    overall = apply_coverage_ceiling(overall, coverage, RUN_PARTIAL_COVERAGE_MAX)
+    # An A is a stride with nothing red in it, as on the bike. The plain mean
+    # let one failed part hide: an arm swing scoring 19 of 100 still read 90/A
+    # (2026-11-29). A row the table shows red now holds the grade at B.
+    reds = running_red_components(summary, angle_stats, components)
+    if reds and overall >= GRADE_A_MIN:
+        overall = GRADE_A_MIN - 1
+        coverage["capped_by"] = reds
     return {
         "overall_score": overall,
         "letter_grade": assign_grade(overall),
         "component_scores": components,
         "coverage": coverage,
     }
+
+
+def running_red_components(
+    summary: dict[str, Any], angle_stats: dict[str, dict[str, float]],
+    components: dict[str, float],
+) -> list[str]:
+    """Graded run components whose reading the report shows RED: past its band
+    by more than the warning margin (overlay_style.status_for, the table's
+    rule) AND marked down by the score. The second half matters because most
+    run bands are one-sided: a knee more bent at contact than the band is
+    outside it on paper and full marks by design."""
+    from app.services.video_analysis import overlay_style
+    from app.services.video_analysis.biomechanics.sport_configs import RUNNING_REFERENCE
+
+    knee = angle_stats.get("knee") or {}
+    elbow = angle_stats.get("elbow") or {}
+    vert = summary.get("vertical_oscillation_m") or 0
+    readings: dict[str, tuple[Any, str]] = {
+        "trunk_lean": (summary.get("trunk_lean_avg"), "trunk_lean"),
+        "cadence": (summary.get("cadence_spm") or None, "cadence_spm"),
+        "knee_contact": (knee.get("p95", knee.get("max")), "knee_at_initial_contact"),
+        "knee_swing": (knee.get("p05", knee.get("min")), "knee_at_swing"),
+        "elbow_swing": (elbow.get("mean"), "elbow_angle"),
+        "vertical_osc": (vert * 100 if vert > 0 else None, "vertical_oscillation_cm"),
+    }
+    reds = []
+    for name, (value, band_key) in readings.items():
+        if value is None or components.get(name, 100.0) >= 100.0:
+            continue
+        lo, hi = RUNNING_REFERENCE[band_key]
+        if overlay_style.status_for(float(value), lo, hi) == "bad":
+            reds.append(name)
+    return reds
 
 
 def helmet_component_score(value: float) -> float:
