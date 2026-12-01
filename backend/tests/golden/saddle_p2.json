@@ -1,0 +1,225 @@
+{
+ "approx": {
+  "angles": {
+   "left_ankle": {
+    "artefact_frames": 0,
+    "max": 119.5,
+    "mean": 101.6,
+    "min": 83.3,
+    "nan_pct": 11.2,
+    "range": 36.2,
+    "std": 10.0,
+    "valid_frames": 222
+   },
+   "left_elbow": {
+    "artefact_frames": 0,
+    "max": 91.9,
+    "mean": 91.9,
+    "min": 91.9,
+    "nan_pct": 0.0,
+    "range": 0.0,
+    "std": 0.0,
+    "valid_frames": 250
+   },
+   "left_forearm_tilt": {
+    "artefact_frames": 0,
+    "max": 20.7,
+    "mean": 20.7,
+    "min": 20.7,
+    "nan_pct": 0.0,
+    "range": 0.0,
+    "std": 0.0,
+    "valid_frames": 250
+   },
+   "left_hip": {
+    "artefact_frames": 0,
+    "max": 99.5,
+    "mean": 74.4,
+    "min": 48.6,
+    "nan_pct": 11.2,
+    "range": 50.9,
+    "std": 17.2,
+    "valid_frames": 222
+   },
+   "left_knee": {
+    "artefact_frames": 0,
+    "max": 162.0,
+    "mean": 116.4,
+    "min": 75.6,
+    "nan_pct": 11.2,
+    "range": 86.4,
+    "std": 28.3,
+    "valid_frames": 222
+   },
+   "left_shoulder": {
+    "artefact_frames": 0,
+    "max": 94.2,
+    "mean": 92.5,
+    "min": 90.9,
+    "nan_pct": 0.0,
+    "range": 3.4,
+    "std": 1.0,
+    "valid_frames": 250
+   },
+   "right_ankle": {
+    "artefact_frames": 0,
+    "max": null,
+    "mean": null,
+    "min": null,
+    "nan_pct": 100.0,
+    "range": null,
+    "std": null,
+    "valid_frames": 0
+   },
+   "right_elbow": {
+    "artefact_frames": 0,
+    "max": null,
+    "mean": null,
+    "min": null,
+    "nan_pct": 100.0,
+    "range": null,
+    "std": null,
+    "valid_frames": 0
+   },
+   "right_forearm_tilt": {
+    "artefact_frames": 0,
+    "max": null,
+    "mean": null,
+    "min": null,
+    "nan_pct": 100.0,
+    "range": null,
+    "std": null,
+    "valid_frames": 0
+   },
+   "right_hip": {
+    "artefact_frames": 0,
+    "max": null,
+    "mean": null,
+    "min": null,
+    "nan_pct": 100.0,
+    "range": null,
+    "std": null,
+    "valid_frames": 0
+   },
+   "right_knee": {
+    "artefact_frames": 0,
+    "max": null,
+    "mean": null,
+    "min": null,
+    "nan_pct": 100.0,
+    "range": null,
+    "std": null,
+    "valid_frames": 0
+   },
+   "right_shoulder": {
+    "artefact_frames": 0,
+    "max": null,
+    "mean": null,
+    "min": null,
+    "nan_pct": 100.0,
+    "range": null,
+    "std": null,
+    "valid_frames": 0
+   },
+   "trunk_angle": {
+    "artefact_frames": 0,
+    "max": 21.7,
+    "mean": 20.1,
+    "min": 18.3,
+    "nan_pct": 0.0,
+    "range": 3.4,
+    "std": 1.0,
+    "valid_frames": 250
+   }
+  },
+  "score_breakdown": {
+   "elbow_angle": 100.0,
+   "forearm_tilt": 100.0,
+   "helmet_above_back": 100.0,
+   "knee_bdc": 27.2143,
+   "knee_tdc": 91.9583,
+   "shoulder_angle": 100.0,
+   "trunk_angle": 100.0
+  },
+  "stability.flip_pct": 0.0,
+  "stability.leg_collapse_pct": null,
+  "stability.leg_swap_pct": null,
+  "subject_height_px": 376.0,
+  "summary.ankle_at_bdc": 118.5,
+  "summary.elbow_angle_avg": 91.85,
+  "summary.forearm_tilt_avg": 20.7,
+  "summary.head_alignment_avg": 100.0,
+  "summary.helmet_above_back": 15.8,
+  "summary.hip_angle_avg": 74.4,
+  "summary.knee_at_bdc": 157.19,
+  "summary.knee_at_tdc": 75.93,
+  "summary.knee_extension_velocity_dps": 297.8,
+  "summary.knee_flexion_velocity_dps": 310.2,
+  "summary.pelvic_ratio": 3.71,
+  "summary.shoulder_angle_avg": 92.52,
+  "summary.trunk_angle_avg": 20.06,
+  "technique_score": 61.0
+ },
+ "exact": {
+  "camera_side": "left",
+  "capture_verdict": "fair",
+  "confidence_level": "medium",
+  "coverage": {
+   "excluded": [],
+   "measures_scored": 7,
+   "measures_total": 7,
+   "missing": [],
+   "scored": [
+    "elbow_angle",
+    "forearm_tilt",
+    "helmet_above_back",
+    "knee_bdc",
+    "knee_tdc",
+    "shoulder_angle",
+    "trunk_angle"
+   ],
+   "weight_covered": 1.0
+  },
+  "cycling_position": "triathlon",
+  "fit_plan": [
+   {
+    "action": "lower_saddle",
+    "component": "saddle_height",
+    "current": 157.2,
+    "metric": "knee_at_bdc",
+    "status": "needs_adjustment"
+   }
+  ],
+  "frames_analyzed": 250,
+  "framing_verdict": "ok",
+  "has_aero": true,
+  "has_keyframe": true,
+  "has_kinogram": true,
+  "has_pedaling_style": true,
+  "issues": [
+   "saddle_too_high"
+  ],
+  "letter_grade": "C",
+  "pose_detector": "mediapipe_tasks+rtmpose_m",
+  "quality_gate_profile": null,
+  "quality_gate_triggered": false,
+  "sample_rate": 1,
+  "score_components": [
+   "elbow_angle",
+   "forearm_tilt",
+   "helmet_above_back",
+   "knee_bdc",
+   "knee_tdc",
+   "shoulder_angle",
+   "trunk_angle"
+  ],
+  "score_withheld": null,
+  "sport_type": "bike",
+  "status": "completed",
+  "summary.helmet_check": false,
+  "summary.near_side": "left",
+  "summary.position_archetype": "saddle_chaser",
+  "summary.saddle_height_assessment": "too_high",
+  "warning_count": 0
+ }
+}

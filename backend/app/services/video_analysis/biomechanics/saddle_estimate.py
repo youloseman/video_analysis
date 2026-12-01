@@ -52,9 +52,15 @@ ANGLE_FLOOR_DEG = 3.0
 # Share the crank ruler reads small on a drive-side clip.
 DRIVE_SIDE_SCALE_ERR = 0.12
 MIN_REVOLUTIONS = 2
-# The verdict's own tolerance past the band (cycling_analyzer): no direction
-# is given inside it.
-ASSESS_MARGIN_DEG = 5.0
+# The action plan's tolerance past the band (action_plan_builder
+# _CLINICAL_DEADBAND["knee_at_bdc"]): no direction is given inside it.
+#
+# It was the saddle verdict's 5 deg. The plan's card fires at 3, so between
+# the two the page said "raise the saddle" with a generic 5 mm: Artur's clip
+# 4 cm low read 133.3, 0.3 deg inside the 5, and was told 5 mm where the
+# estimate (and the tape) said about 20 (2026-12-01). The card and its
+# number now start at the same degree.
+ASSESS_MARGIN_DEG = 3.0
 # Below this the number is inside its own noise and the page says "keep".
 MATERIAL_MM = 2.0
 
@@ -117,10 +123,10 @@ def estimate_saddle_change(
     # the knee in range; ``delta_mm`` is the change to its middle.
     edge = lo if knee < lo else (graded_hi if knee > graded_hi else knee)
     to_band_mm = (_chord(thigh, shin, edge) - d_now) * crank if not in_band else 0.0
-    # A direction only where the report's own verdict says the saddle is
-    # wrong (cycling_analyzer._assess_saddle_height: 5 deg past the band).
-    # Inside that margin the verdict is "acceptable" and a number that says
-    # "raise 18 mm" under it would be the page arguing with itself.
+    # A direction only where the action plan's card says the saddle moves
+    # (ASSESS_MARGIN_DEG past the band, plus this side's margin above it).
+    # Inside that the card says nothing, and a number that says "raise 18 mm"
+    # under it would be the page arguing with itself.
     if in_band or abs(delta_mm) < MATERIAL_MM or (lo - ASSESS_MARGIN_DEG <= knee <= hi + max(ASSESS_MARGIN_DEG, margin)):
         direction = "none"
     else:

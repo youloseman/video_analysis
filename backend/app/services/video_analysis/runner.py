@@ -1440,6 +1440,7 @@ def analyze_from_frames(
     implausible = drop_implausible(
         sport_type, cycling_position if is_bike else None, summary, angle_stats,
         analyzer.angle_history, analyzer.camera_side,
+        framing_verdict=framing.get("verdict"),
     )
     if implausible:
         summary["implausible"] = implausible

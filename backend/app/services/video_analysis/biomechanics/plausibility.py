@@ -47,6 +47,23 @@ AERO_ELBOW_MAX = 140.0
 # A dropped knee reading takes the saddle verdict built on it with it.
 _DEPENDENTS = {"knee_at_bdc": ("saddle_height_assessment", "saddle_fit_score")}
 
+# A knee past 162 at the bottom is what a saddle far too high measures, not
+# only what a skeleton on the wrong limb draws. Artur filmed one session at
+# five known heights (2026-11-30, TT bike, framed "ok"): 133, 140, 146, 157
+# and 166 at +4 cm, steady across 13 strokes (161.7-171.6). Dropping the 166
+# told the rider with the worst saddle "no change" and graded him above the
+# +2 cm clip. The audit's 172s came from clips framed tiny, so the reading is
+# kept up to this cap when the rider fills the frame and the knee reads the
+# same stroke after stroke; on any other clip 162 stands.
+KNEE_BDC_TRUSTED_MAX = 175.0
+
+
+def _trusted_high_knee(v: float, summary: dict[str, Any], framing_verdict: str | None) -> bool:
+    from app.services.video_analysis.biomechanics.cycling_positions import knee_bdc_unsteady
+
+    return (v <= KNEE_BDC_TRUSTED_MAX and framing_verdict == "ok"
+            and not knee_bdc_unsteady(summary))
+
 
 def _num(v: Any) -> float | None:
     if isinstance(v, (int, float)) and not (isinstance(v, float) and math.isnan(v)):
@@ -57,11 +74,14 @@ def _num(v: Any) -> float | None:
 def drop_implausible(
     sport: str, position: str | None, summary: dict[str, Any],
     angle_stats: dict[str, Any], angle_history: dict[str, Any], side: str | None,
+    framing_verdict: str | None = None,
 ) -> list[dict[str, Any]]:
     """Remove every summary value outside what a body can do; return them.
 
     Mutates ``summary`` (the value and anything built on it), ``angle_stats``
     (the table's row) and ``angle_history`` (the picture's label) in place.
+    ``framing_verdict`` (tracking_diagnostics.compute_framing) lets a high
+    knee at the bottom stand on a well-framed, steady clip.
     """
     table = dict(_RUN) if sport == "run" else {
         **_BIKE, **(_BIKE_AERO if position in AERO_POSITIONS else {})}
@@ -69,6 +89,8 @@ def drop_implausible(
     for field, ((lo, hi), keys, label) in table.items():
         v = _num(summary.get(field))
         if v is None or lo <= v <= hi:
+            continue
+        if field == "knee_at_bdc" and v > hi and _trusted_high_knee(v, summary, framing_verdict):
             continue
         summary[field] = None
         for dep in _DEPENDENTS.get(field, ()):

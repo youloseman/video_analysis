@@ -797,21 +797,12 @@ def build_action_plan(
         })
         medical_warnings.extend(med_warnings)
 
-    # Triathlon-specific: hip flexor warning for run transition
-    if position == "triathlon" and hip_avg is not None and hip_avg < 55:
-        # Only add if not already covered by medical warnings
-        has_hip_warning = any("hip flexor" in w.get("message", "").lower() for w in medical_warnings)
-        if not has_hip_warning:
-            medical_warnings.append({
-                "type": "triathlon_hip_flexor",
-                "message": (
-                    f"Hip angle at the top of the stroke is {hip_avg:.0f} deg. For triathlon, a hip angle "
-                    f"below 55 deg can compromise hip flexor function for the run "
-                    f"leg. Consider a slightly more open position to preserve "
-                    f"running ability off the bike."
-                ),
-                "source": "Triathlon bike fit best practices",
-            })
+    # No separate "below 55 hurts the run" warning on the triathlon position.
+    # Its band (45-62) is already the one adjusted for running off the bike,
+    # and the rule, unsourced, fired on the lower ten degrees of it: Artur's
+    # five saddle heights (2026-11-30) read hip 52-54, green in the table and
+    # warned beside it on every clip. Below the band the iliac warning above
+    # still speaks.
 
     # ------------------------------------------------------------------
     # Priority 3: Bar Position (trunk angle)

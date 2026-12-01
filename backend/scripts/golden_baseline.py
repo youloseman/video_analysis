@@ -102,6 +102,21 @@ CLIPS: dict[str, dict[str, object]] = {
         "sport": "bike",
         "position": "tt_aero",
     },
+    # The saddle ladder: the only clips whose answer is known. Artur, one
+    # session on his triathlon bike on a trainer, camera untouched, saddle
+    # moved -4, -2, 0 (his own height), +2 and +4 cm (2026-11-30). Each is
+    # pinned as usual, and tests/test_saddle_ladder.py reads the five
+    # records together: the knee rises with the saddle, the plan raises the
+    # low one, leaves the middle and lowers the high ones, and the score
+    # falls the further the saddle is from right.
+    **{
+        f"saddle_{name}": {
+            "path": f"upload/Artur_test/IMG_{clip}.MOV",
+            "sport": "bike",
+            "position": "triathlon",
+        }
+        for name, clip in (("m4", 6707), ("m2", 6702), ("0", 6704), ("p2", 6705), ("p4", 6706))
+    },
 }
 
 
