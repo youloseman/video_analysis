@@ -16833,6 +16833,19 @@ function openAthlete(id){
    ============================================================ */
 state.batch={items:[],running:false,id:null}; state.laneItems=[];
 const LANE_WORD={queued:'In line',scanning:'Checking the framing',running:'Analysing',done:'Ready',no_go:'Film again',failed:'Could not read'};
+const LANE_OPEN=['queued','scanning','running'], LANE_FINISHED=['done','no_go','failed'];
+/* What a clip in line is doing right now, from the lane's own fields: the
+   analysis's stage and percent while it runs, how many clips are ahead while
+   it waits (Artur, 2026-11-30: "1 analyzing, 4 waiting" and nothing moved). */
+function laneStage(i){
+  if(i.status==='running'){
+    const t=String(i.stage||'').replace(/\s*\d+%…$/,'').replace(/…$/,'');
+    return {text:t||'Analysing', pct:typeof i.progress==='number'?i.progress:null};
+  }
+  if(i.status==='scanning') return {text:'Checking the framing', pct:null};
+  if(i.status==='queued') return {text:i.ahead?`${i.ahead} ${i.ahead===1?'clip':'clips'} ahead in line`:'Starting next', pct:null};
+  return null;
+}
 async function loadLane(){
   if(!hasCoachPlan()) return [];
   try{ const r=await fetch('/me/coach-uploads',{headers:authHeaders()}); if(r.ok){ state.laneItems=(await r.json()).items||[]; } }catch(e){}
@@ -16934,6 +16947,9 @@ function renderBatch(){
   const total=b.total||b.items.length;
   const finished=b.items.filter(x=>b.runKeys&&b.runKeys.has(x.key)&&(x.state==='sent'||x.state==='failed')).length;
   if(go){
+    // Everything sent and gone to the lane: the list is empty and a grey
+    // "Send to analysis" under the card read as something still to do.
+    go.classList.toggle('hidden', !b.items.length&&!b.running);
     if(b.running){ go.disabled=true; go.innerHTML=`<span class="bat-spin" aria-hidden="true"></span>Sending ${Math.min(finished+1,total)} of ${total}…`; }
     // Everything went: the next thing to do is pick more, not a dead button.
     else if(!todo&&b.items.length){ go.disabled=false; go.textContent='Add more clips or photos'; go.dataset.more='1'; }
@@ -16947,7 +16963,7 @@ function renderBatch(){
    nothing else, so a batch that had worked looked stuck (Artur, 2026-11-13). */
 function batchStateHtml(it){
   const bar=it.pct!=null?`<span class="bat-mini"><i style="--w:${it.pct}%"></i></span>`:'';
-  if(it.state==='sending') return `<div class="bat-state bat-live"><span class="bat-dot" aria-hidden="true"></span><span>${esc(it.msg||'Sending')}${it.pct!=null?' '+it.pct+'%':''}${bar}</span></div>`;
+  if(it.state==='sending') return `<div class="bat-state bat-live"><span class="bat-dot" aria-hidden="true"></span><span>${esc(it.msg||'Sending')}${it.pct!=null?' '+it.pct+'%':''}${it.note?' · '+esc(it.note):''}${bar}</span></div>`;
   if(it.state==='sent') return `<div class="bat-state bat-ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>${esc(it.msg||'Sent')}</span></div>`;
   if(it.state==='failed') return `<div class="bat-state sq-off"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>${esc(it.msg||'Did not go through')}</span></div>`;
   return `<div class="bat-state">${esc(it.msg||'')}</div>`;
@@ -16971,8 +16987,29 @@ function renderBatchStatus(){
   if(m.photos) parts.push(`<li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><b>${m.photos} ${m.photos===1?'photo':'photos'} ready.</b> Open ${m.photos===1?'it':'them'} from the list above, or later from History and the athlete's page</span></li>`);
   if(m.videos) parts.push(`<li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><b>${m.videos} ${m.videos===1?'clip':'clips'} uploaded.</b> Analysed one by one in the lane below; we email you when ${m.videos===1?'it is':'they are'} done. You can close this page</span></li>`);
   if(m.failed) parts.push(`<li class="bat-st-bad"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span><b>${m.failed} did not go through.</b> The row says why; fix it and send again</span></li>`);
-  host.innerHTML=`<ul class="bat-st-list">${parts.join('')}</ul>`;
+  host.innerHTML=`<ul class="bat-st-list">${parts.join('')}</ul>${m.videos?batchLaneHtml(b):''}`;
   host.classList.remove('hidden'); host.classList.add('bat-st-done');
+}
+/* The clips this batch sent, as the lane runs them: a count, a bar and what
+   the current one is doing, so the card that says "uploaded" keeps moving
+   until the last one is read. */
+function batchLaneHtml(b){
+  const mine=(state.laneItems||[]).filter(i=>i.batch_id===b.id);
+  if(!mine.length) return '';
+  const fin=mine.filter(i=>LANE_FINISHED.includes(i.status));
+  const cur=mine.find(i=>i.status==='running'||i.status==='scanning');
+  const live=fin.length<mine.length;
+  const part=cur&&typeof cur.progress==='number'?cur.progress/100:0;
+  const pct=Math.round(100*(fin.length+part)/mine.length);
+  let what;
+  if(cur){ const st=laneStage(cur); what=`${esc(cur.athlete_name||cur.filename||'Clip')} · ${esc(st.text)}${st.pct!=null?' '+st.pct+'%':''}`; }
+  else if(live){ const ahead=Math.min(...mine.filter(i=>i.status==='queued').map(i=>i.ahead||0)); what=ahead?`Waiting for ${ahead} ${ahead===1?'clip':'clips'} ahead of yours`:'Starting'; }
+  else {
+    const n=k=>fin.filter(i=>i.status===k).length;
+    what=[[n('done'),'ready'],[n('no_go'),'to film again'],[n('failed'),'could not be read']].filter(([c])=>c).map(([c,w])=>`${c} ${w}`).join(', ');
+  }
+  return `<div class="bat-st-run"><div class="bat-st-h">${live?'<span class="bat-spin" aria-hidden="true"></span>':''}<b>${fin.length} of ${mine.length} analysed</b><span class="bat-st-what">${what}</span></div>
+    <div class="pbar"><div class="fill" style="--w:${live?Math.max(4,pct):100}%"></div></div></div>`;
 }
 const BATCH_MAX=10;
 function batchAdd(files){
@@ -16991,7 +17028,37 @@ function batchAdd(files){
   renderBatch();
   batchThumbs();
 }
-function batchSendVideo(it){
+/* A clip on a bad connection (Artur, 2026-11-30: five clips from a phone, five
+   "The connection dropped"). The link carried 7-40 KB/s and broke every 15 to
+   160 s, while the server took another phone's 20 MB in two seconds. Three
+   things were ours:
+   - every percent redrew the whole list, thumbnails included, and the session
+     recording sent each redraw: 3.4 MB of it beside 11 MB of video. A percent
+     now touches its own row (batchTick);
+   - one drop failed the file. It is tried BATCH_TRIES times, and a file whose
+     answer was what got lost is found in the lane, not sent twice;
+   - nothing said the link was the trouble until it broke. A file that will
+     take over BATCH_SLOW_S more seconds says so while it uploads. */
+const BATCH_TRIES=3, BATCH_SLOW_S=120;
+function batchTick(it){
+  const el=document.querySelector(`#batList [data-k="${it.key}"] .bat-state`);
+  if(el) el.outerHTML=batchStateHtml(it); else renderBatch();
+  renderBatchStatus();
+}
+function batchLaneCount(name){ return (state.laneItems||[]).filter(i=>i.batch_id===state.batch.id&&i.filename===name).length; }
+/* Did the file get there although no answer came back? The lane is asked, with
+   a short fuse: on the link that just dropped, a plain fetch can hang a minute. */
+async function batchArrived(it,had){
+  try{
+    const c=new AbortController(), t=setTimeout(()=>c.abort(),8000);
+    const r=await fetch('/me/coach-uploads',{headers:authHeaders(),signal:c.signal}); clearTimeout(t);
+    if(!r.ok) return false;
+    state.laneItems=(await r.json()).items||[];
+  }catch(_e){ return false; }
+  return batchLaneCount(it.file.name)>had;
+}
+/* One try. Resolves 'sent', 'failed' (the server said no) or 'dropped'. */
+function batchPost(it){
   return new Promise(res=>{
     const d=new FormData(); d.append('video',it.file); d.append('batch_id',state.batch.id); d.append('sport',it.sport);
     if(it.sport!=='run'){ const p=$('#batPos'); if(p&&p.value) d.append('position',p.value); }
@@ -16999,15 +17066,41 @@ function batchSendVideo(it){
     if(batchFilmedAt(it.file)) d.append('filmed_at_ms',String(batchFilmedAt(it.file)));
     const x=new XMLHttpRequest(); x.open('POST','/me/coach-uploads');
     const h=authHeaders(); Object.keys(h).forEach(k=>x.setRequestHeader(k,h[k]));
-    x.upload.onprogress=ev=>{ if(ev.lengthComputable){ it.pct=Math.round(100*ev.loaded/ev.total); it.msg=it.pct<100?'Uploading':'Uploaded, handing over'; renderBatch(); } };
+    const t0=Date.now();
+    x.upload.onprogress=ev=>{ if(!ev.lengthComputable) return;
+      const pct=Math.round(100*ev.loaded/ev.total); if(pct===it.pct) return;
+      it.pct=pct; it.msg=pct<100?'Uploading':'Uploaded, handing over';
+      const s=(Date.now()-t0)/1000, left=s>=8&&ev.loaded?(ev.total-ev.loaded)*s/ev.loaded:0;
+      it.note=pct<100&&left>BATCH_SLOW_S?`slow connection, about ${Math.ceil(left/60)} min left`:'';
+      if(it.note) it.slow=true;
+      batchTick(it); };
     x.onload=()=>{ let j={}; try{ j=JSON.parse(x.responseText); }catch(_e){}
-      it.pct=null;
-      if(x.status>=200&&x.status<300){ it.state='sent'; it.msg='Uploaded, in line'; }
-      else { it.state='failed'; it.msg=typeof j.detail==='string'?j.detail:'Did not go through'; }
-      res(); };
-    x.onerror=()=>{ it.pct=null; it.state='failed'; it.msg='The connection dropped'; res(); };
+      it.pct=null; it.note='';
+      if(x.status>=200&&x.status<300){ it.state='sent'; it.msg='Uploaded, in line'; res('sent'); }
+      else { it.state='failed'; it.msg=typeof j.detail==='string'?j.detail:'Did not go through'; res('failed'); } };
+    x.onerror=()=>{ it.pct=null; it.note=''; res('dropped'); };
     x.send(d);
   });
+}
+async function batchSendVideo(it){
+  const b=state.batch, name=it.file.name;
+  // What the lane held under this name before the run touched it, plus what
+  // the run has put there since: one more than that means this file arrived.
+  b.arrived=b.arrived||{}; b.base=b.base||{};
+  if(!(name in b.base)) b.base[name]=batchLaneCount(name);
+  const had=b.base[name]+(b.arrived[name]||0);
+  for(let n=1;n<=BATCH_TRIES;n++){
+    const out=await batchPost(it);
+    if(out==='sent') b.arrived[name]=(b.arrived[name]||0)+1;
+    if(out!=='dropped') return;
+    it.drops=n;
+    if(await batchArrived(it,had)){ b.arrived[name]=(b.arrived[name]||0)+1; it.state='sent'; it.msg='Uploaded, in line'; return; }
+    if(n<BATCH_TRIES){
+      it.msg=`Connection dropped, trying again (${n+1} of ${BATCH_TRIES})`; batchTick(it);
+      await new Promise(r=>setTimeout(r,2000*n));
+    }
+  }
+  it.state='failed'; it.msg=`The connection dropped ${BATCH_TRIES} times: try another network and send again`;
 }
 async function batchSendPhoto(it){
   it.needSport=false;
@@ -17050,7 +17143,7 @@ async function batchGo(){
   if(b.running) return;
   b.items.forEach(x=>{ if(x.state==='failed'){ x.state='ready'; x.msg=''; } });
   if(b.items.some(x=>x.state==='ready'&&batchWhose(x))&&!await confirmOthers()) return;
-  b.running=true; b.summary=null;
+  b.running=true; b.summary=null; b.arrived={}; b.base={};
   b.runKeys=new Set(b.items.filter(x=>x.state==='ready').map(x=>x.key)); b.total=b.runKeys.size;
   window.addEventListener('beforeunload',batchLeaveGuard);
   b.id=b.id&&(state.laneItems||[]).some(i=>i.batch_id===b.id&&['queued','scanning','running'].includes(i.status))?b.id:Math.random().toString(36).slice(2,12).padEnd(8,'0');
@@ -17068,7 +17161,10 @@ async function batchGo(){
   const ran=b.items.filter(x=>b.runKeys.has(x.key));
   const sent=ran.filter(x=>x.state==='sent').length, failed=ran.filter(x=>x.state==='failed').length;
   b.summary={photos:ran.filter(x=>x.state==='sent'&&x.kind==='photo').length,videos:ran.filter(x=>x.state==='sent'&&x.kind==='video').length,failed};
-  track('batch_finished',{...b.summary,files:ran.length});
+  track('batch_finished',{...b.summary,files:ran.length,
+    drops:ran.reduce((n,x)=>n+(x.drops||0),0),
+    dropped:ran.filter(x=>x.state==='failed'&&x.drops).length,
+    slow:ran.filter(x=>x.slow).length});
   // A sent clip lives in the lane below from here on, with its real state. Its
   // row would stay "In line" for good, with a "remove" that removes nothing.
   b.items=b.items.filter(x=>!(x.state==='sent'&&x.kind==='video'));
@@ -17094,21 +17190,31 @@ function renderLane(){
   // The lane (Batch board): the athlete first, the file and what it is after,
   // the state as a chip; a stopped clip says why beside it.
   const cnt=k=>items.filter(i=>k.includes(i.status)).length;
-  const counts=[[cnt(['running','scanning']),'analyzing'],[cnt(['queued']),'waiting'],[cnt(['no_go']),'to film again'],[cnt(['failed']),'failed'],[cnt(['done']),'ready']]
+  const cur=items.find(i=>i.status==='running'&&typeof i.progress==='number');
+  const counts=[[cnt(['running','scanning']),'analyzing'+(cur?' '+cur.progress+'%':'')],[cnt(['queued']),'waiting'],[cnt(['no_go']),'to film again'],[cnt(['failed']),'failed'],[cnt(['done']),'ready']]
     .filter(([n])=>n).map(([n,w])=>`${n} ${w}`).join(', ');
-  host.innerHTML=`<details class="bat-lanecard" id="batLaneFold"${PHONE_MQ.matches?'':' open'}><summary class="bat-lane-h"><h3 class="bat-h">In the lane</h3><span class="bat-lane-wide">last two weeks · one at a time, in the order sent</span><span class="bat-lane-phone">· ${esc(counts)}</span><svg class="ic bat-lane-chev" aria-hidden="true"><use href="#i-chev-r"/></svg></summary><div class="bat-lanelist">`+items.map(i=>{
+  // Open on a phone while a clip is moving, unless the coach shut it: the row
+  // that moves is the one they are waiting for. Kept across the 4 s redraw.
+  const live=items.some(i=>LANE_OPEN.includes(i.status));
+  const open=state.laneFoldOpen!=null?state.laneFoldOpen:(!PHONE_MQ.matches||live);
+  host.innerHTML=`<details class="bat-lanecard" id="batLaneFold"${open?' open':''}><summary class="bat-lane-h"><h3 class="bat-h">In the lane</h3><span class="bat-lane-wide">last two weeks · one at a time, in the order sent</span><span class="bat-lane-phone">· ${esc(counts)}</span><svg class="ic bat-lane-chev" aria-hidden="true"><use href="#i-chev-r"/></svg></summary><div class="bat-lanelist">`+items.map(i=>{
     const why=(i.reasons||[]).map(r=>r.text).join(' ')||i.error||'';
     const noted=i.status==='done'&&why;
+    const now=laneStage(i);
+    const moving=now?`<small class="bat-why bat-lane-now">${esc(now.text)}</small>${now.pct!=null?`<span class="bat-mini"><i style="--w:${now.pct}%"></i></span>`:''}`:'';
     const st=['no_go','failed'].includes(i.status)?'bat-c-bad':noted?'bat-c-warn':['queued','scanning','running'].includes(i.status)?'bat-c-live':i.status==='done'?'bat-c-ok':'';
     return `<div class="bat-row bat-lane" data-id="${i.id}">
-      <div class="bat-name"><span class="bat-lane-who"><b>${esc(i.athlete_name||i.filename||'Clip')}</b>${i.athlete_name?` · ${esc(i.filename||'clip')}`:''} · ${esc(laneWhat(i))}${i.source==='intake'?' · sent by them':''}</span>${why?`<small class="bat-why">${esc(why)}</small>`:''}</div>
+      <div class="bat-name"><span class="bat-lane-who"><b>${esc(i.athlete_name||i.filename||'Clip')}</b>${i.athlete_name?` · ${esc(i.filename||'clip')}`:''} · ${esc(laneWhat(i))}${i.source==='intake'?' · sent by them':''}</span>${moving}${why?`<small class="bat-why">${esc(why)}</small>`:''}</div>
       <div class="p-acts">
         ${i.status==='done'?`<button type="button" data-open="${esc(i.client_id)}">Open report</button>`:''}
         ${i.status==='no_go'?`<button type="button" data-any="${i.id}">Run anyway</button>`:''}
         ${['running','scanning'].includes(i.status)?'':`<button type="button" data-del="${i.id}">Remove</button>`}
       </div>
-      <span class="bat-chip ${st}">${['queued','scanning','running'].includes(i.status)?'<span class="bat-dot" aria-hidden="true"></span>':''}${noted?'Ready, read the note':esc(LANE_WORD[i.status]||i.status)}</span></div>`;
+      <span class="bat-chip ${st}">${['queued','scanning','running'].includes(i.status)?'<span class="bat-dot" aria-hidden="true"></span>':''}${noted?'Ready, read the note':esc(LANE_WORD[i.status]||i.status)}${now&&now.pct!=null?' '+now.pct+'%':''}</span></div>`;
   }).join('')+`</div></details>`;
+  const fold=$('#batLaneFold'), sum=fold&&fold.querySelector('summary');
+  if(sum) sum.addEventListener('click',()=>{ state.laneFoldOpen=!fold.open; });
+  renderBatchStatus();
   host.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',async()=>{
     if(!findEntry(b.dataset.open)) await refreshCloud();
     const e=findEntry(b.dataset.open);

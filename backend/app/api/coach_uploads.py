@@ -39,6 +39,7 @@ from app.models.coach_upload import (
     STATUS_DONE,
     STATUS_NO_GO,
     STATUS_QUEUED,
+    STATUS_RUNNING,
     CoachUpload,
 )
 from app.models.user import User, has_coach
@@ -239,7 +240,32 @@ async def list_uploads(
         q = q.where(CoachUpload.created_at_ms >= _now_ms() - RECENT_DAYS * DAY_MS)
     rows = (await db.execute(q.order_by(CoachUpload.id.desc()).limit(RECENT_LIMIT))).scalars().all()
     names = await _names(db, user)
-    return {"items": [_item(r, names) for r in rows], "max_files": coach_lane.MAX_BATCH_FILES}
+    items = [_item(r, names) for r in rows]
+    if any(r.status in OPEN_STATUSES for r in rows):
+        await _add_progress(db, rows, items)
+    return {"items": items, "max_files": coach_lane.MAX_BATCH_FILES}
+
+
+async def _add_progress(db: AsyncSession, rows: Any, items: list[dict[str, Any]]) -> None:
+    """How far a clip in line has got (Artur, 2026-11-30: five clips sent, then
+    "1 analyzing, 4 waiting" and nothing that moved). A clip running gets the
+    analysis's own stage and percent, the ones /jobs/{id} serves; a clip
+    waiting gets how many clips are ahead of it. The lane is one line for every
+    coach, so other coaches' clips count."""
+    from app.core.jobs import JOBS
+
+    open_ids = (await db.execute(
+        select(CoachUpload.id).where(CoachUpload.status.in_(OPEN_STATUSES)).order_by(CoachUpload.id)
+    )).scalars().all()
+    place = {uid: n for n, uid in enumerate(open_ids)}
+    for up, item in zip(rows, items, strict=True):
+        if up.status == STATUS_QUEUED and up.id in place:
+            item["ahead"] = place[up.id]
+        elif up.status == STATUS_RUNNING:
+            job = JOBS.get(up.job_id) or {}
+            if job.get("status") == "processing":
+                item["stage"] = job.get("stage")
+                item["progress"] = job.get("progress")
 
 
 async def _own_upload(db: AsyncSession, user: User, upload_id: int) -> CoachUpload:

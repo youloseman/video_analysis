@@ -794,3 +794,28 @@ async def test_the_athletes_link_offers_the_pdf_when_there_is_a_service(make_use
     assert pdf.media_type == "application/pdf" and "Andy" in pdf.headers["content-disposition"]
     await reports.stop_sharing(a["id"], row.client_id, coach, db)
     assert (await reports.shared_report_pdf(token, req("5.5.6.4"), db)).status_code == 404
+
+
+async def test_the_lane_says_how_far_each_clip_has_got(make_user, db, lane, monkeypatch):
+    """Artur, 2026-11-30: "1 analyzing, 4 waiting" and nothing that moved."""
+    coach, a = await coach_with_athlete(make_user, db)
+    first = await send(db, coach, a)
+    second = await send(db, coach, a)
+    third = await send(db, coach, a)
+    up = await db.get(CoachUpload, first["id"])
+    up.status = "running"
+    await db.commit()
+    monkeypatch.setitem(core_jobs.JOBS, up.job_id, {
+        "status": "processing", "stage": "Measuring joint angles through the pedal stroke…", "progress": 81,
+    })
+    items = {i["id"]: i for i in (await api.list_uploads(None, coach, db))["items"]}
+    assert items[first["id"]]["progress"] == 81 and items[first["id"]]["stage"].startswith("Measuring")
+    assert items[second["id"]]["ahead"] == 1 and items[third["id"]]["ahead"] == 2
+    assert "ahead" not in items[first["id"]] and "progress" not in items[second["id"]]
+    # Nothing open: nothing extra is read or sent.
+    for uid in (first["id"], second["id"], third["id"]):
+        (await db.get(CoachUpload, uid)).status = "done"
+    await db.commit()
+    done = (await api.list_uploads(None, coach, db))["items"]
+    assert all("ahead" not in i and "progress" not in i for i in done)
+

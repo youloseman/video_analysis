@@ -297,7 +297,7 @@ def test_the_batch_waits_for_an_answer_and_sends_only_real_ids():
     # While it runs the button counts, and after it never sits there grey.
     assert "Sending ${Math.min(finished+1,total)} of ${total}" in src
     assert "Add more clips or photos" in src
-    assert "batchWhose(it)" in fn("batchSendVideo") and "filmed_at_ms" in fn("batchSendVideo")
+    assert "batchWhose(it)" in fn("batchPost") and "filmed_at_ms" in fn("batchPost")
     assert "batchWhose(it)" in fn("batchSendPhoto")
     assert "batchWhose(x)" in fn("batchGo")
 
@@ -490,3 +490,137 @@ def test_a_coach_reaches_their_own_technique_from_the_drawer():
     assert 'id="navMine"' in spa
     assert "$('#navMine').classList.toggle('hidden',!hasCoachPlan());" in spa
     assert "$('#navHome').addEventListener('click',e=>{ e.preventDefault(); state.squadMe=false; openDashboard(); });" in spa
+
+
+# --- a batch on a bad connection --------------------------------------------
+# Artur, 2026-11-30: five clips from a phone, five "The connection dropped".
+# The link carried 7-40 KB/s and broke every 15 to 160 s; the server took
+# another phone's 20 MB in two seconds in the same minute.
+
+def test_a_percent_touches_its_own_row_not_the_list():
+    """Every percent redrew the whole list, thumbnails included, and the session
+    recording sent each redraw: 3.4 MB of it beside 11 MB of video."""
+    post = fn("batchPost")
+    assert "renderBatch()" not in post and "batchTick(it)" in post
+    assert "if(pct===it.pct) return" in post
+    tick = fn("batchTick")
+    assert ".bat-state" in tick and "el.outerHTML=batchStateHtml(it)" in tick
+    assert "renderBatchStatus()" in tick
+
+
+def test_a_slow_link_says_so_while_it_uploads():
+    post = fn("batchPost")
+    assert "left>BATCH_SLOW_S" in post and "slow connection, about" in post
+    assert "it.note?' · '+esc(it.note)" in fn("batchStateHtml")
+
+
+_SEND = """
+const BATCH_TRIES=3;
+const state={batch:{id:'b1'},laneItems:[]};
+const ticks=[]; let posts=0, lane=[];
+function batchTick(it){ ticks.push(it.msg); }
+function batchLaneCount(name){ return state.laneItems.filter(i=>i.batch_id===state.batch.id&&i.filename===name).length; }
+async function batchArrived(it,had){ state.laneItems=lane.slice(); return batchLaneCount(it.file.name)>had; }
+const setTimeout=(f)=>f();
+"""
+
+
+@pytest.mark.skipif(not node, reason="node is not installed")
+def test_a_dropped_clip_is_tried_again_and_never_sent_twice():
+    script = _SEND + fn("batchSendVideo") + """
+    (async()=>{
+      const row=n=>({batch_id:'b1',filename:n});
+      // 1. two drops, then it goes
+      let plan=['dropped','dropped','sent'];
+      function batchPostA(it){ posts++; const o=plan.shift(); if(o==='sent'){ it.state='sent'; it.msg='Uploaded, in line'; lane.push(row(it.file.name)); } return Promise.resolve(o); }
+      globalThis.batchPost=batchPostA;
+      const a={file:{name:'a.mov'},state:'sending'}; await batchSendVideo(a);
+      const first={state:a.state,posts,drops:a.drops,said:ticks.slice()};
+      // 2. the answer was what got lost: the lane has it, no second send
+      posts=0; plan=['dropped'];
+      globalThis.batchPost=it=>{ posts++; lane.push(row(it.file.name)); return Promise.resolve(plan.shift()); };
+      const b={file:{name:'b.mov'},state:'sending'}; await batchSendVideo(b);
+      const lost={state:b.state,posts};
+      // 3. the same name again: the one already there is not taken for this one
+      posts=0; plan=['dropped','dropped','dropped'];
+      globalThis.batchPost=()=>{ posts++; return Promise.resolve(plan.shift()); };
+      const c={file:{name:'a.mov'},state:'sending'}; await batchSendVideo(c);
+      const twin={state:c.state,posts,msg:c.msg};
+      // 4. the server said no: one try, its own words kept
+      posts=0;
+      globalThis.batchPost=it=>{ posts++; it.state='failed'; it.msg='A batch holds 10 files.'; return Promise.resolve('failed'); };
+      const d={file:{name:'d.mov'},state:'sending'}; await batchSendVideo(d);
+      console.log(JSON.stringify({first,lost,twin,refused:{state:d.state,posts,msg:d.msg}}));
+    })();"""
+    script = script.replace("const out=await batchPost(it);", "const out=await globalThis.batchPost(it);")
+    got = run_js(script)
+    assert got["first"] == {
+        "state": "sent", "posts": 3, "drops": 2,
+        "said": ["Connection dropped, trying again (2 of 3)", "Connection dropped, trying again (3 of 3)"],
+    }
+    assert got["lost"] == {"state": "sent", "posts": 1}
+    assert got["twin"]["state"] == "failed" and got["twin"]["posts"] == 3
+    assert got["twin"]["msg"] == "The connection dropped 3 times: try another network and send again"
+    assert got["refused"] == {"state": "failed", "posts": 1, "msg": "A batch holds 10 files."}
+
+
+def test_the_batch_event_says_what_the_connection_did():
+    go = fn("batchGo")
+    assert "drops:" in go and "dropped:" in go and "slow:" in go
+    assert "b.arrived={}; b.base={};" in go
+
+
+# --- the batch after it is sent: how the analysis moves ----------------------
+# Artur, 2026-11-30: five clips uploaded, then "1 analyzing, 4 waiting" folded
+# under the tab bar, a grey "Send to analysis", and nothing that moved.
+
+_LANE = """
+const LANE_OPEN=['queued','scanning','running'], LANE_FINISHED=['done','no_go','failed'];
+const esc=s=>String(s);
+"""
+
+
+@pytest.mark.skipif(not node, reason="node is not installed")
+def test_the_batch_card_moves_until_the_last_clip_is_read():
+    script = _LANE + fn("laneStage") + fn("batchLaneHtml") + """
+    const row=(id,status,x={})=>({id,batch_id:'b1',status,athlete_name:'Sergey',filename:'IMG_1.mov',...x});
+    const state={laneItems:[
+      row(1,'done'), row(2,'done'),
+      row(3,'running',{stage:'Finding the rider in every frame 45%…',progress:32}),
+      row(4,'queued',{ahead:1}), row(5,'queued',{ahead:2}),
+      {id:9,batch_id:'other',status:'queued',ahead:3},
+    ]};
+    const b={id:'b1'};
+    const running=batchLaneHtml(b);
+    state.laneItems=[row(4,'queued',{ahead:2}),row(5,'queued',{ahead:3})];
+    const waiting=batchLaneHtml(b);
+    state.laneItems=[row(1,'done'),row(2,'no_go'),row(3,'done')];
+    const over=batchLaneHtml(b);
+    state.laneItems=[];
+    console.log(JSON.stringify({running,waiting,over,none:batchLaneHtml(b),
+      stages:[laneStage(row(1,'scanning')).text,laneStage(row(1,'queued',{ahead:0})).text,laneStage(row(1,'done'))]}));"""
+    got = run_js(script)
+    # 2 done + 0.32 of the third, of five: 46%
+    assert "2 of 5 analysed" in got["running"] and "--w:46%" in got["running"]
+    # (no middle dot here: node prints it in the console code page on Windows)
+    assert "Sergey" in got["running"] and "Finding the rider in every frame 32%" in got["running"]
+    assert "bat-spin" in got["running"]
+    assert "Waiting for 2 clips ahead of yours" in got["waiting"] and "--w:4%" in got["waiting"]
+    assert "3 of 3 analysed" in got["over"] and "2 ready, 1 to film again" in got["over"]
+    assert "--w:100%" in got["over"] and "bat-spin" not in got["over"]
+    assert got["none"] == ""
+    assert got["stages"] == ["Checking the framing", "Starting next", None]
+
+
+def test_the_lane_rows_say_what_each_clip_is_doing():
+    lane = fn("renderLane")
+    assert "laneStage(i)" in lane and "bat-lane-now" in lane and "bat-mini" in lane
+    # The fold opens on a phone while a clip moves, and keeps the coach's choice.
+    assert "state.laneFoldOpen!=null?state.laneFoldOpen:(!PHONE_MQ.matches||live)" in lane
+    assert "renderBatchStatus()" in lane
+    assert "batchLaneHtml(b)" in fn("renderBatchStatus")
+
+
+def test_nothing_left_to_send_leaves_no_grey_button():
+    assert "go.classList.toggle('hidden', !b.items.length&&!b.running)" in fn("renderBatch")
+

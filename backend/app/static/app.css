@@ -4548,6 +4548,8 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 .bat-st-list .bat-st-bad .ic{color:var(--c-coral-btn)}
 .bat-spin{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;vertical-align:-2px;margin-right:8px;animation:batspin .8s linear infinite;flex:none}
 .bat-st-h .bat-spin{margin-right:0;color:var(--c-blue)}
+.bat-st-run{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--c-line)}
+.bat-lane-now{color:var(--c-blue-dk)}
 @keyframes batspin{to{transform:rotate(360deg)}}
 .bat-state{display:flex;align-items:flex-start;gap:6px;min-width:0;overflow-wrap:anywhere}
 .bat-state .ic{flex:none;width:14px;height:14px;margin-top:1px}
