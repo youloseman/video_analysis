@@ -1997,6 +1997,7 @@ def analyze_from_frames(
     next_steps = concern_hints.video_next_steps(
         sport_type, cycling_position if is_bike else None, summary,
         pro_gaps(cycling_position, summary) if is_bike else [],
+        fit_plan=fit_plan,
     )
 
     ai_recommendations = None

@@ -127,7 +127,27 @@ def _get_value(metric: str, summary: dict[str, Any]) -> float | None:
 # into 0.5 without re-plumbing.
 # How to make a change, whatever its size. It used to read "Each adjustment: 5mm
 # only", printed beside "Lower saddle about 23 mm": 5 mm is the step, not the total.
-FIT_STEP_NOTE = "One change at a time, at most 5 mm per step, ride 30 minutes before reassessing."
+# Then "at most 5 mm per step", which made a 42 mm saddle eight rides and eight
+# clips (2026-12-01): the step is now in the card (saddle_estimate.first_step_mm).
+FIT_STEP_NOTE = "One change at a time: ride at least 30 minutes on it, then film again the same way before the next."
+# A fit with nothing to change still gets looked at again (Artur, 2026-12-01):
+# form changes and so does what is comfortable, and a new bike part, shoe or
+# cleat, or a pain, is a new fit.
+FIT_CLEAN_NOTE = ("No saddle, bar or crank change is indicated by the fit checks. Film again in "
+                  "4-6 weeks, or straight away after any change to the bike, shoes or cleats, or "
+                  "if something starts to hurt.")
+
+
+def _saddle_do(verb: str, amt: str | None, step: int | None) -> str:
+    """What to do about the saddle height, ending at the next clip."""
+    if step:
+        return (f"{verb} the saddle {amt} in all: make the first {step} mm, ride on it, then film "
+                "again the same way. The second clip shows how far the knee moved and what is left.")
+    if amt:
+        return (f"{verb} the saddle {amt}, ride on it, then film again the same way to see the knee "
+                "come into range.")
+    return (f"{verb} the saddle 5 mm, ride on it, then film again the same way: the second clip "
+            "shows how far the knee moved.")
 
 _DISPLAY_PRECISION: dict[str, int] = {
     "knee_at_bdc": 1,
@@ -334,6 +354,9 @@ class Diagnostic:
     reason: str  # Human-readable explanation
     priority: int  # 1=saddle height, 2=fore/aft, 3=bar, 4=cranks
     linked_to: str | None = None
+    # The first move when the amount is too big for one go ("10 mm"), else
+    # None. A saved report has no such key; the PDF tells the two apart by it.
+    step: str | None = None
 
 
 @dataclass
@@ -597,7 +620,7 @@ def build_action_plan(
     # The millimetres, when the crank circle gave the clip a ruler (see
     # saddle_estimate). "5mm" stays the amount when it did not -- a step to
     # take and re-measure, not a distance to the target.
-    from app.services.video_analysis.biomechanics.saddle_estimate import format_amount
+    from app.services.video_analysis.biomechanics.saddle_estimate import first_step_mm, format_amount
     saddle_est = sm.get("saddle_estimate") if isinstance(sm.get("saddle_estimate"), dict) else None
 
     # No saddle card on a knee that read far apart from stroke to stroke: the
@@ -612,6 +635,7 @@ def build_action_plan(
             knee_class = "borderline_high"
         if knee_class == "out_low":
             amt = format_amount(saddle_est, "raise")
+            step = first_step_mm(saddle_est, "raise")
             diagnostics.append(Diagnostic(
                 component="saddle_height",
                 status="needs_adjustment",
@@ -622,20 +646,17 @@ def build_action_plan(
                 amount=amt or "5mm",
                 reason=(
                     f"Knee angle at BDC is {knee_bdc:.0f} deg "
-                    f"(optimal {bdc_min:.0f}-{bdc_max:.0f} deg). "
-                    + (f"Insufficient extension -- raise the saddle about "
-                       f"{amt} to bring the knee to mid-band, "
-                       f"ride 30 min before reassessing."
-                       if amt else
-                       "Insufficient extension: raise saddle by 5mm, "
-                       "ride 30 min before reassessing.")
+                    f"(optimal {bdc_min:.0f}-{bdc_max:.0f} deg), not enough extension -- "
+                    + _saddle_do("raise", amt, step)
                 ),
                 priority=1,
+                step=f"{step} mm" if step else None,
             ))
             saddle_has_raise = True
             active_priorities.append("saddle height")
         elif knee_class == "out_high":
             amt = format_amount(saddle_est, "lower")
+            step = first_step_mm(saddle_est, "lower")
             diagnostics.append(Diagnostic(
                 component="saddle_height",
                 status="needs_adjustment",
@@ -644,15 +665,11 @@ def build_action_plan(
                 target_range=(bdc_min, bdc_max),
                 action="lower_saddle",
                 amount=amt or "5mm",
+                step=f"{step} mm" if step else None,
                 reason=(
                     f"Knee angle at BDC is {knee_bdc:.0f} deg "
-                    f"(optimal {bdc_min:.0f}-{bdc_max:.0f} deg). "
-                    + (f"Overextension -- lower the saddle about {amt} "
-                       f"to bring the knee to mid-band, "
-                       f"ride 30 min before reassessing."
-                       if amt else
-                       "Overextension: lower saddle by 5mm, "
-                       "ride 30 min before reassessing.")
+                    f"(optimal {bdc_min:.0f}-{bdc_max:.0f} deg), overextended -- "
+                    + _saddle_do("lower", amt, step)
                     + (f" The toe also points down at the bottom ({toe:.0f} deg): "
                        "the foot reaching for the pedal, a second sign of the same high saddle."
                        if (toe := _toe_down_at_bdc(sm)) is not None else "")
@@ -681,9 +698,9 @@ def build_action_plan(
                     f"Knee angle at BDC is {knee_bdc:.0f} deg, in range but near the top of "
                     f"{bdc_min:.0f}-{bdc_max:.0f}, and the toe points down at the bottom "
                     f"({toe:.0f} deg, past {ANKLE_TOE_DOWN_MIN_DEG:.0f}). Reaching for the "
-                    "pedal with the toe hides a saddle that is too high. Lower it 5mm, "
-                    "ride 30 min and film again: the toe should come up with the knee "
-                    "still in range."
+                    "pedal with the toe hides a saddle that is too high -- lower it 5 mm, "
+                    "ride on it, then film again the same way: the toe should come up with "
+                    "the knee still in range."
                 ),
                 priority=1,
             ))
@@ -1004,10 +1021,7 @@ def build_action_plan(
         # Not "all metrics are within optimal ranges": knee at TDC above its
         # band and pelvic ratio outside its band produce no adjustment here,
         # so an empty list is a statement about adjustments, not about bands.
-        fitting_note = (
-            "No saddle, bar or crank change is indicated by the fit checks. "
-            "Re-analyze after 4-6 weeks of training."
-        )
+        fitting_note = FIT_CLEAN_NOTE
 
     # The rider's own range has the last word on "go lower".
     diagnostics = _apply_mobility_limit(diagnostics, mobility_fit, terminology)
@@ -1204,6 +1218,7 @@ def action_plan_to_json(plan: ActionPlan) -> dict[str, Any]:
                 "reason": d.reason,
                 "priority": d.priority,
                 "linked_to": d.linked_to,
+                "step": d.step,
                 "effort": (
                     fix_effort(d.component, d.action, plan.position)
                     if d.status == "needs_adjustment" else None

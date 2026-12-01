@@ -544,14 +544,20 @@ def _fit_priorities(fit: dict[str, Any]) -> list[dict[str, Any]]:
         action = _ACTION_TITLE.get(str(d.get("action")), str(d.get("action") or "").replace("_", " ").capitalize())
         amount = f" {d['amount']}" if d.get("amount") else ""
         size = re.search(r"(\d+)\s*mm", amount)
-        if size and int(size.group(1)) > 5:
+        # A plan built since 2026-12-01 carries its own first move ("step"): up
+        # to 10 mm in one go, past it half first. A saved one has no such key
+        # and keeps the old 5 mm steps.
+        old = "step" not in d
+        if d.get("step"):
+            amount += f", {d['step']} first"
+        elif old and size and int(size.group(1)) > 5:
             amount += ", in 5 mm steps"
         comp = _COMPONENT.get(d.get("component"), str(d.get("component") or "").replace("_", " ").capitalize())
         drill = (action + amount).strip()
         effort = d.get("effort") or {}
         if drill and effort.get("level") in _EFFORT:
             drill += f" · {_EFFORT[effort['level']]}"
-        why, do = _why_and_do(d, bool(size and int(size.group(1)) > 5))
+        why, do = _why_and_do(d, bool(old and size and int(size.group(1)) > 5))
         out.append({"label": comp, "drill": drill or None, "why": why, "instruction": do, "action": d.get("action"),
                     "article": d.get("article"),
                     "metric": d.get("metric_name")})

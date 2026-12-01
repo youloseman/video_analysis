@@ -11133,6 +11133,17 @@ function fitEffortHtml(e){
   if(!e||!FIT_EFFORT[e.level]) return '';
   return `<div class="fit-effort fe-${e.level}"><span class="fe-tag">${FIT_EFFORT[e.level]}</span>${e.note?` <span class="fe-note">${esc(e.note)}</span>`:''}</div>`;
 }
+/* The fit plan's sentences as the analyzer writes them ("Knee angle at BDC is
+   133 deg ... extension -- raise the saddle"), in the report's words: the
+   degree sign, no crank jargon, no double dash. The PDF does the same
+   (report_pdf._clean), and saved reports read right without a re-run. */
+function fitText(t){
+  return String(t||'')
+    .replace(/(-?\d+(?:\.\d+)?)\s*deg\b/g,(m,n)=>Math.round(parseFloat(n))+'°')
+    .replace(/\bBDC\b/g,'the bottom of the stroke').replace(/\bTDC\b/g,'the top of the stroke')
+    .replace(/ -- (\w)/g,(m,c)=>'. '+c.toUpperCase()).replace(/ -- /g,'. ')
+    .replace(/about ≈/g,'≈');
+}
 function renderFitPlan(plan){
   const block=$('#fitBlock'); if(!block) return;
   const diags=(plan&&plan.diagnostics)||[];
@@ -11164,14 +11175,14 @@ function renderFitPlan(plan){
           ${d.metric_name?`<span class="fit-metric">${esc(fitWords(d.metric_name))}</span>`:''}</div>
         <div class="fit-nums"><b>${now}</b>${target?` <span class="fit-arrow">→</span> <b>${target}</b>`:''}</div>
         ${d.action?`<div class="fit-action">${esc(FIT_ACTION[d.action]||fitWords(d.action))} ${amount}</div>`:''}
-        ${d.reason?`<div class="fit-why">${esc(d.reason)}</div>`:''}
+        ${d.reason?`<div class="fit-why">${esc(fitText(d.reason))}</div>`:''}
         ${fitEffortHtml(d.effort)}
       </div>
     </div>`;
   }).join('') + warns.map(w=>
     `<div class="fit-row bad fit-med"><span class="fit-n" aria-hidden="true">!</span>
       <div class="fit-body"><div class="fit-head"><span class="fit-part">Worth knowing</span></div>
-      <div class="fit-why">${esc(w.message||'')}</div></div></div>`).join('');
+      <div class="fit-why">${esc(fitText(w.message))}</div></div></div>`).join('');
   // What already sits in range, said once and quietly: a fit report that only
   // lists faults reads as if nothing about the position works.
   const good=(plan.good_metrics||[]).map(g=>esc(g.label||g.metric||'')).filter(Boolean);

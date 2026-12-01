@@ -150,6 +150,27 @@ def estimate_saddle_change(
     }
 
 
+# Up to this much the saddle moves in one go; past it, half first, then a
+# second clip. Artur, 2026-12-01: an obvious change can be 10 mm at once, a
+# big one in two goes. The ladder he filmed (-4 to +4 cm) showed why the
+# second clip is the better ruler: one clip's distance to the band carries
+# +-6 to 12 mm, the change between two clips of one session about 1 deg.
+ONE_GO_MM = 10
+STEP_ROUND_MM = 5
+
+
+def first_step_mm(est: dict[str, Any] | None, direction: str) -> int | None:
+    """The first move in millimetres when the estimate is too big for one go,
+    else None (make it all at once). Half the distance, to the nearest 5 mm,
+    never under ONE_GO_MM."""
+    if not est or est.get("direction") != direction:
+        return None
+    total = abs(float(est["delta_mm"]))
+    if total <= ONE_GO_MM:
+        return None
+    return max(ONE_GO_MM, int(STEP_ROUND_MM * round(total / 2 / STEP_ROUND_MM)))
+
+
 def format_amount(est: dict[str, Any] | None, direction: str) -> str | None:
     """'≈8 mm (±5)' for the action plan, or None when the estimate does not
     back this direction (the caller keeps its generic amount)."""

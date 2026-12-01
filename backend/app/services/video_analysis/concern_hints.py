@@ -270,9 +270,45 @@ def worth_a_look(concerns: list[dict[str, Any]], gaps: list[dict[str, Any]] = ()
 _SMALL_FRAMING = ("small", "tiny")
 
 
+_VERB = {"raise_saddle": "Raise", "lower_saddle": "Lower"}
+
+
+def _bike_refilm(fit_plan: dict[str, Any] | None) -> dict[str, str] | None:
+    """The bike's last step, from the fit plan beside it (Artur, 2026-12-01).
+
+    It was "Change one thing, then film again" on every clip, under a plan
+    that said nothing needed changing. With a change to make it names the
+    first move and what the next clip will show; with none, when to look
+    again. None when there is no plan to read (the generic step stands).
+    """
+    if fit_plan is None:
+        return None
+    diags = sorted((d for d in fit_plan.get("diagnostics") or []
+                    if d.get("status") == "needs_adjustment"),
+                   key=lambda d: d.get("priority") or 99)
+    if not diags:
+        return {"key": "refilm", "title": "Film again in 4-6 weeks",
+                "text": "Nothing to change on the bike now. Film again in 4-6 weeks to check the "
+                        "position still suits you as your form changes, and straight away after any "
+                        "change to the bike, new shoes or cleats, or if something starts to hurt."}
+    first = diags[0]
+    verb = _VERB.get(str(first.get("action")))
+    if first.get("component") == "saddle_height" and verb:
+        move = first.get("step") or first.get("amount") or "5 mm"
+        lead = f"{verb} the saddle {move}{' to start' if first.get('step') else ''}"
+        return {"key": "refilm", "title": "Change one thing, then film again",
+                "text": f"{lead}, ride on it, then film again from the same side with the same "
+                        "framing: History puts the two clips side by side, so you see how far the "
+                        "knee moved and what is left."}
+    return {"key": "refilm", "title": "Change one thing, then film again",
+            "text": "Make the first change on the list, ride on it, then film again from the same "
+                    "side with the same framing: History puts the two clips side by side, so you "
+                    "see what moved and what is left."}
+
+
 def video_next_steps(
     sport: str, cycling_position: str | None, summary: dict[str, Any],
-    gaps: list[dict[str, Any]] = (),
+    gaps: list[dict[str, Any]] = (), fit_plan: dict[str, Any] | None = None,
 ) -> list[dict[str, str]]:
     """Where to go from this clip, whatever the score (the photo has its own).
 
@@ -319,12 +355,13 @@ def video_next_steps(
                      "further: check that you can breathe, make race power and see the road "
                      "there for as long as your race lasts.")
         steps.append({"key": "pros", "title": "Where the Kona pros sit", "text": text})
-    steps.append({"key": "refilm", "title": "Change one thing, then film again",
-                  "text": ("One adjustment at a time, 30 minutes on it, then the same side and the "
-                           "same framing: History puts the two clips side by side."
-                           if sport == "bike" else
-                           "One cue at a time, a week on it, then the same framing: History puts "
-                           "the two clips side by side.")})
+    own = _bike_refilm(fit_plan) if sport == "bike" else None
+    steps.append(own or {"key": "refilm", "title": "Change one thing, then film again",
+                         "text": ("One adjustment at a time, 30 minutes on it, then the same side and the "
+                                  "same framing: History puts the two clips side by side."
+                                  if sport == "bike" else
+                                  "One cue at a time, a week on it, then the same framing: History puts "
+                                  "the two clips side by side.")})
     return steps
 
 
