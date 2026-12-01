@@ -148,7 +148,8 @@ class TestTheScoreTile:
         assert "r.score_coverage" in fn
 
     @pytest.mark.parametrize("sport,weights", [
-        ("bike", technique_scorer.CYCLING_WEIGHTS),
+        # The closed hip joins the rubric only when closed (closed_hip_component).
+        ("bike", dict(technique_scorer.CYCLING_WEIGHTS, hip_tdc=technique_scorer.HIP_TDC_WEIGHT)),
         ("run", technique_scorer.RUNNING_WEIGHTS),
     ])
     def test_the_weights_on_the_tile_are_the_scorers(self, html, sport, weights):

@@ -242,6 +242,12 @@ def _trim(
         kept["keyframe_base64"] = free_frame
     kept.pop("keyframe_free_base64", None)
     kept["quality"] = quality_block(result)
+    # What a 90+ clip has left to gain, with every number taken out: the line
+    # says where, the plan says how much (whats_left.public).
+    from app.services.video_analysis.whats_left import public as whats_left_public
+    wl = whats_left_public(result.get("whats_left"))
+    if wl:
+        kept["whats_left"] = wl
     kept["locked"] = {
         "reason": reason,
         "unlocks": list(unlocks),

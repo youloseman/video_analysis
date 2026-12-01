@@ -1999,6 +1999,11 @@ def analyze_from_frames(
         pro_gaps(cycling_position, summary) if is_bike else [],
         fit_plan=fit_plan,
     )
+    # A 90+ clip: the next number that can still move (whats_left.py).
+    from app.services.video_analysis import whats_left
+    whats_left_block = whats_left.build(
+        sport_type, cycling_position if is_bike else None, summary, scoring, score_withheld,
+    )
 
     ai_recommendations = None
     if recommendations:
@@ -2131,6 +2136,10 @@ def analyze_from_frames(
         "pro_field": pro_field(cycling_position) if is_bike else None,
         # Where to go from here, whatever the score (concern_hints.video_next_steps).
         "next_steps": next_steps,
+        # On a 90+ clip, what is left to gain: a measure not graded, a reading
+        # at the edge of its band, aero minutes (whats_left.py). Free readers
+        # get it without the numbers (result_gating._trim).
+        "whats_left": whats_left_block,
         # The athlete's own adjustments to the joint points these numbers were
         # read from, when there are any. Carried on the result so no reader
         # can take an adjusted measurement for an automatic one.

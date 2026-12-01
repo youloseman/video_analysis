@@ -4914,3 +4914,16 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 .wn-idea-row .hint{margin:0}
 .fb-ship{display:flex;gap:8px;align-items:center;margin-top:8px}
 .fb-ship .fb-note{flex:1;margin:0}
+
+/* What's left on a 90+ clip (renderWhatsLeft, whats_left.py): up to three
+   lines, each a next number that can still move. */
+.wl-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.wl-list li{display:grid;gap:2px;padding:10px 0 0 14px;border-top:1px solid var(--c-line);position:relative}
+.wl-list li:first-child{border-top:0;padding-top:0}
+.wl-list li::before{content:"";position:absolute;left:0;top:18px;width:6px;height:6px;border-radius:50%;background:var(--c-blue)}
+.wl-list li:first-child::before{top:8px}
+.wl-list li.wl-near::before{background:var(--st-warn-fill)}
+.wl-list li.wl-aero::before{background:var(--st-good-fill)}
+.wl-list span{font-size:16px;line-height:1.4;color:var(--c-ink)}
+.wl-list span b{font-weight:600;color:var(--c-head)}
+.wl-list small{font-size:14px;line-height:1.4;color:var(--c-ink-soft)}

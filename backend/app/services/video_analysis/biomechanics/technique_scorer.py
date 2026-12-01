@@ -79,6 +79,43 @@ CYCLING_WEIGHTS = {
     "helmet_above_back": 0.10,
     "forearm_tilt": 0.06,
 }
+# A closed hip at the top of the stroke (SCORE_HEADROOM_PLAN A1, Artur
+# 2026-12-01). The hip had a band, a source and a medical floor, sat in the
+# report's table, and never touched the score: a rider closed past the band
+# could still read 100. Only the CLOSED side is graded -- an open hip is a
+# comfort trade-off (classify_metric_severity), not a fault -- so the component
+# exists only when the hip reads below its band by more than the instrument's
+# tolerance, and an open or in-band hip leaves every score exactly as it was
+# (no 100 averaged in to lift a B rider). Past the warning margin it is red and
+# holds the grade at B like any other red row (cycling_red_components).
+#
+# Off until scripts/hip_tdc_stats.py has said, on production's stored clips,
+# how many scores it moves; none of the eighteen bike clips on the dev machine
+# reads a closed hip (TT 51.9-56.9 vs 42-60 / 45-62, road 61.4-69.9 vs 55-70 /
+# 52-68).
+GRADE_CLOSED_HIP = False
+HIP_TDC_WEIGHT = 0.10
+
+
+def closed_hip_component(summary: dict[str, Any], cycling_position: str | None) -> float | None:
+    """The hip at the top of the stroke as a score component, or None when it
+    is not graded: switched off, not measured, no band, or not closed."""
+    if not GRADE_CLOSED_HIP:
+        return None
+    hip = summary.get("hip_at_tdc")
+    if not isinstance(hip, (int, float)) or hip <= 0:
+        return None
+    from app.services.video_analysis.biomechanics.cycling_positions import get_cycling_reference
+
+    band = get_cycling_reference(cycling_position).get("hip_at_tdc")
+    if not band:
+        return None
+    lo, hi = band
+    if hip >= lo - SCORE_ANGLE_TOLERANCE:
+        return None
+    return score_in_range(float(hip), lo, hi)
+
+
 SWIMMING_WEIGHTS = {
     "elbow_catch": 0.18,
     "body_rotation": 0.18,
@@ -646,11 +683,27 @@ def score_cycling(
 
     # Pelvic ratio: shown in the report, not graded (CYCLING_WEIGHTS, 2026-11-10).
 
+    # The hip, closed side only (GRADE_CLOSED_HIP): in the rubric only when closed.
+    hip_score = closed_hip_component(summary, cycling_position)
+    if hip_score is not None:
+        components["hip_tdc"] = hip_score
+        weights["hip_tdc"] = HIP_TDC_WEIGHT
+
     overall = compute_weighted_score(
         components, weights,
         worst_pull=WORST_COMPONENT_PULL,
         exclude_from_worst=CYCLING_DERIVED_COMPONENTS,
     )
+    if hip_score is not None:
+        # A closed hip may only take points away. Averaged into a clip that is
+        # already worse than it (FB-02 75, the saddle ladder's +2 cm 61), its
+        # 85 lifted the mean by a point: a fault reading as a reward.
+        overall = min(overall, compute_weighted_score(
+            {k: v for k, v in components.items() if k != "hip_tdc"},
+            {k: v for k, v in weights.items() if k != "hip_tdc"},
+            worst_pull=WORST_COMPONENT_PULL,
+            exclude_from_worst=CYCLING_DERIVED_COMPONENTS,
+        ))
     coverage = score_coverage(components, weights, excluded)
     overall = apply_coverage_ceiling(overall, coverage)
     # An A is a position with nothing red in it. Gona's clip (2026-11-11) read
@@ -707,6 +760,9 @@ def cycling_red_components(
         "elbow_angle": (read("elbow_angle_avg"), ref["elbow_angle"]),
         "shoulder_angle": (read("shoulder_angle_avg"), ref["shoulder_angle"]),
         "forearm_tilt": (summary.get("forearm_tilt_avg"), ref.get("forearm_tilt")),
+        # Only ever in the components when closed (closed_hip_component), so
+        # "bad" here is the low side.
+        "hip_tdc": (read("hip_at_tdc"), ref.get("hip_at_tdc")),
     }
     reds = []
     for comp, (value, band) in bands.items():

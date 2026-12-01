@@ -50,7 +50,7 @@ _SPORT = {"bike": "Cycling", "run": "Running"}
 # What the score is built from: the scorer's components, named as the app
 # names them (SCORE_PARTS / PHOTO_PARTS in index.html).
 _PART_NAMES = {
-    "knee_bdc": "Knee at bottom", "trunk_angle": "Trunk", "knee_tdc": "Knee at top",
+    "knee_bdc": "Knee at bottom", "trunk_angle": "Trunk", "knee_tdc": "Knee at top", "hip_tdc": "Hip at top",
     "elbow_angle": "Elbow", "shoulder_angle": "Shoulder", "helmet_above_back": "Helmet above back",
     "pelvic_ratio": "Pelvic ratio", "forearm_tilt": "Forearm", "saddle_fit": "Saddle height",
     "cadence": "Cadence", "trunk_lean": "Trunk lean", "overstride": "Overstride",

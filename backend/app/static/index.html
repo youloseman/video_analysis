@@ -1175,6 +1175,9 @@
       </div>
     </div>
 
+    <!-- A 90+ clip: the next number that can still move (whats_left.py).
+         Outside Findings so a free reader sees it too, without the numbers. -->
+    <div class="block wl-block hidden" id="whatsLeft"></div>
     <div id="gateBanner"></div>
     <div id="bilateralBlock"></div>
     <p class="hint hidden ephem-note u-mt-4" id="ephemNote">Results aren’t stored. Save what you need before leaving</p>
@@ -4996,6 +4999,17 @@ function bikeTiles(s, position, plan){
     return r;
   };
   if(s.knee_at_bdc!=null) t.push(tileA('Knee · bottom','knee_at_bdc',s.knee_at_bdc,null,rng('knee_at_bdc',s.knee_at_bdc,'knee_at_bdc'),'bike'));
+  /* Stroke to stroke (SCORE_HEADROOM_PLAN step 2, Artur 2026-12-01): how far
+     the knee at the bottom moves from one pedal stroke to the next, the robust
+     spread the analyzer already keeps (cycling_positions.knee_bdc_steadiness).
+     Shown, not graded: whether it joins the score is decided on 4-6 weeks of
+     these numbers. A rider's real difference is a degree or two. */
+  const kst=((s.diagnostics||{}).bdc_tdc||{}).steadiness;
+  if(s.knee_at_bdc!=null&&kst&&kst.spread_deg!=null&&kst.strokes){
+    const kr=kst.range_deg||[];
+    t.push(tile('Stroke to stroke','±'+num(kst.spread_deg,1),'°',
+      `knee at the bottom over ${kst.strokes} pedal strokes${kr.length===2?`, ${num(kr[0])}–${num(kr[1])}°`:''}`));
+  }
   if(s.knee_at_tdc!=null) t.push(tileA('Knee · top','knee_at_tdc',s.knee_at_tdc,null,rng('knee_at_tdc',s.knee_at_tdc,'knee_at_tdc'),'bike'));
   // Hip is asymmetric: above optimal max = more open = comfort/OK, never a fault.
   // The reading is the CLOSED hip -- torso to thigh at the top of the stroke
@@ -11050,7 +11064,7 @@ const COVERAGE_NAMES={
   phase_stability:'stride consistency', knee_contact:'knee at contact',
   elbow_swing:'arm swing', vertical_osc:'vertical oscillation',
   knee_swing:'knee in swing', waveform_similarity:'stride shape',
-  knee_bdc:'knee at the bottom', knee_tdc:'knee at the top',
+  knee_bdc:'knee at the bottom', knee_tdc:'knee at the top', hip_tdc:'hip at the top',
   trunk_angle:'trunk angle', elbow_angle:'elbow angle',
   shoulder_angle:'shoulder angle', head_alignment:'head position', helmet_above_back:'helmet above back',
   pelvic_ratio:'pelvic tilt', forearm_tilt:'forearm tilt',
@@ -11214,7 +11228,9 @@ const CONF_META={
 const SCORE_PARTS={
   bike:{knee_bdc:['Knee at bottom',.25],trunk_angle:['Trunk',.20],knee_tdc:['Knee at top',.17],
         elbow_angle:['Elbow',.11],shoulder_angle:['Shoulder',.11],helmet_above_back:['Helmet above back',.10],
-        forearm_tilt:['Forearm',.06]},
+        forearm_tilt:['Forearm',.06],
+        /* Listed only when graded: a closed hip (technique_scorer.closed_hip_component). */
+        hip_tdc:['Hip at top',.10]},
   run:{cadence:['Cadence',.21],trunk_lean:['Trunk lean',.17],
        knee_contact:['Knee at contact',.15],phase_stability:['Stride stability',.15],
        elbow_swing:['Arm swing',.11],vertical_osc:['Vertical oscillation',.11],
@@ -11585,6 +11601,44 @@ function renderVerdict(v){
 /* Findings, beside the clip. The server's issues when it sent any (they carry
    their own advice); otherwise the rows the table shows outside their range,
    each with its bar; and only when neither exists, the all-clear. */
+/* What's left (whats_left.py, SCORE_HEADROOM_PLAN B1): on a clip at 90 or
+   more, up to three lines -- a measure not graded, a reading at the edge of
+   its band, aero minutes -- so a high score still has a next number. A free
+   result carries the same lines without the numbers. */
+function renderWhatsLeft(r){
+  const host=$('#whatsLeft'); if(!host) return;
+  const wl=r&&!r.score_withheld?r.whats_left:null, items=(wl&&wl.items)||[];
+  host.classList.toggle('hidden', !items.length);
+  if(!items.length){ host.innerHTML=''; return; }
+  const n1=v=>esc(String(Math.round(v*10)/10));
+  const line=it=>{
+    if(it.kind==='ceiling'){
+      const names=(it.measures||[]).map(covName), many=names.length>1;
+      return ['ceiling',`<b>${esc(names.join(', '))}</b> ${many?'were':'was'} not graded on this clip`,
+        `That held the score at ${esc(String(it.max))}. A clip that measures ${many?'them':'it'} can reach 100`];
+    }
+    if(it.kind==='near_limit'){
+      const edge=it.side==='high'?'top':'bottom';
+      if(wl.locked) return ['near',`<b>${esc(it.label)}</b> sits near the ${edge} of its range`,'Your plan shows the number and which way to move'];
+      const u=it.unit==null?'°':it.unit;
+      return ['near',`<b>${esc(it.label)}</b> ${n1(it.value)}${esc(u)}, near the ${edge} of ${n1(it.lo)}–${n1(it.hi)}${esc(u)}`,
+        'In range, so no points lost, but one more step would cross it'];
+    }
+    if(it.kind==='aero'){
+      const km=it.distance_km?`${esc(String(it.distance_km))} km`:'your race';
+      if(wl.locked) return ['aero',`<b>Aero minutes</b> are left in your position over ${km}`,'Your plan shows how many and which change gives them'];
+      const [lo,hi]=it.minutes_range||[0,0];
+      const mins=Math.abs(hi-lo)<0.15?`about ${n1(hi)}`:`${n1(lo)}–${n1(hi)}`;
+      return ['aero',`<b>${mins} min</b> left in your aero position over ${km}`,
+        `At ${esc(String(it.speed_kmh||35))} km/h, from the levers in Aero below`];
+    }
+    return null;
+  };
+  const rows=items.map(line).filter(Boolean);
+  host.innerHTML=`<div class="blockhead"><div class="eyebrow">Score ${esc(String(wl.score))}</div><h3>What's left</h3><div class="speedline-sm"></div></div>
+    <ul class="wl-list">${rows.map(([k,a,b])=>`<li class="wl-${k}"><span>${a}</span><small>${b}</small></li>`).join('')}</ul>`;
+  track('whats_left_shown',{score:wl.score, n:rows.length, kinds:items.map(i=>i.kind).join(','), locked:!!wl.locked});
+}
 function renderFindings(v){
   const ib=$('#issues'); if(!ib) return;
   const n=(k,w)=>k?`<span class="fd-n fd-${w}">${k} ${w==='out'?'outside range':w==='near'?'at the edge':'in range'}</span>`:'';
@@ -11916,6 +11970,7 @@ function render(job,opts){
     // saveToHistory returns the entry id -- the report has to be stored
     // before it can be sold, because that id is what the unlock buys.
     const entryId=saveToHistory('video', r);
+    renderWhatsLeft(r);
     renderChat('chatBlock', null);
     renderUpsell('upsellHost', r.locked,
       ['coachBlock','planBlock','fitBlock','issuesBlock','metricsBlock','anglesBlock',
@@ -11961,6 +12016,7 @@ function render(job,opts){
   renderVerdict(withheld?null:verdict);
   renderGradeNext(r, sport, withheld?null:verdict);
   renderFindings(verdict);
+  renderWhatsLeft(r);
   placeResultActs();
 
   // aero & watts headline panel (bike only; hidden for run + when N/A)
