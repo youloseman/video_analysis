@@ -1177,8 +1177,6 @@ html:not(.m) .rp-frame img{height:auto;aspect-ratio:720/820}
 .ac-rd em{font:600 11px var(--f-mono);font-style:normal;color:var(--w2)}
 .ac-mem{align-self:flex-start;font-size:12.5px;color:var(--w2);padding:6px 10px;border-radius:8px;border:1px dashed rgba(255,255,255,.2)}
 .ac-mem i{font:700 10px var(--f-mono);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--l-sky);margin-right:8px}
-.m .ask-chat.play .ac-mem{opacity:0;transition:opacity .4s ease-out .6s}
-.m .ask-chat.play.said .ac-mem{opacity:1}
 .ac-sugg i{flex-basis:100%;font:600 10.5px var(--f-mono);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--w2)}
 @media(max-width:760px){.ask-pts span{display:none}.ask-pts{gap:8px}}
 .ask-note{margin-top:18px;font:600 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--w2);line-height:1.6;max-width:44ch}
@@ -1202,13 +1200,24 @@ html:not(.m) .rp-frame img{height:auto;aspect-ratio:720/820}
 .ac-sugg span{font-size:13px;font-weight:600;color:#fff;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22)}
 .ac-form{display:flex;align-items:center;justify-content:space-between;margin-top:4px;padding:10px 10px 10px 16px;border-radius:14px;border:1px solid var(--hair);background:rgba(0,0,0,.25);font-size:14px;color:rgba(233,236,241,.45)}
 .ac-form b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--l-action);color:#fff;font-size:15px}
-/* the exchange plays once as it comes into view (script: .play, .typing, .said) */
-.m .ask-chat.play .ac-q,.m .ask-chat.play .ac-ans,.m .ask-chat.play .ac-sugg{opacity:0;transform:translateY(14px)}
-.m .ask-chat .ac-q,.m .ask-chat .ac-ans,.m .ask-chat .ac-sugg{transition:opacity .35s ease-out,transform .5s cubic-bezier(.2,1.3,.35,1)}
-.m .ask-chat.play.asked .ac-q{opacity:1;transform:none}
-.m .ask-chat.play.typing .ac-wait{display:flex}
-.m .ask-chat.play.said .ac-ans,.m .ask-chat.play.said .ac-sugg{opacity:1;transform:none}
-.m .ask-chat.play.said .ac-sugg{transition-delay:.25s}
+.ac-log{display:flex;flex-direction:column;gap:12px}
+/* The exchange is held on screen for a few scrolls and the scroll plays it (Artur
+   2026-12-02: "the chat should hold for several scrolls, it goes by too fast"):
+   the question, typing, the answer, what it remembers, the next questions. The
+   card keeps its full height; new messages arrive at the bottom and push the old
+   ones up, as in the app. The script sets .hold, --at (where the block sticks),
+   --ach (the card's height, capped to the screen) and s1..s5. */
+.ask-sp{display:none}
+.ask-sec.hold .ask-sp{display:block;height:var(--hold,200svh)}
+.ask-sec.hold .ask{position:sticky;top:var(--at,80px)}
+.ask-sec.hold .ask-chat{height:var(--ach,auto);box-sizing:border-box}
+.ask-sec.hold .ac-log{flex:1 1 auto;min-height:0;overflow:hidden;justify-content:flex-end;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 28px);mask-image:linear-gradient(180deg,transparent 0,#000 28px)}
+.ask-sec.hold .ac-q,.ask-sec.hold .ac-wait,.ask-sec.hold .ac-ans,.ask-sec.hold .ac-mem,.ask-sec.hold .ac-sugg{display:none}
+.ask-sec.hold .s1 .ac-q,.ask-sec.hold .s3 .ac-ans,.ask-sec.hold .s4 .ac-mem{display:block;animation:acIn .45s cubic-bezier(.2,1.2,.35,1) both}
+.ask-sec.hold .s2:not(.s3) .ac-wait{display:flex;animation:acIn .3s ease-out both}
+.ask-sec.hold .s5 .ac-sugg{display:flex;animation:acIn .45s cubic-bezier(.2,1.2,.35,1) both}
+@keyframes acIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @media(max-width:860px){.ask{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.ask-sec{padding-top:56px}.ac-msg{max-width:92%;font-size:14.5px}.ask-chat{padding:14px}}
 
@@ -3360,6 +3369,7 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
     <div class="ask-chat" aria-label="Example: a question about the before report above and the chat's answer">
       <div class="ac-top"><span class="ac-dot"></span>Ask about this report<em>Road TT · 85/100</em></div>
       <p class="ac-hint">Answers come from this report's numbers</p>
+      <div class="ac-log">
       <div class="ac-msg ac-q">My lower back gets tight after an hour on the aero bars. Where do I start?</div>
       <div class="ac-msg ac-a ac-wait" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="ac-msg ac-a ac-ans">Your clip can't diagnose pain. It does show two angles that load the lower back, both out of range:
@@ -3367,9 +3377,11 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
         Bringing them into range lowers the risk of overuse pain. Start with the hip: it is first on your plan. Change one thing, ride 30 minutes on the bars, then film again from the same spot. If the back still hurts, see a fitter or a physio</div>
       <div class="ac-mem"><i>Remembers</i>lower back tight after an hour on the aero bars</div>
       <div class="ac-sugg"><i>From your report</i><span>What does a closed hip cost me?</span><span>How do I film the next clip?</span></div>
+      </div>
       <div class="ac-form"><span>Ask about your numbers</span><b aria-hidden="true">↑</b></div>
     </div>
   </div>
+  <div class="ask-sp" aria-hidden="true"></div>
 </section>
 
 <!-- ================= RESEARCH ================= -->
@@ -4879,17 +4891,32 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 })();
 </script>
 <script>
-/* The report chat example plays once: the question, a moment of typing, the answer. */
+/* The report chat is held for a few scrolls and the scroll plays it (see the CSS
+   note at .ask-sp). Where the scroll presentation is off, it stands complete. */
 (function(){
-  var c=document.querySelector('.ask-chat'); if(!c||!document.documentElement.classList.contains('m')||!('IntersectionObserver' in window)) return;
-  if(c.getBoundingClientRect().top<innerHeight) return;
-  c.classList.add('play');
-  var io=new IntersectionObserver(function(es){ if(!es[0].isIntersecting) return; io.disconnect();
-    setTimeout(function(){ c.classList.add('asked'); },150);
-    setTimeout(function(){ c.classList.add('typing'); },700);
-    setTimeout(function(){ c.classList.remove('typing'); c.classList.add('said'); },1900);
-  },{threshold:.45});
-  io.observe(c);
+  var sec=document.getElementById('ask'), c=sec&&sec.querySelector('.ask-chat'), g=sec&&sec.querySelector('.ask'), sp=sec&&sec.querySelector('.ask-sp');
+  if(!c||!sp||!document.documentElement.classList.contains('m')) return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var at=80, hold=0, gh=0, q=false;
+  function fit(){
+    sec.classList.remove('hold'); c.style.removeProperty('--ach'); sec.style.removeProperty('--ach');
+    var ih=innerHeight, top=Math.min(84,ih*.1), full=c.offsetHeight, room=ih-top-16;
+    var ach=Math.min(full,room); sec.style.setProperty('--ach',ach+'px');
+    sec.classList.add('hold'); gh=g.offsetHeight;
+    /* the whole block if it fits, else held by its bottom: the chat in view */
+    at=gh<=ih-top-12 ? Math.max(top,(ih-gh)/2) : ih-gh-12;
+    hold=Math.round(ih*2.2);
+    sec.style.setProperty('--at',at+'px'); sec.style.setProperty('--hold',hold+'px');
+    paint();
+  }
+  function paint(){ q=false;
+    var p=(at+gh-sp.getBoundingClientRect().top)/hold; p=Math.max(0,Math.min(1,p));
+    c.classList.toggle('s1',p>=.06); c.classList.toggle('s2',p>=.16); c.classList.toggle('s3',p>=.4);
+    c.classList.toggle('s4',p>=.6); c.classList.toggle('s5',p>=.76);
+  }
+  function ask(){ if(!q){ q=true; requestAnimationFrame(paint); } }
+  addEventListener('scroll',ask,{passive:true}); addEventListener('resize',fit);
+  if(document.readyState==='complete') fit(); else addEventListener('load',fit);
 })();
 </script>
 <script>

@@ -428,3 +428,14 @@ def test_the_closing_band_photo_drifts_on_every_page():
     assert ".bk-tail .cta-band.has-photo::before{background-position-y:0,calc(60% + var(--pyo,0px))}" in v3
     for page in ("landing-run.html", "landing-coach.html", "landing-how.html", "landing-research.html"):
         assert 'class="cta-band has-photo' in (STATIC / page).read_text(encoding="utf-8"), page
+
+
+def test_the_chat_is_held_for_a_few_scrolls():
+    # Artur 2026-12-02: "the chat should hold for several scrolls, it goes by fast".
+    # The scroll plays the exchange while the block is held; no timers.
+    v3 = (STATIC / "landing-v3.html").read_text(encoding="utf-8")
+    sec = v3[v3.index('<section id="ask"'):]
+    sec = sec[:sec.index("</section>")]
+    assert '<div class="ac-log">' in sec and '<div class="ask-sp" aria-hidden="true"></div>' in sec
+    assert ".ask-sec.hold .ask{position:sticky;top:var(--at,80px)}" in v3
+    assert "hold=Math.round(ih*2.2)" in v3 and "ask-chat.play" not in v3
