@@ -1164,6 +1164,7 @@ html:not(.m) .rp-frame img{height:auto;aspect-ratio:720/820}
 .ask-lim li{display:flex;align-items:center;gap:12px}
 .ask-lim b{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:clamp(44px,5vw,68px);line-height:.9;color:#fff}
 .ask-lim span{font-size:13px;line-height:1.35;color:var(--w2)}
+.ask-lim span strong{display:block;margin-top:2px;font-size:15px;font-weight:700;color:var(--c-coral)}   /* the plan, picked out (Artur 2026-12-02) */
 .ask-pts{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:12px;max-width:46ch}
 .ask-pts li{position:relative;padding-left:26px;font-size:15px;line-height:1.45;color:var(--w2)}
 .ask-pts li::before{content:"";position:absolute;left:0;top:4px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,var(--l-good) 0 3px,transparent 4px),rgba(107,240,138,.14);box-shadow:inset 0 0 0 1px rgba(107,240,138,.45)}
@@ -1178,7 +1179,6 @@ html:not(.m) .rp-frame img{height:auto;aspect-ratio:720/820}
 .ac-mem i{font:700 10px var(--f-mono);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--l-sky);margin-right:8px}
 .ac-sugg i{flex-basis:100%;font:600 10.5px var(--f-mono);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--w2)}
 @media(max-width:760px){.ask-pts span{display:none}.ask-pts{gap:8px}}
-.ask-note{margin-top:18px;font:600 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--w2);line-height:1.6;max-width:44ch}
 .ask-chat{position:relative;background:var(--g2);border:1px solid var(--hair);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;
   box-shadow:0 30px 80px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.02)}
 .ask-chat::before{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;padding:1px;
@@ -3355,17 +3355,16 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
     <div class="ask-txt">
       <p class="kick">AI chat · personal to you</p>
       <h2 class="h">Ask your<br><span class="accent">report</span></h2>
-      <p class="ln">An AI that knows one athlete: you. Ask any time what is off in your position and how to fix it</p>
+      <p class="ln">A chat that knows one athlete: you. Every answer from your own numbers, nothing made up</p>
       <ul class="ask-pts">
-        <li><b>Only your numbers</b><span>Every answer comes from the full analysis of your own clips. Nothing else goes in</span></li>
-        <li><b>Nothing made up</b><span>If your clip did not measure it, the chat says so instead of guessing</span></li>
-        <li><b>Questions ready to tap</b><span>Prompts written from your report take you deeper, one question at a time</span></li>
+        <li><b>Only your numbers</b></li>
+        <li><b>Nothing made up</b></li>
+        <li><b>Common questions, one tap</b></li>
       </ul>
       <ul class="ask-lim">
-        <li><b>50</b><span>questions a month<br>Enthusiast</span></li>
-        <li><b>200</b><span>questions a month<br>Full</span></li>
+        <li><b>50</b><span>questions a month<strong>Enthusiast</strong></span></li>
+        <li><b>200</b><span>questions a month<strong>Full</strong></span></li>
       </ul>
-      <p class="mono-note ask-note">Video reports · it remembers what you tell it, and forgets on request</p>
     </div>
     <div class="ask-chat" aria-label="Example: a question to the chat about one report and its answer, on the bike or the run">
       <!-- Artur 2026-12-02: a switch at the top, one exchange on the bike fit, one on the run.
