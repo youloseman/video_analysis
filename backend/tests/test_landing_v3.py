@@ -390,3 +390,14 @@ def test_the_run_page_closes_on_the_loop():
     steps = re.findall(r'<span class="rl-t"><b>([^<]+)</b>', loop)
     assert steps == ["Film ten seconds", "Get your run report", "Work on one thing", "Film again", "Repeat"]
     assert "—" not in loop and "physio" not in loop.lower()
+
+
+def test_navy_sections_keep_light_text():
+    # Artur 2026-12-02 on /run: "It's the shin" read dark on navy. A section moved
+    # onto the .nv ground had lost .dk, the class that turns its text light.
+    for page in ("landing-run.html", "landing-coach.html", "landing-how.html", "landing-research.html"):
+        html = (STATIC / page).read_text(encoding="utf-8")
+        for cls in re.findall(r'<section[^>]*class="([^"]*)"', html):
+            c = cls.split()
+            if "nv" in c and "pricing" not in c:   # pricing sets its own ink
+                assert {"dk", "on-dark"} & set(c), (page, cls)
