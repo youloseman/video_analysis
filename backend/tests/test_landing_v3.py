@@ -387,8 +387,11 @@ def test_the_run_page_closes_on_the_loop():
     with TestClient(app) as client:
         html = client.get("/run").text
     loop = html[html.index('id="loop"'):html.index("FINAL CTA")]
-    steps = re.findall(r'<span class="rl-t"><b>([^<]+)</b>', loop)
-    assert steps == ["Film ten seconds", "Get your run report", "Work on one thing", "Film again", "Repeat"]
+    # drawn as the home page's roadmap (Artur 2026-12-02: "in the same style")
+    assert 'class="cs-road"' in loop and 'class="cs-loop"' in loop
+    steps = re.findall(r'</i><b>([^<]+)</b>', loop)
+    assert steps == ["Film it", "Read your report", "Work on one thing", "Film it again", "See what moved"]
+    assert "next thing to fix" in loop and 'id="rmGrad"' in loop  # the id the CSS strokes the road with
     assert "—" not in loop and "physio" not in loop.lower()
 
 
