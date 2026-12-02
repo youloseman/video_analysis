@@ -379,3 +379,14 @@ def test_the_run_page_says_what_each_picture_is():
     run = run[:run.index("</section>")]
     assert run.count("<span>Illustration</span>") + run.count("<span>Reference photo") == 2
     assert "Lieberman" in run
+
+
+def test_the_run_page_closes_on_the_loop():
+    # Artur 2026-12-02: film, report, one thing, film again, repeat, before
+    # the closing band. Our own cycle: no team or coach the product lacks.
+    with TestClient(app) as client:
+        html = client.get("/run").text
+    loop = html[html.index('id="loop"'):html.index("FINAL CTA")]
+    steps = re.findall(r'<span class="rl-t"><b>([^<]+)</b>', loop)
+    assert steps == ["Film ten seconds", "Get your run report", "Work on one thing", "Film again", "Repeat"]
+    assert "—" not in loop and "physio" not in loop.lower()

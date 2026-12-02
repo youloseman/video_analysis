@@ -2453,6 +2453,29 @@ html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;m
 .run-flow .src{margin-top:clamp(22px,3vw,36px)}
 .run-flow .src a{color:#fff}
 @media(max-width:900px){.run-flow .rf{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:36px}}
+/* /run: the loop (film, report, one thing, film again, repeat). Desktop: one line,
+   labels above and below in turn; phones: the same line standing up. */
+.run-loop .rl-sub{max-width:34em;margin:clamp(16px,2vw,24px) 0 0;font-size:clamp(16px,1.3vw,18px);line-height:1.5;color:var(--w2)}
+.run-loop .rl{position:relative;list-style:none;margin:clamp(40px,6vw,72px) 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:240px}
+.run-loop .rl::before{content:"";position:absolute;left:10%;right:10%;top:50%;height:1px;background:rgba(255,255,255,.3)}
+.run-loop .rl li{position:relative;display:flex;align-items:center;justify-content:center}
+.run-loop .rl-n{position:relative;z-index:1;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--w);background:var(--g);font:500 13px var(--f-mono);color:var(--w)}
+.run-loop .rl-re .rl-n{border-color:var(--l-coral);color:var(--l-coral)}
+.run-loop .rl-n svg{width:16px;height:16px}
+.run-loop .rl-t{position:absolute;left:50%;transform:translateX(-50%);width:min(210px,100%);display:flex;flex-direction:column;gap:4px;text-align:center}
+.run-loop .rl li:nth-child(odd) .rl-t{bottom:calc(50% + 32px)}
+.run-loop .rl li:nth-child(even) .rl-t{top:calc(50% + 32px)}
+@media(min-width:1200px){.run-loop .rl-t{width:250px}}
+.run-loop .rl-t b{font-size:17px;font-weight:600;line-height:1.25;color:var(--w)}
+.run-loop .rl-t span{font-size:14px;line-height:1.4;color:var(--w2)}
+@media(max-width:760px){
+  .run-loop .rl-sub{display:none}
+  .run-loop .rl{grid-template-columns:1fr;height:auto;row-gap:28px}
+  .run-loop .rl::before{left:18px;right:auto;top:18px;bottom:18px;width:1px;height:auto}
+  .run-loop .rl li{justify-content:flex-start;gap:16px}
+  .run-loop .rl-n{flex:none}
+  .run-loop .rl-t,.run-loop .rl li:nth-child(n) .rl-t{position:static;transform:none;width:auto;text-align:left;gap:2px}
+}
 @media(max-width:420px){.run-flow .rf .phn{width:min(100%,160px)}.run-flow .rf span{font-size:13.5px}}
 /* both phones on one line: right under the heading, the tabs under them */
 .cs-bento .cs-cam .phn,.cs-bento .cs-ph .phn{margin:14px auto 0}
