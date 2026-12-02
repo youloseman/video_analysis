@@ -496,6 +496,11 @@ _ICONS["person"] = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 _ICONS["bike"] = (
     '<svg viewBox="20 -10.5 258 258" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><defs><mask id="nav-bike-cut-a" maskUnits="userSpaceOnUse" x="20" y="-10.5" width="258" height="258"><rect x="20" y="-10.5" width="258" height="258" fill="#fff"/><path d="M100 82 L178 70 L186 108 L226 110" fill="none" stroke="#000" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 92 L164 118 L156 176" fill="none" stroke="#000" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></mask><mask id="nav-bike-cut-b" maskUnits="userSpaceOnUse" x="20" y="-10.5" width="258" height="258"><rect x="20" y="-10.5" width="258" height="258" fill="#fff"/><path d="M112 92 L164 118 L156 176" fill="none" stroke="#000" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><g mask="url(#nav-bike-cut-a)"><circle cx="70" cy="170" r="36" stroke-width="16"/><circle cx="228" cy="170" r="36" stroke-width="16"/><path d="M70 170 L140 172" stroke-width="14"/><path d="M140 172 L112 112" stroke-width="14"/><path d="M112 112 L70 170" stroke-width="14"/><path d="M140 172 L202 118" stroke-width="14"/><path d="M202 118 L112 112" stroke-width="14"/><path d="M202 118 L228 170" stroke-width="14"/><path d="M202 118 L206 108 L232 112" stroke-width="14"/><path d="M96 106 L126 108" stroke-width="17"/><path d="M150 180 L162 180" stroke-width="14"/><circle cx="140" cy="172" r="10" fill="currentColor" stroke="none"/></g><g mask="url(#nav-bike-cut-b)"><path d="M100 82 L178 70" stroke-width="34"/><path d="M178 70 L186 108 L226 110" stroke-width="16"/></g><path d="M112 92 L164 118 L156 176" stroke-width="20"/><circle cx="222" cy="46" r="23" fill="currentColor" stroke="none"/></svg>'
 )
+# The coach's items and the theme switch: the SPA's #i-people / #i-upload / #i-moon / #i-sun.
+_ICONS["people"] = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.8"/><path d="M17.5 14.2a6.5 6.5 0 0 1 4 5.8"/></svg>'
+_ICONS["upload"] = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>'
+_ICONS["moon"] = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'
+_ICONS["sun"] = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>'
 # The lockup: the navy app-icon tile, then the name -- as in the app.
 _WORDMARK = (
     '<span class="wm-tile">'
@@ -529,11 +534,17 @@ def _sidebar(active: str) -> str:
         # (mirrors the SPA, where #navHome is auth-gated). Fixes Home vanishing
         # from the menu on Academy pages.
         f'<a href="/app" class="navlink navlink-cta">{_ICONS["video"]}<span>Analyze</span></a>'
-        f'<a href="/app#home" class="navlink" id="acadHome" hidden>{_ICONS["runner"]}<span>My technique</span></a>'
+        # A coach's home is the Squad (label and icon swapped by _AUTH_JS, as
+        # renderAuth does in the app); their own clips are the next item.
+        f'<a href="/app#home" class="navlink" id="acadHome" hidden><span class="nav-ic-ath">{_ICONS["runner"]}</span>'
+        f'<span class="nav-ic-coach" hidden>{_ICONS["home"]}</span><span class="nav-lbl">My technique</span></a>'
+        f'<a href="/app#mine" class="navlink" id="acadMine" hidden>{_ICONS["runner"]}<span>My technique</span></a>'
         f'<a href="/app#progress" class="navlink">{_ICONS["progress"]}<span>Progress</span></a>'
         f'<a href="/app#history" class="navlink">{_ICONS["clock"]}<span>History</span></a>'
         f'<a href="/app#compare" class="navlink" id="acadCompare" hidden>{_ICONS["compare"]}<span>Compare</span></a>'
         f'<a href="/app#profiles" class="navlink" id="acadProfiles" hidden>{_ICONS["bike"]}<span>Profiles</span></a>'
+        f'<a href="/app#athletes" class="navlink" id="acadAthletes" hidden>{_ICONS["people"]}<span>Athletes</span></a>'
+        f'<a href="/app#batch" class="navlink" id="acadBatch" hidden>{_ICONS["upload"]}<span>Upload several clips</span></a>'
         # Admin-only, hidden until _AUTH_JS confirms the tier -- same treatment as
         # Home above. Without these the menu visibly LOSES entries the moment you
         # open an Academy page, which reads as the app breaking rather than as
@@ -546,6 +557,9 @@ def _sidebar(active: str) -> str:
         f'<a href="/academy" class="navlink"{acad}>{_ICONS["book"]}<span>Academy</span></a>'
         f'<a href="/changelog" class="navlink"{chlog}>{_ICONS["bell"]}<span>What\'s new</span></a>'
         f'<a href="/app#account" class="navlink" id="acadAccount" hidden>{_ICONS["person"]}<span>Account</span></a>'
+        # Light or dark, the app's switch: the label says what a tap gives.
+        f'<a href="#" class="navlink" id="acadTheme" role="button" hidden><span class="nav-ic-moon">{_ICONS["moon"]}</span>'
+        f'<span class="nav-ic-sun" hidden>{_ICONS["sun"]}</span><span class="nav-lbl">Dark theme</span></a>'
         "</div>"
         "</nav>"
         '<div class="authbox" id="authbox"></div>'
@@ -640,11 +654,30 @@ _NAV_JS = (
     "document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.body.classList.contains('nav-open'))c();});}"
 )
 
+# Dark is admin-only while Artur tests it, as in the app (index.html
+# THEME_FOR_ALL; a test keeps the two equal).
+THEME_FOR_ALL = False
+
+# The theme this device chose, on <html> before tokens.css paints -- the same
+# script as the app's <head>, so a dark reader never flashes white here.
+_THEME_HEAD = (
+    '<meta name="color-scheme" content="light">'
+    "<script>try{if(localStorage.getItem('flapp_theme')==='dark'){"
+    "document.documentElement.setAttribute('data-theme','dark');"
+    "document.querySelector('meta[name=\"color-scheme\"]').setAttribute('content','dark');}}catch(e){}</script>"
+)
+
 # Account box: mirror the app's renderAuth on these static pages. Anonymous
 # visitors (no token -> no fetch) get a "Log in" button that deep-links to the
 # SPA's login modal (/app#login); signed-in visitors see their email + "Log out".
 _AUTH_JS = (
     "(function(){"
+    f"var THEME_FOR_ALL={'true' if THEME_FOR_ALL else 'false'};"
+    "function syncTheme(){var d=document.documentElement.getAttribute('data-theme')==='dark',"
+    "t=document.getElementById('acadTheme');"
+    "var cs=document.querySelector('meta[name=\"color-scheme\"]');if(cs)cs.setAttribute('content',d?'dark':'light');"
+    "if(!t)return;t.querySelector('.nav-ic-moon').hidden=d;t.querySelector('.nav-ic-sun').hidden=!d;"
+    "t.querySelector('.nav-lbl').textContent=d?'Light theme':'Dark theme';}"
     "var boxes=[document.getElementById('authbox'),document.getElementById('authboxM')]"
     ".filter(Boolean);if(!boxes.length)return;"
     "function esc(x){return String(x).replace(/[&<>\"]/g,function(c){"
@@ -655,6 +688,20 @@ _AUTH_JS = (
     "var adm=!!(a&&a.tier==='admin');"
     "['acadFeedback','acadReviews'].forEach(function(id){"
     "var e=document.getElementById(id);if(e)e.hidden=!adm;});"
+    # The Coach plan's items (hasCoachPlan in the app: coach or admin).
+    "var co=!!(a&&(a.tier==='coach'||a.tier==='admin'));"
+    "['acadMine','acadAthletes','acadBatch'].forEach(function(id){"
+    "var e=document.getElementById(id);if(e)e.hidden=!co;});"
+    "var h=document.getElementById('acadHome');if(h){"
+    "h.querySelector('.nav-lbl').textContent=co?'Squad':'My technique';"
+    "h.querySelector('.nav-ic-ath').hidden=co;h.querySelector('.nav-ic-coach').hidden=!co;}"
+    # The theme switch, gated as in the app (themeAllowed). Signed out keeps
+    # whatever this device chose; signed in and not allowed goes back to light.
+    "var ok=THEME_FOR_ALL||adm,th=document.getElementById('acadTheme');"
+    "if(th)th.hidden=!ok;"
+    "if(a&&!ok&&document.documentElement.getAttribute('data-theme')==='dark'){"
+    "document.documentElement.removeAttribute('data-theme');"
+    "try{localStorage.removeItem('flapp_theme');}catch(e){}syncTheme();}"
     "var plan={starter:'Starter',enthusiast:'Enthusiast',full:'Full',admin:'Admin'};"
     # Signed in: the app's plan line (Log out lives on Account). `ph-no-capture`
     # keeps the address out of analytics autocapture.
@@ -666,6 +713,14 @@ _AUTH_JS = (
     "boxes.forEach(function(b){b.innerHTML=b.id==='authbox'?side:m;});"
     "}"
     "var tk=null;try{tk=localStorage.getItem('flapp_token');}catch(e){}"
+    "var th0=document.getElementById('acadTheme');"
+    "if(th0)th0.addEventListener('click',function(e){e.preventDefault();"
+    "var d=document.documentElement.getAttribute('data-theme')!=='dark';"
+    "if(d)document.documentElement.setAttribute('data-theme','dark');"
+    "else document.documentElement.removeAttribute('data-theme');"
+    "try{localStorage.setItem('flapp_theme',d?'dark':'light');}catch(e){}syncTheme();"
+    "try{if(window.posthog)window.posthog.capture('theme_changed',{theme:d?'dark':'light',source:'site'});}catch(e){}});"
+    "syncTheme();"
     "render(null);"
     "if(tk){fetch('/auth/me',{headers:{Authorization:'Bearer '+tk}})"
     ".then(function(r){return r.ok?r.json():null;})"
@@ -718,6 +773,7 @@ def _page(
         "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n"
         '<meta charset="UTF-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
+        f"{_THEME_HEAD}\n"
         f"{_SHELL_PICK}\n"
         f"<title>{_esc(title)}</title>\n"
         f'<meta name="description" content="{_esc(description)}">\n'

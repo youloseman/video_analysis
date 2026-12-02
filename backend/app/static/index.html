@@ -13628,6 +13628,8 @@ function init(){
     else if(location.hash==='#account'){ clean(); authReady.then(openAccount); }
     else if(location.hash==='#coach-profile'){ clean(); authReady.then(openCoachProfile); }
     else if(location.hash==='#profiles'){ clean(); authReady.then(openProfiles); }
+    // A coach's own clips (the Academy sidebar's second My technique).
+    else if(location.hash==='#mine'){ clean(); authReady.then(()=>{ if(auth){ state.squadMe=hasCoachPlan(); openDashboard(); } }); }
     else if(location.hash==='#athletes'){ clean(); authReady.then(openAthletes); }
     else if(location.hash==='#batch'){ clean(); authReady.then(openBatch); }
     else if(location.hash==='#compare'){ clean(); authReady.then(openCompare); }
