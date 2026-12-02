@@ -122,83 +122,217 @@ footer a:hover{text-decoration:underline;text-underline-offset:3px}
 .pill .dot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--c-ink-faint)}
 """
 
-# Article cards with their covers: the hub's rows and an article's "Keep
+# Article cards with their covers: the hub's grids and an article's "Keep
 # reading" share them. Artur, 2026-10-26: one drawn template on every card read
 # as dry and the articles as interchangeable, so every guide has its own
 # picture -- our footage, or Marey's plates from the 1880s (public domain).
+#
+# One size of card (2026-12-02). Cards used to come in three widths chosen per
+# article, packed with grid-auto-flow:dense: with five studies, four of them
+# wide, the row broke into a wide card beside a stretched narrow one and then
+# wide cards alone with an empty column, and the page ran to 6,000 px. Now a
+# guide is one card in a grid of three, a study is one card in a grid of two
+# with its two numbers, and the newest study leads across the full width.
 _CARD_CSS = """
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;grid-auto-flow:dense}
-.acard{display:flex;flex-direction:column;border:1px solid var(--c-line);border-radius:var(--radius-lg);min-width:0;
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.acard{display:flex;flex-direction:column;min-width:0;border:1px solid var(--c-line);border-radius:var(--radius-card);
   background:var(--c-bg);overflow:hidden;text-decoration:none;color:inherit;transition:border-color .15s ease-out}
-.acard:hover{border-color:var(--c-ink)}
-.acard.wide{grid-column:span 2}
-.acard.full{grid-column:1/-1;flex-direction:row}
-.acard.full .media{flex:3 1 0;border-bottom:0;border-right:1px solid var(--c-line)}
-.acard.full .body{flex:2 1 0;justify-content:center;padding:26px 28px}
-.acard .stripe{height:3px;background:var(--c-blue)}
-.media{position:relative;display:block;aspect-ratio:16/9;background:var(--c-media-bg);border-bottom:1px solid var(--c-line);overflow:hidden}
+.acard[hidden]{display:none}
+.acard:hover{border-color:var(--c-line-strong)}
+.acard:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.media{position:relative;display:block;flex:none;aspect-ratio:16/9;background:var(--c-media-bg);border-bottom:1px solid var(--c-line);overflow:hidden}
 .media img{display:block;width:100%;height:100%;object-fit:cover}
-.media.contain{background:#fff}
+.media.contain{background:var(--c-bg)}
 .media.contain img{object-fit:contain;padding:6px;box-sizing:border-box}
+/* Dark theme. A drawing on white paper was the brightest thing on a dark page,
+   brighter than the headline beside it. Its lightness is turned over and its
+   hues kept (navy ink becomes pale blue, coral stays coral), and "screen"
+   lets its paper take the colour of the card, so the drawing sits on the card
+   the way it sits on white in the light theme. Only covers marked
+   cover_fit: contain, which is what marks a chart or a drawing: a photograph
+   is never touched. */
+:root[data-theme="dark"] .media.contain img{filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}
 .media .src{position:absolute;left:10px;bottom:10px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.03em;
-  color:#fff;background:rgba(11,17,29,.74);padding:3px 7px;border-radius:var(--radius-xs);
+  color:#fff;background:rgba(11,17,29,.74);padding:3px 7px;border-radius:var(--radius-tag);
   max-width:calc(100% - 20px);box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.media.contain .src{background:rgba(255,255,255,.92);color:var(--c-ink-soft);border:1px solid var(--c-line)}
+.media.contain .src{background:var(--c-bg);color:var(--c-ink-soft);border:1px solid var(--c-line)}
 .media .bdg{position:absolute;top:12px;right:14px;font-family:var(--f-mono);font-weight:500;color:#fff;font-size:32px;
   line-height:1;letter-spacing:-.02em;text-shadow:0 1px 10px rgba(0,0,0,.5)}
 .media .bdg.sm{left:14px;right:auto;font-size:12px;letter-spacing:.05em;color:#DCE2EC}
 .media .bdg.l,.media .bdg.r{right:auto;font-size:20px}
 .media .bdg.l{left:14px}.media .bdg.r{left:calc(50% + 14px)}
-.acard .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
-.acard .cat{font-family:var(--f-mono);font-size:10.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--c-ink-faint)}
-.acard h3{font-family:var(--f-display);font-weight:600;font-size:17px;line-height:1.3;color:var(--c-ink)}
-.acard.wide h3,.acard.full h3{font-size:21px;line-height:1.25}
-.acard p{font-size:14px;color:var(--c-ink-soft);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.acard.full p{-webkit-line-clamp:4}
-.acard .meta{font-family:var(--f-mono);font-size:11.5px;color:var(--c-ink-faint);margin-top:auto;padding-top:4px}
-.acard.cta{background:var(--c-brand-navy);border-color:var(--c-brand-navy);color:#fff}
-.acard.cta:hover{border-color:var(--c-ink)}
-.acard.cta .media{border-bottom-color:var(--c-brand-navy)}
-.acard.cta .cat{color:#C9D1DE}.acard.cta h3{color:#fff}
-.acard.cta .go{align-self:flex-start;margin-top:4px;background:var(--c-action);color:var(--c-action-ink);padding:9px 16px;
-  border-radius:var(--radius-btn);font-weight:600;font-size:14px}
+.acard .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.kick{font-family:var(--f-mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--c-ink-faint)}
+.acard h3{font-family:var(--f-display);font-weight:600;font-size:17px;line-height:1.3;color:var(--c-ink);text-wrap:balance}
+/* The card's one line. Written to fit; the clamp is for an article that has
+   no takeaway yet and falls back to its long meta description. */
+.take{font-size:14px;line-height:1.5;color:var(--c-ink-soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.acard .foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.acard .meta{font-family:var(--f-mono);font-size:11.5px;color:var(--c-ink-faint)}
 @media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* On a phone a guide is a row: its picture small on the left, the words on
+   the right. Ten full-width pictures in a column was most of 7,700 px. */
 @media(max-width:640px){
-  .grid{grid-template-columns:minmax(0,1fr)}
-  .acard.wide{grid-column:auto}
-  .acard.full{flex-direction:column}
-  .acard.full .media{flex:none;border-right:0;border-bottom:1px solid var(--c-line)}
-  .acard.full .body{padding:18px 20px 20px}
+  .grid{grid-template-columns:minmax(0,1fr);gap:16px}
+  .guides .grid{gap:0;border-top:1px solid var(--c-line)}
+  .guides .acard{flex-direction:row;align-items:flex-start;gap:14px;padding:14px 0;border:0;border-bottom:1px solid var(--c-line);
+    border-radius:0;background:none;overflow:visible}
+  .guides .media{width:108px;aspect-ratio:4/3;border:1px solid var(--c-line);border-radius:var(--radius-ctl)}
+  .guides .media.contain img{padding:2px}
+  .guides .media .bdg,.guides .media .src{display:none}
+  .guides .acard .body{padding:0;gap:4px}
+  .guides .acard h3{font-size:16px}
+  .guides .take{font-size:13.5px;line-height:1.45}
 }
 """
 
+# The hub. What a reader gets from each card is the landing page's way of
+# presenting our studies (its Kona section): what was measured, the finding as
+# the headline, two numbers with what they are, one way in.
 _HUB_CSS = _CARD_CSS + """
 .acad-hero{position:relative;background:#0B111D;color:#fff;overflow:hidden}
-.acad-hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 50%;opacity:.8}
+.acad-hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 42%;opacity:.8}
 .acad-hero .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,17,29,.95) 0%,rgba(11,17,29,.8) 40%,rgba(11,17,29,.15) 80%)}
-.acad-hero .wrap{max-width:1000px;padding:64px 24px 26px;position:relative;z-index:1}
+.acad-hero .wrap{max-width:1120px;padding:38px 24px 34px;position:relative;z-index:1}
 .acad-hero .eyebrow{color:#C9D1DE}
 .acad-hero h1{font-family:var(--f-display);font-weight:600;text-transform:none;color:#fff;
-  font-size:clamp(30px,4.4vw,46px);line-height:1.08;letter-spacing:-.015em;margin:12px 0 14px;max-width:620px}
-.acad-hero p{max-width:540px;font-size:16px;line-height:1.55;color:#DCE2EC}
-.hchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
-.hchip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid rgba(255,255,255,.35);
-  border-radius:999px;font-size:14px;font-weight:500;color:#fff;text-decoration:none;background:rgba(11,24,47,.55);
-  transition:border-color .15s ease-out}
-.hchip:hover{border-color:#fff}
-.hchip .n{font-family:var(--f-mono);font-size:12px;color:#C9D1DE}
-.acad-hero .credit{margin-top:34px;font-family:var(--f-mono);font-size:11px;color:#AEB8C8}
-.hub{max-width:1000px;margin:0 auto;padding:40px 24px 8px}
+  font-size:clamp(26px,3.4vw,36px);line-height:1.12;letter-spacing:-.015em;margin:10px 0 8px;max-width:640px}
+.acad-hero p{max-width:560px;font-size:15.5px;line-height:1.5;color:#DCE2EC}
+.acad-hero .credit{position:absolute;right:24px;bottom:10px;font-family:var(--f-mono);font-size:10.5px;color:#AEB8C8}
+.hub{max-width:1120px;margin:0 auto;padding:28px 24px 8px}
+/* Sport filter: a chosen value wears the brand navy, as every segment in the app. */
+.fbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.fbar[hidden]{display:none}
+.fchip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid var(--c-line-strong);
+  border-radius:999px;background:var(--c-bg);color:var(--c-ink);font-family:var(--f-body);font-size:14px;font-weight:500;
+  cursor:pointer;transition:border-color .15s ease-out,background-color .15s ease-out,color .15s ease-out}
+.fchip:hover{border-color:var(--c-ink)}
+.fchip .n{font-family:var(--f-mono);font-size:12px;color:var(--c-ink-faint)}
+.fchip[aria-pressed="true"]{background:var(--c-brand-navy);border-color:var(--c-brand-navy);color:var(--c-on-dark)}
+.fchip[aria-pressed="true"] .n{color:var(--c-on-navy-soft)}
 .sec{margin-bottom:44px;scroll-margin-top:84px}
-.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--c-line);
-  padding-bottom:10px;margin-bottom:16px}
-.sec-h h2{font-family:var(--f-display);font-weight:600;font-size:20px;color:var(--c-ink)}
+.sec[hidden]{display:none}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.sec-h h2{font-family:var(--f-display);font-weight:600;font-size:22px;line-height:1.2;color:var(--c-ink)}
+/* A study: its two numbers under the headline, mono, split by a hairline. */
+.studies{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:640px){.studies{grid-template-columns:minmax(0,1fr)}}
+.study .take,.study .go,.study .new{display:none}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:4px;padding-top:12px;border-top:1px solid var(--c-line)}
+.stat{min-width:0;padding-right:14px}
+.stat + .stat{border-left:1px solid var(--c-line);padding:0 0 0 14px}
+.stat .n{display:block;font-family:var(--f-mono);font-weight:500;font-size:22px;line-height:1.15;letter-spacing:-.02em;
+  color:var(--c-ink);white-space:nowrap}
+.stat .n small{font-size:.6em;font-weight:400;letter-spacing:0;color:var(--c-ink-faint)}
+.stat .l{display:block;margin-top:5px;font-size:12.5px;line-height:1.4;color:var(--c-ink-soft)}
+/* The newest study the filter shows leads: its line, and "Latest" before the tag. */
+.study.lead .take{display:-webkit-box}
+.study.lead .new{display:inline;color:var(--c-coral-text);margin-right:10px}
+/* It takes the full width from a tablet up, and lies on its side once the
+   grid itself is wide enough for a picture beside the words -- by the grid's
+   width, not the window's, because the app's sidebar takes 216 px of it. */
+@media(min-width:641px){.study.lead{grid-column:1/-1}}
+.studies{container-type:inline-size}
+@container (min-width:900px){
+  .study.lead{flex-direction:row}
+  .study.lead .media{flex:1.35 1 0;aspect-ratio:auto;min-height:340px;border-bottom:0;border-right:1px solid var(--c-line)}
+  .study.lead .media img{position:absolute;inset:0}
+  /* A drawing keeps its shape in a cell taller than it is, so it gets a mat. */
+  .study.lead .media.contain img{padding:16px}
+  .study.lead .body{flex:1 1 0;justify-content:center;gap:12px;padding:28px 30px}
+  .study.lead h3{font-size:26px;line-height:1.2}
+  .study.lead .take{font-size:15.5px}
+  .study.lead .stats{margin-top:6px;padding-top:16px}
+  .study.lead .stat .n{font-size:26px}
+  .study.lead .foot{margin-top:0;padding-top:4px}
+}
+.study.lead .go{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--c-blue-dk)}
+.study.lead .go svg{width:16px;height:16px;flex:none}
+/* The way into the app: a navy card with the one coral button, in the guides'
+   grid, as wide as the cells its row has left (d1-d3 at three columns, t1-t2
+   at two), so a row of guides never ends on a hole. */
+.acard.cta{background:var(--c-navy-ground);border-color:var(--c-navy-ground)}
+.acard.cta:hover{border-color:var(--c-navy-ground)}
+.acard.cta:hover h3{text-decoration:none}
+.acard.cta .media{border-bottom:0}
+.acard.cta .media img{object-position:center 58%}
+.acard.cta .body{justify-content:center}
+.acard.cta .kick{color:var(--c-on-navy-soft)}
+.acard.cta h3{color:var(--c-on-dark)}
+.acard.cta .go{align-self:flex-start;margin-top:6px;background:var(--c-action);color:var(--c-action-ink);padding:9px 16px;
+  border-radius:var(--radius-ctl);font-weight:600;font-size:14px;transition:background-color .15s ease-out}
+.acard.cta:hover .go{background:var(--c-action-dk)}
+@media(min-width:1101px){
+  .acard.cta.d2{grid-column:span 2}
+  .acard.cta.d3{grid-column:1/-1}
+  .acard.cta.d2,.acard.cta.d3{flex-direction:row}
+  .acard.cta.d2 .media{flex:0 0 50%;aspect-ratio:auto}
+  .acard.cta.d3 .media{flex:0 0 320px}
+  .acard.cta.d2 .media img,.acard.cta.d3 .media img{position:absolute;inset:0}
+  .acard.cta.d2 .body,.acard.cta.d3 .body{padding:24px 28px;gap:10px}
+  .acard.cta.d2 h3,.acard.cta.d3 h3{font-size:21px;line-height:1.25}
+}
+@media(min-width:641px) and (max-width:1100px){
+  .acard.cta.t2{grid-column:1/-1;flex-direction:row}
+  .acard.cta.t2 .media{flex:0 0 300px}
+  .acard.cta.t2 .media img{position:absolute;inset:0}
+  .acard.cta.t2 .body{padding:22px 26px;gap:10px}
+  .acard.cta.t2 h3{font-size:20px;line-height:1.25}
+}
 .empty{color:var(--c-ink-soft);padding:24px 0}
 @media(max-width:640px){
   .acad-hero .veil{background:rgba(11,17,29,.8)}
-  .acad-hero .wrap{padding:44px 16px 22px}
-  .hub{padding:32px 16px 8px}
+  .acad-hero .wrap{padding:28px 16px 18px}
+  .acad-hero .credit{position:static;margin-top:14px}
+  .hub{padding:20px 16px 8px}
+  .fbar{margin-bottom:22px}
+  .sec{margin-bottom:36px}
+  /* among the phone's rows the card keeps its navy ground and its corners */
+  .guides .acard.cta{margin-top:18px;padding:14px;border-radius:var(--radius-card);background:var(--c-navy-ground);border:0;align-items:center}
+  .guides .acard.cta .media{border:0}
+  .guides .acard.cta .go{margin-top:8px}
 }
+"""
+
+# The sport filter. Cards carry data-sport; a section with nothing left hides,
+# and the first study still showing takes the lead. The choice lasts the visit,
+# so Back from an article returns to the same list.
+_HUB_JS = """
+(function(){
+  var bar=document.getElementById('acadFilter'), hub=document.querySelector('.hub'); if(!bar||!hub) return;
+  var cta=hub.querySelector('.acard.cta');
+  function cap(n,p){ try{ if(window.flappAnalytics) window.flappAnalytics.capture(n,p||{}); }catch(e){} }
+  function all(sel){ return [].slice.call(hub.querySelectorAll(sel)); }
+  function set(f){
+    all('.fchip').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-f')===f?'true':'false'); });
+    all('[data-sport]').forEach(function(c){ c.hidden = f!=='all' && c.getAttribute('data-sport')!==f; });
+    all('.sec').forEach(function(s){ s.hidden = !s.querySelector('[data-sport]:not([hidden])'); });
+    var lead=null;
+    all('.study').forEach(function(c){ c.classList.remove('lead'); if(!lead&&!c.hidden) lead=c; });
+    if(lead) lead.classList.add('lead');
+    place();
+    try{ sessionStorage.setItem('flapp-acad-filter',f); }catch(e){}
+  }
+  // The call to action completes the first row of guides that has cells left
+  // (render_hub's rule), or takes a row of its own under the last one.
+  function place(){
+    if(!cta) return;
+    var pick=null, n=0, grids=all('.guides:not([hidden]) .grid');
+    function shown(g){ return g.querySelectorAll('[data-sport]:not([hidden])').length; }
+    grids.forEach(function(g){ var k=shown(g); if(!pick&&k%3){ pick=g; n=k; } });
+    if(!pick&&grids.length){ pick=grids[grids.length-1]; n=shown(pick); }
+    cta.hidden=!pick;
+    if(pick){ pick.appendChild(cta); cta.className='acard cta d'+(3-n%3)+' t'+(2-n%2); }
+  }
+  bar.hidden=false;
+  bar.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.fchip'); if(!b) return;
+    set(b.getAttribute('data-f')); cap('academy_filter',{sport:b.getAttribute('data-f')});
+  });
+  var f=null; try{ f=sessionStorage.getItem('flapp-acad-filter'); }catch(e){}
+  if(f==='bike'||f==='run') set(f);
+  if(cta) cta.addEventListener('click',function(){ cap('academy_cta_clicked',{slug:'hub',where:'hub'}); });
+})();
 """
 
 # The reading-progress bar: how far through the <article> the reader is.
@@ -438,7 +572,7 @@ _ARTICLE_CSS = """
 .more .sec-h h2{font-family:var(--f-display);font-weight:600;font-size:20px;color:var(--c-ink)}
 .more .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .more .acard h3{font-size:15.5px}
-.more .acard p{display:none}
+.more .take{display:none}
 @media(max-width:640px){.more .grid{grid-template-columns:minmax(0,1fr)}}
 """
 
@@ -873,39 +1007,80 @@ def _badge(text: str) -> str:
     return f'<span class="bdg{" sm" if len(text) > 8 else ""}">{_esc(text)}</span>'
 
 
-def _card(m: ArticleMeta, *, size: str | None = None) -> str:
-    """One article card: its cover, who the picture belongs to, the title."""
-    cls = size if size is not None else m.card
-    media = '<span class="stripe"></span>'
-    if m.cover:
-        fit = " contain" if m.cover_fit == "contain" else ""
-        src_chip = f'<span class="src">{_esc(m.cover_credit)}</span>' if m.cover_credit else ""
-        media = (
-            f'<span class="media{fit}"><img src="{_esc(m.cover)}" alt="{_esc(m.cover_alt)}"{_wh(m.cover)} '
-            f'loading="lazy" decoding="async">{_badge(m.cover_badge)}{src_chip}</span>'
-        )
-    when = _date(m.published)
+def _others_picture(credit: str) -> bool:
+    """Whether a cover's credit names anyone but us. On a card the credit chip
+    sits on the picture, so it is kept for a photographer or an archive and
+    dropped for "Flapp footage" and "Chart: Flapp", where it only covered our
+    own drawing. The article page prints every credit in full under its cover."""
+    return bool(credit) and not re.fullmatch(r"(?:(?:Illustration|Chart): )?Flapp[^,]*", credit)
+
+
+def _media(m: ArticleMeta, *, eager: bool = False) -> str:
+    """A card's picture: the cover, its badge, and whose picture it is."""
+    if not m.cover:
+        return ""
+    fit = " contain" if m.cover_fit == "contain" else ""
+    chip = f'<span class="src">{_esc(m.cover_credit)}</span>' if _others_picture(m.cover_credit) else ""
+    load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
     return (
-        f'<a class="acard {m.sport}{" " + cls if cls else ""}" href="/academy/{_esc(m.slug)}">'
-        f"{media}"
-        '<span class="body">'
-        f'<span class="cat">{_esc(m.category_label)} · {m.read_time} min</span>'
-        f"<h3>{_esc(m.title)}</h3>"
-        f"<p>{_esc(m.description)}</p>"
-        + (f'<span class="meta">{when}</span>' if when else "")
-        + "</span></a>"
+        f'<span class="media{fit}"><img src="{_esc(m.cover)}" alt="{_esc(m.cover_alt)}"{_wh(m.cover)} '
+        f"{load}>{_badge(m.cover_badge)}{chip}</span>"
     )
 
 
-def _cta_card() -> str:
+def _card(m: ArticleMeta) -> str:
+    """A guide's card: its cover, what it is about, and the one line a reader
+    takes away (the long meta description only when there is no such line)."""
     return (
-        '<a class="acard cta wide" href="/app">'
+        f'<a class="acard" data-sport="{m.sport}" href="/academy/{_esc(m.slug)}">'
+        f"{_media(m)}"
+        '<span class="body">'
+        f'<span class="kick">{_esc(m.category_label)} · {m.read_time} min</span>'
+        f"<h3>{_esc(m.title)}</h3>"
+        f'<span class="take">{_esc(m.takeaway or m.description)}</span>'
+        "</span></a>"
+    )
+
+
+def _study_card(m: ArticleMeta, *, lead: bool = False) -> str:
+    """A study's card, the way the landing page presents our research: what was
+    measured, the finding, two numbers with what they are."""
+    stats = "".join(
+        f'<span class="stat"><span class="n">{_esc(num)}'
+        + (f" <small>vs {_esc(vs)}</small>" if vs else "")
+        + f'</span><span class="l">{_esc(label)}</span></span>'
+        for num, vs, label in m.stats
+    )
+    when = _date(m.published)
+    meta = " · ".join(x for x in (m.category_label, when, f"{m.read_time} min") if x)
+    return (
+        f'<a class="acard study{" lead" if lead else ""}" data-sport="{m.sport}" href="/academy/{_esc(m.slug)}">'
+        f"{_media(m, eager=lead)}"
+        '<span class="body">'
+        f'<span class="kick"><span class="new">Latest</span>Study{" · " + _esc(m.sample) if m.sample else ""}</span>'
+        f"<h3>{_esc(m.title)}</h3>"
+        f'<span class="take">{_esc(m.takeaway or m.description)}</span>'
+        + (f'<span class="stats">{stats}</span>' if stats else "")
+        + f'<span class="foot"><span class="meta">{_esc(meta)}</span>'
+        f'<span class="go">Read the study{_ICONS["arr-r"]}</span></span>'
+        "</span></a>"
+    )
+
+
+def _cta_card(guides_before: int) -> str:
+    """The way into the app, as the card that completes a row of guides:
+    ``d`` is the cells that row has left at three columns, ``t`` at two (a full
+    row when the guides before it already end one). The filter script moves it
+    and recomputes both (``place`` in ``_HUB_JS``)."""
+    d, t = 3 - guides_before % 3, 2 - guides_before % 2
+    return (
+        f'<a class="acard cta d{d} t{t}" href="/app">'
         f'<span class="media"><img src="{CTA_PICTURE}" alt="A Flapp report frame: a triathlete on a trainer '
         f'with knee, hip, trunk and elbow angles drawn over the video"{_wh(CTA_PICTURE)} loading="lazy" '
-        'decoding="async" style="object-position:center 58%"></span>'
-        '<span class="body"><span class="cat">Your clip</span>'
-        "<h3>Every angle in these guides, measured on your own video.</h3>"
-        '<span class="go">Analyze free</span></span></a>'
+        'decoding="async"></span>'
+        '<span class="body"><span class="kick">Your clip</span>'
+        "<h3>Every angle in these guides, measured on your own video</h3>"
+        '<span class="go">Analyze my video</span></span></a>'
     )
 
 
@@ -914,43 +1089,58 @@ def _cta_card() -> str:
 # ---------------------------------------------------------------------------
 def render_hub(articles: list[ArticleMeta], base_url: str) -> str:
     canonical = f"{base_url}/academy"
-    # Studies built on our own data first, then the guides by sport.
+    # Studies on our own data first, newest leading; then the guides by sport,
+    # cycling first -- most analyses are of a bike.
+    studies = sorted((m for m in articles if m.kind == "research"), key=lambda m: m.published or "", reverse=True)
     rows = [
-        ("research", "Research", "Original research", "Our data",
-         [m for m in articles if m.kind == "research"]),
-        ("running", "Running", "Running form", "Guides",
-         [m for m in articles if m.kind != "research" and m.sport == "run"]),
-        ("cycling", "Cycling", "Bike position and aero", "Guides",
+        ("research", "Our research", "Our data", studies),
+        ("cycling", "Bike position and aero", "Guides",
          [m for m in articles if m.kind != "research" and m.sport == "bike"]),
+        ("running", "Running form", "Guides",
+         [m for m in articles if m.kind != "research" and m.sport == "run"]),
     ]
+    # The call to action goes into the first guides row that has cells left at
+    # three columns, or under the last one.
+    guide_keys = [key for key, _t, _l, metas in rows if key != "research" and metas]
+    cta_in = next((key for key, _t, _l, metas in rows if key in guide_keys and len(metas) % 3),
+                  guide_keys[-1] if guide_keys else None)
     sections: list[str] = []
-    chips: list[str] = []
-    for key, chip, title, label, metas in rows:
+    for key, title, label, metas in rows:
         if not metas:
             continue
-        cards = "".join(_card(m) for m in metas)
-        if key == "cycling":
-            cards += _cta_card()
-        n = len(metas)
+        if key == "research":
+            cards = "".join(_study_card(m, lead=i == 0) for i, m in enumerate(metas))
+            grid = f'<div class="grid studies">{cards}</div>'
+        else:
+            cards = "".join(_card(m) for m in metas) + (_cta_card(len(metas)) if key == cta_in else "")
+            grid = f'<div class="grid">{cards}</div>'
         sections.append(
-            f'<section class="sec" id="{key}" aria-labelledby="h-{key}">'
+            f'<section class="sec{"" if key == "research" else " guides"}" id="{key}" aria-labelledby="h-{key}">'
             f'<div class="sec-h"><h2 id="h-{key}">{title}</h2>'
-            f'<span class="eyebrow">{label} · {n}</span></div>'
-            f'<div class="grid">{cards}</div></section>'
+            f'<span class="eyebrow">{label}</span></div>'
+            f"{grid}</section>"
         )
-        chips.append(f'<a class="hchip" href="#{key}">{chip} <span class="n">{n}</span></a>')
-    grid = "".join(sections) or '<p class="empty">No articles yet. Check back soon.</p>'
+    # The filter works by script, so it stays hidden until the script shows it.
+    counts = [("all", "All", len(articles)),
+              ("bike", "Cycling", sum(m.sport == "bike" for m in articles)),
+              ("run", "Running", sum(m.sport == "run" for m in articles))]
+    fbar = (
+        '<div class="fbar" id="acadFilter" role="group" aria-label="Filter by sport" hidden>'
+        + "".join(
+            f'<button type="button" class="fchip" data-f="{f}" aria-pressed="{"true" if f == "all" else "false"}">'
+            f'{name} <span class="n">{n}</span></button>'
+            for f, name, n in counts if n
+        )
+        + "</div>"
+    )
+    grid = (fbar + "".join(sections)) if sections else '<p class="empty">No articles yet. Check back soon.</p>'
     body = (
         '<header class="acad-hero">'
         f'<img class="bg" src="{HERO}" alt="{_esc(HERO_ALT)}"{_wh(HERO)} fetchpriority="high">'
         '<div class="veil"></div><div class="wrap">'
         '<div class="eyebrow">Flapp Academy</div>'
         "<h1>Running form and bike position, measured</h1>"
-        "<p>In 1883 Étienne-Jules Marey photographed runners many times a second "
-        "to see what the eye misses. We measure the same angles from your phone "
-        "video. These guides explain what the numbers mean, and the studies show "
-        "what we found.</p>"
-        f'<nav class="hchips" aria-label="Sections">{"".join(chips)}</nav>'
+        "<p>Studies on our own data, and guides to every number in your report</p>"
         f'<div class="credit">{_esc(HERO_CREDIT)}</div>'
         "</div></header>"
         f'<main class="hub">{grid}</main>'
@@ -987,6 +1177,7 @@ def render_hub(articles: list[ArticleMeta], base_url: str) -> str:
         active="academy",
         jsonld=jsonld,
         og_type="website",
+        extra_js=_HUB_JS,
         image=base_url + HERO,
         image_alt=HERO_ALT,
     )
@@ -1036,9 +1227,9 @@ def render_article(article: Article, base_url: str) -> str:
     others.sort(key=lambda a: a.sport != m.sport)
     more = others[:3]
     more_html = (
-        '<section class="more" aria-labelledby="h-more"><div class="sec-h"><h2 id="h-more">Keep reading</h2>'
+        '<section class="more guides" aria-labelledby="h-more"><div class="sec-h"><h2 id="h-more">Keep reading</h2>'
         '<a class="eyebrow" href="/academy">All articles</a></div>'
-        f'<div class="grid">{"".join(_card(a, size="") for a in more)}</div></section>'
+        f'<div class="grid">{"".join(_card(a) for a in more)}</div></section>'
         if more else ""
     )
 

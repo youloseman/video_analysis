@@ -21,21 +21,23 @@ example)::
 
     slug         str   required  URL id: /academy/<slug> (defaults to filename)
     title        str   required  <h1> + <title>
-    description  str   required  meta description / OpenGraph / card summary
+    description  str   required  meta description / OpenGraph (and the card, when there is no takeaway)
     category     str   required  one of _CATEGORIES
     sport        str   run|bike  accent colour + schema (default: run)
     read_time    int   opt       "X min read" (default: estimated from words)
     published    str   opt       ISO date (YYYY-MM-DD) for schema/sitemap
-    featured     bool  opt       render large on the hub
+    featured     bool  opt       listed first in "Keep reading" and the page's item list
     sources      list  opt       [{author, year, title, finding}] bibliography
     updated      str   opt       ISO date of the last real revision (dateModified)
-    kind         str   opt       guide | research (research gets its own hub row)
+    kind         str   opt       guide | research (research gets its own hub row, with its numbers)
+    takeaway     str   opt       the card's one line: what the reader will know after it (no final period)
+    sample       str   opt       a study's tag on its card: what was measured ("31 pros, 68 age-groupers")
+    stats        list  opt       a study's key numbers on its card, two at most: [{num, vs, label}]
     cover        str   opt       /media/... 16:9 picture: hub card, article head, og:image
     cover_alt    str   opt       what the cover shows, for alt text
     cover_credit str   opt       whose picture and under what licence, printed on it
     cover_badge  str   opt       a short overlay on the card ("180?"); "a|b" labels a split
     cover_fit    str   opt       cover (default) | contain, for a chart or a drawing
-    card         str   opt       wide | full: the card's size on the hub
     byline       bool  opt       false: no person under the title, only the date
     cta          str   opt       the call to action's sentence (in-article block and the end)
     cta_button   str   opt       its button label
@@ -92,7 +94,9 @@ class ArticleMeta:
     cover_credit: str = ""
     cover_badge: str = ""
     cover_fit: str = "cover"
-    card: str = ""  # "" | wide | full
+    takeaway: str = ""
+    sample: str = ""
+    stats: tuple[tuple[str, str, str], ...] = ()  # (num, vs, label)
     byline: bool = True
     cta: str = ""
     cta_button: str = ""
@@ -437,6 +441,21 @@ def _app_href(value: Any) -> str:
     return v if ok else "/app"
 
 
+def _stats(value: Any) -> tuple[tuple[str, str, str], ...]:
+    """A study's key numbers for its hub card, as (num, vs, label): "88°" against
+    "85°", and what the number is. Two at most -- a card holds two side by side,
+    and a third would be the one nobody reads. An entry without a number or a
+    label is dropped rather than shown half-made."""
+    out: list[tuple[str, str, str]] = []
+    for item in value if isinstance(value, list) else []:
+        if not isinstance(item, dict):
+            continue
+        num, label = str(item.get("num", "")).strip(), str(item.get("label", "")).strip()
+        if num and label:
+            out.append((num, str(item.get("vs", "")).strip(), label))
+    return tuple(out[:2])
+
+
 def _parse_file(path: Path) -> Article | None:
     """Parse one ``.md`` file into an :class:`Article`; None if unusable.
 
@@ -486,7 +505,9 @@ def _parse_file(path: Path) -> Article | None:
         cover_credit=str(fm.get("cover_credit") or "").strip(),
         cover_badge=str(fm.get("cover_badge") or "").strip(),
         cover_fit="contain" if str(fm.get("cover_fit") or "").strip() == "contain" else "cover",
-        card=str(fm.get("card") or "").strip() if str(fm.get("card") or "").strip() in ("wide", "full") else "",
+        takeaway=str(fm.get("takeaway") or "").strip(),
+        sample=str(fm.get("sample") or "").strip(),
+        stats=_stats(fm.get("stats")),
         byline=fm.get("byline") is not False,
         cta=str(fm.get("cta") or "").strip(),
         cta_button=str(fm.get("cta_button") or "").strip(),

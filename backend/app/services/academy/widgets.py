@@ -51,16 +51,16 @@ _AERO_CALC = """
       </div>
 
       <label class="wctl" id="ac-power-row" role="tabpanel" aria-labelledby="ac-mode-power">
-        <span class="wlab">Your power <b><span id="ac-power-val">250</span> W</span></span>
+        <span class="wlab">Your power <b><span id="ac-power-val">250</span> W</b></span>
         <input type="range" id="ac-power" min="120" max="400" step="5" value="250" aria-label="Your power, watts">
       </label>
       <label class="wctl wcollapsed" id="ac-speed-row" role="tabpanel" aria-labelledby="ac-mode-speed">
-        <span class="wlab">Your speed <b><span id="ac-speed-val">36</span> km/h</span></span>
+        <span class="wlab">Your speed <b><span id="ac-speed-val">36</span> km/h</b></span>
         <input type="range" id="ac-speed" min="24" max="52" step="1" value="36" aria-label="Your speed, km/h">
       </label>
 
       <label class="wctl">
-        <span class="wlab">Rider + bike <b><span id="ac-mass-val">78</span> kg</span></span>
+        <span class="wlab">Rider + bike <b><span id="ac-mass-val">78</span> kg</b></span>
         <input type="range" id="ac-mass" min="55" max="110" step="1" value="78">
       </label>
     </div>
@@ -85,7 +85,7 @@ _AERO_CALC = """
 
 _AERO_CALC_CSS = """
 .aero-calc{margin:34px 0;border:1px solid var(--c-line);border-radius:var(--radius);
-  background:#fff;box-shadow:var(--shadow);overflow:hidden}
+  background:var(--c-bg);box-shadow:var(--shadow);overflow:hidden}
 .aero-calc .wcap{padding:18px 22px 0;font-family:var(--f-display);font-weight:800;
   text-transform:uppercase;font-size:17px;color:var(--c-navy);line-height:1.2}
 .aero-calc .weyebrow{display:block;font-family:var(--f-body);font-size:11px;letter-spacing:.2em;
@@ -103,7 +103,7 @@ _AERO_CALC_CSS = """
   color:var(--c-ink-soft);background:transparent;border:none;border-radius:7px;padding:9px 8px;cursor:pointer;transition:.15s}
 .aero-calc .wtabs button:hover{color:var(--c-ink)}
 .aero-calc .wtabs button:focus-visible{outline:2px solid var(--c-blue);outline-offset:2px}
-.aero-calc .wtabs button[aria-selected=true]{background:#fff;color:var(--c-blue);box-shadow:var(--shadow)}
+.aero-calc .wtabs button[aria-selected=true]{background:var(--c-bg);color:var(--c-blue);box-shadow:var(--shadow)}
 .aero-calc .wcollapsed{display:none}
 .aero-calc .wout{background:linear-gradient(135deg,#14294B,#2F6DE0);color:#fff;border-radius:var(--radius);
   padding:22px 20px;display:flex;flex-direction:column;justify-content:center;text-align:center}
@@ -115,7 +115,7 @@ _AERO_CALC_CSS = """
 .aero-calc .wcda b{color:#fff}
 .aero-calc .wnote{font-size:12px;line-height:1.5;color:var(--c-ink-soft);
   background:var(--c-panel);margin:0;padding:14px 22px;border-top:1px solid var(--c-line)}
-.aero-calc .wnote code{font-family:var(--f-mono);font-size:11px;background:#fff;padding:1px 5px;border-radius:4px;color:var(--c-navy)}
+.aero-calc .wnote code{font-family:var(--f-mono);font-size:11px;background:var(--c-bg);padding:1px 5px;border-radius:4px;color:var(--c-navy)}
 @media(max-width:640px){.aero-calc .wgrid{grid-template-columns:1fr}}
 """
 
@@ -189,15 +189,15 @@ _CRANK_FIT = """
   <div class="wgrid">
     <div class="wcontrols">
       <label class="wctl">
-        <span class="wlab">Current crank <b><span id="cf-old">172.5</span> mm</span></span>
+        <span class="wlab">Current crank <b><span id="cf-old">172.5</span> mm</b></span>
         <input type="range" id="cf-old-r" min="160" max="180" step="2.5" value="172.5">
       </label>
       <label class="wctl">
-        <span class="wlab">New crank <b><span id="cf-new">165</span> mm</span></span>
+        <span class="wlab">New crank <b><span id="cf-new">165</span> mm</b></span>
         <input type="range" id="cf-new-r" min="160" max="180" step="2.5" value="165">
       </label>
       <label class="wctl">
-        <span class="wlab">Current saddle height <b><span id="cf-sh">730</span> mm</span></span>
+        <span class="wlab">Current saddle height <b><span id="cf-sh">730</span> mm</b></span>
         <input type="range" id="cf-sh-r" min="600" max="820" step="1" value="730">
       </label>
     </div>
@@ -218,7 +218,7 @@ _CRANK_FIT = """
 
 _CRANK_FIT_CSS = """
 .crank-fit{margin:34px 0;border:1px solid var(--c-line);border-radius:var(--radius);
-  background:#fff;box-shadow:var(--shadow);overflow:hidden}
+  background:var(--c-bg);box-shadow:var(--shadow);overflow:hidden}
 .crank-fit .wcap{padding:18px 22px 0;font-family:var(--f-display);font-weight:800;
   text-transform:uppercase;font-size:17px;color:var(--c-navy);line-height:1.2}
 .crank-fit .weyebrow{display:block;font-family:var(--f-body);font-size:11px;letter-spacing:.16em;
@@ -289,7 +289,7 @@ _CLEAT_SADDLE = """
         <span class="wscale"><span>8 mm forward</span><span>0</span><span>8 mm back</span></span>
       </label>
       <label class="wctl">
-        <span class="wlab">Current saddle height <b><span id="cs-sh">730</span> mm</span></span>
+        <span class="wlab">Current saddle height <b><span id="cs-sh">730</span> mm</b></span>
         <input type="range" id="cs-sh-r" min="600" max="820" step="1" value="730">
       </label>
     </div>
@@ -310,7 +310,7 @@ _CLEAT_SADDLE = """
 
 _CLEAT_SADDLE_CSS = """
 .cleat-fit{margin:34px 0;border:1px solid var(--c-line);border-radius:var(--radius);
-  background:#fff;box-shadow:var(--shadow);overflow:hidden}
+  background:var(--c-bg);box-shadow:var(--shadow);overflow:hidden}
 .cleat-fit .wcap{padding:18px 22px 0;font-family:var(--f-display);font-weight:800;
   text-transform:uppercase;font-size:17px;color:var(--c-navy);line-height:1.2}
 .cleat-fit .weyebrow{display:block;font-family:var(--f-body);font-size:11px;letter-spacing:.16em;

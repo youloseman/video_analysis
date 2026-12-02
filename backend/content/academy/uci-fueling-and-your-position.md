@@ -2,6 +2,7 @@
 slug: "uci-fueling-and-your-position"
 title: "Fueling for Cycling: What the UCI Says, and Where Your Position Comes In"
 description: "The UCI's 2026 nutrition statement in five points, how often a triathlete leaves the bars to eat, what it costs, and how to check your own feeding position with three photos."
+takeaway: "40 feeds in an Ironman bike leg. Where you take them costs 16 to 35 seconds"
 category: "bike-position"
 sport: "bike"
 read_time: 5
@@ -11,7 +12,6 @@ cover: "/media/academy/covers/uci-fueling.webp"
 cover_fit: "contain"
 cover_alt: "Carbohydrate an hour by race length: a mouth rinse under about 75 minutes, 30 to 60 g from 1 to 2.5 hours, about 90 g beyond, with some pros at 90 to 120 g and more"
 cover_credit: "Flapp, after Burke et al. 2026"
-card: "wide"
 sources:
   - author: "Burke, L.M., Dolan, E., Gonzalez, J.T., et al."
     year: 2026

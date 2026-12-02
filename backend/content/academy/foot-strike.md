@@ -2,6 +2,7 @@
 slug: "foot-strike"
 title: "Foot Strike: Heel, Midfoot, Forefoot, and Why It's Not the Whole Story"
 description: "The honest version of the foot-strike debate: what heel, midfoot, and forefoot landing actually change, why 'switch to forefoot' is bad advice on its own, and what your strike is really telling you about the rest of your form."
+takeaway: "No strike is best. A heel strike is a problem only when it comes with overstriding"
 category: "running-form"
 sport: "run"
 read_time: 9
@@ -10,7 +11,6 @@ featured: false
 cover: "/media/academy/covers/foot-strike.webp"
 cover_alt: "Close-up of a runner's shoe touching down on a treadmill belt"
 cover_credit: "Flapp footage · 60 fps"
-card: "wide"
 sources:
   - author: "Lieberman, Venkadesan, Werbel, et al."
     year: 2010
