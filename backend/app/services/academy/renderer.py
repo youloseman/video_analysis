@@ -112,10 +112,24 @@ a{color:var(--c-blue-dk)}
 }
 @media(min-width:901px){.scrim{display:none!important}}
 /* footer */
-footer{border-top:1px solid var(--c-line);padding:20px 0 40px;font-size:11.5px;font-family:var(--f-mono);color:var(--c-ink-faint);margin-top:64px}
-footer .wrap{max-width:1000px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-footer a{color:var(--c-ink-soft);text-decoration:none}
-footer a:hover{text-decoration:underline;text-underline-offset:3px}
+footer.site{background:#0B182F;color:rgba(255,255,255,.62);padding:56px 0 32px;margin-top:64px;font-size:13.5px}
+footer.site .wrap{max-width:1000px}
+footer.site .fgrid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px;margin-bottom:36px}
+footer.site .wordmark{color:#fff;font-size:22px;text-decoration:none}
+footer.site .wm-tile{border:1px solid rgba(255,255,255,.18)}
+footer.site .ftag{margin-top:10px;max-width:34ch;color:rgba(255,255,255,.5)}
+footer.site h4{font-family:var(--f-mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.62);margin:0 0 12px;font-weight:600}
+footer.site .fcol a{display:block;color:rgba(255,255,255,.78);text-decoration:none;padding:4px 0;font-weight:600;font-size:14px}
+footer.site .fcol a:hover{color:#fff}
+footer.site .fbase{border-top:1px solid rgba(255,255,255,.1);padding-top:20px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;font-size:12.5px}
+footer.site .mono{font-family:var(--f-mono);letter-spacing:.06em}
+@media(max-width:760px){footer.site .fgrid{grid-template-columns:1fr 1fr}}
+/* the wordmark set huge at the very bottom, cut by the page, as on the landing (2026-11-30) */
+footer.site{overflow:hidden}
+footer.site .fmega{margin:28px 0 -.07em;text-align:center;white-space:nowrap;user-select:none;pointer-events:none;
+  font-family:var(--f-brand,var(--f-display));font-style:italic;font-weight:900;letter-spacing:-.05em;line-height:.8;font-size:clamp(110px,27vw,460px);
+  background:linear-gradient(180deg,rgba(157,184,255,.24) 0%,rgba(157,184,255,.07) 62%,rgba(157,184,255,0) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
 /* pills */
 .pill{display:inline-flex;align-items:center;gap:7px;font-family:var(--f-mono);font-size:11px;font-weight:500;
   letter-spacing:.02em;color:var(--c-ink-soft);padding:2px 8px;border-radius:2px;border:1px solid var(--c-line-strong);background:var(--c-bg)}
@@ -199,7 +213,83 @@ _HUB_CSS = _CARD_CSS + """
   .acad-hero .wrap{padding:44px 16px 22px}
   .hub{padding:32px 16px 8px}
 }
+/* The Kona study leads the research row (Artur 2026-11-30), its median pro drawn
+   from the article's own table: bar the full range of the 32, band the middle
+   half, dot the median. */
+.acard.feat{border-color:var(--c-blue);box-shadow:0 18px 50px -28px rgba(11,24,47,.45)}
+.acard.feat .media{flex:1.15 1 0;display:flex;align-items:center;background:#0B111D}
+.acard.feat .media img{height:auto;aspect-ratio:16/9;object-fit:contain}
+.acard.feat .body{flex:1 1 0;padding:22px 24px 20px}
+.acard.feat p{-webkit-line-clamp:3}
+.kf-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:4px;
+  font-family:var(--f-mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--c-blue)}
+.kf-h span{font-weight:400;font-size:10.5px;letter-spacing:.03em;text-transform:none;color:var(--c-ink-faint)}
+.kf{display:grid;gap:8px}
+.kf-row{display:grid;grid-template-columns:minmax(0,1.2fr) 46px 30px minmax(60px,1.5fr) 30px;align-items:center;gap:8px}
+.kf-l{font-size:13px;font-weight:600;color:var(--c-ink);line-height:1.15}
+.kf-l i{display:block;font-family:var(--f-mono);font-size:10px;font-style:normal;font-weight:400;color:var(--c-ink-faint)}
+.kf-v{font-family:var(--f-mono);font-weight:600;font-size:17px;color:var(--c-ink);text-align:right}
+.kf-lo,.kf-hi{font-family:var(--f-mono);font-size:10px;color:var(--c-ink-faint)}
+.kf-lo{text-align:right}
+.kf-bar{position:relative;height:7px;border-radius:4px;background:var(--c-line)}
+.kf-bar i{position:absolute;top:0;bottom:0;left:var(--a);right:calc(100% - var(--b));border-radius:4px;background:var(--c-blue)}
+.kf-bar::after{content:"";position:absolute;top:50%;left:var(--m);width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;
+  background:var(--c-ink);box-shadow:0 0 0 2.5px var(--c-bg)}
+.kf-note{margin-top:2px;font-size:13px;line-height:1.4;color:var(--c-ink-soft)}
+.kf-note b{display:block;color:var(--c-ink)}
+@media(max-width:640px){.kf-lo,.kf-hi{display:none}.kf-row{grid-template-columns:minmax(0,1fr) 42px minmax(70px,1.2fr)}
+  .acard.feat .media{flex:none}.acard.feat .body{flex:none;padding:18px 20px 20px}}
+/* Cards pop in the first time they come into view, as on the landing (script). */
+.pop{opacity:0;transform:translateY(48px) scale(.93);transition:opacity .5s ease-out,transform .9s cubic-bezier(.2,1.28,.35,1);
+  transition-delay:calc(var(--k,0)*90ms)}
+.pop.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.pop{opacity:1;transform:none;transition:none}}
 """
+
+# The pop-ins on the hub: only what is below the fold when the page opens.
+_POP_JS = """
+(function(){
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){
+    if(!e.isIntersecting) return; io.unobserve(e.target);
+    var el=e.target; el.classList.add('in');
+    setTimeout(function(){ el.classList.remove('pop','in'); el.style.removeProperty('--k'); },1300);
+  }); },{threshold:.12});
+  [].forEach.call(document.querySelectorAll('.hub .sec-h, .hub .acard'),function(el){
+    if(el.getBoundingClientRect().top<innerHeight) return;
+    var sibs=el.parentNode.children; el.style.setProperty('--k',[].indexOf.call(sibs,el)%3);
+    el.classList.add('pop'); io.observe(el);
+  });
+})();
+"""
+
+# The Kona study's median pro, straight from the article's table ("The median
+# Kona position"): label, what is measured, median, middle half, full range, unit.
+KONA_SLUG = "kona-2026-pro-bike-positions"
+_KONA_ROWS = (
+    ("Torso", "from horizontal", 20, 19, 22, 12, 27, "°"),
+    ("Shoulder", "torso to upper arm", 88, 83, 92, 74, 100, "°"),
+    ("Elbow", "bend", 84, 76, 88, 66, 102, "°"),
+    ("Forearm tilt", "above horizontal", 26, 23, 28, 19, 32, "°"),
+    ("Helmet", "above the back, % of torso", 18, 14, 21, 7, 33, "%"),
+)
+
+
+def _kona_stats() -> str:
+    def pct(v: float, lo: float, hi: float) -> str:
+        return f"{(v - lo) / (hi - lo) * 100:.1f}%"
+
+    rows = "".join(
+        f'<span class="kf-row" style="--a:{pct(a, lo, hi)};--b:{pct(b, lo, hi)};--m:{pct(m, lo, hi)}">'
+        f'<span class="kf-l">{label}<i>{note}</i></span><b class="kf-v">{m}{u}</b>'
+        f'<span class="kf-lo">{lo}{u}</span><span class="kf-bar"><i></i></span><span class="kf-hi">{hi}{u}</span></span>'
+        for label, note, m, a, b, lo, hi, u in _KONA_ROWS
+    )
+    return (
+        '<span class="kf-h">The median pro <span>bar: all 32 · band: middle half · dot: median</span></span>'
+        f'<span class="kf">{rows}</span>'
+        '<span class="kf-note"><b>Not one of the 32 rode flat forearms</b> The flattest was tilted 19° up</span>'
+    )
 
 # The reading-progress bar: how far through the <article> the reader is.
 _READ_JS = """
@@ -565,15 +655,18 @@ def _guest_nav(active: str) -> str:
     ``_AUTH_JS``). Same items and order as landing.html's nav.
     """
     acad = ' aria-current="page"' if active == "academy" else ""
+    # 2026-11-30: the landing v3 menu (Running, How it works, Pricing, For coaches,
+    # Academy). /v3 is the draft's address: it becomes / when v3 replaces landing.html,
+    # with the same switch on /run, /how-it-works and /coach.
     return (
         '<nav class="gnav" aria-label="Site">'
         '<div class="gnav-inner">'
-        '<a class="wordmark" href="/">' + _WORDMARK + "</a>"
+        '<a class="wordmark" href="/v3">' + _WORDMARK + "</a>"
         '<div class="gnav-links">'
-        '<a href="/#report">The report</a>'
-        '<a href="/#proof">Bike fit</a>'
-        '<a href="/#how">How it works</a>'
-        '<a href="/app#pricing">Pricing</a>'
+        '<a href="/run">Running</a>'
+        '<a href="/how-it-works">How it works</a>'
+        '<a href="/v3#pricing">Pricing</a>'
+        '<a href="/coach" class="nav-coach">For coaches<b class="nav-new">New</b></a>'
         f'<a href="/academy"{acad}>Academy</a>'
         "</div>"
         '<div class="gnav-cta">'
@@ -603,6 +696,10 @@ _GUEST_CSS = (
     ".gnav .wordmark{color:#fff;font-size:22px}"
     ".gnav .wm-tile{border:1px solid rgba(255,255,255,.18)}"
     ".gnav-links{display:flex;gap:22px}"
+    ".gnav .nav-coach{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;margin:-6px 0;"
+    "border:1px solid rgba(241,85,63,.55);border-radius:999px}"
+    ".gnav .nav-new{padding:1px 5px;border-radius:999px;background:#F1553F;color:#fff;"
+    "font:800 10px/1.4 var(--f-body);letter-spacing:.06em;text-transform:uppercase}"
     ".gnav-links a,.gnav-login{color:rgba(255,255,255,.8);text-decoration:none;font-weight:700;font-size:14px;"
     "transition:color .15s ease-out}"
     ".gnav-links a:hover,.gnav-links a[aria-current],.gnav-login:hover{color:#fff}"
@@ -615,18 +712,24 @@ _GUEST_CSS = (
 
 
 def _footer() -> str:
+    """The site's footer, as on the landing and its pages (2026-11-30): a visitor
+    reading an article should not feel they left for another site."""
+    ads = ('<a href="/privacy#ads" data-ad-settings>Ad settings</a>' if ad_pixel.enabled() else "")
     return (
-        "<footer><div class=\"wrap\">"
-        f"<span>{SITE_NAME} · side-view running &amp; cycling form analysis</span>"
-        '<span><a href="/academy">Academy</a> · '
-        '<a href="/privacy">Privacy</a> · '
-        '<a href="/terms">Terms</a> · '
-        # Reopens the ad-pixel choice; only while the pixel is on.
-        + ('<a href="/privacy#ads" data-ad-settings>Ad settings</a> · '
-           if ad_pixel.enabled() else "")
-        + '<a href="/docs" target="_blank" rel="noopener">API</a> · '
-        '<a href="/health" target="_blank" rel="noopener">status</a></span>'
-        "</div></footer>"
+        '<footer class="site"><div class="wrap">'
+        '<div class="fgrid">'
+        '<div><a class="wordmark" href="/v3">' + _WORDMARK + "</a>"
+        '<p class="ftag">Side-view running &amp; cycling form analysis. Film it, measure it, fix it</p></div>'
+        '<div class="fcol"><h4>Product</h4>'
+        '<a href="/examples">Sample reports</a><a href="/how-it-works">How it works</a>'
+        '<a href="/v3#pricing">Pricing</a><a href="/run">Running</a><a href="/coach">For coaches</a>'
+        '<a href="/app">Open the app</a></div>'
+        '<div class="fcol"><h4>Learn</h4><a href="/academy">Academy</a><a href="/changelog">What&#39;s new</a></div>'
+        '<div class="fcol"><h4>Legal</h4><a href="/privacy">Privacy</a><a href="/terms">Terms</a>' + ads + "</div>"
+        "</div>"
+        '<div class="fbase"><span>&copy; 2026 Flapp by Clariva. All rights reserved</span>'
+        '<span class="mono">MADE IN VANCOUVER · TESTED ON REAL LEGS</span></div>'
+        '</div><div class="fmega" aria-hidden="true">Flapp</div></footer>'
     )
 
 
@@ -817,13 +920,17 @@ def _badge(text: str) -> str:
     return f'<span class="bdg{" sm" if len(text) > 8 else ""}">{_esc(text)}</span>'
 
 
-def _card(m: ArticleMeta, *, size: str | None = None) -> str:
-    """One article card: its cover, who the picture belongs to, the title."""
+def _card(m: ArticleMeta, *, size: str | None = None, extra: str = "") -> str:
+    """One article card: its cover, who the picture belongs to, the title, and
+    ``extra`` (the Kona study's numbers) under the description."""
     cls = size if size is not None else m.card
     media = '<span class="stripe"></span>'
     if m.cover:
         fit = " contain" if m.cover_fit == "contain" else ""
-        src_chip = f'<span class="src">{_esc(m.cover_credit)}</span>' if m.cover_credit else ""
+        # A picture that carries its credit in its own strip is not credited twice
+        # (Kona 2026: the chip printed over it, cut off mid-handle).
+        src_chip = (f'<span class="src">{_esc(m.cover_credit)}</span>'
+                    if m.cover_credit and not m.cover_credit_in_picture else "")
         media = (
             f'<span class="media{fit}"><img src="{_esc(m.cover)}" alt="{_esc(m.cover_alt)}"{_wh(m.cover)} '
             f'loading="lazy" decoding="async">{_badge(m.cover_badge)}{src_chip}</span>'
@@ -836,6 +943,7 @@ def _card(m: ArticleMeta, *, size: str | None = None) -> str:
         f'<span class="cat">{_esc(m.category_label)} · {m.read_time} min</span>'
         f"<h3>{_esc(m.title)}</h3>"
         f"<p>{_esc(m.description)}</p>"
+        + extra
         + (f'<span class="meta">{when}</span>' if when else "")
         + "</span></a>"
     )
@@ -872,7 +980,10 @@ def render_hub(articles: list[ArticleMeta], base_url: str) -> str:
     for key, chip, title, label, metas in rows:
         if not metas:
             continue
-        cards = "".join(_card(m) for m in metas)
+        # the Kona study first, across the row, with its numbers drawn
+        metas = sorted(metas, key=lambda m: m.slug != KONA_SLUG)
+        cards = "".join(_card(m, size="full feat", extra=_kona_stats()) if m.slug == KONA_SLUG else _card(m)
+                        for m in metas)
         if key == "cycling":
             cards += _cta_card()
         n = len(metas)
@@ -931,6 +1042,7 @@ def render_hub(articles: list[ArticleMeta], base_url: str) -> str:
         active="academy",
         jsonld=jsonld,
         og_type="website",
+        extra_js=_POP_JS,
         image=base_url + HERO,
         image_alt=HERO_ALT,
     )
@@ -955,7 +1067,8 @@ def render_article(article: Article, base_url: str) -> str:
         if fig:
             caption = fig.group(1) or ""
             rest = rest[: fig.start()] + rest[fig.end():]
-        credit = f'<span class="credit">{_esc(m.cover_credit)}</span>' if m.cover_credit else ""
+        credit = (f'<span class="credit">{_esc(m.cover_credit)}</span>'
+                  if m.cover_credit and not m.cover_credit_in_picture else "")
         cap = f"<figcaption>{caption}{credit}</figcaption>" if caption or credit else ""
         cover_html = (
             f'<figure class="cover{" contain" if m.cover_fit == "contain" else ""}"><div class="frame">'

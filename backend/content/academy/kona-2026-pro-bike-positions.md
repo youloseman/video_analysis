@@ -11,6 +11,7 @@ kind: "research"
 cover: "/media/academy/kona-2026/cover-luis.webp"
 cover_alt: "Vincent Luis on the bike at Kona 2026, measured by Flapp: torso 21°, shoulder 86°, elbow 86°, forearm tilt 21°, helmet 18% above the back"
 cover_credit: "Photo: Scott Flathouse (@scottflathousephoto)"
+cover_credit_in_picture: true
 sources:
   - author: "Fintelman, D. M."
     year: 2015

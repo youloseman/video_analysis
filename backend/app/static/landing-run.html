@@ -1,0 +1,221 @@
+<!-- /run: blocks cut from the landing on 2026-11-29, as a page of their own.
+     Not a whole document: main.py serves it inside landing-v3.html (HEAD and
+     BODY swapped), so styles and scripts stay the landing's. -->
+<!--HEAD-->
+<title>Flapp Running - Light feet, measured</title>
+<meta name="description" content="Cadence, the knee at contact and the shin at touchdown, read stride by stride from one side-on clip of your run.">
+<link rel="canonical" href="/run">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Flapp">
+<meta property="og:title" content="Flapp Running - Light feet, measured">
+<meta property="og:description" content="Cadence, the knee at contact and the shin at touchdown, read stride by stride from one side-on clip of your run.">
+<meta property="og:image" content="/og-image.png">
+<meta property="og:url" content="/run">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Flapp Running - Light feet, measured">
+<meta name="twitter:description" content="Cadence, the knee at contact and the shin at touchdown, read stride by stride from one side-on clip of your run.">
+<meta name="twitter:image" content="/og-image.png">
+<!--/HEAD-->
+<!--BODY-->
+<!-- ================= NAV ================= -->
+<nav class="nav" id="nav" aria-label="Main">
+  <div class="nav-inner">
+    <a class="wordmark" href="/"><span class="wm-tile"><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg></span>Flapp</a>
+    <div class="nav-links">
+      <a href="/run" aria-current="page">Running</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/coach" class="nav-coach">For coaches<b class="nav-new">New</b></a>
+      <a href="/academy">Academy</a>
+    </div>
+    <div class="nav-cta">
+      <a class="login" id="navLogin" href="/app#login">Log in</a>
+      <button class="nav-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navMenu">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="b1" d="M3 6h14"/><path class="b2" d="M3 10h14"/><path class="b3" d="M3 14h14"/></svg>
+      </button>
+      <a class="btn btn-accent" id="navGo" href="/app">Analyze free</a>
+    </div>
+  </div>
+  <div class="nav-menu" id="navMenu" hidden>
+    <a href="/run" aria-current="page">Running</a><a href="/how-it-works">How it works</a><a href="/#pricing">Pricing</a><a href="/coach" class="nav-coach">For coaches<b class="nav-new">New</b></a><a href="/academy">Academy</a><a href="/app#login">Log in</a>
+  </div>
+</nav>
+
+<!-- ================= RUN · opener (draft, reference photo) ================= -->
+<section class="open rev" aria-label="The run">
+  <img src="media/v3/photo/run-wall.webp" width="1179" height="688" loading="lazy" style="object-position:62% 50%"
+       alt="A runner mid-stride along the top of a concrete wall against an open sky">
+  <div class="open-txt">
+    <p class="kick">The run</p>
+    <h2 class="h">Light feet,<br><span class="accent">measured</span></h2>
+    <p class="ln">Cadence, the knee at contact and the shin at touchdown, read stride by stride from one clip filmed from the side</p>
+    <div class="num"><span><b>10 s</b>one clip, side-on</span><span><b>170–190</b>spm, the cadence band</span><span><b>5</b>positions of a stride</span></div>
+    <div class="tail"><a class="btn btn-accent btn-lg" href="/app?goal=run">Analyze my run - free</a></div>
+  </div>
+  <p class="credit">Reference photo · rights pending</p>
+</section>
+
+<!-- ================= RUN ================= -->
+<section id="run" class="dk sec-pad" style="padding-top:0">
+  <div class="wrap run-grid">
+    <figure class="clip">
+      <video data-src="media/hero.mp4?v=2" poster="media/hero-poster.webp" muted loop playsinline preload="none" width="720" height="1280"
+             aria-label="Runner filmed from the side with a pose-tracking skeleton overlay and joint angles drawn on every frame"></video>
+    </figure>
+    <div>
+      <p class="kick">Running · side view</p>
+      <h2 class="h">See the stride<br>you <span class="accent">can't feel</span></h2>
+      <div class="run-pts">
+        <div><b>Overstride</b><span>and foot contact, flagged</span></div>
+        <div><b>5 positions</b><span>of one stride, frozen</span></div>
+        <div><b>Any pace</b><span>treadmill or outdoor</span></div>
+      </div>
+      <div class="kino-wrap"><figure class="kino shotframe" role="button" tabindex="0" aria-label="Enlarge this kinogram"><img src="media/examples/run-treadmill-kinogram.webp" width="1100" height="378" loading="lazy" alt="Kinogram: five positions of one running stride from a real treadmill report, with the skeleton drawn on each"></figure></div>
+      <p class="credit kino-cap">One real stride, from a sample report</p>
+    </div>
+  </div>
+  <div class="wrap pair-head">
+    <p class="kick">Where the foot lands</p>
+    <h3 class="h" style="font-size:clamp(28px,3.8vw,54px)">It's the shin, <span class="accent">not the reach</span></h3>
+    <div class="pair">
+      <figure>
+        <div class="fr"><img src="media/v3/photo/run-reach.webp" width="926" height="1280" loading="lazy" style="object-fit:cover;object-position:60% 70%" alt="A runner about to land with the foot far ahead and the knee almost straight"><div class="pov" data-w="926" data-h="1280" aria-hidden="true"><svg viewBox="0 0 1000 1382" preserveAspectRatio="none"><line class="pb gl" pathLength="1" style="--a:0.00" x1="583" y1="453" x2="582" y2="556"/><line class="pb" pathLength="1" style="--a:0.00" x1="583" y1="453" x2="582" y2="556"/><line class="pb gl" pathLength="1" style="--a:0.06" x1="582" y1="556" x2="598" y2="851"/><line class="pb" pathLength="1" style="--a:0.06" x1="582" y1="556" x2="598" y2="851"/><line class="pb gl" pathLength="1" style="--a:0.12" x1="598" y1="851" x2="713" y2="1036"/><line class="pb" pathLength="1" style="--a:0.12" x1="598" y1="851" x2="713" y2="1036"/><line class="pb bad gl" pathLength="1" style="--a:0.18" x1="713" y1="1036" x2="814" y2="1214"/><line class="pb bad" pathLength="1" style="--a:0.18" x1="713" y1="1036" x2="814" y2="1214"/><line class="pb gl" pathLength="1" style="--a:0.24" x1="814" y1="1214" x2="805" y2="1260"/><line class="pb" pathLength="1" style="--a:0.24" x1="814" y1="1214" x2="805" y2="1260"/><line class="pb gl" pathLength="1" style="--a:0.30" x1="805" y1="1260" x2="922" y2="1232"/><line class="pb" pathLength="1" style="--a:0.30" x1="805" y1="1260" x2="922" y2="1232"/><line class="pb gl" pathLength="1" style="--a:0.36" x1="814" y1="1214" x2="922" y2="1232"/><line class="pb" pathLength="1" style="--a:0.36" x1="814" y1="1214" x2="922" y2="1232"/><circle class="pj" style="--a:0.42" cx="583" cy="453" r="8"/><circle class="pj" style="--a:0.42" cx="582" cy="556" r="5.5"/><circle class="pj" style="--a:0.42" cx="598" cy="851" r="5.5"/><circle class="pj" style="--a:0.42" cx="713" cy="1036" r="5.5"/><circle class="pj" style="--a:0.42" cx="814" cy="1214" r="5.5"/><circle class="pj" style="--a:0.42" cx="922" cy="1232" r="5.5"/><polyline class="pl" pathLength="1" style="--a:0.52" points="713,1036 628,829 650,829"/><circle class="pr warn" style="--a:0.52" cx="713" cy="1036" r="9"/><circle class="pt" style="--a:0.72" cx="650" cy="829" r="3.5"/><polyline class="pl" pathLength="1" style="--a:0.52" points="764,1125 628,926 650,926"/><circle class="pr bad" style="--a:0.52" cx="764" cy="1125" r="9"/><circle class="pt" style="--a:0.72" cx="650" cy="926" r="3.5"/></svg><span class="pc warn l sm" style="left:65.0%;top:60.0%;--a:0.80"><svg class="pg" viewBox="0 0 24 24" aria-hidden="true"><polyline points="7,3 14,12 7,21"/><path class="ga" d="M10.9 15.9A5 5 0 0 1 10.9 8.1"/><circle class="gp" cx="14" cy="12" r="2"/></svg><em>KNEE ANGLE</em><b>178°</b></span><span class="pc bad l sm" style="left:65.0%;top:67.0%;--a:0.90"><svg class="pg" viewBox="0 0 24 24" aria-hidden="true"><line class="gd" x1="8" y1="3" x2="8" y2="21"/><polyline points="8,3 15,20"/><path class="ga" d="M11.7 12.3A10 10 0 0 1 8.0 13.0"/></svg><em>SHIN</em><b>−30°</b></span><span class="pbrand">FLAPP<i></i></span></div><span class="scs mob"><span class="sc bad"><svg class="pg" viewBox="0 0 24 24" aria-hidden="true"><line class="gd" x1="8" y1="3" x2="8" y2="21"/><polyline points="8,3 15,20"/><path class="ga" d="M11.7 12.3A10 10 0 0 1 8.0 13.0"/></svg><em>SHIN</em><b>−30°</b></span></span></div>
+        <figcaption><span>Reference photo · Flapp reading</span>Shin at −30°: the foot lands ahead of the knee and brakes the stride</figcaption>
+      </figure>
+      <figure>
+        <div class="fr"><img src="media/v3/photo/run-under.webp" width="906" height="1280" loading="lazy" style="object-fit:cover;object-position:40% 70%" alt="A runner landing with the knee bent and the shin close to vertical"><div class="pov" data-w="906" data-h="1280" aria-hidden="true"><svg viewBox="0 0 1000 1413" preserveAspectRatio="none"><line class="pb gl" pathLength="1" style="--a:0.00" x1="439" y1="295" x2="501" y2="404"/><line class="pb" pathLength="1" style="--a:0.00" x1="439" y1="295" x2="501" y2="404"/><line class="pb gl" pathLength="1" style="--a:0.06" x1="501" y1="404" x2="457" y2="685"/><line class="pb" pathLength="1" style="--a:0.06" x1="501" y1="404" x2="457" y2="685"/><line class="pb gl" pathLength="1" style="--a:0.12" x1="457" y1="685" x2="344" y2="898"/><line class="pb" pathLength="1" style="--a:0.12" x1="457" y1="685" x2="344" y2="898"/><line class="pb good gl" pathLength="1" style="--a:0.18" x1="344" y1="898" x2="318" y2="1136"/><line class="pb good" pathLength="1" style="--a:0.18" x1="344" y1="898" x2="318" y2="1136"/><line class="pb gl" pathLength="1" style="--a:0.24" x1="318" y1="1136" x2="345" y2="1175"/><line class="pb" pathLength="1" style="--a:0.24" x1="318" y1="1136" x2="345" y2="1175"/><line class="pb gl" pathLength="1" style="--a:0.30" x1="345" y1="1175" x2="213" y2="1199"/><line class="pb" pathLength="1" style="--a:0.30" x1="345" y1="1175" x2="213" y2="1199"/><line class="pb gl" pathLength="1" style="--a:0.36" x1="318" y1="1136" x2="213" y2="1199"/><line class="pb" pathLength="1" style="--a:0.36" x1="318" y1="1136" x2="213" y2="1199"/><circle class="pj" style="--a:0.42" cx="439" cy="295" r="8"/><circle class="pj" style="--a:0.42" cx="501" cy="404" r="5.5"/><circle class="pj" style="--a:0.42" cx="457" cy="685" r="5.5"/><circle class="pj" style="--a:0.42" cx="344" cy="898" r="5.5"/><circle class="pj" style="--a:0.42" cx="318" cy="1136" r="5.5"/><circle class="pj" style="--a:0.42" cx="213" cy="1199" r="5.5"/><polyline class="pl" pathLength="1" style="--a:0.52" points="344,898 422,664 400,664"/><circle class="pr good" style="--a:0.52" cx="344" cy="898" r="9"/><circle class="pt" style="--a:0.72" cx="400" cy="664" r="3.5"/><polyline class="pl" pathLength="1" style="--a:0.52" points="331,1017 422,763 400,763"/><circle class="pr good" style="--a:0.52" cx="331" cy="1017" r="9"/><circle class="pt" style="--a:0.72" cx="400" cy="763" r="3.5"/></svg><span class="pc good r sm" style="left:40.0%;top:47.0%;--a:0.80"><svg class="pg" viewBox="0 0 24 24" aria-hidden="true"><polyline points="7,3 14,12 7,21"/><path class="ga" d="M10.9 15.9A5 5 0 0 1 10.9 8.1"/><circle class="gp" cx="14" cy="12" r="2"/></svg><em>KNEE ANGLE</em><b>158°</b></span><span class="pc good r sm" style="left:40.0%;top:54.0%;--a:0.90"><svg class="pg" viewBox="0 0 24 24" aria-hidden="true"><line class="gd" x1="8" y1="3" x2="8" y2="21"/><polyline points="8,3 15,20"/><path class="ga" d="M11.7 12.3A10 10 0 0 1 8.0 13.0"/></svg><em>SHIN</em><b>−6°</b></span><span class="pbrand">FLAPP<i></i></span></div><span class="scs mob"><span class="sc good"><svg class="pg" viewBox="0 0 24 24" aria-hidden="true"><line class="gd" x1="8" y1="3" x2="8" y2="21"/><polyline points="8,3 15,20"/><path class="ga" d="M11.7 12.3A10 10 0 0 1 8.0 13.0"/></svg><em>SHIN</em><b>−6°</b></span></span></div>
+        <figcaption><span>Reference photo · Flapp reading</span>Shin at −6°: the foot lands under the knee, inside the band</figcaption>
+      </figure>
+    </div>
+    <p class="src">The further the foot lands ahead of the knee, the higher the impact · Lieberman et al. 2015 · <a href="/academy/nyc-2026-landing-ahead-of-the-hip">What the New York winners do</a></p>
+  </div>
+</section>
+
+<!-- FILM STRIP removed 2026-11-30 (Artur: "этот экран не нужен"); it sat between
+     the run and the closing band, with six reference photos and its own CTA. -->
+
+<!-- ================= FILM IT ================= -->
+<!-- The app's own camera on a portrait feed of a runner (scratchpad g55, verdict GO
+     at 383 px, run bars 200 / 300); the report it leads to follows. -->
+<section id="flow" class="dk sec-pad run-flow">
+  <div class="wrap rf-one">
+    <div class="phn" aria-hidden="true"><img class="on" src="media/v3/cam-run-go.webp" alt="" loading="lazy" width="540" height="1169"></div>
+    <div>
+      <p class="kick">Step one</p>
+      <h2 class="h">Ten seconds,<br><span class="accent">side-on</span></h2>
+      <ul class="rf-pts">
+        <li><b>Phone at hip height</b><span>on a shelf, a tripod or in a friend's hand</span></li>
+        <li><b>Treadmill or a straight path</b><span>an easy pace, the whole body in the frame</span></li>
+        <li><b>The camera says GO</b><span>Move closer and A bit closer until the frame is right</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= A RUN REPORT ================= -->
+<!-- Artur 2026-11-30: the home page's report scene (#report, hidden there), told with a
+     run. Every number is the public sample report /examples/run-treadmill
+     (content/examples/run-treadmill.json): score 94 A, overstride 0.343 at the edge
+     of its band, the rest in range, the drill from its training plan. -->
+<section id="runReport" class="dk">
+  <div class="scene rp" data-scene data-steps=".rp-step,.rp-stage figure">
+    <div class="pin">
+      <div class="rp-card">
+      <div class="rp-head">
+        <div class="sdlg-tabs rp-tabs" aria-label="Jump to a part of the report"><button type="button" data-k="0">Frame</button><button type="button" data-k="1">Numbers</button><button type="button" data-k="2">Fix</button></div>
+        <a class="rp-more" href="/examples/run-treadmill">Full report →</a>
+      </div>
+      <div class="rp-stage">
+        <figure class="rp-frame shotframe" role="button" tabindex="0" aria-label="Enlarge this frame"><img src="media/examples/run-treadmill.webp" width="720" height="1280" loading="lazy" style="object-position:50% 40%"
+             alt="A runner on a treadmill filmed from the side, with Flapp's overlay: the skeleton, the trunk, elbow and knee angles, and the score 94 out of 100"></figure>
+        <figure class="rp-table"><div class="rt-fix"><div class="rt-ring" role="img" aria-label="Score 94 out of 100"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="trk" cx="22" cy="22" r="19"/><circle class="arc" cx="22" cy="22" r="19" pathLength="100" style="stroke-dasharray:94 100"/></svg><b>94</b></div><div class="rt-gr"><span>A · Excellent</span><small>A from 90</small></div><div class="rt-ff"><span class="rt-tag">1 at the edge</span><b>Overstride 0.34×</b><p>Borderline <span class="rt-d">+0.19</span> · band 0–0.15 × leg length · 6 in range</p></div></div><figcaption>Measured against published ranges</figcaption><div class="rt"><div class="rt-hd" aria-hidden="true"><span>Measurement</span><span>Yours</span><span>Vs reference</span><span>Source</span><span>Status</span></div><p class="rt-grp">Needs attention · 1</p><ol><li class="near" style="--i:0"><div class="m"><b>Overstride</b></div><div class="v">0.34</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:97%;--from:50.0%"></i></i><span>0–0.15 × leg</span></div><div class="k"><small>Souza 2016</small></div><div class="s"><em>Borderline</em></div></li></ol><p class="rt-grp">In range · 6</p><ol><li class="ok" style="--i:1"><div class="m"><b>Cadence</b></div><div class="v">170</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:31.3%;--from:50.0%"></i></i><span>170–190 spm</span></div><div class="k"><small>Heiderscheit 2011</small></div><div class="s"><em>In range</em></div></li><li class="ok" style="--i:2"><div class="m"><b>Trunk lean</b></div><div class="v">2°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:44.6%;--from:50.0%"></i></i><span>−2–10°</span></div><div class="k"><small>Folland 2017</small></div><div class="s"><em>In range</em></div></li><li class="ok" style="--i:3"><div class="m"><b>Ground contact</b></div><div class="v">223</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:49.3%;--from:50.0%"></i></i><span>180–270 ms</span></div><div class="k"><small>Folland 2017</small></div><div class="s"><em>In range</em></div></li><li class="ok" style="--i:4"><div class="m"><b>Flight time</b></div><div class="v">120</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:52.9%;--from:50.0%"></i></i><span>80–150 ms</span></div><div class="k"><small>Weyand 2000</small></div><div class="s"><em>In range</em></div></li><li class="ok" style="--i:5"><div class="m"><b>Vertical bounce</b></div><div class="v">6.9</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:39.3%;--from:50.0%"></i></i><span>6–10 cm</span></div><div class="k"><small>Heiderscheit 2011</small></div><div class="s"><em>In range</em></div></li><li class="ok" style="--i:6"><div class="m"><b>Knee at contact</b></div><div class="v">160°</div><div class="b"><i class="bar"><i class="band" style="left:30.8%;width:38.5%"></i><i class="mk" style="--to:31.5%;--from:50.0%"></i></i><span>160–175°</span></div><div class="k"><small>Heiderscheit 2011</small></div><div class="s"><em>In range</em></div></li></ol><p class="rt-ng"><b>Also in the report</b> · elbow and knee swing, five stride positions</p></div></figure>
+        <figure class="rp-curve rp-plan"><div class="afx" aria-label="What to work on, from this run report"><h4 class="afx-title">What to work on</h4><div class="afx-h"><b>Overstride</b><span class="afx-chip">Fix first</span></div><div class="afx-list"><div class="afx-it near"><span class="afx-cb" aria-hidden="true"></span><div class="afx-txt"><p class="afx-d1">The foot lands ahead of the hip</p><p class="afx-d2">0.34 × leg length, range 0–0.15</p><p class="afx-act"><span class="afx-fix"><i>→</i>Land <b>under your hips</b></span><em>shorter, quicker steps</em></p><p class="afx-how"><b>Quick-Feet Cadence Drill:</b> 4 × 20 s on a metronome set to 180, landing with the foot under your hips. 4 weeks</p></div></div></div><div class="afx-prog"><i></i><span><b>0</b> of <b>1</b> done</span></div><p class="afx-note">One change at a time · 4 weeks · film again</p><p class="afx-open">Open report →</p></div><figcaption><b>What to work on</b> · from this report</figcaption></figure>
+      </div>
+      </div>
+      <div class="rp-txt">
+        <nav class="rp-toc" aria-label="Your report">
+          <p class="kick">Your report</p>
+          <ol>
+            <li><button type="button" data-k="0"><i>01</i><span>The score</span><em>94/100</em></button></li>
+            <li><button type="button" data-k="1"><i>02</i><span>What to watch</span><em>Overstride</em></button></li>
+            <li><button type="button" data-k="2"><i>03</i><span>What to do</span><em>Land under the hips</em></button></li>
+          </ol>
+        </nav>
+        <div class="rp-steps">
+        <div class="rp-step on"><p class="kick">A real run report</p><div class="big">94<small> / 100</small></div><p class="ln">Nine seconds on a treadmill, every stride read, each measure against a published range</p></div>
+        <div class="rp-step"><p class="kick">Every number vs its source</p><div class="big">1 to watch</div><p class="ln">Overstride, at the edge of its band. Cadence, trunk lean, ground contact, flight, bounce and the knee at contact in range</p></div>
+        <div class="rp-step"><p class="kick">What the report says</p><div class="big rr-fixbig">Land under your hips</div><p class="ln">One drill for four weeks: 4 × 20 s at 180 steps a minute on a metronome. Then film again and see what moved</p><div class="pk pk-desk"><a class="btn btn-accent pk-go" href="/app?goal=run">Analyze my run - free</a></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap pk pk-m"><p class="kick pk-k">The same report, from your clip</p><a class="btn btn-accent pk-go" href="/app?goal=run">Analyze my run - free</a><a class="pk-s" href="/examples/run-treadmill">Open the full report</a></div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<!-- The closing band: the road at dawn behind it, a real report on the phone. -->
+<div class="cta-band has-photo">
+  <div class="wrap cta-grid">
+    <div class="cta-copy">
+    <h2 class="lit">Ready to see your<br><span class="accent">real form?</span></h2>
+    <a class="btn btn-accent btn-lg" id="ctaGo" href="/app">Analyze your form - free
+      <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <p class="mono-note">Free account · one full analysis</p>
+    <!-- The one link on this page that answers "what do I actually get"
+         without asking for an account first. -->
+    <p class="mono-note" style="margin-top:14px"><a href="/examples" style="color:rgba(255,255,255,.8);text-decoration:underline">See 4 real reports first</a></p>
+    <!-- The same three promises the app shows beside its upload button, and
+         the privacy policy makes in full. -->
+    <!-- "in the app": this page itself may load Meta's pixel, with consent
+         (services/ad_pixel.py); the app never does. -->
+    <p class="mono-note trust-note">Your video stays in Flapp: the AI sees only your numbers · clips auto-delete ·
+      no ad trackers in the app - <a href="/privacy">privacy policy</a></p>
+    </div>
+    <figure class="cta-shot">
+      <img src="media/v3/gen-phone.webp" width="900" height="1698" loading="lazy"
+           alt="A phone showing a real Flapp report: a rider on a trainer with the skeleton overlay and the score">
+    </figure>
+  </div>
+</div>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="wordmark" href="/"><span class="wm-tile"><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg></span>Flapp</a>
+        <p class="foot-tag">Side-view running &amp; cycling form analysis. Film it, measure it, fix it</p>
+        <a class="foot-mail" href="mailto:support@getflapp.com">support@getflapp.com</a>
+      </div>
+      <div class="foot-col">
+        <h4>Product</h4>
+        <a href="/examples">Sample reports</a>
+          <a href="/how-it-works">How it works</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/run">Running</a>
+        <a href="/coach">For coaches</a>
+        <a href="/app">Open the app</a>
+      </div>
+      <div class="foot-col">
+        <h4>Learn</h4>
+        <a href="/academy">Academy</a>
+        <a href="/changelog">What's new</a>
+      </div>
+      <div class="foot-col">
+        <h4>Legal</h4>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <!-- Reopens the ad-pixel choice (services/ad_pixel.py); kept only
+             while the pixel is on. -->
+        <!--ADPIXEL:ON--><a href="/privacy#ads" data-ad-settings>Ad settings</a><!--/ADPIXEL:ON-->
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© 2026 Flapp by Clariva. All rights reserved</span>
+      <span class="mono">MADE IN VANCOUVER · TESTED ON REAL LEGS</span>
+    </div>
+  </div>
+  <div class="foot-mega" aria-hidden="true">Flapp</div>
+</footer>
+
+<!--/BODY-->

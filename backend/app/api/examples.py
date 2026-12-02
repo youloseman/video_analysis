@@ -17,12 +17,17 @@ from app.services import examples
 
 router = APIRouter(tags=["examples"])
 
+# The landing opens a sample in a window over itself (an <iframe> of this page).
+# Our own origin may frame it; nobody else may. The app keeps DENY: the security
+# middleware only adds its header when the response has none.
+_HEADERS = {"Cache-Control": _CACHE, "X-Frame-Options": "SAMEORIGIN"}
+
 
 @router.get("/examples", include_in_schema=False)
 def examples_hub(request: Request) -> HTMLResponse:
     return HTMLResponse(
         examples.render_hub(_base_url(request)),
-        headers={"Cache-Control": _CACHE},
+        headers=_HEADERS,
     )
 
 
@@ -35,9 +40,9 @@ def example_page(slug: str, request: Request) -> HTMLResponse:
         return HTMLResponse(
             examples.render_hub(_base_url(request)),
             status_code=404,
-            headers={"Cache-Control": _CACHE},
+            headers=_HEADERS,
         )
     return HTMLResponse(
         examples.render_sample(sample, _base_url(request)),
-        headers={"Cache-Control": _CACHE},
+        headers=_HEADERS,
     )

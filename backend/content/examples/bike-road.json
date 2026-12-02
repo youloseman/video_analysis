@@ -3,17 +3,15 @@
  "cycling_position": "road_hoods",
  "camera_side": "left",
  "frames_analyzed": 151,
- "technique_score": 83,
+ "technique_score": 88,
  "letter_grade": "B",
  "score_withheld": null,
  "score_breakdown": {
   "knee_bdc": 100.0,
   "knee_tdc": 100.0,
-  "trunk_angle": 91.50000000000001,
-  "saddle_fit": 75.0,
-  "elbow_angle": 69.14999999999999,
-  "shoulder_angle": 78.2,
-  "pelvic_ratio": 100.0
+  "trunk_angle": 100.0,
+  "elbow_angle": 72.69999999999999,
+  "shoulder_angle": 100.0
  },
  "score_coverage": {
   "scored": [
@@ -21,30 +19,28 @@
    "trunk_angle",
    "knee_tdc",
    "elbow_angle",
-   "shoulder_angle",
-   "pelvic_ratio",
-   "saddle_fit"
+   "shoulder_angle"
   ],
   "missing": [],
   "excluded": {},
-  "measures_scored": 7,
-  "measures_total": 7,
+  "measures_scored": 5,
+  "measures_total": 5,
   "weight_covered": 1.0
  },
  "quality_gate_triggered": false,
  "detected_issues": [],
  "angle_statistics": {
   "left_knee": {
-   "min": 66.8,
-   "max": 150.9,
-   "p05": 69.6,
-   "p95": 148.6,
-   "mean": 112.4,
-   "std": 28.5,
-   "range": 84.2,
-   "valid_frames": 110,
-   "nan_frames": 41,
-   "nan_pct": 27.2,
+   "min": 66.5,
+   "max": 143.0,
+   "p05": 68.5,
+   "p95": 141.3,
+   "mean": 105.2,
+   "std": 26.1,
+   "range": 76.5,
+   "valid_frames": 140,
+   "nan_frames": 11,
+   "nan_pct": 7.3,
    "artefact_frames": 0,
    "artefact_pct": 0.0
   },
@@ -61,16 +57,16 @@
    "artefact_pct": 0.0
   },
   "left_hip": {
-   "min": 57.2,
-   "max": 107.6,
-   "p05": 58.3,
-   "p95": 106.1,
-   "mean": 85.0,
-   "std": 18.0,
-   "range": 50.4,
-   "valid_frames": 113,
-   "nan_frames": 38,
-   "nan_pct": 25.2,
+   "min": 57.7,
+   "max": 104.1,
+   "p05": 60.2,
+   "p95": 103.2,
+   "mean": 81.7,
+   "std": 15.4,
+   "range": 46.4,
+   "valid_frames": 143,
+   "nan_frames": 8,
+   "nan_pct": 5.3,
    "artefact_frames": 0,
    "artefact_pct": 0.0
   },
@@ -87,16 +83,16 @@
    "artefact_pct": 0.0
   },
   "left_ankle": {
-   "min": 70.5,
-   "max": 121.0,
-   "p05": 81.9,
-   "p95": 117.7,
-   "mean": 105.9,
-   "std": 10.9,
-   "range": 50.5,
-   "valid_frames": 110,
-   "nan_frames": 41,
-   "nan_pct": 27.2,
+   "min": 88.4,
+   "max": 117.0,
+   "p05": 91.1,
+   "p95": 111.8,
+   "mean": 100.8,
+   "std": 6.7,
+   "range": 28.6,
+   "valid_frames": 140,
+   "nan_frames": 11,
+   "nan_pct": 7.3,
    "artefact_frames": 0,
    "artefact_pct": 0.0
   },
@@ -113,13 +109,13 @@
    "artefact_pct": 0.0
   },
   "left_shoulder": {
-   "min": 66.4,
-   "max": 71.5,
-   "p05": 67.6,
-   "p95": 70.8,
-   "mean": 69.3,
-   "std": 1.1,
-   "range": 5.0,
+   "min": 66.9,
+   "max": 71.0,
+   "p05": 67.7,
+   "p95": 70.6,
+   "mean": 68.8,
+   "std": 0.9,
+   "range": 4.1,
    "valid_frames": 151,
    "nan_frames": 0,
    "nan_pct": 0.0,
@@ -139,13 +135,13 @@
    "artefact_pct": 0.0
   },
   "left_elbow": {
-   "min": 127.9,
-   "max": 133.6,
-   "p05": 128.7,
-   "p95": 132.8,
-   "mean": 130.7,
-   "std": 1.2,
-   "range": 5.7,
+   "min": 129.3,
+   "max": 129.3,
+   "p05": 129.3,
+   "p95": 129.3,
+   "mean": 129.3,
+   "std": 0.0,
+   "range": 0.0,
    "valid_frames": 151,
    "nan_frames": 0,
    "nan_pct": 0.0,
@@ -165,13 +161,13 @@
    "artefact_pct": 0.0
   },
   "left_forearm_tilt": {
-   "min": -26.9,
+   "min": -24.0,
    "max": -24.0,
-   "p05": -26.6,
-   "p95": -24.4,
-   "mean": -25.4,
-   "std": 0.6,
-   "range": 2.9,
+   "p05": -24.0,
+   "p95": -24.0,
+   "mean": -24.0,
+   "std": 0.0,
+   "range": 0.0,
    "valid_frames": 151,
    "nan_frames": 0,
    "nan_pct": 0.0,
@@ -191,13 +187,13 @@
    "artefact_pct": 0.0
   },
   "trunk_angle": {
-   "min": 33.8,
-   "max": 36.8,
-   "p05": 34.5,
-   "p95": 36.4,
-   "mean": 35.5,
-   "std": 0.6,
-   "range": 3.0,
+   "min": 34.4,
+   "max": 38.5,
+   "p05": 34.8,
+   "p95": 37.7,
+   "mean": 36.6,
+   "std": 0.9,
+   "range": 4.1,
    "valid_frames": 151,
    "nan_frames": 0,
    "nan_pct": 0.0,
@@ -206,30 +202,30 @@
   }
  },
  "sport_specific_metrics": {
-  "knee_at_bdc": 148.88,
-  "knee_at_tdc": 70.43,
-  "trunk_angle_avg": 35.45,
-  "hip_angle_avg": 84.95,
-  "elbow_angle_avg": 130.66,
-  "shoulder_angle_avg": 69.28,
+  "knee_at_bdc": 142.12,
+  "knee_at_tdc": 67.58,
+  "trunk_angle_avg": 36.63,
+  "hip_angle_avg": 81.74,
+  "elbow_angle_avg": 129.35,
+  "shoulder_angle_avg": 68.77,
   "head_alignment_avg": 100.0,
-  "pelvic_ratio": 2.4,
-  "forearm_tilt_avg": -25.42,
-  "saddle_height_assessment": "acceptable",
+  "pelvic_ratio": 2.23,
+  "forearm_tilt_avg": -24.0,
+  "saddle_height_assessment": "optimal",
   "pedaling_style": {
-   "style": "ankling",
-   "label": "Ankling",
-   "median_deg": 107.5,
-   "spread_deg": 27.2,
+   "style": "neutral",
+   "label": "Neutral",
+   "median_deg": 99.3,
+   "spread_deg": 18.2,
    "time_in_zone": {
     "heel_down": 12,
     "neutral": 88,
     "toe_down": 0
    },
-   "readable_pct": 73
+   "readable_pct": 93
   },
   "aero_estimate": {
-   "trunk_angle": 35.5,
+   "trunk_angle": 36.6,
    "zone_key": "dropped_low",
    "zone_label": "Dropped, low torso",
    "cda_reference": 0.231,
@@ -239,7 +235,7 @@
    "source": "van Druenen & Blocken 2023 (Computers & Fluids 257)",
    "next_zone": null,
    "ref_aero_watts": 190.0,
-   "torso_floor": 40.0,
+   "torso_floor": 32.0,
    "levers": [
     {
      "key": "torso",
@@ -313,7 +309,7 @@
   },
   "capture_report": {
    "verdict": "fair",
-   "headline": "Analysed in full. At 30 fps each pedal revolution puts only one or two frames at the bottom of the stroke, where the knee is read and a two-sided session finds its shared ruler -- eight seconds gives the average about ten revolutions instead of six.",
+   "headline": "Analysed in full. At 30 fps each pedal revolution puts only one or two frames at the bottom of the stroke, where the knee is read and a two-sided session finds its shared ruler. Eight seconds gives the average about ten revolutions instead of six.",
    "checks": [
     {
      "id": "duration",
@@ -322,15 +318,15 @@
      "impact": "low",
      "measured": "5.0 s",
      "target": "8-15 s of steady pedalling",
-     "action": "Analysed in full. At 30 fps each pedal revolution puts only one or two frames at the bottom of the stroke, where the knee is read and a two-sided session finds its shared ruler -- eight seconds gives the average about ten revolutions instead of six."
+     "action": "Analysed in full. At 30 fps each pedal revolution puts only one or two frames at the bottom of the stroke, where the knee is read and a two-sided session finds its shared ruler. Eight seconds gives the average about ten revolutions instead of six."
     },
     {
      "id": "framing",
      "label": "How much of the frame you fill",
      "status": "good",
      "impact": "high",
-     "measured": "421 px tall (33% of the frame height)",
-     "target": "550 px or more -- roughly two thirds of the frame height",
+     "measured": "434 px tall (34% of the frame height)",
+     "target": "550 px or more: roughly two thirds of the frame height",
      "action": ""
     },
     {
@@ -348,7 +344,7 @@
      "status": "good",
      "impact": "medium",
      "measured": "non-drive side (chainring away from the camera)",
-     "target": "the same side every time -- the two sides of one bike read the knee at the bottom of the stroke up to 9 degrees apart",
+     "target": "the same side every time: the two sides of one bike read the knee at the bottom of the stroke up to 9 degrees apart",
      "action": ""
     },
     {
@@ -357,7 +353,7 @@
      "status": "good",
      "impact": "medium",
      "measured": "portrait (720x1280)",
-     "target": "portrait -- a tall frame puts nearly twice the pixels on your legs",
+     "target": "portrait: a tall frame puts nearly twice the pixels on your legs",
      "action": ""
     }
    ],
@@ -369,6 +365,7 @@
    "view": "side",
    "ratio": 0.684,
    "frames": 151,
+   "yaw_deg": 5.0,
    "reason": null
   }
  },
@@ -384,45 +381,23 @@
    "bar_angle_term": "bar angle",
    "banned_words": []
   },
-  "technique_score": 83,
+  "technique_score": 88,
   "letter_grade": "B",
-  "fitting_sequence_note": "Adjust in order: bar position. One change at a time, at most 5 mm per step, ride 30 minutes before reassessing.",
-  "diagnostics": [
-   {
-    "component": "bar_position",
-    "status": "needs_adjustment",
-    "metric_name": "trunk_angle",
-    "current_value": 35.5,
-    "target_range": [
-     40,
-     55
-    ],
-    "action": "raise_bars",
-    "amount": "",
-    "reason": "Trunk angle is 35 deg (optimal 40-55 deg). Position is too aggressive -- raise stem spacers and stem angle for a more sustainable position.",
-    "priority": 3,
-    "linked_to": null,
-    "effort": {
-     "level": "depends",
-     "note": "Spacers under a regular stem: at home. An integrated cockpit with the hoses inside the bars: a bike shop job."
-    }
-   }
-  ],
+  "fitting_sequence_note": "No saddle, bar or crank change is indicated by the fit checks. Re-analyze after 4-6 weeks of training.",
+  "diagnostics": [],
   "good_metrics": [
    {
     "metric": "knee_at_bdc",
-    "value": 148.9,
+    "value": 142.1,
     "range": [
      135,
      145
     ],
-    "label": "Saddle height (knee at BDC)",
-    "borderline": true,
-    "note": "Marginally above the 135-145 optimal band but within measurement tolerance -- treat as on-target, no change needed."
+    "label": "Saddle height (knee at BDC)"
    },
    {
     "metric": "hip_angle",
-    "value": 61.7,
+    "value": 64.0,
     "range": [
      55,
      70
@@ -430,8 +405,17 @@
     "label": "Hip at top of stroke"
    },
    {
+    "metric": "trunk_angle",
+    "value": 36.6,
+    "range": [
+     32,
+     50
+    ],
+    "label": "Trunk angle"
+   },
+   {
     "metric": "knee_at_tdc",
-    "value": 70.4,
+    "value": 67.6,
     "range": [
      65,
      75
@@ -439,13 +423,15 @@
     "label": "Knee flexion at TDC"
    },
    {
-    "metric": "pelvic_ratio",
-    "value": 2.4,
+    "metric": "shoulder_angle",
+    "value": 68.8,
     "range": [
-     1.5,
-     3.5
+     70,
+     90
     ],
-    "label": "Pelvic rotation ratio"
+    "label": "Shoulder angle",
+    "borderline": true,
+    "note": "Marginally below the 70-90 optimal band but within measurement tolerance: treat as on-target, no change needed."
    }
   ],
   "medical_warnings": [],
@@ -454,9 +440,9 @@
  "reference_bands": {
   "knee_at_bdc": {
    "lo": 135,
-   "hi": 154.0,
+   "hi": 145,
    "applies": "bdc",
-   "source": "Retul fit window; Burt 'Bike Fit' 2014 The top of this range is 9 degrees wider on this clip: filmed with the chainring away from the camera, the knee at the bottom of the stroke reads several degrees high, so a reading in the extra 9 is no reason to move the saddle."
+   "source": "Retul fit window; Burt 'Bike Fit' 2014"
   },
   "knee_at_tdc": {
    "lo": 65,
@@ -468,34 +454,29 @@
    "lo": 55,
    "hi": 70,
    "applies": "tdc",
-   "source": "Retul recommended normal ranges"
+   "source": "Fitter guidance (Burt 'Bike Fit' 2014: 55-65); no study measures this angle"
   },
   "elbow_angle_avg": {
    "lo": 145,
-   "hi": 165,
+   "hi": 170,
    "applies": "mean",
-   "source": "Retul standard road fit window"
+   "source": "Holliday & Swart 2021 (n=50, 161 +/- 8); Holliday 2017 (n=19, 157 static, 145 riding); Holliday 2019 (n=17, 3D, 137-149); Bouillod 2016 (n=3, 158)"
   },
   "trunk_angle_avg": {
-   "lo": 40,
-   "hi": 55,
+   "lo": 32,
+   "hi": 50,
    "applies": "mean",
-   "source": "Retul; recreational rider norms"
+   "source": "Skovereng 2020 PLoS ONE (pros 38, recreational 42, 3D); Jongerius 2022 J Biomech (road group of 55 club riders, 42); Bini, Hume & Croft 2014 (competitive 37-38, recreational 41-43)"
   },
   "shoulder_angle_avg": {
-   "lo": 80,
-   "hi": 100,
+   "lo": 70,
+   "hi": 90,
    "applies": "mean",
-   "source": "BikeDynamics fit guidelines (upper arm to torso 85-90 deg); BikeFit (~90 deg)"
+   "source": "Bouillod 2016 icSPORTS (n=3, 77.7); Branco 2022 J Sci Cycling (n=10, 76.2, 65-88); fitters ~90 static (BikeFit 2019)"
   },
   "forearm_tilt_avg": {
    "lo": 5,
    "hi": 20,
-   "applies": "mean"
-  },
-  "pelvic_ratio": {
-   "lo": 1.5,
-   "hi": 3.5,
    "applies": "mean"
   }
  },

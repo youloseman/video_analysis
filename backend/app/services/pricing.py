@@ -29,7 +29,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from app.models.user import tier_limit
+from app.models.user import TIER_ENTHUSIAST, TIER_FULL, tier_limit
+from app.services.report_chat import CHAT_LIMITS
 
 # Everything is priced in one currency, and it is stated in exactly one place.
 CURRENCY = "usd"
@@ -91,6 +92,8 @@ class Card:
     # the caller's tier (current-plan badge, Manage subscription, Checkout) and
     # ignores these two.
     cta_label: str = ""
+    # The label on the monthly side when it should differ from cta_label.
+    cta_label_month: str = ""
     cta_href: str = "/app#pricing"
     # Who the plan is for, as pills under its name ("Recommended for" Runner,
     # Cyclist), and the one-word version for the phone's three-column overview.
@@ -163,7 +166,8 @@ CARDS: tuple[Card, ...] = (
             Feature("Your history, synced across devices"),
         ),
         cta_label="Start free",
-        cta_href="/app#signup",
+        # /app, never /app#signup: the app is explored before any sign-up
+        cta_href="/app",
         fits=("Just curious",),
         fits_lead="Good for",
         fits_short="Just curious",
@@ -241,7 +245,11 @@ CARDS: tuple[Card, ...] = (
                     note="member price · one a year is included on the yearly plan"),
             Feature("Branded PDF report", note="to keep, or to hand to a coach"),
         ),
-        cta_label="Get a coach + every bike",
+        # The pro review is included on the yearly plan only, so the monthly
+        # button does not promise a coach (Artur 2026-11-26). Yearly says what is
+        # in it, one review, not "a coach" (2026-12-01).
+        cta_label="Every bike + a pro review",
+        cta_label_month="Track every bike",
         fits=("Triathlete", "Road + TT bike"),
         fits_short="Triathlete",
         plus_from="Enthusiast",
@@ -571,21 +579,30 @@ class Row:
 
 _E_LIMIT = tier_limit("enthusiast")[0]
 _F_LIMIT = tier_limit("full")[0]
+_S_LIMIT = tier_limit("starter")[0]
 
 COMPARE: tuple[tuple[str, tuple[Row, ...]], ...] = (
     ("What's off and what to change", (
         Row("Full reports", "", (
             Cell("<b>1 free report</b>",
-                 f"what's off and why · the drills and angles open <b>only for {usd(UNLOCK_AMOUNT)}</b>"),
+                 f"drills and angles: <b>{usd(UNLOCK_AMOUNT)}</b>"),
             Cell("<b>Every clip</b>", f"up to <b>{_E_LIMIT}</b> clips a month"),
             Cell("<b>Every clip</b>", f"up to <b>{_F_LIMIT}</b> clips a month"),
         )),
-        Row("Score and angles", "", ("Score on every clip", YES, YES)),
+        Row("Score and angles", "", (
+            Cell("Score on every clip", f"up to <b>{_S_LIMIT}</b> clips a month"), YES, YES)),
         Row("Overlay video, frame by frame", "", (NO, YES, YES)),
-        Row("AI coach notes, tips to improve, your angles vs the healthy range", "", (
-                Cell("AI notes in your free report", f"tips and angles: {usd(UNLOCK_AMOUNT)}"),
+        Row("AI coach notes and tips to improve", "", (
+                "Notes only",
                 YES, YES),
             fn="Healthy ranges come from published research and pro-athlete measures."),
+        # The report chat: the limits are the chat's own (report_chat.CHAT_LIMITS;
+        # video reports only; Starter sees it locked).
+        Row("Ask the AI about your report", "a chat that answers from your video report's numbers", (
+                NO,
+                f"<b>{CHAT_LIMITS[TIER_ENTHUSIAST]}</b> questions a month",
+                f"<b>{CHAT_LIMITS[TIER_FULL]}</b> questions a month"),
+            new=True),
         Row("Adjust landmarks manually",
             "cycling · drag a point and the angles recalculate", (
                 Cell("Only hip and knee", "on a photo"),
@@ -611,62 +628,36 @@ COMPARE: tuple[tuple[str, tuple[Row, ...]], ...] = (
             {"year": Cell("<b>1 a year included</b>",
                           f"every other one {usd(REVIEW_MEMBER_AMOUNT)}"),
              "month": Cell(usd(REVIEW_MEMBER_AMOUNT),
-                           "member price · 1 a year included on the yearly plan")},
+                           "member price · 1 a year free on yearly")},
         )),
     )),
     ("Keep and share", (
         Row("Easy-read file for AI", "",
-            (f"With a {usd(UNLOCK_AMOUNT)} report", YES, YES)),
+            ("With an unlocked report", YES, YES)),
         Row("Branded PDF report", "", (NO, NO, YES)),
     )),
 )
 
 # The human add-ons, said as when to take each and what arrives.
-COACH_TITLE = "A pro triathlete watches your clip. Then tells you what to change."
-COACH_POINTS = (
-    ("person", "Personal analysis"),
-    ("eye", "A pro's eye"),
-    ("target", "One main point, then the plan"),
-)
-COACH_ROWS = (
-    ("Take it when", "You have one report and one question",
-     "A race is coming, something hurts, or you got a new bike"),
-    ("You get", "The first thing to change, and 3 short notes on your report",
-     "What he sees, what to fix in what order for 4 weeks, drills, and what to "
-     "film to check it worked. Written for you, not copied from a list"),
-    ("Arrives as", "Notes inside your report", "A PDF to keep, your numbers at the back"),
-    ("Ready in", "72 hours", "5 days"),
-)
+COACH_TITLE = "A pro triathlete watches your clip"
+# Each tile: a picture, one line, price and time, one button.
+COACH_NOTES_LINE = "The first thing to change, plus 3 short notes inside your report"
+COACH_EXPERT_LINE = "What to fix, in what order, for 4 weeks, with drills in a PDF to keep"
 # Who writes them. A name and verifiable results, nothing added.
-COACH_CREDIT = (
-    "Notes and reviews are written by <b>Bogdan Kovalenko</b> · Professional "
-    "triathlete · 2nd at Challenge Gunsan 2026 · Kazakhstan's top-ranked pro (PTO)"
-)
+COACH_BY = "Bogdan Kovalenko"
+COACH_BY_LINE = "Pro triathlete · 2nd at Challenge Gunsan 2026 · Kazakhstan's top-ranked pro (PTO)"
 SAMPLE_REVIEW_PDF = "/media/expert-review-sample.pdf"
 # Under the Expert Review price, in both shells (index.html fills the app's
 # slot with the same words). It used to be "see a sample" at the end of the
 # small "Arrives as" line, where a reader looking for exactly this missed it
 # (David, 2026-11-29).
 SAMPLE_LINK_TEXT = "See a sample review"
+# the top of that PDF's first page, drawn sliding out of the Expert card
+SAMPLE_REVIEW_THUMB = "/media/expert-review-thumb.webp"
 SUPPORT_EMAIL = "support@getflapp.com"
 
 _TIERS = ("starter", "enthusiast", "full")
 _COL = dict(zip(_TIERS, "SEF"))
-_ICONS = {
-    "person": '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
-    "eye": '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-    "target": ('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>'
-               '<circle cx="12" cy="12" r="1.5" fill="currentColor"/>'),
-}
-
-
-def _icon(name: str) -> str:
-    return (
-        '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-        f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{_ICONS[name]}</svg>'
-    )
-
-
 def _one(v: Any) -> str:
     if v == YES:
         return '<span class="pr-yes" role="img" aria-label="Included">✓</span>'
@@ -714,13 +705,23 @@ def _price_html(card: Card) -> str:
     plans are always in one unit, and what is actually billed under it."""
     yearly, monthly = _prices(card)
     if not yearly or not monthly:
+        # the third line keeps the free column level with the two that say "a clip"
         return (f'<span class="pr-amt">{usd(card.prices[0].amount)}</span>'
-                f'<span class="pr-billed">free forever</span>')
+                f'<span class="pr-billed">free forever</span><span class="pr-clip">no card needed</span>')
+    # The plan in a clip's money, the way the coach plan says "a client" (2026-11-30):
+    # the price over the plan's own monthly limit, so it moves with tier_limit.
+    n = tier_limit(card.tier)[0] if card.tier else 0
+    per = ""
+    if n:
+        def clip(cents: float) -> str:
+            return f"US${cents / 100:.2f}"
+        per = (f'<span class="pr-clip"><span class="py">{clip(yearly.amount / 12 / n)}</span>'
+               f'<span class="pm">{clip(monthly.amount / n)}</span> a clip, up to {n} a month</span>')
     return (
         f'<span class="pr-amt"><span class="py">{usd(round(yearly.amount / 12))}</span>'
         f'<span class="pm">{usd(monthly.amount)}</span><span class="pr-per"> /mo</span></span>'
         f'<span class="pr-billed"><span class="py">billed yearly as {usd(yearly.amount)}</span>'
-        f'<span class="pm">billed monthly</span></span>'
+        f'<span class="pm">billed monthly</span></span>{per}'
     )
 
 
@@ -732,6 +733,9 @@ def _cta(card: Card, mode: str) -> str:
             return f'<span class="pr-slot" data-slot="cta" data-card="{card.id}"></span>'
         return (f'<span class="pr-slot py" data-slot="cta" data-card="{card.id}" data-cycle="year"></span>'
                 f'<span class="pr-slot pm" data-slot="cta" data-card="{card.id}" data-cycle="month"></span>')
+    if card.cta_label_month:
+        return (f'<a class="{cls} py" href="{card.cta_href}">{card.cta_label}</a>'
+                f'<a class="{cls} pm" href="{card.cta_href}">{card.cta_label_month}</a>')
     return f'<a class="{cls}" href="{card.cta_href}">{card.cta_label}</a>'
 
 
@@ -759,14 +763,15 @@ def _bump(mode: str) -> str:
     )
 
 
-def _period_toggle() -> str:
+def _period_toggle(saved: int | None = None, first: str = "month") -> str:
     def btn(per: str, label: str, pressed: bool) -> str:
         js = ("var r=this.closest('.pr');r.dataset.period='" + per + "';"
               "r.querySelectorAll('[data-per]').forEach(function(b){"
               "b.setAttribute('aria-pressed',String(b.dataset.per===r.dataset.period))})")
         return (f'<button type="button" data-per="{per}" aria-pressed="{str(pressed).lower()}" '
                 f'onclick="{js}">{label}</button>')
-    saved = annual_saving_pct()
+    if saved is None:
+        saved = annual_saving_pct()
     badge = f' <span class="pr-save">Save {saved}%</span>' if saved else ""
     # Monthly is pressed first. Yearly used to be, because it put all three
     # plans in one unit -- and the checkouts it opened were abandoned: to
@@ -775,7 +780,7 @@ def _period_toggle() -> str:
     # their first report; the saving stays on the button for whoever wants it.
     return (
         '<div class="pr-period" role="group" aria-label="Billing period">'
-        + btn("month", "Monthly", True) + btn("year", f"Yearly{badge}", False)
+        + btn("month", "Monthly", first == "month") + btn("year", f"Yearly{badge}", first == "year")
         + "</div>"
     )
 
@@ -894,55 +899,71 @@ def _compare(tiers: list[Card]) -> str:
 
 def _coach(mode: str) -> str:
     notes, expert = CARD_BY_ID["notes"], CARD_BY_ID["expert"]
-    points = "".join(f'<span class="pr-point"><span class="pr-ic">{_icon(i)}</span>{t}</span>'
-                     for i, t in COACH_POINTS)
     if mode == "app":
         e_price = '<span class="pr-slot" data-slot="expert-price"></span>'
         n_cta = '<span class="pr-slot" data-slot="notes-cta"></span>'
         e_cta = '<span class="pr-slot" data-slot="expert-cta"></span>'
         n_sub = '<span class="pr-slot" data-slot="notes-sub"></span>'
         e_sub = '<span class="pr-slot" data-slot="expert-sub"></span>'
+        e_member = ""
+        one_off = ""  # the app can show "Included" in the price slot
+        open_pdf = 'href="#" onclick="event.preventDefault();openSampleReport()"'
         sample = '<span class="pr-slot pr-sample" data-slot="sample"></span>'
     else:
         e_price = usd(expert.prices[0].amount)
         # No account needed: the form takes the clip, the email and the
         # payment in one go (services/guest.py; landing.html opens it).
-        n_cta = '<button class="pr-btn-s" type="button" data-guest-order="notes">Send a clip for notes</button>'
-        e_cta = ('<button class="pr-btn-s" type="button" data-guest-order="expert">'
+        n_cta = ('<button class="pr-btn-s pr-btn-s-quiet" type="button" data-guest-order="notes">'
+                 "Send a clip for notes</button>")
+        e_cta = ('<button class="pr-btn-s pr-btn-s-main" type="button" data-guest-order="expert">'
                  "Send a clip for a review</button>")
-        n_sub = f"Then: a full review of your next clip, {usd(RECHECK_AMOUNT)}"
+        # The re-check (billing.recheck_offer): a full review of a NEW clip at
+        # RECHECK_AMOUNT, open for recheck_window_days (45) after the notes are
+        # delivered, once per delivery -- so the notes plus it cost the review.
+        n_sub = f"A full review of your next clip is then {usd(RECHECK_AMOUNT)}, within 45 days"
         e_sub = "Included once a year with Full, on the yearly plan"
+        e_member = (f'<small class="pr-cmember">{usd(REVIEW_MEMBER_AMOUNT)}–'
+                    f"{usd(REVIEW_BUMP_AMOUNT).replace('US$', '')} for members</small>")
+        one_off = '<small class="pr-ccone">one-off</small>'
+        open_pdf = f'href="{SAMPLE_REVIEW_PDF}" target="_blank" rel="noopener"'
         sample = (f'<a class="pr-sample" href="{SAMPLE_REVIEW_PDF}" target="_blank" rel="noopener">'
                   f"{SAMPLE_LINK_TEXT}</a>")
     n_price = usd(notes.prices[0].amount)
-    rows = []
-    for label, a, b in COACH_ROWS:
-        rows.append(f'<tr><th scope="row">{label}</th><td>{a}</td><td>{b}</td></tr>')
-    rows.append(f'<tr class="pr-coachcta"><th></th><td>{n_cta}<small>{n_sub}</small></td>'
-                f"<td>{e_cta}<small class=\"pr-good-sub\">{e_sub}</small></td></tr>")
-    table = (
-        '<div class="pr-tablewrap pr-coachdesk"><table class="pr-coachtable"><thead><tr><th></th>'
-        f'<th scope="col"><span class="pr-cname">Coach Notes <span>{n_price}</span></span></th>'
-        f'<th scope="col"><span class="pr-cname">Expert Review <span>{e_price}</span></span>{sample}</th>'
-        f'</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
-    )
+
+    def card(name: str, price: str, badge: str, line: str, cta: str, sub: str, extra: str = "",
+             cls: str = "", member: str = "") -> str:
+        return (
+            f'<article class="pr-ccard{cls}">'
+            f'<div class="pr-cctop"><div><h4 class="pr-ccname">{name}</h4><span class="pr-ccbadge">{badge}</span></div>'
+            f'<span class="pr-ccpr"><span class="pr-ccamt"><b class="pr-ccprice">{price}</b>{one_off}</span>{member}</span></div>'
+            f'<p class="pr-ccline">{line}</p>'
+            f'<div class="pr-cccta">{cta}</div><small class="pr-ccsub">{sub}</small>{extra}</article>'
+        )
+
+    # a real page of the sample, sliding out of the card: what you get, not a promise
+    page = (f'<a class="pr-ccpage" {open_pdf} aria-label="Open the sample Expert Review PDF">'
+            f'<img src="{SAMPLE_REVIEW_THUMB}" alt="" loading="lazy" width="360" height="285"></a>')
     cards = (
-        '<div class="pr-coachmob">'
-        f'<div class="pr-ccard"><div class="pr-cname">Coach Notes <span>{n_price}</span></div>'
-        "<p><b>One report, one question.</b> The first thing to change and 3 notes on your frames.</p>"
-        f'<p class="pr-mono">Ready in 72 hours · {n_sub}</p>{n_cta}</div>'
-        f'<div class="pr-ccard"><div class="pr-cname">Expert Review <span>{e_price}</span></div>{sample}'
-        "<p><b>Race coming, something hurts, new bike?</b> What to fix in what order for "
-        "4 weeks, with drills.</p>"
-        f'<p class="pr-mono">Ready in 5 days · a PDF to keep</p>{e_cta}'
-        f'<small class="pr-good-sub">{e_sub}</small></div></div>'
+        '<div class="pr-ccgrid">'
+        + card("Coach Notes", n_price, "Ready in 72 hours", COACH_NOTES_LINE, n_cta, n_sub)
+        + card("Expert Review", e_price, "Ready in 5 days", COACH_EXPERT_LINE,
+               e_cta, f'<span class="pr-good-sub">{e_sub}</span>', page, " pr-ccard-main",
+               e_member + sample)
+        + '</div>'
     )
+    # one hand-drawn stroke under the verb: the mark of a person, not a model
+    title = COACH_TITLE.replace(
+        "watches",
+        '<span class="pr-hand">watches<svg viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true">'
+        '<path pathLength="1" d="M4 11 C 42 5, 96 3, 138 6 S 188 12, 196 6"/></svg></span>', 1)
     return (
         '<section class="pr-coach" aria-label="Advice from a person">'
-        '<p class="pr-eyebrow">Optional · on top of any plan · a person, not AI</p>'
-        f'<h3 class="pr-h2">{COACH_TITLE}</h3><div class="pr-points">{points}</div>'
-        f'{table}{cards}<p class="pr-credit"><span class="pr-bk" aria-hidden="true">BK</span>'
-        f"<span>{COACH_CREDIT}</span></p></section>"
+        '<div class="pr-cohead"><div><p class="pr-eyebrow"><span class="pr-human">A person, not AI</span>'
+        ' Optional · on top of any plan</p>'
+        f'<h3 class="pr-ctitle">{title}</h3></div>'
+        '<p class="pr-cby"><span class="pr-bk" aria-hidden="true">BK</span>'
+        f'<span><b>{COACH_BY}</b><small>{COACH_BY_LINE}</small></span></p></div>'
+        f'{cards}</section>'
     )
 
 
@@ -950,17 +971,16 @@ def _coach(mode: str) -> str:
 # above: it is the one product here with no automatic analysis behind it, and
 # a line in a table would not say so. Coach-only -- nothing measures a swimmer
 # yet (services/swim.py).
-SWIM_TITLE = "Your swim stroke, watched by a pro."
-SWIM_LEDE = (
-    "Film yourself in the pool and upload the clip. A pro triathlete who was a "
-    "swimmer first watches it and tells you what to change: body line, "
-    "breathing, the catch, the kick."
-)
+SWIM_TITLE = "Your swim stroke, watched by a pro"
+SWIM_NOTES_LINE = "The first thing to change in your stroke, plus 3 short notes"
+SWIM_EXPERT_LINE = "Body line, breathing, the catch, the kick: what to fix, in what order, with drills"
+SWIM_BY_LINE = "A swimmer first, now a pro triathlete"
+SWIM_FILM = "Film it underwater, from the side, 15–60 s"
 SWIM_HONEST = ("Not part of a plan: there is no automatic analysis for swimming yet, so a person "
-               "watches every clip and it is paid per clip.")
+               "watches every clip and it is paid per clip")
 # A subscriber's two reasons to stay on the plan for a swim clip.
 SWIM_MEMBERS = (f"<b>Full members</b> pay {usd(REVIEW_MEMBER_AMOUNT)} for the review, and the review "
-                "included with yearly Full covers a swim clip.")
+                "included with yearly Full covers a swim clip")
 _SWIMMER = (
     '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" '
     'stroke-linecap="round" stroke-linejoin="round"><circle cx="17.5" cy="7" r="2"/>'
@@ -971,31 +991,211 @@ _SWIMMER = (
 
 
 def _swim(mode: str) -> str:
+    """The swim band in the coach block's own shape (Artur 2026-11-30): eyebrow,
+    a title with the hand-drawn stroke, Bogdan's plate, the same two cards."""
     notes, expert = CARD_BY_ID["notes"], CARD_BY_ID["expert"]
     n_price = usd(notes.prices[0].amount)
     # The app fills the review's price for whoever is looking (member price,
     # or "Included"), the same slot the coach table above uses.
     e_price = ('<span class="pr-slot" data-slot="expert-price"></span>' if mode == "app"
                else usd(expert.prices[0].amount))
-    cta = ('<button class="pr-swbtn" type="button" onclick="openSwim()">Send a swim clip</button>'
-           if mode == "app" else
-           '<button class="pr-swbtn" type="button" data-guest-order="notes" data-guest-sport="swim">'
-           "Send a swim clip</button>")
-    facts = (
-        ("Film it", "underwater, from the side · 15–60 s"),
-        (f"Coach Notes {n_price}", "the first thing to change + 3 notes · 72 hours"),
-        (f"Expert Review {e_price}", "what to fix in what order, with drills · 5 days"),
+    one_off = "" if mode == "app" else '<small class="pr-ccone">one-off</small>'
+    if mode == "app":
+        # the app's own buttons, as in the coach block above (its light theme has
+        # no quiet variant: the outline one would print white on white)
+        n_cta = '<button class="pr-btn-s" type="button" onclick="openSwim()">Send a swim clip</button>'
+        e_cta = ('<button class="pr-btn-s" type="button" onclick="openSwim()">'
+                 "Send a swim clip for a review</button>")
+    else:
+        n_cta = ('<button class="pr-btn-s pr-btn-s-quiet" type="button" data-guest-order="notes" '
+                 'data-guest-sport="swim">Send a swim clip</button>')
+        e_cta = ('<button class="pr-btn-s pr-btn-s-main" type="button" data-guest-order="expert" '
+                 'data-guest-sport="swim">Send a swim clip for a review</button>')
+
+    def card(name: str, price: str, badge: str, line: str, cta: str, sub: str, cls: str = "") -> str:
+        return (
+            f'<article class="pr-ccard{cls}">'
+            f'<div class="pr-cctop"><div><h4 class="pr-ccname">{name}</h4><span class="pr-ccbadge">{badge}</span></div>'
+            f'<span class="pr-ccpr"><span class="pr-ccamt"><b class="pr-ccprice">{price}</b>{one_off}</span></span></div>'
+            f'<p class="pr-ccline">{line}</p>'
+            f'<div class="pr-cccta">{cta}</div><small class="pr-ccsub">{sub}</small></article>'
+        )
+
+    cards = (
+        '<div class="pr-ccgrid">'
+        + card("Coach Notes", n_price, "Ready in 72 hours", SWIM_NOTES_LINE, n_cta,
+               "Nothing is charged at upload")
+        + card("Expert Review", e_price, "Ready in 5 days", SWIM_EXPERT_LINE, e_cta,
+               f'<span class="pr-good-sub">{SWIM_MEMBERS}</span>', " pr-ccard-main")
+        + '</div>'
     )
-    lis = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in facts)
+    title = SWIM_TITLE.replace(
+        "watched",
+        '<span class="pr-hand">watched<svg viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true">'
+        '<path pathLength="1" d="M4 11 C 42 5, 96 3, 138 6 S 188 12, 196 6"/></svg></span>', 1)
     return (
         '<section class="pr-swim" id="pr-swim" aria-label="Swim technique review">'
-        '<div class="pr-swbody">'
-        '<p class="pr-sweye"><span class="pr-swnew">New</span>Swim · coach review</p>'
-        f'<h3 class="pr-swh">{SWIM_TITLE}</h3><p class="pr-swlede">{SWIM_LEDE}</p>'
-        f'<ul class="pr-swfacts">{lis}</ul>'
-        f'<p class="pr-swhonest">{SWIM_HONEST}</p><p class="pr-swmem">{SWIM_MEMBERS}</p>'
-        f'<div class="pr-swcta">{cta}<span>Nothing is charged at upload</span></div></div>'
-        f'<span class="pr-swic">{_SWIMMER}</span></section>'
+        '<div class="pr-coach pr-coach-swim">'
+        '<div class="pr-cohead"><div><p class="pr-eyebrow"><span class="pr-swnew">New</span>'
+        ' Swim · coach review</p>'
+        f'<h3 class="pr-ctitle">{title}</h3></div>'
+        f'<p class="pr-cby"><span class="pr-bk pr-swbk" aria-hidden="true">{_SWIMMER}</span>'
+        f'<span><b>{COACH_BY}</b><small>{SWIM_BY_LINE}</small></span></p></div>'
+        f'{cards}<p class="pr-swhonest">{SWIM_FILM} · {SWIM_HONEST}</p></div></section>'
+    )
+
+
+# ---- The Coach plan (PROTOTYPE, landing draft only, 2026-11-16) ----
+# Artur asked to see the price on the landing before it goes anywhere. The
+# amounts are the ones core/config.py names for STRIPE_PRICE_COACH_M / _Y; the
+# limits are read from models/user.py and services/retention.py so the panel
+# cannot drift from what the plan does. It is not rendered in the app's block,
+# and nothing can be bought from it: the Stripe prices do not exist yet.
+COACH_PLAN_PREVIEW = True
+COACH_PLAN_MONTH = 2500
+COACH_PLAN_YEAR = 19900
+COACH_PLAN_HREF = "/app?goal=coach"
+
+
+def _coach_bento() -> str:
+    """The coach plan's four facts as tiles, each drawn: the clients, the clips,
+    the coach's own logo, CdA per setup. Shared by the plan card (/coach) and
+    the landing's coach card."""
+    from app.models.user import TIER_COACH, athlete_limit
+
+    seats = athlete_limit(TIER_COACH)
+    clips, per = tier_limit(TIER_COACH)
+    # the pictures: what each heading says, drawn rather than explained
+    tones = ("a", "b", "c", "a", "d", "b", "a", "c", "d", "a", "b", "c", "a", "d", "b")
+    v_seats = ('<div class="pr-cpv pr-cpv-seats" aria-hidden="true">'
+               + "".join(f'<i class="t-{t}" style="--i:{i}"></i>' for i, t in enumerate(tones[:seats]))
+               + '</div>')
+    frames = ("jonas", "maya", "sam")
+    v_clips = ('<div class="pr-cpv pr-cpv-clips" aria-hidden="true">'
+               + "".join(f'<img src="/media/v3/cs-t-{f}.webp" alt="" loading="lazy" style="--i:{i}">'
+                         for i, f in enumerate(frames))
+               + '</div>')
+    v_brand = ('<div class="pr-cpv pr-cpv-brand" aria-hidden="true"><div class="pg">'
+               '<span class="lg">Your logo</span><span class="rg"></span>'
+               '<i></i><i></i><i class="s"></i></div></div>')
+    # the same two setups the coach board shows above (Maya, X-Lab TT)
+    v_cda = ('<div class="pr-cpv pr-cpv-cda" aria-hidden="true">'
+             '<div class="br"><span>Setup 1</span><i style="--w:100%"></i><b>0.268</b></div>'
+             '<div class="br now"><span>Setup 2</span><i style="--w:93%"></i><b>0.249</b></div>'
+             '<em>−7%</em></div>')
+    cards = (
+        (v_seats, '<span class="pr-cpn">' + str(seats) + '</span>', "clients you film for", ""),
+        (v_clips, '<span class="pr-cpn">' + str(clips) + '</span>', f"clips a {per}", ""),
+        (v_brand, "", "Your name and logo", ""),
+        # the coach's own field test (power meter, track, AeroLab): Flapp logs and
+        # compares it per setup, it does not measure drag from the video
+        (v_cda, '<span class="pr-cpn">CdA</span>', "from your field test, per setup", " pr-cpc-hot"),
+    )
+    return "".join(f'<div class="pr-cpc{hot}">{v}<div class="pr-cpk">{n}<h4>{t}</h4></div></div>'
+                   for v, n, t, hot in cards)
+
+
+def _coach_plan(mode: str, tour: bool = True) -> str:
+    if mode != "landing" or not COACH_PLAN_PREVIEW:
+        return ""
+    from app.models.user import TIER_COACH, athlete_limit
+
+    seats = athlete_limit(TIER_COACH)
+    saved = round((1 - COACH_PLAN_YEAR / (COACH_PLAN_MONTH * 12)) * 100)
+    bento = _coach_bento()
+    return (
+        '<div class="pr-cp" id="pr-coachplan">'
+        '<p class="pr-cp-eye">For coaches &amp; bike fitters <span class="pr-cp-new">New</span></p>'
+        '<h3 class="pr-cph"><span>Flapp Coach.</span> <span class="dim">Your whole squad, one screen</span></h3>'
+        f'<div class="pr-cp-bento">{bento}</div>'
+        '<div class="pr-cp-offer">'
+        '<div class="pr-cp-price">'
+        f'<span class="pr-amt"><span class="py">{usd(round(COACH_PLAN_YEAR / 12))}</span>'
+        f'<span class="pm">{usd(COACH_PLAN_MONTH)}</span><span class="pr-per"> /mo</span></span>'
+        f'<span class="pr-cp-terms"><span class="py">billed yearly as {usd(COACH_PLAN_YEAR)} · save {saved}% · '
+        f'{usd(round(COACH_PLAN_YEAR / 12 / seats))} a client</span>'
+        f'<span class="pm">billed monthly · {usd(round(COACH_PLAN_MONTH / seats))} a client</span> · <b>Full</b> included'
+        '<span class="py"> · 1 Expert Review a year</span></span>'
+        '</div>'
+        '<div class="pr-cp-act">'
+        f'<a class="pr-btn pr-btn-enthusiast" href="{COACH_PLAN_HREF}">Start with your squad</a>'
+        + ('<a class="pr-cp-tour" href="#coaches">Explore the dashboard ↓</a>' if tour else '') +
+        '</div></div>'
+        f'<p class="pr-cp-club">More than {seats} clients? <a href="mailto:{SUPPORT_EMAIL}?subject=Coach%20plan%20for%20a%20club">Write to us</a></p>'
+        '</div>'
+    )
+
+
+COACH_PAGE_HREF = "/coach"
+COACH_PLAN_TOKEN = "<!--COACH-PLAN-->"
+
+
+def coach_page_prices() -> dict[str, str]:
+    """The amounts /coach quotes in its words (its board scene), so they are
+    the plan's own and cannot drift from the price panel under them. One
+    price on the page: the yearly plan the panel opens on, per month."""
+    from app.models.user import TIER_COACH, athlete_limit
+
+    seats = athlete_limit(TIER_COACH)
+    return {
+        # the scene's big number: the bare amount fits its column; the line under it names US$
+        "<!--COACH-YM-BIG-->": money(round(COACH_PLAN_YEAR / 12)),
+        "<!--COACH-Y-->": usd(COACH_PLAN_YEAR),
+        "<!--COACH-PCY-->": usd(round(COACH_PLAN_YEAR / 12 / seats)),
+    }
+
+
+def _coach_teaser(mode: str) -> str:
+    """The landing's way to the coach page. Since 2026-11-30 (Artur: "too thin")
+    it carries the plan itself: how it works in a line, the price with its
+    terms, the four facts as the coach plan draws them, and two ways on."""
+    if mode != "landing" or not COACH_PLAN_PREVIEW:
+        return ""
+    from app.models.user import TIER_COACH, athlete_limit
+
+    seats = athlete_limit(TIER_COACH)
+    saved = round((1 - COACH_PLAN_YEAR / (COACH_PLAN_MONTH * 12)) * 100)
+    arrow = ('<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" '
+             'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+    return (
+        '<div class="pr-ct pr-ct-rich" id="pr-coachplan">'
+        '<div class="pr-ct-top"><div class="pr-ct-txt">'
+        '<p class="pr-cp-eye">For coaches &amp; bike fitters <span class="pr-cp-new">New</span></p>'
+        '<h3 class="pr-cph"><span>Flapp Coach.</span> <span class="dim">Your whole squad, one screen</span></h3>'
+        '<p class="pr-ct-lede">Send your athletes one link. Their clips land on your board with the score '
+        'and every angle, and you see who needs you first</p>'
+        '<p class="pr-ct-sub"><span class="pr-ct-amt">'
+        f'<span class="py">{usd(round(COACH_PLAN_YEAR / 12))}</span><span class="pm">{usd(COACH_PLAN_MONTH)}</span>'
+        '<small>/mo</small></span><span class="pr-ct-terms">'
+        f'<span class="py">billed yearly as {usd(COACH_PLAN_YEAR)} · save {saved}% · </span>'
+        f'<span class="pm">billed monthly · </span><b>Full</b> for you included</span></p>'
+        '<div class="pr-ct-act">'
+        f'<a class="pr-ct-go" href="{COACH_PAGE_HREF}">See the coach area{arrow}</a>'
+        f'<a class="pr-ct-alt" href="{COACH_PLAN_HREF}">Start with your squad</a>'
+        '</div></div>'
+        '<div class="pr-ct-art" aria-hidden="true">'
+        '<img class="a" src="/media/v3/app-home.webp" alt="" loading="lazy" width="540" height="1169">'
+        '<img class="b" src="/media/v3/cam-go.webp" alt="" loading="lazy" width="540" height="1169">'
+        '</div></div>'
+        f'<div class="pr-cp-bento">{_coach_bento()}</div>'
+        f'<p class="pr-cp-club">{seats} clients included · more than that? '
+        f'<a href="mailto:{SUPPORT_EMAIL}?subject=Coach%20plan%20for%20a%20club">Write to us</a></p>'
+        '</div>'
+    )
+
+
+def render_coach_plan() -> str:
+    """The coach plan on its own, for /coach: the same card and prices the
+    landing used to carry, with the period switch that drives them -- its
+    badge the coach plan's own saving, not the athlete plans'. Yearly first here
+    (Artur 2026-11-29): the board's last step already says "or $199 a year",
+    and a coach buys for a season, unlike an athlete holding a first report."""
+    coach_saved = round((1 - COACH_PLAN_YEAR / (COACH_PLAN_MONTH * 12)) * 100)
+    return (
+        f"<style>{PRICING_CSS}</style>"
+        '<div class="pr pr-only-cp" data-mode="landing" data-period="year">'
+        f"{_period_toggle(coach_saved, first='year')}{_coach_plan('landing', tour=False)}"
+        f'<p class="pr-foot">{FOOTNOTE}</p></div>'
     )
 
 
@@ -1022,11 +1222,15 @@ def render_pricing(mode: str = "landing") -> str:
     """The whole pricing block for ``mode`` "landing" (links) or "app" (slots)."""
     tiers = [CARD_BY_ID[t] for t in _TIERS]
     research = _research() if mode == "app" else ""
+    # The landing page opens on Yearly (Artur 2026-11-30): a visitor there is
+    # choosing a plan, and US$5.75 a month is the price that reads. The app stays
+    # on Monthly, where the abandoned yearly checkouts were (see _period_toggle).
+    first = "year" if mode == "landing" else "month"
     return (
         f"<style>{PRICING_CSS}</style>"
-        f'<div class="pr" data-mode="{mode}" data-period="month" data-pick="E,F" data-hide="S">'
-        f"{_period_toggle()}{_desk_table(tiers, mode)}{_mob(tiers, mode)}"
-        f"{_coach(mode)}{_swim(mode)}{_ask()}{research}"
+        f'<div class="pr" data-mode="{mode}" data-period="{first}" data-pick="E,F" data-hide="S">'
+        f"{_period_toggle(first=first)}{_desk_table(tiers, mode)}{_mob(tiers, mode)}"
+        f"{_coach(mode)}{_swim(mode)}{_coach_teaser(mode)}{_ask()}{research}"
         f'<p class="pr-foot">{FOOTNOTE}</p></div>'
     )
 
@@ -1273,6 +1477,8 @@ PRICING_CSS = """
 .pr-table thead th.pr-col-full{background:var(--g-speed) left top/100% 4px no-repeat}
 .pr-per{font:400 13px var(--f-mono);font-style:normal;letter-spacing:0;color:var(--c-ink-faint)}
 .pr-billed{font-size:13px;color:var(--c-ink-soft);font-weight:500}
+.pr-clip{display:block;font:500 11.5px var(--f-mono);letter-spacing:.02em;color:var(--c-ink-faint);margin-top:2px}
+.pr-tile .pr-clip{display:none}
 .pr-btn{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:48px;padding:12px 14px;border-radius:8px;font:700 15px var(--f-body);text-decoration:none;cursor:pointer;border:1.5px solid transparent;text-align:center}
 .pr-btn-starter{background:var(--c-bg);color:var(--c-head);border-color:var(--c-head)}
 .pr-btn-enthusiast{background:var(--c-coral-btn);color:#fff}
@@ -1281,6 +1487,11 @@ PRICING_CSS = """
 .pr-btn-dead{background:var(--c-panel);color:var(--c-ink-disabled);cursor:default}
 .pr-slot{display:block;width:100%}
 .pr-slot[data-slot=expert-price],.pr-slot[data-slot=sample]{display:inline;width:auto}
+.pr-btn-s-main{background:var(--c-coral-btn)!important;color:#fff}
+/* two classes: .pr-btn-s (below) sets white text and would win on source order,
+   which printed white on white wherever the page is light */
+.pr-btn-s.pr-btn-s-quiet{background:transparent!important;color:var(--c-head);box-shadow:inset 0 0 0 1.5px var(--c-head)}
+.pr-cmember{display:block;margin-top:4px;font:500 12px var(--f-body);color:var(--c-ink-soft)}
 .pr-btn-s{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:42px;padding:9px 18px;border-radius:999px;background:var(--c-brand-navy);color:#fff;font:700 14px var(--f-body);text-decoration:none;border:0;cursor:pointer}
 .pr-btn-s:disabled{opacity:.45;cursor:default}
 .pr-btn-o{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;padding:10px 18px;border-radius:8px;border:1.5px solid var(--c-head);color:var(--c-head);font:700 15px var(--f-body);text-decoration:none;background:var(--c-bg)}
@@ -1316,7 +1527,7 @@ PRICING_CSS = """
 .pr-tile.pr-col-enthusiast{border-color:color-mix(in srgb,var(--c-coral-btn) 40%,var(--c-bg))}
 .pr-tile.pr-col-full{border:2px solid transparent;background:linear-gradient(color-mix(in srgb,var(--c-blue) 8%,var(--c-bg)),color-mix(in srgb,var(--c-blue) 8%,var(--c-bg))) padding-box,var(--g-speed) border-box}
 .pr-tile .pr-name{font-size:15px}
-.pr-short{font:500 9.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--c-ink-faint)}
+.pr-short{font:500 10px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--c-ink-faint)}
 .pr-col-enthusiast .pr-short{color:var(--c-coral-dk)} .pr-col-full .pr-short{color:var(--c-blue)}
 .pr-tile .pr-amt{font-size:22px;margin-top:6px}
 .pr-tile .pr-per{display:none}
@@ -1360,57 +1571,191 @@ PRICING_CSS = """
 .pr-all{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:44px;box-sizing:border-box;font-size:15px;font-weight:600;color:var(--c-head);cursor:pointer}
 .pr-all input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--c-brand-navy)}
 /* ---- the human add-ons ---- */
-.pr-coach{display:flex;flex-direction:column;gap:16px;background:var(--c-panel-blue);border:1.5px solid color-mix(in srgb,var(--c-blue) 35%,var(--c-bg));border-radius:14px;padding:26px 22px;margin-top:6px}
+/* the human part is lit warm, where the plans above are cool blue */
+.pr-coach{position:relative;display:flex;flex-direction:column;gap:16px;margin-top:22px;padding:24px 24px 22px;border-radius:22px;
+  background:radial-gradient(70% 90% at 0% 0%,color-mix(in srgb,var(--c-coral-btn) 14%,transparent),transparent 60%),
+    radial-gradient(50% 70% at 100% 100%,color-mix(in srgb,#E2A24A 10%,transparent),transparent 65%),
+    color-mix(in srgb,var(--c-panel) 85%,transparent);
+  border:1px solid color-mix(in srgb,var(--c-coral-btn) 22%,var(--c-line));box-shadow:0 30px 70px -36px rgba(3,10,24,.55)}
 .pr-eyebrow{margin:0;font:500 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--c-blue)}
 .pr-h2{margin:0;font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:30px;line-height:1.1;color:var(--c-head)}
-.pr-points{display:flex;flex-wrap:wrap;gap:12px 36px}
-.pr-point{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;color:var(--c-head)}
-.pr-ic{width:36px;height:36px;flex:none;border-radius:999px;background:var(--c-bg);border:1px solid color-mix(in srgb,var(--c-blue) 35%,var(--c-bg));display:flex;align-items:center;justify-content:center;color:var(--c-blue)}
-.pr-ic svg{width:18px;height:18px}
-.pr-coachtable{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums lining-nums;min-width:600px;table-layout:fixed;border-top:2px solid var(--c-brand-navy);border-bottom:2px solid var(--c-brand-navy)}
-.pr-coachtable th,.pr-coachtable td{padding:10px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--c-line)}
-.pr-coachtable thead th{vertical-align:top;border-bottom:1px solid var(--c-brand-navy)}
-.pr-coachtable tbody th{font-weight:500;color:var(--c-ink-faint);width:24%}
-.pr-coachtable td{color:var(--c-ink)}
-.pr-coachtable tr:last-child>*{border-bottom:0}
-.pr-coachtable small{margin-top:8px}
-.pr-cname{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;white-space:nowrap;font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:24px;color:var(--c-head)}
+.pr-cname{display:flex;align-items:baseline;gap:10px;white-space:nowrap;font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:24px;color:var(--c-head)}
 .pr-cname span{font:inherit}
 .pr-sample{display:inline-flex;align-items:center;min-height:32px;margin-top:4px;font-weight:700;font-size:14px;color:var(--c-blue);text-decoration:underline;text-underline-offset:3px}
 .pr-sample a{color:inherit}
 .pr-good-sub{color:var(--st-good-fill)!important;font-weight:600!important}
-.pr-coachmob{display:none;flex-direction:column;gap:12px}
-.pr-ccard{background:var(--c-bg);border:1px solid var(--c-line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.pr-ccard .pr-cname{justify-content:space-between;width:100%}
-.pr-ccard p{margin:0;font-size:16px;line-height:1.45;color:var(--c-ink-soft)}
-.pr-ccard p b{color:var(--c-ink)}
-.pr-ccard .pr-mono{font-size:13.5px;color:var(--c-ink-faint)}
-.pr-credit{display:flex;align-items:flex-start;gap:10px;margin:0;font-size:13.5px;line-height:1.5;color:var(--c-ink-soft)}
-.pr-credit b{color:var(--c-head)}
+.pr-ccgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pr-ccard{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:var(--c-bg);border:1px solid var(--c-line);border-radius:16px;padding:18px 20px}
+.pr-ccard-main{border-color:color-mix(in srgb,var(--c-coral-btn) 45%,var(--c-line))}
+.pr-cctop{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;width:100%}
+.pr-cctop>div{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.pr-ccname{white-space:nowrap;margin:0;font:700 19px/1.2 var(--f-body);color:var(--c-head)}
+.pr-ccpr{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.pr-ccamt{display:flex;align-items:baseline;gap:6px}
+.pr-ccprice{font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.03em;font-size:40px;line-height:.95;color:var(--c-head)}
+.pr-ccone{white-space:nowrap;font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--c-ink-faint)}
+.pr-ccpr .pr-cmember{margin:0;text-align:right;white-space:nowrap}
+.pr-ccpr .pr-sample{min-height:28px;margin-top:2px;font-size:13.5px;white-space:nowrap}
+.pr-ccline{margin:0;font-size:14.5px;line-height:1.45;color:var(--c-ink-soft);max-width:34ch}
+.pr-ccbadge{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;border:1px solid var(--c-line);font:500 11.5px var(--f-mono);letter-spacing:.04em;color:var(--c-ink-soft)}
+.pr-ccbadge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--st-good-fill)}
+.pr-cccta{position:relative;z-index:1;display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin-top:auto;padding-top:6px}
+.pr-ccsub{position:relative;z-index:1;font-size:12px;line-height:1.45;color:var(--c-ink-faint);max-width:44ch}
+.pr-ccsub .pr-good-sub{font-size:12px}
+/* a real page of the sample review, sliding out of the card's corner */
+.pr-ccpage{position:absolute;right:14px;bottom:-30px;width:132px;transform:rotate(6deg);transform-origin:100% 100%;border-radius:6px;overflow:hidden;
+  box-shadow:0 18px 36px -10px rgba(3,10,24,.6),0 0 0 1px rgba(255,255,255,.12);transition:transform .3s ease,bottom .3s ease}
+.pr-ccpage img{display:block;width:100%;height:auto}
+.pr-ccpage:hover{transform:rotate(2deg);bottom:-18px}
+.pr-ccard-main .pr-ccline,.pr-ccard-main .pr-ccsub{max-width:calc(100% - 170px)}
+/* the hand-drawn stroke under "watches"; drawn as it scrolls in where the browser can */
+.pr-hand{position:relative;display:inline-block;white-space:nowrap}
+.pr-hand svg{position:absolute;left:-2%;bottom:-.2em;width:104%;height:.38em;overflow:visible;pointer-events:none}
+.pr-hand path{fill:none;stroke:var(--c-coral-btn);stroke-width:3.2;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:0}
+@supports (animation-timeline:view()){
+  @media(prefers-reduced-motion:no-preference){
+    .pr-hand path{animation:pr-draw linear both;animation-timeline:view();animation-range:entry 30% cover 45%}
+  }
+}
+@keyframes pr-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.pr-coach .pr-eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.pr-human{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 7px;border-radius:999px;
+  background:color-mix(in srgb,var(--c-coral-btn) 16%,transparent);color:color-mix(in srgb,var(--c-coral-btn) 55%,var(--c-head))}
+.pr-human::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c-coral-btn)}
+.pr-cohead{display:flex;align-items:center;justify-content:space-between;gap:12px 32px;flex-wrap:wrap}
+.pr-ctitle{margin:8px 0 0;font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:26px;line-height:1.1;color:var(--c-head)}
+/* the coach, on a dark glass plate so the line does not hang in the air */
+.pr-cby{display:flex;align-items:center;gap:12px;margin:0;max-width:430px;padding:8px 14px 8px 8px;border-radius:14px;
+  background:color-mix(in srgb,var(--c-panel) 70%,transparent);border:1px solid rgba(255,255,255,.1);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 10px 30px rgba(3,10,24,.25)}
+.pr-cby .pr-bk{width:44px;height:44px;font-size:14px}
+.pr-cby b{display:block;font-size:14px;color:var(--c-head)}
+.pr-cby small{display:block;font-size:12.5px;line-height:1.4;color:var(--c-ink-soft)}
 .pr-bk{width:32px;height:32px;flex:none;border-radius:999px;background:var(--c-brand-navy);color:#fff;display:flex;align-items:center;justify-content:center;font:italic 900 12px var(--f-brand)}
 /* ---- swimming: new, so it stands apart -- a fixed navy band in both themes
    (the theme's navy turns light blue in dark mode), the coral of the app's
    one action for the badge and the button ---- */
-.pr-swim{scroll-margin-top:100px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:center;background:#14294B;color:#fff;border:1px solid #2A4677;border-left:5px solid var(--c-coral-btn);border-radius:14px;padding:28px 26px;margin-top:6px}
-.pr-swbody{display:flex;flex-direction:column;gap:12px;min-width:0}
-.pr-sweye{display:flex;align-items:center;gap:10px;margin:0;font:500 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:#AFC3E8}
+.pr-swim{scroll-margin-top:100px;display:block}
+.pr-swim .pr-coach{margin-top:0}
+.pr-coach-swim .pr-swbk{background:var(--c-brand-navy)}
+.pr-coach-swim .pr-swbk svg{width:26px;height:26px}
+.pr-swhonest{margin:0;font-size:12.5px;line-height:1.5;color:var(--c-ink-faint)}
+.pr-coach-swim .pr-ccard-main .pr-ccline,.pr-coach-swim .pr-ccard-main .pr-ccsub{max-width:none}/* no PDF page to clear */
 .pr-swnew{font:700 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--c-coral-btn);padding:4px 10px;border-radius:999px}
-.pr-swh{margin:0;font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:30px;line-height:1.1;color:#fff}
-.pr-swlede{margin:0;font-size:16px;line-height:1.5;color:#DCE5F5;max-width:640px}
-.pr-swfacts{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.pr-swfacts li{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
-.pr-swfacts b{font-size:15px;color:#fff}
-.pr-swfacts b .pr-slot{display:inline;width:auto}
-.pr-swfacts li>span{font-size:13px;line-height:1.4;color:#AFC3E8}
-.pr-swhonest{margin:0;font-size:13.5px;line-height:1.5;color:#AFC3E8}
-.pr-swmem{margin:-6px 0 0;font-size:13.5px;line-height:1.5;color:#CFDBF2}
-.pr-swmem b{color:#fff}
-.pr-swcta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
-.pr-swcta span{font-size:13px;color:#AFC3E8}
-.pr-swbtn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:48px;padding:12px 22px;border-radius:8px;border:0;background:var(--c-coral-btn);color:#fff;font:700 15px var(--f-body);text-decoration:none;cursor:pointer}
-.pr-swbtn:hover{filter:brightness(.93)}
-.pr-swic{width:132px;height:132px;flex:none;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#AFC3E8}
-.pr-swic svg{width:76px;height:76px}
+/* the coach plan: a pro surface, no frame -- a deeper ground, a hairline of
+   light on top, a faint glow from above; four bento cards, one offer bar */
+.pr-cp{position:relative;display:flex;flex-direction:column;gap:14px;padding:30px 28px 24px;margin-top:6px;border-radius:22px;
+  background:radial-gradient(60% 55% at 50% 0%,rgba(61,123,240,.16),transparent 70%),radial-gradient(40% 40% at 85% 0%,rgba(241,85,63,.08),transparent 70%),#0B0D12;
+  border:0;border-top:1px solid rgba(255,255,255,.15);box-shadow:0 30px 80px -30px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.04)}
+.pr-cp-eye{margin:0;display:flex;align-items:center;gap:8px;font:500 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(233,236,241,.6)}
+.pr-cp-new{padding:2px 8px;border-radius:999px;background:var(--c-coral-btn);color:#fff;font-weight:600}
+.pr-cph{margin:0 0 10px;font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:clamp(28px,3vw,40px);line-height:1.08;color:#fff}
+.pr-cph .dim{color:rgba(206,212,224,.55)}
+.pr-cp-bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pr-cpc{display:flex;flex-direction:column;gap:14px;padding:18px 18px 16px;overflow:hidden;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
+.pr-cpc-hot{background:linear-gradient(180deg,rgba(61,123,240,.12),rgba(255,255,255,.03));border-color:rgba(110,139,255,.35)}
+.pr-cpn{font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:44px;line-height:1;color:#fff}
+.pr-cpc-hot .pr-cpn{color:#9DB8FF}
+.pr-cpc h4{margin:4px 0 0;font:600 16px/1.3 var(--f-body);color:#fff}
+.pr-cpk{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:auto}
+.pr-cpk h4{margin:0}
+.pr-cpv{position:relative;height:84px;display:flex;align-items:center}
+/* seats: the clients as fifteen athletes */
+.pr-cpv-seats{display:grid;grid-template-columns:repeat(5,24px);grid-auto-rows:24px;gap:6px 9px;align-content:center}
+.pr-cpv-seats i{display:block;width:24px;height:24px;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.pr-cpv-seats i::before{content:"";display:block;width:8px;height:8px;margin:5px auto 0;border-radius:50%;background:rgba(255,255,255,.8)}
+.pr-cpv-seats i::after{content:"";display:block;width:16px;height:10px;margin:2px auto 0;border-radius:8px 8px 0 0;background:rgba(255,255,255,.8)}
+.pr-cpv-seats .t-a{background:#2F5FD0}.pr-cpv-seats .t-b{background:#3E8E5A}.pr-cpv-seats .t-c{background:#C2553F}.pr-cpv-seats .t-d{background:#8A6BD1}
+/* clips: real board frames, fanned */
+.pr-cpv-clips img{position:absolute;top:10px;left:calc(var(--i)*38px);width:84px;height:63px;object-fit:cover;border-radius:8px;
+  transform:rotate(calc((var(--i) - 1)*7deg));box-shadow:0 10px 22px -8px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.14)}
+.pr-cpv-clips b{position:absolute;left:170px;top:30px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.1);font:600 12px var(--f-mono);color:#fff}
+/* brand: a report page with your logo slot */
+.pr-cpv-brand .pg{position:relative;width:118px;height:80px;margin-top:10px;border-radius:8px 8px 0 0;background:#F6F5F2;transform:rotate(-4deg);
+  box-shadow:0 14px 28px -10px rgba(0,0,0,.7);padding:9px 10px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px}
+.pr-cpv-brand .lg{align-self:flex-start;padding:3px 6px;border:1.5px dashed #9AA3AF;border-radius:4px;font:700 8px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:#5B6470}
+.pr-cpv-brand .rg{position:absolute;right:10px;top:9px;width:20px;height:20px;border-radius:50%;border:3px solid #2E7D3A;border-right-color:#DEDBD4;box-sizing:border-box}
+.pr-cpv-brand i{display:block;height:5px;border-radius:3px;background:#DEDBD4}
+.pr-cpv-brand i.s{width:60%}
+/* CdA: two measured setups, the second shorter */
+.pr-cpv-cda{flex-direction:column;align-items:stretch;justify-content:center;gap:9px}
+.pr-cpv-cda .br{display:grid;grid-template-columns:58px 1fr 44px;align-items:center;gap:8px;font:500 11px var(--f-mono);color:rgba(206,212,224,.65)}
+.pr-cpv-cda .br i{display:block;height:10px;width:var(--w);border-radius:6px;background:rgba(255,255,255,.22)}
+.pr-cpv-cda .br.now i{background:linear-gradient(90deg,#3D7BF0,#9DB8FF)}
+.pr-cpv-cda .br b{font-weight:600;color:rgba(233,236,241,.75);text-align:right}
+.pr-cpv-cda .br.now b{color:#fff}
+.pr-cpv-cda em{position:absolute;right:0;top:-2px;padding:2px 8px;border-radius:999px;background:rgba(95,214,138,.16);color:#7FDB9E;font:700 11px var(--f-mono);font-style:normal}
+/* each picture builds as it scrolls in, where the browser can */
+@supports (animation-timeline:view()){
+  @media(prefers-reduced-motion:no-preference){
+    .pr-cpv-seats i{animation:pr-pop linear both;animation-timeline:view();animation-range:entry calc(var(--i)*3%) cover 35%}
+    .pr-cpv-clips img{animation:pr-fan linear both;animation-timeline:view();animation-range:entry 10% cover 38%}
+    .pr-cpv-cda .br i{animation:pr-bar linear both;animation-timeline:view();animation-range:entry 15% cover 40%}
+  }
+}
+@keyframes pr-pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes pr-fan{from{left:38px;transform:rotate(0)}}
+@keyframes pr-bar{from{width:0}}
+.pr-cp-offer{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;margin-top:6px;padding:18px 20px;border-radius:18px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.pr-cp-price{display:flex;flex-direction:column;gap:4px}
+.pr-cp-price .pr-amt{font-size:40px;color:#fff}
+.pr-cp-terms{font-size:13px;color:rgba(206,212,224,.68)}
+.pr-cp-terms b{color:#fff}
+.pr-cp-act{display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap}
+.pr-cp-act .pr-btn{width:auto;padding:10px 22px}
+.pr-cp-tour{font-weight:700;font-size:14px;color:#fff;text-decoration:none}
+.pr-cp-tour:hover{text-decoration:underline;text-underline-offset:3px}
+.pr-cp-club{margin:-4px 4px 0 0;text-align:right;font-size:12.5px;color:rgba(206,212,224,.55)}
+.pr-cp-club a{color:rgba(233,236,241,.85)}
+@container (max-width:960px){.pr-cp-bento{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:760px){.pr-cp{padding:24px 18px 18px}.pr-cp-bento{grid-template-columns:minmax(0,1fr)}.pr-cpn{font-size:36px}
+  .pr-cp-act{flex-direction:column;align-items:stretch}.pr-cp-act .pr-btn{width:100%}.pr-cp-club{text-align:left}}
+/* the landing's card to the coach page: the coach plan's ground, two real
+   screens leaning out of it, the whole card one link */
+.pr-ct{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:center;overflow:hidden;
+  padding:30px 32px;margin-top:6px;border-radius:22px;text-decoration:none;color:inherit;
+  background:radial-gradient(60% 80% at 80% 0%,rgba(61,123,240,.22),transparent 70%),radial-gradient(40% 60% at 0% 100%,rgba(241,85,63,.12),transparent 70%),#0B0D12;
+  border-top:1px solid rgba(255,255,255,.15);box-shadow:0 30px 80px -30px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.05);
+  transition:transform .25s,box-shadow .25s}
+.pr-ct:hover{transform:translateY(-2px);box-shadow:0 36px 90px -30px rgba(0,0,0,.7),inset 0 0 0 1px rgba(157,184,255,.3)}
+.pr-ct-txt{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.pr-ct .pr-cph{margin:0}
+.pr-ct-sub{margin:0;display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;font-size:14px;color:rgba(206,212,224,.7)}
+.pr-ct-amt{display:inline-flex;align-items:baseline;white-space:nowrap;font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:34px;color:#fff;letter-spacing:-.02em}
+.pr-ct-amt small{font:600 14px var(--f-body);color:rgba(206,212,224,.7);margin-left:2px}
+.pr-ct-go{display:inline-flex;align-items:center;gap:10px;margin-top:8px;padding:12px 22px;border-radius:999px;background:var(--c-coral-btn);color:#fff;font-weight:700;font-size:15px}
+.pr-ct-go svg{width:18px;height:18px;transition:transform .25s}
+.pr-ct:hover .pr-ct-go svg{transform:translateX(4px)}
+.pr-ct-art{position:relative;height:230px}
+.pr-ct-art img{position:absolute;width:118px;height:auto;border-radius:18px;border:4px solid #05080F;box-shadow:0 0 0 1.5px rgba(255,255,255,.16),0 24px 50px -18px rgba(0,0,0,.9)}
+.pr-ct-art .a{left:40px;top:6px;transform:rotate(-6deg)}
+.pr-ct-art .b{left:150px;top:30px;transform:rotate(5deg)}
+@container (max-width:760px){.pr-ct{grid-template-columns:minmax(0,1fr);padding:24px 20px}.pr-ct-art{display:none}.pr-ct-go{align-self:stretch;justify-content:center}}
+/* the rich card (2026-11-30): no longer one link, so no lift; the text and the
+   phones on top, the plan's four facts drawn underneath */
+.pr-ct-rich{display:block;padding:30px 32px 22px}
+.pr-ct-rich:hover{transform:none}
+.pr-ct-top{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:center}
+.pr-ct-lede{margin:0;max-width:48ch;font-size:15px;line-height:1.5;color:rgba(206,212,224,.85)}
+.pr-ct-terms{font-size:13.5px}
+.pr-ct-terms b{color:#fff}
+.pr-ct-act{display:flex;align-items:center;flex-wrap:wrap;gap:12px 22px;margin-top:4px}
+.pr-ct-act .pr-ct-go{margin-top:0;text-decoration:none}
+.pr-ct-go:hover svg{transform:translateX(4px)}
+.pr-ct-alt{color:#fff;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.35)}
+.pr-ct-alt:hover{text-decoration-color:#fff}
+.pr-ct-rich .pr-cp-bento{margin-top:22px}
+.pr-ct-rich .pr-cp-club{margin:14px 0 0;font-size:13px;color:rgba(206,212,224,.7)}
+.pr-ct-rich .pr-cp-club a{color:#fff}
+@container (max-width:760px){.pr-ct-rich{padding:24px 18px 18px}.pr-ct-top{grid-template-columns:minmax(0,1fr)}
+  .pr-ct-act{flex-direction:column;align-items:stretch;text-align:center}
+  .pr-ct-rich .pr-cp-bento{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pr-ct-rich .pr-cpc{padding:14px 12px 12px}.pr-ct-rich .pr-cpn{font-size:30px}.pr-ct-rich .pr-cpc h4{font-size:13.5px}
+  .pr-ct-rich .pr-cpv{transform:scale(.8);transform-origin:0 50%}}
+/* /coach: only the coach plan, the switch above it */
+.pr-only-cp{gap:18px}
+.pr-only-cp>.pr-period{align-self:center}
 .pr-ask{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;background:var(--c-bg);border:1px solid var(--c-line);border-radius:10px;padding:22px}
 .pr-ask p{margin:6px 0 0;font-size:15px;line-height:1.5;color:var(--c-ink-soft)}
 .pr-research{display:flex;flex-direction:column;gap:12px}
@@ -1421,17 +1766,20 @@ PRICING_CSS = """
 .pr-foot{margin:0;text-align:center;font:12px var(--f-mono);color:var(--c-ink-faint)}
 /* Last, so it wins over the defaults above. */
 @container (max-width:760px){
-  .pr-desk,.pr-coachdesk{display:none}
+  .pr-desk{display:none}
+  .pr-ccgrid{grid-template-columns:1fr}
+  .pr-coach{padding:18px 14px 16px}
+  .pr-ccard{padding:16px}
+  .pr-ccprice{font-size:32px}
+  .pr-ccamt{flex-direction:column;align-items:flex-end;gap:2px}
+  .pr-ccname{font-size:17px}
+  .pr-ccpr .pr-cmember{white-space:normal;max-width:13ch}
+  .pr-ccpage{display:none}
+  .pr-ccard-main .pr-ccline,.pr-ccard-main .pr-ccsub{max-width:none}
+  .pr-ctitle{font-size:22px}
   .pr-mob{display:flex}
-  .pr-coachmob{display:flex}
   .pr-h2{font-size:26px}
-  .pr-points{flex-direction:column;gap:10px}
   .pr-ask{flex-direction:column;align-items:stretch}
   .pr-research>div{grid-template-columns:1fr}
-  .pr-swim{grid-template-columns:1fr;padding:24px 20px}
-  .pr-swic{display:none}
-  .pr-swh{font-size:26px}
-  .pr-swfacts{grid-template-columns:1fr}
-  .pr-swbtn{width:100%}
 }
 """
