@@ -416,3 +416,15 @@ def test_the_report_pin_leaves_on_its_last_step_not_a_blank_screen():
     sec = sec[:sec.index("</section>")]
     # the phone's button row sits right after the scene, under its kicker
     assert sec.rstrip().endswith("</div>") and 'class="wrap pk pk-m"' in sec[sec.rindex("</div>\n  </div>"):]
+
+
+def test_the_closing_band_photo_drifts_on_every_page():
+    # Artur 2026-12-02: a parallax on the photo before the footer, on every tab.
+    # The drift lives in landing-v3.html after /BODY, so every subpage gets it;
+    # each photo is held taller than the drift so no edge ever shows.
+    v3 = (STATIC / "landing-v3.html").read_text(encoding="utf-8")
+    assert v3.index("--pyo',((t-.5)*.36*r.height)") > v3.index("<!--/BODY-->")
+    assert "auto max(145%,calc(100vw / 1.79))" in v3          # .36/2 = 18% < (145-100)/2
+    assert ".bk-tail .cta-band.has-photo::before{background-position-y:0,calc(60% + var(--pyo,0px))}" in v3
+    for page in ("landing-run.html", "landing-coach.html", "landing-how.html", "landing-research.html"):
+        assert 'class="cta-band has-photo' in (STATIC / page).read_text(encoding="utf-8"), page

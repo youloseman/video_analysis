@@ -2798,6 +2798,17 @@ footer{background:var(--g)}
   background:linear-gradient(90deg,color-mix(in srgb,var(--g) 94%,transparent) 0,color-mix(in srgb,var(--g) 62%,transparent) 55%,color-mix(in srgb,var(--g) 25%,transparent) 100%),url(media/v3/gen-road.webp) 50% 60%/cover no-repeat;
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 24%,#000 78%,transparent);mask-image:linear-gradient(180deg,transparent 0,#000 24%,#000 78%,transparent)}
 
+/* The closing band's photo drifts slower than the page (Artur 2026-12-02: "a parallax
+   on that background before the footer, and on the other tabs too"). The script sets
+   --pyo, at most 18% of the band's height either way; each photo is held at least
+   145% of the band tall so the drift never shows an edge. Wide screens only: a phone
+   band is cut to its picture. */
+@media(min-width:861px) and (prefers-reduced-motion:no-preference){
+  .cta-band.has-photo{background-position-y:0,0,calc(60% + var(--pyo,0px))}
+  .bk-tail .cta-band.has-photo::before{background-position-y:0,calc(60% + var(--pyo,0px))}
+  .cta-band.has-photo.cta-run,.cta-band.has-photo.cta-squad{background-size:auto,auto,auto max(145%,calc(100vw / 1.79));background-position-y:0,0,calc(50% + var(--pyo,0px))}
+}
+
 /* Phones carry no subheadings (Artur 2026-12-01: too much text, the point gets
    lost). Heading, number, picture; the line under a heading goes. Tablets and wider
    keep them. Captions, sources and price terms stay. */
@@ -4891,6 +4902,22 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function go(){ [].forEach.call(document.querySelectorAll('img.hf-ov[data-src]'),function(i){
     i.srcset=i.getAttribute('data-srcset'); i.src=i.getAttribute('data-src'); i.removeAttribute('data-src'); }); }
   if(document.readyState==='complete') go(); else addEventListener('load',go);
+})();
+</script>
+<script>
+/* closing band parallax: see the CSS note above .cta-band's --pyo */
+(function(){
+  var mq=matchMedia('(min-width:861px) and (prefers-reduced-motion:no-preference)'), q=false;
+  function paint(){ q=false;
+    [].forEach.call(document.querySelectorAll('.cta-band.has-photo'),function(b){
+      if(!mq.matches){ b.style.removeProperty('--pyo'); return; }
+      var r=b.getBoundingClientRect(); if(r.bottom<-50||r.top>innerHeight+50) return;
+      var t=(innerHeight-r.top)/(innerHeight+r.height); t=Math.max(0,Math.min(1,t));
+      b.style.setProperty('--pyo',((t-.5)*.36*r.height).toFixed(1)+'px');
+    });
+  }
+  function ask(){ if(!q){ q=true; requestAnimationFrame(paint); } }
+  addEventListener('scroll',ask,{passive:true}); addEventListener('resize',ask); ask();
 })();
 </script>
 </body>
