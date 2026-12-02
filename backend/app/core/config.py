@@ -143,8 +143,8 @@ class Settings:
     stripe_price_enthusiast_y: str | None = None   # $69 / year
     stripe_price_full_m: str | None = None         # $13 / month (no review included)
     stripe_price_full_y: str | None = None         # $99 / year
-    stripe_price_coach_m: str | None = None        # $25 / month (the coach plan)
-    stripe_price_coach_y: str | None = None        # $199 / year (1 review included)
+    stripe_price_coach_m: str | None = None        # $39 / month (the coach plan)
+    stripe_price_coach_y: str | None = None        # $349 / year (1 review included)
     stripe_price_expert: str | None = None         # $39 one-time
     stripe_price_unlock: str | None = None         # $4 one-time
     stripe_price_notes: str | None = None          # $12 one-time (Coach Notes)

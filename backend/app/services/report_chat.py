@@ -90,11 +90,11 @@ def chat_limit(tier: str | None) -> int:
 
 
 # What a month of answers may cost us, per plan: a tenth of its monthly price
-# (Enthusiast $9, Full $13, Coach $25). Typical use spends a fraction of it.
+# (Enthusiast $9, Full $13, Coach $39). Typical use spends a fraction of it.
 CHAT_BUDGET_USD: dict[str, float] = {
     TIER_ENTHUSIAST: 0.90,
     TIER_FULL: 1.30,
-    TIER_COACH: 2.50,
+    TIER_COACH: 3.90,
     TIER_ADMIN: 5.00,
 }
 

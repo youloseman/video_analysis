@@ -1052,8 +1052,9 @@ def _swim(mode: str) -> str:
 # cannot drift from what the plan does. It is not rendered in the app's block,
 # and nothing can be bought from it: the Stripe prices do not exist yet.
 COACH_PLAN_PREVIEW = True
-COACH_PLAN_MONTH = 2500
-COACH_PLAN_YEAR = 19900
+# Artur 2026-12-02: US$39 a month, US$349 a year (save 25%).
+COACH_PLAN_MONTH = 3900
+COACH_PLAN_YEAR = 34900
 COACH_PLAN_HREF = "/app?goal=coach"
 
 
@@ -1188,7 +1189,7 @@ def render_coach_plan() -> str:
     """The coach plan on its own, for /coach: the same card and prices the
     landing used to carry, with the period switch that drives them -- its
     badge the coach plan's own saving, not the athlete plans'. Yearly first here
-    (Artur 2026-11-29): the board's last step already says "or $199 a year",
+    (Artur 2026-11-29): the board's last step already says the yearly price,
     and a coach buys for a season, unlike an athlete holding a first report."""
     coach_saved = round((1 - COACH_PLAN_YEAR / (COACH_PLAN_MONTH * 12)) * 100)
     return (

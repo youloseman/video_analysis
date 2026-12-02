@@ -393,7 +393,8 @@ def test_enthusiast_full_and_coach_have_it_by_default():
 
 
 def test_each_paid_plan_has_a_dollar_ceiling_under_its_price():
-    price = {TIER_ENTHUSIAST: 9, TIER_FULL: 13, TIER_COACH: 25}
+    from app.services.pricing import COACH_PLAN_MONTH
+    price = {TIER_ENTHUSIAST: 9, TIER_FULL: 13, TIER_COACH: COACH_PLAN_MONTH / 100}
     for tier, monthly in price.items():
         assert 0 < report_chat.chat_budget(tier) <= monthly * 0.1 + 1e-9
     assert report_chat.chat_budget(TIER_STARTER) == 0
@@ -479,7 +480,7 @@ async def test_admin_sees_what_the_chat_cost(db, make_user, fake_model):
     row = j["users"][0]
     assert row["email"] == "rider@example.com" and row["limit"] == 50
     assert 0 < row["budget_used"] < 0.1
-    assert j["limits"][TIER_COACH]["budget_usd"] == 2.5
+    assert j["limits"][TIER_COACH]["budget_usd"] == 3.9
 
 
 # --------------------------------------------------------------------------
