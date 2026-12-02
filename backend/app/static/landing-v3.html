@@ -1436,6 +1436,20 @@ html:not(.m) .kw img{scroll-snap-align:center}
 .gd .pl text{fill:#fff;font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:26px;text-anchor:middle;dominant-baseline:middle}
 .gd .tg{fill:#fff;font-family:var(--f-mono);font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;opacity:var(--t);filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))}
 @media(max-aspect-ratio:13/10){.gd .tg{font-size:18px}.gd .pl text{font-size:30px}}
+/* /run's guides wear the step's own status (shin in band green, trunk amber), solid
+   and lit, the tag under the plate; on a phone the plate grows by a third */
+.gd.ok .ms,.gd.ok .ac{stroke:var(--l-good)}.gd.wn .ms,.gd.wn .ac{stroke:var(--l-warn)}
+.gd.ok .dt{stroke:var(--l-good)}.gd.wn .dt{stroke:var(--l-warn)}
+.gd.ok .af{fill:rgba(107,240,138,.2)}.gd.wn .af{fill:rgba(242,193,78,.2)}
+.gd.ok .pl rect{fill:var(--l-good)}.gd.wn .pl rect{fill:var(--l-warn)}
+.gd.ok .pl text,.gd.wn .pl text{fill:var(--l-ground)}
+.gd.ok .pl,.gd.wn .pl{filter:drop-shadow(0 0 10px rgba(0,0,0,.7)) drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.gd.ok .ms,.gd.wn .ms{stroke-width:3.2}
+@media(max-aspect-ratio:13/10){
+  .gd.ok .pl,.gd.wn .pl{transform:scale(1.35)}
+  .gd.ok .tg,.gd.wn .tg{font-size:17px;font-weight:700;transform:translateY(14px)}
+  .gd.ok .ms,.gd.wn .ms{stroke-width:4}
+}
 .bk-src{position:absolute;right:clamp(24px,6vw,104px);bottom:16px;z-index:3;margin:0}
 .bk-src a{color:#fff}
 html:not(.m) .bf svg{display:none}
@@ -4041,11 +4055,15 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
      joint after joint inside a fixed frame, in fractions of that frame. Stop 0 is
      the wide opening; guide k belongs to stop k+1. */
   function ease(t){ return t*t*(3-2*t); }
-  function series(id, STOPS){
+  /* TALL: a phone's own stops, closer in, where the frame is a third of a desktop's
+     (Artur 2026-12-02 on /run: "the angle reads poorly on a phone, zoom in on the joint") */
+  var TALL_MQ=window.matchMedia('(max-aspect-ratio:13/10)');
+  function series(id, WIDE, TALL){
     var cam=document.getElementById(id), sc=cam&&cam.closest('[data-scene]');
     if(!cam) return null;
     var guides=[].slice.call(sc.querySelectorAll('.gd:not(.gd-o)')), open=[].slice.call(sc.querySelectorAll('.gd-o'));
     return {sc:sc, move:function(p){
+      var STOPS=TALL&&TALL_MQ.matches?TALL:WIDE;
       var pos=clamp(p/.88)*(STOPS.length-1), a=Math.min(STOPS.length-2,Math.floor(pos));
       var f=ease(clamp((pos-a-.38)/.24)), s0=STOPS[a], s1=STOPS[a+1];
       var fx=s0[0]+(s1[0]-s0[0])*f, fy=s0[1]+(s1[1]-s0[1])*f, z=s0[2]+(s1[2]-s0[2])*f;
@@ -4067,7 +4085,8 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   var SERIES=[series('bikeCam',[[0.5,0.5,1],[0.376, 0.766, 1.4], [0.324, 0.586, 1.2]]),
               series('runCam',[[0.500, 0.500, 1.0], [0.276, 0.739, 1.6], [0.422, 0.358, 1.35]]),
-              series('runCamW',[[0.500, 0.500, 1.0], [0.522, 0.840, 1.4], [0.383, 0.526, 1.25]])].filter(Boolean);   /* /run's runner */
+              series('runCamW',[[0.500, 0.500, 1.0], [0.522, 0.840, 1.4], [0.383, 0.526, 1.25]],
+                     [[0.500, 0.500, 1.0], [0.582, 0.840, 2.1], [0.443, 0.526, 1.8]])].filter(Boolean);   /* /run's runner */
   /* The coaches' board: its own camera. [x, y of the board, zoom, tilt]. */
   var csCam=document.getElementById('csCam'), csScene=csCam&&csCam.closest('[data-scene]'), csFrame=document.getElementById('csFrame');
   var CS_WIDE=[[.5,.5,1,1],[.36,.42,2.3,0],[.657,.512,1.2,0],[.657,.512,1.2,0],[.5,.5,1,.55]];
