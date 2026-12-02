@@ -1368,6 +1368,27 @@ def _static_version(filename: str) -> str:
 # request headers, so an attacker varying Host must not be able to grow this
 # without limit. Same backstop as ``_BROTLI_CACHE_MAX``, same handful of real
 # entries (2 documents x the domains that answer).
+# The coach page is the v3 landing with two regions swapped: its HEAD (title,
+# description, social tags) and its BODY (nav to footer). Styles and scripts
+# stay the landing's, so the coach board keeps the exact look and motion it
+# had as a section of that page, and there is one stylesheet to maintain.
+COACH_PAGE = "landing-coach.html"
+# Pages built the same way: the blocks cut from the landing on 2026-11-29.
+LANDING_PAGES = {"/coach": COACH_PAGE, "/run": "landing-run.html",
+                 "/how-it-works": "landing-how.html", "/research": "landing-research.html"}
+_COACH_HOST = "landing-v3.html"
+
+
+def _compose_coach_page(coach: str) -> str:
+    doc = (STATIC_DIR / _COACH_HOST).read_text(encoding="utf-8")
+    for tag in ("HEAD", "BODY"):
+        start, end = f"<!--{tag}-->", f"<!--/{tag}-->"
+        a, b = doc.index(start), doc.index(end) + len(end)
+        ca, cb = coach.index(start), coach.index(end) + len(end)
+        doc = doc[:a] + coach[ca + len(start):cb - len(end)] + doc[b:]
+    return doc
+
+
 @lru_cache(maxsize=8)
 def _render_shell(
     filename: str, canonical_path: str, origin: str,
@@ -1379,13 +1400,15 @@ def _render_shell(
     a static file or the price catalogue under a running server (tests do).
     """
     html_doc = (STATIC_DIR / filename).read_text(encoding="utf-8")
+    if filename in LANDING_PAGES.values():
+        html_doc = _compose_coach_page(html_doc)
     # Analytics goes in before the build stamp on purpose: switching it on
     # changes what the document contains, so it should change the build id and
     # bust the ETag with it -- exactly like a price change below.
     html_doc = analytics.inject(html_doc)
     # The ad pixel goes on the marketing page only, never on the app shell:
     # /app holds the athlete's footage and email, and promises no ad trackers.
-    if filename in ("landing.html", "landing-v3.html"):
+    if filename in ("landing.html", "landing-v3.html") or filename in LANDING_PAGES.values():
         html_doc = ad_pixel.inject(ad_pixel.apply_disclosure(html_doc))
     # The landing page prints its prices as plain HTML -- it is a marketing
     # page, so the numbers have to be in the document for crawlers and in the
@@ -1400,6 +1423,12 @@ def _render_shell(
         html_doc = html_doc.replace(
             pricing.LANDING_TOKEN, pricing.render_landing_pricing(),
         )
+    if pricing.COACH_PLAN_TOKEN in html_doc:
+        html_doc = html_doc.replace(
+            pricing.COACH_PLAN_TOKEN, pricing.render_coach_plan(),
+        )
+        for token, amount in pricing.coach_page_prices().items():
+            html_doc = html_doc.replace(token, amount)
     if pricing.EXPERT_PRICE_TOKEN in html_doc:
         html_doc = html_doc.replace(
             pricing.EXPERT_PRICE_TOKEN, pricing.headline_price("expert"),
@@ -1516,6 +1545,30 @@ def root(request: Request) -> Response:
 def landing_v3(request: Request) -> Response:
     """The scroll-driven landing, previewed beside the live one until it replaces it."""
     return _serve_shell(request, "landing-v3.html", "/")
+
+
+@app.get("/coach", include_in_schema=False)
+def coach_page(request: Request) -> Response:
+    """For coaches and bike fitters: the coach area and its plan, off the landing."""
+    return _serve_shell(request, COACH_PAGE, "/coach")
+
+
+@app.get("/run", include_in_schema=False)
+def run_page(request: Request) -> Response:
+    """Running: the run chapter, off the landing."""
+    return _serve_shell(request, LANDING_PAGES["/run"], "/run")
+
+
+@app.get("/how-it-works", include_in_schema=False)
+def how_page(request: Request) -> Response:
+    """How it works: shoot, fix, re-check, and the coaching it returns."""
+    return _serve_shell(request, LANDING_PAGES["/how-it-works"], "/how-it-works")
+
+
+@app.get("/research", include_in_schema=False)
+def research_page(request: Request) -> Response:
+    """Research: the Kona 2026 pro positions and what a degree is worth."""
+    return _serve_shell(request, LANDING_PAGES["/research"], "/research")
 
 
 @app.get("/app", include_in_schema=False)

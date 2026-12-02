@@ -80,16 +80,19 @@ def test_annual_saving_is_computed_from_the_amounts_not_written_down():
     assert pricing.catalog()["annual_saving_pct"] == expected
 
 
-def test_monthly_is_the_period_the_block_opens_on():
-    """Yearly was the default and its checkouts were abandoned (3 paid of 25
-    opened, to 2026-10-28, against 4 of 6 monthly). Both periods stay in the
-    markup; the one pressed first is monthly, on the landing page and in the
-    app alike, and the SPA's own memory of the period starts there too."""
-    for mode in ("landing", "app"):
-        html = pricing.render_pricing(mode)
-        assert 'class="pr" data-mode="%s" data-period="month"' % mode in html
-        assert 'data-per="month" aria-pressed="true"' in html
-        assert 'data-per="year" aria-pressed="false"' in html
+def test_the_period_the_block_opens_on():
+    """In the app the block opens on Monthly: yearly was the default there and its
+    checkouts were abandoned (3 paid of 25 opened, to 2026-10-28, against 4 of 6
+    monthly). The landing page opens on Yearly (Artur 2026-11-30). Both periods
+    stay in the markup, and the SPA's own memory of the period starts monthly."""
+    html = pricing.render_pricing("app")
+    assert 'class="pr" data-mode="app" data-period="month"' in html
+    assert 'data-per="month" aria-pressed="true"' in html
+    assert 'data-per="year" aria-pressed="false"' in html
+    html = pricing.render_pricing("landing")
+    assert 'class="pr" data-mode="landing" data-period="year"' in html
+    assert 'data-per="year" aria-pressed="true"' in html
+    assert 'data-per="month" aria-pressed="false"' in html
     spa = (Path(__file__).resolve().parents[1] / "app" / "static" / "index.html").read_text(encoding="utf-8")
     assert "let billPeriod='monthly';" in spa
 
@@ -290,3 +293,15 @@ def test_starter_admits_to_the_cloud_history_it_actually_gives():
     features = pricing.CARD_BY_ID["starter"].features
     history = [f for f in features if "history" in f.text.lower()]
     assert history and all(f.on for f in history)
+
+
+def test_the_price_buttons_open_the_app_and_promise_only_what_is_in_the_plan():
+    """Start free goes to /app, never the sign-up form; Full's yearly button names
+    the one pro review it includes, not "a coach"."""
+    for mode in ("landing", "app"):
+        html = pricing.render_pricing(mode)
+        assert 'href="/app#signup"' not in html
+        assert "Get a coach" not in html
+    html = pricing.render_pricing("landing")
+    assert ">Every bike + a pro review<" in html
+    assert ">Track every bike<" in html

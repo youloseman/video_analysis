@@ -1,0 +1,271 @@
+<!-- /how-it-works: blocks cut from the landing on 2026-11-29, as a page of their own.
+     Not a whole document: main.py serves it inside landing-v3.html (HEAD and
+     BODY swapped), so styles and scripts stay the landing's. -->
+<!--HEAD-->
+<title>How Flapp works - Shoot, fix, re-check</title>
+<meta name="description" content="Film a 10-second side-on clip, get the verdict on your own frame with one fix first, film again and see what moved.">
+<link rel="canonical" href="/how-it-works">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Flapp">
+<meta property="og:title" content="How Flapp works - Shoot, fix, re-check">
+<meta property="og:description" content="Film a 10-second side-on clip, get the verdict on your own frame with one fix first, film again and see what moved.">
+<meta property="og:image" content="/og-image.png">
+<meta property="og:url" content="/how-it-works">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How Flapp works - Shoot, fix, re-check">
+<meta name="twitter:description" content="Film a 10-second side-on clip, get the verdict on your own frame with one fix first, film again and see what moved.">
+<meta name="twitter:image" content="/og-image.png">
+<!--/HEAD-->
+<!--BODY-->
+<!-- ================= NAV ================= -->
+<nav class="nav" id="nav" aria-label="Main">
+  <div class="nav-inner">
+    <a class="wordmark" href="/v3"><span class="wm-tile"><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg></span>Flapp</a>
+    <div class="nav-links">
+      <a href="/run">Running</a>
+      <a href="/how-it-works" aria-current="page">How it works</a>
+      <a href="/v3#pricing">Pricing</a>
+      <a href="/coach" class="nav-coach">For coaches<b class="nav-new">New</b></a>
+      <a href="/academy">Academy</a>
+    </div>
+    <div class="nav-cta">
+      <a class="login" id="navLogin" href="/app#login">Log in</a>
+      <button class="nav-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navMenu">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="b1" d="M3 6h14"/><path class="b2" d="M3 10h14"/><path class="b3" d="M3 14h14"/></svg>
+      </button>
+      <a class="btn btn-accent" id="navGo" href="/app">Analyze free</a>
+    </div>
+  </div>
+  <div class="nav-menu" id="navMenu" hidden>
+    <a href="/run">Running</a><a href="/how-it-works" aria-current="page">How it works</a><a href="/v3#pricing">Pricing</a><a href="/coach" class="nav-coach">For coaches<b class="nav-new">New</b></a><a href="/academy">Academy</a><a href="/app#login">Log in</a>
+  </div>
+</nav>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section id="how" class="dk nv">
+  <!-- A line on its own, lit word by word as it is scrolled (the Apple
+       "Magic on tap" beat), then the camera flies into the tripod phone's
+       screen until its clip, the overlay a rider gets, fills the page. -->
+  <div class="scene say" data-scene>
+    <div class="pin"><p class="say-t lit">Your phone<br>is the <span class="accent">lab</span></p>
+      <!-- 2026-11-30 (Gemini review): the first screen said four words and nothing else;
+           what the page is about, for runners too, and that it goes on below -->
+      <p class="say-sub">Ten seconds of you running or riding, filmed side-on. The verdict lands on your own frame</p>
+      <p class="say-cue" aria-hidden="true">Scroll<svg viewBox="0 0 12 12"><path d="M2 4l4 4 4-4"/></svg></p></div>
+  </div>
+  <div class="scene hz" data-scene id="hzScene">
+    <div class="pin">
+      <div class="wrap how-grid">
+        <div class="how-txt">
+          <p class="kick">How it works · run and bike</p>
+          <h2 class="h">Shoot, fix,<br><span class="accent">re-check</span></h2>
+          <p class="steps-clk">On the clock, from pressing record</p>
+          <ol class="steps">
+        <li><span class="clk">0:00</span><div><h4>Film a clip, or snap a photo</h4><p>Running or riding: side-on, hip height, <b>8–15 s</b></p></div></li>
+        <li><span class="clk">0:12</span><div><h4>Upload where you're standing</h4><p>In the browser. Nothing to install</p></div></li>
+        <li><span class="clk">0:17</span><div><h4>The verdict lands on your own frame</h4><p>Green, amber, red, and <b>one fix first</b></p></div></li>
+        <li><span class="clk">Re-check</span><div><h4>Know the fix worked, before race day</h4><p>Film again. See <b>what moved</b>, and what's just noise</p></div></li>
+      </ol>
+          <div class="tail"><a class="btn btn-accent btn-lg" href="/app">Analyze your form - free</a></div>
+        </div>
+        <figure class="tripod">
+          <div class="tr-fr" id="hzFrame">
+            <!-- 2026-11-30 (Artur): the room moves, and the phone shows the app's own camera.
+                 Room: g44/compose.py run on every frame of IMG_5963 from 7.674 s, one 9 s
+                 loop (scratchpad g58/bg.py). Screen: origin/main's viewfinder filming that
+                 clip as its camera feed, recorded (g58/camrec.py), the app's live verdict
+                 GO; it starts at 7.674 s of the clip, so the full-screen overlay is set to
+                 the same moment when it takes over. Phone and tripod still sit where
+                 SX/SY below say. -->
+            <video class="tr-bg" data-src="media/v3/tripod-room.mp4" poster="media/v3/tripod-room-v.webp" muted loop playsinline preload="none" width="768" height="1376"
+                   aria-label="A phone upright on a small tripod in a fitness room, filming a triathlete pedalling a time-trial bike on a trainer side-on; its screen shows Flapp's camera with the verdict GO"></video>
+            <video class="tr-scr" data-src="media/v3/tripod-cam.mp4" poster="media/v3/tripod-cam-poster.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+            <i aria-hidden="true"></i>
+          </div>
+        </figure>
+      </div>
+      <div class="hz-full" id="hzFull" aria-hidden="true">
+        <video data-src="media/v3/tt-artur.mp4" poster="media/v3/tt-artur-poster.webp" muted loop playsinline preload="none"></video>
+        <p class="hz-cap"><b>0:17</b> The verdict lands on your own frame <a class="hz-go" href="/app">Analyze your clip - free →</a></p>
+      </div>
+    </div>
+  </div>
+  <!-- On a phone the pinned screen holds the heading and the tripod only; the
+       four steps follow it here. -->
+  <div class="wrap how-steps-m">
+    <p class="steps-clk">On the clock, from pressing record</p>
+          <ol class="steps">
+        <li><span class="clk">0:00</span><div><h4>Film a clip, or snap a photo</h4><p>Running or riding: side-on, hip height, <b>8–15 s</b></p></div></li>
+        <li><span class="clk">0:12</span><div><h4>Upload where you're standing</h4><p>In the browser. Nothing to install</p></div></li>
+        <li><span class="clk">0:17</span><div><h4>The verdict lands on your own frame</h4><p>Green, amber, red, and <b>one fix first</b></p></div></li>
+        <li><span class="clk">Re-check</span><div><h4>Know the fix worked, before race day</h4><p>Film again. See <b>what moved</b>, and what's just noise</p></div></li>
+      </ol>
+    <div class="tail"><a class="btn btn-accent btn-lg" href="/app">Analyze your form - free</a></div>
+  </div>
+</section>
+
+<!-- ================= COACH ================= -->
+<section id="coach" class="dk nv sec-pad">
+  <div class="wrap coach-grid">
+    <div class="coach-card" id="coachFrame" data-panel="fix" aria-live="polite">
+      <figure class="cfig">
+        <img src="media/after.webp" width="1600" height="974" loading="lazy"
+             alt="The time-trial rider the note is about: Flapp's overlay with elbow 74 degrees in amber, trunk 19, head position 90 out of 100, forearm tilt 23 and shoulder 85; numbered markers on the joints the coach's note discusses">
+        <span class="cpin fix" style="left:60.8%;top:30.8%" data-for="fix next" aria-hidden="true" title="Elbow">1</span><span class="cpin ok" style="left:46.3%;top:6%" data-for="work" aria-hidden="true" title="Trunk">2</span><span class="cpin ok" style="left:62.8%;top:22.6%" data-for="work" aria-hidden="true" title="Head">3</span><span class="cpin ok" style="left:72.8%;top:19.8%" data-for="work" aria-hidden="true" title="Forearms and shoulder">4</span>
+      </figure>
+      <div class="coach-panel" data-panel="fix">
+        <p class="cn-h">Fix first</p>
+        <ul>
+          <li><span class="cnum fix">1</span><b>Elbow angle:</b> Your elbow angle of 74.2 degrees is slightly below the optimal
+            range of 75–110 degrees. While close, a slightly more open elbow can improve comfort and
+            stability over long durations.</li>
+          <li><b>Drill:</b> Focus on actively pressing your forearms into the pads, allowing your
+            elbows to naturally open a degree or two.</li>
+        </ul>
+      </div>
+      <div class="coach-panel" data-panel="work" hidden>
+        <p class="cn-h">Overall</p>
+        <p>Your aero position is exceptionally strong, demonstrating excellent balance between
+          aerodynamics and power production.</p>
+        <p class="cn-h">What's working</p>
+        <ul>
+          <li><span class="cnum ok">2</span>Your trunk angle of 18.8 degrees is very aggressive and highly aerodynamic.</li>
+          <li><span class="cnum ok">3</span>Excellent head tuck (89.7/100) minimizes frontal area effectively.</li>
+          <li><span class="cnum ok">4</span>Optimal forearm tilt (23.2 degrees) and shoulder angle (85.4 degrees) contribute to a
+            clean aero profile.</li>
+        </ul>
+      </div>
+      <div class="coach-panel" data-panel="next" hidden>
+        <p class="cn-h">Next session</p>
+        <p><span class="cnum fix">1</span>Focus on maintaining a relaxed, slightly more open elbow angle.</p>
+      </div>
+      <p class="cn-src">Time-trial rider, after the position change · one real report, unedited</p>
+    </div>
+    <div>
+      <p class="kick">From numbers to orders</p>
+      <h2 class="h">Coached like<br>an <span class="accent">athlete</span></h2>
+      <div class="feat-list" id="featsCoach">
+        <div class="feat-item active" data-panel="fix" data-pill="Fix first">
+          <h4>Fix first, not fix everything</h4>
+          <p>One issue. Why it matters. The drill that fixes it</p>
+        </div>
+        <div class="feat-item" data-panel="work" data-pill="What's working">
+          <h4>What's already working</h4>
+          <p>The angles to protect - so you don't break a strength</p>
+        </div>
+        <div class="feat-item" data-panel="next" data-pill="Next session">
+          <h4>One focus for next session</h4>
+          <p>One cue for your next ride or run</p>
+        </div>
+      </div>
+      <p class="split-note">Want a human too? A pro triathlete can read your clip: Coach Notes and Expert Review are <a href="#pricing">in the plans</a>. <a class="pdf-link" id="reviewPdf" href="/media/expert-review-sample.pdf" target="_blank" rel="noopener">See a full Expert Review (PDF)</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHY NOW ================= -->
+<!-- The four moments that turn "some day" into "today" (2026-10-21): it
+     started to hurt, a race is coming, new gear, a doubt. Each is its own way
+     into the app with its own ?goal=, so PostHog can say which moment brings
+     the people who pay. No countdowns, no "only 3 left": urgency here is the
+     athlete's own calendar, never one we invent. -->
+<section id="whynow" class="whynow on-dark nv nv-b0">
+  <div class="wrap">
+    <p class="eyebrow">Why now</p>
+    <h2 class="sec lit">Don't wait <span class="accent">six months</span></h2>
+    <div class="wn-grid">
+      <a class="wn-card" id="whyNowPain" href="/app?goal=pain">
+        <span class="wn-n">01</span>
+        <h3>It started to hurt</h3>
+        <p>Don't train through it for months. Check what loads it - today</p>
+        <span class="wn-go">Check now <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+      <a class="wn-card" id="whyNowRace" href="/app?goal=race">
+        <span class="wn-n">02</span>
+        <h3>Race day is on the calendar</h3>
+        <p>Fix it in training, not on the start line. Every week counts</p>
+        <span class="wn-go">Check now <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+      <a class="wn-card" id="whyNowGear" href="/app?goal=gear">
+        <span class="wn-n">03</span>
+        <h3>New bike, new shoes</h3>
+        <p>Your old setup doesn't carry over. Check before the first long one</p>
+        <span class="wn-go">Check now <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+      <a class="wn-card" id="whyNowDoubt" href="/app?goal=doubt">
+        <span class="wn-n">04</span>
+        <h3>Conflicting advice?</h3>
+        <p>Stop guessing and measure</p>
+        <span class="wn-go">Check now <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<!-- The closing band: the road at dawn behind it, a real report on the phone. -->
+<div class="cta-band has-photo">
+  <div class="wrap cta-grid">
+    <div class="cta-copy">
+    <h2 class="lit">Ready to see your<br><span class="accent">real form?</span></h2>
+    <a class="btn btn-accent btn-lg" id="ctaGo" href="/app">Analyze your form - free
+      <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <p class="mono-note">Free account · one full analysis</p>
+    <!-- The one link on this page that answers "what do I actually get"
+         without asking for an account first. -->
+    <p class="mono-note" style="margin-top:14px"><a href="/examples" style="color:rgba(255,255,255,.8);text-decoration:underline">See 4 real reports first</a></p>
+    <!-- The same three promises the app shows beside its upload button, and
+         the privacy policy makes in full. -->
+    <!-- "in the app": this page itself may load Meta's pixel, with consent
+         (services/ad_pixel.py); the app never does. -->
+    <p class="mono-note trust-note">Your video stays in Flapp: the AI sees only your numbers · clips auto-delete ·
+      no ad trackers in the app - <a href="/privacy">privacy policy</a></p>
+    </div>
+    <figure class="cta-shot">
+      <img src="media/v3/gen-phone.webp" width="900" height="1698" loading="lazy"
+           alt="A phone showing a real Flapp report: a rider on a trainer with the skeleton overlay and the score">
+    </figure>
+  </div>
+</div>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="wordmark" href="/"><span class="wm-tile"><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg></span>Flapp</a>
+        <p class="foot-tag">Side-view running &amp; cycling form analysis. Film it, measure it, fix it</p>
+        <a class="foot-mail" href="mailto:support@getflapp.com">support@getflapp.com</a>
+      </div>
+      <div class="foot-col">
+        <h4>Product</h4>
+        <a href="/examples">Sample reports</a>
+          <a href="/how-it-works">How it works</a>
+        <a href="/v3#pricing">Pricing</a>
+        <a href="/run">Running</a>
+        <a href="/coach">For coaches</a>
+        <a href="/app">Open the app</a>
+      </div>
+      <div class="foot-col">
+        <h4>Learn</h4>
+        <a href="/academy">Academy</a>
+        <a href="/changelog">What's new</a>
+      </div>
+      <div class="foot-col">
+        <h4>Legal</h4>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <!-- Reopens the ad-pixel choice (services/ad_pixel.py); kept only
+             while the pixel is on. -->
+        <!--ADPIXEL:ON--><a href="/privacy#ads" data-ad-settings>Ad settings</a><!--/ADPIXEL:ON-->
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© 2026 Flapp by Clariva. All rights reserved</span>
+      <span class="mono">MADE IN VANCOUVER · TESTED ON REAL LEGS</span>
+    </div>
+  </div>
+  <div class="foot-mega" aria-hidden="true">Flapp</div>
+</footer>
+
+<!--/BODY-->

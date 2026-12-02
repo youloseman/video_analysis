@@ -6580,7 +6580,7 @@ function renderCoachCard(){
   pill.classList.remove('hidden'); pill.lastChild.textContent='Coach';
   body.innerHTML=`<div class="coachform">
       <div><label for="coachName">Name on the report</label><input type="text" id="coachName" maxlength="60" placeholder="Coach Artur" value="${esc(COACH.name||'')}"></div>
-      <div><label for="coachTag">One line under it</label><input type="text" id="coachTag" maxlength="120" placeholder="UESCA-certified · Nanaimo, BC" value="${esc(COACH.tagline||'')}"></div>
+      <div><label for="coachTag">One line under it</label><input type="text" id="coachTag" maxlength="120" placeholder="UESCA-certified · Vancouver, BC" value="${esc(COACH.tagline||'')}"></div>
       <div><label>Mark</label><div class="coachlogo">
         ${COACH.logo?`<img src="${COACH.logo}" alt="Your mark">`:''}
         <input type="file" id="coachLogoFile" accept="image/png,image/jpeg,image/webp" class="visually-hidden">

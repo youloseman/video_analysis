@@ -21,7 +21,9 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 
-LANDING = Path(__file__).resolve().parents[1] / "app" / "static" / "landing.html"
+# The landing v3 draft (landing-v3.html) is the landing this menu follows; it
+# replaces landing.html when it ships (2026-11-30).
+LANDING = Path(__file__).resolve().parents[1] / "app" / "static" / "landing-v3.html"
 
 
 @pytest.fixture(scope="module")

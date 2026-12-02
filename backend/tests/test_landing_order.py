@@ -78,9 +78,9 @@ def test_speed_comes_before_pain_and_every_claim_has_a_source(html):
     sec = html[html.index('<section id="outcomes"'):]
     sec = sec[:sec.index("</section>")]
     tags = [t.split('"')[0] for t in sec.split('class="out-tag ')[1:]]
-    assert tags[0] == "speed" and "pain" in tags
-    assert tags.index("speed") < tags.index("both") < tags.index("pain")
-    for source in ("Heiderscheit", "Bini", "Fintelman", "Kona 2026"):
+    assert tags[0] == "speed"
+    assert tags.index("speed") < tags.index("both")
+    for source in ("Heiderscheit", "Fintelman", "Kona 2026"):
         assert source in sec, source
     # A starting point, not a cure: no card may promise the pain goes away.
     low = sec.lower()

@@ -1,0 +1,396 @@
+<!-- The coach page (/coach). Not a whole document: main.py serves it inside
+     landing-v3.html, swapping that page's HEAD and BODY regions for these two,
+     so both pages share one set of styles and scripts. "/v3" links become "/"
+     when v3 replaces the live landing. -->
+<!--HEAD-->
+<title>Flapp Coach - Your whole squad, one screen</title>
+<meta name="description" content="For coaches and bike fitters: every athlete's position measured from a phone clip, drag measured per setup, one change at a time, reports out under your name.">
+<link rel="canonical" href="/coach">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Flapp">
+<meta property="og:title" content="Flapp Coach - Your whole squad, one screen">
+<meta property="og:description" content="Every athlete's position measured from a phone clip, drag measured per setup, one change at a time.">
+<meta property="og:image" content="/og-image.png">
+<meta property="og:url" content="/coach">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Flapp Coach - Your whole squad, one screen">
+<meta name="twitter:description" content="Every athlete's position measured from a phone clip, drag measured per setup, one change at a time.">
+<meta name="twitter:image" content="/og-image.png">
+<!--/HEAD-->
+<!--BODY-->
+<!-- ================= NAV ================= -->
+<nav class="nav" id="nav" aria-label="Main">
+  <div class="nav-inner">
+    <a class="wordmark" href="/v3"><span class="wm-tile"><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg></span>Flapp</a>
+    <div class="nav-links">
+      <a href="#coaches">The board</a>
+      <a href="#fit">Aero fit</a>
+      <a href="#aero">Calculator</a>
+      <a href="#plan">Coach plan</a>
+      <a href="/v3">For athletes</a>
+      <a href="/academy">Academy</a>
+    </div>
+    <div class="nav-cta">
+      <a class="login" id="navLogin" href="/app#login">Log in</a>
+      <button class="nav-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navMenu">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="b1" d="M3 6h14"/><path class="b2" d="M3 10h14"/><path class="b3" d="M3 14h14"/></svg>
+      </button>
+      <a class="btn btn-accent" id="navGo" href="/app?goal=coach">Open the coach area</a>
+    </div>
+  </div>
+  <div class="nav-menu" id="navMenu" hidden>
+    <a href="#coaches">The board</a><a href="#fit">Aero fit</a><a href="#aero">Calculator</a><a href="#plan">Coach plan</a><a href="/v3">For athletes</a><a href="/academy">Academy</a><a href="/app#login">Log in</a>
+  </div>
+</nav>
+
+<!-- ================= FOR COACHES (draft 2026-11-16, scroll scene) ================= -->
+<!-- The framing is a pilot coach's own (John Bye's letter to his team, 2026-11-12):
+     position measured, drag measured by the coach, every change proven, one
+     change at a time. CLOSE TO HIS WORDING, ask him before these go public:
+     "Every change, proven", "This position, this number", "The software
+     measures. The coaching is still...", "You, with better instruments",
+     "no pretty positions that test slow", "If the number improved, the change
+     stays...", and the quote, which is his sentence verbatim.
+     The coach area as a board the camera moves over: wide, in on the review
+     list, in on one athlete's row, a clip opened with the coach's note, out on
+     the plan. Drawn in this page's own language rather than screenshotted; the
+     readings are the app's own on a demo squad (made-up names on generated athletes, each number the live analyzer's reading of that picture; scratchpad g37 probe.py),
+     and the phone shows the real report page. -->
+<section id="coaches" class="dk cs nv">
+  <div class="scene cs-scene" data-scene data-steps=".cs-step" id="csScene">
+    <div class="pin">
+      <figure class="cs-frame" id="csFrame" aria-label="A coach's Squad board: five athletes with their latest clip, key angles, measured CdA and score, a list of clips to review ordered by race date, and one clip opened with Flapp's draft of the report, edited by the coach and approved">
+        <div class="cs-screen" id="csScreen"><div class="cs-cam" id="csCam">
+<div class="cs-board" id="csBoard" aria-hidden="true"><div class="cb-side"><p class="cb-wm"><span class="wm-tile"><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg></span>Flapp</p><p class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 5.6M18 14c2 .7 3 2.6 3 6"/></svg>Squad</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg>Progress</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>History</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5v16h4M15 4h4v16h-4"/></svg>Compare</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9l2 7"/></svg>Profiles</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/></svg>Athletes</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v5h16v-5"/></svg>Upload several clips</p><p class="cb-an"><i></i>Analyze</p><div class="cb-sfoot"><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12 12 3h8v8l-9 9z"/><circle cx="16" cy="8" r="1.4"/></svg>Pricing</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z"/></svg>Academy</p><span>Coach<em>alex</em></span></div></div><div class="cb-main">
+  <div class="cb-head"><div><i><b></b>Monday, November 16</i><b>Squad</b></div>
+    <p class="cb-pills"><span class="on">Everyone <i>5</i></span><span>Long course <i>2</i></span><span>Run group <i>2</i></span></p>
+    <em class="cb-act">Analyze a clip</em></div>
+  <div class="cb-tiles">
+    <div><b>5</b><i>Athletes</i></div><div class="hot"><b>4</b><i>To review</i></div><div><b>6</b><i>Clips · 30 days</i></div><div><b>2</b><i>Races this month</i></div>
+    <div class="cb-ways"><i>How the clips came in</i><p><span><b>1</b> their own account</span><span><b>2</b> your link</span><span><b>3</b> your camera</span></p></div>
+  </div>
+  <div class="cb-panel cb-review"><h4>To review <i>4</i></h4>
+    <div class="cb-item"><img src="media/v3/cs-t-jonas.webp" width="288" height="216" alt="" loading="lazy"><p><b>Jonas Weber</b><span>ride · yesterday</span></p><em class="hot">5 days</em></div><div class="cb-item"><img src="media/v3/cs-t-priya.webp" width="288" height="216" alt="" loading="lazy"><p><b>Priya Nair</b><span>run · today</span></p><em class="warm">19 days</em></div><div class="cb-item"><img src="media/v3/cs-t-tom.webp" width="288" height="216" alt="" loading="lazy"><p><b>Tom Reid</b><span>run · Nov 13</span></p><em class="">24 weeks</em></div><div class="cb-item"><img src="media/v3/cs-t-maya.webp" width="288" height="216" alt="" loading="lazy"><p><b>Maya Chen</b><span>ride · Nov 14</span></p><em class="">20 weeks</em></div>
+  </div>
+  <div class="cb-panel cb-attn"><h4>Needs attention</h4>
+    <p><b>Jonas Weber</b> knee 82° at the top, outside its range</p><p><b>Tom Reid</b> hip 129° at contact, outside its range</p><p><b>Tom Reid</b> trunk 12° forward, at the edge</p></div>
+  <div class="cb-panel cb-kona"><h4>Against the Kona pros <i>Maya's trunk</i></h4>
+    <div class="cb-k"><span>Oct 13</span><i class="cb-kbar"><i class="all"></i><i class="mid"></i><i class="med"></i><i class="you" style="left:98.5%"></i></i><b>30°</b></div><div class="cb-k"><span>Nov 14</span><i class="cb-kbar"><i class="all"></i><i class="mid"></i><i class="med"></i><i class="you" style="left:59.5%"></i></i><b>22°</b></div>
+  </div>
+  <div class="cb-panel cb-table">
+    <div class="cb-th"><span style="left:126px">Athlete</span><span style="left:336px">Key readings · change since last clip</span><span style="left:672px">CdA</span><span style="right:22px">Score</span></div>
+    <div class="cb-row new" data-k="jonas" style="top:36px;height:120px"><img src="media/v3/cs-t-jonas.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Jonas Weber</b><span>TT · race week</span><span class="cb-race hot">Ironman Arizona · 5 days</span></div><div class="cb-rds"><span class="cb-rd bad"><i>Knee TDC</i><b>82.3°</b></span><span class="cb-rd "><i>Trunk</i><b>22.4°</b></span><span class="cb-rd "><i>Hip TDC</i><b>57.9°</b></span></div><div class="cb-cda"><i>Field test</i><b>0.238</b></div><b class="cb-sc">89</b></div><div class="cb-row new" data-k="priya" style="top:156px;height:120px"><img src="media/v3/cs-t-priya.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Priya Nair</b><u>linked</u><span>Run · her own account</span><span class="cb-race warm">Victoria Half · 19 days</span></div><div class="cb-rds"><span class="cb-rd "><i>Shin</i><b>−5.0°</b></span><span class="cb-rd "><i>Knee</i><b>156.7°</b></span><span class="cb-rd warn"><i>Trunk</i><b>−3.0°</b></span></div><div class="cb-cda"><s>-</s></div><b class="cb-sc">99</b></div><div class="cb-row new" data-k="maya" style="top:276px;height:120px"><img src="media/v3/cs-t-maya.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Maya Chen</b><span>TT · lower since Oct 13</span><span class="cb-race ">70.3 Oceanside · 20 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Knee TDC</i><b>71.4°</b><em>▼6</em></span><span class="cb-rd "><i>Trunk</i><b>21.9°</b><em>▼8</em></span><span class="cb-rd "><i>Hip TDC</i><b>57.4°</b><em>▼10</em></span></div><div class="cb-cda"><i>Field test</i><b>0.249</b></div><b class="cb-sc">99</b></div><div class="cb-row" data-k="sam" style="top:396px;height:120px"><img src="media/v3/cs-t-sam.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Sam Okafor</b><span>Road · first gran fondo</span><span class="cb-race ">Whistler Gran Fondo · 43 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Trunk</i><b>37.3°</b></span><span class="cb-rd "><i>Elbow</i><b>149.7°</b></span><span class="cb-rd "><i>Shoulder</i><b>73.2°</b></span></div><div class="cb-cda"><s>-</s></div><b class="cb-sc">100</b></div><div class="cb-row new" data-k="tom" style="top:516px;height:120px"><img src="media/v3/cs-t-tom.webp" width="288" height="216" alt="" loading="lazy"><div class="cb-who"><b>Tom Reid</b><span>Run · back from a knee niggle</span><span class="cb-race ">Vancouver Marathon · 24 weeks</span></div><div class="cb-rds"><span class="cb-rd "><i>Shin</i><b>−8.1°</b></span><span class="cb-rd bad"><i>Hip</i><b>129.1°</b></span><span class="cb-rd warn"><i>Trunk</i><b>11.8°</b></span></div><div class="cb-cda"><s>-</s></div><b class="cb-sc">89</b></div>
+  </div>
+  <div class="cs-setups">
+    <div class="st-head"><div><b>Maya Chen</b><i>X-Lab TT · setup log · same test road · one change at a time</i></div><em>70.3 Oceanside · 20 weeks</em></div>
+    <div class="st-pair">
+      <div class="st-card"><p class="st-tag">Setup 1 · Oct 13</p><img src="media/v3/cs-set-a.webp" width="760" height="600" alt="" loading="lazy">
+        <p class="st-what">Riding tall</p>
+        <div class="st-rds"><span class="bad"><i>Knee TDC</i><b>77.5°</b></span><span class="bad"><i>Trunk</i><b>29.7°</b></span><span class="bad"><i>Hip TDC</i><b>67.4°</b></span></div>
+        <div class="st-cda"><i>Field test CdA</i><b>0.268</b></div></div>
+      <div class="st-change"><i>one change</i><b>Chest down,<br>head in</b><svg viewBox="0 0 60 16"><path d="M0 8h54M46 2l8 6-8 6"/></svg></div>
+      <div class="st-card now"><p class="st-tag">Setup 2 · Nov 14</p><img src="media/v3/cs-set-b.webp" width="760" height="600" alt="" loading="lazy">
+        <p class="st-what">Chest down, head in</p>
+        <div class="st-rds"><span><i>Knee TDC</i><b>71.4°</b><em>▼6</em></span><span><i>Trunk</i><b>21.9°</b><em>▼8</em></span><span><i>Hip TDC</i><b>57.4°</b><em>▼10</em></span></div>
+        <div class="st-cda good"><i>Field test CdA</i><em>−0.019 · −7%</em><b>0.249</b></div></div>
+    </div>
+    <div class="st-next"><span><i>What the photo shows</i>Trunk 8° lower, and the hip closed 10° at the top, now inside its range</span><span><i>Next test</i>Hold it for 2 hours on the trainer. Film again after</span></div>
+  </div>
+  <div class="cs-detail">
+    <img class="cd-clip" src="media/v3/cs-clip-tom.webp" width="720" height="1280" alt="" loading="lazy">
+    <div class="cd-col">
+      <div class="cd-head"><div><b>Tom Reid</b><i>Run · at contact · filmed Nov 13</i></div><svg class="cb-ring" viewBox="0 0 54 54" width="64" height="64"><circle cx="27" cy="27" r="22"/><circle class="v ok" cx="27" cy="27" r="22" style="stroke-dasharray:123.0 138.2"/><text x="27" y="32.5">89</text></svg></div>
+      <h5>1 outside range · 1 at the edge</h5>
+      <div class="cd-fl bad"><span>Hip</span><b>129°</b><i class="cb-bar"><i class="band" style="left:40.0%;width:38.6%"></i><i class="mk bad" style="left:27.3%"></i></i><i>138–165°</i></div>
+      <div class="cd-fl warn"><span>Trunk</span><b>12°</b><i class="cb-bar"><i class="band" style="left:22.9%;width:34.3%"></i><i class="mk warn" style="left:63.4%"></i></i><i>−2 to 10°</i></div>
+      <h5>Flapp's draft · you change the words</h5>
+      <div class="cd-note"><svg class="cb-logo" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#17335F"/><path d="M10 34 24 11l14 23h-7L24 22l-7 12z" fill="#fff"/><rect x="10" y="37" width="28" height="3" fill="#F1553F"/></svg><p><b>Alex Rivers</b>
+        <span class="tl" style="--k:0">Tom, at contact your hip is at 129°,</span>
+        <span class="tl" style="--k:1">under the 138–165° band, and you lean</span>
+        <span class="tl" style="--k:2">12° forward. Run a little taller and</span>
+        <span class="tl" style="--k:3">land under your hip, then film again</span></p></div>
+      <div class="cd-send"><span class="snd">Approve and send</span><span class="snt">Sent · under your logo</span></div>
+    </div>
+    <div class="cd-phone"><img src="media/v3/coach-report.webp" width="780" height="1320" alt="" loading="lazy"></div>
+  </div>
+</div></div>
+        </div></div>
+      </figure>
+      <!-- Phones (up to 640 px): the laptop's board is 3 px type there, so each
+           step shows one fragment of it at reading size instead. Same demo squad,
+           same readings as the board above. -->
+      <div class="cs-mob" aria-hidden="true">
+        <div class="cm" data-s="0"><div class="cm-h"><div><b>Squad</b><i>5 athletes · 4 to review</i></div><em class="cm-n">Score</em></div>
+          <div class="cm-r"><img src="media/v3/cs-t-jonas.webp" width="288" height="216" alt="" loading="lazy"><p><b>Jonas Weber</b><span>TT · Ironman Arizona · 5 days</span></p><em class="cm-sc">89</em></div><div class="cm-r"><img src="media/v3/cs-t-priya.webp" width="288" height="216" alt="" loading="lazy"><p><b>Priya Nair</b><span>Run · Victoria Half · 19 days</span></p><em class="cm-sc">99</em></div><div class="cm-r"><img src="media/v3/cs-t-maya.webp" width="288" height="216" alt="" loading="lazy"><p><b>Maya Chen</b><span>TT · 70.3 Oceanside · 20 weeks</span></p><em class="cm-sc">99</em></div><div class="cm-r"><img src="media/v3/cs-t-sam.webp" width="288" height="216" alt="" loading="lazy"><p><b>Sam Okafor</b><span>Road · Gran Fondo · 43 weeks</span></p><em class="cm-sc">100</em></div><div class="cm-r"><img src="media/v3/cs-t-tom.webp" width="288" height="216" alt="" loading="lazy"><p><b>Tom Reid</b><span>Run · Vancouver Marathon · 24 weeks</span></p><em class="cm-sc">89</em></div></div>
+        <div class="cm" data-s="1"><div class="cm-h"><div><b>To review</b><i>new clips, closest race first</i></div><em class="cm-n">4</em></div>
+          <div class="cm-r"><img src="media/v3/cs-t-jonas.webp" width="288" height="216" alt="" loading="lazy"><p><b>Jonas Weber</b><span>ride · yesterday</span></p><em class="cm-d hot">5 days</em></div><div class="cm-r"><img src="media/v3/cs-t-priya.webp" width="288" height="216" alt="" loading="lazy"><p><b>Priya Nair</b><span>run · today</span></p><em class="cm-d warm">19 days</em></div><div class="cm-r"><img src="media/v3/cs-t-tom.webp" width="288" height="216" alt="" loading="lazy"><p><b>Tom Reid</b><span>run · Nov 13</span></p><em class="cm-d">24 weeks</em></div><div class="cm-r"><img src="media/v3/cs-t-maya.webp" width="288" height="216" alt="" loading="lazy"><p><b>Maya Chen</b><span>ride · Nov 14</span></p><em class="cm-d">20 weeks</em></div></div>
+        <div class="cm" data-s="2"><div class="cm-h"><div><b>Maya Chen</b><i>X-Lab TT · setup log · same test road</i></div></div>
+          <div class="cm-set"><img src="media/v3/cs-set-a.webp" width="760" height="600" alt="" loading="lazy"><div><p class="cm-tag">Setup 1 · Oct 13</p><p class="cm-what">Riding tall</p>
+            <p class="cm-rd bad">Knee TDC<b>77.5°</b></p><p class="cm-rd bad">Trunk<b>29.7°</b></p><p class="cm-rd bad">Hip TDC<b>67.4°</b></p>
+            <p class="cm-cda">Field test CdA<b>0.268</b></p></div></div>
+          <div class="cm-chg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6"/></svg><i>one change</i><b>Chest down, head in</b></div>
+          <div class="cm-set now"><img src="media/v3/cs-set-b.webp" width="760" height="600" alt="" loading="lazy"><div><p class="cm-tag">Setup 2 · Nov 14</p><p class="cm-what">Chest down, head in</p>
+            <p class="cm-rd">Knee TDC<b>71.4°<em>▼6</em></b></p><p class="cm-rd">Trunk<b>21.9°<em>▼8</em></b></p><p class="cm-rd">Hip TDC<b>57.4°<em>▼10</em></b></p>
+            <p class="cm-cda">Field test CdA<b>0.249</b></p><p class="cm-gain">−0.019 · −7%</p></div></div></div>
+        <div class="cm" data-s="3"><div class="cm-h"><img src="media/v3/cs-t-tom.webp" width="288" height="216" alt="" loading="lazy"><div><b>Tom Reid</b><i>Run · at contact · filmed Nov 13</i></div>
+            <svg class="cm-ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22"/><circle class="v ok" cx="27" cy="27" r="22" stroke-dasharray="123.0 138.2"/><text x="27" y="32">89</text></svg></div>
+          <p class="cm-h5">1 outside range · 1 at the edge</p>
+          <div class="cm-fl bad"><span>Hip</span><b>129°</b><i class="cm-bar"><i class="band" style="left:40.0%;width:38.6%"></i><i class="mk" style="left:27.3%"></i></i><i>138–165°</i></div>
+          <div class="cm-fl warn"><span>Trunk</span><b>12°</b><i class="cm-bar"><i class="band" style="left:22.9%;width:34.3%"></i><i class="mk warn" style="left:63.4%"></i></i><i>−2 to 10°</i></div>
+          <p class="cm-h5">Flapp's draft · you change the words</p>
+          <div class="cm-note"><svg class="cm-logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#17335F"/><path d="M10 34 24 11l14 23h-7L24 22l-7 12z" fill="#fff"/><rect x="10" y="37" width="28" height="3" fill="#F1553F"/></svg><p><b>Alex Rivers</b>Tom, at contact your hip is at 129°, under the 138–165° band, and you lean 12° forward. Run a little taller and land under your hip, then film again</p></div>
+          <p class="cm-sent">✓ Sent · under your logo</p></div>
+        <div class="cm" data-s="4"><div class="cm-h"><div><b>Squad</b><i>5 athletes · 4 to review</i></div><em class="cm-n">Score</em></div>
+          <div class="cm-r"><img src="media/v3/cs-t-jonas.webp" width="288" height="216" alt="" loading="lazy"><p><b>Jonas Weber</b><span>TT · Ironman Arizona · 5 days</span></p><em class="cm-sc">89</em></div><div class="cm-r"><img src="media/v3/cs-t-priya.webp" width="288" height="216" alt="" loading="lazy"><p><b>Priya Nair</b><span>Run · Victoria Half · 19 days</span></p><em class="cm-sc">99</em></div><div class="cm-r"><img src="media/v3/cs-t-maya.webp" width="288" height="216" alt="" loading="lazy"><p><b>Maya Chen</b><span>TT · 70.3 Oceanside · 20 weeks</span></p><em class="cm-sc">99</em></div><div class="cm-r"><img src="media/v3/cs-t-sam.webp" width="288" height="216" alt="" loading="lazy"><p><b>Sam Okafor</b><span>Road · Gran Fondo · 43 weeks</span></p><em class="cm-sc">100</em></div><div class="cm-r"><img src="media/v3/cs-t-tom.webp" width="288" height="216" alt="" loading="lazy"><p><b>Tom Reid</b><span>Run · Vancouver Marathon · 24 weeks</span></p><em class="cm-sc">89</em></div></div>
+        
+      </div>
+      <div class="cs-txt">
+        <div class="cs-step on"><p class="kick"><b class="cs-new">New</b>For coaches and bike fitters</p><h2 class="h">Every change,<br><span class="accent">proven</span></h2><p class="ln">Their position, measured. Their drag, measured by you. One change at a time, for everyone you coach</p></div>
+        <div class="cs-step"><p class="kick">Data now</p><div class="big">5 days</div><p class="ln">to Jonas's race. His new clip is first in your list</p></div>
+        <div class="cs-step"><p class="kick">Data over time</p><div class="big">−0.019</div><p class="ln">This position, this number. One change between Maya's two setups, so you know what moved it: trunk 8° lower, the hip back inside its range</p><p class="cs-src">CdA from your own field test, logged per setup</p></div>
+        <div class="cs-step"><p class="kick">To the athlete</p><div class="big">Sent</div><p class="ln">Flapp drafts the report. You change the words, never the numbers, and approve it. It goes out under your name</p></div>
+        <div class="cs-step"><p class="kick">Coach plan</p><div class="big"><!--COACH-YM-BIG--><small>/mo</small></div><p class="ln">Billed yearly as <!--COACH-Y-->, <!--COACH-PCY--> a client. Athletes on their own plan link in and don't use a seat</p>
+          <div class="tail"><a class="btn btn-accent" id="coachAreaGo" href="/app?goal=coach">Open the coach area</a><a class="plain" href="#plan">What's in the plan</a></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap cs-after">
+    <div class="cs-mhead cs-tools"><div><p class="kick">The coach area</p><h3 class="h">Built for how<br>you <span class="accent">coach</span></h3></div></div>
+    <div class="bento cs-bento">
+      <article class="bt cs-cam" data-tab="bike">
+        <p class="bt-k1">Your bar for a usable clip</p>
+        <h3>GO or NO-GO, live in the camera</h3>
+        <!-- The app's own camera (origin/main), upright, on a fake feed made from
+             Artur's Gemini garage frame: three distances, the whole bike in frame each
+             time. The pill is the app's live verdict on that feed: 181 px Move closer,
+             248 px A bit closer, 344 px Go (bike bars 200 / 300). Scratchpad g39. -->
+        <!-- Run (2026-11-29): the same app camera on Artur's Gemini studio runner
+             (upload/hero_gen d60fbs), edges extended into a portrait feed; the app's own
+             verdicts at 181 px Move closer, 260 px A bit closer, 383 px Go (run bars
+             200 / 300). Scratchpad g55/runframes.py + cam_run.py. -->
+        <div class="phn phn-cam" aria-hidden="true">
+          <img class="c0" data-s="bike" src="media/v3/cam-far.webp" alt="" loading="lazy" width="540" height="1169">
+          <img class="c1" data-s="bike" src="media/v3/cam-mid.webp" alt="" loading="lazy" width="540" height="1169">
+          <img class="c2" data-s="bike" src="media/v3/cam-go.webp" alt="" loading="lazy" width="540" height="1169">
+          <img class="c0" data-s="run" src="media/v3/cam-run-far.webp" alt="" loading="lazy" width="540" height="1169">
+          <img class="c1" data-s="run" src="media/v3/cam-run-mid.webp" alt="" loading="lazy" width="540" height="1169">
+          <img class="c2" data-s="run" src="media/v3/cam-run-go.webp" alt="" loading="lazy" width="540" height="1169">
+        </div>
+        <div class="cs-tabs" role="tablist" aria-label="The camera, by sport"><button type="button" role="tab" data-t="bike" class="on" aria-selected="true">Bike</button><button type="button" role="tab" data-t="run" aria-selected="false">Run</button></div>
+      </article>
+      <article class="bt cs-mkc">
+        <p class="bt-k1">Your name on it</p>
+        <h3>Your mark, your words</h3>
+        <div class="cs-mk" aria-hidden="true">
+          <div class="mk-pdf"><div class="mk-hd"><svg class="cb-logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#17335F"/><path d="M10 34 24 11l14 23h-7L24 22l-7 12z" fill="#fff"/><rect x="10" y="37" width="28" height="3" fill="#F1553F"/></svg><span><b>Alex Rivers</b>Rivers Endurance · demo</span></div>
+            <div class="mk-sc"><span class="mk-ring">89</span><span><i></i><i></i><i class="s"></i></span></div>
+            <p class="mk-note"><em>Coach note</em>Land under your hips. Quiet upper body<span class="mk-add">. Soften the elbows</span></p>
+            <span class="mk-file" aria-label="PDF">PDF</span></div>
+          <ul class="mk-cues"><li class="on">Land under your hips</li><li class="on">Quiet upper body</li><li class="tap">Soften the elbows<svg class="mk-hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v4c0 3.6-2.4 6-6 6h-1.2c-1.7 0-3.1-.8-4-2.1L4.6 15.6a1.5 1.5 0 0 1 2.4-1.8L9 15.5"/></svg></li><li>Relax the shoulders</li></ul>
+        </div>
+      </article>
+      <article class="bt cs-dpc">
+        <p class="bt-k1">A whole session</p>
+        <h3>One upload, the whole session</h3>
+        <div class="cs-drop" aria-hidden="true">
+          <div class="dp-zone"><svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v5h16v-5"/></svg>Drop every clip at once</div>
+          <svg class="dp-fan" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M150 0 C150 18 50 12 50 30M150 0V30M150 0 C150 18 250 12 250 30"/></svg>
+          <div class="dp-clips">
+            <figure class="done"><img src="media/v3/cs-t-priya.webp" alt="" loading="lazy" width="288" height="216"><figcaption>Run</figcaption><i></i></figure>
+            <figure class="done"><img src="media/v3/cs-t-maya.webp" alt="" loading="lazy" width="288" height="216"><figcaption>TT</figcaption><i></i></figure>
+            <figure class="run"><img src="media/v3/cs-t-sam.webp" alt="" loading="lazy" width="288" height="216"><figcaption>Road</figcaption><i></i></figure>
+          </div>
+        </div>
+      </article>
+      <article class="bt bt-navy cs-ph" data-tab="home">
+        <p class="bt-k1">In your pocket</p>
+        <h3>The Squad on your phone</h3>
+        <!-- Real screenshots of the coach app at 390 px (origin/main) with the board's
+             demo squad saved through the app itself. Scratchpad g39/pocket.py. -->
+        <div class="phn phn-app" aria-hidden="true"><img data-s="home" src="media/v3/app-home.webp" alt="" loading="lazy" width="540" height="1169"><img data-s="history" src="media/v3/app-history.webp" alt="" loading="lazy" width="540" height="1169"><img data-s="analyze" src="media/v3/app-analyze.webp" alt="" loading="lazy" width="540" height="1169"><img data-s="compare" src="media/v3/app-compare.webp" alt="" loading="lazy" width="540" height="1169"><img data-s="more" src="media/v3/app-more.webp" alt="" loading="lazy" width="540" height="1169"></div>
+        <div class="cs-tabs" role="tablist" aria-label="The coach app, tab by tab"><button type="button" role="tab" data-t="home" class="on" aria-selected="true">Squad</button><button type="button" role="tab" data-t="history" aria-selected="false">History</button><button type="button" role="tab" data-t="analyze" aria-selected="false">Analyze</button><button type="button" role="tab" data-t="compare" aria-selected="false">Compare</button><button type="button" role="tab" data-t="more" aria-selected="false">More</button></div>
+      </article>
+    </div>
+    <p class="src">Board shown with a demo squad</p>
+    <!-- QUOTE SLOT, empty on purpose: one real pilot coach, name and club (e.g.
+         John Bye, RMTC), his own words. Not written, not shown without his OK
+         through Artur. Markup when it comes:
+         <blockquote class="cs-quote"><p><span class="q1">...</span></p><footer>John Bye · RMTC</footer></blockquote> -->
+    <script>
+    /* phones: each fragment scaled to the room above the words, never cut */
+    (function(){
+      var m=document.querySelector('.cs-mob'); if(!m) return;
+      function fit(){ var H=m.clientHeight; if(!H) return;
+        [].forEach.call(m.querySelectorAll('.cm'),function(c){ c.style.setProperty('--cms',Math.min(1,H/c.offsetHeight).toFixed(3)); }); }
+      addEventListener('resize',fit); addEventListener('load',fit); fit();
+    })();
+    /* the two phones: a tab turns the screen; it turns by itself until someone clicks
+       (the app tab by tab, the camera sport by sport after one far-to-GO walk) */
+    [['.cs-ph',2600],['.cs-cam[data-tab]',9000]].forEach(function(cfg){
+      var c=document.querySelector(cfg[0]); if(!c) return;
+      var bs=[].slice.call(c.querySelectorAll('.cs-tabs button')), keys=bs.map(function(b){ return b.dataset.t; }), auto=null;
+      function show(k){ c.dataset.tab=k; bs.forEach(function(b){ var on=b.dataset.t===k; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); }); }
+      bs.forEach(function(b){ b.addEventListener('click',function(){ if(auto){ clearInterval(auto); auto=null; } show(b.dataset.t); }); });
+      if(!matchMedia('(prefers-reduced-motion:reduce)').matches && 'IntersectionObserver' in window){
+        new IntersectionObserver(function(es){ es.forEach(function(e){
+          if(e.isIntersecting && auto===null && !c.dataset.clicked){ auto=setInterval(function(){ show(keys[(keys.indexOf(c.dataset.tab)+1)%keys.length]); },cfg[1]); }
+          else if(!e.isIntersecting && auto){ clearInterval(auto); auto=null; }
+        }); },{threshold:.5}).observe(c);
+        bs.forEach(function(b){ b.addEventListener('click',function(){ c.dataset.clicked='1'; }); });
+      }
+    });
+    </script>
+  </div>
+</section>
+
+<!-- ================= FOR BIKE FITTERS ================= -->
+<!-- The client's fit report, before and after (Artur 2026-11-29). Two frames of
+     Artur's own generated rider (g50/season-1, -5: same bike, same trainer, same
+     camera), read in full by origin/main 985f1c1 with the joint points Artur
+     checked by hand (fit point-check artifact; the app's own Adjust-joints
+     recompute, moved points ringed); scratchpad g54/remeasure.py + patch_table.py.
+     Pictures: CHIPSTYLE=g56/chipstyle.py NOTITLE=1 KH=1.1, chips 1.15x (before:
+     g54/remeasure_big.py, after: g56/read.py b1) - same numbers, all eight chips, the
+     hero's dark see-through chips so the pose shows (Artur 2026-11-30), no corner title.
+     Hip, knee, ankle: the app grades none of them on a photo (phase_dependent), so the
+     table shows them with no range.
+     AFTER replaced 2026-11-30 (Artur: on season-5 / p2 the foot is off the pedal): his
+     second Gemini set, b1, foot on the crank, aligned into the same window (g56/mk.py),
+     read by runred with AUTO points (not hand-checked yet), g56/read.py; table: before
+     = g54/fit2.json, after = g56/reads.json b1.
+     No fitter's note (Artur 2026-11-29: not needed). -->
+<section id="fit" class="dk">
+  <div class="wrap cs-after fit-wrap">
+    <div class="cs-mhead fit-head"><div><p class="kick">For bike fitters</p><h3 class="h">The aero fit,<br>on <span class="accent">paper</span></h3></div>
+      <p class="ln">Film your client on the aero bars before and after, on the same trainer. Flapp reads both frames and sets them side by side, in a report that leaves under your name</p></div>
+    <figure class="fr" aria-label="A fit report from a bike fitter to a client: the same rider on the same bike before and after the session, Flapp's readings side by side with their ranges">
+      <div class="fr-head"><svg class="fr-logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#111418"/><path d="M12.5 14.5h23" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="2 3" stroke-linecap="round"/><path d="M12.5 14.5L22 34.5L35.5 14.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="34.5" r="6.5" fill="#111418" stroke="#FF6B3D" stroke-width="2.8"/><circle cx="22" cy="34.5" r="1.8" fill="#FF6B3D"/><circle cx="12.5" cy="14.5" r="3.2" fill="#FF6B3D"/><circle cx="35.5" cy="14.5" r="3.2" fill="#FF6B3D"/></svg><p class="fr-brand"><b>KAI MORGAN</b><i>Bike Fit Studio</i></p><em>Aero fit · Nov 20<span class="fr-demo">Demo</span></em></div>
+      <div class="fr-pair">
+        <figure class="fr-ph"><figcaption><b>Before</b><span>09:40</span></figcaption><img src="media/v3/fit-before.webp" width="1200" height="933" alt="" loading="lazy"></figure>
+        <figure class="fr-ph now"><figcaption><b>After</b><span>11:05</span></figcaption><img src="media/v3/fit-after.webp" width="1200" height="933" alt="" loading="lazy"></figure>
+      </div>
+      <div class="fr-ib-wrap"><table class="fr-ib"><thead><tr class="grp"><th></th><th colspan="3">Aero fit</th><th colspan="2" class="ref">Reference</th></tr><tr><th>Reading <span class="u">degrees unless noted</span></th><th class="n">Before</th><th class="n">After</th><th class="n">Change</th><th class="n ref">Optimal<sup>*</sup></th><th class="n ref">Kona pros<sup>**</sup></th></tr></thead><tbody><tr><th>Elbow</th><td class="n"><i class="rag bad"></i>114.8</td><td class="n"><i class="rag good"></i>94.1</td><td class="n d">(20.7)</td><td class="n ref">75–110</td><td class="n ref">76–88</td></tr><tr><th>Forearm tilt</th><td class="n"><i class="rag warn"></i>4.8</td><td class="n"><i class="rag good"></i>14.3</td><td class="n d">9.5</td><td class="n ref">5–30</td><td class="n ref">23–28</td></tr><tr><th>Trunk<sup>†</sup></th><td class="n"><i class="rag bad"></i>31.6</td><td class="n"><i class="rag warn"></i>13.6</td><td class="n d">(18.0)</td><td class="n ref">20–25</td><td class="n ref">19–22</td></tr><tr><th>Helmet above back <span class="u">% of torso</span></th><td class="n"><i class="rag warn"></i>+31</td><td class="n"><i class="rag good"></i>+14</td><td class="n d">(17)</td><td class="n ref">up to 23</td><td class="n ref">14–21</td></tr><tr><th>Shoulder</th><td class="n"><i class="rag good"></i>88.0</td><td class="n"><i class="rag good"></i>94.8</td><td class="n d">6.8</td><td class="n ref">80–105</td><td class="n ref">83–92</td></tr><tr class="lg"><th>Hip<sup>‡</sup></th><td class="n">88.5</td><td class="n">79.1</td><td class="n d">(9.4)</td><td class="n ref">-</td><td class="n ref">-</td></tr><tr><th>Knee<sup>‡</sup></th><td class="n">117.8</td><td class="n">117.4</td><td class="n d">(0.4)</td><td class="n ref">-</td><td class="n ref">-</td></tr><tr><th>Ankle<sup>‡</sup></th><td class="n">124.6</td><td class="n">111.3</td><td class="n d">(13.3)</td><td class="n ref">-</td><td class="n ref">-</td></tr></tbody><tfoot><tr class="tot"><th>Flapp score <span class="u">/100</span></th><td class="n"><i class="rag warn"></i>82<span class="fr-g"> Good</span></td><td class="n"><i class="rag good"></i>95<span class="fr-g"> Excellent</span></td><td class="n d">13</td><td class="n ref">90+</td><td class="n ref"></td></tr></tfoot></table></div>
+      <div class="fr-ib-notes"><p><i class="rag good"></i>in range <i class="rag warn"></i>near <i class="rag bad"></i>outside · (brackets) a decrease</p><p><sup>*</sup> Fintelman et al. 2014; UCI 2023; Maddocks &amp; Walker 2025; elbow and shoulder: bike-fit guidance</p><p><sup>**</sup> Middle half of 32 pros, Ironman World Championship 2026</p><p><sup>†</sup> Under the range: fine on aero bars if she can hold it</p><p><sup>‡</sup> Not graded from a photo: depends on where the crank is</p></div>
+      <p class="fr-foot"><span>Adjust points manually</span><span>PDF to your client</span><span>Under your logo</span><span>Next session compared to this one</span></p>
+    </figure>
+    <div class="fit-adj">
+      <svg class="fit-adj-ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="22" r="9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="3 3.2"/><circle cx="20" cy="22" r="3.4" fill="currentColor"/><path d="M27 29l9 9m0-7v7h-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <p><b>Adjust manually.</b> A joint off? Drag it, every number updates</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= AERO CALCULATOR ================= -->
+<!-- From the landing's Kona chapter (cut there 2026-11-29; Artur: to /coach for
+     now). Same script and physics as before (aero_estimator.time_saved), it
+     runs from landing-v3.html. A coach shows an athlete what a degree is worth. -->
+<section id="aero" class="dk">
+  <!-- One grid, no separate head (Artur 2026-11-30): the heading, the minutes and the
+       CTA on the left; the rider starts level with the heading, the controls under it -->
+  <div class="sec-pad">
+    <div class="wrap aero aero-big aero-one" id="aeroTool">
+      <div class="aero-l">
+        <p class="kick">For the athlete in front of you</p>
+        <h3 class="h">A degree,<br>in <span class="accent">minutes</span></h3>
+        <p class="kick aero-k2">Time on the table</p>
+        <div class="num" aria-live="polite"><span id="aeroMin">3.9</span><small>min</small></div>
+        <p class="ln" id="aeroLine">From their trunk angle to the Kona pros' median</p>
+        <p class="src">Estimate on a flat road at 35 km/h, same power · Fintelman et al. 2015</p>
+        <div class="tail"><a class="btn btn-accent" id="aeroGo" href="/app?goal=coach">Measure your squad</a></div>
+      </div>
+      <div class="aero-ctl">
+        <figure class="aero-fig" aria-hidden="true">
+          <div class="af-ph"><img src="media/v3/aero/aero-17.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="17"><img src="media/v3/aero/aero-18.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="18"><img src="media/v3/aero/aero-19.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="19"><img src="media/v3/aero/aero-20.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="20"><img src="media/v3/aero/aero-21.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="21"><img src="media/v3/aero/aero-22.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="22"><img src="media/v3/aero/aero-23.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="23"><img src="media/v3/aero/aero-24.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="24"><img src="media/v3/aero/aero-25.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="25"><img src="media/v3/aero/aero-26.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="26"><img src="media/v3/aero/aero-27.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="27"><img src="media/v3/aero/aero-28.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="28"><img src="media/v3/aero/aero-29.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="29"><img src="media/v3/aero/aero-30.webp" width="1100" height="908" loading="lazy" decoding="async" alt="" data-a="30" class=on></div>
+          <svg id="aeroFig" viewBox="0 0 1100 908">
+            <path id="afWedge" class="af-wedge" d=""/>
+            <line id="afGhost" class="af-ghost"/>
+            <line id="afRef" class="af-ref"/>
+            <path id="afArc" class="af-arc" d=""/>
+            <line id="afT" class="af-t"/>
+            <circle id="afH" class="af-j" r="9"/><circle id="afS" class="af-j" r="9"/>
+            <g id="afChip" class="af-chip"><line id="afLead"/><rect id="afCR" rx="3" width="236" height="60" class="afcr"/>
+              <text id="afCL" class="af-cl">TRUNK</text><text id="afCV" class="af-cv">30°</text></g>
+          </svg>
+          <figcaption class="af-cap">Trunk measured on each frame by Flapp · dashed: Kona pros' median 20°</figcaption>
+        </figure>
+        <label for="aeroTrunk">Trunk angle <output id="aeroOut" for="aeroTrunk">30°</output></label>
+        <input type="range" id="aeroTrunk" min="17" max="30" step="1" value="30">
+        <div class="aero-ends"><span>17° flattest</span><span>20° pros' median</span><span>30°</span></div>
+        <div class="aero-dist" role="group" aria-label="Race distance">
+          <button type="button" data-km="40" aria-pressed="false">40 km</button>
+          <button type="button" data-km="90" aria-pressed="true">90 km</button>
+          <button type="button" data-km="180" aria-pressed="false">180 km</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COACH PLAN ================= -->
+<!-- The plan the landing's pricing used to carry in full, now only here
+     (services/pricing.render_coach_plan): the landing keeps a card to this page. -->
+<section id="plan" class="pricing nv">
+  <div class="wrap">
+    <div class="pricing-head">
+      <p class="eyebrow">Coach plan</p>
+      <h2 class="sec lit">One plan for <br class="pr-br">your <span class="accent">squad</span></h2>
+    </div>
+    <!--COACH-PLAN-->
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<!-- Behind it a coach watching an athlete on the trainer (Gemini, Artur
+     2026-11-29, upload: Downloads/Gemini_Generated_Image_74gmy9...). No phone:
+     the people stand where the phone stood. -->
+<div class="cta-band has-photo cta-squad">
+  <div class="wrap cta-grid">
+    <div class="cta-copy">
+    <h2 class="lit">Bring your<br><span class="accent">squad</span></h2>
+    <p>Start with the clips you already have</p>
+    <a class="btn btn-accent btn-lg" id="ctaGo" href="/app?goal=coach">Open the coach area
+      <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </div>
+</div>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="wordmark" href="/"><span class="wm-tile"><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg></span>Flapp</a>
+        <p class="foot-tag">Side-view running &amp; cycling form analysis. Film it, measure it, fix it</p>
+        <a class="foot-mail" href="mailto:support@getflapp.com">support@getflapp.com</a>
+      </div>
+      <div class="foot-col">
+        <h4>Product</h4>
+        <a href="/examples">Sample reports</a>
+        <a href="/how-it-works">How it works</a>
+        <a href="/v3#pricing">Pricing</a>
+        <a href="/run">Running</a>
+        <a href="#plan">Coach plan</a>
+        <a href="/app">Open the app</a>
+      </div>
+      <div class="foot-col">
+        <h4>Learn</h4>
+        <a href="/academy">Academy</a>
+        <a href="/changelog">What's new</a>
+      </div>
+      <div class="foot-col">
+        <h4>Legal</h4>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <!-- Reopens the ad-pixel choice (services/ad_pixel.py); kept only
+             while the pixel is on. -->
+        <!--ADPIXEL:ON--><a href="/privacy#ads" data-ad-settings>Ad settings</a><!--/ADPIXEL:ON-->
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© 2026 Flapp by Clariva. All rights reserved</span>
+      <span class="mono">MADE IN VANCOUVER · TESTED ON REAL LEGS</span>
+    </div>
+  </div>
+  <div class="foot-mega" aria-hidden="true">Flapp</div>
+</footer>
+<!--/BODY-->
