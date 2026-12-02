@@ -452,3 +452,16 @@ def test_the_series_steps_say_little_and_link_the_studies(html):
     assert "Land the foot under your knee" in html
     assert 'id="bikeSeriesKona" href="/academy/kona-2026-pro-bike-positions"' in html
     assert 'id="bikeSeriesHoc" href="/academy/kona-2026-hip-over-crank"' in html
+
+
+def test_the_sample_window_shows_the_apps_own_report(html):
+    # Artur 2026-12-02: "real reports from the app, in the dark theme". The window
+    # shows captures of the SPA's result screen (scripts/sample_report_shots.py),
+    # never a frame of /app and no longer the thin /examples page.
+    dlg = html[html.index('<dialog class="sdlg"'):html.index("</dialog>")]
+    assert "<iframe" not in dlg and 'id="sdlgImg"' in dlg
+    for slug in ("bike-road", "bike-aero", "run-treadmill"):
+        assert f'data-sample="{slug}"' in dlg
+        for v in "dm":
+            assert (STATIC / "media" / "examples" / f"app-{slug}-{v}.webp").stat().st_size > 50_000, (slug, v)
+    assert "'/media/examples/app-'+slug+'-d.webp'" in html

@@ -279,15 +279,14 @@ html.sdlg-on{overflow:hidden}
 .sdlg-tabs button[aria-selected="true"]{background:#fff;color:var(--l-ground2)}
 .sdlg-tabs button:hover{color:#fff}
 .sdlg-tabs button[aria-selected="true"]:hover{color:var(--l-ground2)}
-.sdlg-full{margin-left:auto;color:var(--w2);font-size:13.5px}
-.sdlg-full:hover{color:#fff}
+.sdlg-x{margin-left:auto}
 .sdlg-x{flex:none;width:40px;height:40px;border-radius:50%;cursor:pointer;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;
   display:flex;align-items:center;justify-content:center;transition:background-color .15s ease-out}
 .sdlg-x:hover{background:rgba(255,255,255,.18)}
 .sdlg-x svg{width:16px;height:16px}
-.sdlg-body{position:relative;flex:1;min-height:0;background:#F4F3EF}
-.sdlg-body iframe{display:block;width:100%;height:100%;border:0;opacity:0;transition:opacity .15s ease-out}
-.sdlg-body.ready iframe{opacity:1}
+.sdlg-body{position:relative;flex:1;min-height:0;background:#0B0D11;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sdlg-body img{display:block;width:100%;max-width:1100px;height:auto;margin:0 auto;opacity:0;transition:opacity .15s ease-out}
+.sdlg-body.ready img{opacity:1}
 .sdlg-wait{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#6B7180}
 .sdlg-body.ready .sdlg-wait{display:none}
 .sdlg-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 14px 12px 22px;border-top:1px solid rgba(255,255,255,.1)}
@@ -3558,10 +3557,13 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
 <!--/BODY-->
 
 <!-- ================= LIGHTBOX ================= -->
-<!-- A real sample report over the page (2026-11-17): the public /examples
-     pages are real analyses of real footage, frozen as fixtures
-     (scripts/build_examples.py). Same origin, so the page's own nav, footer and
-     sign-up band are hidden inside the frame and the window keeps one CTA. -->
+<!-- A real sample report over the page. Since 2026-12-02 (Artur: "the sample
+     report is thin, it is a different thing now; real reports from the app, dark")
+     the window shows the app's own result screen, dark: each /examples fixture
+     (a real analysis of real footage, scripts/build_examples.py) drawn by the
+     SPA's render() / renderPhoto() and captured, desktop and phone
+     (scripts/sample_report_shots.py). No frame of /app: it would store the
+     report in the visitor's history and count as an app visit. -->
 <dialog class="sdlg" id="sampleDlg" aria-labelledby="sdlgTitle">
   <div class="sdlg-head">
     <p class="sdlg-title" id="sdlgTitle">Sample report</p>
@@ -3569,12 +3571,11 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
       <button type="button" role="tab" data-sample="bike-road" aria-selected="true">Bike fit</button><button type="button" role="tab" data-sample="bike-aero" aria-selected="false">TT bike</button>
       <button type="button" role="tab" data-sample="run-treadmill" aria-selected="false">Running</button>
     </div>
-    <a class="sdlg-full" id="sdlgFull" href="/examples/bike-road" target="_blank" rel="noopener">Full page</a>
     <button class="sdlg-x" type="button" aria-label="Close">
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
     </button>
   </div>
-  <div class="sdlg-body"><iframe id="sdlgFrame" title="A sample Flapp report" loading="lazy"></iframe><p class="sdlg-wait" id="sdlgWait">Loading the report</p></div>
+  <div class="sdlg-body" id="sdlgBody"><picture><source id="sdlgSrcM" media="(max-width:640px)"><img id="sdlgImg" alt="" decoding="async"></picture><p class="sdlg-wait" id="sdlgWait">Loading the report</p></div>
   <div class="sdlg-foot">
     <p>A real analysis of a real clip. Yours looks the same</p>
     <a class="btn btn-accent" id="sdlgGo" href="/app">Analyze my video free</a>
@@ -3687,28 +3688,27 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
   ovs.forEach(function(ov){io.observe(ov.parentNode)});
 })();
 
-/* Sample report window. No JS, or no <dialog>: the link opens the page itself. */
+/* Sample report window: the app's own result screen, dark (see the note on the
+   dialog). No JS, or no <dialog>: the link opens the /examples page itself. */
 (function(){
   var dlg=document.getElementById('sampleDlg'), btns=[].slice.call(document.querySelectorAll('[data-sample-open]'));
   if(!dlg||!btns.length||typeof dlg.showModal!=='function') return;
-  var frame=document.getElementById('sdlgFrame'), body=frame.parentNode, full=document.getElementById('sdlgFull');
+  var body=document.getElementById('sdlgBody'), img=document.getElementById('sdlgImg'), srcM=document.getElementById('sdlgSrcM');
   var tabs=[].slice.call(dlg.querySelectorAll('.sdlg-tabs button'));
+  var ALT={'bike-road':'Flapp report, dark: a road bike on a trainer, score 88, elbow too low, with the annotated frame, findings, kinogram and every measurement against its range',
+           'bike-aero':'Flapp report, dark: a TT position from one photo, score 100, every graded angle in range',
+           'run-treadmill':'Flapp report, dark: a treadmill run, score 94, overstride to work on, with the drill, kinogram and every measurement against its range'};
   function track(n,p){ try{ if(window.flappAnalytics) window.flappAnalytics.capture(n,p||{}); }catch(e){} }
-  /* Inside the window the report is the whole page: its own nav, footer,
-     back link and sign-up band go, the window carries the one CTA. */
-  var HIDE='.gnav,.sidenav,footer,.ex-back,.ex-cta{display:none!important}body{padding-top:0!important;margin-top:0!important}.ex-wrap{padding-top:24px!important}';
-  frame.addEventListener('load',function(){
-    try{
-      var d=frame.contentDocument, st=d.createElement('style'); st.textContent=HIDE; d.head.appendChild(st);
-      /* a link inside the report leaves the window, not the frame */
-      [].forEach.call(d.querySelectorAll('a[href]'),function(a){ a.target='_top'; });
-    }catch(e){}
-    body.classList.add('ready');
-  });
+  img.addEventListener('load',function(){ body.classList.add('ready'); });
   function show(slug){
+    if(!ALT[slug]) slug='bike-road';
     tabs.forEach(function(t){ t.setAttribute('aria-selected',t.dataset.sample===slug?'true':'false'); });
-    full.href='/examples/'+slug;
-    if(frame.dataset.slug!==slug){ body.classList.remove('ready'); frame.dataset.slug=slug; frame.src='/examples/'+slug; }
+    if(body.dataset.slug!==slug){
+      body.classList.remove('ready'); body.dataset.slug=slug; body.scrollTop=0;
+      srcM.srcset='/media/examples/app-'+slug+'-m.webp';
+      img.alt=ALT[slug]; img.src='/media/examples/app-'+slug+'-d.webp';
+      if(img.complete&&img.naturalWidth) body.classList.add('ready');
+    }
   }
   btns.forEach(function(btn){ btn.addEventListener('click',function(e){
     if(e.metaKey||e.ctrlKey||e.shiftKey) return;
@@ -3716,9 +3716,9 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
     show(btn.dataset.sample||'bike-road');
     document.documentElement.classList.add('sdlg-on');
     dlg.showModal();
-    track('landing_sample_open',{sample:frame.dataset.slug, from:btn.id||'overlay'});
+    track('landing_sample_open',{sample:body.dataset.slug, from:btn.id||'overlay', landing:'v3'});
   }); });
-  tabs.forEach(function(t){ t.addEventListener('click',function(){ show(t.dataset.sample); track('landing_sample_tab',{sample:t.dataset.sample}); }); });
+  tabs.forEach(function(t){ t.addEventListener('click',function(){ show(t.dataset.sample); track('landing_sample_tab',{sample:t.dataset.sample, landing:'v3'}); }); });
   dlg.querySelector('.sdlg-x').addEventListener('click',function(){ dlg.close(); });
   /* a click on the dimmed page around the window closes it */
   dlg.addEventListener('click',function(e){ if(e.target===dlg) dlg.close(); });
