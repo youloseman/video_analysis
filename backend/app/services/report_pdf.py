@@ -925,7 +925,7 @@ _EXTRA_CSS = """
 .pm-sprite{position:absolute;width:0;height:0;overflow:hidden}
 .pm{--c-head:#14294B;--c-bg:#fff;--c-coral:#F1553F;--pm-dot:#F1553F}
 .pm-good{--pm-dot:#1F7A45}.pm-warn{--pm-dot:#9A5E0B}.pm-bad{--pm-dot:#B8371F}.pm-info{--pm-dot:#8A929E}
-.tile-how .pm{flex:none;width:34px;height:34px}
+.tile-how .pm{flex:none;width:29px;height:29px}
 .mt-mh b{color:#14294B;font-size:9.4pt}
 .mt-how{font-size:7.4pt;line-height:1.35;color:#6B7584;margin-top:2px}
 .srcs{margin-top:12px;break-inside:auto}
