@@ -89,11 +89,12 @@ CYCLING_WEIGHTS = {
 # (no 100 averaged in to lift a B rider). Past the warning margin it is red and
 # holds the grade at B like any other red row (cycling_red_components).
 #
-# Off until scripts/hip_tdc_stats.py has said, on production's stored clips,
-# how many scores it moves; none of the eighteen bike clips on the dev machine
-# reads a closed hip (TT 51.9-56.9 vs 42-60 / 45-62, road 61.4-69.9 vs 55-70 /
-# 52-68).
-GRADE_CLOSED_HIP = False
+# On since 2026-12-01, after scripts/hip_tdc_stats.py on production's stored
+# clips: 3 of 363 scores move (2 riders), one A held at B by a red hip, no
+# first clip of any rider changes. Triathlon hips sit at a median 54 deg
+# (p10 47) against a floor of 45, so this is a correction for the few, not a
+# lever on how many clips read 100.
+GRADE_CLOSED_HIP = True
 HIP_TDC_WEIGHT = 0.10
 
 

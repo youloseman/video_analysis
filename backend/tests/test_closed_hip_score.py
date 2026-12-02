@@ -31,8 +31,12 @@ def score(hip, position="triathlon", **extra):
     return ts.score_cycling(dict(FULL, hip_at_tdc=hip, **extra), {}, position)
 
 
-def test_off_by_default_the_hip_never_touches_the_score():
-    assert ts.GRADE_CLOSED_HIP is False
+def test_it_is_on():
+    assert ts.GRADE_CLOSED_HIP is True
+
+
+def test_switched_off_the_hip_never_touches_the_score(monkeypatch):
+    monkeypatch.setattr(ts, "GRADE_CLOSED_HIP", False)
     out = score(30.0)
     assert "hip_tdc" not in out["component_scores"] and out["overall_score"] == 100
 
