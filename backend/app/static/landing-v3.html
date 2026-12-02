@@ -1413,7 +1413,7 @@ html:not(.m) .kw img{scroll-snap-align:center}
    them goes. */
 /* The run series the same way (Artur 2026-11-30: the runner stood a screen of
    black away from his words); --far is each picture's height over its width. */
-.bk{--far:.95}.bk.rn{--far:1.059}.bk.rn.rnw{--far:1.347}
+.bk{--far:.95}.bk.rn{--far:1.059}.bk.rn.rnw{--far:1.347}.bk.rn.rnl{--far:.558}
 @media(min-aspect-ratio:13/10){
   .m .bk .bf{--fw:calc((100svh - 120px)/var(--far));width:var(--fw);height:calc(100% - 120px);
     -webkit-mask-image:linear-gradient(270deg,transparent 0,#000 12%),linear-gradient(180deg,transparent 0,#000 4%,#000 94%,transparent);
@@ -1422,6 +1422,20 @@ html:not(.m) .kw img{scroll-snap-align:center}
 }
 .bf.bf-run{aspect-ratio:1000/1059}
 .bf.bf-run.bf-runw{aspect-ratio:1000/1347}
+/* /run on a wide screen: the lagoon runner, a landscape frame across the screen
+   (Artur 2026-12-02: the tall one left half the screen empty); phones and tall
+   screens keep the tall one. The words sit on a veil at the frame's right. */
+.bf.bf-run.bf-runl{aspect-ratio:2200/1228}
+@media(min-aspect-ratio:13/10){.scene.rnw{display:none}}
+@media not all and (min-aspect-ratio:13/10){.scene.rnl{display:none}}
+.rnl .bf::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,transparent 50%,rgba(8,9,12,.5) 64%,rgba(8,9,12,.85) 80%)}
+.rnl .gd .pl{transform:scale(.8)}
+/* the words get their own column at the right, the big number scaled to it */
+@media(min-aspect-ratio:13/10){
+  .m .bk.rnl .bk-txt{--tw:min(34vw,560px);left:auto;right:clamp(24px,4vw,72px)}
+  .bk.rnl .bk-step .big{font-size:clamp(56px,6vw,112px)}
+}
 .rn .big.rd{color:var(--l-bad-soft)}.rn .big.am{color:var(--l-warn)}
 .bk-step .big small{font-size:.34em;margin-left:.06em}
 .bk-step .out-tag{margin-bottom:6px}.bk-step .ob-cta{display:inline-flex;margin-top:18px}
@@ -4106,7 +4120,9 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var SERIES=[series('bikeCam',[[0.5,0.5,1],[0.376, 0.766, 1.4], [0.324, 0.586, 1.2]]),
               series('runCam',[[0.500, 0.500, 1.0], [0.276, 0.739, 1.6], [0.422, 0.358, 1.35]]),
               series('runCamW',[[0.500, 0.500, 1.0], [0.522, 0.840, 1.4], [0.383, 0.526, 1.25]],
-                     [[0.500, 0.500, 1.0], [0.582, 0.840, 2.1], [0.443, 0.526, 1.8]])].filter(Boolean);   /* /run's runner */
+                     [[0.500, 0.500, 1.0], [0.582, 0.840, 2.1], [0.443, 0.526, 1.8]]),
+              /* the wide one: each joint held left of centre, its plate behind it, clear of the words */
+              series('runCamL',[[0.500, 0.500, 1.0], [0.582, 0.807, 1.7], [0.516, 0.432, 1.4]])].filter(Boolean);   /* /run's runner */
   /* The coaches' board: its own camera. [x, y of the board, zoom, tilt]. */
   var csCam=document.getElementById('csCam'), csScene=csCam&&csCam.closest('[data-scene]'), csFrame=document.getElementById('csFrame');
   var CS_WIDE=[[.5,.5,1,1],[.36,.42,2.3,0],[.657,.512,1.2,0],[.657,.512,1.2,0],[.5,.5,1,.55]];

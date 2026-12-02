@@ -477,3 +477,17 @@ def test_every_run_report_screen_opens_the_sample():
     for s in steps:
         assert 'data-sample="run-treadmill" data-sample-open' in s
     assert sec.count("data-sample-open") >= 6   # + Full report, the card's own link, the phone row
+
+
+def test_run_has_a_wide_scene_for_wide_screens():
+    # Artur 2026-12-02: the tall runner left half a wide screen empty. A landscape
+    # runner for wide screens; phones keep the tall one. Each scene its own picture.
+    run = (STATIC / "landing-run.html").read_text(encoding="utf-8")
+    tall = run[run.index('<div class="scene bk rn rnw"'):run.index('<div class="scene bk rn rnl"')]
+    wide = run[run.index('<div class="scene bk rn rnl"'):]
+    wide = wide[:wide.index("</section>")]
+    assert "run-series-w-900.webp" in tall and "run-series-w" not in wide
+    assert 'src="media/v3/run-series-l-2200.webp"' in wide and 'id="runCamL"' in wide
+    v3 = (STATIC / "landing-v3.html").read_text(encoding="utf-8")
+    assert "@media(min-aspect-ratio:13/10){.scene.rnw{display:none}}" in v3
+    assert "series('runCamL'" in v3
