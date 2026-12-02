@@ -2255,6 +2255,12 @@ html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;m
 .cta-shot img{border:0;border-radius:0;box-shadow:none}
 .cta-shot figcaption{display:none}
 @media(max-width:860px){.cta-shot{max-width:230px}}
+/* /run's closing band: the waterfront at dawn (Artur's Gemini image, 2026-12-02).
+   The runner stands at the right, so the phone sits beside the copy, not over him. */
+.cta-band.has-photo.cta-run{background:linear-gradient(180deg,var(--g) 0,transparent 20%,transparent 82%,var(--g)),linear-gradient(90deg,rgba(8,9,12,.9) 0,rgba(8,9,12,.55) 48%,rgba(8,9,12,0) 78%),url(media/v3/gen-waterfront-1920.webp) 60% 50%/cover no-repeat var(--g)}
+@media(min-width:861px){.cta-run .cta-shot{justify-self:start}}
+@media(max-width:860px){.cta-band.has-photo.cta-run{background:linear-gradient(180deg,rgba(8,9,12,.88) 0,rgba(8,9,12,.55) 42%,rgba(8,9,12,.1) 72%,var(--g)),url(media/v3/gen-waterfront-720.webp) 50% 100%/cover no-repeat var(--g)}
+  .cta-run .cta-shot{justify-self:start;max-width:200px;margin-left:4%}}
 
 /* ---------- Side rail: where am I, on a wide screen ---------- */
 .rail{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:70;display:grid;gap:4px;mix-blend-mode:difference}
