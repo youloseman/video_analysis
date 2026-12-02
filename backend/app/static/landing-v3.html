@@ -1401,7 +1401,7 @@ html:not(.m) .kw img{scroll-snap-align:center}
    them goes. */
 /* The run series the same way (Artur 2026-11-30: the runner stood a screen of
    black away from his words); --far is each picture's height over its width. */
-.bk{--far:.95}.bk.rn{--far:1.059}
+.bk{--far:.95}.bk.rn{--far:1.059}.bk.rn.rnw{--far:1.347}
 @media(min-aspect-ratio:13/10){
   .m .bk .bf{--fw:calc((100svh - 120px)/var(--far));width:var(--fw);height:calc(100% - 120px);
     -webkit-mask-image:linear-gradient(270deg,transparent 0,#000 12%),linear-gradient(180deg,transparent 0,#000 4%,#000 94%,transparent);
@@ -1409,6 +1409,7 @@ html:not(.m) .kw img{scroll-snap-align:center}
   .m .bk .bk-txt{--tw:min(30vw,520px);right:auto;width:var(--tw);left:min(calc((100svh - 120px)/var(--far) + 3vw),calc(100vw - var(--tw) - 70px))}
 }
 .bf.bf-run{aspect-ratio:1000/1059}
+.bf.bf-run.bf-runw{aspect-ratio:1000/1347}
 .rn .big.rd{color:var(--l-bad-soft)}.rn .big.am{color:var(--l-warn)}
 .bk-step .big small{font-size:.34em;margin-left:.06em}
 .bk-step .out-tag{margin-bottom:6px}.bk-step .ob-cta{display:inline-flex;margin-top:18px}
@@ -1455,6 +1456,8 @@ html:not(.m) .bf svg{display:none}
   .bk-step{padding:0}
   .bk .credit{left:16px;right:16px;text-align:center;bottom:auto;top:calc(64px + var(--bfw)*.95 - 28px);font-size:10px;line-height:1.3;letter-spacing:0}
   .rn .bf{width:min(100vw,calc((100svh - 300px)*0.944))}
+  .rn.rnw .bf{width:min(100vw,calc((100svh - 300px)*0.743))}
+  .rn.rnw .credit{display:none}   /* its spot is sized for the home runner's frame */
   .bk-step .big{font-size:clamp(60px,17vw,100px)}
   /* the step that ends the bike series carries the button: on a phone its range chart
      goes (the line above it says the same three numbers), or the button lands on the
@@ -4063,7 +4066,8 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
     }};
   }
   var SERIES=[series('bikeCam',[[0.5,0.5,1],[0.376, 0.766, 1.4], [0.324, 0.586, 1.2]]),
-              series('runCam',[[0.500, 0.500, 1.0], [0.276, 0.739, 1.6], [0.422, 0.358, 1.35]])].filter(Boolean);
+              series('runCam',[[0.500, 0.500, 1.0], [0.276, 0.739, 1.6], [0.422, 0.358, 1.35]]),
+              series('runCamW',[[0.500, 0.500, 1.0], [0.522, 0.840, 1.4], [0.383, 0.526, 1.25]])].filter(Boolean);   /* /run's runner */
   /* The coaches' board: its own camera. [x, y of the board, zoom, tilt]. */
   var csCam=document.getElementById('csCam'), csScene=csCam&&csCam.closest('[data-scene]'), csFrame=document.getElementById('csFrame');
   var CS_WIDE=[[.5,.5,1,1],[.36,.42,2.3,0],[.657,.512,1.2,0],[.657,.512,1.2,0],[.5,.5,1,.55]];
