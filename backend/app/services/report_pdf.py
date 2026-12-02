@@ -729,7 +729,14 @@ _LEAD_CAPTION = {
              "The report reads its numbers across every pedal stroke, and the hip in the "
              "table is at the top of the stroke."),
     "": "One moment from the clip. The report reads its numbers across the whole clip, so they can differ from these.",
+    # a photo is its one frame: there is no clip behind it to differ from
+    "photo": "One photo: the angles drawn on it are the ones this report reads.",
 }
+
+
+def _is_photo(result: dict[str, Any]) -> bool:
+    """A photo result: verdicts on ``angles_with_context``, no per-clip statistics."""
+    return bool(result.get("angles_with_context")) and not result.get("angle_statistics")
 
 
 def hob_gap_text(hob: dict[str, Any]) -> str:
@@ -1148,7 +1155,7 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
     <div class="sub">{"What this clip suggests, and what to film next." if low else "What to fix, in what order, and the numbers behind it."}</div>
     <div class="cover-grid3">{_ring(score, grade)}<dl class="facts">{facts_html}</dl>{_bd_html(breakdown_items(result), _score_notes(result, score))}</div>
   </div>
-  {f'<div class="lead"><img src="{crop_keyframe(meta["keyframe"], (result.get("sport_specific_metrics") or {}).get("keyframe_crop"))}" alt="A frame from the clip, with its angles drawn on it"><div class="lead-side"><div class="glance">{glance}</div><p class="cap">{_e(_LEAD_CAPTION.get(sport, _LEAD_CAPTION[""]))}</p></div></div>' if meta.get('keyframe') else (f'<div class="glance">{glance}</div>' if glance else '')}
+  {f'<div class="lead"><img src="{crop_keyframe(meta["keyframe"], (result.get("sport_specific_metrics") or {}).get("keyframe_crop"))}" alt="A frame from the clip, with its angles drawn on it"><div class="lead-side"><div class="glance">{glance}</div><p class="cap">{_e(_LEAD_CAPTION["photo"] if _is_photo(result) else _LEAD_CAPTION.get(sport, _LEAD_CAPTION[""]))}</p></div></div>' if meta.get('keyframe') else (f'<div class="glance">{glance}</div>' if glance else '')}
 </section>"""
 
     def finding(i: dict[str, Any]) -> str:
@@ -1264,8 +1271,26 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
     ok_html = ("<div class='working' style='margin:0 0 12px'><h3>Already good: leave these alone</h3>"
                f"<p>{_e(', '.join(ok_names))}.</p></div>") if ok_names else ""
     if not (read or prio_html or low):
-        read = (f"<section>{head(READ_EYEBROW, 'Nothing to change')}<p class='lead'>Nothing in this clip is "
-                "outside its range. Keep filming the same way and watch the trend.</p></section>")
+        # A photo carries its verdicts on the angles themselves, not in rows: Tom's
+        # run photo (hip 129 against 138-165, red) printed "Nothing in this clip is
+        # outside its range" (found 2026-12-02).
+        reds = [(str(v.get("label") or k).replace("_", " ").capitalize(), v)
+                for k, v in (result.get("angles_with_context") or {}).items()
+                if isinstance(v, dict) and v.get("status") == "needs_work"
+                and isinstance(v.get("value"), (int, float))] if not rows else []
+        if reds:
+            said = "; ".join(
+                f"{name} {_num(v['value'])}°"
+                + (f" against {_num(v['optimal_min'])}-{_num(v['optimal_max'])}°"
+                   if isinstance(v.get("optimal_min"), (int, float)) and isinstance(v.get("optimal_max"), (int, float)) else "")
+                for name, v in reds)
+            read = (f"<section>{head(READ_EYEBROW, 'Worth a look')}<p class='lead'>Outside its range in this photo: "
+                    f"{_e(said)}. One frame cannot say whether it holds: film a clip to read it across "
+                    "every stride.</p></section>")
+        else:
+            read = (f"<section>{head(READ_EYEBROW, 'Nothing to change')}<p class='lead'>Nothing in this "
+                    f"{'photo' if _is_photo(result) else 'clip'} is outside its range. Keep filming the same way "
+                    "and watch the trend.</p></section>")
     plan_sec = f"""
 <section>
   <div class="keep">{head('The plan', ('What to try, once a better clip confirms it' if prio_html else 'Film this again first') if low else 'Fix these, in this order')}

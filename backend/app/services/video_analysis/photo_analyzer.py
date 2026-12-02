@@ -2007,6 +2007,14 @@ def _run_trunk_lean(
 
     Signed as :func:`calculate_signed_segment_to_vertical`: forward positive,
     NaN when the direction of travel is unknown.
+
+    The HIP angle (trunk against thigh) stays on the near shoulder, on purpose.
+    Moved onto this axis (tried 2026-12-02, 81 photos) it did not get steadier
+    (spread at touchdown 9.3 -> 10.2 deg), read 3.5 deg more closed on average,
+    and turned 7 more hips red, six of them race photos of fast runners (the New
+    York winners among them): the 138-165 band was set against the near-shoulder
+    reading, and a hip at touchdown closes with speed, which a still does not
+    know. Moving the hip means settling its band first.
     """
     sh_idx = RUNNING_TRUNK_LANDMARKS[camera_side][0]
     near = calculate_signed_segment_to_vertical(

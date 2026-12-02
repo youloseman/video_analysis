@@ -346,3 +346,18 @@ def test_the_file_name_is_safe_everywhere():
     name = file_name('Maya: "Chen"/Cycling, 6 Nov')
     assert name.endswith(".pdf") and not any(ch in name for ch in '\/:*?"<>|') and "Cycling, 6 Nov" in name
     assert file_name("") == "Flapp report.pdf"
+
+
+def test_a_photo_report_does_not_say_nothing_is_out_of_range_over_a_red_angle():
+    # Tom's run photo on /coach (2026-12-02): hip 129 against 138-165, red, and
+    # the printed report read "Nothing in this clip is outside its range".
+    photo = {"sport": "run", "camera_side": "left", "score": {"overall_score": 89, "grade": "Good"},
+             "angles_with_context": {
+                 "hip": {"value": 129.1, "status": "needs_work", "optimal_min": 138.0, "optimal_max": 165.0},
+                 "trunk": {"value": 5.8, "status": "optimal", "optimal_min": -2, "optimal_max": 10}}}
+    html = render_report_html(photo, {"athlete": "a@b.c"})
+    assert "Nothing in this" not in html
+    assert "Worth a look" in html and "Hip 129° against 138-165°" in html
+    clean = {**photo, "angles_with_context": {"trunk": photo["angles_with_context"]["trunk"]}}
+    html = render_report_html(clean, {"athlete": "a@b.c"})
+    assert "Nothing in this photo is outside its range" in html
