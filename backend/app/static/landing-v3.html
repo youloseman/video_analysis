@@ -2474,8 +2474,12 @@ html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;m
 @media(min-width:1200px){.run-loop .rl-t{width:250px}}
 .run-loop .rl-t b{font-size:17px;font-weight:600;line-height:1.25;color:var(--w)}
 .run-loop .rl-t span{font-size:14px;line-height:1.4;color:var(--w2)}
+.m .run-loop .rl.rl-wait::before{transform:scaleX(0);transform-origin:0 50%;transition:transform 1.5s cubic-bezier(.4,0,.2,1) .2s}
+.m .run-loop .rl.rl-go::before{transform:none}
 @media(max-width:760px){
   .run-loop .rl-sub{display:none}
+  .m .run-loop .rl.rl-wait::before{transform:scaleY(0);transform-origin:50% 0}
+  .m .run-loop .rl.rl-go::before{transform:none}
   .run-loop .rl{grid-template-columns:1fr;height:auto;row-gap:28px}
   .run-loop .rl::before{left:18px;right:auto;top:18px;bottom:18px;width:1px;height:auto}
   .run-loop .rl li{justify-content:flex-start;gap:16px}
@@ -4736,7 +4740,11 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var R=document.documentElement; if(!R.classList.contains('m')||!('IntersectionObserver' in window)) return;
   var tail=document;
   var groups=[['.swim-txt'],['#swimSlot>*'],['#research .rs-head'],['#research .rs-feat'],['#research .rs-card'],['#research .rs-src'],
-              ['#faq .eyebrow','#faq h2.sec'],['#faq details'],['.cta-copy','.cta-shot'],['footer .foot-grid>*'],['footer .foot-base'],['footer .foot-mega']];
+              ['#faq .eyebrow','#faq h2.sec'],['#faq details'],['.cta-copy','.cta-shot'],['footer .foot-grid>*'],['footer .foot-base'],['footer .foot-mega'],
+              /* /run (Artur 2026-12-02: "the same block and ground changes as home") */
+              ['#run .clip','#run .kick','#run .run-pts>div'],['#run .kino-wrap'],['#run .pair-head>.kick','#run .pair-head>h3'],['#run .src'],
+              ['#flow .phn','#flow .kick','#flow h2','#flow .rf-pts li'],
+              ['#loop .kick','#loop h2','#loop .rl-sub'],['#loop .rl li']];
   var io=new IntersectionObserver(function(es){ es.forEach(function(e){
     if(!e.isIntersecting) return; io.unobserve(e.target);
     var el=e.target; el.classList.add('in');
@@ -4751,6 +4759,12 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
         el.classList.add('rv'); el.style.setProperty('--k',k++); io.observe(el);
       }); });
     });
+    var rl=document.querySelector('#loop .rl');
+    if(rl && rl.getBoundingClientRect().top>innerHeight){
+      rl.classList.add('rl-wait');
+      var lo=new IntersectionObserver(function(es){ if(es[0].isIntersecting){ lo.disconnect(); rl.classList.add('rl-go'); } },{threshold:.3});
+      lo.observe(rl);
+    }
   },0);
 })();
 </script>
