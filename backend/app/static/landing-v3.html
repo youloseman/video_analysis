@@ -1201,6 +1201,10 @@ html:not(.m) .rp-frame img{height:auto;aspect-ratio:720/820}
 .ac-form{display:flex;align-items:center;justify-content:space-between;margin-top:4px;padding:10px 10px 10px 16px;border-radius:14px;border:1px solid var(--hair);background:rgba(0,0,0,.25);font-size:14px;color:rgba(233,236,241,.45)}
 .ac-form b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--l-action);color:#fff;font-size:15px}
 .ac-log{display:flex;flex-direction:column;gap:12px}
+.ac-log[hidden],.ac-top em[hidden]{display:none!important}
+.ac-sw{align-self:flex-start;margin:-4px 0 2px}
+.ac-sw button{padding:6px 14px;font-size:13px}
+.ac-rd li.edge{background:rgba(242,193,78,.08);border-color:rgba(242,193,78,.3)}.ac-rd li.edge b{color:var(--l-warn)}
 /* The exchange is held on screen for a few scrolls and the scroll plays it (Artur
    2026-12-02: "the chat should hold for several scrolls, it goes by too fast"):
    the question, typing, the answer, what it remembers, the next questions. The
@@ -3154,8 +3158,8 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
       <p class="credit">Photo: Scott Flathouse (<a href="https://www.instagram.com/scottflathousephoto/" rel="noopener">@scottflathousephoto</a>) · <a href="https://www.scottflathousephoto.com/events/" rel="noopener">scottflathousephoto.com/events</a></p>
       <div class="bk-txt">
         <div class="bk-step on"><p class="out-tag speed">Speed · bike</p><div class="big">3.9<small>min</small></div><p class="ln">Trunk from 30° to 20°, over 90 km. Find yours, beside 32 pros</p><div class="ob-ctas"><a class="btn btn-ghost ob-cta" href="/app?goal=faster">Compare your position →</a><a class="ob-alt" href="/research#aeroTool">Try the calculator</a></div><p class="src">Estimate at 35 km/h · Fintelman et al. 2015 · <a href="/academy/kona-2026-pro-bike-positions">Flapp Kona 2026 study</a></p></div>
-        <div class="bk-step"><p class="kick">Knee at the bottom</p><div class="big">145°</div><p class="ln">This rider, with the pedal at the bottom: right on the Kona pros' median. Yours comes with the saddle fix in millimeters</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">Pros</span><div class="rg-t"><i class="rg-q" style="left:36.67%;width:calc(70.00% - 36.67%)"></i><i class="rg-m" style="left:50.00%"><b>145°</b></i><i class="rg-y" style="left:49.00%"><b>145°</b></i></div></div><div class="rg-r"><span class="rg-n">Age-groupers</span><div class="rg-t ag"><i class="rg-q" style="left:43.33%;width:calc(66.67% - 43.33%)"></i><i class="rg-m" style="left:53.33%"><b>146°</b></i></div></div><div class="rg-r rg-ax"><span class="rg-n"></span><div><span>130°</span><span>160°</span></div></div><p class="rg-k"><i class='kq'></i>middle half <i class='km'></i>median <i class='ky'></i>this rider · 31 pros, 68 age-groupers</p></div></div>
-        <div class="bk-step bk-cta"><p class="kick">Hip over the crank</p><div class="big">87°</div><p class="ln">This rider: the crank axle to the hip, against the horizontal. The pros' median is 88°, 4–5 cm further forward than age-groupers at 85°</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">Pros</span><div class="rg-t"><i class="rg-q" style="left:44.44%;width:calc(66.67% - 44.44%)"></i><i class="rg-m" style="left:55.56%"><b>88°</b></i><i class="rg-y" style="left:48.33%"><b>87°</b></i></div></div><div class="rg-r"><span class="rg-n">Age-groupers</span><div class="rg-t ag"><i class="rg-q" style="left:27.78%;width:calc(50.00% - 27.78%)"></i><i class="rg-m" style="left:38.89%"><b>85°</b></i></div></div><div class="rg-r rg-ax"><span class="rg-n"></span><div><span>78°</span><span>96°</span></div></div><p class="rg-k"><i class='kq'></i>middle half <i class='km'></i>median <i class='ky'></i>this rider · 31 pros, 68 age-groupers</p></div><div class="pk"><a class="btn btn-accent pk-go" id="bikeSeriesGo" href="/app?goal=crank">Check your position - free</a><a class="pk-s" id="bikeSeriesSample" href="/examples/bike-aero" data-sample="bike-aero" data-sample-open>Sample report</a></div></div>
+        <div class="bk-step"><p class="kick">Knee at the bottom</p><div class="big">145°</div><p class="ln">This rider, with the pedal at the bottom: right on the Kona pros' median</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">Pros</span><div class="rg-t"><i class="rg-q" style="left:36.67%;width:calc(70.00% - 36.67%)"></i><i class="rg-m" style="left:50.00%"><b>145°</b></i><i class="rg-y" style="left:49.00%"><b>145°</b></i></div></div><div class="rg-r"><span class="rg-n">Age-groupers</span><div class="rg-t ag"><i class="rg-q" style="left:43.33%;width:calc(66.67% - 43.33%)"></i><i class="rg-m" style="left:53.33%"><b>146°</b></i></div></div><div class="rg-r rg-ax"><span class="rg-n"></span><div><span>130°</span><span>160°</span></div></div><p class="rg-k"><i class='kq'></i>middle half <i class='km'></i>median <i class='ky'></i>this rider · 31 pros, 68 age-groupers</p></div><div class="pk"><a class="pk-s" id="bikeSeriesKona" href="/academy/kona-2026-pro-bike-positions">The Kona study →</a></div></div>
+        <div class="bk-step bk-cta"><p class="kick">Hip over the crank</p><div class="big">87°</div><p class="ln">This rider: the crank axle to the hip, against the horizontal. The pros' median is 88°, 4–5 cm further forward than age-groupers at 85°</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">Pros</span><div class="rg-t"><i class="rg-q" style="left:44.44%;width:calc(66.67% - 44.44%)"></i><i class="rg-m" style="left:55.56%"><b>88°</b></i><i class="rg-y" style="left:48.33%"><b>87°</b></i></div></div><div class="rg-r"><span class="rg-n">Age-groupers</span><div class="rg-t ag"><i class="rg-q" style="left:27.78%;width:calc(50.00% - 27.78%)"></i><i class="rg-m" style="left:38.89%"><b>85°</b></i></div></div><div class="rg-r rg-ax"><span class="rg-n"></span><div><span>78°</span><span>96°</span></div></div><p class="rg-k"><i class='kq'></i>middle half <i class='km'></i>median <i class='ky'></i>this rider · 31 pros, 68 age-groupers</p></div><div class="pk"><a class="btn btn-accent pk-go" id="bikeSeriesGo" href="/app?goal=crank">Check your position - free</a><a class="pk-s" id="bikeSeriesHoc" href="/academy/kona-2026-hip-over-crank">Hip over the crank: the study →</a></div></div>
       </div>
       <p class="src bk-src">Medians from our <a href="/academy/kona-2026-pro-bike-positions">Kona 2026 study</a></p>
     </div>
@@ -3172,8 +3176,8 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
         <svg viewBox="0 0 1000 1059" aria-hidden="true"><g class="gd gd0"><line class="u" x1="261.4" y1="883.2" x2="261.4" y2="653.2" pathLength="1"/><line class="rf" x1="261.4" y1="883.2" x2="261.4" y2="653.2" pathLength="1"/><line class="u" x1="261.4" y1="883.2" x2="289.8" y2="683.0" pathLength="1"/><line class="ms" x1="261.4" y1="883.2" x2="289.8" y2="683.0" pathLength="1"/><circle class="dt" cx="261.4" cy="883.2" r="6"/><circle class="dt" cx="289.8" cy="683.0" r="6"/><path class="af" d="M261.4 883.2L261.4 813.2A70 70 0 0 1 271.3 813.9Z"/><path class="u" d="M261.4 813.2A70 70 0 0 1 271.3 813.9" pathLength="1"/><path class="ac" d="M261.4 813.2A70 70 0 0 1 271.3 813.9" pathLength="1"/><g class="pl" transform="translate(381.4 763.2)"><rect x="-49.0" y="-21.0" width="98.0" height="42" rx="21.0"/><text y="1">−8°</text></g><text class="tg" x="291.4" y="935.2" text-anchor="start">foot touching down</text></g><g class="gd gd2"><line class="u" x1="449.8" y1="508.3" x2="449.8" y2="278.3" pathLength="1"/><line class="rf" x1="449.8" y1="508.3" x2="449.8" y2="278.3" pathLength="1"/><line class="u" x1="449.8" y1="508.3" x2="394.0" y2="250.2" pathLength="1"/><line class="ms" x1="449.8" y1="508.3" x2="394.0" y2="250.2" pathLength="1"/><circle class="dt" cx="449.8" cy="508.3" r="6"/><circle class="dt" cx="394.0" cy="250.2" r="6"/><path class="af" d="M449.8 508.3L449.8 418.3A90 90 0 0 0 430.8 420.3Z"/><path class="u" d="M449.8 418.3A90 90 0 0 0 430.8 420.3" pathLength="1"/><path class="ac" d="M449.8 418.3A90 90 0 0 0 430.8 420.3" pathLength="1"/><g class="pl" transform="translate(599.8 338.3)"><rect x="-49.0" y="-21.0" width="98.0" height="42" rx="21.0"/><text y="1">12°</text></g><text class="tg" x="479.8" y="560.3" text-anchor="start">against the vertical</text></g></svg>
       </div></figure>
       <div class="bk-txt">
-        <div class="bk-step rn-step on"><p class="out-tag both">Cadence · knees · run</p><div class="big">+5–10<small>% cadence</small></div><p class="ln">A few more steps a minute cut the braking on every stride, and the load on the knee. Yours comes from the clip, stride by stride</p><a class="btn btn-ghost ob-cta" href="/app?goal=run">Check your cadence →</a><p class="src">Heiderscheit et al. 2011</p></div>
-        <div class="bk-step rn-step"><p class="kick">Shin at touchdown</p><div class="big">−8°</div><p class="ln">The shin against the vertical as the foot lands. Near upright, the foot lands under you instead of braking out in front</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">Band</span><div class="rg-t"><i class="rg-q" style="left:33.3%;width:50.0%;--sk:#6BF08A"></i><i class="rg-y" style="left:36.7%"><b>−8°</b></i></div></div><div class="rg-r rg-ax"><span></span><div><span>−30°</span><span>30°</span></div></div></div></div>
+        <div class="bk-step rn-step on"><p class="out-tag both">Cadence · knees · run</p><div class="big">+5–10<small>% cadence</small></div><p class="ln">A few more steps a minute cut the braking and the load on the knee</p><a class="btn btn-ghost ob-cta" href="/app?goal=run">Check your cadence →</a><p class="src">Heiderscheit et al. 2011</p></div>
+        <div class="bk-step rn-step"><p class="kick">Shin at touchdown</p><div class="big">−8°</div><p class="ln">The shin against the vertical as the foot lands. Land the foot under your knee</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">Band</span><div class="rg-t"><i class="rg-q" style="left:33.3%;width:50.0%;--sk:#6BF08A"></i><i class="rg-y" style="left:36.7%"><b>−8°</b></i></div></div><div class="rg-r rg-ax"><span></span><div><span>−30°</span><span>30°</span></div></div></div></div>
         <div class="bk-step rn-step"><p class="kick">Trunk lean</p><div class="big am">12°</div><p class="ln">Hip to shoulder against the vertical. Just past the band: a lean from the hips, not the ankles</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">Band</span><div class="rg-t"><i class="rg-q" style="left:22.9%;width:34.3%;--sk:#6BF08A"></i><i class="rg-y" style="left:62.9%"><b>12°</b></i></div></div><div class="rg-r rg-ax"><span></span><div><span>−10°</span><span>25°</span></div></div></div><div class="pk"><a class="btn btn-accent pk-go" id="runSeriesGo" href="/app?goal=run">Analyze my run - free</a><a class="pk-s" id="runSeriesSample" href="/examples/run-treadmill" data-sample="run-treadmill" data-sample-open>Sample report</a></div></div>
       </div>
     </div>
@@ -3364,10 +3368,13 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
       </ul>
       <p class="mono-note ask-note">Video reports · it remembers what you tell it, and forgets on request</p>
     </div>
-    <div class="ask-chat" aria-label="Example: a question about the before report above and the chat's answer">
-      <div class="ac-top"><span class="ac-dot"></span>Ask about this report<em>Road TT · 85/100</em></div>
+    <div class="ask-chat" aria-label="Example: a question to the chat about one report and its answer, on the bike or the run">
+      <!-- Artur 2026-12-02: a switch at the top, one exchange on the bike fit, one on the run.
+           The run numbers are the run sample report's (treadmill, 94/100). -->
+      <div class="sdlg-tabs ac-sw" role="tablist" aria-label="Example chat"><button type="button" role="tab" data-k="bike" aria-selected="true">Bike fit</button><button type="button" role="tab" data-k="run" aria-selected="false">Running</button></div>
+      <div class="ac-top"><span class="ac-dot"></span>Ask about this report<em data-k="bike">Road TT · 85/100</em><em data-k="run" hidden>Treadmill · 94/100</em></div>
       <p class="ac-hint">Answers come from this report's numbers</p>
-      <div class="ac-log">
+      <div class="ac-log" data-k="bike">
       <div class="ac-msg ac-q">My lower back gets tight after an hour on the aero bars. Where do I start?</div>
       <div class="ac-msg ac-a ac-wait" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="ac-msg ac-a ac-ans">Your clip can't diagnose pain. It does show two angles that load the lower back, both out of range:
@@ -3375,6 +3382,15 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
         Bringing them into range lowers the risk of overuse pain. Start with the hip: it is first on your plan. Change one thing, ride 30 minutes on the bars, then film again from the same spot. If the back still hurts, see a fitter or a physio</div>
       <div class="ac-mem"><i>Remembers</i>lower back tight after an hour on the aero bars</div>
       <div class="ac-sugg"><i>From your report</i><span>What does a closed hip cost me?</span><span>How do I film the next clip?</span></div>
+      </div>
+      <div class="ac-log" data-k="run" hidden>
+      <div class="ac-msg ac-q">My knees ache after long runs. What should I change first?</div>
+      <div class="ac-msg ac-a ac-wait" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="ac-msg ac-a ac-ans">Your clip can't diagnose pain. It does show where your stride adds load at the knee:
+        <ul class="ac-rd"><li><span>Overstride, in leg lengths</span><b>0.34×</b><em>range 0–0.15</em></li><li class="edge"><span>Cadence, steps a minute</span><b>170</b><em>range 170–190</em></li></ul>
+        The foot lands well ahead of you, and that brakes every step. Your cadence sits at the bottom of its range. Start there: 4 × 20 s at 180 steps a minute on a metronome, four weeks, then film again from the same spot. If the knee still hurts, see a physio</div>
+      <div class="ac-mem"><i>Remembers</i>knees ache after long runs</div>
+      <div class="ac-sugg"><i>From your report</i><span>What does overstride cost me?</span><span>How do I film on a treadmill?</span></div>
       </div>
       <div class="ac-form"><span>Ask about your numbers</span><b aria-hidden="true">↑</b></div>
     </div>
@@ -4943,6 +4959,20 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   function ask(){ if(!q){ q=true; requestAnimationFrame(paint); } }
   addEventListener('scroll',ask,{passive:true}); addEventListener('resize',ask); ask();
+})();
+</script>
+<script>
+/* The chat example's switch: the bike exchange or the run one, the same stage of
+   the scroll either way (the hold script's s1..s5 sit on the card). */
+(function(){
+  var c=document.querySelector('.ask-chat'); if(!c) return;
+  var tabs=[].slice.call(c.querySelectorAll('.ac-sw button'));
+  tabs.forEach(function(t){ t.addEventListener('click',function(){
+    var k=t.dataset.k;
+    tabs.forEach(function(b){ b.setAttribute('aria-selected',b===t?'true':'false'); });
+    [].forEach.call(c.querySelectorAll('.ac-log[data-k],.ac-top em[data-k]'),function(el){ el.hidden=el.dataset.k!==k; });
+    try{ if(window.flappAnalytics) window.flappAnalytics.capture('landing_chat_switch',{sport:k,landing:'v3'}); }catch(e){}
+  }); });
 })();
 </script>
 </body>

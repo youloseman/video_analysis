@@ -438,6 +438,17 @@ def test_the_chat_is_held_for_a_few_scrolls():
     v3 = (STATIC / "landing-v3.html").read_text(encoding="utf-8")
     sec = v3[v3.index('<section id="ask"'):]
     sec = sec[:sec.index("</section>")]
-    assert '<div class="ac-log">' in sec and '<div class="ask-sp" aria-hidden="true"></div>' in sec
+    assert '<div class="ac-log" data-k="bike">' in sec and '<div class="ask-sp" aria-hidden="true"></div>' in sec
+    # a switch at the top: one exchange on the bike fit, one on the run (Artur 2026-12-02)
+    assert 'data-k="run" aria-selected="false">Running</button>' in sec and '<div class="ac-log" data-k="run" hidden>' in sec
     assert ".ask-sec.hold .ask{position:sticky;top:var(--at,80px)}" in v3
     assert "hold=Math.round(ih*2.2)" in v3 and "ask-chat.play" not in v3
+
+
+def test_the_series_steps_say_little_and_link_the_studies(html):
+    # Artur 2026-12-02: shorter lines; the knee step links the Kona study, the
+    # hip-over-crank step its own article instead of a sample report.
+    assert "Yours comes with the saddle fix" not in html and "stride by stride" not in html
+    assert "Land the foot under your knee" in html
+    assert 'id="bikeSeriesKona" href="/academy/kona-2026-pro-bike-positions"' in html
+    assert 'id="bikeSeriesHoc" href="/academy/kona-2026-hip-over-crank"' in html
