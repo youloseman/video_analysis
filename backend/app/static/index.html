@@ -5238,7 +5238,7 @@ function kneeVelocityTiles(s){
    ============================================================ */
 /* The zone scale, upright to flat: aero_estimator.AERO_ZONES in order, said
    the way a rider says it. The rider's zone is the filled one. */
-const AERO_ZONE_SHORT=[['upright','Upright'],['dropped_high','Hoods'],['dropped_low','Drops'],
+const AERO_ZONE_SHORT=[['upright','Upright'],['dropped_high','High'],['dropped_low','Low'],
   ['tt_tuck','Tuck'],['tt_low','Low tuck'],['tt_flat','Flat']];
 function aeroZones(key){
   if(!AERO_ZONE_SHORT.some(([k])=>k===key)) return '';
@@ -5246,6 +5246,8 @@ function aeroZones(key){
   return `<div class="aero-zones" role="img" aria-label="Zone ${esc(cur)}, on a scale from upright to flat">${
     AERO_ZONE_SHORT.map(([k,l])=>`<span class="az${k===key?' is-on':''}"><i></i>${l}</span>`).join('')}</div>`;
 }
+/* The end captions step aside when "now" sits over them ("flatter · fasnow 21.8°"
+   on the TT sample, 2026-12-02). */
 function aeroGauge(cur,tgt){
   const lo=12,hi=55,W=340,H=66,pad=16,y=32;
   const clamp=a=>Math.max(lo,Math.min(hi,a));
@@ -5255,8 +5257,8 @@ function aeroGauge(cur,tgt){
     <defs><linearGradient id="aerograd" x1="0" x2="1"><stop offset="0" stop-color="var(--st-good-fill)"/><stop offset="1" stop-color="var(--st-warn-fill)"/></linearGradient></defs>
     <rect x="${pad}" y="${y-4}" width="${W-2*pad}" height="8" rx="4" fill="url(#aerograd)" opacity=".3"/>
     <rect x="${Math.min(xc,xt).toFixed(1)}" y="${y-4}" width="${Math.abs(xc-xt).toFixed(1)}" height="8" rx="4" fill="var(--c-blue)" opacity=".25"/>
-    <text x="${pad}" y="${H-5}" font-size="10" fill="var(--c-ink-soft)">flatter · faster</text>
-    <text x="${W-pad}" y="${H-5}" text-anchor="end" font-size="10" fill="var(--c-ink-soft)">upright</text>
+    ${xc-pad>95?`<text x="${pad}" y="${H-5}" font-size="10" fill="var(--c-ink-soft)">flatter · faster</text>`:''}
+    ${W-pad-xc>70?`<text x="${W-pad}" y="${H-5}" text-anchor="end" font-size="10" fill="var(--c-ink-soft)">upright</text>`:''}
     <line x1="${xt.toFixed(1)}" x2="${xt.toFixed(1)}" y1="${y-11}" y2="${y+11}" stroke="var(--st-good-fill)" stroke-width="2.5"/>
     <text x="${xt.toFixed(1)}" y="${y-15}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--st-good)">target ${tgt}°</text>
     <circle cx="${xc.toFixed(1)}" cy="${y}" r="7" fill="var(--c-blue)" stroke="var(--c-bg)" stroke-width="2.5"/>

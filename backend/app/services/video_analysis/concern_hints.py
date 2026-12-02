@@ -273,7 +273,8 @@ _SMALL_FRAMING = ("small", "tiny")
 _VERB = {"raise_saddle": "Raise", "lower_saddle": "Lower"}
 
 
-def _bike_refilm(fit_plan: dict[str, Any] | None) -> dict[str, str] | None:
+def _bike_refilm(fit_plan: dict[str, Any] | None,
+                 component_scores: dict[str, Any] | None = None) -> dict[str, str] | None:
     """The bike's last step, from the fit plan beside it (Artur, 2026-12-01).
 
     It was "Change one thing, then film again" on every clip, under a plan
@@ -286,6 +287,14 @@ def _bike_refilm(fit_plan: dict[str, Any] | None) -> dict[str, str] | None:
     diags = sorted((d for d in fit_plan.get("diagnostics") or []
                     if d.get("status") == "needs_adjustment"),
                    key=lambda d: d.get("priority") or 99)
+    # The fit plan covers saddle and bars, not every graded angle: an elbow out
+    # of its band sat under "Nothing to change on the bike now" while the
+    # verdict above said "Stem +10 mm" (the road sample, Artur 2026-12-02). A
+    # graded component below full marks is a change to make.
+    off = any(isinstance(v, (int, float)) and v < 99.5
+              for v in (component_scores or {}).values())
+    if not diags and off:
+        return None
     if not diags:
         return {"key": "refilm", "title": "Film again in 4-6 weeks",
                 "text": "Nothing to change on the bike now. Film again in 4-6 weeks to check the "
@@ -306,9 +315,28 @@ def _bike_refilm(fit_plan: dict[str, Any] | None) -> dict[str, str] | None:
                     "see what moved and what is left."}
 
 
+def _run_refilm(component_scores: dict[str, Any] | None) -> dict[str, str] | None:
+    """A run with every graded reading in its band is not told to change a cue
+    (the run sample, 99/A, read "Change one thing" under "Every graded reading
+    is in range", Artur 2026-12-02). Stride stability is how alike the strides
+    are, not a cue to change, so it does not count. None: the generic step."""
+    if not component_scores:
+        return None
+    cues = {k: v for k, v in component_scores.items()
+            if k != "phase_stability" and isinstance(v, (int, float))}
+    if not cues or any(v < 99.5 for v in cues.values()):
+        return None
+    return {"key": "refilm", "title": "Film again in 4-6 weeks",
+            "text": "Nothing to change in this stride now. Film again in 4-6 weeks, from the "
+                    "same side with the same framing, or sooner after new shoes, a block of "
+                    "speed work or if something starts to hurt: History puts the two clips "
+                    "side by side."}
+
+
 def video_next_steps(
     sport: str, cycling_position: str | None, summary: dict[str, Any],
     gaps: list[dict[str, Any]] = (), fit_plan: dict[str, Any] | None = None,
+    component_scores: dict[str, Any] | None = None,
 ) -> list[dict[str, str]]:
     """Where to go from this clip, whatever the score (the photo has its own).
 
@@ -355,7 +383,7 @@ def video_next_steps(
                      "further: check that you can breathe, make race power and see the road "
                      "there for as long as your race lasts.")
         steps.append({"key": "pros", "title": "Where the Kona pros sit", "text": text})
-    own = _bike_refilm(fit_plan) if sport == "bike" else None
+    own = _bike_refilm(fit_plan, component_scores) if sport == "bike" else _run_refilm(component_scores)
     steps.append(own or {"key": "refilm", "title": "Change one thing, then film again",
                          "text": ("One adjustment at a time, 30 minutes on it, then the same side and the "
                                   "same framing: History puts the two clips side by side."

@@ -180,3 +180,33 @@ def test_the_app_reads_a_card_in_the_reports_words():
 
 def test_the_app_cleans_both_the_cards_and_the_warnings():
     assert "esc(fitText(d.reason))" in SPA and "esc(fitText(w.message))" in SPA
+
+
+def test_an_angle_out_of_its_band_is_never_told_nothing_to_change():
+    # The road sample (Artur 2026-12-02): elbow 131 against 145-170, scored 76,
+    # "Fix first: Stem +10 mm" at the top -- and "Nothing to change on the bike
+    # now" at the bottom, because the fit plan covers saddle and bars only.
+    plan = _plan(141.0)
+    assert not plan["diagnostics"]
+    step = next(s for s in concern_hints.video_next_steps(
+        "bike", "road_hoods", {}, [], fit_plan=plan,
+        component_scores={"knee_bdc": 100.0, "elbow_angle": 75.5})
+        if s["key"] == "refilm")
+    assert step["title"] == "Change one thing, then film again"
+    assert "Nothing to change" not in step["text"]
+    clean = next(s for s in concern_hints.video_next_steps(
+        "bike", "road_hoods", {}, [], fit_plan=plan,
+        component_scores={"knee_bdc": 100.0, "elbow_angle": 100.0})
+        if s["key"] == "refilm")
+    assert clean["title"] == "Film again in 4-6 weeks"
+
+
+def test_a_clean_run_is_told_when_to_look_again():
+    clean = {"cadence": 100.0, "trunk_lean": 100.0, "phase_stability": 94.7}
+    step = next(s for s in concern_hints.video_next_steps("run", None, {}, [], component_scores=clean)
+                if s["key"] == "refilm")
+    assert step["title"] == "Film again in 4-6 weeks" and "Change one" not in step["text"]
+    off = {"cadence": 80.0, "trunk_lean": 100.0}
+    step = next(s for s in concern_hints.video_next_steps("run", None, {}, [], component_scores=off)
+                if s["key"] == "refilm")
+    assert "One cue at a time" in step["text"]

@@ -2701,6 +2701,9 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 @media(min-width:901px){
   .fd-row{grid-template-columns:minmax(0,1fr) auto minmax(120px,42%)}
   .fd-bar{grid-column:auto}
+  /* a reading in words has no bar: the empty third column squeezed the name to
+     nothing and "Saddle height" ran under "Acceptable" (road sample, 2026-12-02) */
+  .fd-row:not(:has(.fd-bar)){grid-template-columns:minmax(0,1fr) auto}
 }
 @media(max-width:900px){
   .sc-main.has-verdict.has-bd{grid-template-columns:auto minmax(0,1fr);

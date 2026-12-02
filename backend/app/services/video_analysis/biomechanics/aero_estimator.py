@@ -60,7 +60,10 @@ from typing import Any
 # ---------------------------------------------------------------------------
 # Ordered flattest-torso-last. Each zone owns the trunk-angle band from
 # the matching position archetype. `cda` is the reference value; `rel`
-# is drag relative to the upright baseline (0.266 -> 1.00).
+# is drag relative to the upright baseline (0.266 -> 1.00). The road zones are
+# named by the torso, not the hands (Artur 2026-12-02: a rider on the hoods at
+# 37 deg read "Dropped, low torso" and saw "Drops" lit). The study's postures
+# were all on the drops; what the clip measures is the torso.
 AERO_ZONES: list[dict[str, Any]] = [
     {
         "key": "upright",
@@ -71,14 +74,14 @@ AERO_ZONES: list[dict[str, Any]] = [
     },
     {
         "key": "dropped_high",
-        "label": "Dropped, high torso",
+        "label": "High road torso",
         "trunk_band": (38, 45),      # road on hoods
         "cda": 0.266,
         "rel": 1.00,
     },
     {
         "key": "dropped_low",
-        "label": "Dropped, low torso",
+        "label": "Low road torso",
         "trunk_band": (28, 38),      # road in drops / competitive
         "cda": 0.231,
         "rel": 0.87,
