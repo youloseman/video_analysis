@@ -476,7 +476,7 @@ def test_every_run_report_screen_opens_the_sample():
     assert len(steps) == 3
     for s in steps:
         assert 'data-sample="run-treadmill" data-sample-open' in s
-    assert sec.count("data-sample-open") >= 6   # + Full report, the card's own link, the phone row
+    assert sec.count("data-sample-open") >= 5   # + Full report and the phone row
 
 
 def test_run_has_a_wide_scene_for_wide_screens():
@@ -491,3 +491,19 @@ def test_run_has_a_wide_scene_for_wide_screens():
     v3 = (STATIC / "landing-v3.html").read_text(encoding="utf-8")
     assert "@media(min-aspect-ratio:13/10){.scene.rnw{display:none}}" in v3
     assert "series('runCamL'" in v3
+
+
+def test_the_run_report_scene_says_what_the_real_report_says():
+    # Artur 2026-12-02: the sample reports must be the app's own, checked. The
+    # sample clip rerun on the current pipeline reads 99 A, all in range, cadence
+    # the one thing left; the scene had kept a fixture's 94 and overstride.
+    run = (STATIC / "landing-run.html").read_text(encoding="utf-8")
+    sec = run[run.index('<section id="runReport"'):]
+    sec = sec[:sec.index("</section>")]
+    assert "94" not in re.sub(r"<!--.*?-->", "", sec, flags=re.S)
+    assert "99<small> / 100</small>" in sec and "7 in range" in sec and "Cadence +5%" in sec
+    for f in ("rr-frame", "rr-table", "rr-score", "rr-left"):
+        assert f'media/v3/{f}.webp' in sec
+        assert (STATIC / "media" / "v3" / f"{f}.webp").exists()
+    v3 = (STATIC / "landing-v3.html").read_text(encoding="utf-8")
+    assert "range 170–225, at the bottom" in v3 and "Treadmill · 99/100" in v3

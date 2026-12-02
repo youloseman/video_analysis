@@ -26,6 +26,16 @@ def example(slug: str) -> dict:
     return json.loads((EXAMPLES / f"{slug}.json").read_text(encoding="utf-8"))
 
 
+# The run sample as it read until 2026-12-02 (94, overstride flagged, a drill in
+# its plan). The sample was rerun then and now reads 99 with nothing to fix, so a
+# PDF with a plan to print needs this one.
+FLAGGED_RUN = Path(__file__).resolve().parent / "data" / "run-treadmill-flagged.json"
+
+
+def flagged_run() -> dict:
+    return json.loads(FLAGGED_RUN.read_text(encoding="utf-8"))
+
+
 def test_the_coach_markdown_is_escaped_and_structured():
     html = markdown("## Fix first\n**Saddle** <script>x</script>\n\n- one\n- two")
     assert "<h3>Fix first</h3>" in html
@@ -34,14 +44,14 @@ def test_the_coach_markdown_is_escaped_and_structured():
 
 
 def test_a_run_reads_its_numbers_from_the_plan():
-    rows = plan_rows(example("run-treadmill"))
+    rows = plan_rows(flagged_run())
     by = {r["field"]: r for r in rows}
     assert by["cadence"]["status"] == "good" and by["cadence"]["band"] == (170.0, 190.0)
     assert by["overstride"]["status"] == "bad" and by["overstride"]["band"] == (0.0, 0.15)
 
 
 def test_a_run_report_has_the_plan_and_the_numbers():
-    html = render_report_html(example("run-treadmill"), {"athlete": "a@b.c"})
+    html = render_report_html(flagged_run(), {"athlete": "a@b.c"})
     assert "Technique Report" in html and "Fix these, in this order" in html
     assert "Quick-Feet Cadence Drill" in html
     assert "Every measurement, against its range" in html

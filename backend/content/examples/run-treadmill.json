@@ -3,7 +3,7 @@
  "cycling_position": null,
  "camera_side": "left",
  "frames_analyzed": 551,
- "technique_score": 94,
+ "technique_score": 99,
  "letter_grade": "A",
  "score_withheld": null,
  "score_breakdown": {
@@ -13,9 +13,7 @@
   "knee_swing": 100.0,
   "elbow_swing": 100.0,
   "vertical_osc": 100.0,
-  "overstride": 100.0,
-  "phase_stability": 83.5,
-  "waveform_similarity": 54.5
+  "phase_stability": 94.7
  },
  "score_coverage": {
   "scored": [
@@ -25,34 +23,25 @@
    "cadence",
    "elbow_swing",
    "vertical_osc",
-   "overstride",
-   "phase_stability",
-   "waveform_similarity"
+   "phase_stability"
   ],
   "missing": [],
   "excluded": {},
-  "measures_scored": 9,
-  "measures_total": 9,
+  "measures_scored": 7,
+  "measures_total": 7,
   "weight_covered": 1.0
  },
  "quality_gate_triggered": false,
- "detected_issues": [
-  {
-   "type": "overstriding",
-   "severity": "warning",
-   "value": "0.34 x leg length ahead of hip",
-   "recommendation": "The foot is landing ~34% of a leg length ahead of the hip at contact. This brakes each step and raises impact load. Increasing cadence toward 170-190 spm and landing with the foot closer under the hip reduces overstride."
-  }
- ],
+ "detected_issues": [],
  "angle_statistics": {
   "knee": {
-   "min": 74.8,
-   "max": 162.3,
-   "p05": 87.2,
-   "p95": 160.3,
-   "mean": 135.8,
-   "std": 25.8,
-   "range": 87.4,
+   "min": 70.3,
+   "max": 169.6,
+   "p05": 79.1,
+   "p95": 166.2,
+   "mean": 136.2,
+   "std": 30.2,
+   "range": 99.4,
    "valid_frames": 496,
    "nan_frames": 55,
    "nan_pct": 10.0,
@@ -60,13 +49,13 @@
    "artefact_pct": 0.0
   },
   "hip": {
-   "min": 146.5,
-   "max": 179.7,
-   "p05": 148.7,
-   "p95": 173.2,
-   "mean": 162.7,
-   "std": 7.9,
-   "range": 33.2,
+   "min": 140.4,
+   "max": 176.4,
+   "p05": 144.1,
+   "p95": 172.7,
+   "mean": 161.7,
+   "std": 9.4,
+   "range": 36.0,
    "valid_frames": 496,
    "nan_frames": 55,
    "nan_pct": 10.0,
@@ -74,13 +63,13 @@
    "artefact_pct": 0.0
   },
   "elbow": {
-   "min": 63.5,
-   "max": 131.0,
-   "p05": 69.0,
-   "p95": 118.4,
-   "mean": 92.4,
-   "std": 15.2,
-   "range": 67.6,
+   "min": 65.5,
+   "max": 124.6,
+   "p05": 70.9,
+   "p95": 114.2,
+   "mean": 87.8,
+   "std": 13.3,
+   "range": 59.0,
    "valid_frames": 469,
    "nan_frames": 82,
    "nan_pct": 14.9,
@@ -88,13 +77,13 @@
    "artefact_pct": 0.0
   },
   "ankle": {
-   "min": 80.1,
-   "max": 119.9,
-   "p05": 84.6,
-   "p95": 109.2,
-   "mean": 94.6,
-   "std": 7.5,
-   "range": 39.8,
+   "min": 79.7,
+   "max": 111.5,
+   "p05": 81.3,
+   "p95": 107.2,
+   "mean": 94.2,
+   "std": 8.1,
+   "range": 31.9,
    "valid_frames": 496,
    "nan_frames": 55,
    "nan_pct": 10.0,
@@ -102,13 +91,13 @@
    "artefact_pct": 0.0
   },
   "trunk": {
-   "min": -4.0,
-   "max": 10.4,
-   "p05": -3.2,
-   "p95": 9.1,
-   "mean": 2.3,
-   "std": 4.2,
-   "range": 14.4,
+   "min": -6.8,
+   "max": 11.2,
+   "p05": -5.2,
+   "p95": 10.2,
+   "mean": 2.4,
+   "std": 5.3,
+   "range": 18.0,
    "valid_frames": 551,
    "nan_frames": 0,
    "nan_pct": 0.0,
@@ -117,12 +106,12 @@
   }
  },
  "sport_specific_metrics": {
-  "cadence_spm": 170.3,
+  "cadence_spm": 170.1,
   "ground_contact_ms": 223.4,
   "flight_time_ms": 120.3,
   "overstride_ratio": 0.343,
   "vertical_oscillation_m": 0.0689,
-  "trunk_lean_avg": 2.3,
+  "trunk_lean_avg": 2.4,
   "foot_strike": "midfoot",
   "stance_fraction": 0.653,
   "analysis_confidence": {
@@ -145,7 +134,7 @@
   },
   "capture_report": {
    "verdict": "fair",
-   "headline": "This is almost always a symptom of how few pixels of you there were (the row above) rather than a fault of its own. If that was fine, the other two causes are a body reading as a dark silhouette -- keep the light behind the camera, not behind the athlete -- and a view almost exactly side-on, where a few degrees of angle helps separate the legs.",
+   "headline": "This is almost always a symptom of how few pixels of you there were (the row above) rather than a fault of its own. If that was fine, the other two causes are a body reading as a dark silhouette (keep the light behind the camera, not behind the athlete) and a view almost exactly side-on, where a few degrees of angle helps separate the legs.",
    "checks": [
     {
      "id": "leg_identity",
@@ -153,8 +142,8 @@
      "status": "warn",
      "impact": "high",
      "measured": "legs confused on 10.3% of frames",
-     "target": "under 5% -- on a well-framed clip this sits near zero",
-     "action": "This is almost always a symptom of how few pixels of you there were (the row above) rather than a fault of its own. If that was fine, the other two causes are a body reading as a dark silhouette -- keep the light behind the camera, not behind the athlete -- and a view almost exactly side-on, where a few degrees of angle helps separate the legs."
+     "target": "under 5%: on a well-framed clip this sits near zero",
+     "action": "This is almost always a symptom of how few pixels of you there were (the row above) rather than a fault of its own. If that was fine, the other two causes are a body reading as a dark silhouette (keep the light behind the camera, not behind the athlete) and a view almost exactly side-on, where a few degrees of angle helps separate the legs."
     },
     {
      "id": "camera_motion",
@@ -162,8 +151,8 @@
      "status": "warn",
      "impact": "medium",
      "measured": "camera moved 34% as much as your hips did (23.5 px)",
-     "target": "under 15% -- a camera on a tripod or a fence post reads near zero",
-     "action": "Rest the phone on something, or lean against a wall. Vertical oscillation is measured as your hips rising and falling in the frame, so a camera that rises and falls with the operator's breathing or footsteps adds itself to the reading -- and it does it at roughly your step frequency, which is why it cannot simply be filtered out."
+     "target": "under 15%: a camera on a tripod or a fence post reads near zero",
+     "action": "Rest the phone on something, or lean against a wall. Vertical oscillation is measured as your hips rising and falling in the frame, so a camera that rises and falls with the operator's breathing or footsteps adds itself to the reading, and it does it at roughly your step frequency, which is why it cannot simply be filtered out."
     },
     {
      "id": "framing",
@@ -171,7 +160,7 @@
      "status": "good",
      "impact": "high",
      "measured": "908 px tall (71% of the frame height)",
-     "target": "550 px or more -- roughly two thirds of the frame height",
+     "target": "300 px or more: enough for the legs to stay apart",
      "action": ""
     },
     {
@@ -189,7 +178,7 @@
      "status": "good",
      "impact": "medium",
      "measured": "portrait (1140x2026)",
-     "target": "portrait -- a tall frame puts nearly twice the pixels on your legs",
+     "target": "portrait: a tall frame puts nearly twice the pixels on your legs",
      "action": ""
     },
     {
@@ -202,29 +191,31 @@
      "action": ""
     }
    ],
-   "problem_count": 2
+   "problem_count": 2,
+   "notes": []
   },
   "quality_warnings": [],
   "camera_view": {
    "view": "side",
    "ratio": 0.683,
    "frames": 551,
+   "yaw_deg": 9.6,
    "reason": null
   }
  },
  "training_plan": {
   "sport": "running",
   "athlete_level": "elite",
-  "overall_score": 94,
+  "overall_score": 99,
   "strong_points": [
    {
     "metric": "cadence",
-    "value": 170.3,
+    "value": 170.1,
     "range": [
      170,
      190
     ],
-    "description": "Cadence: 170.3 -- in optimal range"
+    "description": "Cadence: 170.1, in optimal range"
    },
    {
     "metric": "vertical_osc",
@@ -233,116 +224,91 @@
      6,
      10
     ],
-    "description": "Vertical Oscillation: 6.9 -- in optimal range"
+    "description": "Vertical Oscillation: 6.9, in optimal range"
    },
    {
     "metric": "trunk_lean",
-    "value": 2.3,
+    "value": 2.4,
     "range": [
      -2,
      10
     ],
-    "description": "Trunk Lean: 2.3 -- in optimal range"
+    "description": "Trunk Lean: 2.4, in optimal range"
    },
    {
     "metric": "knee_contact",
-    "value": 160.3,
+    "value": 166.2,
     "range": [
      160,
      175
     ],
-    "description": "Knee Angle at Contact: 160.3 -- in optimal range"
+    "description": "Knee Angle at Contact: 166.2, in optimal range"
    },
    {
     "metric": "elbow_angle",
-    "value": 92.4,
+    "value": 87.8,
     "range": [
      85,
      100
     ],
-    "description": "Elbow Angle: 92.4 -- in optimal range"
+    "description": "Elbow Angle: 87.8, in optimal range"
    },
    {
     "metric": "knee_swing",
-    "value": 87.2,
+    "value": 79.1,
     "range": [
      80,
      100
     ],
-    "description": "Knee Flexion in Swing: 87.2 -- in optimal range"
+    "description": "Knee Flexion in Swing: 79.1, better than the target range"
    }
   ],
-  "issues": [
-   {
-    "metric": "overstride",
-    "label": "Overstride",
-    "value": 0.3,
-    "optimal_range": "0.0-0.15",
-    "severity": "critical",
-    "problem": "Overstriding -- foot lands 0.3x leg length ahead of the hip (optimal under 0.15)",
-    "drill": "Quick-Feet Cadence Drill",
-    "instruction": "Run 4x20 seconds at a deliberately higher step rate on a metronome set to 180 bpm, focusing on landing with the foot under your hips rather than reaching out in front.",
-    "cue": "Land under your body, not out in front -- shorter, quicker steps",
-    "weeks": 4,
-    "linked_to": null,
-    "academy_slug": "overstriding"
-   }
-  ],
-  "top_3_priorities": [
-   {
-    "priority": 1,
-    "metric": "overstride",
-    "label": "Overstride",
-    "drill": "Quick-Feet Cadence Drill",
-    "why": "Overstriding -- foot lands 0.3x leg length ahead of the hip (optimal under 0.15)",
-    "instruction": "Run 4x20 seconds at a deliberately higher step rate on a metronome set to 180 bpm, focusing on landing with the foot under your hips rather than reaching out in front.",
-    "cue": "Land under your body, not out in front -- shorter, quicker steps",
-    "weeks": 4,
-    "academy_slug": "overstriding"
-   }
-  ],
+  "issues": [],
+  "top_3_priorities": [],
   "warnings": []
  },
  "fit_plan": null,
  "reference_bands": {
   "cadence_spm": {
    "lo": 170,
-   "hi": 190,
+   "hi": 225,
+   "applies": "value",
    "source": "Heiderscheit 2011"
   },
   "trunk_lean_avg": {
    "lo": -2,
    "hi": 10,
+   "applies": "mean",
    "source": "Folland 2017"
   },
   "ground_contact_ms": {
-   "lo": 180,
+   "lo": 100,
    "hi": 270,
+   "applies": "value",
    "source": "Folland 2017"
   },
   "flight_time_ms": {
    "lo": 80,
    "hi": 150,
+   "applies": "value",
    "source": "Weyand 2000"
-  },
-  "overstride_ratio": {
-   "lo": 0.0,
-   "hi": 0.15,
-   "source": "Heiderscheit 2011; Souza 2016"
   },
   "vertical_oscillation_cm": {
    "lo": 6,
    "hi": 10,
+   "applies": "value",
    "source": "Heiderscheit 2011"
   },
   "knee_max": {
-   "lo": 160,
+   "lo": 140,
    "hi": 175,
+   "applies": "max",
    "source": "Heiderscheit 2011"
   },
   "knee_min": {
-   "lo": 80,
+   "lo": 30,
    "hi": 100,
+   "applies": "min",
    "source": "Folland 2017"
   }
  },

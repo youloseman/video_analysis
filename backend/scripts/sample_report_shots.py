@@ -3,6 +3,12 @@
 
     python scripts/sample_report_shots.py --base http://127.0.0.1:8771 --db <scratch.db>
     python scripts/sample_report_shots.py ... --only run-treadmill
+    python scripts/sample_report_shots.py ... --results <dir>   # full fresh results
+
+With --results, <dir>/<slug>.json is a full run_analysis() result of the sample's
+clip (what the server stores, never committed: keyframe and kinogram inline).
+Artur 2026-12-02: "make real runs and take it from there" -- the fixtures are
+trimmed and older than the report (no Kona field, no What's left).
 
 Artur, 2026-12-02: "the sample report is thin, it is a different thing now; real
 reports from the app, in the dark theme". Each content/examples fixture (a real
@@ -37,19 +43,26 @@ EMAIL, PW = "sample-shots@example.com", "Shots-pass-2026!"
 VIEWS = ((1440, 900, 1.25, "d"), (390, 844, 2, "m"))
 
 DRAW = """R => {
+  R.mode = R.mode || 'video';
   document.documentElement.setAttribute('data-theme','dark'); try{ _tok={}; syncThemeUi(); }catch(e){}
   window.saveToHistory=function(){ return null; };
-  if(R.keyframe_url) R.keyframe_base64=R.keyframe_url;
-  if(R.kinogram_url) R.kinogram_base64=R.kinogram_url;
+  if(R.keyframe_url && !R.keyframe_base64) R.keyframe_base64=R.keyframe_url;
+  if(R.kinogram_url && !R.kinogram_base64) R.kinogram_base64=R.kinogram_url;
   if(R.mode==='photo'){ R.thumbnail_base64=R.keyframe_url; state.sport=R.sport; renderPhoto(R); return; }
   state.sport=R.sport_type;
   // the annotated keyframe stands as the player's poster: a fixture has no video
-  render({result:R, job_id:'sample', overlay_url: R.keyframe_url ? '/media/examples/none.mp4' : null}, {});
+  render({result:R, job_id:'sample', overlay_url: R.keyframe_base64 ? '/media/examples/none.mp4' : null}, {});
 }"""
 # the app's own furniture is not the report: its bars, the feedback strip, "analyze another"
 STILL = ("*,*::before,*::after{transition:none!important;animation:none!important}"
-         "#fbHost,#pFbHost,.again-row,#ephemNote{display:none!important}")
+         "#fbHost,#pFbHost,.again-row,#ephemNote{display:none!important}"
+         # the player is not the report: its still stands, no download, no controls
+         "#downloadOverlay,#fpMain .fp-ui{display:none!important}")
 UNPIN = """() => { const v=document.getElementById('overlayVideo'); if(v) v.removeAttribute('controls');
+  // the still under the player, said as a still (as a saved report says it)
+  const cap=document.querySelector('#videoCol .videocap'); if(cap) cap.textContent='Annotated frame · skeleton + joint angles';
+  // what the score is built from, open (on a phone it folds behind a button)
+  document.querySelectorAll('.bd-toggle[aria-expanded="false"]').forEach(b=>b.click());
   document.querySelectorAll('body *').forEach(el=>{ if(el.closest('#results,#photoResults')) return;
     const p=getComputedStyle(el).position; if(p==='fixed'||p==='sticky') el.style.setProperty('display','none','important'); }); }"""
 BOX = """(()=>{ const e=document.querySelector('#results:not(.hidden),#photoResults:not(.hidden)');
@@ -82,6 +95,7 @@ def main() -> None:
     ap.add_argument("--base", required=True)
     ap.add_argument("--db", required=True, help="the scratch SQLite file that server runs on")
     ap.add_argument("--only", nargs="*", default=SAMPLES)
+    ap.add_argument("--results", help="dir of full fresh results, <slug>.json")
     a = ap.parse_args()
     if "prod" in a.db.lower() or not a.base.startswith("http://127.0.0.1"):
         sys.exit("local scratch server only")
@@ -96,7 +110,9 @@ def main() -> None:
                                 % json.dumps(tok))
             pg = ctx.new_page()
             for slug in a.only:
-                r = json.loads((FIXTURES / f"{slug}.json").read_text(encoding="utf-8"))
+                src = Path(a.results) / f"{slug}.json" if a.results else FIXTURES / f"{slug}.json"
+                r = json.loads(src.read_text(encoding="utf-8"))
+                pg.goto("about:blank")   # a fresh document: a hash-only jump keeps the last one
                 pg.goto(a.base + "/app#home", wait_until="networkidle")
                 pg.wait_for_timeout(1200)
                 pg.evaluate(DRAW, r)

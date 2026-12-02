@@ -3,14 +3,14 @@
  "cycling_position": "road_hoods",
  "camera_side": "left",
  "frames_analyzed": 151,
- "technique_score": 88,
+ "technique_score": 89,
  "letter_grade": "B",
  "score_withheld": null,
  "score_breakdown": {
   "knee_bdc": 100.0,
   "knee_tdc": 100.0,
   "trunk_angle": 100.0,
-  "elbow_angle": 72.69999999999999,
+  "elbow_angle": 75.54000000000002,
   "shoulder_angle": 100.0
  },
  "score_coverage": {
@@ -31,16 +31,16 @@
  "detected_issues": [],
  "angle_statistics": {
   "left_knee": {
-   "min": 66.5,
-   "max": 143.0,
-   "p05": 68.5,
-   "p95": 141.3,
-   "mean": 105.2,
-   "std": 26.1,
-   "range": 76.5,
-   "valid_frames": 140,
-   "nan_frames": 11,
-   "nan_pct": 7.3,
+   "min": 66.8,
+   "max": 150.9,
+   "p05": 69.6,
+   "p95": 148.6,
+   "mean": 112.4,
+   "std": 28.5,
+   "range": 84.2,
+   "valid_frames": 110,
+   "nan_frames": 41,
+   "nan_pct": 27.2,
    "artefact_frames": 0,
    "artefact_pct": 0.0
   },
@@ -57,16 +57,16 @@
    "artefact_pct": 0.0
   },
   "left_hip": {
-   "min": 57.7,
-   "max": 104.1,
-   "p05": 60.2,
-   "p95": 103.2,
-   "mean": 81.7,
-   "std": 15.4,
-   "range": 46.4,
-   "valid_frames": 143,
-   "nan_frames": 8,
-   "nan_pct": 5.3,
+   "min": 57.3,
+   "max": 107.6,
+   "p05": 58.3,
+   "p95": 106.1,
+   "mean": 85.0,
+   "std": 18.0,
+   "range": 50.3,
+   "valid_frames": 113,
+   "nan_frames": 38,
+   "nan_pct": 25.2,
    "artefact_frames": 0,
    "artefact_pct": 0.0
   },
@@ -83,16 +83,16 @@
    "artefact_pct": 0.0
   },
   "left_ankle": {
-   "min": 88.4,
-   "max": 117.0,
-   "p05": 91.1,
-   "p95": 111.8,
-   "mean": 100.8,
-   "std": 6.7,
-   "range": 28.6,
-   "valid_frames": 140,
-   "nan_frames": 11,
-   "nan_pct": 7.3,
+   "min": 70.5,
+   "max": 121.0,
+   "p05": 81.9,
+   "p95": 117.7,
+   "mean": 105.9,
+   "std": 10.9,
+   "range": 50.5,
+   "valid_frames": 110,
+   "nan_frames": 41,
+   "nan_pct": 27.2,
    "artefact_frames": 0,
    "artefact_pct": 0.0
   },
@@ -109,13 +109,13 @@
    "artefact_pct": 0.0
   },
   "left_shoulder": {
-   "min": 66.9,
-   "max": 71.0,
-   "p05": 67.7,
-   "p95": 70.6,
-   "mean": 68.8,
-   "std": 0.9,
-   "range": 4.1,
+   "min": 67.7,
+   "max": 70.7,
+   "p05": 68.0,
+   "p95": 70.2,
+   "mean": 69.1,
+   "std": 0.7,
+   "range": 3.1,
    "valid_frames": 151,
    "nan_frames": 0,
    "nan_pct": 0.0,
@@ -135,11 +135,11 @@
    "artefact_pct": 0.0
   },
   "left_elbow": {
-   "min": 129.3,
-   "max": 129.3,
-   "p05": 129.3,
-   "p95": 129.3,
-   "mean": 129.3,
+   "min": 130.8,
+   "max": 130.8,
+   "p05": 130.8,
+   "p95": 130.8,
+   "mean": 130.8,
    "std": 0.0,
    "range": 0.0,
    "valid_frames": 151,
@@ -161,11 +161,11 @@
    "artefact_pct": 0.0
   },
   "left_forearm_tilt": {
-   "min": -24.0,
-   "max": -24.0,
-   "p05": -24.0,
-   "p95": -24.0,
-   "mean": -24.0,
+   "min": -25.7,
+   "max": -25.7,
+   "p05": -25.7,
+   "p95": -25.7,
+   "mean": -25.7,
    "std": 0.0,
    "range": 0.0,
    "valid_frames": 151,
@@ -188,12 +188,12 @@
   },
   "trunk_angle": {
    "min": 34.4,
-   "max": 38.5,
-   "p05": 34.8,
-   "p95": 37.7,
-   "mean": 36.6,
-   "std": 0.9,
-   "range": 4.1,
+   "max": 37.4,
+   "p05": 34.9,
+   "p95": 37.1,
+   "mean": 36.0,
+   "std": 0.7,
+   "range": 3.1,
    "valid_frames": 151,
    "nan_frames": 0,
    "nan_pct": 0.0,
@@ -202,46 +202,66 @@
   }
  },
  "sport_specific_metrics": {
-  "knee_at_bdc": 142.12,
-  "knee_at_tdc": 67.58,
-  "trunk_angle_avg": 36.63,
-  "hip_angle_avg": 81.74,
-  "elbow_angle_avg": 129.35,
-  "shoulder_angle_avg": 68.77,
+  "knee_at_bdc": 148.88,
+  "knee_at_tdc": 70.43,
+  "trunk_angle_avg": 35.96,
+  "hip_angle_avg": 84.96,
+  "elbow_angle_avg": 130.77,
+  "shoulder_angle_avg": 69.14,
   "head_alignment_avg": 100.0,
-  "pelvic_ratio": 2.23,
-  "forearm_tilt_avg": -24.0,
-  "saddle_height_assessment": "optimal",
+  "pelvic_ratio": 2.36,
+  "forearm_tilt_avg": -25.7,
+  "saddle_height_assessment": "acceptable",
   "pedaling_style": {
-   "style": "neutral",
-   "label": "Neutral",
-   "median_deg": 99.3,
-   "spread_deg": 18.2,
+   "style": "ankling",
+   "label": "Ankling",
+   "median_deg": 107.5,
+   "spread_deg": 27.2,
    "time_in_zone": {
     "heel_down": 12,
     "neutral": 88,
     "toe_down": 0
    },
-   "readable_pct": 93
+   "readable_pct": 73
   },
   "aero_estimate": {
-   "trunk_angle": 36.6,
+   "trunk_angle": 36.0,
    "zone_key": "dropped_low",
-   "zone_label": "Dropped, low torso",
+   "zone_label": "Low road torso",
    "cda_reference": 0.231,
-   "drag_vs_upright_pct": 87,
+   "drag_vs_upright_pct": 90,
    "reference_speed_kmh": 40.0,
    "disclaimer": "Relative estimate from torso angle only -- not an absolute CdA. Real drag also depends on clothing, helmet, speed and wind. Flatter is only faster if you can still make power and breathe there.",
-   "source": "van Druenen & Blocken 2023 (Computers & Fluids 257)",
-   "next_zone": null,
+   "source": "van Druenen & Blocken 2023 (Computers & Fluids 257); 33-48 deg: slope from QEF Cycling Science CFD, one rider on the hoods",
+   "next_zone": {
+    "zone_key": "tt_tuck",
+    "zone_label": "Time-trial tuck",
+    "target_trunk_angle": 32.0,
+    "drag_reduction_pct": 3.7,
+    "approx_watts_saved": 5,
+    "watts_saved_range": [
+     5,
+     10
+    ],
+    "speed_range_kmh": [
+     35.0,
+     45.0
+    ]
+   },
    "ref_aero_watts": 190.0,
    "torso_floor": 32.0,
    "levers": [
     {
      "key": "torso",
      "label": "Torso angle",
-     "status": "ok",
-     "cue": "Torso is well-placed for this position."
+     "status": "available",
+     "cue": "Flatten your torso from 36.0° toward 32.0°.",
+     "drag_reduction_pct": 3.7,
+     "approx_watts_saved": 5,
+     "watts_saved_range": [
+      5,
+      10
+     ]
     }
    ],
    "model": {
@@ -268,6 +288,10 @@
      [
       33.0,
       0.87
+     ],
+     [
+      48.0,
+      1.0
      ]
     ],
     "head_per_point_pct": [
@@ -280,6 +304,22 @@
     ],
     "default_distance_km": 40.0,
     "default_speed_kmh": 35.0
+   },
+   "course": {
+    "distance_km": 40.0,
+    "speed_kmh": 35.0,
+    "drag_reduction_range_pct": [
+     3.7,
+     3.7
+    ],
+    "minutes_range": [
+     0.8,
+     0.8
+    ],
+    "watts_range": [
+     5.4,
+     5.4
+    ]
    }
   },
   "analysis_confidence": {
@@ -325,7 +365,7 @@
      "label": "How much of the frame you fill",
      "status": "good",
      "impact": "high",
-     "measured": "434 px tall (34% of the frame height)",
+     "measured": "421 px tall (33% of the frame height)",
      "target": "550 px or more: roughly two thirds of the frame height",
      "action": ""
     },
@@ -381,23 +421,25 @@
    "bar_angle_term": "bar angle",
    "banned_words": []
   },
-  "technique_score": 88,
+  "technique_score": 89,
   "letter_grade": "B",
-  "fitting_sequence_note": "No saddle, bar or crank change is indicated by the fit checks. Re-analyze after 4-6 weeks of training.",
+  "fitting_sequence_note": "No saddle, bar or crank change is indicated by the fit checks. Film again in 4-6 weeks, or straight away after any change to the bike, shoes or cleats, or if something starts to hurt.",
   "diagnostics": [],
   "good_metrics": [
    {
     "metric": "knee_at_bdc",
-    "value": 142.1,
+    "value": 148.9,
     "range": [
      135,
      145
     ],
-    "label": "Saddle height (knee at BDC)"
+    "label": "Saddle height (knee at BDC)",
+    "borderline": true,
+    "note": "Marginally above the 135-145 optimal band but within measurement tolerance: treat as on-target, no change needed."
    },
    {
     "metric": "hip_angle",
-    "value": 64.0,
+    "value": 61.7,
     "range": [
      55,
      70
@@ -406,7 +448,7 @@
    },
    {
     "metric": "trunk_angle",
-    "value": 36.6,
+    "value": 36.0,
     "range": [
      32,
      50
@@ -415,7 +457,7 @@
    },
    {
     "metric": "knee_at_tdc",
-    "value": 67.6,
+    "value": 70.4,
     "range": [
      65,
      75
@@ -424,7 +466,7 @@
    },
    {
     "metric": "shoulder_angle",
-    "value": 68.8,
+    "value": 69.1,
     "range": [
      70,
      90
@@ -440,9 +482,9 @@
  "reference_bands": {
   "knee_at_bdc": {
    "lo": 135,
-   "hi": 145,
+   "hi": 154.0,
    "applies": "bdc",
-   "source": "Retul fit window; Burt 'Bike Fit' 2014"
+   "source": "Retul fit window; Burt 'Bike Fit' 2014 The top of this range is 9 degrees wider on this clip: filmed with the chainring away from the camera, the knee at the bottom of the stroke reads several degrees high, so a reading in the extra 9 is no reason to move the saddle."
   },
   "knee_at_tdc": {
    "lo": 65,

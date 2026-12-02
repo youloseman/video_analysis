@@ -9,18 +9,40 @@
   "ankle": 123.3,
   "elbow": 90.1,
   "shoulder": 85.7,
-  "trunk": 25.4,
+  "trunk": 24.0,
   "forearm_tilt": 19.7,
-  "head_alignment": 100.0,
-  "pelvic_ratio": 3.68
+  "helmet_above_back": 9.1,
+  "pelvic_ratio": 3.9
  },
  "angles_with_context": {
   "knee": {
    "value": 142.6,
-   "optimal_min": 126,
-   "optimal_max": 153,
-   "status": "optimal",
-   "label": "Knee Angle"
+   "label": "Knee Angle",
+   "bands": {
+    "bdc": [
+     138,
+     145
+    ],
+    "tdc": [
+     60,
+     72
+    ]
+   },
+   "phase": "bdc",
+   "note": "The knee straightens at the bottom of the stroke and bends at the top. Mark where the pedal was to score it: at the bottom it is the saddle-height reading.",
+   "slack": {
+    "bdc": [
+     5.0,
+     4.0
+    ],
+    "tdc": [
+     4.0,
+     5.0
+    ]
+   },
+   "optimal_min": 138,
+   "optimal_max": 145,
+   "status": "optimal"
   },
   "hip": {
    "value": 93.5,
@@ -65,32 +87,35 @@
    "label": "Shoulder Angle"
   },
   "trunk": {
-   "value": 25.4,
+   "value": 24.0,
    "optimal_min": 15,
-   "optimal_max": 30,
+   "optimal_max": 25,
    "status": "optimal",
    "label": "Trunk Angle"
   },
   "forearm_tilt": {
    "value": 19.7,
    "optimal_min": 5,
-   "optimal_max": 25,
+   "optimal_max": 30,
    "status": "optimal",
    "label": "Forearm Tilt"
   },
-  "head_alignment": {
-   "value": 100.0,
-   "optimal_min": 75,
-   "optimal_max": 100,
+  "helmet_above_back": {
+   "value": 9.1,
+   "label": "Helmet above back, % torso",
+   "optimal_min": null,
+   "optimal_max": 23.0,
    "status": "optimal",
-   "label": "Head Tuck"
+   "note": "How far the top of the helmet rises above a level line through the top of your back -- level because the wind is -- as a share of torso length. The Kona 2026 pros ranged from +7% to +33%, median +18%. Some helmet above the back is normal -- you have to see the road."
   },
   "pelvic_ratio": {
-   "value": 3.68,
-   "optimal_min": 2.0,
-   "optimal_max": 4.0,
-   "status": "optimal",
-   "label": "Pelvic Rotation"
+   "value": 3.9,
+   "label": "Pelvic Rotation",
+   "optimal_min": null,
+   "optimal_max": null,
+   "status": "phase_dependent",
+   "unscored_reason": "needs a clip",
+   "note": "Hip angle over torso angle. The hip opens and closes with every pedal stroke, so one frame cannot place it against the range -- a clip measures it over whole revolutions."
   }
  },
  "score": {
@@ -112,20 +137,10 @@
     "weight": 0.14,
     "weighted": 14.0
    },
-   "head_alignment": {
-    "score": 100,
-    "weight": 0.12,
-    "weighted": 12.0
-   },
    "elbow": {
     "score": 100,
     "weight": 0.11,
     "weighted": 11.0
-   },
-   "pelvic_ratio": {
-    "score": 100,
-    "weight": 0.08,
-    "weighted": 8.0
    },
    "forearm_tilt": {
     "score": 100,
@@ -136,11 +151,18 @@
     "score": 100,
     "weight": 0.12,
     "weighted": 12.0
+   },
+   "helmet_above_back": {
+    "score": 100.0,
+    "weight": 0.1,
+    "weighted": 10.0
    }
   }
  },
- "pedal_phase": "near_bdc",
- "warnings": [],
+ "pedal_phase": "bdc",
+ "warnings": [
+  "We couldn't find a clear edge where your back ends and your helmet begins, as is usual with an aero helmet whose tail lies on the back. The reading is taken from the green point: if it sits on the helmet rather than your back, use Adjust joints to drag it to the highest point of your back."
+ ],
  "sport": "bike",
  "slug": "bike-aero",
  "title": "Aero position, from a single photo",

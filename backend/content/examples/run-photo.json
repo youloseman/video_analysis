@@ -50,8 +50,8 @@
   }
  },
  "score": {
-  "overall_score": 93,
-  "grade": "Excellent",
+  "overall_score": 89,
+  "grade": "Good",
   "per_angle": {
    "knee": {
     "score": 98,
@@ -73,6 +73,10 @@
     "weight": 0.1,
     "weighted": 8.5
    }
+  },
+  "ceiling": {
+   "max": 89,
+   "because": "one_frame"
   }
  },
  "gait_phase": "midstance",

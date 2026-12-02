@@ -888,6 +888,11 @@ html:not(.m) .ob-focus{display:none}
 /* the frame fills its stage edge to edge: it fades, it does not slide */
 .m .rp-stage .rp-frame{transform:none}
 .rp-table{display:flex;flex-direction:column;justify-content:center;align-items:stretch!important;gap:12px}
+/* pieces of the real report (/run): the picture is the figure */
+.rp-shot{flex-direction:column;justify-content:center;align-items:center!important;gap:10px}
+.rp-shot img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:10px;min-height:0}
+.rp-shot picture{display:contents}
+.rp-curve.rp-shot img{max-height:calc(50% + 60px)}
 .rp-table figcaption,.rp-curve figcaption{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--w2)}
 /* The table as the app draws it now (Artur 2026-11-25): fix first, then the
    rows grouped "Needs attention" / "In range", the app's pictograms, whole
@@ -3382,9 +3387,9 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
     </div>
     <div class="ask-chat" aria-label="Example: a question to the chat about one report and its answer, on the bike or the run">
       <!-- Artur 2026-12-02: a switch at the top, one exchange on the bike fit, one on the run.
-           The run numbers are the run sample report's (treadmill, 94/100). -->
+           The run numbers are the run sample report's (treadmill, 99/100, rerun 2026-12-02). -->
       <div class="sdlg-tabs ac-sw" role="tablist" aria-label="Example chat"><button type="button" role="tab" data-k="bike" aria-selected="true">Bike fit</button><button type="button" role="tab" data-k="run" aria-selected="false">Running</button></div>
-      <div class="ac-top"><span class="ac-dot"></span>Ask about this report<em data-k="bike">Road TT · 85/100</em><em data-k="run" hidden>Treadmill · 94/100</em></div>
+      <div class="ac-top"><span class="ac-dot"></span>Ask about this report<em data-k="bike">Road TT · 85/100</em><em data-k="run" hidden>Treadmill · 99/100</em></div>
       <p class="ac-hint">Answers come from this report's numbers</p>
       <div class="ac-log" data-k="bike">
       <div class="ac-msg ac-q">My lower back gets tight after an hour on the aero bars. Where do I start?</div>
@@ -3398,9 +3403,9 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
       <div class="ac-log" data-k="run" hidden>
       <div class="ac-msg ac-q">My knees ache after long runs. What should I change first?</div>
       <div class="ac-msg ac-a ac-wait" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="ac-msg ac-a ac-ans">Your clip can't diagnose pain. It does show where your stride adds load at the knee:
-        <ul class="ac-rd"><li><span>Overstride, in leg lengths</span><b>0.34×</b><em>range 0–0.15</em></li><li class="edge"><span>Cadence, steps a minute</span><b>170</b><em>range 170–190</em></li></ul>
-        The foot lands well ahead of you, and that brakes every step. Your cadence sits at the bottom of its range. Start there: 4 × 20 s at 180 steps a minute on a metronome, four weeks, then film again from the same spot. If the knee still hurts, see a physio</div>
+      <div class="ac-msg ac-a ac-ans">Your clip can't diagnose pain. Every graded number is in range, but two sit where the knee takes the load:
+        <ul class="ac-rd"><li class="edge"><span>Cadence, steps a minute</span><b>170</b><em>range 170–225, at the bottom</em></li><li class="edge"><span>Foot ahead of the hip at contact</span><b>0.34×</b><em>leg length · shown, not graded</em></li></ul>
+        Few steps a minute and a long reach go together. Start with cadence: 4 × 20 s at 180 steps a minute on a metronome, four weeks, then film again from the same spot. If the knee still hurts, see a physio</div>
       <div class="ac-mem"><i>Remembers</i>knees ache after long runs</div>
       <div class="ac-sugg"><i>From your report</i><span>What does overstride cost me?</span><span>How do I film on a treadmill?</span></div>
       </div>
@@ -3708,9 +3713,9 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
   if(!dlg||!btns.length||typeof dlg.showModal!=='function') return;
   var body=document.getElementById('sdlgBody'), img=document.getElementById('sdlgImg'), srcM=document.getElementById('sdlgSrcM');
   var tabs=[].slice.call(dlg.querySelectorAll('.sdlg-tabs button'));
-  var ALT={'bike-road':'Flapp report, dark: a road bike on a trainer, score 88, elbow too low, with the annotated frame, findings, kinogram and every measurement against its range',
-           'bike-aero':'Flapp report, dark: a TT position from one photo, score 100, every graded angle in range',
-           'run-treadmill':'Flapp report, dark: a treadmill run, score 94, overstride to work on, with the drill, kinogram and every measurement against its range'};
+  var ALT={'bike-road':'Flapp report, dark: a road bike on a trainer, score 89, elbow too low, with the annotated frame, findings, aero, kinogram and every measurement against its range',
+           'bike-aero':'Flapp report, dark: a TT position on aero bars, score 100, the saddle 5 mm to lower, with the Kona pros beside every reading',
+           'run-treadmill':'Flapp report, dark: a treadmill run, score 99, every graded reading in range and cadence the one thing left, with the kinogram and every measurement against its range'};
   function track(n,p){ try{ if(window.flappAnalytics) window.flappAnalytics.capture(n,p||{}); }catch(e){} }
   img.addEventListener('load',function(){ body.classList.add('ready'); });
   function show(slug){
