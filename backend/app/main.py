@@ -1559,7 +1559,10 @@ def _render_shell(
     # makes a JS-only change produce a new build id. Without that ordering the
     # id would only track the markup, and the field that records which build
     # produced a piece of feedback would stop moving when the app did.
-    script = _spa_script(filename)
+    # Only the app's shell: /app.js serves index.html's code, so a landing whose
+    # biggest script grew past the size line (landing v3 reached 50,007 chars on
+    # 2026-12-02) would have loaded the app's script in place of its own.
+    script = _spa_script(filename) if filename == "index.html" else None
     if script is not None:
         html_doc = html_doc.replace(
             f"<script>{script}</script>",

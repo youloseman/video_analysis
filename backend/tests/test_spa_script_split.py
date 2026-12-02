@@ -206,17 +206,31 @@ def test_a_code_change_moves_the_build_id(tmp_path, monkeypatch):
     written AFTER the stamp, a JS-only deploy would keep reporting the previous
     build forever."""
     from app import main
+    # the app's own shell: only index.html has its script lifted out (2026-12-02)
 
     monkeypatch.setattr(main, "STATIC_DIR", tmp_path)
     big = "z" * 60_000
     doc = "<head></head><body><script>%s</script></body>"
-    (tmp_path / "s.html").write_text(doc % big, encoding="utf-8")
-    first_html, _, first_etag = _render_shell("s.html", "/s", "http://x")
+    (tmp_path / "index.html").write_text(doc % big, encoding="utf-8")
+    first_html, _, first_etag = _render_shell("index.html", "/app", "http://x")
 
     for fn in (_render_shell, _spa_script, _spa_script_version):
         fn.cache_clear()
-    (tmp_path / "s.html").write_text(doc % (big + "q"), encoding="utf-8")
-    second_html, _, second_etag = _render_shell("s.html", "/s", "http://x")
+    (tmp_path / "index.html").write_text(doc % (big + "q"), encoding="utf-8")
+    second_html, _, second_etag = _render_shell("index.html", "/app", "http://x")
 
     assert first_etag != second_etag
     assert SRC.search(first_html).group(1) != SRC.search(second_html).group(1)
+
+
+def test_a_landing_that_grows_keeps_its_own_script(tmp_path, monkeypatch):
+    """/app.js is the app's code. Landing v3's biggest script passed the size
+    line on 2026-12-02 and would have been swapped for the app's."""
+    from app import main
+
+    monkeypatch.setattr(main, "STATIC_DIR", tmp_path)
+    big = "w" * 60_000
+    (tmp_path / "landing-v3.html").write_text(
+        "<head></head><body><script>%s</script></body>" % big, encoding="utf-8")
+    html, _, _ = _render_shell("landing-v3.html", "/", "http://x")
+    assert "/app.js" not in html and big in html
