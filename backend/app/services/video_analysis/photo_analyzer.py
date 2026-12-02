@@ -1298,6 +1298,7 @@ def _generate_photo_thumbnail(
     helmet: dict[str, Any] | None = None,
     overstride: dict[str, Any] | None = None,
     run_pelvis_hip: int | None = None,
+    run_trunk_line: str | None = None,
     shin: dict[str, Any] | None = None,
 ) -> bytes:
     """Generate annotated thumbnail with skeleton, angle labels, and score badge.
@@ -1372,6 +1373,17 @@ def _generate_photo_thumbnail(
         cv2_mod, frame, _segments, _dots,
         glow=True, line_w=max(2, int(2 * _sk)), dot_r=max(3, int(4 * _sk)),
     )
+    # The trunk as it was read (_run_trunk_lean): the axis, dashed, where it is not
+    # the green shoulder-hip line itself. Without it the chip said +4 beside a
+    # green line leaning back.
+    if sport == "run" and run_trunk_line in ("mid", "ear") and len(pixel_coords) > 24:
+        if run_trunk_line == "mid":
+            top = ((pixel_coords[11][0] + pixel_coords[12][0]) // 2, (pixel_coords[11][1] + pixel_coords[12][1]) // 2)
+            bottom = ((pixel_coords[23][0] + pixel_coords[24][0]) // 2, (pixel_coords[23][1] + pixel_coords[24][1]) // 2)
+        else:
+            top = pixel_coords[7 if camera_side == "left" else 8][:2]
+            bottom = pixel_coords[run_pelvis_hip if run_pelvis_hip is not None else stance_hip][:2]
+        _draw_dashed_line(cv2_mod, frame, bottom, top, (255, 255, 255), max(1, int(2 * _sk)))
     if hidden_hip:
         # The stance leg's own hip is behind the body: a hollow ring, joined
         # to the visible hip, says it is the model's estimate.
@@ -1504,7 +1516,7 @@ def _generate_photo_thumbnail(
                 elif angle_key == "head_alignment":
                     value_txt = f"{angle_value:.0f}/100"
                 else:
-                    value_txt = f"{angle_value:.0f}°"
+                    value_txt = f"{round(angle_value) + 0}°"   # + 0: no "-0°"
                 # colour by the same zone rule the score/UI use; ratios need a
                 # smaller margin floor than the degree default. Joints with no
                 # band here (bike ankle always; hip when the crank position is
@@ -1970,6 +1982,66 @@ def _run_pelvis_hip(wl: Any, camera_side: str) -> int:
     if math.isnan(zn) or math.isnan(zf):
         return near
     return far if zf < zn else near
+
+
+def _run_trunk_lean(
+    rl: Any, camera_side: str, hip_idx: int, forward: float,
+    corrections: list[dict[str, Any]] | None = None,
+) -> tuple[float, str]:
+    """A runner's trunk lean from one frame, and the line it was read on.
+
+    The near shoulder alone turns with the arm swing: with the near arm back the
+    shoulder sits behind the trunk's axis, and two upright runners caught at
+    that instant read -4 and -5, "leaning back" (Artur, 2026-12-02: "maybe it is
+    just the rotation of the shoulder"; their far shoulders read +12 and +13).
+    A clip averages the swing out; a still cannot. So a still reads the axis:
+
+    ``mid``   the middle of the shoulders over the middle of the hips, when all
+              four are seen. The shoulders' counter-rotation cancels, and so
+              does the pelvis's.
+    ``ear``   the near ear over the visible hip when the far side is hidden:
+              the head does not swing with the arm.
+    ``near``  the near shoulder over the visible hip, as before: when neither
+              is possible, and whenever the athlete placed the shoulder or a hip
+              by hand -- the line they drew is the line that is read.
+
+    Signed as :func:`calculate_signed_segment_to_vertical`: forward positive,
+    NaN when the direction of travel is unknown.
+    """
+    sh_idx = RUNNING_TRUNK_LANDMARKS[camera_side][0]
+    near = calculate_signed_segment_to_vertical(
+        rl, sh_idx, hip_idx, forward, min_visibility=_VIS_THRESHOLD,
+    )
+    if forward == 0.0:
+        return near, "near"
+    moved = {c.get("landmark") for c in corrections or [] if isinstance(c, dict)}
+    if moved & {sh_idx, 23, 24}:
+        return near, "near"
+
+    def seen(i: int) -> bool:
+        if i >= len(rl):
+            return False
+        p = rl[i]
+        return (getattr(p, "visibility", 1.0) >= _VIS_THRESHOLD
+                and not math.isnan(p.x) and not math.isnan(p.y))
+
+    def lean(top: tuple[float, float], bottom: tuple[float, float]) -> float:
+        dx, dy = (top[0] - bottom[0]) * forward, abs(top[1] - bottom[1])
+        if abs(dx) + dy < 1e-6:
+            return float("nan")
+        return math.degrees(math.atan2(dx, dy))
+
+    if all(seen(i) for i in (11, 12, 23, 24)):
+        mid = lean(((rl[11].x + rl[12].x) / 2, (rl[11].y + rl[12].y) / 2),
+                   ((rl[23].x + rl[24].x) / 2, (rl[23].y + rl[24].y) / 2))
+        if not math.isnan(mid):
+            return mid, "mid"
+    ear = 7 if camera_side == "left" else 8
+    if seen(ear) and seen(hip_idx):
+        by_ear = lean((rl[ear].x, rl[ear].y), (rl[hip_idx].x, rl[hip_idx].y))
+        if not math.isnan(by_ear):
+            return by_ear, "ear"
+    return near, "near"
 
 
 def _run_hip_angle(pl: Any, sh: int, pelvis: int, hip: int, knee: int) -> float:
@@ -2788,6 +2860,7 @@ def analyze_from_pose(
     # Running, behind the flag: the visible hip's index when the stance leg's
     # own hip is a different point (a far stance leg), else None.
     run_pelvis_hip: int | None = None
+    run_trunk_line: str | None = None
 
     if sport == "run":
         # Behind the flag, the run reads the picture like the bike does
@@ -2834,9 +2907,7 @@ def analyze_from_pose(
                 angles["hip"] = _safe_round(_run_hip_angle(
                     rl, sh_idx, pelvis, hp_idx, RUNNING_PHOTO_ANGLES[camera_side]["hip"][2]))
                 hp_idx = pelvis
-        trunk = calculate_signed_segment_to_vertical(
-            rl, sh_idx, hp_idx, forward_sign, min_visibility=_VIS_THRESHOLD,
-        )
+        trunk, run_trunk_line = _run_trunk_lean(rl, camera_side, hp_idx, forward_sign, corrections)
         angles["trunk"] = _safe_round(trunk)
 
         # Which instant of the stride this frame caught. Has to be resolved
@@ -3342,6 +3413,7 @@ def analyze_from_pose(
                         and contact.get("overstride_ratio") is not None
                         and not math.isnan(contact["overstride_ratio"]) else None),
             run_pelvis_hip=run_pelvis_hip,
+            run_trunk_line=run_trunk_line,
             shin=(contact if contact and contact.get("shin_status") else None),
         )
         thumbnail_b64 = (

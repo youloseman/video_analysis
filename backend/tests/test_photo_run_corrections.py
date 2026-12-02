@@ -229,8 +229,14 @@ def test_a_far_stance_leg_is_measured_from_its_own_hip(analyzed, far_hip_ahead):
     leg = math.dist(hip, knee) + math.dist(knee, ankle)
     assert res["contact"]["overstride_ratio"] == pytest.approx(abs(ankle[0] - hip[0]) / leg, abs=1e-3)
     assert res["contact"]["overstride_ratio"] < analyzed[1]["contact"]["overstride_ratio"]
-    # The trunk stays on the visible hip: the stance hip moving changes nothing.
-    assert res["angles"]["trunk"] == analyzed[1]["angles"]["trunk"]
+    # The trunk is the body's axis since 2026-12-02 (_run_trunk_lean): the middle of
+    # the shoulders over the middle of the hips, so a hip moved ahead takes half
+    # of its move into the trunk line. (It was the near shoulder over the visible
+    # hip, which read an arm swung back as a lean back.)
+    sh_mid = _img(((_BODY[11][0] + _BODY[12][0]) / 2, _BODY[11][1]))
+    hip_mid = _img(((_HIP_AHEAD + _BODY[24][0]) / 2, _BODY[24][1]))
+    axis = math.degrees(math.atan2(sh_mid[0] - hip_mid[0], hip_mid[1] - sh_mid[1]))
+    assert res["angles"]["trunk"] == pytest.approx(axis, abs=0.1)
     # The hip angle is trunk against thigh, not shoulder -> hidden hip -> knee.
     sh, vis = _img(_BODY[12]), _img(_BODY[24])
     trunk = (sh[0] - vis[0], sh[1] - vis[1])
