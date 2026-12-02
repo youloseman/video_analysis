@@ -44,6 +44,12 @@
      chosen value (Run / Bike, a segment, a filter) so a selection reads as
      part of the same blue rather than as a black block. ---- */
   --c-brand-navy:#14294B; --c-brand-mid:#1D3E77;
+  /* Navy has three jobs, and a dark theme pulls them apart (2026-12-01):
+     -navy is the FILL of a chosen value, always under white text; -line is
+     navy as a line or a mark (a border, a bar, a tick); -ground is navy as a
+     surface (the band, the score card, the logo tile) and is the same navy in
+     both themes, the way the landing wears it. On light all three are one. */
+  --c-brand-line:#14294B; --c-navy-ground:#14294B;
 
   /* ---- accent: the only one ---- */
   --c-blue:#2457C5; --c-blue-dk:#1C46A3; --c-blue-active:#163A87;
@@ -57,6 +63,7 @@
      -dk is its hover. Blue stays with navigation, data and links. */
   --c-coral-btn:#CE3F2B; --c-coral-dk:#B8341F;
   --c-action:var(--c-coral-btn); --c-action-dk:var(--c-coral-dk); --c-action-ink:#FFFFFF;
+  --c-coral-text:#CE3F2B;              /* coral as WORDS (a lead-in, "off", a new tag): the button step on light, a lighter one on dark */
 
   /* Sport colours are retired: an icon takes the colour of its row. */
   --c-swim:#5B6470; --c-bike:#5B6470; --c-run:#5B6470;
@@ -146,22 +153,39 @@
   --chart-ok-band:rgba(46,158,91,.13); --chart-ok-line:rgba(46,158,91,.45);
 }
 
-/* The dark set, corrected on the one screen that was drawn in it. Opt-in by
-   attribute, never by media query: the handoff is explicit that shipping dark
-   means auditing every screen, not flipping a variable. */
+/* The dark set (2026-12-01): the app in the landing's clothes. Grounds are
+   the landing's two (#08090C behind, #101318 for a card), status and "live"
+   colours are its green / amber / red, the action is the same coral button
+   with a white label. Opt-in by attribute -- the reader's switch in the menu
+   (index.html, setTheme) -- never by media query. What does NOT change: the
+   navy ground (band, score card), everything drawn on footage (--ov-*), the
+   share card (--card-*) and paper (--print-*). */
 :root[data-theme="dark"]{
-  --c-brand-navy:#5B8DF0; --c-brand-mid:#3A5FB0;
-  --c-ground:#0E1116; --c-bg:#161A21; --c-panel:#1F242C; --c-panel-blue:#12203C;
-  --c-panel-quiet:#1F242C;             /* panel/quiet is dropped on dark: sunken + a top hairline */
-  --c-line:#272D36; --c-line-strong:#3A424E; --c-blue-soft:#3A424E;
+  color-scheme:dark;
+  /* surfaces */
+  --c-ground:#08090C; --c-bg:#101318; --c-panel:#181C23; --c-panel-blue:#0F1C36;
+  --c-panel-quiet:#181C23;             /* panel/quiet is dropped on dark: sunken + a top hairline */
+  --c-line:#232831; --c-line-strong:#3A424E; --c-blue-soft:#3A424E;
+  /* ink */
   --c-ink:#F2F4F7; --c-head:#F2F4F7; --c-navy:#F2F4F7; --c-ink-soft:#C6CCD6; --c-ink-faint:#98A2B3; --c-ink-disabled:#7C8698;
-  --c-blue:#5B8DF0; --c-blue-dk:#7BA3F5; --c-blue-active:#A7C2F9;
-  --c-blue-ink:#0E1116;                /* the filled primary never takes a white label on dark (2.6:1) */
+  --c-swim:#98A2B3; --c-bike:#98A2B3; --c-run:#98A2B3;
+  /* accent: links and data. The filled primary never takes a white label on dark (2.6:1). */
+  --c-blue:#6C9BF5; --c-blue-dk:#8BB0F8; --c-blue-active:#A7C2F9; --c-blue-ink:#08090C;
+  /* a chosen value is the brand blue under white (7.1:1; its small print 4.7:1); a navy line would vanish, so it is the accent */
+  --c-brand-navy:#2251B8; --c-brand-line:#6C9BF5;
+  /* action: the landing's coral button, white label; hover goes lighter, not darker */
+  --c-coral-dk:#E2503B; --c-coral-text:#F4664F;
+  /* status */
   --st-good:#7EE0A0; --st-good-fill:#3FA05C; --st-good-bg:#12301D; --st-good-band:#1B4A2C;
   --st-warn:#F3C969; --st-warn-fill:#C9911F; --st-warn-bg:#35290A;
   --st-bad:#F79189;  --st-bad-fill:#E0524C;  --st-bad-bg:#3A1512; --st-bad-text:#F79189;
-  --c-warn:#C9911F; --c-warn-text:#F3C969; --c-orange:#C9911F;
-  --c-coral-btn:#F1553F; --c-coral-dk:#F79189; --c-action-ink:#0E1116;
+  --c-warn-text:#F3C969;               /* --c-warn and the live-good fill keep their light step: white numerals sit on them */
+  --c-live-good:#6BF08A; --c-live-good-bg:#0F2A1B; --c-live-good-line:#1F5A35;
+  --c-live-bad:#FF8E7C; --c-live-bad-bg:#33130E; --c-live-bad-line:#6B2A20;
+  --m-ok:#6BF08A; --m-near:#F2C14E; --m-near-text:#F2C14E; --m-out:#FF7A68; --m-band:#24553A;
+  /* charts: the same hues, a step lighter */
+  --chart-1:#6C9BF5; --chart-2:#A58BEA; --chart-3:#E07BB0; --chart-4:#9AA8C4;
+  --chart-ref:#8A94A6; --chart-mean:#2ED3C6;
   --shadow:0 2px 6px rgba(0,0,0,.40); --shadow-lg:0 12px 32px rgba(0,0,0,.40);
 }
 :root{--st-good-band:var(--st-good-bg)}   /* range bands: the pill tint on light, its own step on dark */

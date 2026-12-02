@@ -16,6 +16,19 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Flapp">
 <script>
+  // The theme the reader chose (flapp_theme: 'dark' | 'light'), put on <html>
+  // before the stylesheet paints, so a dark app never flashes white on load.
+  // Light is the default; the switch is in the menu (setTheme, further down).
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('flapp_theme'); } catch (e) {}
+    if (t !== 'dark') return;
+    document.documentElement.setAttribute('data-theme', 'dark');
+    var cs = document.querySelector('meta[name="color-scheme"]');
+    if (cs) cs.setAttribute('content', 'dark');
+  })();
+</script>
+<script>
   // The build id, stamped by the server (main._render_shell) into the token
   // below. It lives HERE, in the document, and not beside its only reader
   // further down, because the app's own script is lifted out onto /app.js on
@@ -146,6 +159,11 @@
   <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/>
     <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></symbol>
+  <!-- The theme switch: the moon offers dark, the sun offers light. -->
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M18 8.5a6 6 0 1 0-12 0c0 6.5-2.5 8.5-2.5 8.5h17S18 15 18 8.5"/><path d="M13.8 20.5a2 2 0 0 1-3.6 0"/></symbol>
   <!-- Three frames side by side: the kinogram IS a strip of stride positions. -->
@@ -268,6 +286,9 @@
       <a href="/academy" class="navlink"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span>Academy</span></a>
       <a href="#" id="navNew" class="navlink"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span>What’s new</span><span class="newdot hidden" id="navNewDot" aria-hidden="true"></span></a>
       <a href="#" id="navAccount" class="navlink hidden"><svg class="ic" aria-hidden="true"><use href="#i-person"/></svg><span>Account</span></a>
+      <!-- Light or dark: the label says what a tap gives (syncThemeUi). Admin
+           only while Artur tests it (2026-12-01); renderAuth reveals it. -->
+      <a href="#" id="navTheme" class="navlink hidden" role="button"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><span>Dark theme</span></a>
     </div>
   </nav>
   <!-- The plan line: which plan, what is left this month, a 3 px bar. Signed
@@ -2324,6 +2345,54 @@ try{ if(window.flappAnalytics) window.flappAnalytics.register({build: BUILD}); }
 let _tok={};
 new MutationObserver(()=>{ _tok={}; }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 function tok(name){ return _tok[name] ??= getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+/* Theme: light unless the reader chose dark (localStorage flapp_theme). The
+   attribute is already on <html> before first paint (the script in <head>);
+   here the switch says what a tap gives, and the browser's own bar takes the
+   colour of the app's top bar. Everything else follows the tokens. */
+function currentTheme(){ return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'; }
+function syncThemeUi(){
+  const dark=currentTheme()==='dark';
+  const cs=document.querySelector('meta[name="color-scheme"]'); if(cs) cs.setAttribute('content', dark?'dark':'light');
+  const tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute('content', tok('--c-bg'));
+  const nav=document.getElementById('navTheme');
+  if(nav){
+    nav.querySelector('use').setAttribute('href', dark?'#i-sun':'#i-moon');
+    nav.querySelector('span').textContent=dark?'Light theme':'Dark theme';
+  }
+}
+function setTheme(theme, src){
+  const dark=theme==='dark';
+  if(dark) document.documentElement.setAttribute('data-theme','dark'); else document.documentElement.removeAttribute('data-theme');
+  try{ localStorage.setItem('flapp_theme', dark?'dark':'light'); }catch(e){}
+  _tok={};
+  syncThemeUi();
+  track('theme_changed', {theme: dark?'dark':'light', source: src||'nav'});
+  /* What is drawn with real colour values (canvas charts, the history strip)
+     was painted in the old theme: let the screen on show paint again. */
+  window.dispatchEvent(new Event('resize'));
+}
+function toggleTheme(src){ setTheme(currentTheme()==='dark'?'light':'dark', src); }
+/* Dark is admin-only while it is tested (Artur 2026-12-01: "for a few days,
+   then the landing and dark by default"). Flip THEME_FOR_ALL to give everyone
+   the switch. A signed-in reader who is not allowed it and still carries a
+   stored 'dark' (a shared device, a test) is put back on light, quietly. */
+const THEME_FOR_ALL=false;
+function themeAllowed(){ return THEME_FOR_ALL || !!(auth && auth.tier==='admin'); }
+function applyThemeGate(){
+  const nav=document.getElementById('navTheme'); if(nav) nav.classList.toggle('hidden', !themeAllowed());
+  /* The More page may have been drawn before the account was known. */
+  if(document.body.dataset.state==='more' && typeof renderMore==='function') renderMore();
+  if(auth && !themeAllowed() && currentTheme()==='dark'){
+    document.documentElement.removeAttribute('data-theme');
+    try{ localStorage.removeItem('flapp_theme'); }catch(e){}
+    _tok={}; syncThemeUi();
+  }
+}
+/* Paper is ink on white whatever the screen wears: a dark app prints in the
+   light values, then goes back. The stored choice does not move. */
+let _printWasDark=false;
+addEventListener('beforeprint',()=>{ _printWasDark=currentTheme()==='dark'; if(_printWasDark){ document.documentElement.removeAttribute('data-theme'); _tok={}; } });
+addEventListener('afterprint',()=>{ if(_printWasDark){ _printWasDark=false; document.documentElement.setAttribute('data-theme','dark'); _tok={}; } });
 function tokSet(map){ const o={}; for(const k of Object.keys(map)) Object.defineProperty(o,k,{get:()=>tok(map[k]),enumerable:true}); return o; }
 /* drawn on footage: the same in light and dark */
 const OV=tokSet({skel:'--ov-skel', glow:'--ov-skel-glow', accent:'--ov-accent', ink:'--ov-ink', inkSoft:'--ov-ink-soft',
@@ -9216,7 +9285,8 @@ function moreRow(r){
 }
 const MORE_GO={compare:()=>openCompare(), progress:()=>openProgress(), profiles:()=>openProfiles(), athletes:()=>openAthletes(), batch:()=>openBatch(),
   coachprofile:()=>openCoachProfile(), pricing:()=>openPricing(), whatsnew:()=>openWhatsNew(),
-  feedback:()=>openFeedbackAdmin(), reviews:()=>openExpertAdmin()};
+  feedback:()=>openFeedbackAdmin(), reviews:()=>openExpertAdmin(),
+  theme:()=>{ toggleTheme('more'); renderMore(); }};
 function renderMore(){
   const plan=$('#morePlan');
   plan.classList.toggle('hidden', !auth);
@@ -9252,7 +9322,9 @@ function renderMore(){
   const cl=(state.changelog||[])[0];
   const site=[{label:'Pricing', go:'pricing'}, {label:'Examples', href:'/examples'}, {label:'Academy', href:'/academy'},
     {label:'What’s new', go:'whatsnew', dot:!$('#navNewDot').classList.contains('hidden'),
-     sub:cl?esc(`${wnDay(cl.date)}: ${cl.title||''}`):''}];
+     sub:cl?esc(`${wnDay(cl.date)}: ${cl.title||''}`):''},
+  ];
+  if(themeAllowed()) site.push({label:currentTheme()==='dark'?'Light theme':'Dark theme', go:'theme', sub:currentTheme()==='dark'?'switch the app to light':'switch the app to dark'});
   $('#moreSite').innerHTML=`<div class="mo-cap">Flapp</div>`+site.map(moreRow).join('');
   $('#moreAuthBtn').textContent=auth?'Log out':'Log in';
 }
@@ -13218,6 +13290,7 @@ function renderAuth(){
   // Feedback inbox is admin-only. The endpoints 404 for everyone else anyway;
   // this just keeps the link out of normal users' navigation.
   $('#navFeedback').classList.toggle('hidden', !(auth && auth.tier==='admin'));
+  applyThemeGate();
   $('#navExpert').classList.toggle('hidden', !(auth && auth.tier==='admin'));
   document.body.classList.toggle('authed', !!auth);
   // Deleting an account is only offered to someone who has one; it also closes
@@ -14860,6 +14933,8 @@ $('#navProfiles').addEventListener('click',e=>{ e.preventDefault(); openProfiles
 $('#navAthletes').addEventListener('click',e=>{ e.preventDefault(); openAthletes(); });
 $('#navBatch').addEventListener('click',e=>{ e.preventDefault(); openBatch(); });
 $('#navAccount').addEventListener('click',e=>{ e.preventDefault(); openAccount(); });
+$('#navTheme').addEventListener('click',e=>{ e.preventDefault(); toggleTheme('nav'); });
+syncThemeUi();
 $('#botMore').addEventListener('click',e=>{ e.preventDefault(); document.body.classList.contains('nav-open')?closeNav():openNav(); });
 $('#profileSel').addEventListener('change',e=>{
   if(e.target.value==='__new'){ showProfileInput(true); return; }

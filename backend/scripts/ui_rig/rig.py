@@ -206,6 +206,8 @@ def shoot(a):
                 for who in ("athlete", "coach", None):
                     ctx = b.new_context(viewport=vp, device_scale_factor=1)
                     ctx.add_init_script(CLOCK)
+                    if a.theme == "dark":
+                        ctx.add_init_script("try{localStorage.setItem('flapp_theme','dark')}catch(e){}")
                     if who:
                         ctx.add_init_script("try{localStorage.setItem('flapp_token',%s)}catch(e){}" % json.dumps(toks[who]))
                     pg = ctx.new_page()
@@ -314,6 +316,7 @@ def main():
     sub.add_parser("seed")
     s = sub.add_parser("shoot")
     s.add_argument("tag")
+    s.add_argument("--theme", choices=("light", "dark"), default="light", help="shoot the app in this theme")
     d = sub.add_parser("diff")
     d.add_argument("a")
     d.add_argument("b")

@@ -1260,7 +1260,7 @@ PRICING_CSS = """
 .pr-save{display:inline-block;margin-left:4px;font:700 11px var(--f-body);padding:3px 7px;border-radius:999px;background:var(--st-good-bg);color:var(--st-good)}
 .pr-name{font-weight:700;font-size:18px;color:var(--c-head)}
 .pr-lead{font:500 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c-ink-faint)}
-.pr-col-enthusiast .pr-lead{color:var(--c-coral-btn)} .pr-col-full .pr-lead{color:var(--c-blue)}
+.pr-col-enthusiast .pr-lead{color:var(--c-coral-text)} .pr-col-full .pr-lead{color:var(--c-blue)}
 .pr-pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .pr-pill{font:600 12.5px/1 var(--f-body);padding:6px 11px;border-radius:999px;border:1px solid var(--c-line-strong);background:var(--c-panel);color:var(--c-ink-soft);white-space:nowrap}
 .pr-col-enthusiast .pr-pill{background:color-mix(in srgb,var(--c-coral-btn) 12%,var(--c-bg));border-color:color-mix(in srgb,var(--c-coral-btn) 40%,var(--c-bg));color:var(--c-coral-dk)}
@@ -1299,7 +1299,7 @@ PRICING_CSS = """
 .pr-table tr:last-child>*{border-bottom:0}
 .pr-table .pr-what{text-align:left;vertical-align:bottom;font-size:13px;color:var(--c-ink-faint);font-weight:500}
 .pr-table tr.pr-grp th{background:transparent;font:700 11.5px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--c-head);padding:18px 16px 6px;border-bottom:1px solid color-mix(in srgb,var(--c-head) 30%,var(--c-bg))}
-.pr-table .pr-new{color:var(--c-coral-btn);background:none;padding:0}
+.pr-table .pr-new{color:var(--c-coral-text);background:none;padding:0}
 .pr-fn{font-size:10px;font-weight:600;color:var(--c-blue);margin-left:2px}
 .pr-tnotes{margin:10px 0 0;font-size:11.5px;line-height:1.55;color:var(--c-ink-faint)}
 .pr-head{display:flex;flex-direction:column;gap:7px;align-items:center}
