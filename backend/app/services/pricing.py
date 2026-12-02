@@ -1115,8 +1115,9 @@ def _coach_plan(mode: str, tour: bool = True) -> str:
         f'<span class="pm">{usd(COACH_PLAN_MONTH)}</span><span class="pr-per"> /mo</span></span>'
         f'<span class="pr-cp-terms"><span class="py">billed yearly as {usd(COACH_PLAN_YEAR)} · save {saved}% · '
         f'{usd(round(COACH_PLAN_YEAR / 12 / seats))} a client</span>'
+        # no review on the coach plan's year (Artur 2026-12-02); Full yearly keeps its one
         f'<span class="pm">billed monthly · {usd(round(COACH_PLAN_MONTH / seats))} a client</span> · <b>Full</b> included'
-        '<span class="py"> · 1 Expert Review a year</span></span>'
+        '</span>'
         '</div>'
         '<div class="pr-cp-act">'
         f'<a class="pr-btn pr-btn-enthusiast" href="{COACH_PLAN_HREF}">Start with your squad</a>'
