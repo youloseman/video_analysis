@@ -465,3 +465,15 @@ def test_the_sample_window_shows_the_apps_own_report(html):
         for v in "dm":
             assert (STATIC / "media" / "examples" / f"app-{slug}-{v}.webp").stat().st_size > 50_000, (slug, v)
     assert "'/media/examples/app-'+slug+'-d.webp'" in html
+
+
+def test_every_run_report_screen_opens_the_sample():
+    # Artur 2026-12-02: each of the /run report's screens links to the report itself.
+    run = (STATIC / "landing-run.html").read_text(encoding="utf-8")
+    sec = run[run.index('<section id="runReport"'):]
+    sec = sec[:sec.index("</section>")]
+    steps = re.findall(r'<div class="rp-step[^"]*">.*?</div></div>', sec, re.S)
+    assert len(steps) == 3
+    for s in steps:
+        assert 'data-sample="run-treadmill" data-sample-open' in s
+    assert sec.count("data-sample-open") >= 6   # + Full report, the card's own link, the phone row
