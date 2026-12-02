@@ -3387,9 +3387,9 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
     </div>
     <div class="ask-chat" aria-label="Example: a question to the chat about one report and its answer, on the bike or the run">
       <!-- Artur 2026-12-02: a switch at the top, one exchange on the bike fit, one on the run.
-           The run numbers are the run sample report's (treadmill, 99/100, rerun 2026-12-02). -->
+           The run numbers are the run sample report's (treadmill, 98/100, a real run through the app 2026-12-02). -->
       <div class="sdlg-tabs ac-sw" role="tablist" aria-label="Example chat"><button type="button" role="tab" data-k="bike" aria-selected="true">Bike fit</button><button type="button" role="tab" data-k="run" aria-selected="false">Running</button></div>
-      <div class="ac-top"><span class="ac-dot"></span>Ask about this report<em data-k="bike">Road TT · 85/100</em><em data-k="run" hidden>Treadmill · 99/100</em></div>
+      <div class="ac-top"><span class="ac-dot"></span>Ask about this report<em data-k="bike">Road TT · 85/100</em><em data-k="run" hidden>Treadmill · 98/100</em></div>
       <p class="ac-hint">Answers come from this report's numbers</p>
       <div class="ac-log" data-k="bike">
       <div class="ac-msg ac-q">My lower back gets tight after an hour on the aero bars. Where do I start?</div>
@@ -3575,13 +3575,14 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
 <!--/BODY-->
 
 <!-- ================= LIGHTBOX ================= -->
-<!-- A real sample report over the page. Since 2026-12-02 (Artur: "the sample
-     report is thin, it is a different thing now; real reports from the app, dark")
-     the window shows the app's own result screen, dark: each /examples fixture
-     (a real analysis of real footage, scripts/build_examples.py) drawn by the
-     SPA's render() / renderPhoto() and captured, desktop and phone
-     (scripts/sample_report_shots.py). No frame of /app: it would store the
-     report in the visitor's history and count as an app visit. -->
+<!-- A real sample report over the page. Since 2026-12-02 (Artur: "the real report
+     looks different: make a run and put the identical structure, text and the
+     rest there, screenshots, stitched") the window shows the app's own result
+     screen from a real run: each sample clip uploaded through the Analyze form
+     by a Full account, dark, captured whole at a desktop and a phone width
+     (scripts/sample_report_shots.py). Nothing inside the report is hidden or
+     reworded; what to leave out is decided next. Not a frame of /app: it would
+     store the report in the visitor's history and count as an app visit. -->
 <dialog class="sdlg" id="sampleDlg" aria-labelledby="sdlgTitle">
   <div class="sdlg-head">
     <p class="sdlg-title" id="sdlgTitle">Sample report</p>
@@ -3715,7 +3716,7 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
   var tabs=[].slice.call(dlg.querySelectorAll('.sdlg-tabs button'));
   var ALT={'bike-road':'Flapp report, dark: a road bike on a trainer, score 89, elbow too low, with the annotated frame, findings, aero, kinogram and every measurement against its range',
            'bike-aero':'Flapp report, dark: a TT position on aero bars, score 100, the saddle 5 mm to lower, with the Kona pros beside every reading',
-           'run-treadmill':'Flapp report, dark: a treadmill run, score 99, every graded reading in range and cadence the one thing left, with the kinogram and every measurement against its range'};
+           'run-treadmill':'Flapp report, dark: a treadmill run, score 98, every graded reading in range and cadence the one thing left, with the kinogram and every measurement against its range'};
   function track(n,p){ try{ if(window.flappAnalytics) window.flappAnalytics.capture(n,p||{}); }catch(e){} }
   img.addEventListener('load',function(){ body.classList.add('ready'); });
   function show(slug){

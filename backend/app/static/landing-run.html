@@ -56,10 +56,6 @@
 </section>
 
 <!-- ================= THE RUN, JOINT BY JOINT ================= -->
-<!-- The report scene below shows pieces of the real report, dark (scratchpad
-     g74/parts.py from a fresh run of the sample clip, 2026-12-02): 99/A, all seven
-     in range, What's left cadence. It said 94 and overstride, from a fixture the
-     app had outgrown. -->
 <!-- Artur 2026-12-02: /run moves like the home page: the home page's run series
      form with its own runner; id="outcomes" gives it the same pop, settle and
      section tracking. -->
@@ -164,9 +160,9 @@
 <!-- ================= A RUN REPORT ================= -->
 <!-- Artur 2026-11-30: the home page's report scene (#report, hidden there), told with a
      run. Since 2026-12-02 its pictures are pieces of the real report of the sample
-     clip, rerun on the current pipeline: 99 A, all seven graded readings in range,
+     clip run through the app itself (scripts/sample_report_shots.py): 98 A, all seven graded readings in range,
      What's left = cadence 170 at the bottom of 170-225 (overstride is shown, not
-     graded, now). Rebuild with scratchpad g74/parts.py after a scoring change. -->
+     graded, now). Rebuild with that script after a scoring change. -->
 <section id="runReport" class="dk nv">
   <div class="scene rp" data-scene data-steps=".rp-step,.rp-stage figure">
     <div class="pin">
@@ -177,22 +173,22 @@
       </div>
       <div class="rp-stage">
         <figure class="rp-frame shotframe" role="button" tabindex="0" aria-label="Enlarge this frame"><img src="media/v3/rr-frame.webp" width="720" height="1280" loading="lazy" style="object-position:50% 40%"
-             alt="A runner on a treadmill filmed from the side, with Flapp's overlay: the skeleton, the trunk, elbow and knee angles, and the score 99 out of 100"></figure>
-        <figure class="rp-table rp-shot"><picture><source media="(max-width:640px)" srcset="media/v3/rr-table-m.webp"><img src="media/v3/rr-table.webp" width="1242" height="1218" loading="lazy" alt="The report's measurements, dark: cadence 170 spm, vertical oscillation 6.9 cm, trunk lean 2 degrees, ground contact 223 ms, flight 120 ms, knee at contact 166 and in swing 79 degrees, all seven in range"></picture></figure>
-        <figure class="rp-curve rp-plan rp-shot"><picture><source media="(max-width:640px)" srcset="media/v3/rr-score-m.webp"><img src="media/v3/rr-score.webp" width="1242" height="501" loading="lazy" alt="The score card: 99, A, every graded reading in range, and what the score is built from"></picture><picture><source media="(max-width:640px)" srcset="media/v3/rr-left-m.webp"><img src="media/v3/rr-left.webp" width="1242" height="227" loading="lazy" alt="What's left: cadence 170.1 spm, near the bottom of 170 to 225, in range so no points lost, but one more step would cross it"></picture></figure>
+             alt="A runner on a treadmill filmed from the side, with Flapp's overlay: the skeleton, the trunk, elbow and knee angles, and the score 98 out of 100"></figure>
+        <figure class="rp-table rp-shot"><picture><source media="(max-width:640px)" srcset="media/v3/rr-table-m.webp"><img src="media/v3/rr-table.webp" width="1242" height="1218" loading="lazy" alt="The report's measurements, dark: cadence 170 spm, vertical oscillation 6.8 cm, trunk lean 3 degrees, ground contact 215 ms, flight 103 ms, knee at contact 167 and in swing 80 degrees, all seven in range"></picture></figure>
+        <figure class="rp-curve rp-plan rp-shot"><picture><source media="(max-width:640px)" srcset="media/v3/rr-score-m.webp"><img src="media/v3/rr-score.webp" width="1242" height="501" loading="lazy" alt="The score card: 98, A, every graded reading in range, and what the score is built from"></picture><picture><source media="(max-width:640px)" srcset="media/v3/rr-left-m.webp"><img src="media/v3/rr-left.webp" width="1242" height="226" loading="lazy" alt="What's left: cadence 170 spm, near the bottom of 170 to 225, in range so no points lost, but one more step would cross it"></picture></figure>
       </div>
       </div>
       <div class="rp-txt">
         <nav class="rp-toc" aria-label="Your report">
           <p class="kick">Your report</p>
           <ol>
-            <li><button type="button" data-k="0"><i>01</i><span>The score</span><em>99/100</em></button></li>
+            <li><button type="button" data-k="0"><i>01</i><span>The score</span><em>98/100</em></button></li>
             <li><button type="button" data-k="1"><i>02</i><span>Every number</span><em>7 in range</em></button></li>
             <li><button type="button" data-k="2"><i>03</i><span>What's left</span><em>Cadence +5%</em></button></li>
           </ol>
         </nav>
         <div class="rp-steps">
-        <div class="rp-step on"><p class="kick">A real run report</p><div class="big">99<small> / 100</small></div><p class="ln">Nine seconds on a treadmill, every stride read, each measure against a published range</p><div class="pk pk-desk"><a class="pk-s" href="/examples/run-treadmill" data-sample="run-treadmill" data-sample-open>Open the full report</a></div></div>
+        <div class="rp-step on"><p class="kick">A real run report</p><div class="big">98<small> / 100</small></div><p class="ln">Nine seconds on a treadmill, every stride read, each measure against a published range</p><div class="pk pk-desk"><a class="pk-s" href="/examples/run-treadmill" data-sample="run-treadmill" data-sample-open>Open the full report</a></div></div>
         <div class="rp-step"><p class="kick">Every number vs its source</p><div class="big">7 in range</div><p class="ln">Cadence, bounce, trunk lean, ground contact, flight and the knee at contact and in swing, each inside its published range</p><div class="pk pk-desk"><a class="pk-s" href="/examples/run-treadmill" data-sample="run-treadmill" data-sample-open>Open the full report</a></div></div>
         <div class="rp-step"><p class="kick">What the report says</p><div class="big rr-fixbig">Cadence +5%</div><p class="ln">In range, at the very bottom of it. A few more steps a minute is the one thing left, then film again and see what moved</p><div class="pk pk-desk"><a class="btn btn-accent pk-go" href="/app?goal=run">Analyze my run - free</a><a class="pk-s" href="/examples/run-treadmill" data-sample="run-treadmill" data-sample-open>Open the full report</a></div></div>
         </div>
