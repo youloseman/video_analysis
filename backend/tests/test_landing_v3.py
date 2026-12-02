@@ -401,3 +401,15 @@ def test_navy_sections_keep_light_text():
             c = cls.split()
             if "nv" in c and "pricing" not in c:   # pricing sets its own ink
                 assert {"dk", "on-dark"} & set(c), (page, cls)
+
+
+def test_the_report_pin_leaves_on_its_last_step_not_a_blank_screen():
+    # Artur 2026-12-02: the faded report pin left a screen of empty navy, then a
+    # button that seemed to belong to nothing.
+    css = (STATIC / "landing-v3.html").read_text(encoding="utf-8")
+    assert not re.search(r"\.rp \.pin>\*\{opacity:calc", css)
+    run = (STATIC / "landing-run.html").read_text(encoding="utf-8")
+    sec = run[run.index('<section id="runReport"'):]
+    sec = sec[:sec.index("</section>")]
+    # the phone's button row sits right after the scene, under its kicker
+    assert sec.rstrip().endswith("</div>") and 'class="wrap pk pk-m"' in sec[sec.rindex("</div>\n  </div>"):]
