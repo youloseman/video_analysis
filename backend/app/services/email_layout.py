@@ -4,7 +4,7 @@ Ported from Clariva's prospect letters (E:/Clariva/prospect/letter-html.mjs, lay
 of 12 Oct 2026), set in Flapp's colours: a white 600 px column on the warm ground,
 the speed stripe across the top, the mark and a kicker line centred, the letter in
 sections under headings with a hairline above each, lists set as lists, the one
-filled button in action coral, a signature set the way a bank sets one, and the
+filled button in action coral, a text-only signature set the way a bank sets one, and the
 legal lines small and grey at the foot.
 
 Why a renderer and not a hand-made HTML file per issue. The plain-text part is not
@@ -61,6 +61,8 @@ BRAND = "'Archivo','Arial Black',Arial,sans-serif"
 SITE = "https://getflapp.com"
 STRIPE_IMG = f"{SITE}/media/email/rule.png"   # 1200x8, blue into coral
 MARK_IMG = f"{SITE}/icons/icon-192.png"
+RULE_V_IMG = f"{SITE}/media/email/rule-v.png"   # 6x480, blue down into coral
+SIG_RULE_H = 134   # the signature text block, so the rule runs its full height
 
 
 @dataclass(frozen=True)
@@ -71,6 +73,11 @@ class Signature:
     city: str = "Vancouver, BC"
     site: str = "getflapp.com"
     href: str = SITE
+    # What the firm does, in one line under the title, the way a bank's
+    # signature names the desk. Empty to leave it out.
+    line: str = "Run and bike technique from video"
+    # The sign-off above the block, set as the letter's last line.
+    closing: str = "Best regards,"
 
 
 # Signed as the team (Artur, 2026-12-03): the reader is writing to Flapp.
@@ -208,19 +215,47 @@ def _block_html(b: str) -> str:
 
 
 def _signature_html(s: Signature) -> str:
+    """Set the way a consultancy or a bank sets one (Artur, 2026-12-03): the
+    name carries the weight, the rest steps down in size and grey, contacts on
+    their own lines behind one-letter labels. On the left the mark and the
+    speed gradient as a rule (Artur: "our gradient, the F as in the logo"),
+    both images: a CSS gradient is dropped by Gmail and Outlook. With images
+    blocked the rule falls back to the gradient's middle colour and the mark to
+    nothing, and the text reads the same."""
+    # The label sits in the same line as its value: in a cell of its own a
+    # smaller face drifts to the top of the row.
+    label = f"display:inline-block;width:16px;font-family:{MONO};font-size:11px;font-weight:600;color:{FAINT}"
+    value = f"font-size:13px;line-height:1.6;color:{INK}"
+
+    def row(tag: str, href: str, shown: str) -> str:
+        return (f'<tr><td style="{value}"><span style="{label}">{tag}</span><a href="{_esc(href)}" '
+                f'style="color:{INK};text-decoration:none">{_esc(shown)}</a></td></tr>')
+
+    closing = (f'<p style="margin:24px 0 18px;font-size:16px;line-height:1.6;color:{INK}">'
+               f"{_esc(s.closing)}</p>") if s.closing else ""
+    what = (f'<div style="font-size:13px;line-height:1.5;color:{FAINT}">{_esc(s.line)}</div>'
+            if s.line else "")
     return (
-        '<table role="presentation" cellpadding="0" cellspacing="0" border="0" '
-        'style="margin:24px 0 22px;border-collapse:collapse"><tr><td style="padding:0 0 10px">'
-        f'<img src="{STRIPE_IMG}" width="240" height="2" alt="" style="display:block;width:240px;'
-        f'height:2px;border:0;background:{STRIPE_MID}"></td></tr>'
-        f'<tr><td style="font-size:14px;line-height:1.55;color:{INK}">'
-        f'<span style="font-size:15px;font-weight:700;color:{HEAD}">{_esc(s.name)}</span><br>'
-        f'<span style="color:{FAINT}">{_esc(s.title)} &middot; {_esc(s.city)}</span><br>'
-        f'<span style="font-size:13px;color:{FAINT}"><b style="font-family:{MONO};color:{ACCENT};'
-        f'font-weight:600">E</b>&nbsp; <a href="mailto:{_esc(s.email)}" style="color:{FAINT};'
-        f'text-decoration:none">{_esc(s.email)}</a></span><br>'
-        f'<a href="{_esc(s.href)}" style="font-size:13px;font-weight:600;color:{ACCENT};'
-        f'text-decoration:none">{_esc(s.site)}</a></td></tr></table>'
+        closing
+        + '<table role="presentation" cellpadding="0" cellspacing="0" border="0" '
+        f'style="margin:{"0" if s.closing else "24px"} 0 24px;border-collapse:collapse"><tr>'
+        f'<td valign="top" style="padding:2px 14px 0 0"><a href="{_esc(s.href)}" style="text-decoration:none">'
+        f'<img src="{MARK_IMG}" width="40" height="40" alt="Flapp" style="display:block;width:40px;'
+        f'height:40px;border:0;border-radius:8px;background:{HEAD}"></a></td>'
+        f'<td valign="top" width="3" bgcolor="{STRIPE_MID}" style="width:3px;background:{STRIPE_MID};'
+        'font-size:0;line-height:0">'
+        f'<img src="{RULE_V_IMG}" width="3" height="{SIG_RULE_H}" alt="" style="display:block;width:3px;'
+        f'height:{SIG_RULE_H}px;border:0"></td>'
+        '<td valign="top" style="padding:0 0 0 14px">'
+        f'<div style="font-size:15px;line-height:1.4;font-weight:700;color:{HEAD}">{_esc(s.name)}</div>'
+        f'<div style="font-size:13px;line-height:1.5;color:{INK_SOFT}">{_esc(s.title)}</div>'
+        + what
+        + '<table role="presentation" cellpadding="0" cellspacing="0" border="0" '
+        'style="margin:10px 0 0;border-collapse:collapse">'
+        + row("E", f"mailto:{s.email}", s.email) + row("W", s.href, s.site)
+        + "</table>"
+        f'<div style="margin-top:2px;font-size:12px;line-height:1.5;color:{FAINT}">{_esc(s.city)}</div>'
+        "</td></tr></table>"
     )
 
 
@@ -306,8 +341,10 @@ def render(
         else:
             parts.append("\n".join(_plain_inline(ln) for ln in _lines(b)))
     if signature:
-        parts.append(f"{signature.name}\n{signature.title}, {signature.city}\n"
-                     f"{signature.email} · {signature.site}")
+        sig = [signature.closing, ""] if signature.closing else []
+        sig += [signature.name, signature.title, *([signature.line] if signature.line else []),
+                f"E {signature.email} | W {signature.site}", signature.city]
+        parts.append("\n".join(sig))
     if footer:
         parts.append("--\n" + "\n".join(_plain_inline(ln) for ln in _lines(footer)))
     return "\n\n".join(parts) + "\n", html
