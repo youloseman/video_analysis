@@ -30,32 +30,36 @@ def html() -> str:
     return (STATIC / "landing-v3.html").read_text(encoding="utf-8")
 
 
-def test_v3_is_previewed_at_v3_until_it_ships():
-    """2026-12-03 (Artur: ship the app's updates, not the landing): / stays the
-    classic page; v3 and its pages are served for preview, all noindex. The
-    switch is one line in main.py."""
+def test_v3_is_the_home_page():
+    """2026-12-03 (Artur: "Выкатывай лендинг на прод"): / is v3, its pages are
+    indexed and in the sitemap, the old page stays one route away at /classic
+    and the preview address /v3 sends people home."""
     with TestClient(app) as client:
-        home, v3 = client.get("/").text, client.get("/v3").text
+        home, classic = client.get("/").text, client.get("/classic").text
+        old = client.get("/v3", follow_redirects=False)
         pages = [client.get(p).text for p in ("/run", "/coach", "/how-it-works", "/research")]
-    assert 'class="hf hf-bike' not in home and 'class="hf hf-bike' in v3
-    assert '<meta name="robots" content="noindex">' not in home
-    for page in [v3] + pages:
-        assert '<meta name="robots" content="noindex">' in page
+        sitemap = client.get("/sitemap.xml").text
+    assert 'class="hf hf-bike' in home and 'class="hf hf-bike' not in classic
+    assert old.status_code == 301 and old.headers["location"] == "/"
+    for page in [home] + pages:
+        assert 'name="robots"' not in page
+    for path in ("/run", "/coach", "/how-it-works", "/research"):
+        assert f"{path}</loc>" in sitemap, path
     for page in ("landing-coach.html", "landing-run.html", "landing-how.html", "landing-research.html"):
         assert 'href="/v3' not in (STATIC / page).read_text(encoding="utf-8"), page
 
 
 def test_the_route_renders_it_like_the_live_page():
     with TestClient(app) as client:
-        page = client.get("/v3").text
+        page = client.get("/").text
     assert "Faster and pain-free" in page
     for token in ("<!--PRICING-->", "<!--FREE-LIMIT-->", "<!--NOTES-PRICE-->", "<!--EXPERT-PRICE-->", "ADPIXEL"):
         assert token not in page, token
     assert 'id="pr-swim"' in page
 
 
-def test_the_preview_is_not_indexed(html):
-    assert '<meta name="robots" content="noindex">' in html
+def test_the_home_page_is_indexed(html):
+    assert 'name="robots"' not in html
 
 
 def test_the_whole_product_then_prices_then_the_extras(html):
@@ -246,7 +250,7 @@ def test_the_coach_screens_live_on_their_own_page(html):
     assert 'id="coaches"' not in html and 'href="#coaches"' not in html
     assert 'href="/coach"' in html
     with TestClient(app) as client:
-        land, page = client.get("/v3").text, client.get("/coach").text
+        land, page = client.get("/").text, client.get("/coach").text
     # the card carries the plan since 2026-11-30; its main button goes to /coach
     assert 'class="pr-ct pr-ct-rich" id="pr-coachplan"' in land
     assert 'class="pr-ct-go" href="/coach"' in land
@@ -337,7 +341,7 @@ _HEADING = re.compile(r'<(h[1-6])\b[^>]*>(.*?)</\1>|<p class="h"[^>]*>(.*?)</p>'
 
 def test_headings_have_no_closing_full_stop():
     with TestClient(app) as client:
-        page = client.get("/v3").text
+        page = client.get("/").text
     for m in _HEADING.finditer(page):
         inner = m.group(2) if m.group(2) is not None else m.group(3)
         for line in re.split(r"<br\s*/?>", inner):

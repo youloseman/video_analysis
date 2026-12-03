@@ -69,6 +69,7 @@ from fastapi.responses import (
     HTMLResponse,
     JSONResponse,
     PlainTextResponse,
+    RedirectResponse,
 )
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -1642,10 +1643,10 @@ def root(request: Request) -> Response:
     """Marketing landing page. The app itself lives at /app; a script on the
     landing page forwards legacy hash deep-links (/#job=… etc.) to /app.
 
-    2026-12-03 (Artur: ship the app's updates, not the landing yet): / stays on
-    landing.html; v3 is previewed at /v3 with its pages, all noindex. Switching
-    is this one line back to "landing-v3.html" and /v3 back to a redirect."""
-    return _serve_shell(request, "landing.html", "/")
+    2026-12-03 (Artur: "Выкатывай лендинг на прод"): / is landing v3 and its
+    pages are indexed. Going back is this one line to "landing.html" (still
+    served at /classic) and noindex on the v3 pages."""
+    return _serve_shell(request, "landing-v3.html", "/")
 
 
 @app.get("/classic", include_in_schema=False)
@@ -1657,8 +1658,8 @@ def landing_classic(request: Request) -> Response:
 
 @app.get("/v3", include_in_schema=False)
 def landing_v3(request: Request) -> Response:
-    """The preview address of the v3 landing until it ships (noindex)."""
-    return _serve_shell(request, "landing-v3.html", "/")
+    """The preview address while v3 was being built: links shared then land home."""
+    return RedirectResponse("/", status_code=301)
 
 
 @app.get("/coach", include_in_schema=False)

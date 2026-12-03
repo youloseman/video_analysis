@@ -718,10 +718,10 @@ def _guest_nav(active: str) -> str:
         '<div class="gnav-inner">'
         '<a class="wordmark" href="/">' + _WORDMARK + "</a>"
         '<div class="gnav-links">'
-        '<a href="/#report">The report</a>'
-        '<a href="/#proof">Bike fit</a>'
-        '<a href="/#how">How it works</a>'
-        '<a href="/app#pricing">Pricing</a>'
+        '<a href="/run">Running</a>'
+        '<a href="/how-it-works">How it works</a>'
+        '<a href="/#pricing">Pricing</a>'
+        '<a href="/coach">For coaches</a>'
         f'<a href="/academy"{acad}>Academy</a>'
         "</div>"
         '<div class="gnav-cta">'
@@ -1321,6 +1321,10 @@ def render_article(article: Article, base_url: str) -> str:
 def render_sitemap(articles: list[ArticleMeta], base_url: str) -> str:
     urls = [
         (base_url + "/", None),
+        (base_url + "/run", None),
+        (base_url + "/coach", None),
+        (base_url + "/how-it-works", None),
+        (base_url + "/research", None),
         (base_url + "/academy", None),
         (base_url + "/changelog", None),
     ]

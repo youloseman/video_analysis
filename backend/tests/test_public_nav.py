@@ -21,7 +21,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 
-LANDING = Path(__file__).resolve().parents[1] / "app" / "static" / "landing.html"
+LANDING = Path(__file__).resolve().parents[1] / "app" / "static" / "landing-v3.html"
 
 
 @pytest.fixture(scope="module")
@@ -34,7 +34,9 @@ def _landing_nav_labels() -> list[str]:
     html = LANDING.read_text(encoding="utf-8")
     nav = html[html.index('<div class="nav-links">'):]
     nav = nav[:nav.index("</div>")]
-    return re.findall(r">([^<>]+)</a>", nav)
+    # Labels only: the "New" badge on For coaches is the landing's decoration.
+    links = re.findall(r"<a [^>]*>(.*?)</a>", nav)
+    return [re.sub(r"<b[^>]*>.*?</b>|<[^>]+>", "", a).strip() for a in links]
 
 
 @pytest.mark.parametrize("path", ["/examples", "/academy", "/changelog"])
