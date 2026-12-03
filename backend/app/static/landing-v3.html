@@ -1225,6 +1225,13 @@ html:not(.m) .rp-frame img{height:auto;aspect-ratio:720/820}
 .ask-sec.hold .s1 .ac-q,.ask-sec.hold .s3 .ac-ans,.ask-sec.hold .s4 .ac-mem{display:block;animation:acIn .45s cubic-bezier(.2,1.2,.35,1) both}
 .ask-sec.hold .s2:not(.s3) .ac-wait{display:flex;animation:acIn .3s ease-out both}
 .ask-sec.hold .s5 .ac-sugg{display:flex;animation:acIn .45s cubic-bezier(.2,1.2,.35,1) both}
+/* Before the first step the card is not empty (Artur 2026-12-03): the ready
+   questions, as the report shows them; the first one is the one "tapped" next. */
+.ac-start{display:none;flex-direction:column;align-items:flex-end;gap:8px}
+.ac-start i{font:600 10.5px var(--f-mono);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--w2)}
+.ac-start span{max-width:86%;font-size:14px;font-weight:600;color:#fff;padding:9px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.22);text-align:left}
+.ac-start span.on{border-color:var(--l-blue);background:color-mix(in srgb,var(--l-blue) 18%,transparent)}
+.ask-sec.hold .ask-chat:not(.s1) .ac-start{display:flex;animation:acIn .45s cubic-bezier(.2,1.2,.35,1) both}
 @keyframes acIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @media(max-width:860px){.ask{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.ask-sec{padding-top:56px}.ac-msg{max-width:92%;font-size:14.5px}.ask-chat{padding:14px}}
@@ -1424,6 +1431,19 @@ html:not(.m) .kw img{scroll-snap-align:center}
     -webkit-mask-image:linear-gradient(270deg,transparent 0,#000 12%),linear-gradient(180deg,transparent 0,#000 4%,#000 94%,transparent);
     mask-image:linear-gradient(270deg,transparent 0,#000 12%),linear-gradient(180deg,transparent 0,#000 4%,#000 94%,transparent)}
   .m .bk .bk-txt{--tw:min(30vw,520px);right:auto;width:var(--tw);left:min(calc((100svh - 120px)/var(--far) + 3vw),calc(100vw - var(--tw) - 70px))}
+}
+/* Home's run series mirrors the bike's on a wide screen (Artur 2026-12-03): the
+   runner at the right, the numbers at the left, so the two series don't read as
+   one long repeat. Phones stack both as before. */
+@media(min-aspect-ratio:13/10){
+  .m .bk.rn:not(.rnw):not(.rnl) .bf{left:auto;right:0;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%),linear-gradient(180deg,transparent 0,#000 4%,#000 94%,transparent);
+    mask-image:linear-gradient(90deg,transparent 0,#000 12%),linear-gradient(180deg,transparent 0,#000 4%,#000 94%,transparent)}
+  .m .bk.rn:not(.rnw):not(.rnl) .bk-txt{--tw:min(36vw,560px);left:auto;right:min(calc((100svh - 120px)/var(--far) + 3vw),calc(100vw - var(--tw) - 70px))}
+  /* the number runs toward the photo now: a size down so "+5-10 % cadence" stays in its column */
+  .bk.rn:not(.rnw):not(.rnl) .bk-step .big{font-size:clamp(60px,7.5vw,120px)}
+  .bk.rn:not(.rnw):not(.rnl) .credit{left:auto;right:16px}
+  .bk.rn:not(.rnw):not(.rnl) .bk-src{right:auto;left:clamp(24px,6vw,104px)}
 }
 .bf.bf-run{aspect-ratio:1000/1059}
 .bf.bf-run.bf-runw{aspect-ratio:1000/1347}
@@ -3404,6 +3424,7 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
       <div class="ac-top"><span class="ac-dot"></span>Ask about this report<em data-k="bike">Road TT · 85/100</em><em data-k="run" hidden>Treadmill · 98/100</em></div>
       <p class="ac-hint">Answers come from this report's numbers</p>
       <div class="ac-log" data-k="bike">
+      <div class="ac-start"><i>Common questions</i><span class="on">My lower back gets tight after an hour on the aero bars. Where do I start?</span><span>What does a closed hip cost me?</span><span>How much could my position be worth over a race?</span></div>
       <div class="ac-msg ac-q">My lower back gets tight after an hour on the aero bars. Where do I start?</div>
       <div class="ac-msg ac-a ac-wait" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="ac-msg ac-a ac-ans">Your clip can't diagnose pain. It does show two angles that load the lower back, both out of range:
@@ -3413,6 +3434,7 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
       <div class="ac-sugg"><i>From your report</i><span>What does a closed hip cost me?</span><span>How do I film the next clip?</span></div>
       </div>
       <div class="ac-log" data-k="run" hidden>
+      <div class="ac-start"><i>Common questions</i><span class="on">My knees ache after long runs. What should I change first?</span><span>What should I work on first?</span><span>How do I film the next clip?</span></div>
       <div class="ac-msg ac-q">My knees ache after long runs. What should I change first?</div>
       <div class="ac-msg ac-a ac-wait" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="ac-msg ac-a ac-ans">Your clip can't diagnose pain. Every graded number is in range, but two sit where the knee takes the load:
@@ -4958,8 +4980,9 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   function paint(){ q=false;
     var p=(at+gh-sp.getBoundingClientRect().top)/hold; p=Math.max(0,Math.min(1,p));
-    c.classList.toggle('s1',p>=.06); c.classList.toggle('s2',p>=.16); c.classList.toggle('s3',p>=.4);
-    c.classList.toggle('s4',p>=.6); c.classList.toggle('s5',p>=.76);
+    // the ready questions hold the first fifth of the scroll, then one is "tapped"
+    c.classList.toggle('s1',p>=.18); c.classList.toggle('s2',p>=.27); c.classList.toggle('s3',p>=.45);
+    c.classList.toggle('s4',p>=.63); c.classList.toggle('s5',p>=.78);
   }
   function ask(){ if(!q){ q=true; requestAnimationFrame(paint); } }
   addEventListener('scroll',ask,{passive:true}); addEventListener('resize',fit);
