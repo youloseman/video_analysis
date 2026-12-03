@@ -180,6 +180,10 @@ def _migrate_users(conn) -> None:
          "ALTER TABLE users ADD COLUMN mobility_measured_at TIMESTAMP WITH TIME ZONE"),
         ("mobility_goal",
          "ALTER TABLE users ADD COLUMN mobility_goal VARCHAR(16)"),
+        # The athlete card's kept half (services/athlete_card.py), 2026-12-03.
+        # TEXT with no DEFAULT: one spelling, both dialects, NULL = nothing told.
+        ("athlete_about",
+         "ALTER TABLE users ADD COLUMN athlete_about TEXT"),
     ):
         if _col not in cols:
             conn.execute(text(_ddl))

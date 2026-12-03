@@ -13011,6 +13011,9 @@ function renderChat(blockId, e, opts){
   block.dataset.max=opts.max||'';
   block.dataset.greet=opts.greet||'Ask about this report: why a number is flagged, what a change costs you, how to film the next clip';
   const paid=mode==='open';
+  // The general chat answers from the athlete card: `about` puts its panel
+  // ("About you") one tap away, and the notes move there from the foot.
+  block.dataset.about=(opts.about&&paid)?'1':'';
   // On a page of sections the chat keeps its section heading; the Ask Flapp
   // screen has its own page title and passes head:false.
   const head=opts.head===false?'':`<div class="blockhead">
@@ -13022,11 +13025,12 @@ function renderChat(blockId, e, opts){
      are talking to and what about, the thread as bubbles, the questions on
      offer, the box. `who`/`sub`/`fig` name the context; `back` is the phone's
      way out to the list on the Ask Flapp screen. */
-  const top=`<div class="chat-top">
+  const top=`<div class="chat-top${opts.about&&paid?' chat-top-about':''}">
       ${opts.back?`<button class="btn btn-ghost btn-sm chat-back" type="button" data-chatback aria-label="All chats"><svg class="ic arr-l" aria-hidden="true"><use href="#i-arr-l"/></svg></button>`:''}
       ${opts.fig||`<span class="chat-ava" aria-hidden="true"><svg class="mark"><use href="#i-mark"/></svg></span>`}
       <span class="chat-who"><b>${esc(opts.who||'Flapp assistant')}</b><span class="chat-ctx">${opts.sub||'Answers from this report’s numbers, your bike and your logged CdA. Nothing made up'}</span></span>
       ${opts.all===false?'':`<button class="btn btn-link chat-all" type="button" data-chatall>All chats</button>`}
+      ${opts.about&&paid?`<button class="btn btn-link chat-all" type="button" data-chatabout aria-expanded="false">About you</button>`:''}
     </div>`;
   if(!paid){
     block.innerHTML=head+`<div class="chat-panel">${top}<div class="chat-locked">
@@ -13038,6 +13042,7 @@ function renderChat(blockId, e, opts){
     return;
   }
   block.innerHTML=head+`<div class="chat-panel">${top}
+    ${opts.about?'<div class="chat-about"></div>':''}
     <div class="chat-log" aria-live="polite" tabindex="0"></div>
     <div class="chat-sugg"></div>
     <form class="chat-form">
@@ -13059,6 +13064,8 @@ function wireChatTop(block, e){
   if(all) all.addEventListener('click',()=>{ track('chat_all_opened',{from:block.id}); openAsk(e&&e.id); });
   const back=block.querySelector('[data-chatback]');
   if(back) back.addEventListener('click',()=>askView('list'));
+  const about=block.querySelector('[data-chatabout]');
+  if(about) about.addEventListener('click',()=>toggleAbout(block));
 }
 async function chatLoad(blockId, e){
   chatThreads[e.id]={msgs:[], used:null, limit:null, busy:false};
@@ -13135,9 +13142,10 @@ function drawChat(blockId, e){
   // What it carries over from earlier chats (report_chat "Memory"): shown on
   // request and forgettable in one tap -- it can hold an injury the athlete
   // mentioned, and it is theirs to clear.
-  const mem=t.memory?` · <button class="btn btn-link" type="button" data-chatmem aria-expanded="false">What it remembers</button>`:'';
+  const notes=t.memory&&!block.dataset.about;      // the general chat shows them in About you
+  const mem=notes?` · <button class="btn btn-link" type="button" data-chatmem aria-expanded="false">What it remembers</button>`:'';
   foot.innerHTML=(left==null?'':`${left} questions left this month`)+mem
-    +(t.memory?`<span class="chat-mem hidden"><span class="chat-mem-t">${esc(t.memory)}</span>`
+    +(notes?`<span class="chat-mem hidden"><span class="chat-mem-t">${esc(t.memory)}</span>`
       +`<span class="chat-mem-n">Notes from what you told it in earlier chats, used as context, never as measurements</span>`
       +`<button class="btn btn-ghost btn-sm" type="button" data-chatforget>Forget all of it</button></span>`:'');
   const mb=foot.querySelector('[data-chatmem]');
@@ -13155,6 +13163,7 @@ function drawChat(blockId, e){
   });
   const btn=block.querySelector('.chat-form button');
   if(btn) btn.disabled=!!t.busy || left===0;
+  log.scrollTop=log.scrollHeight;      // again: the offers and the foot have taken their room
 }
 async function chatSend(blockId, e, text, how){
   const q=String(text||'').trim();
@@ -13242,9 +13251,9 @@ function renderAskPane(){
   const e=ASK.sel==='_general'?null:findEntry(ASK.sel);
   if(!e){
     ASK.sel='_general';
-    renderChat('askChatBlock', ASK_GENERAL, {head:false, all:false, back:true, who:'General questions',
+    renderChat('askChatBlock', ASK_GENERAL, {head:false, all:false, back:true, about:true, who:'General questions',
       sub:'Running form, bike fit, filming, how Flapp measures',
-      greet:'Ask about running form, bike fit, filming a clip or how Flapp measures. Your latest reports are in front of me',
+      greet:'Ask about running form, bike fit, filming a clip or how Flapp measures. I answer from your latest reports, your bikes and what you put in About you',
       placeholder:'Ask a question…'});
     return;
   }
@@ -13255,6 +13264,93 @@ function renderAskPane(){
   observeKeyframes(block);
   const a=block.querySelector('[data-askopen]');
   if(a) a.addEventListener('click',ev=>{ ev.preventDefault(); track('chat_ask_open_report',{sport:e.sport}); openHistory(e.id); });
+}
+/* About you (services/athlete_card.py): what the general chat knows about its
+   reader. The form is the half only the athlete knows (weight, the event, what
+   to keep in mind; height is the account's one height); under it, read-only,
+   what Flapp already holds: each bike and pair of shoes with its latest graded
+   clip, and the notes kept from earlier chats. Loaded each time it opens. */
+const ASKCARD={data:null};
+function isoDay(s){ const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||''); return m?new Date(+m[1],+m[2]-1,+m[3]).getTime():null; }
+function aboutSetup(s, sport){
+  const name=s.setup||(sport==='bike'?'Not filed under a bike':'Not filed under shoes');
+  const what=[s.type?(PROFILE_CHIP[s.type]||s.type):'', s.bike||'', s.cranks_mm?`cranks ${s.cranks_mm} mm`:''].filter(Boolean).join(' · ');
+  const l=s.latest;
+  const read=l?[shortDate(isoDay(l.date)), l.position?(POSITION_NAMES[l.position]||l.position):'', l.score!=null?`${l.score}/100`:'not graded'].filter(Boolean).join(' · ')
+    :(s.clips?`${s.clips} ${s.clips===1?'clip':'clips'}`:'No full video report on it yet');
+  const out=(s.out_of_range||[]).length?`<span class="about-out">Out of range: ${esc(s.out_of_range.join(', '))}</span>`:'';
+  return `<div class="about-row"><b>${esc(name)}</b>${what?`<span>${esc(what)}</span>`:''}<span>${esc(read)}</span>${out}</div>`;
+}
+function renderAbout(block){
+  const host=block.querySelector('.chat-about'); if(!host) return;
+  const d=ASKCARD.data;
+  if(!d){ host.innerHTML='<p class="about-wait" role="status">Loading…</p>'; return; }
+  const a=d.about||{}, c=d.card||{};
+  const box=(cap, body)=>body?`<div class="about-box"><h4 class="about-cap">${cap}</h4>${body}</div>`:'';
+  const val=v=>v==null?'':esc(String(v));
+  host.innerHTML=`<form class="about-box about-form" novalidate>
+      <h4 class="about-cap">About you</h4>
+      <div class="about-grid">
+        <label class="about-f"><span>Height, cm</span><input name="height_cm" type="number" inputmode="numeric" min="120" max="230" value="${val(d.height_cm)}"></label>
+        <label class="about-f"><span>Weight, kg</span><input name="weight_kg" type="number" inputmode="decimal" step="0.1" min="30" max="200" value="${val(a.weight_kg)}"></label>
+        <label class="about-f"><span>Event you train for</span><input name="event" type="text" maxlength="80" placeholder="Ironman 70.3 Victoria" value="${val(a.event)}"></label>
+        <label class="about-f"><span>Event date</span><input name="event_date" type="date" value="${val(a.event_date)}"></label>
+        <label class="about-f about-wide"><span>Keep in mind</span><textarea name="keep_in_mind" maxlength="240" rows="2" placeholder="An injury, a limit, what you cannot change on the bike">${val(a.keep_in_mind)}</textarea></label>
+      </div>
+      <div class="about-act"><button class="btn btn-primary btn-sm" type="submit">Save</button></div>
+    </form>`
+    +box('Your bikes', (c.bike||[]).map(s=>aboutSetup(s,'bike')).join(''))
+    +box('Your running', (c.run||[]).map(s=>aboutSetup(s,'run')).join(''))
+    +box('From your chats', d.notes?`<p class="about-notes">${esc(d.notes)}</p><button class="btn btn-ghost btn-sm" type="button" data-aboutforget>Forget all of it</button>`:'');
+  host.querySelector('.about-form').addEventListener('submit',ev=>{ ev.preventDefault(); saveAbout(block, ev.target); });
+  const fb=host.querySelector('[data-aboutforget]');
+  if(fb) fb.addEventListener('click',async()=>{
+    try{
+      const r=await fetch((window.FLAPP_API_BASE||'')+'/me/chat/memory',{method:'DELETE',headers:authHeaders()});
+      if(!r.ok) throw new Error('http');
+      Object.values(chatThreads).forEach(x=>{ if(x) x.memory=null; });
+      if(ASKCARD.data) ASKCARD.data.notes=null;
+      toast('Forgotten. Your threads are still here');
+      renderAbout(block);
+    }catch(_e){ toast('Could not clear it. Try again in a minute.'); }
+  });
+}
+async function toggleAbout(block, on){
+  const panel=block.querySelector('.chat-panel'), btn=block.querySelector('[data-chatabout]');
+  if(!panel||!btn) return;
+  const open=on==null?panel.dataset.about!=='1':!!on;
+  panel.dataset.about=open?'1':'';
+  btn.setAttribute('aria-expanded', String(open));
+  btn.textContent=open?'Close':'About you';
+  if(!open) return;
+  renderAbout(block);
+  try{
+    const r=await fetch((window.FLAPP_API_BASE||'')+'/me/chat/card',{headers:authHeaders()});
+    if(!r.ok) throw new Error('http');
+    ASKCARD.data=await r.json();
+    const a=ASKCARD.data.about||{};
+    track('chat_card_opened',{height:ASKCARD.data.height_cm!=null, weight:a.weight_kg!=null, event:!!a.event, keep_in_mind:!!a.keep_in_mind});
+  }catch(_e){ if(!ASKCARD.data){ toast('Could not load it. Try again in a minute.'); toggleAbout(block, false); return; } }
+  if(panel.dataset.about==='1') renderAbout(block);
+}
+async function saveAbout(block, form){
+  const f=new FormData(form), num=k=>{ const v=String(f.get(k)||'').trim().replace(',','.'); return v===''?null:Number(v); };
+  const body={height_cm:num('height_cm'), weight_kg:num('weight_kg'), event:String(f.get('event')||'').trim()||null,
+    event_date:f.get('event_date')||null, keep_in_mind:String(f.get('keep_in_mind')||'').trim()||null};
+  const btn=form.querySelector('[type="submit"]'); btn.disabled=true;
+  try{
+    const r=await fetch((window.FLAPP_API_BASE||'')+'/me/chat/card',{method:'PUT',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(body)});
+    if(r.status===422){ toast('Check the numbers: height in cm (120 to 230), weight in kg (30 to 200)'); return; }
+    if(!r.ok) throw new Error('http');
+    ASKCARD.data=await r.json();
+    if(auth){ auth.height_cm=ASKCARD.data.height_cm; renderHeightField(); }
+    // The questions on offer follow the card (an event, a flagged reading).
+    delete chatThreads._general;
+    toast('Saved');
+    toggleAbout(block, false);
+    chatLoad('askChatBlock', ASK_GENERAL);
+  }catch(_e){ toast('Could not save it. Try again in a minute.'); }
+  finally{ btn.disabled=false; }
 }
 /* `id`: a report to open on (from a report's "All chats"); none: the screen as
    it was left. On a phone a named report opens its window, the bare screen its list. */

@@ -339,6 +339,7 @@ def athlete_block(
     profile: dict[str, Any] | None = None,
     cda: list[dict[str, Any]] | None = None,
     previous: list[dict[str, Any]] | None = None,
+    about: list[str] | None = None,
 ) -> str:
     """What the account knows that the clip does not. Every line says where it
     came from, and an empty section says it is empty -- a missing bike is a
@@ -357,6 +358,9 @@ def athlete_block(
         lines.append("- Mobility screens: " + ", ".join(bits) + when)
     else:
         lines.append("- Mobility screens: not done")
+    # What the athlete wrote in "About you" (athlete_card.about_lines): weight,
+    # the event, what to keep in mind. Their own chat only, never a coach's.
+    lines += about or []
 
     p = profile or {}
     if sport == "bike":
@@ -970,66 +974,20 @@ def progress_suggestions(series: dict[str, Any]) -> list[str]:
 # --------------------------------------------------------------------------
 # Artur: "заходишь в раздел и выбираешь, по какому отчёту задать вопрос, или
 # general questions". One thread per reader, filed like the progress threads
-# under a pseudo report id. The context is what the account already holds --
-# the latest few full video reports per sport as the progress table, bikes and
-# shoes, the athlete's notes -- so a general answer can still say "your knee",
-# and nothing here is analysed again.
+# under a pseudo report id. The context is the athlete card
+# (services/athlete_card.py: its rules, its JSON, the questions on offer) --
+# who they are, their setups and the latest reports on each -- so a general
+# answer can still say "your knee", and nothing here is analysed again.
 GENERAL_KEY = "_general"
-GENERAL_CLIPS = 3
-
-GENERAL_RULES = (
-    "# THIS IS A GENERAL CHAT\n\n"
-    "No single report is open. The athlete may ask about running form, bike "
-    "fit and position, aerodynamics, drills, how to film a clip, or how Flapp "
-    "measures and grades. Rules on top of the usual ones, and where they differ "
-    "these win:\n"
-    "- The scope is wider than one report: answer general technique, fit and "
-    "filming questions from sound coaching practice, in plain steps. A question "
-    "outside sport technique, fit, training for it or Flapp gets one line saying "
-    "what you answer here.\n"
-    "- For the athlete's OWN numbers use only the tables below (their latest "
-    "reports, oldest first, per sport). Say which clip (its date) a number comes "
-    "from. With no table for a sport, say there is no full video report of it "
-    "yet and that a 10-second side-view clip would give the numbers.\n"
-    "- The tables are summaries. For the detail of one clip (its fit plan, sizes "
-    "of change, coach notes) say to open that report and ask there: never invent "
-    "a size of change here.\n"
-    f"- A difference under {NOISE_DEG:g} degrees or {NOISE_SCORE:g} score points between two "
-    "clips is inside what the method measures twice.\n"
-)
-
-
-def general_block(series_by_sport: dict[str, dict[str, Any]], setups: list[str]) -> str:
-    """The athlete's latest reports per sport (progress tables) and their setups."""
-    out: list[str] = ["# THE ATHLETE'S LATEST REPORTS"]
-    any_table = False
-    for sport, name in (("bike", "Bike"), ("run", "Run")):
-        series = series_by_sport.get(sport)
-        if series and series.get("clips"):
-            any_table = True
-            out += ["", f"## {name}", "", progress_block(series)]
-    if not any_table:
-        out += ["", "No full video report on this account yet."]
-    out += ["", "## Bikes and shoes on the account", ""]
-    out += [f"- {x}" for x in setups] if setups else ["None entered."]
-    return "\n".join(out)
-
 
 GENERAL_SUGGEST = {
     "bike": "What should I change first on the bike?",
+    "flagged": "Which of my out-of-range readings matters most?",
     "run": "What should I work on first in my running?",
     "film": "How do I film a clip that reads well?",
     "method": "How does Flapp grade a position?",
     "start": "What can Flapp tell me from a 10-second clip?",
 }
-
-
-def general_suggestions(series_by_sport: dict[str, dict[str, Any]]) -> list[str]:
-    out = [GENERAL_SUGGEST[s] for s in ("bike", "run") if (series_by_sport.get(s) or {}).get("clips")]
-    if not out:
-        out.append(GENERAL_SUGGEST["start"])
-    out += [GENERAL_SUGGEST["film"], GENERAL_SUGGEST["method"]]
-    return out[:MAX_SUGGESTIONS]
 
 
 def new_rows(

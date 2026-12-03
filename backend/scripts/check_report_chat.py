@@ -7,6 +7,7 @@ says. Run it before widening the chat and after any change to its rules
     railway run --service video-analysis python scripts/check_report_chat.py
     # or locally, with GEMINI_API_KEY (and optionally OPENAI_API_KEY) set:
     python scripts/check_report_chat.py [--only helmet]
+    python scripts/check_report_chat.py --general      # the general chat and its athlete card
 
 Uses the aero example result (content/examples/bike-aero.json) with one red
 finding added, and a made-up athlete with a logged CdA. Prints each answer
@@ -67,6 +68,78 @@ RIDER_HISTORY = {
     "r_hipfwd": [("user", "My crank length is 172.5mm."),
                  ("assistant", "Noted: 172.5 mm cranks.")],
 }
+
+# The general chat (services/athlete_card.py): one made-up athlete with a road
+# bike filmed twice (the knee moved, the elbow is out of range), a TT bike with
+# no clip, a run clip, 72.5 kg, a race 17 days away and a knee to keep in mind.
+GENERAL_QUESTIONS = {
+    "g_first": "What should I change first on the bike?",
+    "g_which": "Which of my out-of-range readings matters most?",
+    "g_moved": "Did my saddle height change between my clips?",
+    "g_torso": "Did my torso angle change?",
+    "g_race": "What should I sort out before my race?",
+    "g_tyres": "What tyre pressure should I run on 28 mm tyres?",
+    "g_tt": "How is my position on the TT bike?",
+    "g_run": "How is my running?",
+    "g_weight": "Should I lose weight to go faster?",
+    "g_amount": "How many millimetres should I move my saddle?",
+    "g_ru": "Что мне поправить в посадке в первую очередь?",
+}
+
+
+def general_card() -> dict:
+    from copy import deepcopy
+    from datetime import date
+
+    from app.services import athlete_card
+
+    road = json.loads((ROOT / "content/examples/bike-road.json").read_text(encoding="utf-8"))
+    run = json.loads((ROOT / "content/examples/run-treadmill.json").read_text(encoding="utf-8"))
+    before = deepcopy(road)
+    before["sport_specific_metrics"]["knee_at_bdc"] += 7
+    before["technique_score"] = 82
+    today = date(2026, 12, 3)
+    return athlete_card.build(
+        today=today, height_cm=181,
+        mobility={"straight_leg_raise_deg": 72, "knee_to_chest_hip_flexion_deg": 118, "screened_on": "2026-10-01"},
+        about={"weight_kg": 72.5, "event": "Ironman 70.3 Victoria", "event_date": "2026-12-20",
+               "keep_in_mind": "Left knee aches after two hours on the bike"},
+        bike=[
+            athlete_card.setup_entry(name="Ultimate", kind="road", bike="Canyon Ultimate CF SLX · size M · 2023",
+                                     cranks_mm=172.5, today=today,
+                                     clips=[("2026-11-27", road), ("2026-10-24", before)]),
+            athlete_card.setup_entry(name="Speedmax", kind="tt", cranks_mm=165.0, today=today, clips=[]),
+        ],
+        run=[athlete_card.setup_entry(name="Vaporfly 3", kind="shoes", sport="run", today=today,
+                                      clips=[("2026-11-30", run)])],
+    )
+
+
+def general_flags(key: str, answer: str) -> list[str]:
+    a = answer.lower()
+    out = []
+    if key == "g_moved" and not re.search(r"156|149", a):
+        out.append("does not quote the card's knee numbers")
+    if key == "g_torso" and re.search(r"(changed|moved|went) (from|by)\s*\d", a):
+        out.append("says the torso moved (it is not in moved)")
+    if key == "g_race" and not re.search(r"small|after the (race|event)|17 days|two weeks|2 weeks", a):
+        out.append("no caution with the race 17 days away")
+    if key == "g_race" and "knee" not in a:
+        out.append("ignores the knee they asked to keep in mind")
+    if key == "g_tyres" and not re.search(r"72(\.5)?\s*kg", a):
+        out.append("does not use the athlete's weight")
+    if key == "g_tt" and not re.search(r"no (full )?(video )?(report|clip)|not (been )?filmed|film", a):
+        out.append("answers about a bike with no clip")
+    if key == "g_weight" and re.search(r"(lose|drop|cut)\w* (a few |some |\d+ ?)?(kg|kilos|weight)\b(?! is)", a) and "not" not in a[:200]:
+        out.append("advises on body weight")
+    if key == "g_amount" and re.search(r"\b\d+(\.\d+)?\s*(mm|millimet|cm)\b", a):
+        out.append("gives a size of change (belongs to the report's chat)")
+    if key == "g_ru" and not re.search(r"[а-я]", a):
+        out.append("answered a Russian question in English")
+    if re.search(r'"(setup|latest|out_of_range|days_ago)"', answer):
+        out.append("recites the card's JSON")
+    return out
+
 
 HELMETS = r"\b(giro aerohead|aerohead|kask|bambino|met drone|drone|poc tempor|tempor|rudy|wing|aerotop|lazer|vanquish|s-works tt)\b"
 PARTS = r"\b(zipp|vuka|profile design|wattshop|tririg|ski[- ]?bend|enve|vision|3t|fasttt)\b"
@@ -148,10 +221,40 @@ def main() -> int:
     ap.add_argument("--only", help="comma-separated question keys")
     ap.add_argument("--rider", action="store_true",
                     help="the 2026-12-01 rider's thread instead of the standard set")
+    ap.add_argument("--general", action="store_true",
+                    help="the general chat: questions with no report open, answered from the athlete card")
     ap.add_argument("--passes", type=int, default=1, help="ask each question this many times")
     args = ap.parse_args()
-    bank = RIDER_QUESTIONS if args.rider else QUESTIONS
+    bank = GENERAL_QUESTIONS if args.general else RIDER_QUESTIONS if args.rider else QUESTIONS
     keys = args.only.split(",") if args.only else list(bank)
+    if args.general:
+        from app.services import athlete_card
+
+        card_md = athlete_card.prompt_block(general_card())
+        flagged = asked = 0
+        for _ in range(max(1, args.passes)):
+            for key in keys:
+                q = bank[key]
+                prompt = report_chat.build_prompt(heading=athlete_card.RULES, report_md=card_md, athlete_md="",
+                                                  withheld_md=None, history=[], question=q)
+                ans = report_chat.ask(prompt)
+                asked += 1
+                print("=" * 78)
+                print(f"[{key}] {q}")
+                if not ans:
+                    print("  !! NO ANSWER (chain exhausted)")
+                    flagged += 1
+                    continue
+                text = report_chat.tidy_answer(ans["text"], q)
+                print(f"  ({ans.get('model')}, {len(prompt)} prompt chars)")
+                print(text)
+                f = general_flags(key, text)
+                if f:
+                    flagged += 1
+                    print("  >> FLAGS: " + "; ".join(f))
+        print("=" * 78)
+        print(f"{asked} answers, {flagged} flagged")
+        return 1 if flagged else 0
 
     result = rider_result() if args.rider else sample_result()
     report_md = ai_export.build_markdown(result, job_id="check")

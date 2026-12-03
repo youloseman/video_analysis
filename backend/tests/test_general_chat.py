@@ -9,7 +9,7 @@ what the account already holds.
 from __future__ import annotations
 
 from app.api import chat as chat_api
-from app.services import report_chat
+from app.services import athlete_card, report_chat
 
 
 def test_the_general_thread_has_its_own_key_and_is_not_a_report_or_progress():
@@ -20,36 +20,29 @@ def test_the_general_thread_has_its_own_key_and_is_not_a_report_or_progress():
 
 
 def test_the_general_rules_widen_the_scope_and_keep_the_numbers_honest():
-    rules = report_chat.GENERAL_RULES
+    rules = athlete_card.RULES
     assert "No single report is open" in rules
     assert "never invent" in rules and "open that report and ask there" in rules
     assert "—" not in rules  # no em dash in anything the model may echo
 
 
 def test_the_general_context_says_when_there_is_no_report():
-    md = report_chat.general_block({}, [])
-    assert "No full video report on this account yet." in md
-    assert "None entered." in md
+    from datetime import date
 
-
-def test_the_general_context_carries_each_sport_as_a_table():
-    series = report_chat.progress_series([
-        ("2026-11-01", {"sport_type": "bike", "technique_score": 80, "letter_grade": "B"}),
-        ("2026-11-20", {"sport_type": "bike", "technique_score": 88, "letter_grade": "B"}),
-    ])
-    md = report_chat.general_block({"bike": series}, ["TT bike, bike, cranks 165 mm"])
-    assert "## Bike" in md and "## Run" not in md
-    assert "2026-11-01" in md and "2026-11-20" in md and "88 (B)" in md
-    assert "- TT bike, bike, cranks 165 mm" in md
+    card = athlete_card.build(today=date(2026, 12, 3), height_cm=None, mobility=None, about=None, bike=[], run=[])
+    assert card["bike"] == [] and card["run"] == [] and card["athlete"] == {"height_cm": None, "weight_kg": None}
+    md = athlete_card.prompt_block(card)
+    assert "THE ATHLETE'S CARD" in md and "an empty list means no setup and no full video report" in md
 
 
 def test_suggestions_follow_what_the_account_has():
-    none = report_chat.general_suggestions({})
+    none = athlete_card.suggestions({"bike": [], "run": []})
     assert none[0] == report_chat.GENERAL_SUGGEST["start"]
-    bike = report_chat.general_suggestions({"bike": {"clips": [1]}})
+    bike = athlete_card.suggestions({"bike": [{"latest": {"date": "2026-11-01"}, "out_of_range": []}], "run": []})
     assert bike[0] == report_chat.GENERAL_SUGGEST["bike"]
     assert report_chat.GENERAL_SUGGEST["run"] not in bike
-    assert len(report_chat.general_suggestions({"bike": {"clips": [1]}, "run": {"clips": [1]}})) <= report_chat.MAX_SUGGESTIONS
+    both = athlete_card.suggestions({"bike": [{"latest": {}, "out_of_range": []}], "run": [{"latest": {}}]})
+    assert len(both) <= report_chat.MAX_SUGGESTIONS
 
 
 def test_the_routes_exist_and_are_gated_like_the_report_chat():
@@ -109,7 +102,8 @@ async def test_a_paid_reader_asks_with_no_report_at_all(db, make_user, fake_mode
     assert out["answer"]["text"] == "Film from the side." and out["used"] == 1 and out["limit"] == 50
     assert "model" not in out["answer"]
     prompt = fake_model[0]
-    assert "THIS IS A GENERAL CHAT" in prompt and "No full video report on this account yet." in prompt
+    assert "THIS IS A GENERAL CHAT" in prompt and "THE ATHLETE'S CARD" in prompt
+    assert '"bike": []' in prompt and '"run": []' in prompt
     got = await chat_api.get_general_chat(u, db)
     assert [m["role"] for m in got["messages"]] == [ROLE_USER, ROLE_ASSISTANT]
     assert got["suggestions"][0] == report_chat.GENERAL_SUGGEST["start"]
@@ -123,7 +117,7 @@ async def test_the_context_is_the_readers_own_video_reports(db, make_user, fake_
     await _report(db, u, "c1", 1_700_800_000_000, athlete_id=7)   # filmed for a client
     await chat_api.ask_general_chat(chat_api.QuestionIn(question="What should I change first?"), u, db)
     prompt = fake_model[0]
-    assert "## Bike" in prompt and "Progress across 2 clips" in prompt
+    assert '"clips": 2' in prompt and '"run": []' in prompt       # the photo and the client's clip are not his
     got = await chat_api.get_general_chat(u, db)
     assert got["suggestions"][0] == report_chat.GENERAL_SUGGEST["bike"]
 

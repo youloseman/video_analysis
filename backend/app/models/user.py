@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import BigInteger, Boolean, DateTime, Float, ForeignKey, Integer, String
+from sqlalchemy import BigInteger, Boolean, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -285,6 +285,12 @@ class User(Base):
     # which end of a fit window the rider is aiming at; it does not move the
     # window.
     mobility_goal: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    # What only the athlete knows, for the assistant (services/athlete_card.py):
+    # weight, the event they train for and its date, what to keep in mind. One
+    # small JSON object as TEXT, not a JSON column: TEXT is the same type in
+    # SQLite and Postgres, so the raw ALTER that adds it cannot disagree with
+    # the model (flapp-migrations-untested). NULL = nothing told.
+    athlete_about: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Email me when an analysis finishes without me. Defaults ON because the
     # mail only ever goes to somebody who left before their own result
     # appeared -- see notify.analysis_ready_email and the delivery check in

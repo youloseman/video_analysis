@@ -18,6 +18,7 @@ the gate around it:
 from __future__ import annotations
 
 import time
+from datetime import date, datetime, timezone
 from typing import Any
 
 import structlog
@@ -36,7 +37,7 @@ from app.models.cda import CdaMeasurement
 from app.models.chat import MAX_QUESTION_CHARS, ROLE_ASSISTANT, ROLE_MEMORY, ROLE_USER, ChatMessage
 from app.models.profile import Profile
 from app.models.user import User
-from app.services import chat_topics, report_chat
+from app.services import athlete_card, chat_topics, report_chat
 from app.services.result_gating import ACCESS_FULL, access_for_stored
 
 logger = structlog.get_logger()
@@ -203,6 +204,10 @@ async def _context(db: AsyncSession, owner: User, row: Analysis, reader: User) -
             "measured_on": measured_at.date().isoformat() if measured_at else None,
         },
         profile=profile, cda=cda, previous=previous,
+        # "About you" is the account holder's: never a client's report on a
+        # coach's account, never shown to a coach reading a linked athlete.
+        about=athlete_card.about_lines(athlete_card.load_about(owner.athlete_about), _today())
+        if reader.id == owner.id and row.athlete_id is None else None,
     )
     from app.services import parts
 
@@ -471,34 +476,91 @@ def _chat_open(user: User) -> None:
                             detail="Asking Flapp is part of the paid plans.")
 
 
-async def _general_context(db: AsyncSession, user: User) -> tuple[dict[str, dict[str, Any]], list[str]]:
-    """The reader's own latest full video reports per sport, and their setups.
-    Clips filmed for a client (athlete_id set) are the client's, not the reader's."""
+def _today() -> date:
+    return datetime.now(timezone.utc).date()
+
+
+async def _card(db: AsyncSession, user: User) -> dict[str, Any]:
+    """The athlete card (services/athlete_card.py), assembled now from the rows
+    that hold it: the reader's own full video reports grouped by setup, their
+    bikes and shoes, logged CdA, height, mobility, and what they wrote in
+    "About you". Clips filmed for a client (athlete_id set) are the client's."""
+    from app.api.cda import rows_by_profile
+    from app.services import bike_catalog
+
+    today = _today()
+    profiles = (await db.execute(
+        select(Profile).where(Profile.user_id == user.id, Profile.athlete_id.is_(None))
+        .order_by(Profile.id).limit(40)
+    )).scalars().all()
+    by_id = {p.id: p for p in profiles}
     got = (await db.execute(
         select(Analysis).where(Analysis.user_id == user.id, Analysis.athlete_id.is_(None))
-        .order_by(Analysis.created_at_ms.desc()).limit(60)
+        .order_by(Analysis.created_at_ms.desc()).limit(200)
     )).scalars().all()
-    by_sport: dict[str, list[Analysis]] = {"bike": [], "run": []}
+    groups: dict[tuple[str, int | None], list[tuple[str, dict[str, Any]]]] = {}
     for r in got:
         if not r.result or r.kind == "photo" or access_for_stored(user, r) != ACCESS_FULL:
             continue
         sport = str((r.result or {}).get("sport_type") or r.sport or "")
-        if sport in by_sport and len(by_sport[sport]) < report_chat.GENERAL_CLIPS:
-            by_sport[sport].append(r)
-    series = {sp: _series(list(reversed(rows))) for sp, rows in by_sport.items() if rows}
-    profiles = (await db.execute(
-        select(Profile).where(Profile.user_id == user.id).order_by(Profile.id).limit(12)
-    )).scalars().all()
-    setups = []
-    for p in profiles:
-        bits = [p.name or "unnamed", p.kind or ""]
-        model = " ".join(str(x) for x in (p.bike_family, p.bike_model, p.frame_size) if x)
-        if model:
-            bits.append(model)
-        if p.crank_length_mm:
-            bits.append(f"cranks {p.crank_length_mm} mm")
-        setups.append(", ".join(b for b in bits if b))
-    return series, setups
+        if sport not in ("bike", "run"):
+            continue
+        p = by_id.get(r.profile_id) if r.profile_id is not None else None
+        pid = p.id if p is not None and p.sport == sport else None
+        groups.setdefault((sport, pid), []).append((_day_of(r), r.result))
+    for clips in groups.values():
+        clips.sort(key=lambda c: c[0], reverse=True)       # newest first, by the day filmed
+
+    def describe(p: Profile) -> str | None:
+        return bike_catalog.describe(p.bike_family, p.bike_model, p.frame_size, p.bike_year)
+
+    def entry(sport: str, p: Profile | None, clips: list[tuple[str, dict[str, Any]]], **kw: Any) -> dict[str, Any]:
+        return athlete_card.setup_entry(
+            name=p.name if p else None, kind=p.kind if p else None,
+            bike=describe(p) if p else None, cranks_mm=p.crank_length_mm if p else None,
+            retired=bool(p and p.archived), clips=clips, sport=sport, today=today, **kw,
+        )
+
+    out: dict[str, list[dict[str, Any]]] = {"bike": [], "run": []}
+    for sport in ("bike", "run"):
+        keys = sorted((k for k in groups if k[0] == sport), key=lambda k: groups[k][0][0], reverse=True)
+        full = keys[:athlete_card.SETUPS_PER_SPORT]
+        shown = [by_id[k[1]] for k in full if k[1] is not None and sport == "bike"]
+        cda = await rows_by_profile(db, shown, user.id) if shown else {}
+
+        for _sp, pid in full:
+            tests = cda.get(pid) or []
+            out[sport].append(entry(
+                sport, by_id.get(pid) if pid is not None else None, groups[(sport, pid)],
+                cda={k: tests[0].get(k) for k in ("measured_on", "value_m2", "source", "protocol")} if tests else None,
+            ))
+        # Setups past the cut and setups nothing was filmed on: what they are,
+        # no numbers, so "your road bike" is still a bike it knows about. A
+        # retired setup with no clips is nobody's question.
+        done = {k[1] for k in full}
+        named = 0
+        for p in profiles:
+            clips = groups.get((sport, p.id), [])
+            if p.sport != sport or p.id in done or (p.archived and not clips):
+                continue
+            if named >= athlete_card.SETUPS_NAMED:
+                break
+            out[sport].append(entry(sport, p, clips, numbers=False))
+            named += 1
+        if (sport, None) in groups and (sport, None) not in full:
+            out[sport].append(entry(sport, None, groups[(sport, None)], numbers=False))
+    measured_at = getattr(user, "mobility_measured_at", None)
+    return athlete_card.build(
+        today=today, height_cm=user.height_cm,
+        mobility={
+            "straight_leg_raise_deg": round(user.mobility_hamstring_deg) if user.mobility_hamstring_deg is not None else None,
+            "knee_to_chest_hip_flexion_deg": round(user.mobility_hip_flexion_deg) if user.mobility_hip_flexion_deg is not None else None,
+            "screened_on": measured_at.date().isoformat() if measured_at else None,
+            "aiming_for": user.mobility_goal,
+        },
+        about=athlete_card.load_about(user.athlete_about),
+        bike=out["bike"], run=out["run"],
+    )
 
 
 @router.get("/chat/general")
@@ -513,11 +575,11 @@ async def get_general_chat(
     if await report_chat.spent_this_month(db, user.id) >= report_chat.chat_budget(user.tier):
         used = max(used, limit)
     mem = await report_chat.memory_of(db, user.id, user.id, report_chat.memory_key(None))
-    series, _setups = await _general_context(db, user)
+    card = await _card(db, user)
     return {
         "messages": [report_chat.message_out(m) for m in msgs],
         "memory": mem.text if mem else None,
-        "suggestions": report_chat.general_suggestions(series),
+        "suggestions": athlete_card.suggestions(card),
         **_quota(used, limit),
     }
 
@@ -531,30 +593,78 @@ async def ask_general_chat(
 ) -> dict[str, Any]:
     _chat_open(user)
     await _check_questions_left(user, db)
-    series, setups = await _general_context(db, user)
-    measured_at = getattr(user, "mobility_measured_at", None)
-    athlete_md = report_chat.athlete_block(
-        sport="general",   # height and mobility only: no one setup is "this clip's"
-        height_cm=user.height_cm,
-        mobility={
-            "hamstring_deg": user.mobility_hamstring_deg,
-            "hip_flexion_deg": user.mobility_hip_flexion_deg,
-            "measured_on": measured_at.date().isoformat() if measured_at else None,
-        },
-    )
-    context_md = report_chat.general_block(series, setups)
+    card = await _card(db, user)
+    context_md = athlete_card.prompt_block(card)
 
     def build(history: list[ChatMessage], memory: str | None) -> str:
+        # The card carries height, mobility and the setups: no athlete block.
         return report_chat.build_prompt(
-            heading=report_chat.GENERAL_RULES, report_md=context_md, athlete_md=athlete_md,
+            heading=athlete_card.RULES, report_md=context_md, athlete_md="",
             withheld_md=None, history=history, question=body.question, memory=memory,
         )
 
     return await _answer(
         db, user, user, report_chat.GENERAL_KEY, report_chat.memory_key(None), body, build,
-        background, where="general", sport="bike" if "bike" in series else "run" if "run" in series else "none",
+        background, where="general",
+        sport="bike" if card["bike"] else "run" if card["run"] else "none",
         position=None, withheld=False,
     )
+
+
+# --------------------------------------------------------------------------
+# The athlete card: read it, and write the half only the athlete knows
+# --------------------------------------------------------------------------
+class AboutIn(BaseModel):
+    """The "About you" panel, sent whole: a field left empty is withdrawn.
+    Height is the account's one height (PUT /me/height writes the same column)."""
+
+    height_cm: int | None = Field(None, ge=120, le=230)
+    weight_kg: float | None = Field(None, ge=athlete_card.WEIGHT_KG[0], le=athlete_card.WEIGHT_KG[1])
+    event: str | None = Field(None, max_length=athlete_card.EVENT_CHARS)
+    event_date: date | None = None
+    keep_in_mind: str | None = Field(None, max_length=athlete_card.KEEP_CHARS)
+
+
+async def _card_out(db: AsyncSession, user: User) -> dict[str, Any]:
+    mem = await report_chat.memory_of(db, user.id, user.id, report_chat.memory_key(None))
+    return {
+        "card": await _card(db, user),
+        "about": athlete_card.load_about(user.athlete_about),
+        "height_cm": user.height_cm,
+        "notes": mem.text if mem else None,
+    }
+
+
+@router.get("/chat/card")
+async def get_card(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+) -> dict[str, Any]:
+    """What the assistant knows about this reader, as it would be sent with a
+    general question, plus the notes it kept from earlier chats."""
+    _chat_open(user)
+    return await _card_out(db, user)
+
+
+@router.put("/chat/card")
+async def put_card(
+    body: AboutIn,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+) -> dict[str, Any]:
+    _chat_open(user)
+    about = athlete_card.clean_about(body.model_dump(exclude={"height_cm"}))
+    user.height_cm = body.height_cm
+    user.athlete_about = athlete_card.dump_about(about)
+    await db.commit()
+    # Which fields are filled, never what is in them.
+    _track(user, "chat_card_saved", {
+        "height": body.height_cm is not None, "weight": "weight_kg" in about,
+        "event": "event" in about, "event_date": "event_date" in about,
+        "keep_in_mind": "keep_in_mind" in about,
+    })
+    logger.info("CHAT_CARD_SAVED", user_id=user.id, fields=sorted(about))
+    return await _card_out(db, user)
 
 
 @router.get("/chat/threads")
