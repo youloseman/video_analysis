@@ -1699,7 +1699,7 @@ PRICING_CSS = """
 .pr-cp{position:relative;display:flex;flex-direction:column;gap:14px;padding:30px 28px 24px;margin-top:6px;border-radius:22px;
   background:radial-gradient(60% 55% at 50% 0%,rgba(61,123,240,.16),transparent 70%),radial-gradient(40% 40% at 85% 0%,rgba(241,85,63,.08),transparent 70%),#0B0D12;
   border:0;border-top:1px solid rgba(255,255,255,.15);box-shadow:0 30px 80px -30px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.04)}
-.pr-cp-eye{margin:0;display:flex;align-items:center;gap:8px;font:500 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(233,236,241,.6)}
+.pr-cp-eye{margin:0;display:flex;align-items:center;gap:8px;font:500 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(242,244,247,.6)}
 .pr-cp-new{padding:2px 8px;border-radius:999px;background:var(--c-coral-btn);color:#fff;font-weight:600}
 .pr-cph{margin:0 0 10px;font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:clamp(28px,3vw,40px);line-height:1.08;color:#fff}
 .pr-cph .dim{color:rgba(206,212,224,.55)}
@@ -1734,7 +1734,7 @@ PRICING_CSS = """
 .pr-cpv-cda .br{display:grid;grid-template-columns:58px 1fr 44px;align-items:center;gap:8px;font:500 11px var(--f-mono);color:rgba(206,212,224,.65)}
 .pr-cpv-cda .br i{display:block;height:10px;width:var(--w);border-radius:6px;background:rgba(255,255,255,.22)}
 .pr-cpv-cda .br.now i{background:linear-gradient(90deg,#3D7BF0,#9DB8FF)}
-.pr-cpv-cda .br b{font-weight:600;color:rgba(233,236,241,.75);text-align:right}
+.pr-cpv-cda .br b{font-weight:600;color:rgba(242,244,247,.75);text-align:right}
 .pr-cpv-cda .br.now b{color:#fff}
 .pr-cpv-cda em{position:absolute;right:0;top:-2px;padding:2px 8px;border-radius:999px;background:rgba(95,214,138,.16);color:#7FDB9E;font:700 11px var(--f-mono);font-style:normal}
 /* each picture builds as it scrolls in, where the browser can */
@@ -1759,7 +1759,7 @@ PRICING_CSS = """
 .pr-cp-tour{font-weight:700;font-size:14px;color:#fff;text-decoration:none}
 .pr-cp-tour:hover{text-decoration:underline;text-underline-offset:3px}
 .pr-cp-club{margin:-4px 4px 0 0;text-align:right;font-size:12.5px;color:rgba(206,212,224,.55)}
-.pr-cp-club a{color:rgba(233,236,241,.85)}
+.pr-cp-club a{color:rgba(242,244,247,.85)}
 @container (max-width:960px){.pr-cp-bento{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container (max-width:760px){.pr-cp{padding:24px 18px 18px}.pr-cp-bento{grid-template-columns:minmax(0,1fr)}.pr-cpn{font-size:36px}
   .pr-cp-act{flex-direction:column;align-items:stretch}.pr-cp-act .pr-btn{width:100%}.pr-cp-club{text-align:left}}

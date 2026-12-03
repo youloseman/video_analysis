@@ -56,5 +56,20 @@ def test_every_sample_is_the_value_in_the_code():
 
 def test_every_landing_token_is_in_the_brandbook():
     shown = {tok for tok, which, _ in SAMPLES if which == "landing"}
-    missing = set(_sets()["landing"]) - shown - {"--l-ink", "--l-bad-soft", "--l-neon-dim", "--l-sky-soft"}
+    missing = set(_sets()["landing"]) - shown - {"--l-ink", "--l-neon-dim", "--l-sky-soft"}
     assert not missing, f"landing tokens with no sample in brandbook-v4.html: {sorted(missing)}"
+
+
+def test_one_red_and_one_white_on_dark():
+    """2026-12-03 (Artur: "своди к одному цвету"): the dark app and the landing read
+    the same red and the same white; the bad fill is the one deeper step."""
+    sets = _sets()
+    dark, landing = sets["dark"], sets["landing"]
+    for tok in ("--st-bad", "--st-bad-text", "--c-live-bad", "--m-out"):
+        assert dark[tok] == landing["--l-bad"] == "#FF6B57", tok
+    assert dark["--c-ink"] == landing["--l-text"] == "#F2F4F7"
+    landing_css = (STATIC / "landing-v3.html").read_text(encoding="utf-8")
+    # The landing's price list (the dark coach card) is rendered by pricing.py.
+    landing_css += (ROOT / "backend" / "app" / "services" / "pricing.py").read_text(encoding="utf-8")
+    for gone in ("--l-bad-soft", "#FF8E7C", "#E9ECF1", "#F4F3EF", "244,243,239", "233,236,241"):
+        assert gone.lower() not in landing_css.lower(), gone

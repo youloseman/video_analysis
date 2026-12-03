@@ -177,14 +177,16 @@
   --c-brand-navy:#465060; --c-brand-line:#6C9BF5;
   /* action: the landing's coral button, white label; hover goes lighter, not darker */
   --c-coral-dk:#E2503B; --c-coral-text:#F4664F;
-  /* status */
+  /* status. One red for every red you read on dark, the landing's #FF6B57
+     (2026-12-03, Artur: "своди к одному цвету"); -fill stays a deeper step because
+     white numerals sit on it (2.8:1 on #FF6B57). */
   --st-good:#7EE0A0; --st-good-fill:#3FA05C; --st-good-bg:#12301D; --st-good-band:#1B4A2C;
   --st-warn:#F3C969; --st-warn-fill:#C9911F; --st-warn-bg:#35290A;
-  --st-bad:#F79189;  --st-bad-fill:#E0524C;  --st-bad-bg:#3A1512; --st-bad-text:#F79189;
+  --st-bad:#FF6B57;  --st-bad-fill:#E0524C;  --st-bad-bg:#3A1512; --st-bad-text:#FF6B57;
   --c-warn-text:#F3C969;               /* --c-warn and the live-good fill keep their light step: white numerals sit on them */
   --c-live-good:#6BF08A; --c-live-good-bg:#0F2A1B; --c-live-good-line:#1F5A35;
-  --c-live-bad:#FF8E7C; --c-live-bad-bg:#33130E; --c-live-bad-line:#6B2A20;
-  --m-ok:#6BF08A; --m-near:#F2C14E; --m-near-text:#F2C14E; --m-out:#FF7A68; --m-band:#24553A;
+  --c-live-bad:#FF6B57; --c-live-bad-bg:#33130E; --c-live-bad-line:#6B2A20;
+  --m-ok:#6BF08A; --m-near:#F2C14E; --m-near-text:#F2C14E; --m-out:#FF6B57; --m-band:#24553A;
   /* charts: the same hues, a step lighter */
   --chart-1:#6C9BF5; --chart-2:#A58BEA; --chart-3:#E07BB0; --chart-4:#9AA8C4;
   --chart-ref:#8A94A6; --chart-mean:#2ED3C6;
