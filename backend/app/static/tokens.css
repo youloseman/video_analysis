@@ -171,8 +171,10 @@
   --c-swim:#98A2B3; --c-bike:#98A2B3; --c-run:#98A2B3;
   /* accent: links and data. The filled primary never takes a white label on dark (2.6:1). */
   --c-blue:#6C9BF5; --c-blue-dk:#8BB0F8; --c-blue-active:#A7C2F9; --c-blue-ink:#08090C;
-  /* a chosen value is the brand blue under white (7.1:1; its small print 4.7:1); a navy line would vanish, so it is the accent */
-  --c-brand-navy:#2251B8; --c-brand-line:#6C9BF5;
+  /* a chosen value is a raised slate under white (7.9:1), not the brand blue: on dark the
+     blue read as a second accent on every toggle (Artur's review, 2026-12-02); a navy
+     line would vanish, so lines keep --c-brand-line */
+  --c-brand-navy:#465060; --c-brand-line:#6C9BF5;
   /* action: the landing's coral button, white label; hover goes lighter, not darker */
   --c-coral-dk:#E2503B; --c-coral-text:#F4664F;
   /* status */
