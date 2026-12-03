@@ -106,7 +106,7 @@ def test_the_table_the_card_and_findings_read_one_list():
     assert "renderVerdict(withheld?null:verdict);" in render and "renderVerdict(null);" in render
     # The all-clear is the last branch of Findings, after issues and after rows out of range.
     f = fn("renderFindings")
-    assert f.index("v.issues.length") < f.index("v.out.length||v.near.length){") < f.index("No major technique issues detected")
+    assert f.index("v.issues.length") < f.index("v.out.length||v.near.length){") < f.index("Nothing outside its range")
 
 
 def test_the_saddle_row_follows_the_plan():

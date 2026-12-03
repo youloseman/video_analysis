@@ -41,7 +41,8 @@ def test_a_held_grade_is_said_once():
 
 
 def test_one_trust_strip_folds_the_framing_note():
-    assert 'class="sc-trust t-${level}"' in SPA
+    # 2026-12-03: two words in the line under the title, not a plate in the card
+    assert 'class="sc-trust t-${level}"' not in SPA and '<span class="rs-conf"' in SPA
     assert "state.fwInfo=" in SPA
     # high confidence and a well-framed clip: nothing to say in the strip
     assert "if(level==='high' && !fw)" in SPA

@@ -686,8 +686,7 @@ video.ex-media{background:var(--c-media-bg)}
 .ds-pb{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--c-ink-faint);font-family:var(--f-body)}
 .ds-pb b{color:var(--c-ink);font-weight:500}
 .ds-pb .ic{width:14px;height:14px}
-.ds-pb-new{color:var(--c-ink);padding:2px 10px;border:1.5px solid transparent;border-radius:999px;
-  background:linear-gradient(var(--c-bg),var(--c-bg)) padding-box,var(--g-speed) border-box}
+.ds-pb-new{color:var(--c-ink)}
 .ds-pb-new .ic{color:var(--c-coral)}
 /* ---- Dashboard, as drawn (Main board, short version, 2026-11-17) ---- */
 /* a sport: the frame beside the score, the readings under both */
@@ -716,14 +715,14 @@ video.ex-media{background:var(--c-media-bg)}
 .dsc .ring{width:96px;height:96px;flex:none}
 .dsc .ring .ds-score{font-size:40px}
 .dsc-grade{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
-.dsc-pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:600;background:var(--c-panel);color:var(--c-ink)}
-.dsc-pill.dsc-good{background:var(--st-good-bg);color:var(--m-ok)}
-.dsc-pill.dsc-watch{background:var(--st-warn-bg);color:var(--m-near-text)}
-.dsc-pill.dsc-fix{background:var(--st-bad-bg);color:var(--st-bad-text)}
+.dsc-pill{display:inline-block;font-size:14px;font-weight:600;color:var(--c-ink)}
+.dsc-pill.dsc-good{color:var(--m-ok)}
+.dsc-pill.dsc-watch{color:var(--m-near-text)}
+.dsc-pill.dsc-fix{color:var(--st-bad-text)}
 .dsc-scores{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--c-ink-faint)}
 .dsc-strip{display:flex;align-items:center;gap:6px;font-family:var(--f-body);font-size:14px;color:var(--c-ink-faint)}
 .dsc-strip i{flex:1 1 0;max-width:72px;height:2px;background:var(--c-line-strong)}
-.dsc-strip b{padding:1px 8px;border-radius:999px;background:var(--c-brand-navy);color:var(--c-on-dark);font-weight:600}
+.dsc-strip b{color:var(--c-ink);font-weight:600}
 .dsc-rows{grid-area:rows;list-style:none;margin:0;padding:0;border-top:1px solid var(--c-line)}
 .dsc-rows li{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 18px;font-size:14px;border-top:1px solid var(--c-line)}
 .dsc-rows li:first-child{border-top:0}
@@ -2128,8 +2127,8 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 .caprep-chev{margin-left:2px;color:var(--c-ink-faint);transition:transform .15s ease}
 .caprep[open] .caprep-chev{transform:rotate(180deg)}
 @media (prefers-reduced-motion:reduce){ .caprep-chev{transition:none} }
-.caprep-n{font-family:var(--f-mono);font-size:12px;font-weight:500;color:var(--c-ink-faint);
-  background:var(--c-bg);border:1px solid var(--c-line-strong);border-radius:var(--radius-tag);padding:1px 6px;flex:none}
+.caprep-n{font-family:var(--f-body);font-size:12px;font-weight:500;color:var(--c-ink-faint);
+  flex:none}
 .caprep-v{margin-left:auto;font-family:var(--f-mono);font-weight:500;text-transform:uppercase;letter-spacing:.04em;font-size:12px}
 .caprep-v.good{color:var(--st-good)} .caprep-v.fair{color:var(--c-warn-text)} .caprep-v.poor{color:var(--st-bad-text)}
 .caprep-row{display:grid;grid-template-columns:14px 1fr;gap:10px;padding:10px 14px;border-top:1px solid var(--c-line);font-size:14px}
@@ -2351,9 +2350,9 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 .cr-coach img{width:40px;height:40px;object-fit:contain;border-radius:50%}
 .cr-ini{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--c-brand-navy);color:var(--c-on-dark);font-weight:700;font-size:14px}
 .cr-coach b{display:block;color:var(--c-head)} .cr-coach small{font-size:12px;color:var(--c-ink-faint)}
-.cr-hero{display:flex;align-items:center;gap:14px;padding:14px;border-radius:var(--radius-panel);background:var(--c-navy-ground);color:var(--c-on-dark)}
+.cr-hero{display:flex;align-items:center;gap:14px;padding:14px;border-radius:var(--radius-tag);background:var(--c-panel);color:var(--c-on-dark)}
 .cr-hero .ring{width:64px;height:64px} .cr-hero .ring .ds-score{font-size:22px;color:var(--c-on-dark)!important}
-.cr-hero span{display:block;font-size:12px;color:rgba(255,255,255,.7)}
+.cr-hero span{display:block;font-size:12px;color:color-mix(in srgb,var(--c-on-dark) 70%,transparent)}
 .cr-hero b{font-family:var(--f-display);font-weight:600;font-size:18px}
 .cr-text{margin:0;font-size:14px;line-height:1.5;color:var(--c-ink-soft)}
 .cr-frame{display:block;width:100%;border-radius:var(--radius-panel);background:var(--c-media-bg)}
@@ -2371,22 +2370,16 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 .result-top.pair > #videoCol{display:none}
 @media print{.result-top.pair > #videoCol{display:block}}
 .scorecard{padding:22px 24px;position:relative;overflow:hidden;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 22px;align-items:start;
-  color:var(--c-on-dark);border-color:var(--c-navy-ground);
-  background:
-    var(--g-speed) left top/100% 4px no-repeat,
-    radial-gradient(520px 260px at 92% -30%, rgba(47,109,224,.55), transparent 60%),
-    radial-gradient(360px 220px at -8% 130%, rgba(241,85,63,.30), transparent 60%),
-    linear-gradient(135deg,var(--c-navy-ground) 0%,var(--c-brand-deep) 60%,var(--c-brand-mid) 100%)}
-.scorecard::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;
-  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
-  background-size:40px 40px;-webkit-mask-image:radial-gradient(600px 260px at 40% 50%,#000 20%,transparent 80%);mask-image:radial-gradient(600px 260px at 40% 50%,#000 20%,transparent 80%)}
+  color:var(--c-on-dark);border:0;border-radius:var(--radius-tag);
+  background:var(--c-panel)}
+.scorecard::before{display:none}
 .scorecard > *{position:relative}
 .scorecard > .sporttag,.scorecard > .pill{align-self:start;justify-self:start;grid-column:3}
-.scorecard > .sporttag{grid-row:1;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:var(--c-on-dark)}
-.scorecard > .sporttag .ic{color:rgba(255,255,255,.8)}
+.scorecard > .sporttag{grid-row:1;background:color-mix(in srgb,var(--c-on-dark) 8%,transparent);border-color:color-mix(in srgb,var(--c-on-dark) 25%,transparent);color:var(--c-on-dark)}
+.scorecard > .sporttag .ic{color:color-mix(in srgb,var(--c-on-dark) 80%,transparent)}
 .sharebtn{margin-top:14px;width:auto;justify-content:center;grid-column:3;justify-self:start}
 #printBtnHost{grid-column:3}
-.score-label{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:rgba(255,255,255,.6);margin-top:0;grid-column:1/span 2;grid-row:1}
+.score-label{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:color-mix(in srgb,var(--c-on-dark) 60%,transparent);margin-top:0;grid-column:1/span 2;grid-row:1}
 .score-num{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:52px;line-height:1;
   color:var(--c-on-dark);letter-spacing:-.02em;margin-top:8px;grid-column:1;grid-row:2;display:flex;align-items:baseline;gap:6px}
 /* Inside a ring the numeral is centred, not baseline-aligned, and the ring
@@ -2395,16 +2388,16 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 .ring .score-num{grid-column:auto;grid-row:auto;margin:0;font-size:40px;justify-content:center}
 .ring .score-num small{display:none}
 .ring .score-none{font-size:16px;line-height:1.2;max-width:104px;white-space:normal}
-.score-num small{font-family:var(--f-mono);font-size:14px;color:rgba(255,255,255,.55);font-style:normal;font-weight:400;letter-spacing:0}
+.score-num small{font-family:var(--f-mono);font-size:14px;color:color-mix(in srgb,var(--c-on-dark) 55%,transparent);font-style:normal;font-weight:400;letter-spacing:0}
 /* The change since last time: a line of text in the score's colour, not a chip (2026-12-02). */
 .score-delta{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;font-weight:500;font-family:var(--f-body);
-  grid-column:1/span 2;grid-row:3;justify-self:start;color:rgba(255,255,255,.75)}
+  grid-column:1/span 2;grid-row:3;justify-self:start;color:color-mix(in srgb,var(--c-on-dark) 75%,transparent)}
 .score-delta .sd-val{font-weight:600;font-feature-settings:"tnum" 1}
 .score-delta.imp{color:var(--hero-good)}
 .score-delta.imp .sd-val{color:var(--hero-good)}
 .score-delta.reg{color:var(--hero-bad)}
 .score-delta.reg .sd-val{color:var(--hero-bad)}
-.score-delta .sd-was{margin-left:2px;color:rgba(255,255,255,.5);text-transform:none;letter-spacing:0}
+.score-delta .sd-was{margin-left:2px;color:color-mix(in srgb,var(--c-on-dark) 50%,transparent);text-transform:none;letter-spacing:0}
 .score-delta .ic{width:12px;height:12px}
 .score-delta.imp .ic{color:var(--hero-good)}
 .score-delta.reg .ic{color:var(--hero-bad);transform:rotate(180deg)}
@@ -2412,7 +2405,7 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
    for C, red below, like the landing's score card. */
 .graderow{display:flex;align-items:center;gap:8px;margin-top:0;grid-column:2;grid-row:2;align-self:end;padding-bottom:10px;flex-wrap:wrap}
 .grade{display:inline-flex;align-items:center;justify-content:center;font-family:var(--f-brand);font-weight:900;font-style:italic;
-  font-size:22px;min-width:40px;height:40px;padding:0 10px;border-radius:var(--radius-ctl);border:0;color:var(--c-on-dark);background:rgba(255,255,255,.14);flex:none;line-height:1}
+  font-size:22px;min-width:40px;height:40px;padding:0 10px;border-radius:var(--radius-ctl);border:0;color:var(--c-on-dark);background:color-mix(in srgb,var(--c-on-dark) 14%,transparent);flex:none;line-height:1}
 .grade[data-g="a"],.grade[data-g="b"]{background:var(--c-live-good-fill);color:var(--c-on-dark)}
 .grade[data-g="c"]{background:var(--st-warn-fill);color:var(--c-on-dark)}
 .grade[data-g="d"],.grade[data-g="f"]{background:var(--c-coral-btn);color:var(--c-on-dark)}
@@ -2422,7 +2415,7 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 .graderow .pill{color:var(--c-on-dark)}
 .graderow .pill-okchip{background:rgba(46,158,91,.2);border-color:rgba(46,158,91,.5);color:var(--hero-good)}
 .graderow .pill-warnchip{background:rgba(201,123,16,.22);border-color:rgba(201,123,16,.55);color:var(--hero-warn)}
-.score-meta{font-size:14px;color:rgba(255,255,255,.72);margin-top:0;margin-bottom:0;line-height:1.7;border-top:0;padding-top:0;grid-column:3;grid-row:2/span 2;align-self:start}
+.score-meta{font-size:14px;color:color-mix(in srgb,var(--c-on-dark) 72%,transparent);margin-top:0;margin-bottom:0;line-height:1.7;border-top:0;padding-top:0;grid-column:3;grid-row:2/span 2;align-self:start}
 .score-meta b{color:var(--c-on-dark);font-weight:500}
 .score-meta .mono{font-family:var(--f-mono);font-weight:500;color:var(--c-on-dark)}
 .score-meta a{color:var(--hero-link)}
@@ -2431,58 +2424,58 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
    teaser keeps the three-column tile. Under 900px it drops beneath the meta
    as a ruled block; the phone rule further down then stacks everything. */
 .scorecard.has-bd{grid-template-columns:auto auto minmax(0,1fr) minmax(250px,1.35fr)}
-.score-bd{grid-column:4;grid-row:1/span 5;align-self:start;font-size:12px;color:rgba(255,255,255,.72);
-  padding-left:22px;border-left:1px solid rgba(255,255,255,.14);min-width:0}
+.score-bd{grid-column:4;grid-row:1/span 5;align-self:start;font-size:12px;color:color-mix(in srgb,var(--c-on-dark) 72%,transparent);
+  padding-left:22px;border-left:1px solid color-mix(in srgb,var(--c-on-dark) 14%,transparent);min-width:0}
 .bd-h{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;
-  text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:8px}
-.bd-key{letter-spacing:.04em;text-transform:none;color:rgba(255,255,255,.45);white-space:nowrap}
+  text-transform:uppercase;color:color-mix(in srgb,var(--c-on-dark) 60%,transparent);margin-bottom:8px}
+.bd-key{letter-spacing:.04em;text-transform:none;color:color-mix(in srgb,var(--c-on-dark) 45%,transparent);white-space:nowrap}
 .bd-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(44px,64px) 26px 30px;align-items:center;gap:8px;line-height:1.7}
 .bd-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bd-bar{height:5px;background:rgba(255,255,255,.14);border-radius:999px;overflow:hidden}
-.bd-bar i{display:block;height:100%;background:rgba(255,255,255,.7);width:var(--w)}
+.bd-bar{height:5px;background:color-mix(in srgb,var(--c-on-dark) 14%,transparent);border-radius:999px;overflow:hidden}
+.bd-bar i{display:block;height:100%;background:color-mix(in srgb,var(--c-on-dark) 70%,transparent);width:var(--w)}
 .bd-good .bd-bar i{background:var(--hero-good)}
 .bd-warn .bd-bar i{background:var(--hero-warn)}
 .bd-bad .bd-bar i{background:var(--hero-bad)}
 .bd-val{font-family:var(--f-mono);color:var(--c-on-dark);text-align:right;font-feature-settings:"tnum" 1}
-.bd-w{font-family:var(--f-mono);color:rgba(255,255,255,.45);text-align:right;font-feature-settings:"tnum" 1}
-.bd-out .bd-name,.bd-out .bd-val{color:rgba(255,255,255,.4)}
+.bd-w{font-family:var(--f-mono);color:color-mix(in srgb,var(--c-on-dark) 45%,transparent);text-align:right;font-feature-settings:"tnum" 1}
+.bd-out .bd-name,.bd-out .bd-val{color:color-mix(in srgb,var(--c-on-dark) 40%,transparent)}
 @media(max-width:900px){
   .scorecard.has-bd{grid-template-columns:auto auto minmax(0,1fr)}
   .score-bd{grid-column:1/span 3;grid-row:auto;padding-left:0;border-left:0;
-    border-top:1px solid rgba(255,255,255,.14);padding-top:12px;margin-top:10px}
+    border-top:1px solid color-mix(in srgb,var(--c-on-dark) 14%,transparent);padding-top:12px;margin-top:10px}
 }
 /* Photo hero: ring, grade and the pedal picker already fill the card beside the
    report rail (~760 px at 1024), so the breakdown drops beneath them earlier. */
 @media(max-width:1100px){
   .scorecard.sc-photo.has-bd{grid-template-columns:auto auto minmax(0,1fr)}
   .sc-photo > .score-bd{grid-column:1/span 3;grid-row:auto;padding-left:0;border-left:0;
-    border-top:1px solid rgba(255,255,255,.14);padding-top:12px;margin-top:10px}
+    border-top:1px solid color-mix(in srgb,var(--c-on-dark) 14%,transparent);padding-top:12px;margin-top:10px}
 }
-.score-none{font-family:var(--f-mono);font-style:normal;font-weight:500;text-transform:none;font-size:.4em;letter-spacing:0;color:rgba(255,255,255,.6)}
-.score-none-why{font-size:14px;line-height:1.55;color:rgba(255,255,255,.85);
-  max-width:64ch;margin:8px 0 0;padding:12px 14px;background:rgba(255,255,255,.08);
+.score-none{font-family:var(--f-mono);font-style:normal;font-weight:500;text-transform:none;font-size:.4em;letter-spacing:0;color:color-mix(in srgb,var(--c-on-dark) 60%,transparent)}
+.score-none-why{font-size:14px;line-height:1.55;color:color-mix(in srgb,var(--c-on-dark) 85%,transparent);
+  max-width:64ch;margin:8px 0 0;padding:12px 14px;background:color-mix(in srgb,var(--c-on-dark) 8%,transparent);
   border-radius:0;grid-column:1/-1;display:flex;align-items:center;gap:14px}
 .score-none-why b{color:var(--c-on-dark)}
 .score-none-why .wh-next{display:block;margin-top:6px}
 .score-none-why .wh-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.score-none-why .wh-acts .btn{background:var(--c-on-dark);color:var(--c-ink);border-color:var(--c-on-dark)}
-.score-none-why .wh-acts .btn:hover{background:rgba(255,255,255,.88)}
+.score-none-why .wh-acts .btn{background:var(--c-on-dark);color:var(--c-panel);border-color:var(--c-on-dark)}
+.score-none-why .wh-acts .btn:hover{background:color-mix(in srgb,var(--c-on-dark) 88%,transparent)}
 /* The "athlete too small" figure on a white plate, since the card is navy. */
 .score-none-why .sn-fig{flex:none;width:64px;height:64px;border-radius:50%;background:var(--c-on-dark);display:flex;align-items:center;justify-content:center}
 .score-none-why .sn-fig img{width:52px;height:52px;display:block}
 .score-meta .cov-why{display:inline-block;margin-top:2px;font-size:12px}
 .confwrap{grid-column:3}
-.scorecard .confbtn{border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:var(--c-on-dark)}
+.scorecard .confbtn{border-color:color-mix(in srgb,var(--c-on-dark) 25%,transparent);background:color-mix(in srgb,var(--c-on-dark) 8%,transparent);color:var(--c-on-dark)}
 .scorecard .confbtn.c-high{background:rgba(46,158,91,.2);border-color:rgba(46,158,91,.5);color:var(--hero-good)}
 .scorecard .confbtn.c-high .dot{background:var(--hero-good)}
 .scorecard .confbtn.c-medium{background:rgba(201,123,16,.22);border-color:rgba(201,123,16,.55);color:var(--hero-warn)}
 .scorecard .confbtn.c-medium .dot{background:var(--hero-warn)}
 .scorecard .confbtn.c-low{background:rgba(241,85,63,.16);border-color:rgba(241,85,63,.45);color:var(--hero-bad)}
 .scorecard .confbtn.c-low .dot{background:var(--hero-bad)}
-.scorecard .confexp{background:rgba(255,255,255,.08);color:rgba(255,255,255,.85)}
-.scorecard .conffactors{color:rgba(255,255,255,.55)}
-.scorecard .btn-ghost{background:transparent;color:var(--c-on-dark);border-color:rgba(255,255,255,.35)}
-.scorecard .btn-ghost:hover{background:rgba(255,255,255,.1);border-color:var(--c-on-dark)}
+.scorecard .confexp{background:color-mix(in srgb,var(--c-on-dark) 8%,transparent);color:color-mix(in srgb,var(--c-on-dark) 85%,transparent)}
+.scorecard .conffactors{color:color-mix(in srgb,var(--c-on-dark) 55%,transparent)}
+.scorecard .btn-ghost{background:transparent;color:var(--c-on-dark);border-color:color-mix(in srgb,var(--c-on-dark) 35%,transparent)}
+.scorecard .btn-ghost:hover{background:color-mix(in srgb,var(--c-on-dark) 10%,transparent);border-color:var(--c-on-dark)}
 .sc-scorerow{display:contents}
 /* The fresh result's card, laid out by area (Artur, 2026-11-11). Before, the
    warning, the confidence chip and four buttons each took a row of their own
@@ -2550,17 +2543,17 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
   grid-template-areas:"label label tag bd" "ring grade verdict bd" "delta delta verdict bd" "meta meta meta bd" "conf conf conf bd" "warn warn warn bd" "acts acts acts bd"}
 .sc-main.has-verdict > .score-meta{font-size:12px;line-height:1.6;margin-top:10px}
 .sc-main.has-verdict > .score-meta .sm-part{display:inline}
-.sc-main.has-verdict > .score-meta .sm-part + .sm-part::before{content:" · ";color:rgba(255,255,255,.45)}
+.sc-main.has-verdict > .score-meta .sm-part + .sm-part::before{content:" · ";color:color-mix(in srgb,var(--c-on-dark) 45%,transparent)}
 .sc-main.has-verdict > .confwrap{margin-top:6px;justify-self:start}
 .v-chip{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
 .v-bad{color:var(--hero-bad)}
 .v-warn{color:var(--hero-warn)}
 .v-good{color:var(--hero-good)}
 .v-head{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:28px;line-height:1.1;color:var(--c-on-dark);overflow-wrap:anywhere}
-.v-why{margin:0;font-size:14px;line-height:1.5;color:rgba(255,255,255,.8);max-width:52ch}
+.v-why{margin:0;font-size:14px;line-height:1.5;color:color-mix(in srgb,var(--c-on-dark) 80%,transparent);max-width:52ch}
 .v-why b{color:var(--c-on-dark);font-weight:500}
 .v-why .num,.v-side .num{font-family:var(--f-mono);font-feature-settings:"tnum" 1}
-.v-side{margin:2px 0 0;font-size:14px;line-height:1.5;color:rgba(255,255,255,.8);background:rgba(255,255,255,.08);padding:6px 10px}
+.v-side{margin:2px 0 0;font-size:14px;line-height:1.5;color:color-mix(in srgb,var(--c-on-dark) 80%,transparent);background:color-mix(in srgb,var(--c-on-dark) 8%,transparent);padding:6px 10px}
 .v-side b{color:var(--hero-link);font-weight:600;margin-right:6px}
 .v-go{background:none;border:0;padding:2px 0;font:inherit;font-size:14px;font-weight:600;color:var(--hero-link);cursor:pointer;text-align:left}
 .v-go:hover{text-decoration:underline}
@@ -2604,27 +2597,27 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 .sc-main.has-verdict > .score-delta{justify-self:center}
 .sc-main.has-verdict > .sc-verdict{align-self:start}
 .sc-main.has-verdict > .confwrap{justify-self:stretch;margin-top:16px}
-.sc-main .grade.grade-pill{min-width:0;height:auto;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.12);color:var(--c-on-dark);
+.sc-main .grade.grade-pill{min-width:0;height:auto;padding:0;background:none;color:var(--c-on-dark);
   font:600 16px var(--f-body);font-style:normal;letter-spacing:0;text-transform:none}
-.grade-next{font-size:14px;color:rgba(255,255,255,.7);margin-top:4px}
+.grade-next{font-size:14px;color:color-mix(in srgb,var(--c-on-dark) 70%,transparent);margin-top:4px}
 .sc-main.has-verdict > .graderow{flex-direction:column;align-items:flex-start;gap:4px;max-width:200px;align-self:center}
 .sc-main.has-verdict > .graderow > div{gap:2px}
 .grade-next.hidden{display:none}
 /* ---- Photo result, as drawn (PhotoResult board, 2026-11-17) ---- */
 .sc-photo > .score-label,.sc-photo > .sporttag{display:none}
-.sc-photo .grade.grade-pill{min-width:0;height:auto;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.12);color:var(--c-on-dark);
+.sc-photo .grade.grade-pill{min-width:0;height:auto;padding:0;background:none;color:var(--c-on-dark);
   font:600 16px var(--f-body);font-style:normal;letter-spacing:0;text-transform:none}
 .sc-photo > .graderow{flex-direction:column;align-items:flex-start;gap:4px;align-self:center;padding-bottom:0}
 .sc-photo > .graderow > div{gap:2px}
 .sc-photo > .score-meta:empty{display:none}
 .sc-photo > .phasepick{grid-column:3;grid-row:1/span 3;align-self:center;flex-direction:column;align-items:flex-start;gap:8px;
-  margin:0;padding:0 0 0 22px;background:none;border:0;border-left:1px solid rgba(255,255,255,.14);border-radius:0}
-.sc-photo .phasepick-lbl{font-family:var(--f-body);font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.85)}
-.sc-photo .phasepick .hint{font-size:14px;color:rgba(255,255,255,.7)}
-.sc-photo .seg{background:transparent;border-color:rgba(255,255,255,.4)}
-.sc-photo .seg button{color:var(--c-on-dark);border-color:rgba(255,255,255,.4)}
-.sc-photo .seg button:hover{background:rgba(255,255,255,.1);color:var(--c-on-dark)}
-.sc-photo .seg button[aria-pressed="true"]{background:var(--c-on-dark);color:var(--c-navy-ground)}
+  margin:0;padding:0 0 0 22px;background:none;border:0;border-left:1px solid color-mix(in srgb,var(--c-on-dark) 14%,transparent);border-radius:0}
+.sc-photo .phasepick-lbl{font-family:var(--f-body);font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:color-mix(in srgb,var(--c-on-dark) 85%,transparent)}
+.sc-photo .phasepick .hint{font-size:14px;color:color-mix(in srgb,var(--c-on-dark) 70%,transparent)}
+.sc-photo .seg{background:transparent;border-color:color-mix(in srgb,var(--c-on-dark) 40%,transparent)}
+.sc-photo .seg button{color:var(--c-on-dark);border-color:color-mix(in srgb,var(--c-on-dark) 40%,transparent)}
+.sc-photo .seg button:hover{background:color-mix(in srgb,var(--c-on-dark) 10%,transparent);color:var(--c-on-dark)}
+.sc-photo .seg button[aria-pressed="true"]{background:var(--c-on-dark);color:var(--c-panel)}
 .rs-acts > .sharebtn{margin:0}
 /* the photo's joint angles read like the report's measurements */
 /* Findings beside the photo: a narrow column, so the bar sits under the name */
@@ -2636,12 +2629,12 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 .pa-table thead th.col-range{width:34%}
 .pa-table .mrow .m-val{font-size:18px}
 .pa-table .mrow.m-ok .m-val{color:var(--m-ok)} .pa-table .mrow.m-near .m-val{color:var(--m-near-text)} .pa-table .mrow.m-out .m-val{color:var(--m-out)}
-.pa-table .m-pill{display:inline-block;padding:2px 8px;border-radius:var(--radius-tag);font-size:12px;font-weight:600;background:var(--c-panel);color:var(--c-ink-faint);white-space:nowrap}
-.pa-table .mrow.m-ok .m-pill{background:var(--st-good-bg);color:var(--m-ok)}
-.pa-table .mrow.m-near .m-pill{background:var(--st-warn-bg);color:var(--m-near-text)}
-.pa-table .mrow.m-out .m-pill{background:var(--st-bad-bg);color:var(--st-bad-text)}
+.pa-table .m-pill{display:inline-block;font-size:12px;font-weight:600;color:var(--c-ink-faint);white-space:nowrap}
+.pa-table .mrow.m-ok .m-pill{color:var(--m-ok)}
+.pa-table .mrow.m-near .m-pill{color:var(--m-near-text)}
+.pa-table .mrow.m-out .m-pill{color:var(--st-bad-text)}
 @media(max-width:640px){
-  .sc-photo > .phasepick{flex:1 1 100%;order:6;padding:12px 0 0;border-left:0;border-top:1px solid rgba(255,255,255,.14)}
+  .sc-photo > .phasepick{flex:1 1 100%;order:6;padding:12px 0 0;border-left:0;border-top:1px solid color-mix(in srgb,var(--c-on-dark) 14%,transparent)}
   .pa-table thead th.col-range{width:auto}
   /* a row is the name and its chip, then the value with the bar beside it */
   #pAngleTable td::before{display:none}
@@ -2650,7 +2643,7 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
   #pAngleTable td.col-range{flex:1 1 0;min-width:0}
 }
 .sc-trust{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:center;padding:4px 14px;
-  background:rgba(255,255,255,.08);border-radius:var(--radius-tag);font-size:14px;line-height:1.5;color:rgba(255,255,255,.85)}
+  background:color-mix(in srgb,var(--c-on-dark) 8%,transparent);border-radius:var(--radius-tag);font-size:14px;line-height:1.5;color:color-mix(in srgb,var(--c-on-dark) 85%,transparent)}
 .sc-trust.t-low{border-left-color:var(--hero-bad)}
 .sc-trust b{color:var(--c-on-dark);font-weight:600}
 .sc-trust .t-line{margin:8px 0}
@@ -2719,7 +2712,7 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
   .sc-main.has-verdict .score-none-why{order:5}
   .sc-main.has-verdict .confwrap{order:6;margin-top:0}
   .sc-main.has-verdict .score-meta{order:7}
-  .sc-main.has-verdict .score-bd{order:8;border-top:1px solid rgba(255,255,255,.14);padding-top:4px}
+  .sc-main.has-verdict .score-bd{order:8;border-top:1px solid color-mix(in srgb,var(--c-on-dark) 14%,transparent);padding-top:4px}
   .sc-main.has-verdict .score-acts{order:9}
   .sc-main .bd-toggle{display:block;background:none;border:0;padding:10px 0;min-height:44px;font:inherit;font-size:14px;font-weight:600;color:var(--hero-link);cursor:pointer}
   .sc-main .score-bd:not(.bd-open) > :not(.bd-toggle){display:none}
@@ -2738,6 +2731,7 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 .fd-inrange{gap:0 6px}
 .fd-inrange span{color:var(--c-ink-soft)}
 .fd-inrange span:not(:last-child)::after{content:","}
+.fd-none{margin:12px 0 0;font-size:14px;color:var(--c-ink-soft)}
 /* A band's citation: one word until asked for. */
 .m-srcbtn{background:none;border:0;padding:0;font:inherit;font-size:12px;color:var(--c-blue);text-decoration:underline;cursor:pointer}
 .m-src{display:block;margin-top:2px}
@@ -2788,7 +2782,7 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 .ring-inner{position:relative;display:grid;place-items:center;text-align:center;line-height:1}
 /* On the navy score tile the track is a light hairline and the arc takes the
    tile's own chip colours, which are tuned for that ground. */
-.scorecard .ring-track{stroke:rgba(255,255,255,.16)}
+.scorecard .ring-track{stroke:color-mix(in srgb,var(--c-on-dark) 16%,transparent)}
 .scorecard .ring-good .ring-bar{stroke:var(--hero-good)}
 .scorecard .ring-watch .ring-bar{stroke:var(--hero-warn)}
 .scorecard .ring-fix .ring-bar{stroke:var(--hero-bad)}
@@ -3098,9 +3092,8 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 .fit-why{margin-top:4px;font-size:14px;color:var(--c-ink-soft);line-height:1.5;max-width:70ch}
 .fit-med .fit-part{color:var(--st-bad)}
 .fit-effort{margin-top:6px;font-size:12px;color:var(--c-ink-soft);line-height:1.5;max-width:70ch}
-.fe-tag{display:inline-block;font-family:var(--f-mono);font-size:12px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;
-  padding:1px 6px;border-radius:var(--radius-tag);border:1px solid var(--c-line-strong);color:var(--c-ink);margin-right:4px}
-.fe-shop .fe-tag{border-color:var(--c-warn);color:var(--c-warn-text)}
+.fe-tag{display:inline;font-size:12px;font-weight:600;color:var(--c-ink);margin-right:4px}
+.fe-shop .fe-tag{color:var(--c-warn-text)}
 /* ---- Off-bike mobility ---- */
 .mob-card{margin:16px 0 0;padding:14px 16px;border:1px solid var(--c-line);border-radius:var(--radius-card);background:var(--c-panel-quiet)}
 .mob-card.mob-over{background:var(--st-warn-bg);border-color:var(--st-warn-fill)}
@@ -3180,7 +3173,7 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 .dplan-item.done .dplan-check svg{display:block}
 /* What to fix (2026-11-19): a section per sport, each fix and drill a box
    that strikes through when ticked. */
-.fx-card{display:flex;flex-direction:column;gap:16px;background:var(--g-speed) left top/100% 4px no-repeat,var(--c-bg)}
+.fx-card{display:flex;flex-direction:column;gap:16px;background:var(--c-bg)}
 /* How much of a sport's list is ticked: progress the athlete makes. */
 .fx-prog{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--c-ink-faint)}
 .fx-prog b{color:var(--c-ink);font-weight:600}
@@ -3300,10 +3293,8 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 }
 /* The report's table, compact (Report board): the verdict is one chip with the
    distance beside it on one line, a smaller figure and less air per row. */
-#measTable .m-pill{display:inline-block;padding:2px 8px;border-radius:var(--radius-tag);font-size:12px;background:var(--c-panel)}
-#measTable .mrow.m-ok .m-pill{background:var(--st-good-bg)}
-#measTable .mrow.m-near .m-pill{background:var(--st-warn-bg)}
-#measTable .mrow.m-out .m-pill{background:var(--st-bad-bg);color:var(--st-bad-text)}
+#measTable .m-pill{display:inline-block;font-size:12px}
+#measTable .mrow.m-out .m-pill{color:var(--st-bad-text)}
 #measTable .m-delta{display:inline;margin-left:6px}
 #measTable td.m-st{white-space:nowrap}
 #measTable thead th:nth-child(4){width:180px}
@@ -3339,10 +3330,10 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 .lev-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .lev-lbl{font-weight:600;font-size:14px;color:var(--c-head)}
 .lev-txt{font-size:14px;color:var(--c-ink-soft);line-height:1.45;margin-top:2px}
-.lev-tag{font-family:var(--f-body);font-weight:500;font-size:12px;padding:1px 8px;border-radius:var(--radius-tag);white-space:nowrap;border:1px solid var(--c-line-strong)}
-.lev-w{background:var(--c-brand-navy);color:var(--c-on-dark);border-color:var(--c-brand-navy)}
-.lev-cue{background:var(--c-panel);color:var(--c-blue-dk);border-color:var(--c-blue-dk)}
-.lev-ok{background:var(--st-good-bg);color:var(--st-good);border-color:var(--st-good-fill)}
+.lev-tag{font-family:var(--f-body);font-weight:600;font-size:12px;white-space:nowrap;color:var(--c-ink-soft)}
+.lev-w{color:var(--c-ink)}
+.lev-cue{color:var(--c-blue-dk)}
+.lev-ok{color:var(--m-ok)}
 .aero-cue{display:flex;gap:8px;align-items:flex-start;background:var(--c-panel-quiet);border:1px solid var(--c-line);border-radius:var(--radius-panel);padding:12px 14px;font-size:14px;color:var(--c-ink);margin:8px 0}
 .aero-cue .ic{width:16px;height:16px;color:var(--c-ink-faint);flex:none;margin-top:1px}
 .aero-foot{margin:12px 0 4px}
@@ -3655,7 +3646,7 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 :is(#account,#coachProfile) .acct-p{font-size:16px}
 .ac-plan{font-size:28px}
 .ac-price{font-family:var(--f-mono);font-size:16px;font-style:normal;font-weight:400;color:var(--c-ink-soft)}
-.ac-chip{font-family:var(--f-body);font-style:normal;font-size:12px;font-weight:600;color:var(--st-good);background:var(--st-good-bg);padding:2px 8px;border-radius:var(--radius-tag)}
+.ac-chip{font-family:var(--f-body);font-style:normal;font-size:12px;font-weight:600;color:var(--m-ok)}
 .ac-meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:8px 20px 16px}
 .ac-meter{display:grid;gap:6px;align-content:start}
 .ac-meter .k{font-size:14px;color:var(--c-ink-soft)}
@@ -4127,7 +4118,7 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 .wn-side{display:flex;align-items:center;gap:8px;justify-self:end}
 .wn-side .ic{width:18px;height:18px;color:var(--c-ink-faint)}
 .wn-entry[open] .wn-side .ic{transform:rotate(180deg)}
-.wn-tag{font-size:12px;font-weight:600;color:var(--c-ink-soft);background:var(--c-panel);padding:2px 8px;border-radius:var(--radius-tag);white-space:nowrap}
+.wn-tag{font-size:12px;font-weight:600;color:var(--c-ink-soft);white-space:nowrap}
 .wn-badge{font-size:12px;font-weight:600;color:var(--c-blue-dk)}
 .wn-body{padding:0 24px 20px calc(24px + 90px + 16px)}
 .wn-body p{font-size:14px;line-height:1.65;color:var(--c-ink);margin:8px 0;max-width:66ch}
@@ -4457,13 +4448,13 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 .ad-notes .sq-attbtn{font-family:var(--f-body);font-size:12px;color:var(--c-ink-faint)}
 .ad-stays{background:var(--c-bg);border:1px solid var(--c-line);border-radius:var(--radius-panel);padding:10px 14px;margin:0 0 12px;font-size:14px;color:var(--c-ink-soft)}
 /* On the dark score card. */
-.hdcoach{grid-column:1/-1;margin:10px 0 0;color:rgba(255,255,255,.82)}
+.hdcoach{grid-column:1/-1;margin:10px 0 0;color:color-mix(in srgb,var(--c-on-dark) 82%,transparent)}
 .hdcoach:empty{display:none}
-.hdcoach .hint{color:rgba(255,255,255,.82)}
-.hdcoach .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35);color:var(--c-on-dark)}
-.hdcoach .btn:hover{background:rgba(255,255,255,.18)}
+.hdcoach .hint{color:color-mix(in srgb,var(--c-on-dark) 82%,transparent)}
+.hdcoach .btn{background:color-mix(in srgb,var(--c-on-dark) 10%,transparent);border-color:color-mix(in srgb,var(--c-on-dark) 35%,transparent);color:var(--c-on-dark)}
+.hdcoach .btn:hover{background:color-mix(in srgb,var(--c-on-dark) 18%,transparent)}
 .hdlink{margin:6px 0 0;font-size:12px}
-.hdlink small{display:block;color:rgba(255,255,255,.7)}
+.hdlink small{display:block;color:color-mix(in srgb,var(--c-on-dark) 70%,transparent)}
 .hdcoach .p-copy{color:var(--c-on-dark)}
 /* in the review's column (light): the buttons as anywhere else, one filled */
 .cr-main .hdcoach{color:var(--c-ink-soft)}
@@ -4476,9 +4467,9 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 .cr-main .cnote-actions .btn-primary{background:var(--c-bg);border-color:var(--c-line-strong);color:var(--c-ink)}
 .cr-main .cnote-actions .btn-primary:hover{background:var(--c-panel);border-color:var(--c-ink)}
 .hdlabel{grid-column:1/-1}
-.hdlabel input{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3);color:var(--c-on-dark)}
-.hdlabel input::placeholder{color:rgba(255,255,255,.55)}
-.hdlabel .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35);color:var(--c-on-dark)}
+.hdlabel input{background:color-mix(in srgb,var(--c-on-dark) 8%,transparent);border-color:color-mix(in srgb,var(--c-on-dark) 30%,transparent);color:var(--c-on-dark)}
+.hdlabel input::placeholder{color:color-mix(in srgb,var(--c-on-dark) 55%,transparent)}
+.hdlabel .btn{background:color-mix(in srgb,var(--c-on-dark) 10%,transparent);border-color:color-mix(in srgb,var(--c-on-dark) 35%,transparent);color:var(--c-on-dark)}
 .coachgrid{margin-top:16px;padding-top:14px;border-top:1px solid var(--c-line)}
 .coachgrid h4{margin:0 0 4px}
 .gridrow{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0}
@@ -4875,13 +4866,43 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 .ring-plain.ring-watch .ds-score{color:var(--m-near-text)!important}
 .ring-plain.ring-fix .ds-score{color:var(--m-out)!important}
 
+/* 2026-12-03 (Artur's review, "the most popular style with neural nets"): the
+   score card and the coach card's head are a plain panel, no indigo gradient, glow,
+   grid, light edge or coloured strip. Their colours were written white-on-navy;
+   on light they turn to ink, the status steps to the ones that read on a pale
+   ground. On dark the panel is dark and the colours stay as they were. */
+:root:not([data-theme="dark"]) :is(.scorecard,.cr-hero){--c-on-dark:var(--c-ink);--hero-good:var(--m-ok);--hero-warn:var(--m-near-text);--hero-bad:var(--m-out);--hero-link:var(--c-ink)}
+
+/* The report reads as one document (Artur 2026-12-03): sections are a heading
+   and a hairline, not a column of outlined cards; on a phone the sections that
+   matter are open and the rest is one list under "More in this report". */
+:is(#results,#photoResults,#historyDetail) .block{background:transparent;border:0;border-top:1px solid var(--c-line);border-radius:0;box-shadow:none;padding-left:0;padding-right:0}
+:is(#results,#photoResults,#historyDetail) .block > .fold-head{margin-left:0;margin-right:0;width:100%}
+.more-h{display:none;margin:24px 0 0;padding-top:16px;border-top:1px solid var(--c-line);font:600 18px var(--f-display);color:var(--c-head)}
+.no-head .no-t{margin:0}
+.notes-offer .no-card{background:transparent;border:0;border-top:1px solid var(--c-line);border-radius:0;box-shadow:none;padding-left:0;padding-right:0}
+#results .more-h ~ .foldblock > .fold-head{padding-left:0;padding-right:0}
+.fb-line{margin:16px 0 0;font-size:14px;color:var(--c-ink-faint)}
+.fb-line .btn-inline{font-weight:600}
+@media screen and (max-width:640px){
+  .more-h{display:block}
+  /* the score's breakdown stays as data beside it on wider screens; on a phone the link to it was one more note under the score */
+  .sc-main .score-bd{display:none}
+  #results .block.foldable.fold-fixed > .fold-head{cursor:default;min-height:0;padding:16px 0 4px}
+  #results .block.foldable.fold-fixed > .fold-head .fold-ic{display:none}
+  #results .block.foldable.is-open{padding:0 0 16px}
+  #results .block.foldable.is-open > .fold-head{margin:0;width:100%}
+  #results .more-h ~ .block.foldable:not(.is-open),#results .more-h ~ .foldblock:not([open]){border-top:1px solid var(--c-line);margin-top:0}
+  #results .more-h ~ .block.foldable > .fold-head{min-height:52px;padding:12px 0}
+}
+
 /* Numerals in the gradient (last in the file: it must beat each base rule's
    colour): the step numbers and the counts that are neither
    a score nor a status (a count in a warning colour keeps its colour). The
    box shrinks to the digits so the whole run of colour lands on them; the
    padding keeps the italic's overhang inside the painted box. */
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
-  .ustep-n,.sq-kpi b,.ac-meter .v,
+  .ustep-n,
   .ad-countdown:not(.is-soon) > b{
     background:var(--g-speed);-webkit-background-clip:text;background-clip:text;color:transparent;
     width:fit-content;max-width:100%;padding-right:.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}

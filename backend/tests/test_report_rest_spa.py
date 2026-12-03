@@ -29,9 +29,11 @@ def test_filming_sits_beside_aero():
     assert "#filmAero:has(.aero-hero) > *{flex-basis:100%}" in CSS
 
 
-def test_your_data_sits_beside_coach_notes():
+def test_export_ends_the_list_and_coach_notes_ends_the_report():
+    # 2026-12-03: Export is the last row of "More in this report"; the row at the
+    # end keeps Coach Notes alone
     i = SPA.index('id="rsEnd"')
-    assert i < SPA.index('id="exportBlock"') < SPA.index('id="notesOffer"') < SPA.index('id="cmpNextV"')
+    assert SPA.index('id="moreHead"') < SPA.index('id="exportBlock"') < i < SPA.index('id="notesOffer"') < SPA.index('id="cmpNextV"')
     # one coral button on the screen: the export is not it
     assert 'class="btn btn-ghost btn-sm" id="exportCopy"' in SPA
 

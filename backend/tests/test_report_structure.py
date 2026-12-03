@@ -49,10 +49,11 @@ def test_the_bike_read_outs_sit_with_the_sections_they_belong_to():
 
 
 def test_the_numbers_come_after_the_argument_and_the_lab_comes_last():
-    kino, metrics, angles, lab, export = _positions(
-        "kinogramBlock", "metricsBlock", "anglesBlock", "biomechBlock", "exportBlock",
+    metrics, more, kino, angles, lab, export = _positions(
+        "metricsBlock", "moreHead", "kinogramBlock", "anglesBlock", "biomechBlock", "exportBlock",
     )
-    assert kino < metrics < angles < lab < export
+    # 2026-12-03: Measurements stay open with the argument; the kinogram heads the rest
+    assert metrics < more < kino < angles < lab < export
 
 
 def test_the_rail_only_points_at_sections_that_exist():

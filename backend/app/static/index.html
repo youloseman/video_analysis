@@ -1265,32 +1265,13 @@
     <div class="block hidden" id="fitBlock">
       <div class="blockhead">
         <div class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-ruler"/></svg> Fit adjustments</div>
-        <h3>What to change on the bike</h3>
+        <h3>Fit changes</h3>
         <div class="speedline-sm"></div>
       </div>
       <p class="hint u-m-0 u-mb-4" id="fitLede"></p>
       <div id="fitRows"></div>
       <div id="fitGood"></div>
       <div id="fitMobility"></div>
-    </div>
-
-    <div class="block hidden" id="kinogramBlock">
-      <div class="blockhead">
-        <div class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg> Kinogram</div>
-        <h3 id="kinoTitle">One stride, five positions</h3>
-        <div class="speedline-sm"></div>
-      </div>
-      <p class="hint u-m-0 u-mb-4" id="kinoHint">The five postures coaches read a stride from, picked automatically from your best-tracked stride</p>
-      <div class="videoframe">
-        <div class="kinowrap"><img id="kinogramImg" alt="Kinogram: key positions of one cycle, each with its joint angles" class="ph-no-capture"></div>
-        <div class="videocap">
-          <span><span id="kinoMethod">Positions after the ALTIS Kinogram Method</span><br>
-            <span class="note" id="kinoNote"></span></span>
-          <a class="btn btn-ghost btn-sm" id="downloadKinogram" download="flapp-kinogram.jpg">
-            <svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> Download .jpg
-          </a>
-        </div>
-      </div>
     </div>
 
     <div id="upsellHost" class="hidden"></div>
@@ -1321,6 +1302,30 @@
           <thead><tr><th scope="col">Measurement</th><th scope="col" class="num">Yours</th><th scope="col">Vs reference</th><th scope="col">Status</th></tr></thead>
           <tbody id="measRows"></tbody>
         </table>
+      </div>
+    </div>
+
+    <!-- 2026-12-03 (Artur's review: "an endless stack of accordions"): on a phone
+         the sections that matter stay open above; the rest is one list under
+         this heading. Wider screens show every section open and hide it. -->
+    <h3 class="more-h" id="moreHead">More in this report</h3>
+
+    <div class="block hidden" id="kinogramBlock">
+      <div class="blockhead">
+        <div class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg> Kinogram</div>
+        <h3 id="kinoTitle">One stride, five positions</h3>
+        <div class="speedline-sm"></div>
+      </div>
+      <p class="hint u-m-0 u-mb-4" id="kinoHint">The five postures coaches read a stride from, picked automatically from your best-tracked stride</p>
+      <div class="videoframe">
+        <div class="kinowrap"><img id="kinogramImg" alt="Kinogram: key positions of one cycle, each with its joint angles" class="ph-no-capture"></div>
+        <div class="videocap">
+          <span><span id="kinoMethod">Positions after the ALTIS Kinogram Method</span><br>
+            <span class="note" id="kinoNote"></span></span>
+          <a class="btn btn-ghost btn-sm" id="downloadKinogram" download="flapp-kinogram.jpg">
+            <svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> Download .jpg
+          </a>
+        </div>
       </div>
     </div>
 
@@ -1378,7 +1383,7 @@
     <div class="block hidden" id="nextBlock">
       <div class="blockhead">
         <div class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg> Next</div>
-        <h3>Where to go from here</h3>
+        <h3>Next steps</h3>
         <div class="speedline-sm"></div>
       </div>
       <p class="hint u-m-0 u-mb-3">What this clip could not settle, where the pros sit, and what to film next</p>
@@ -1394,7 +1399,6 @@
     <details class="block foldblock hidden" id="biomechBlock">
       <summary class="fold-head">
         <span class="fold-h">
-          <span class="eyebrow">Lab-grade</span>
           <span class="fold-title">Advanced biomechanics</span>
         </span>
         <span class="fold-peek" id="biomechPeek"></span>
@@ -1411,13 +1415,10 @@
          convention, reference bands, what was NOT measured). Built server-side
          so there is one source of truth for all of that — see
          services/export/ai_export.py. -->
-    <!-- The end of the report: your data and a person's eyes on it, two cards
-         on one row on a wide screen (Report board, 2026-11-17). -->
-    <div class="rs-end" id="rsEnd">
     <div class="block hidden" id="exportBlock">
       <div class="blockhead">
         <div class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> Your data</div>
-        <h3>Your numbers, as a file</h3>
+        <h3>Export</h3>
         <div class="speedline-sm"></div>
       </div>
       <p class="hint u-m-0 u-mb-5">Every measurement, its range and how far to trust it, with the angle convention spelled out so an assistant reads it right. Paste it into any assistant, or hand it to your coach</p>
@@ -1433,6 +1434,9 @@
         </button>
       </div>
     </div>
+    <!-- The end of the report: your data and a person's eyes on it, two cards
+         on one row on a wide screen (Report board, 2026-11-17). -->
+    <div class="rs-end" id="rsEnd">
     <!-- A person's eyes on this report: Coach Notes ($) and, above it, the
          Expert Review. Offered at the bottom, after the athlete has read what
          the machine had to say -- see renderNotesOffer. -->
@@ -1610,7 +1614,7 @@
     <div class="block hidden" id="pNextBlock">
       <div class="blockhead">
         <div class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg> Next</div>
-        <h3>Where to go from here</h3>
+        <h3>Next steps</h3>
         <div class="speedline-sm"></div>
       </div>
       <p class="hint u-m-0 u-mb-3">What one photo can't tell you, and the one thing that would</p>
@@ -1880,7 +1884,7 @@
     <div class="block hidden" id="hdExportBlock">
       <div class="blockhead">
         <div class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> Your data</div>
-        <h3>Your numbers, as a file</h3>
+        <h3>Export</h3>
         <div class="speedline-sm"></div>
       </div>
       <p class="hint u-m-0 u-mb-5">Every measurement from this report, its reference range, and the conventions another reader otherwise gets backwards. Built from the saved analysis, so it still works long after the clip is gone</p>
@@ -5170,7 +5174,7 @@ function bikeTiles(s, position, plan){
        within tolerance" beside a card saying "Lower the saddle 5 mm": two
        thresholds, one bike. Where the plan asks for a change, the row says it. */
     const sd=plan&&(plan.diagnostics||[]).find(d=>d.component==='saddle_height'&&(d.action==='lower_saddle'||d.action==='raise_saddle'));
-    if(sd){ const m=tile('Saddle height',`${sd.action==='lower_saddle'?'Lower':'Raise'}${sd.amount?' '+sd.amount:''}`,'',(sd.metric_name==='ankle_at_bdc'?'from the toe pointing down at the bottom of the stroke':'from the knee at the bottom of the stroke')+': see What to change on the bike','warn',true); m.derived=true; t.push(m); }
+    if(sd){ const m=tile('Saddle height',`${sd.action==='lower_saddle'?'Lower':'Raise'}${sd.amount?' '+sd.amount:''}`,'',(sd.metric_name==='ankle_at_bdc'?'from the toe pointing down at the bottom of the stroke':'from the knee at the bottom of the stroke')+': see Fit changes','warn',true); m.derived=true; t.push(m); }
     else t.push(tile('Saddle height',pretty(s.saddle_height_assessment),'',ref,s.saddle_height_assessment==='optimal'?'good':'warn',true));
   }
   if(s.position_archetype&&s.position_archetype.label) t.push(tile('Position',s.position_archetype.label,'','','',true));
@@ -7724,8 +7728,7 @@ async function renderNotesOffer(hostId, entryId){
       ${credits>0?`<p class="no-p">Your plan also includes a full Expert Review, worth booking once you have made these changes and filmed again</p>`:''}`;
   } else if(credits>0){
     const avail=!!(price.available&&price.plan);
-    body=`<div class="no-head"><span class="no-chip">A person’s eyes on this</span><span class="no-price">Included</span></div>
-      <h3 class="no-t">Your plan includes a full Expert Review</h3>
+    body=`<div class="no-head"><h3 class="no-t">Your plan includes a full Expert Review</h3><span class="no-price">Included</span></div>
       <p class="no-p">A coach reviews your clip in full: what they see, what to change first, a four-week plan and the position trade-offs. It is already paid for with your plan.</p>
       <p class="no-p no-fence">Only want the short version? <b>Coach Notes</b> (one line and three notes) are ${esc(price.display||'')} on their own</p>
       <div class="no-cta">${useReview}
@@ -7733,9 +7736,8 @@ async function renderNotesOffer(hostId, entryId){
         <span class="no-note" id="${hostId}Slots"></span></div>`;
   } else {
     const avail=!!(price.available&&price.plan);
-    body=`<div class="no-head"><span class="no-chip">A person’s eyes on this</span><span class="no-price">${esc(price.display||'')} <small>${esc(price.per||'')}</small></span></div>
-      <h3 class="no-t">Coach Notes: three things a coach sees</h3>
-      <p class="no-p">A coach reads this analysis and your clip and writes back: <b>the first thing to change</b>, in one line, and <b>three notes</b> (what a person sees that the numbers didn’t). Written on this report, within 72 hours; prints and exports with it.</p>
+    body=`<div class="no-head"><h3 class="no-t">Coach Notes</h3><span class="no-price">${esc(price.display||'')} <small>${esc(price.per||'')}</small></span></div>
+      <p class="no-p">A coach reads this analysis and your clip and writes back the first thing to change, plus what the numbers did not show. On this report within 72 hours; it prints and exports with it.</p>
       <p class="no-p no-fence">Not a full review: no trust judgement, no four-week plan, no position trade-offs. Those are the <a href="#pricing" onclick="event.preventDefault();openPricing()">Expert Review</a>${expertPriceLabel()}</p>
       <div class="no-cta">${avail
         ?`<button class="btn btn-primary btn-sm" type="button" data-notesbuy><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg> Add Coach Notes · ${esc(price.display||'')}</button>`
@@ -11054,6 +11056,9 @@ function renderCaptureReport(cr){
   // the summary, and so does the count of what needs fixing, so a closed block
   // still says "two things limited this" rather than going quiet.
   const bad=(cr.checks||[]).filter(c=>c.status==='warn'||c.status==='bad').length;
+  // A good capture with nothing to fix says nothing (Artur 2026-12-03: a "Good
+  // capture" row on every report was one more note reassuring the reader).
+  if(v==='good' && !bad) return '';
   const count = bad ? `<span class="caprep-n">${bad} to fix</span>` : '';
   return `<details class="caprep">
     <summary class="caprep-head"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>
@@ -11375,6 +11380,7 @@ function renderConfidence(conf){
   const host=$('#confBadge'); if(!host) return;
   // older results (or a scorer failure) won't carry this — hide gracefully
   const level=conf&&conf.level; const meta=CONF_META[level];
+  { const rm=$('#resultMeta'), old=rm&&rm.querySelector('.rs-conf'); if(old) old.remove(); }
   if(!meta){ host.classList.add('hidden'); host.innerHTML=''; return; }
   const expl=(conf.explanation||'').trim();
   const f=conf.factors||{};
@@ -11397,19 +11403,15 @@ function renderConfidence(conf){
   const say=fwSay||first;
   const rest=[fwSay?expl:expl.slice(first.length).trim()].filter(Boolean).map(esc).join(' ');
   const lbl=level==='high'?'Less accurate':meta.label;
-  // Two words and three bars; the sentence opens under Why (Artur 2026-11-22: simpler).
-  const why=[say?esc(say):'', rest].filter(Boolean).join(' ');
-  host.innerHTML=`<div class="sc-trust t-${level}"><p class="t-line"><span class="t-meter m-${level}" aria-hidden="true"><i></i><i></i><i></i></span><b>${lbl}</b></p>`
-    +((why||factLine)?`<button class="t-why" type="button" aria-expanded="false" aria-controls="confExp">Why <span aria-hidden="true">↓</span></button>`
-      +`<div class="t-more hidden" id="confExp">${why}${factLine}</div>`:'')+`</div>`;
-  const btn=host.querySelector('.t-why'), exp=host.querySelector('#confExp');
-  if(btn) btn.addEventListener('click',()=>{
-    const open=exp.classList.toggle('hidden')===false;
-    btn.setAttribute('aria-expanded', String(open));
-  });
-  host.classList.remove('hidden');
-  // the framing line is said here now; the card does not say it twice
-  if(fw){ const f=$('#framingWarn'); if(f) f.classList.add('hidden'); }
+  /* Two words in the line under the title, not a plate with "Why" in the score
+     card (Artur 2026-12-03: meta notes about confidence read as an AI product
+     excusing itself). The sentence behind it is the words' tooltip; a framing
+     problem keeps its own line in the card (#framingWarn), so nothing is lost. */
+  const whyPlain=[say, fwSay?expl:expl.slice(first.length).trim(), bits.join(' · ')].filter(Boolean).join(' ');
+  host.classList.add('hidden'); host.innerHTML='';
+  const rm=$('#resultMeta');
+  if(rm){ const old=rm.querySelector('.rs-conf'); if(old) old.remove();
+    rm.insertAdjacentHTML('beforeend', `<span class="rs-conf"${whyPlain?` title="${esc(whyPlain)}"`:''}> · ${esc(lbl.toLowerCase())}</span>`); }
 }
 
 /* ---- Joint-angles table (shared by live result + saved history) ----
@@ -11650,7 +11652,7 @@ function resultVerdict(r, sport, tiles){
     const [key,dir]=ISSUE_FIX[issues[0].type], x={sport, position:r.cycling_position||null};
     const how=fixHow(x,key,dir); chip=how?fixChip(x,how):null;
   }
-  const go=diag?['fitBlock','What to change on the bike']:drill?['planBlock',`Drill: ${drill.drill}${drill.weeks?`, about ${drill.weeks} ${drill.weeks>1?'weeks':'week'}`:''}`]:(lead||issues.length)?['metricsBlock','The measurements']:null;
+  const go=diag?['fitBlock','Fit changes']:drill?['planBlock',`Drill: ${drill.drill}${drill.weeks?`, about ${drill.weeks} ${drill.weeks>1?'weeks':'week'}`:''}`]:(lead||issues.length)?['metricsBlock','The measurements']:null;
   return {level, head, why, side, go, out, near, ok, issues, diag, drill, chip, gradeA};
 }
 /* A fit-plan metric -> the name the report uses for it, for Fix first's line. */
@@ -11718,7 +11720,7 @@ function renderWhatsLeft(r){
     return null;
   };
   const rows=items.map(line).filter(Boolean);
-  host.innerHTML=`<div class="blockhead"><div class="eyebrow">Score ${esc(String(wl.score))}</div><h3>What's left</h3><div class="speedline-sm"></div></div>
+  host.innerHTML=`<div class="blockhead"><div class="eyebrow">Score ${esc(String(wl.score))}</div><h3>Near the limits</h3><div class="speedline-sm"></div></div>
     <ul class="wl-list">${rows.map(([k,a,b])=>`<li class="wl-${k}"><span>${a}</span><small>${b}</small></li>`).join('')}</ul>`;
   track('whats_left_shown',{score:wl.score, n:rows.length, kinds:items.map(i=>i.kind).join(','), locked:!!wl.locked});
 }
@@ -11752,8 +11754,10 @@ function renderFindings(v){
     }).join('')
     +(v.go?`<button type="button" class="fd-act" data-vgo="${v.go[0]}"><span class="fd-act-n" aria-hidden="true">1</span><span><b>${esc(v.diag?v.head:v.go[1])}</b>${v.diag&&v.diag.effort&&FIT_EFFORT[v.diag.effort.level]?`<small>${FIT_EFFORT[v.diag.effort.level]}</small>`:''}${!v.diag&&v.drill&&v.drill.cue?`<small>Cue: ${dash(esc(v.drill.cue))}</small>`:''}<small>${v.diag?esc(v.go[1]):v.drill?'Your drills':'Open'} ↓</small></span></button>`:'');
   } else {
-    body=`<div class="banner good u-mt-0"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
-      <span>No major technique issues detected in this clip</span></div>`;
+    // No green "No major technique issues detected" box (Artur 2026-12-03): the
+    // count above says it; the names of what is in range are the useful part.
+    body=v.ok.length?`<div class="fd-inrange"><b>In range</b>${v.ok.map(x=>`<span>${esc(x.m.lbl)}</span>`).join('')}</div>`
+      :'<p class="fd-none">Nothing outside its range</p>';
   }
   const okChips=v.ok.length&&(v.out.length||v.near.length||v.issues.length)
     ?`<div class="fd-inrange"><b>In range</b>${v.ok.map(x=>`<span>${esc(x.m.lbl)}</span>`).join('')}</div>`:'';
@@ -12191,8 +12195,11 @@ function render(job,opts){
    every section open: the fold is a phone-width rule in app.css.
    ============================================================ */
 const FOLD_IDS=['fitBlock','planBlock','aeroBlock','kinogramBlock','metricsBlock','anglesBlock','hobBlock','nextBlock','exportBlock'];
-const FOLD_TITLE={fitBlock:'What to change on the bike',planBlock:'Your drills',aeroBlock:'Aero',kinogramBlock:'Kinogram',
-  metricsBlock:'Measurements',anglesBlock:'Joint angles',hobBlock:'Hip over the crank',nextBlock:'Where to go from here',exportBlock:'Your numbers, as a file'};
+const FOLD_TITLE={fitBlock:'Fit changes',planBlock:'Drills',aeroBlock:'Aero',kinogramBlock:'Kinogram',
+  metricsBlock:'Measurements',anglesBlock:'Joint angles',hobBlock:'Hip over the crank',nextBlock:'Next steps',exportBlock:'Export'};
+/* Open on a phone too, as sections, not rows to tap (Artur 2026-12-03: an
+   endless stack of accordions); the rest is one list under #moreHead. */
+const FOLD_KEEP=new Set(['fitBlock','planBlock','aeroBlock','metricsBlock']);
 function foldSummary(id, r, sport, v){
   const s=r.sport_specific_metrics||{};
   const lc=t=>t?t.charAt(0).toLowerCase()+t.slice(1):'';
@@ -12247,6 +12254,7 @@ function foldReport(r, sport, v){
       head.innerHTML=`<span class="fold-t"></span><span class="fold-s"></span><svg class="ic fold-ic" aria-hidden="true"><use href="#i-chev-d"/></svg>`;
       el.prepend(head);
       head.addEventListener('click',()=>{
+        if(el.classList.contains('fold-fixed')) return;
         const open=el.classList.toggle('is-open');
         head.setAttribute('aria-expanded',String(open));
         if(open) track('result_section_opened',{section:id, sport:state.sport||null});
@@ -12261,7 +12269,9 @@ function foldReport(r, sport, v){
     head.querySelector('.fold-s').classList.toggle('hidden', !sum);
     // What to do opens by itself: the fit when something on the bike is out of
     // range, the drills when there is one to do.
-    const open=(id==='fitBlock'&&!!(v&&v.diag))||(id==='planBlock'&&!!(v&&v.drill));
+    const keep=FOLD_KEEP.has(id);
+    el.classList.toggle('fold-fixed', keep);
+    const open=keep||(id==='fitBlock'&&!!(v&&v.diag))||(id==='planBlock'&&!!(v&&v.drill));
     el.classList.toggle('is-open', open);
     head.setAttribute('aria-expanded',String(open));
   });
@@ -12276,8 +12286,8 @@ function foldReport(r, sport, v){
    no rail. */
 const RAIL_SECTIONS=[
   ['issuesBlock','Findings'], ['aeroBlock','Aero'], ['coachBlock','Coach'],
-  ['planBlock','Plan'], ['fitBlock','Fit'], ['kinogramBlock','Kinogram'],
-  ['metricsBlock','Metrics'], ['anglesBlock','Angles'], ['hobBlock','Crank'],
+  ['planBlock','Plan'], ['fitBlock','Fit'], ['metricsBlock','Metrics'],
+  ['kinogramBlock','Kinogram'], ['anglesBlock','Angles'], ['hobBlock','Crank'],
   ['biomechBlock','Lab'], ['exportBlock','Export'], ['chatBlock','Ask'],
 ];
 function renderReportRail(r, sport){
@@ -12427,15 +12437,10 @@ function mountFeedback(hostId, kind, res, entryId, extra){
    and duplicate ids would make one silently render into the other. */
 function renderFeedback(host){
   const fb=state.fb;
-  host.innerHTML=`<div class="fbrow">
-      <p class="fbq">Does this match what you see?</p>
-      <div class="fb-thumbs">
-        <button class="fb-thumb fb-up" type="button" data-fb-rate="1" aria-pressed="false">
-          <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Looks right</button>
-        <button class="fb-thumb fb-down" type="button" data-fb-rate="-1" aria-pressed="false">
-          <svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg> Something’s off</button>
-      </div>
-    </div>
+  /* One quiet line at the end, not a "Does this match?" poll with two buttons
+     (Artur 2026-12-03: it read as data collection for a model). It opens the
+     same form as "Something's off" did. */
+  host.innerHTML=`<p class="fb-line">A reading looks wrong? <button class="btn-inline" type="button" data-fb-rate="-1">Tell us</button></p>
     <div data-fb-more></div>`;
   host.querySelectorAll('[data-fb-rate]').forEach(b=>b.addEventListener('click',()=>{
     setFeedbackRating(host, Number(b.getAttribute('data-fb-rate')));

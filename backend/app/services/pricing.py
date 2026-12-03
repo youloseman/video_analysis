@@ -1459,7 +1459,7 @@ PRICING_CSS = """
 .pr b{font-weight:700}
 .pr-soft{color:var(--c-ink-faint)}
 .pr-good{color:var(--st-good-fill)}
-.pr-new{display:inline-block;margin-left:6px;vertical-align:2px;font:700 10px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--c-coral-btn);padding:2px 7px;border-radius:999px}
+.pr-new{display:inline-block;margin-left:6px;font:italic 600 12px var(--f-body);color:var(--c-coral-text)}
 .pr-period{align-self:center;display:inline-flex;gap:4px;padding:4px;background:var(--c-bg);border:1px solid var(--c-line);border-radius:999px}
 .pr-period button{font:600 14px var(--f-body);padding:10px 18px;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--c-ink-soft);cursor:pointer}
 .pr-period button[aria-pressed=true]{background:var(--c-brand-navy);color:#fff}
@@ -1468,15 +1468,15 @@ PRICING_CSS = """
 .pr-lead{font:500 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c-ink-faint)}
 .pr-col-enthusiast .pr-lead{color:var(--c-coral-text)} .pr-col-full .pr-lead{color:var(--c-blue)}
 .pr-pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.pr-pill{font:600 12.5px/1 var(--f-body);padding:6px 11px;border-radius:999px;border:1px solid var(--c-line-strong);background:var(--c-panel);color:var(--c-ink-soft);white-space:nowrap}
-.pr-col-enthusiast .pr-pill{background:color-mix(in srgb,var(--c-coral-btn) 12%,var(--c-bg));border-color:color-mix(in srgb,var(--c-coral-btn) 40%,var(--c-bg));color:var(--c-coral-dk)}
-.pr-col-full .pr-pill{background:color-mix(in srgb,var(--c-blue) 11%,var(--c-bg));border-color:color-mix(in srgb,var(--c-blue) 35%,var(--c-bg));color:var(--c-head)}
+.pr-pill{font:600 13px/1.3 var(--f-body);color:var(--c-ink-soft);white-space:nowrap}
+.pr-col-enthusiast .pr-pill{color:var(--c-coral-dk)}
+.pr-col-full .pr-pill{color:var(--c-head)}
 .pr-amt{font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:34px;line-height:1.05;color:var(--c-head)}
 /* The plan we recommend: its price and its edge in the speed gradient. */
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
-  .pr-col-full .pr-amt{background:var(--g-speed);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.12em}
+  .pr-col-full .pr-amt{color:var(--c-head)}
 }
-.pr-table thead th.pr-col-full{background:var(--g-speed) left top/100% 4px no-repeat}
+.pr-table thead th.pr-col-full{background:none}
 .pr-per{font:400 13px var(--f-mono);font-style:normal;letter-spacing:0;color:var(--c-ink-faint)}
 .pr-billed{font-size:13px;color:var(--c-ink-soft);font-weight:500}
 .pr-clip{display:block;font:500 11.5px var(--f-mono);letter-spacing:.02em;color:var(--c-ink-faint);margin-top:2px}
@@ -1527,7 +1527,7 @@ PRICING_CSS = """
 .pr-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pr-tile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:14px 6px 12px;background:var(--c-bg);border:1.5px solid var(--c-line);border-radius:14px;text-decoration:none;color:inherit}
 .pr-tile.pr-col-enthusiast{border-color:color-mix(in srgb,var(--c-coral-btn) 40%,var(--c-bg))}
-.pr-tile.pr-col-full{border:2px solid transparent;background:linear-gradient(color-mix(in srgb,var(--c-blue) 8%,var(--c-bg)),color-mix(in srgb,var(--c-blue) 8%,var(--c-bg))) padding-box,var(--g-speed) border-box}
+.pr-tile.pr-col-full{border:2px solid var(--c-blue);background:color-mix(in srgb,var(--c-blue) 6%,var(--c-bg))}
 .pr-tile .pr-name{font-size:15px}
 .pr-short{font:500 10px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--c-ink-faint)}
 .pr-col-enthusiast .pr-short{color:var(--c-coral-dk)} .pr-col-full .pr-short{color:var(--c-blue)}
@@ -1539,7 +1539,7 @@ PRICING_CSS = """
 .pr-tocompare{align-self:center;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1.5px solid var(--c-head);border-radius:999px;font-size:15px;font-weight:700;color:var(--c-head);text-decoration:none;background:var(--c-bg)}
 .pr-card{background:var(--c-bg);border:1px solid var(--c-line);border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:72px}
 .pr-card.pr-col-enthusiast{border:2px solid color-mix(in srgb,var(--c-coral-btn) 40%,var(--c-bg))}
-.pr-card.pr-col-full{border:2px solid transparent;box-shadow:var(--shadow);background:linear-gradient(var(--c-bg),var(--c-bg)) padding-box,var(--g-speed) border-box}
+.pr-card.pr-col-full{border:2px solid var(--c-blue);background:var(--c-bg)}
 .pr-cardhead{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .pr-cardhead .pr-name{font-size:22px}
 .pr-cardhead .pr-pills{justify-content:flex-start}
@@ -1599,8 +1599,8 @@ PRICING_CSS = """
 .pr-ccpr .pr-cmember{margin:0;text-align:right;white-space:nowrap}
 .pr-ccpr .pr-sample{min-height:28px;margin-top:2px;font-size:13.5px;white-space:nowrap}
 .pr-ccline{margin:0;font-size:14.5px;line-height:1.45;color:var(--c-ink-soft);max-width:34ch}
-.pr-ccbadge{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;border:1px solid var(--c-line);font:500 11.5px var(--f-mono);letter-spacing:.04em;color:var(--c-ink-soft)}
-.pr-ccbadge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--st-good-fill)}
+.pr-ccbadge{white-space:nowrap;font:500 13px var(--f-body);color:var(--c-ink-soft)}
+.pr-ccbadge::before{content:none}
 .pr-cccta{position:relative;z-index:1;display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin-top:auto;padding-top:6px}
 .pr-ccsub{position:relative;z-index:1;font-size:12px;line-height:1.45;color:var(--c-ink-faint);max-width:44ch}
 .pr-ccsub .pr-good-sub{font-size:12px}
@@ -1621,9 +1621,8 @@ PRICING_CSS = """
 }
 @keyframes pr-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .pr-coach .pr-eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
-.pr-human{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 7px;border-radius:999px;
-  background:color-mix(in srgb,var(--c-coral-btn) 16%,transparent);color:color-mix(in srgb,var(--c-coral-btn) 55%,var(--c-head))}
-.pr-human::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c-coral-btn)}
+.pr-human{color:var(--c-coral-text);font-weight:600}
+.pr-human::before{content:none}
 .pr-cohead{display:flex;align-items:center;justify-content:space-between;gap:12px 32px;flex-wrap:wrap}
 .pr-ctitle{margin:8px 0 0;font-family:var(--f-brand);font-style:italic;font-weight:900;letter-spacing:-.02em;font-size:26px;line-height:1.1;color:var(--c-head)}
 /* the coach, on a dark glass plate so the line does not hang in the air */
@@ -1643,7 +1642,7 @@ PRICING_CSS = """
 .pr-coach-swim .pr-swbk svg{width:26px;height:26px}
 .pr-swhonest{margin:0;font-size:12.5px;line-height:1.5;color:var(--c-ink-faint)}
 .pr-coach-swim .pr-ccard-main .pr-ccline,.pr-coach-swim .pr-ccard-main .pr-ccsub{max-width:none}/* no PDF page to clear */
-.pr-swnew{font:700 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--c-coral-btn);padding:4px 10px;border-radius:999px}
+.pr-swnew{font:italic 600 12px var(--f-body);color:var(--c-coral-text)}
 /* the coach plan: a pro surface, no frame -- a deeper ground, a hairline of
    light on top, a faint glow from above; four bento cards, one offer bar */
 .pr-cp{position:relative;display:flex;flex-direction:column;gap:14px;padding:30px 28px 24px;margin-top:6px;border-radius:22px;
