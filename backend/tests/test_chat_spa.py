@@ -28,11 +28,15 @@ def test_both_screens_have_a_chat_block():
     assert "renderChat('hdChatBlock', e)" in SPA
 
 
-def test_the_chat_comes_right_after_the_summary():
-    # 2026-12-03 (Artur: the AI chat should read as the top feature): after the
-    # findings and "Near the limits", before the evidence, on both reports
-    assert SPA.index('id="whatsLeft"') < SPA.index('id="chatBlock"') < SPA.index('id="filmAero"')
-    assert SPA.index('id="hdFindings"') < SPA.index('id="hdChatBlock"') < SPA.index('id="hdCoachBlock"')
+def test_the_chat_comes_under_next_steps():
+    # 2026-12-03, Artur, later the same day: "перенеси в отчёте ИИ чат ниже,
+    # после секции next steps" (it had been moved right under the summary that
+    # morning). A saved report has no Next steps: there it closes the sections,
+    # above Export. The rail lists it in the same place.
+    assert SPA.index('id="nextBlock"') < SPA.index('id="chatBlock"') < SPA.index('id="biomechBlock"')
+    assert SPA.index('id="hdKinogramBlock"') < SPA.index('id="hdChatBlock"') < SPA.index('id="hdExportBlock"')
+    assert SPA.count('id="chatBlock"') == 1 and SPA.count('id="hdChatBlock"') == 1
+    assert "['chatBlock','Ask'], ['biomechBlock','Lab']" in SPA
     assert "class=\"v-go v-ask\" data-vgo=\"chatBlock\"" in SPA
 
 
