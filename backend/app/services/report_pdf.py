@@ -831,9 +831,12 @@ _EXTRA_CSS = """
 .flow tfoot td{height:16mm;vertical-align:middle}
 .run-foot{display:flex;justify-content:space-between;gap:12px;font-size:7.6pt;color:#6E7787;border-top:1px solid #DCE2EA;padding-top:5px}
 .flow section:first-child{break-before:auto}
+/* Only the page-flow table itself: ".flow tr" also caught the range table inside
+   it, and on a phone every cell of that one fell into a narrow column of its own
+   (Artur 2026-12-03, a coach's draft opened on an iPhone). */
 @media screen{
-  .flow,.flow tbody,.flow tr,.flow td{display:block}
-  .flow thead,.flow tfoot{display:none}
+  .flow,.flow>tbody,.flow>tbody>tr,.flow>tbody>tr>td{display:block}
+  .flow>thead,.flow>tfoot{display:none}
 }
 .screen{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;justify-content:space-between;
   background:#14294B;color:#fff;margin:0 -15mm 0;padding:10px 15mm;font:600 10pt 'Manrope',sans-serif}
@@ -978,6 +981,17 @@ _EXTRA_CSS = """
   .legend,.foot{flex-wrap:wrap;gap:6px 14px}
   h2{font-size:24px}
   h3{font-size:16px}
+  /* the range table, one reading a block: name, then the value and its status,
+     then the bar */
+  .mt thead{display:none}
+  .mt,.mt tbody{display:block}
+  .mt-g,.mt-g td{display:block}
+  .mt-r{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"m m" "st y" "b b";gap:6px 12px;padding:12px;border-top:1px solid #E6EAF0}
+  .mt-r td{display:block;width:auto;padding:0;border:0}
+  .mt-m{grid-area:m}.mt-y{grid-area:y;align-self:center;font-size:16px}.mt-st{grid-area:st;align-self:center;font-size:13px}.mt-b{grid-area:b}
+  .mt-mh b{font-size:15px}
+  .mt-how{font-size:12px}
+  .mt-fig{width:44px;height:44px}
 }
 """
 
