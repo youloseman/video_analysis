@@ -462,6 +462,125 @@ async def ask_progress_chat(
     )
 
 
+# --------------------------------------------------------------------------
+# General questions and the list of threads (the Ask Flapp screen)
+# --------------------------------------------------------------------------
+def _chat_open(user: User) -> None:
+    if report_chat.chat_state(user) != "open":
+        raise HTTPException(status_code=status.HTTP_402_PAYMENT_REQUIRED,
+                            detail="Asking Flapp is part of the paid plans.")
+
+
+async def _general_context(db: AsyncSession, user: User) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    """The reader's own latest full video reports per sport, and their setups.
+    Clips filmed for a client (athlete_id set) are the client's, not the reader's."""
+    got = (await db.execute(
+        select(Analysis).where(Analysis.user_id == user.id, Analysis.athlete_id.is_(None))
+        .order_by(Analysis.created_at_ms.desc()).limit(60)
+    )).scalars().all()
+    by_sport: dict[str, list[Analysis]] = {"bike": [], "run": []}
+    for r in got:
+        if not r.result or r.kind == "photo" or access_for_stored(user, r) != ACCESS_FULL:
+            continue
+        sport = str((r.result or {}).get("sport_type") or r.sport or "")
+        if sport in by_sport and len(by_sport[sport]) < report_chat.GENERAL_CLIPS:
+            by_sport[sport].append(r)
+    series = {sp: _series(list(reversed(rows))) for sp, rows in by_sport.items() if rows}
+    profiles = (await db.execute(
+        select(Profile).where(Profile.user_id == user.id).order_by(Profile.id).limit(12)
+    )).scalars().all()
+    setups = []
+    for p in profiles:
+        bits = [p.name or "unnamed", p.kind or ""]
+        model = " ".join(str(x) for x in (p.bike_family, p.bike_model, p.frame_size) if x)
+        if model:
+            bits.append(model)
+        if p.crank_length_mm:
+            bits.append(f"cranks {p.crank_length_mm} mm")
+        setups.append(", ".join(b for b in bits if b))
+    return series, setups
+
+
+@router.get("/chat/general")
+async def get_general_chat(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+) -> dict[str, Any]:
+    _chat_open(user)
+    msgs = await report_chat.thread(db, user.id, user.id, report_chat.GENERAL_KEY)
+    used = await report_chat.used_this_month(db, user.id)
+    limit = report_chat.chat_limit(user.tier)
+    if await report_chat.spent_this_month(db, user.id) >= report_chat.chat_budget(user.tier):
+        used = max(used, limit)
+    mem = await report_chat.memory_of(db, user.id, user.id, report_chat.memory_key(None))
+    series, _setups = await _general_context(db, user)
+    return {
+        "messages": [report_chat.message_out(m) for m in msgs],
+        "memory": mem.text if mem else None,
+        "suggestions": report_chat.general_suggestions(series),
+        **_quota(used, limit),
+    }
+
+
+@router.post("/chat/general")
+async def ask_general_chat(
+    body: QuestionIn,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+    background: BackgroundTasks = None,  # type: ignore[assignment]
+) -> dict[str, Any]:
+    _chat_open(user)
+    await _check_questions_left(user, db)
+    series, setups = await _general_context(db, user)
+    measured_at = getattr(user, "mobility_measured_at", None)
+    athlete_md = report_chat.athlete_block(
+        sport="general",   # height and mobility only: no one setup is "this clip's"
+        height_cm=user.height_cm,
+        mobility={
+            "hamstring_deg": user.mobility_hamstring_deg,
+            "hip_flexion_deg": user.mobility_hip_flexion_deg,
+            "measured_on": measured_at.date().isoformat() if measured_at else None,
+        },
+    )
+    context_md = report_chat.general_block(series, setups)
+
+    def build(history: list[ChatMessage], memory: str | None) -> str:
+        return report_chat.build_prompt(
+            heading=report_chat.GENERAL_RULES, report_md=context_md, athlete_md=athlete_md,
+            withheld_md=None, history=history, question=body.question, memory=memory,
+        )
+
+    return await _answer(
+        db, user, user, report_chat.GENERAL_KEY, report_chat.memory_key(None), body, build,
+        background, where="general", sport="bike" if "bike" in series else "run" if "run" in series else "none",
+        position=None, withheld=False,
+    )
+
+
+@router.get("/chat/threads")
+async def chat_threads(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+) -> dict[str, Any]:
+    """Which reports this reader has asked about, and when last: the Ask Flapp
+    list marks them. Report threads and the general one; never the memory rows
+    or the progress threads (those live on their own page)."""
+    rows = (await db.execute(
+        select(ChatMessage.analysis_client_id, func.count(ChatMessage.id), func.max(ChatMessage.created_at_ms))
+        .where(ChatMessage.user_id == user.id, ChatMessage.role == ROLE_USER)
+        .group_by(ChatMessage.analysis_client_id)
+    )).all()
+    threads = [
+        {"id": key, "questions": int(n), "last_at": int(at or 0)}
+        for key, n, at in rows
+        if key == report_chat.GENERAL_KEY or not key.startswith("_")
+    ]
+    threads.sort(key=lambda t: -t["last_at"])
+    used = await report_chat.used_this_month(db, user.id)
+    return {"threads": threads, "state": report_chat.chat_state(user),
+            **_quota(used, report_chat.chat_limit(user.tier))}
+
+
 @router.delete("/chat/memory")
 async def forget_memory(
     user: User = Depends(get_current_user),
@@ -479,6 +598,8 @@ async def forget_memory(
 
 
 def _where(key: str) -> str:
+    if key == report_chat.GENERAL_KEY:
+        return "general"
     return "progress" if key.startswith(report_chat.PROGRESS_KEY) else "report"
 
 

@@ -622,6 +622,7 @@ _ICONS = {
 
 
 # The same paths as the SPA's #i-compare / #i-person / #i-bike / #i-mark.
+_ICONS["chat"] = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>'
 _ICONS["compare"] = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H4v16h4"/><path d="M16 4h4v16h-4"/><path d="M12 3v18"/></svg>'
 _ICONS["runner"] = (
     '<svg viewBox="50 45 383 383" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><defs><mask id="nav-run-cut" maskUnits="userSpaceOnUse" x="50" y="45" width="383" height="383"><rect x="50" y="45" width="383" height="383" fill="#fff"/><path d="M322 160 L232 232 L298 292 L200 332" fill="none" stroke="#000" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><g mask="url(#nav-run-cut)"><path d="M215 250 L78 378" stroke-width="44"/><path d="M318 150 L236 97 L188 158" stroke-width="38"/><path d="M330 190 L350 222 L412 232" stroke-width="30"/></g><path d="M322 160 L232 232" stroke-width="54"/><path d="M232 232 L298 292 L200 332" stroke-width="42"/><circle cx="379" cy="113" r="40" fill="currentColor" stroke="none"/></svg>'
@@ -675,6 +676,7 @@ def _sidebar(active: str) -> str:
         f'<a href="/app#mine" class="navlink" id="acadMine" hidden>{_ICONS["runner"]}<span>My technique</span></a>'
         f'<a href="/app#progress" class="navlink">{_ICONS["progress"]}<span>Progress</span></a>'
         f'<a href="/app#history" class="navlink">{_ICONS["clock"]}<span>History</span></a>'
+        f'<a href="/app#ask" class="navlink" id="acadAsk" hidden>{_ICONS["chat"]}<span>Ask Flapp</span></a>'
         f'<a href="/app#compare" class="navlink" id="acadCompare" hidden>{_ICONS["compare"]}<span>Compare</span></a>'
         f'<a href="/app#profiles" class="navlink" id="acadProfiles" hidden>{_ICONS["bike"]}<span>Profiles</span></a>'
         f'<a href="/app#athletes" class="navlink" id="acadAthletes" hidden>{_ICONS["people"]}<span>Athletes</span></a>'
@@ -819,6 +821,8 @@ _AUTH_JS = (
     "function render(a){"
     "['acadHome','acadCompare','acadProfiles','acadAccount'].forEach(function(id){"
     "var e=document.getElementById(id);if(e)e.hidden=!a;});"
+    # Ask Flapp: where the chat exists for this account (auth.report_chat, as in the app).
+    "var ask=document.getElementById('acadAsk');if(ask)ask.hidden=!(a&&a.report_chat);"
     "var adm=!!(a&&a.tier==='admin');"
     "['acadFeedback','acadReviews'].forEach(function(id){"
     "var e=document.getElementById(id);if(e)e.hidden=!adm;});"

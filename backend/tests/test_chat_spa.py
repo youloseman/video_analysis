@@ -113,7 +113,7 @@ def test_home_asks_about_the_latest_report_without_a_second_coral_button():
     assert 'id="dashChatBlock"' in s
     body = s.split("function renderDashChat", 1)[1][:1200]
     assert "auth.report_chat==='open'" in body and "quiet:true" in body and "max:2" in body
-    assert "opts&&opts.quiet?'btn-ghost':'btn-primary'" in s
+    assert "opts.quiet?'btn-ghost':'btn-primary'" in s
 
 
 

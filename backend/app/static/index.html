@@ -274,6 +274,7 @@
     <a href="#" id="navMine" class="navlink hidden"><svg class="ic" aria-hidden="true"><use href="#i-run"/></svg><span>My technique</span></a>
     <a href="#" id="navProgress" class="navlink"><svg class="ic" aria-hidden="true"><use href="#i-progress"/></svg><span>Progress</span></a>
     <a href="#" id="navHistory" class="navlink"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>History</span></a>
+    <a href="#" id="navAsk" class="navlink hidden"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Ask Flapp</span></a>
     <a href="#" id="navCompare" class="navlink hidden"><svg class="ic" aria-hidden="true"><use href="#i-compare"/></svg><span>Compare</span></a>
     <a href="#" id="navProfiles" class="navlink hidden"><svg class="ic" aria-hidden="true"><use href="#i-bike"/></svg><span>Profiles</span></a>
     <a href="#" id="navAthletes" class="navlink hidden"><svg class="ic" aria-hidden="true"><use href="#i-people"/></svg><span>Athletes</span></a>
@@ -2050,6 +2051,19 @@
   </section>
 
   <!-- ============ PROFILES ============ -->
+  <!-- Ask Flapp (2026-12-03): every chat in one place. Pick a report, or ask a
+       general question; the same threads the reports show (renderChat). -->
+  <section id="ask" class="hidden" aria-labelledby="askTitle" data-view="list">
+    <div class="pagehead ask-head">
+      <div><h2 class="sec" id="askTitle" tabindex="-1">Ask Flapp</h2>
+        <p class="ph-lede">Pick a report to ask about, or ask a general question</p></div>
+    </div>
+    <div class="ask-shell" id="askShell">
+      <div class="ask-list" id="askList"></div>
+      <div class="ask-pane"><div class="chat-host" id="askChatBlock"></div></div>
+    </div>
+  </section>
+
   <section id="profiles" class="hidden" aria-labelledby="profTitle">
     <div class="backhome-row"><button class="btn btn-ghost btn-sm backhome" type="button"><svg class="ic arr-l" aria-hidden="true"><use href="#i-arr-l"/></svg> Home</button></div>
     <div class="pagehead ath-head">
@@ -2433,20 +2447,20 @@ const TITLES={upload:'Flapp · Running and Cycling Form Analysis', progress:'Ana
   compare:'Before / After · Flapp', pricing:'Pricing · Flapp',
   whatsnew:'What’s new · Flapp', feedbackadmin:'Result feedback · Flapp',
   expertadmin:'Expert Review queue · Flapp', reviewreport:'Your Expert Review · Flapp',
-  account:'Account · Flapp', more:'More · Flapp', coachprofile:'Coach profile · Flapp', profiles:'Profiles · Flapp', athletes:'Athletes · Flapp', athletedetail:'Athlete · Flapp', batch:'Batch · Flapp',
+  account:'Account · Flapp', more:'More · Flapp', coachprofile:'Coach profile · Flapp', profiles:'Profiles · Flapp', ask:'Ask Flapp · Flapp', athletes:'Athletes · Flapp', athletedetail:'Athlete · Flapp', batch:'Batch · Flapp',
   swim:'Swim review · Flapp', swimdetail:'Your swim clip · Flapp'};
 const SECTIONS={upload:'uploader', progress:'progress', results:'results', photoresults:'photoResults', error:'error',
   dashboard:'dashboard',
   history:'history', historydetail:'historyDetail', trends:'trends', compare:'compare', pricing:'pricing',
   whatsnew:'whatsnew', feedbackadmin:'feedbackAdmin',
   expertadmin:'expertAdmin', reviewreport:'reviewReport',
-  account:'account', more:'more', coachprofile:'coachProfile', profiles:'profiles', athletes:'athletes', athletedetail:'athleteDetail', batch:'batch', swim:'swim', swimdetail:'swim'};
+  account:'account', more:'more', coachprofile:'coachProfile', profiles:'profiles', ask:'ask', athletes:'athletes', athletedetail:'athleteDetail', batch:'batch', swim:'swim', swimdetail:'swim'};
 // Which sidebar link is "current" for a given app state. ('trends' is the
 // Progress/charts view; 'progress' is the transient "analyzing…" screen, which
 // belongs to the Analyze flow so it keeps Analyze highlighted.)
 // ('historydetail' is a saved analysis opened *from* History, so History stays lit.)
-const NAV_FOR_STATE = { dashboard:'#navHome', history:'#navHistory', historydetail:'#navHistory', swimdetail:'#navHistory', trends:'#navProgress', compare:'#navCompare', pricing:'#navPricing', whatsnew:'#navNew', feedbackadmin:'#navFeedback', expertadmin:'#navExpert', account:'#navAccount', coachprofile:'#navAccount', profiles:'#navProfiles', athletes:'#navAthletes', athletedetail:'#navAthletes', batch:'#navBatch' };
-const BOTNAV_FOR_STATE = { dashboard:'#botHome', history:'#botHistory', historydetail:'#botHistory', swimdetail:'#botHistory', trends:'#botProgress', compare:'#botProgress', account:'#botMore', more:'#botMore', coachprofile:'#botMore', profiles:'#botMore', athletes:'#botMore', athletedetail:'#botMore', batch:'#botHome', pricing:'#botMore', whatsnew:'#botMore' };
+const NAV_FOR_STATE = { dashboard:'#navHome', history:'#navHistory', historydetail:'#navHistory', swimdetail:'#navHistory', trends:'#navProgress', compare:'#navCompare', pricing:'#navPricing', whatsnew:'#navNew', feedbackadmin:'#navFeedback', expertadmin:'#navExpert', account:'#navAccount', coachprofile:'#navAccount', profiles:'#navProfiles', ask:'#navAsk', athletes:'#navAthletes', athletedetail:'#navAthletes', batch:'#navBatch' };
+const BOTNAV_FOR_STATE = { dashboard:'#botHome', history:'#botHistory', historydetail:'#botHistory', swimdetail:'#botHistory', trends:'#botProgress', compare:'#botProgress', account:'#botMore', more:'#botMore', coachprofile:'#botMore', profiles:'#botMore', ask:'#botMore', athletes:'#botMore', athletedetail:'#botMore', batch:'#botHome', pricing:'#botMore', whatsnew:'#botMore' };
 function syncActiveNav(name){
   // A coach on their own page: My technique is lit, not the Squad.
   const active = (name==='dashboard'&&hasCoachPlan()&&state.squadMe) ? '#navMine' : (NAV_FOR_STATE[name] || '#navAnalyze');        // default: Analyze
@@ -2516,6 +2530,7 @@ const ROUTED_STATES = {
   coachprofile:  () => openCoachProfile(),
   more:          () => openMore(),
   profiles:      () => openProfiles(),
+  ask:           (e) => openAsk(e&&e.id, true),
   // The sample needs no order; a delivered report is refetched by id.
   reviewreport:  (e) => e.sample ? openSampleReport() : openReviewReport(e.orderId),
   // The saved analysis may have been deleted (or cleared) since the entry was
@@ -9324,7 +9339,7 @@ function moreRow(r){
     ? `<a class="mo-row" href="${r.href}">${inner}</a>`
     : `<a class="mo-row" href="#" data-more="${r.go}">${inner}</a>`;
 }
-const MORE_GO={compare:()=>openCompare(), progress:()=>openProgress(), profiles:()=>openProfiles(), athletes:()=>openAthletes(), batch:()=>openBatch(),
+const MORE_GO={compare:()=>openCompare(), progress:()=>openProgress(), profiles:()=>openProfiles(), ask:()=>openAsk(), athletes:()=>openAthletes(), batch:()=>openBatch(),
   coachprofile:()=>openCoachProfile(), pricing:()=>openPricing(), whatsnew:()=>openWhatsNew(),
   feedback:()=>openFeedbackAdmin(), reviews:()=>openExpertAdmin(),
   theme:()=>{ toggleTheme('more'); renderMore(); }};
@@ -9347,6 +9362,7 @@ function renderMore(){
     else work.push({label:'Compare', sub:'two analyses side by side', go:'compare'});
     const pu=PROFILES&&PROFILES.used!=null?` · ${PROFILES.used} of ${PROFILES.limit}`:'';
     work.push({label:'Profiles', sub:'bikes and shoes'+pu, go:'profiles'});
+    if(auth.report_chat) work.push({label:'Ask Flapp', sub:'about a report, or a general question', go:'ask'});
   }
   if(hasCoachPlan()){
     work.push({label:'Athletes', sub:'your squad, one by one', go:'athletes'});
@@ -12982,6 +12998,7 @@ const CHAT_SUGGEST={
 const chatThreads={};   // entry id -> {msgs, used, limit, busy}
 function renderChat(blockId, e, opts){
   const block=$('#'+blockId); if(!block) return;
+  opts=opts||{};
   // auth.report_chat (services/report_chat.chat_state): "open", or the plan
   // that has it ("full" / "plans"), or "" while it is not launched for anyone
   // this account could become.
@@ -12991,36 +13008,60 @@ function renderChat(blockId, e, opts){
   const show=!!(mode && e && e.id && e.access==='full' && e.kind!=='photo');
   block.classList.toggle('hidden', !show);
   // the score card's "Ask about this report" only where the chat answers
-  document.querySelectorAll('.v-ask').forEach(b=>b.classList.toggle('hidden', !show||mode!=='open'));
+  if(blockId==='chatBlock'||blockId==='hdChatBlock') document.querySelectorAll('.v-ask').forEach(b=>b.classList.toggle('hidden', !show||mode!=='open'));
   if(!show){ block.innerHTML=''; block.dataset.entry=''; return; }
   block.dataset.entry=e.id;
-  block.dataset.max=(opts&&opts.max)||'';
+  block.dataset.max=opts.max||'';
+  block.dataset.greet=opts.greet||'Ask about this report: why a number is flagged, what a change costs you, how to film the next clip';
   const paid=mode==='open';
-  const head=`<div class="blockhead">
+  // On a page of sections the chat keeps its section heading; the Ask Flapp
+  // screen has its own page title and passes head:false.
+  const head=opts.head===false?'':`<div class="blockhead">
       <div class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg> Ask</div>
-      <h3>${esc((opts&&opts.title)||'Ask about this report')}</h3>
+      <h3>${esc(opts.title||'Ask about this report')}</h3>
       <div class="speedline-sm"></div>
-    </div>${opts&&opts.sub?`<p class="chat-about">${opts.sub}</p>`:'<p class="chat-about">Answers from this report’s numbers, your bike and your logged CdA. Nothing made up.</p>'}`;
+    </div>`;
+  /* The window itself (Artur 2026-12-03: "должен выглядеть как чат"): who you
+     are talking to and what about, the thread as bubbles, the questions on
+     offer, the box. `who`/`sub`/`fig` name the context; `back` is the phone's
+     way out to the list on the Ask Flapp screen. */
+  const top=`<div class="chat-top">
+      ${opts.back?`<button class="btn btn-ghost btn-sm chat-back" type="button" data-chatback aria-label="All chats"><svg class="ic arr-l" aria-hidden="true"><use href="#i-arr-l"/></svg></button>`:''}
+      ${opts.fig||`<span class="chat-ava" aria-hidden="true"><svg class="mark"><use href="#i-mark"/></svg></span>`}
+      <span class="chat-who"><b>${esc(opts.who||'Flapp assistant')}</b><span class="chat-ctx">${opts.sub||'Answers from this report’s numbers, your bike and your logged CdA. Nothing made up'}</span></span>
+      ${opts.all===false?'':`<button class="btn btn-link chat-all" type="button" data-chatall>All chats</button>`}
+    </div>`;
   if(!paid){
-    block.innerHTML=head+`<p class="hint chat-hint">Questions about a report are part of ${mode==='full'?'the Full plan':'the plans'}: why a number is flagged, what a change would cost you, how to film the next clip</p>
-      <button class="btn btn-primary btn-sm" type="button" data-chatplans>See plans</button>`;
+    block.innerHTML=head+`<div class="chat-panel">${top}<div class="chat-locked">
+      <p class="hint chat-hint">Questions are part of ${mode==='full'?'the Full plan':'the plans'}: why a number is flagged, what a change would cost you, how to film the next clip</p>
+      <button class="btn btn-primary btn-sm" type="button" data-chatplans>See plans</button></div></div>`;
     block.querySelector('[data-chatplans]').addEventListener('click',()=>{ track('chat_locked_clicked',{}); openPricing(); });
+    wireChatTop(block, e);
     track('chat_locked_shown',{plan:mode});
     return;
   }
-  block.innerHTML=head+`
-    <div class="chat-log" aria-live="polite"></div>
+  block.innerHTML=head+`<div class="chat-panel">${top}
+    <div class="chat-log" aria-live="polite" tabindex="0"></div>
     <div class="chat-sugg"></div>
     <form class="chat-form">
-      <textarea maxlength="600" rows="2" placeholder="${esc((opts&&opts.placeholder)||'Ask a question about this analysis…')}" aria-label="Your question"></textarea>
-      <button class="btn ${opts&&opts.quiet?'btn-ghost':'btn-primary'} btn-sm" type="submit">Ask</button>
+      <textarea maxlength="600" rows="1" placeholder="${esc(opts.placeholder||'Ask about this report…')}" aria-label="Your question"></textarea>
+      <button class="btn ${opts.quiet?'btn-ghost':'btn-primary'} chat-send" type="submit" aria-label="Send"><svg class="ic" aria-hidden="true"><use href="#i-arr-up"/></svg></button>
     </form>
-    <p class="chat-foot"></p>`;
+    <p class="chat-foot"></p></div>`;
   const form=block.querySelector('.chat-form'), ta=form.querySelector('textarea');
   form.addEventListener('submit',ev=>{ ev.preventDefault(); chatSend(blockId, e, ta.value); });
   ta.addEventListener('keydown',ev=>{ if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ ev.preventDefault(); chatSend(blockId, e, ta.value); } });
+  // The box grows with the question, up to its CSS max-height.
+  ta.addEventListener('input',()=>{ ta.style.height='auto'; ta.style.height=ta.scrollHeight+'px'; });
+  wireChatTop(block, e);
   drawChat(blockId, e);
   if(!chatThreads[e.id]) chatLoad(blockId, e);
+}
+function wireChatTop(block, e){
+  const all=block.querySelector('[data-chatall]');
+  if(all) all.addEventListener('click',()=>{ track('chat_all_opened',{from:block.id}); openAsk(e&&e.id); });
+  const back=block.querySelector('[data-chatback]');
+  if(back) back.addEventListener('click',()=>askView('list'));
 }
 async function chatLoad(blockId, e){
   chatThreads[e.id]={msgs:[], used:null, limit:null, busy:false};
@@ -13028,26 +13069,55 @@ async function chatLoad(blockId, e){
     const r=await fetch(e.chatUrl?`${e.chatUrl}?${e.chatQuery}`:meUrl(e,'chat'),{headers:authHeaders()});
     // 402: not this reader's plan; 409: a report from before full results were
     // stored -- nothing to answer from. Either way no box that would refuse.
-    if(r.status===402||r.status===409){ delete chatThreads[e.id]; const b=$('#'+blockId); if(b&&b.dataset.entry===e.id) b.classList.add('hidden'); return; }
+    if(r.status===402||r.status===409){
+      delete chatThreads[e.id];
+      const b=$('#'+blockId);
+      if(b&&b.dataset.entry===e.id){
+        // On a report's own page the block just is not there. On Ask Flapp the
+        // athlete picked this report, so the window says why it has no box.
+        if(blockId==='askChatBlock'){
+          const j=await r.json().catch(()=>({}));
+          b.querySelectorAll('.chat-log,.chat-sugg,.chat-form,.chat-foot').forEach(x=>x.remove());
+          b.querySelector('.chat-panel').insertAdjacentHTML('beforeend', `<div class="chat-locked"><p class="hint chat-hint">${esc(typeof j.detail==='string'?j.detail:'Questions cannot be asked about this report')}</p></div>`);
+        } else b.classList.add('hidden');
+      }
+      return;
+    }
     if(r.ok){
       const j=await r.json();
       Object.assign(chatThreads[e.id], {msgs:j.messages||[], used:j.used, limit:j.limit, sugg:j.suggestions||null, memory:j.memory||null});
     }
     // 404: a fresh report still on its way to the server -- an empty thread.
   }catch(_e){}
-  track('chat_opened', {where:blockId==='chatBlock'?'result':blockId==='dashChatBlock'?'home':blockId==='progChatBlock'?'progress':'history', sport:e.sport||null,
+  track('chat_opened', {where:blockId==='chatBlock'?'result':blockId==='dashChatBlock'?'home':blockId==='progChatBlock'?'progress':blockId==='askChatBlock'?(e.general?'ask_general':'ask'):'history', sport:e.sport||null,
     messages:(chatThreads[e.id]||{}).msgs?chatThreads[e.id].msgs.length:0});
   drawChat(blockId, e);
 }
+function chatDay(ms){
+  const d=new Date(ms), now=new Date();
+  if(d.toDateString()===now.toDateString()) return 'Today';
+  return d.toLocaleDateString(UI_LOCALE, d.getFullYear()===now.getFullYear()?{month:'short',day:'numeric'}:{month:'short',day:'numeric',year:'numeric'});
+}
+const CHAT_AVA='<span class="chat-ava chat-ava-s" aria-hidden="true"><svg class="mark"><use href="#i-mark"/></svg></span>';
 function drawChat(blockId, e){
   const block=$('#'+blockId); if(!block||block.dataset.entry!==e.id) return;
   const t=chatThreads[e.id]||{msgs:[]};
   const log=block.querySelector('.chat-log'), sugg=block.querySelector('.chat-sugg'), foot=block.querySelector('.chat-foot');
   if(!log) return;
-  log.innerHTML=t.msgs.map(m=>m.role==='user'
-    ? `<div class="chat-msg chat-q">${esc(m.text)}</div>`
-    : `<div class="chat-msg chat-a">${mdToHtml(m.text)}</div>`
-  ).join('')+(t.busy?'<div class="chat-msg chat-a chat-wait">Reading your report…</div>':'');
+  // A thread reads as a conversation: the athlete on the right, Flapp on the
+  // left under its mark, a line where the day changes. An empty thread opens
+  // on Flapp's own first line, so the window is never a blank box.
+  let day='';
+  const rows=t.msgs.map(m=>{
+    let sep='';
+    if(m.at){ const dd=chatDay(m.at); if(dd!==day){ day=dd; sep=`<div class="chat-day">${esc(dd)}</div>`; } }
+    return sep+(m.role==='user'
+      ? `<div class="chat-row chat-row-q"><div class="chat-msg chat-q">${esc(m.text)}</div></div>`
+      : `<div class="chat-row chat-row-a">${CHAT_AVA}<div class="chat-msg chat-a">${mdToHtml(m.text)}</div></div>`);
+  }).join('');
+  const hello=t.msgs.length?'':`<div class="chat-row chat-row-a">${CHAT_AVA}<div class="chat-msg chat-a">${esc(block.dataset.greet||'')}</div></div>`;
+  log.innerHTML=hello+rows+(t.busy?`<div class="chat-row chat-row-a">${CHAT_AVA}<div class="chat-msg chat-a chat-wait" role="status" aria-label="Flapp is answering"><i></i><i></i><i></i></div></div>`:'');
+  log.scrollTop=log.scrollHeight;
   // The server writes them from this report (report_chat.suggestions): its
   // worst readings, the CdA tests, earlier clips. The fixed three are the
   // fallback for a thread that has not loaded. Once the athlete has asked,
@@ -13095,7 +13165,7 @@ async function chatSend(blockId, e, text, how){
   if(!q||t.busy) return;
   if(q.length>600){ toast('Keep a question under 600 characters.'); return; }
   const block=$('#'+blockId), ta=block&&block.querySelector('textarea');
-  t.busy=true; t.msgs.push({role:'user', text:q}); if(ta) ta.value='';
+  t.busy=true; t.msgs.push({role:'user', text:q, at:Date.now()}); if(ta){ ta.value=''; ta.style.height=''; }
   drawChat(blockId, e);
   let ok=false;
   try{
@@ -13103,6 +13173,7 @@ async function chatSend(blockId, e, text, how){
     const j=await r.json().catch(()=>({}));
     if(r.ok){
       t.msgs.pop(); t.msgs.push(j.question, j.answer); t.used=j.used; t.limit=j.limit; ok=true;
+      if(typeof askBump==='function') askBump(e.id);
     } else if(r.status===404){
       toast('This report is still being saved. Try again in a moment.');
     } else {
@@ -13113,6 +13184,99 @@ async function chatSend(blockId, e, text, how){
   t.busy=false;
   drawChat(blockId, e);
 }
+
+/* ============================================================
+   Ask Flapp — every chat in one place (Artur 2026-12-03)
+   ============================================================
+   "Заходишь в раздел и выбираешь, по какому отчёту задать вопрос, или general
+   questions." The list on the left is General questions and every report the
+   chat can answer about (a video report read in full; a coach also sees their
+   athletes'); the window on the right is the same thread the report itself
+   shows (chatThreads is keyed by the entry). On a phone the list and the
+   window are two steps: data-view on the section says which one is on. */
+const ASK={sel:'_general', threads:null};
+const ASK_GENERAL={id:'_general', general:true, sport:null, kind:'video', access:'full',
+  chatUrl:(window.FLAPP_API_BASE||'')+'/me/chat/general', chatQuery:'', chatBody:{}};
+function askEntries(){
+  const pool=(hasCoachPlan()?coachPool():loadHist())||[];
+  return pool.filter(e=>e&&e.id&&e.access==='full'&&e.kind!=='photo'&&(e.sport==='bike'||e.sport==='run'));
+}
+function askTitle(e){
+  const who=athleteName(e.athleteId);
+  return `${who?who+' · ':''}${e.sport==='run'?'Run':'Bike'} · ${shortDate(e.filmedAt||e.at)}`;
+}
+function askSub(e){
+  return [e.position?(POSITION_NAMES[e.position]||e.position):'', e.label||'', e.score!=null?`${e.score}/100`:'not graded'].filter(Boolean).join(' · ');
+}
+function askView(v){ const sec=$('#ask'); if(sec) sec.dataset.view=v; }
+function askBump(id){
+  if(id!=='_general'&&!findEntry(id)) return;          // a progress thread is not on this list
+  ASK.threads=ASK.threads||[];
+  const t=ASK.threads.find(x=>x.id===id);
+  if(t){ t.questions++; t.last_at=Date.now(); } else ASK.threads.push({id, questions:1, last_at:Date.now()});
+  if(document.body.dataset.state==='ask') renderAskList();
+}
+async function loadAskThreads(){
+  try{
+    const r=await fetch((window.FLAPP_API_BASE||'')+'/me/chat/threads',{headers:authHeaders()});
+    if(r.ok){ ASK.threads=(await r.json()).threads||[]; if(document.body.dataset.state==='ask') renderAskList(); }
+  }catch(_e){}
+}
+function renderAskList(){
+  const host=$('#askList'); if(!host) return;
+  const asked={}; (ASK.threads||[]).forEach(t=>{ asked[t.id]=t; });
+  const n=id=>asked[id]?`<span class="ask-n" title="${asked[id].questions} asked"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>${asked[id].questions}</span>`:'';
+  const row=e=>`<button type="button" class="ask-item" data-ask="${esc(e.id)}"${ASK.sel===e.id?' aria-current="true"':''}>
+      <span class="hthumb ask-fig${thumbPendCls(e)}"${thumbPendData(e)}>${thumbMarkup(e,'')}</span>
+      <span class="ask-tx"><span class="ask-t">${esc(askTitle(e))}</span><span class="ask-s">${esc(askSub(e))}</span></span>${n(e.id)}</button>`;
+  const es=askEntries();
+  // Reports already asked about come first, the latest conversation on top.
+  const before=es.filter(e=>asked[e.id]).sort((a,b)=>asked[b.id].last_at-asked[a.id].last_at);
+  const rest=es.filter(e=>!asked[e.id]);
+  host.innerHTML=`<button type="button" class="ask-item ask-item-gen" data-ask="_general"${ASK.sel==='_general'?' aria-current="true"':''}>
+      <span class="chat-ava" aria-hidden="true"><svg class="mark"><use href="#i-mark"/></svg></span>
+      <span class="ask-tx"><span class="ask-t">General questions</span><span class="ask-s">Form, fit, filming, how Flapp measures</span></span>${n('_general')}</button>`
+    +(before.length?`<div class="ask-cap">Asked before</div>`+before.map(row).join(''):'')
+    +(rest.length?`<div class="ask-cap">${before.length?'Other reports':'Your reports'}</div>`+rest.map(row).join(''):'')
+    +(es.length?'':`<p class="ask-none">No full video report yet. Analyze a clip and its report shows up here</p>`);
+  observeKeyframes(host);
+}
+function renderAskPane(){
+  const e=ASK.sel==='_general'?null:findEntry(ASK.sel);
+  if(!e){
+    ASK.sel='_general';
+    renderChat('askChatBlock', ASK_GENERAL, {head:false, all:false, back:true, who:'General questions',
+      sub:'Running form, bike fit, filming, how Flapp measures',
+      greet:'Ask about running form, bike fit, filming a clip or how Flapp measures. Your latest reports are in front of me',
+      placeholder:'Ask a question…'});
+    return;
+  }
+  renderChat('askChatBlock', e, {head:false, all:false, back:true, who:askTitle(e),
+    fig:`<span class="hthumb ask-fig${thumbPendCls(e)}"${thumbPendData(e)}>${thumbMarkup(e,'')}</span>`,
+    sub:`${esc(askSub(e))} · <a href="#" class="chat-about-a" data-askopen>Open the report</a>`});
+  const block=$('#askChatBlock');
+  observeKeyframes(block);
+  const a=block.querySelector('[data-askopen]');
+  if(a) a.addEventListener('click',ev=>{ ev.preventDefault(); track('chat_ask_open_report',{sport:e.sport}); openHistory(e.id); });
+}
+/* `id`: a report to open on (from a report's "All chats"); none: the screen as
+   it was left. On a phone a named report opens its window, the bare screen its list. */
+function openAsk(id, restoring){
+  if(!auth){ openAuth('login'); return; }
+  if(id&&(id==='_general'||findEntry(id))) ASK.sel=id;
+  else if(ASK.sel!=='_general'&&!findEntry(ASK.sel)) ASK.sel='_general';
+  if(!restoring) askView(id?'chat':'list');   // Back returns to the step that was on
+  renderAskList(); renderAskPane();
+  setState('ask',{focus:'#askTitle', route:{id:ASK.sel}});
+  loadAskThreads();
+}
+$('#askList').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-ask]'); if(!b) return;
+  ASK.sel=b.dataset.ask;
+  track('chat_ask_picked',{kind:ASK.sel==='_general'?'general':'report'});
+  renderAskList(); renderAskPane(); askView('chat');
+  const ta=$('#askChatBlock textarea'); if(ta&&!PHONE_MQ.matches) ta.focus({preventScroll:true});
+});
 
 async function doShare(card, btn, txtEl){
   if(!card || btn.getAttribute('aria-disabled')==='true') return;
@@ -13327,6 +13491,8 @@ function renderAuth(){
   // The account features -- My technique, Compare, Profiles, Account -- exist
   // only for someone who has one. `authed` gates the mobile back-to-home buttons.
   ['#navHome','#botHome','#navCompare','#navProfiles','#navAccount'].forEach(sel=>{ const el=$(sel); if(el) el.classList.toggle('hidden', !auth); });
+  // Ask Flapp: where the chat exists for this account or for a plan it could take.
+  { const el=$('#navAsk'); if(el) el.classList.toggle('hidden', !(auth&&auth.report_chat)); }
   // The roster is the Coach plan's. Not shown as a locked link to the rest:
   // the plan has no public price yet (docs/COACH_AREA_PLAN_RU.md, phase 4).
   $('#navAthletes').classList.toggle('hidden', !hasCoachPlan());
@@ -13689,6 +13855,7 @@ function init(){
     else if(location.hash==='#account'){ clean(); authReady.then(openAccount); }
     else if(location.hash==='#coach-profile'){ clean(); authReady.then(openCoachProfile); }
     else if(location.hash==='#profiles'){ clean(); authReady.then(openProfiles); }
+    else if(location.hash==='#ask'){ clean(); authReady.then(()=>openAsk()); }
     // A coach's own clips (the Academy sidebar's second My technique).
     else if(location.hash==='#mine'){ clean(); authReady.then(()=>{ if(auth){ state.squadMe=hasCoachPlan(); openDashboard(); } }); }
     else if(location.hash==='#athletes'){ clean(); authReady.then(openAthletes); }
@@ -15002,6 +15169,7 @@ $('#navAnalyze').addEventListener('click',e=>{ e.preventDefault(); reset(); });
 $('#navPricing').addEventListener('click',e=>{ e.preventDefault(); openPricing(); });
 $('#navCompare').addEventListener('click',e=>{ e.preventDefault(); openCompare(); });
 $('#navProfiles').addEventListener('click',e=>{ e.preventDefault(); openProfiles(); });
+$('#navAsk').addEventListener('click',e=>{ e.preventDefault(); openAsk(); });
 $('#navAthletes').addEventListener('click',e=>{ e.preventDefault(); openAthletes(); });
 $('#navBatch').addEventListener('click',e=>{ e.preventDefault(); openBatch(); });
 $('#navAccount').addEventListener('click',e=>{ e.preventDefault(); openAccount(); });
