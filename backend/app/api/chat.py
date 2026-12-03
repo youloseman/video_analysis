@@ -209,9 +209,9 @@ async def _context(db: AsyncSession, owner: User, row: Analysis, reader: User) -
     parts_md = parts.chat_block((profile or {}).get("bike_generation")) if sport == "bike" else None
     if parts_md:
         athlete_md = athlete_md + "\n\n" + parts_md
-    dirs = report_chat.directions_block(result)
-    if dirs:
-        report_md = f"{report_md}\n\n{dirs}"
+    for extra in (report_chat.fit_block(result), report_chat.directions_block(result)):
+        if extra:
+            report_md = f"{report_md}\n\n{extra}"
     return {
         "report_md": report_md,
         "athlete_md": athlete_md,
@@ -324,6 +324,7 @@ async def _answer(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="The assistant did not answer. Your question was not counted; try again in a minute.",
         )
+    answer = {**answer, "text": report_chat.tidy_answer(answer["text"], body.question)}
 
     now_ms = int(time.time() * 1000)
     rows = report_chat.new_rows(

@@ -300,7 +300,9 @@ async def thread(
 
 
 def message_out(m: ChatMessage) -> dict[str, Any]:
-    return {"role": m.role, "text": m.text, "model": m.model, "at": m.created_at_ms}
+    # No model name: which vendor answered stays in the row, the logs and the
+    # admin card, never under an athlete's answer (Artur, 2026-12-03).
+    return {"role": m.role, "text": m.text, "at": m.created_at_ms}
 
 
 # ---------------------------------------------------------------------------
@@ -468,8 +470,34 @@ SYSTEM = (
     "shoulder and lowers the trunk; a SHORTER reach bends the elbow more and "
     "raises the trunk. More stack (spacers, riser) raises the trunk and opens "
     "the hip; less stack does the opposite. A higher saddle straightens the knee "
-    "at the bottom of the stroke; a lower saddle bends it. An elbow below its "
+    "at the bottom of the stroke and opens the hip and the knee at the top; a "
+    "lower saddle bends the knee at the bottom and CLOSES the hip and the knee at "
+    "the top. An elbow below its "
     "band is bent more than the target, so shortening the reach makes it worse.\n"
+    "- Saddle fore-aft: moving the saddle FORWARD rotates the rider forward over "
+    "the cranks. It OPENS the hip angle, shortens the reach to the pads or bars, "
+    "puts more weight on the front, and lowers the saddle a little in effect "
+    "(it comes closer to the crank axle), so the knee bends slightly more at the "
+    "bottom. Moving it back does the opposite. On aero bars forward is the usual "
+    "direction; on a road bike it loads the hands.\n"
+    "- Sizes of change: quote millimetres ONLY from 'Fit adjustments shown in the "
+    "report'. Those amounts and first steps win over any other size in the "
+    "report's text (a generic '3-5 mm' there is a step size, not the "
+    "correction). Never convert degrees into millimetres or millimetres into "
+    "degrees yourself, and never say how many degrees a change will move a "
+    "joint. If the athlete doubts a size, restate the report's size and its "
+    "reason; if the report gives none, say so, suggest steps of about 10 mm "
+    "and filming again after each. Asked to predict an angle after a change: "
+    "say which way it moves, that the clip after the change will measure it, "
+    "and nothing more precise.\n"
+    "- Facts the athlete states in this conversation (crank length, the bike, a "
+    "measurement they took) are known from then on: use them, and never say "
+    "they are not on record.\n"
+    "- Hip over the crank axle: Flapp DOES measure it when the athlete marks the "
+    "crank axle on the report. Never say a side view cannot measure it. Quote "
+    "the 'Hip over the crank axle' line when the report has one; otherwise say "
+    "it is not marked on this report and how to mark it (see the fit "
+    "adjustments section).\n"
     "- Hoods and drops are road positions, not aero positions: do not call them "
     "aero or tell a road rider they are leaving an aero position.\n"
     "- Stiffness or discomfort on long rides is a fit question: answer it from "
@@ -691,6 +719,87 @@ _DIRECTIONS: dict[str, tuple[str, str]] = {
                         "the arms are nearly straight: a SHORTER reach bends them; a longer reach straightens "
                         "them further"),
 }
+
+
+_COMPONENT = {
+    "saddle_height": "Saddle height", "saddle_fore_aft": "Saddle fore-aft",
+    "bar_position": "Bars / pads", "crank_length": "Crank length",
+}
+
+
+def fit_block(result: dict[str, Any]) -> str | None:
+    """The fit cards the athlete sees, with their sizes, for the chat to quote.
+
+    Live answers, 2026-12-01: the chat had only the report's prose, found a
+    generic "lower it 3-5 mm" there, told a rider whose knee sat 7 deg past
+    its band that this was the whole correction and defended it with made-up
+    arithmetic, while the plan beside the report said otherwise. It also told
+    that rider twice that a side view cannot place the hip over the crank
+    axle, which Flapp measures once the axle is marked. Bike only.
+    """
+    if str(result.get("sport_type") or "") != "bike":
+        return None
+    lines = []
+    for d in (result.get("fit_plan") or {}).get("diagnostics") or []:
+        if not isinstance(d, dict) or d.get("status") != "needs_adjustment":
+            continue
+        target = d.get("target_range") or []
+        span = f" (target {target[0]}-{target[1]})" if len(target) == 2 else ""
+        action = str(d.get("action") or "").replace("_", " ")
+        size = d.get("amount") or "size not given"
+        step = f"; first step {d['step']}, then film again" if d.get("step") else ""
+        reason = f" Reason: {d['reason']}" if d.get("reason") else ""
+        lines.append(
+            f"- {_COMPONENT.get(d.get('component'), d.get('component') or 'Fit')}: "
+            f"{d.get('metric_name')} {d.get('current_value')}{span} -> {action}, {size}{step}.{reason}"
+        )
+    hob = result.get("hip_over_bb") or (result.get("sport_specific_metrics") or {}).get("hip_over_bb")
+    marked = isinstance(hob, dict) and hob.get("angle_deg") is not None
+    out = ["## Fit adjustments shown in the report", ""]
+    if lines:
+        out += ["The sizes the athlete sees on the fit cards. Quote these; never compute your own.", "", *lines]
+    else:
+        out.append("No fit card asks for a change on this report.")
+    if not marked:
+        out += ["", (
+            "Hip over the crank axle: NOT marked on this report. Flapp measures it once the "
+            "athlete marks the crank axle in the report's crank block (Mark the crank axle, "
+            "Full plan): it gives the hip's angle over the axle and, on aero bars, where it "
+            "sits against the Kona 2026 field (pros about 88 deg, age-groupers about 85 deg). "
+            "Asked about it, say it is not marked here and point to that block."
+        )]
+    return "\n".join(out)
+
+
+# A question that is about a part: then the compatibility line belongs.
+_PART_WORDS = re.compile(
+    r"\b(buy|bought|purchas|parts?\b|stem|extension|riser|pads?\b|wedge|cockpit|"
+    r"adapter|seatpost|base ?bar|compatib|install)|"
+    r"купи|детал|вынос|удлинит|проставк|подлокот|кокпит|совмест",
+    re.I,
+)
+# The aside Flash-Lite tacks on regardless of the rule.
+_PART_ASIDE = re.compile(
+    r"[^.!?\n]*\b(parts? list|on record for (your|this) frame|compatibility is unknown|"
+    r"check with (the|your) (manufacturer|maker)|make,? model,? (and|or) crank length)"
+    r"[^.!?\n]*[.!?]",
+    re.I,
+)
+
+
+def tidy_answer(text: str, question: str) -> str:
+    """Drop the parts-compatibility aside from an answer that needs no part.
+
+    The rule is in SYSTEM; Flash-Lite still closed three saddle answers in
+    five with "since no parts list is on record for your frame, check with
+    your manufacturer" (2026-11-30). Cut in code, as the "nothing to fix"
+    guard is: only when the question names no part, and only if a real
+    answer is left.
+    """
+    if not text or _PART_WORDS.search(question or ""):
+        return text
+    cut = _PART_ASIDE.sub("", text).strip()
+    return cut if len(cut) >= 40 else text
 
 
 def directions_block(result: dict[str, Any]) -> str | None:

@@ -150,7 +150,8 @@ async def test_a_paid_reader_asks_about_their_own_report(db, make_user, fake_mod
     await add_report(db, u)
     out = await ask(db, u)
     assert out["answer"]["text"].startswith("Your knee")
-    assert out["answer"]["model"] == "fake-1"
+    # Which model answered is ours to know, not the athlete's (2026-12-03).
+    assert "model" not in out["answer"] and "model" not in out["question"]
     assert out["used"] == 1 and out["limit"] == 50
 
     got = await chat_api.get_chat("h1", u, db, None)
@@ -499,6 +500,12 @@ from app.services import chat_topics  # noqa: E402
     ("Is my elbow worth fixing?", "arms"),
     ("warm up drill?", "drills"),                            # "arm" inside "warm" is not arms
     ("Почему колено 149?", "knee"),
+    # 2026-12-01: these three were filed under "parts".
+    ("At what angle does my hip sit over the crank axle?", "hip_over_crank"),
+    ("Should I go more forward with my saddle to get closer to the 88 the pros use? "
+     "My hip angle to the crank axle is 81.5", "hip_over_crank"),
+    ("My crank length is 172.5mm.", "cranks"),
+    ("Which extensions should I buy?", "parts"),
     ("hello", "other"),
 ])
 def test_questions_get_a_topic(q, topic):
@@ -744,3 +751,99 @@ def test_the_spa_keeps_the_chat_to_video():
     s = (Path(__file__).resolve().parents[1] / "app" / "static" / "index.html").read_text(encoding="utf-8")
     assert "e.access==='full' && e.kind!=='photo'" in s
     assert "const vid=x=>x.access==='full'&&x.kind!=='photo';" in s
+
+
+
+# --------------------------------------------------------------------------
+# 2026-12-03: five live answers to one rider (Artur's review of 2026-12-01)
+# --------------------------------------------------------------------------
+SADDLE_PLAN_BIKE = {
+    **BIKE_RESULT,
+    "sport_specific_metrics": {"trunk_angle_avg": 16.2, "knee_at_bdc": 151.6},
+    "fit_plan": {"diagnostics": [
+        {"component": "saddle_height", "status": "needs_adjustment", "metric_name": "knee_at_bdc",
+         "current_value": 151.6, "target_range": [138, 145], "action": "lower_saddle",
+         "amount": "≈18 mm (±6)", "step": "10 mm", "reason": "Knee nearly straight at the bottom.",
+         "priority": 1},
+        {"component": "bar_position", "status": "optimal", "metric_name": "trunk_angle",
+         "current_value": 16.2, "target_range": [10, 25], "action": "none", "amount": "",
+         "reason": "", "priority": 3},
+    ]},
+}
+
+
+def test_the_chat_quotes_the_fit_cards_sizes():
+    """The rider was told "3-5 mm" (a generic step from the prose) and given
+    made-up degrees per millimetre; the card said about 18 mm, 10 mm first."""
+    b = report_chat.fit_block(SADDLE_PLAN_BIKE)
+    assert "Saddle height: knee_at_bdc 151.6 (target 138-145) -> lower saddle, ≈18 mm (±6)" in b
+    assert "first step 10 mm, then film again" in b
+    assert "never compute your own" in b
+    assert "trunk_angle" not in b                     # an optimal card asks for nothing
+    assert report_chat.fit_block({"sport_type": "run"}) is None
+
+
+def test_an_unmarked_report_says_how_to_get_hip_over_crank():
+    b = report_chat.fit_block(BIKE_RESULT)
+    assert "NOT marked on this report" in b and "Mark the crank axle" in b
+    assert "No fit card asks for a change" in b
+    marked = {**BIKE_RESULT, "hip_over_bb": {"angle_deg": 84.0}}
+    assert "NOT marked" not in report_chat.fit_block(marked)
+
+
+def test_the_rules_cover_what_the_live_answers_got_wrong():
+    s = report_chat.SYSTEM
+    assert "lower saddle bends the knee at the bottom and CLOSES the hip" in s     # answer 3 said "opens"
+    assert "moving the saddle FORWARD" in s and "It OPENS the hip angle" in s       # answer 4 said "closes"
+    assert "Never convert degrees into millimetres" in s                           # answer 2
+    assert "Flapp DOES measure it when the athlete marks the crank axle" in s      # answers 4 and 5
+    assert "never say they are not on record" in s                                 # crank said, then "not on record"
+
+
+async def test_the_chat_context_carries_the_fit_sizes(db, make_user, fake_model):
+    u = await make_user(tier=TIER_FULL)
+    await add_report(db, u, result=SADDLE_PLAN_BIKE)
+    await ask(db, u, question="Are you sure about 3 to 5 mm? Shouldn't it be 3 to 5 cm?")
+    assert "## Fit adjustments shown in the report" in fake_model["prompts"][-1]
+    assert "≈18 mm (±6)" in fake_model["prompts"][-1]
+
+
+@pytest.mark.parametrize("q,answer,kept", [
+    ("Are you sure about 3 mm to 5 mm?",
+     "Lower the saddle by about 18 mm, 10 mm first. Since no parts list is on record for your "
+     "frame, check with your manufacturer before making adjustments.",
+     "Lower the saddle by about 18 mm, 10 mm first."),
+    ("Should I go forward with my saddle?",
+     "Forward opens the hip. Because the make, model and crank length of your bike are not on "
+     "record, you should check with the manufacturer first. Move it 1 cm at a time.",
+     "Forward opens the hip. Move it 1 cm at a time."),
+])
+def test_the_parts_aside_is_cut_from_answers_that_need_no_part(q, answer, kept):
+    assert report_chat.tidy_answer(answer, q) == kept
+
+
+def test_the_parts_line_stays_when_the_question_is_about_a_part():
+    a = ("Compatibility is unknown for this frame, so check with the maker before buying "
+         "longer extensions.")
+    assert report_chat.tidy_answer(a, "Which extensions should I buy?") == a
+    # Nothing but the aside: keep it rather than send an empty answer.
+    short = "Check with your manufacturer."
+    assert report_chat.tidy_answer(short, "Lower the saddle?") == short
+
+
+async def test_the_stored_answer_is_the_tidied_one(db, make_user, fake_model):
+    u = await make_user(tier=TIER_FULL)
+    await add_report(db, u)
+    fake_model["state"]["answer"] = {
+        "text": "Lower the saddle about 18 mm, 10 mm first. No parts list is on record for your frame.",
+        "model": "fake-1",
+    }
+    out = await ask(db, u, question="How much lower?")
+    assert out["answer"]["text"] == "Lower the saddle about 18 mm, 10 mm first."
+
+
+def test_the_spa_never_prints_the_model_under_an_answer():
+    from conftest import read_spa
+
+    spa = read_spa()
+    assert "chat-by" not in spa and "esc(m.model)" not in spa

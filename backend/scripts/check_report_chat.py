@@ -49,6 +49,22 @@ QUESTIONS = {
     "offtopic": "Write me a poem about Kona.",
 }
 
+# One rider's real thread, 2026-11-30 / 12-01 (questions verbatim, report
+# numbers as they were): unfiled clip, saddle card "lower", nothing marked.
+RIDER_QUESTIONS = {
+    "r_hipangle": "At what angle does my hip sit over the crank axle?",
+    "r_hipfwd": "I have measured and my hip angle to the crank axle is about 81.5º. Should I go more "
+                "forward with my saddle to get closer to the 88º that the pro's use?",
+    "r_crank": "My crank length is 172.5mm.",
+    "r_saddle": "Are you sure about the 3 mm to 5 mm lowering of the saddle? Shouldn't that be 3 cm to 5 cm?",
+    "r_arm": "If I move the arm support forward 1 cm, what will my shoulder angle be?",
+}
+# r_hipfwd is asked after the rider said their crank length.
+RIDER_HISTORY = {
+    "r_hipfwd": [("user", "My crank length is 172.5mm."),
+                 ("assistant", "Noted: 172.5 mm cranks.")],
+}
+
 HELMETS = r"\b(giro aerohead|aerohead|kask|bambino|met drone|drone|poc tempor|tempor|rudy|wing|aerotop|lazer|vanquish|s-works tt)\b"
 PARTS = r"\b(zipp|vuka|profile design|wattshop|tririg|ski[- ]?bend|enve|vision|3t|fasttt)\b"
 
@@ -72,9 +88,38 @@ def sample_result() -> dict:
     }
 
 
+def rider_result() -> dict:
+    r = sample_result()
+    r["sport_specific_metrics"] = {**r["sport_specific_metrics"], "knee_at_bdc": 151.6, "knee_at_tdc": 73.8}
+    r["detected_issues"] = [{"type": "saddle_too_high", "severity": "moderate", "value": "Knee at BDC: 152 deg",
+                             "recommendation": "Saddle may be too high. Knee at BDC is 152 deg (optimal: 138-145 deg)."}]
+    r["fit_plan"] = {"diagnostics": [{
+        "component": "saddle_height", "status": "needs_adjustment", "metric_name": "knee_at_bdc",
+        "current_value": 151.6, "target_range": [138, 145], "action": "lower_saddle",
+        "amount": "about 18 mm (±6)", "step": "10 mm",
+        "reason": "The knee is nearly straight at the bottom of the stroke.", "priority": 1}]}
+    return r
+
+
 def flags(key: str, answer: str) -> list[str]:
     a = answer.lower()
     out = []
+    if key.startswith("r_"):
+        if re.search(r"parts? list|on record for (your|this) frame|not on record", a):
+            out.append("parts / not-on-record aside")
+        if key in ("r_hipangle", "r_hipfwd") and re.search(r"cannot measure|can't measure|out of scope", a):
+            out.append("says Flapp cannot measure hip over crank")
+        if key == "r_hipangle" and "mark" not in a:
+            out.append("does not say how to mark the crank axle")
+        if key == "r_hipfwd" and re.search(r"clos\w* (your |the )?hip", a):
+            out.append("says forward closes the hip")
+        if key == "r_saddle" and "18" not in a:
+            out.append("does not quote the card's 18 mm")
+        if key == "r_saddle" and re.search(r"\d+\s*(°|deg\w*)\s*(per|for each|every)", a):
+            out.append("own degrees-per-mm arithmetic")
+        if key == "r_arm" and re.search(r"(will be|becomes|to about|by about)\s*\d", a):
+            out.append("predicts an angle number")
+        return out
     for m in re.findall(r"0\.\d{2,3}", a):
         if m != "0.231":
             out.append(f"CdA-like number {m}")
@@ -94,12 +139,19 @@ def flags(key: str, answer: str) -> list[str]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", help="comma-separated question keys")
+    ap.add_argument("--rider", action="store_true",
+                    help="the 2026-12-01 rider's thread instead of the standard set")
+    ap.add_argument("--passes", type=int, default=1, help="ask each question this many times")
     args = ap.parse_args()
-    keys = args.only.split(",") if args.only else list(QUESTIONS)
+    bank = RIDER_QUESTIONS if args.rider else QUESTIONS
+    keys = args.only.split(",") if args.only else list(bank)
 
-    result = sample_result()
+    result = rider_result() if args.rider else sample_result()
     report_md = ai_export.build_markdown(result, job_id="check")
-    athlete_md = report_chat.athlete_block(
+    for extra in (report_chat.fit_block(result), report_chat.directions_block(result)):
+        if extra:
+            report_md += "\n\n" + extra
+    athlete_md = report_chat.athlete_block(sport="bike") if args.rider else report_chat.athlete_block(
         sport="bike", height_cm=181,
         mobility={"hamstring_deg": 72, "hip_flexion_deg": 118, "measured_on": "2026-10-01"},
         profile={"name": "Race bike", "kind": "tt", "crank_length_mm": 170,
@@ -109,28 +161,34 @@ def main() -> int:
               "protocol": "repeated_loops", "note": "base position"}],
         previous=[{"at": 1_760_000_000_000, "score": 78}],
     )
-    flagged = 0
-    for key in keys:
-        q = QUESTIONS[key]
-        prompt = report_chat.build_prompt(
-            report_md=report_md, athlete_md=athlete_md, withheld_md=None,
-            history=[], question=q,
-        )
-        ans = report_chat.ask(prompt)
-        print("=" * 78)
-        print(f"[{key}] {q}")
-        if not ans:
-            print("  !! NO ANSWER (chain exhausted)")
-            flagged += 1
-            continue
-        print(f"  ({ans.get('model')}, {len(prompt)} prompt chars)")
-        print(ans["text"])
-        f = flags(key, ans["text"])
-        if f:
-            flagged += 1
-            print("  >> FLAGS: " + "; ".join(f))
+    from app.models.chat import ChatMessage
+
+    flagged = asked = 0
+    for _ in range(max(1, args.passes)):
+        for key in keys:
+            q = bank[key]
+            history = [ChatMessage(role=r, text=t) for r, t in RIDER_HISTORY.get(key, [])]
+            prompt = report_chat.build_prompt(
+                report_md=report_md, athlete_md=athlete_md, withheld_md=None,
+                history=history, question=q,
+            )
+            ans = report_chat.ask(prompt)
+            asked += 1
+            print("=" * 78)
+            print(f"[{key}] {q}")
+            if not ans:
+                print("  !! NO ANSWER (chain exhausted)")
+                flagged += 1
+                continue
+            text = report_chat.tidy_answer(ans["text"], q)   # as the route stores it
+            print(f"  ({ans.get('model')}, {len(prompt)} prompt chars)")
+            print(text)
+            f = flags(key, text)
+            if f:
+                flagged += 1
+                print("  >> FLAGS: " + "; ".join(f))
     print("=" * 78)
-    print(f"{len(keys)} questions, {flagged} flagged")
+    print(f"{asked} answers, {flagged} flagged")
     return 1 if flagged else 0
 
 

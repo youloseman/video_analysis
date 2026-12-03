@@ -13046,7 +13046,7 @@ function drawChat(blockId, e){
   if(!log) return;
   log.innerHTML=t.msgs.map(m=>m.role==='user'
     ? `<div class="chat-msg chat-q">${esc(m.text)}</div>`
-    : `<div class="chat-msg chat-a">${mdToHtml(m.text)}${m.model?`<span class="chat-by">${esc(m.model)}</span>`:''}</div>`
+    : `<div class="chat-msg chat-a">${mdToHtml(m.text)}</div>`
   ).join('')+(t.busy?'<div class="chat-msg chat-a chat-wait">Reading your report…</div>':'');
   // The server writes them from this report (report_chat.suggestions): its
   // worst readings, the CdA tests, earlier clips. The fixed three are the

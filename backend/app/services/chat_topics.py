@@ -27,8 +27,13 @@ TOPICS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("cda_test", ("cda", "test", "tunnel", "notio", "aerolab", "тест", "трубе")),
     ("progress", ("last clip", "previous", "before", "since", "improv", "progress", "changed", "compare",
                   "прогресс", "улучш", "прошл", "сравн", "раньше")),
-    ("parts", ("extension", "pads", "riser", "wedge", "crank", "cleat", "shoe", "helmet", "part", "buy",
-               "шатун", "шип", "туфл", "шлем", "купить", "запчаст", "удлинит")),
+    # Before parts and saddle: "hip over the crank axle, move the saddle
+    # forward?" is this one (2026-12-01 questions were filed under parts).
+    ("hip_over_crank", ("crank axle", "over the crank", "hip over", "bottom bracket",
+                        "каретк", "над шатун")),
+    ("cranks", ("crank", "шатун")),
+    ("parts", ("extension", "pads", "riser", "wedge", "cleat", "shoe", "helmet", "part", "buy",
+               "шип", "туфл", "шлем", "купить", "запчаст", "удлинит")),
     ("saddle", ("saddle", "seat", "setback", "седл", "сидень")),
     ("cockpit", ("stem", "bar", "reach", "stack", "spacer", "cockpit", "вынос", "руль", "проставк", "кокпит")),
     ("aero_time", ("aero", "drag", "faster", "speed", "time", "minute", "second", "watt",
