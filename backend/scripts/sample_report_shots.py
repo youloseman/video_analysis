@@ -39,7 +39,8 @@ MEDIA = BACKEND / "app" / "static" / "media"
 PW = "Shots-pass-2026!"
 SAMPLES = {
     "bike-road": {"clip": "IMG_4529.MOV", "what": "bike-video", "pos": "road_hoods"},
-    "bike-aero": {"clip": "IMG_4148.MOV", "what": "bike-video", "pos": "tt_aero"},
+    # Artur 2026-12-03: his own TT clip on the trainer (was IMG_4148)
+    "bike-aero": {"clip": "doc_2026-12-02_23-25-07.mp4", "what": "bike-video", "pos": "tt_aero"},
     # cropped to the athlete, as build_examples does and the capture guide asks
     "run-treadmill": {"clip": "IMG_4258.MOV", "what": "run-video", "pos": None,
                       "crop": (300, 1440, 60, 2087)},

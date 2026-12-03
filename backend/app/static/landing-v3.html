@@ -3727,7 +3727,7 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
   var body=document.getElementById('sdlgBody'), img=document.getElementById('sdlgImg'), srcM=document.getElementById('sdlgSrcM');
   var tabs=[].slice.call(dlg.querySelectorAll('.sdlg-tabs button'));
   var ALT={'bike-road':'Flapp report, dark: a road bike on a trainer, score 89, elbow too low, with the annotated frame, findings, aero, kinogram and every measurement against its range',
-           'bike-aero':'Flapp report, dark: a TT position on aero bars, score 100, the saddle 5 mm to lower, with the Kona pros beside every reading',
+           'bike-aero':'Flapp report, dark: a TT position on aero bars, score 100, every graded reading in range, with the Kona pros beside every reading',
            'run-treadmill':'Flapp report, dark: a treadmill run, score 98, every graded reading in range and cadence the one thing left, with the kinogram and every measurement against its range'};
   function track(n,p){ try{ if(window.flappAnalytics) window.flappAnalytics.capture(n,p||{}); }catch(e){} }
   img.addEventListener('load',function(){ body.classList.add('ready'); });
