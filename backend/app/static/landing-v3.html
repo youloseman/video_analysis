@@ -2331,6 +2331,8 @@ html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;m
 .strip-row figure.has-pov:hover img{transform:none}
 @media(max-width:640px){.pov .pc,.pov .pl,.pov .pr,.pov .pt{display:none}.scs.mob{display:flex}.pbrand{font-size:11px;padding:3px 7px;right:8px;bottom:8px}}
 @media(prefers-reduced-motion:reduce){.pov *,.scs,.pbrand{transition:none!important}}
+.fig-how-m{display:none}
+@media(max-width:640px){.fig-how-wide,.figs{display:none!important}.fig-how-m{display:grid}}
 /* /run hero (Artur 2026-12-03, "the runner, then the scan, then the overlay"):
    a line sweeps across him and lights every point the app found as it passes,
    then the report's skeleton draws and three readings come in. Points and numbers
@@ -3143,7 +3145,9 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
       <h2 class="h">No lab<br>No <span class="accent">booking</span></h2>
       <!-- Positioning in one line (Artur 2026-12-01): science and the pros, not
            the AI. The chat is further down for those who want it. -->
-      <ol class="fig-how"><li>Measured from your clip</li><li>Checked against published studies and the pros</li><li>A pro coach on request</li></ol>
+      <ol class="fig-how fig-how-wide"><li>Measured from your clip</li><li>Checked against published studies and the pros</li><li>A pro coach on request</li></ol>
+      <!-- phones (Artur 2026-12-03): three short lines instead of the lines above and the four cards -->
+      <ol class="fig-how fig-how-m"><li>A 10-second clip</li><li>33 body landmarks</li><li>Compared with pro athletes</li></ol>
       <div class="figs">
         <div class="fig"><div class="v">10<small>s</small></div><p>to film</p></div>
         <div class="fig"><div class="v">33</div><p>body landmarks</p></div>
