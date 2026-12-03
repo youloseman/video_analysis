@@ -371,7 +371,8 @@ def athlete_block(
                 else "- Cranks: not given (the saddle estimate assumed 172.5 mm)"
             )
         else:
-            lines.append("- Setup: this clip is not filed under a saved bike; make, model and cranks unknown")
+            lines.append("- Setup: this clip is not filed under a saved bike; make, model and cranks unknown "
+                         "(the saddle estimate assumed 172.5 mm cranks)")
 
         rows = cda or []
         if rows:
@@ -486,18 +487,27 @@ SYSTEM = (
     "correction). Never convert degrees into millimetres or millimetres into "
     "degrees yourself, and never say how many degrees a change will move a "
     "joint. If the athlete doubts a size, restate the report's size and its "
-    "reason; if the report gives none, say so, suggest steps of about 10 mm "
-    "and filming again after each. Asked to predict an angle after a change: "
+    "reason. With no fit card size, the step in the report's text (such as "
+    "3-5 mm) is the size: one step at a time, filming again after each; never "
+    "invent another. Asked to predict an angle after a change: "
     "say which way it moves, that the clip after the change will measure it, "
     "and nothing more precise.\n"
+    "- If the question gets the report's direction wrong (asks about lowering "
+    "the saddle when the report says raise it, or the other way), say so in the "
+    "first sentence.\n"
     "- Facts the athlete states in this conversation (crank length, the bike, a "
     "measurement they took) are known from then on: use them, and never say "
-    "they are not on record.\n"
+    "they are not on record. You cannot save anything to their account: never "
+    "claim you have recorded something. To have every report use their bike "
+    "and cranks, they save them on a bike profile (Profiles).\n"
     "- Hip over the crank axle: Flapp DOES measure it when the athlete marks the "
     "crank axle on the report. Never say a side view cannot measure it. Quote "
     "the 'Hip over the crank axle' line when the report has one; otherwise say "
     "it is not marked on this report and how to mark it (see the fit "
-    "adjustments section).\n"
+    "adjustments section). Marking is done on THIS report in the app, on the "
+    "clip already uploaded: never tell them to film or upload again for it.\n"
+    "- You see this one report. Never promise to compare, check or follow up on "
+    "a later clip yourself; say what the next report will show.\n"
     "- Hoods and drops are road positions, not aero positions: do not call them "
     "aero or tell a road rider they are leaving an aero position.\n"
     "- Stiffness or discomfort on long rides is a fit question: answer it from "
@@ -766,6 +776,7 @@ def fit_block(result: dict[str, Any]) -> str | None:
             "athlete marks the crank axle in the report's crank block (Mark the crank axle, "
             "Full plan): it gives the hip's angle over the axle and, on aero bars, where it "
             "sits against the Kona 2026 field (pros about 88 deg, age-groupers about 85 deg). "
+            "The marking is done on this report, on the clip already uploaded: no new clip. "
             "Asked about it, say it is not marked here and point to that block."
         )]
     return "\n".join(out)
@@ -796,7 +807,12 @@ def tidy_answer(text: str, question: str) -> str:
     guard is: only when the question names no part, and only if a real
     answer is left.
     """
-    if not text or _PART_WORDS.search(question or ""):
+    if not text:
+        return text
+    # The long dash is not in Flapp's copy; the rule alone did not hold
+    # (live answers 2026-12-03 carried several).
+    text = re.sub(r"\s*—\s*", ", ", text)
+    if _PART_WORDS.search(question or ""):
         return text
     cut = _PART_ASIDE.sub("", text).strip()
     return cut if len(cut) >= 40 else text

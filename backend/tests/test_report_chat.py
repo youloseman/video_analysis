@@ -847,3 +847,31 @@ def test_the_spa_never_prints_the_model_under_an_answer():
 
     spa = read_spa()
     assert "chat-by" not in spa and "esc(m.model)" not in spa
+
+
+# --------------------------------------------------------------------------
+# 2026-12-03, second live pass: what was still off
+# --------------------------------------------------------------------------
+def test_the_second_pass_rules():
+    s = report_chat.SYSTEM
+    assert "never tell them to film or upload again for it" in s   # "re-film with a marker on the axle"
+    assert "never claim you have recorded something" in s           # "I have that crank length on record now"
+    assert "Never promise to compare, check or follow up" in s      # "upload it and I will compare"
+    assert "say so in the first sentence" in s                      # asked "lowering", report said raise
+    assert "never invent another" in s and "about 10 mm" not in s   # the report's own step is the size
+
+
+def test_an_unfiled_clip_says_which_cranks_the_saddle_estimate_assumed():
+    b = report_chat.athlete_block(sport="bike")
+    assert "the saddle estimate assumed 172.5 mm cranks" in b
+
+
+def test_the_hip_line_says_no_new_clip_is_needed():
+    assert "on the clip already uploaded: no new clip" in report_chat.fit_block(BIKE_RESULT)
+
+
+def test_long_dashes_become_commas():
+    out = report_chat.tidy_answer("It lowers effective saddle height—so it changes the knee — and the hip.",
+                                  "Should I move the saddle forward?")
+    assert "\u2014" not in out and out == "It lowers effective saddle height, so it changes the knee, and the hip."
+    assert report_chat.tidy_answer("Range 138\u2013145.", "q?") == "Range 138\u2013145."   # en dash stays
