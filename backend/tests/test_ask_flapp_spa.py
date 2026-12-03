@@ -95,45 +95,40 @@ def test_on_a_phone_the_list_and_the_window_are_two_steps():
 # --------------------------------------------------------------------------
 # About you: the athlete card behind the general chat (2026-12-03)
 # --------------------------------------------------------------------------
-def test_the_general_chat_has_about_you_and_report_chats_do_not():
-    pane = _fn("renderAskPane")
-    assert pane.count("about:true") == 1
-    assert pane.index("about:true") < pane.index("renderChat('askChatBlock', e,")     # the general branch only
-    chat = _fn("renderChat")
-    assert "data-chatabout" in chat and "opts.about&&paid" in chat      # never on the locked window
-    assert '<div class="chat-about"></div>' in chat
+# Artur, the same day: "давай это будет не в самом чате, а в профиле; чат
+# должен быть чистым, а файл по профилю пользователя должен собираться
+# автоматически, и уже ИИ считывал сам этот файл". The form lives on Profiles;
+# the chat window carries no panel and no button for it.
+def test_the_chat_window_stays_a_chat():
+    for gone in ("data-chatabout", 'class="chat-about"', "toggleAbout", "about:true"):
+        assert gone not in SPA, gone
+    assert ".chat-about{" not in CSS and ".chat-panel[data-about" not in CSS
+    assert "t.memory?` · <button" in _fn("drawChat")       # the notes stay under the box, in every chat
+
+
+def test_about_you_is_on_profiles_above_the_bikes_and_shoes():
+    page = SPA[SPA.index('<section id="profiles"'):]
+    page = page[:page.index("</section>")]
+    assert page.index('id="profYou"') < page.index('id="profFilter"') < page.index('id="profList"')
+    assert "loadProfYou();" in _fn("openProfiles")
+    # Where Ask Flapp answers for the account: nothing else reads these fields.
+    assert "auth.report_chat==='open'" in _fn("renderProfYou") and "auth.report_chat!=='open'" in _fn("loadProfYou")
 
 
 def test_about_you_is_the_five_fields_and_saves_them_whole():
-    form = _fn("renderAbout")
+    form = _fn("renderProfYou")
     for name in ("height_cm", "weight_kg", "event", "event_date", "keep_in_mind"):
         assert f'name="{name}"' in form, name
     assert 'min="120" max="230"' in form and 'min="30" max="200"' in form      # the server's bounds
-    save = _fn("saveAbout")
+    save = _fn("saveProfYou")
     assert "'/me/chat/card',{method:'PUT'" in save
     for key in ("height_cm:", "weight_kg:", "event:", "event_date:", "keep_in_mind:"):
         assert key in save, key
-    assert "auth.height_cm=ASKCARD.data.height_cm" in save          # one height, the Analyze field follows
+    assert "auth.height_cm=PROF_YOU.data.height_cm" in save         # one height, the Analyze field follows
     assert "delete chatThreads._general" in save                    # the questions on offer follow the card
+    assert "track(" not in save                                     # the server counts which fields, never what is in them
 
 
-def test_about_you_shows_what_flapp_already_holds_and_the_notes_can_be_forgotten():
-    form = _fn("renderAbout")
-    assert "'Your bikes'" in form and "'Your running'" in form and "'From your chats'" in form
-    assert "/me/chat/memory',{method:'DELETE'" in form
-    row = _fn("aboutSetup")
-    assert "Out of range: " in row and "No full video report on it yet" in row
-    # In the general chat the notes live in About you, not under the box as well.
-    assert "const notes=t.memory&&!block.dataset.about;" in _fn("drawChat")
-
-
-def test_what_a_field_holds_never_goes_to_analytics():
-    opened = _fn("toggleAbout")
-    assert "track('chat_card_opened',{height:ASKCARD.data.height_cm!=null, weight:a.weight_kg!=null, event:!!a.event, keep_in_mind:!!a.keep_in_mind})" in opened
-
-
-def test_the_panel_turns_the_window_over_and_fits_a_phone():
-    assert '.chat-panel[data-about="1"] .chat-about{display:block}' in CSS
-    assert '.chat-panel[data-about="1"] .chat-log,' in CSS
-    assert ".about-grid{grid-template-columns:minmax(0,1fr)}" in CSS       # one column on a phone
-    assert ".chat-top-about .chat-ctx{display:none}" in CSS
+def test_the_form_is_four_in_a_row_and_one_column_on_a_phone():
+    assert ".about-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}" in CSS
+    assert "@media (max-width:560px){.about-grid{grid-template-columns:minmax(0,1fr)}}" in CSS

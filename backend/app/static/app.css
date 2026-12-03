@@ -3622,30 +3622,19 @@ details.raw pre{background:var(--c-media-bg);color:var(--card-soft);font-family:
 .chat-adm-a summary{cursor:pointer;font-size:12px;color:var(--c-blue);margin-top:4px}
 .chat-adm-a .chat-a{margin-top:6px;max-width:none}
 @media (max-width:560px){.chat-msg{max-width:88%}.chat-top{padding:10px 12px}.chat-log{padding:12px}.chat-form{padding:10px 12px}.chat-sugg:not(:empty){padding:10px 12px 0}.chat-foot{padding:0 12px 10px}}
-/* About you (the athlete card): the general chat's window turned over. The
-   form is what only the athlete knows; under it, what Flapp already holds. */
-.chat-about{display:none;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px;background:var(--c-ground)}
-.chat-panel[data-about="1"] .chat-about{display:block}
-.chat-panel[data-about="1"] .chat-log,.chat-panel[data-about="1"] .chat-sugg,.chat-panel[data-about="1"] .chat-form,.chat-panel[data-about="1"] .chat-foot{display:none}
-.about-box{margin:0 0 12px;padding:16px;background:var(--c-bg);border:1px solid var(--c-line);border-radius:var(--radius-card)}
-.about-box:last-child{margin-bottom:0}
+/* About you on Profiles (the athlete card's kept half): the athlete first,
+   then the bikes and shoes. Four fields in a row, the note under them. */
+.about-box{margin:0 0 16px;padding:16px;background:var(--c-bg);border:1px solid var(--c-line);border-radius:var(--radius-card)}
 .about-cap{margin:0 0 12px;font-family:var(--f-mono);font-size:12px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--c-ink-faint)}
-.about-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.about-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .about-f{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:14px;color:var(--c-ink-soft)}
 .about-wide{grid-column:1/-1}
 .about-f input,.about-f textarea{width:100%;min-height:44px;font:inherit;font-size:16px;line-height:1.4;padding:8px 12px;border:1px solid var(--c-line-strong);border-radius:var(--radius-ctl);background:var(--c-bg);color:var(--c-ink)}
 .about-f textarea{resize:vertical}
 .about-f input:focus-visible,.about-f textarea:focus-visible{outline:0;border-color:var(--c-blue)}
 .about-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.about-row{padding:10px 0;border-top:1px solid var(--c-line)}
-.about-cap + .about-row{border-top:0;padding-top:0}
-.about-row:last-child{padding-bottom:0}
-.about-row b{display:block;font-size:16px;font-weight:600;color:var(--c-ink);overflow-wrap:anywhere}
-.about-row span{display:block;font-size:14px;line-height:1.4;color:var(--c-ink-faint)}
-.about-row .about-out{color:var(--st-bad-text)}
-.about-notes{margin:0 0 12px;white-space:pre-wrap;font-size:14px;line-height:1.5;color:var(--c-ink-soft)}
-.about-wait{margin:0;font-size:14px;color:var(--c-ink-faint)}
-@media (max-width:560px){.chat-about{padding:12px}.about-grid{grid-template-columns:minmax(0,1fr)}.chat-top-about .chat-ctx{display:none}}
+@media (max-width:900px){.about-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.about-grid{grid-template-columns:minmax(0,1fr)}}
 
 /* Ask Flapp: the list of what can be asked about, and the window beside it */
 .ask-shell{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
