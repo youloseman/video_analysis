@@ -123,11 +123,14 @@ def test_help_letters_carry_no_price():
             assert "$" not in text, name
 
 
-def test_a_note_from_artur_has_no_masthead_and_no_button():
-    _s, _t, html = L.render("paid_checkin", {}, unsubscribe="u")
-    assert "rule.png" not in html and "icon-192" not in html
-    _s, _t, designed = L.render("welcome_no_clip", {}, unsubscribe="u")
-    assert "rule.png" in designed
+@pytest.mark.parametrize("name", L.TEMPLATES)
+def test_every_letter_wears_the_house_layout_and_says_unsubscribe(name):
+    """Artur, 2026-12-03: no letter goes out bare, the ones asking for a reply
+    included; it is signed by the team; and the way out is called Unsubscribe."""
+    _s, text, html = L.render(name, L.sample_context(name), unsubscribe="https://getflapp.com/unsubscribe?x=1")
+    assert "rule.png" in html and "icon-192" in html
+    assert "Flapp team" in html and "Flapp team" in text and "Founder" not in html
+    assert ">Unsubscribe</a>" in html and "Unsubscribe (https://getflapp.com/unsubscribe?x=1)" in text
 
 
 # --------------------------------------------------------------------------
@@ -198,7 +201,7 @@ async def test_help_after_a_failed_clip_is_dropped_once_a_clip_works(db, person,
     assert state[(fixed.id, "fail_help")] == (STATE_SKIPPED, "recovered")
     # The personal offer to look at the clip follows three days on, to the one still stuck.
     await L.tick(db, NOW + 3 * DAY + 2 * HOUR)
-    assert [m["subject"] for m in outbox][-1] == "Want me to look at your clip?"
+    assert [m["subject"] for m in outbox][-1] == "Want us to look at your clip?"
     assert outbox[-1]["to"] == stuck.email
 
 

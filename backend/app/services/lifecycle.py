@@ -107,15 +107,13 @@ class Letter:
     # Answers something the person did a moment ago: goes at once, outside the
     # sending hours and the spacing rule.
     event: bool = False
-    # A note from Artur, typed, asking for a reply: no masthead, no button.
-    note: bool = False
 
 
 LETTERS: dict[str, Letter] = {letter.kind: letter for letter in (
     # -- a new account ------------------------------------------------------
     Letter("welcome", event=True),             # no clip yet | report | failed
     Letter("fail_help", event=True),           # an hour after a failed analysis
-    Letter("fail_reply", note=True),           # three days on: "send me the clip"
+    Letter("fail_reply"),                      # three days on: "send us the clip"
     Letter("noclip_3d", cls=OFFER),
     Letter("reshoot_7d", cls=OFFER),
     # -- a purchase ---------------------------------------------------------
@@ -123,11 +121,11 @@ LETTERS: dict[str, Letter] = {letter.kind: letter for letter in (
     Letter("review_ordered", event=True),
     Letter("plan_welcome", event=True),        # enthusiast | full
     Letter("paid_no_clip"),
-    Letter("paid_checkin", note=True),
+    Letter("paid_checkin"),
     Letter("review_unused"),
     # -- the accounts that were here before the letters ----------------------
     Letter("entry_review"),
-    Letter("entry_payer", note=True),
+    Letter("entry_payer"),
     Letter("entry_lapsed", cls=OFFER),
     Letter("entry_many", cls=OFFER),
     Letter("entry_one", cls=OFFER),
@@ -339,7 +337,8 @@ def unsubscribe_url(user_id: int) -> str:
 FOOTER = (
     "You are getting this because you have a Flapp account. "
     "Flapp is operated by Clariva, {address}.\n"
-    "[Stop these emails]({unsubscribe}). Mail about your own analyses and purchases keeps coming."
+    "Don't want these emails? [Unsubscribe]({unsubscribe}). "
+    "Mail about your own analyses and purchases keeps coming."
 )
 
 
@@ -386,13 +385,12 @@ def render(name: str, ctx: dict[str, str], *, unsubscribe: str) -> tuple[str, st
     subject = _fill(meta["subject"], full)
     markup = _fill(body, full)
     pre = _fill(meta["preheader"], full) if meta.get("preheader") else None
-    if meta.get("style") == "note":
-        text, html = email_layout.render_note(markup, preheader=pre, footer=footer)
-    else:
-        text, html = email_layout.render(
-            markup, kicker=meta.get("kicker") or "Run & bike technique",
-            preheader=pre, footer=footer,
-        )
+    # Every letter wears the house layout (Artur, 2026-12-03): the ones that
+    # ask for a reply too.
+    text, html = email_layout.render(
+        markup, kicker=meta.get("kicker") or "Run & bike technique",
+        preheader=pre, footer=footer,
+    )
     return subject, text, html
 
 

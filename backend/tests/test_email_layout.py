@@ -59,7 +59,7 @@ def test_the_text_part_says_what_the_html_says():
     assert "the study (https://getflapp.com/academy/x)" in text
     # signature in both
     assert "Artur" in text and "support@getflapp.com" in text
-    assert "Founder, Flapp" in html and "mailto:support@getflapp.com" in html
+    assert "Flapp team" in html and "mailto:support@getflapp.com" in html
 
 
 def test_user_text_is_escaped():
