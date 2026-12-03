@@ -89,6 +89,10 @@ if (existsSync(pbx)) {
   // ITMS-90068: from spring 2027 App Store Connect refuses uploads below
   // iOS 15. Capacitor's template says 14.0 and `cap add` writes it back.
   if (/IPHONEOS_DEPLOYMENT_TARGET = 14\.0/.test(x)) fails.push('ios IPHONEOS_DEPLOYMENT_TARGET is 14.0 -- App Store Connect warns (ITMS-90068); set 15.0 in pbxproj and Podfile');
+  // The pods carry their own target (14.0 in every Capacitor 7 plugin), and
+  // Xcode 27 fails the archive on it: build 17 died there on 2026-12-03.
+  const pod = readFileSync(join(mobileDir, 'ios', 'App', 'Podfile'), 'utf8');
+  if (!/IPHONEOS_DEPLOYMENT_TARGET'\] = '15\.0'/.test(pod)) fails.push("ios Podfile post_install must raise every pod to IPHONEOS_DEPLOYMENT_TARGET 15.0 -- Xcode 27 refuses 14.0");
 }
 
 // The icon and splash are real brand assets, not the Capacitor placeholders

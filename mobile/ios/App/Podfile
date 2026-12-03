@@ -24,4 +24,14 @@ end
 
 post_install do |installer|
   assertDeploymentTarget(installer)
+  # Xcode 27 refuses to archive a target below iOS 15, and the plugins' pods
+  # still say 14.0. The app itself is 15.0 (project.pbxproj), so this changes
+  # nothing for anyone who can install it.
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.0
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      end
+    end
+  end
 end
