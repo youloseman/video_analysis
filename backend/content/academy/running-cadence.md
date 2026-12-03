@@ -2,6 +2,7 @@
 slug: "running-cadence"
 title: "Running Cadence: Why 180 Isn't a Magic Number"
 description: "What running cadence actually is, how it changes the forces on your body, and how to raise it safely without wrecking your form: the evidence behind the '180 spm' rule of thumb."
+headline: "Running cadence: why 180 isn't a magic number"
 takeaway: "Cadence is a dial, not a target: 5–10% up, not a fixed 180"
 category: "running-form"
 sport: "run"

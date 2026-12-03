@@ -127,12 +127,9 @@ footer a:hover{text-decoration:underline;text-underline-offset:3px}
 # as dry and the articles as interchangeable, so every guide has its own
 # picture -- our footage, or Marey's plates from the 1880s (public domain).
 #
-# One size of card (2026-12-02). Cards used to come in three widths chosen per
-# article, packed with grid-auto-flow:dense: with five studies, four of them
-# wide, the row broke into a wide card beside a stretched narrow one and then
-# wide cards alone with an empty column, and the page ran to 6,000 px. Now a
-# guide is one card in a grid of three, a study is one card in a grid of two
-# with its two numbers, and the newest study leads across the full width.
+# One size of card per row (2026-12-02): a guide is one card in a grid of three,
+# a study one card in a grid of two. Cards used to come in three widths chosen
+# per article, packed with grid-auto-flow:dense, which left empty columns.
 _CARD_CSS = """
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .acard{display:flex;flex-direction:column;min-width:0;border:1px solid var(--c-line);border-radius:var(--radius-card);
@@ -141,7 +138,8 @@ _CARD_CSS = """
 .acard:hover{border-color:var(--c-line-strong)}
 .acard:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .media{position:relative;display:block;flex:none;aspect-ratio:16/9;background:var(--c-media-bg);border-bottom:1px solid var(--c-line);overflow:hidden}
-.media img{display:block;width:100%;height:100%;object-fit:cover}
+.media img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease-out}
+.acard:hover .media img{transform:scale(1.03)}
 .media.contain{background:var(--c-bg)}
 .media.contain img{object-fit:contain;padding:6px;box-sizing:border-box}
 /* Dark theme. A drawing on white paper was the brightest thing on a dark page,
@@ -186,22 +184,27 @@ _CARD_CSS = """
 }
 """
 
-# The hub. What a reader gets from each card is the landing page's way of
-# presenting our studies (its Kona section): what was measured, the finding as
-# the headline, two numbers with what they are, one way in.
+# The hub (2026-12-03, Artur: "переделаем, best practice, статью про Kona pinned,
+# превью как на лендинге"). One featured story, then two columns of studies,
+# then three of guides: the size of a card says how much is in it.
+#   - The head is the app's page title (Archivo italic over the 72 px stripe),
+#     with the sport filter beside it. The photograph that ran behind it is
+#     gone: it competed with the pinned study for the first screen.
+#   - The pinned study is the landing page's Kona block: the whole frame on the
+#     left, the field's medians as range rows on the right, in the landing's
+#     own dress in both themes (see the .pin rule).
+#   - A study card is its picture, what was measured, the finding in sentence
+#     case and one line. The two mono numbers every study card carried were
+#     noise next to pictures that already hold numbers.
 _HUB_CSS = _CARD_CSS + """
-.acad-hero{position:relative;background:#0B111D;color:#fff;overflow:hidden}
-.acad-hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 42%;opacity:.8}
-.acad-hero .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,17,29,.95) 0%,rgba(11,17,29,.8) 40%,rgba(11,17,29,.15) 80%)}
-.acad-hero .wrap{max-width:1120px;padding:38px 24px 34px;position:relative;z-index:1}
-.acad-hero .eyebrow{color:#C9D1DE}
-.acad-hero h1{font-family:var(--f-display);font-weight:600;text-transform:none;color:#fff;
-  font-size:clamp(26px,3.4vw,36px);line-height:1.12;letter-spacing:-.015em;margin:10px 0 8px;max-width:640px}
-.acad-hero p{max-width:560px;font-size:15.5px;line-height:1.5;color:#DCE2EC}
-.acad-hero .credit{position:absolute;right:24px;bottom:10px;font-family:var(--f-mono);font-size:10.5px;color:#AEB8C8}
-.hub{max-width:1120px;margin:0 auto;padding:28px 24px 8px}
+.hub{max-width:1120px;margin:0 auto;padding:36px 24px 8px}
+.hub-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px 40px;flex-wrap:wrap;margin-bottom:30px}
+.hub-head h1{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:clamp(28px,3.6vw,40px);line-height:1.08;
+  letter-spacing:-.01em;color:var(--c-head);margin:8px 0 0;max-width:640px;text-wrap:balance}
+.hub-head h1::after{content:"";display:block;height:4px;width:72px;border-radius:999px;background:var(--g-speed);margin:12px 0 0}
+.hub-head p{margin-top:12px;max-width:560px;font-size:16px;line-height:1.5;color:var(--c-ink-soft)}
 /* Sport filter: a chosen value wears the brand navy, as every segment in the app. */
-.fbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.fbar{display:flex;gap:8px;flex-wrap:wrap}
 .fbar[hidden]{display:none}
 .fchip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid var(--c-line-strong);
   border-radius:999px;background:var(--c-bg);color:var(--c-ink);font-family:var(--f-body);font-size:14px;font-weight:500;
@@ -210,44 +213,70 @@ _HUB_CSS = _CARD_CSS + """
 .fchip .n{font-family:var(--f-mono);font-size:12px;color:var(--c-ink-faint)}
 .fchip[aria-pressed="true"]{background:var(--c-brand-navy);border-color:var(--c-brand-navy);color:var(--c-on-dark)}
 .fchip[aria-pressed="true"] .n{color:var(--c-on-navy-soft)}
-.sec{margin-bottom:44px;scroll-margin-top:84px}
+.sec{margin-bottom:48px;scroll-margin-top:84px}
 .sec[hidden]{display:none}
 .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
 .sec-h h2{font-family:var(--f-display);font-weight:600;font-size:22px;line-height:1.2;color:var(--c-ink)}
-/* A study: its two numbers under the headline, mono, split by a hairline. */
+/* Studies: two columns; by the block's own width, not the window's, because
+   the app's sidebar takes 216 px of it. */
+.rs{container-type:inline-size}
 .studies{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:640px){.studies{grid-template-columns:minmax(0,1fr)}}
-.study .take,.study .go,.study .new{display:none}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:4px;padding-top:12px;border-top:1px solid var(--c-line)}
-.stat{min-width:0;padding-right:14px}
-.stat + .stat{border-left:1px solid var(--c-line);padding:0 0 0 14px}
-.stat .n{display:block;font-family:var(--f-mono);font-weight:500;font-size:22px;line-height:1.15;letter-spacing:-.02em;
-  color:var(--c-ink);white-space:nowrap}
-.stat .n small{font-size:.6em;font-weight:400;letter-spacing:0;color:var(--c-ink-faint)}
-.stat .l{display:block;margin-top:5px;font-size:12.5px;line-height:1.4;color:var(--c-ink-soft)}
-/* The newest study the filter shows leads: its line, and "Latest" before the tag. */
-.study.lead .take{display:-webkit-box}
-.study.lead .new{display:inline;color:var(--c-coral-text);margin-right:10px}
-/* It takes the full width from a tablet up, and lies on its side once the
-   grid itself is wide enough for a picture beside the words -- by the grid's
-   width, not the window's, because the app's sidebar takes 216 px of it. */
-@media(min-width:641px){.study.lead{grid-column:1/-1}}
-.studies{container-type:inline-size}
+.study h3{font-size:20px;line-height:1.25}
+.study .take{-webkit-line-clamp:2}
+.study .meta{margin-top:auto;padding-top:4px}
+/* The pinned study wears the landing page's dress, not the app's (Artur,
+   2026-12-03, with the landing's block beside the hub: "it should be shown this
+   way"): a dark card in both themes, the headline and the medians in Archivo
+   italic, the band in the landing's two blues, the finding in green, the way
+   in coral. Its colours are the landing's --l-* values, kept here as --p-*
+   because tokens.css does not carry the landing's set. */
+.pin{--p-ink:#F2F4F7;--p-soft:rgba(242,244,247,.68);--p-blue:#3D7BF0;--p-sky:#9DB8FF;--p-good:#6BF08A;--p-coral:#FF6B57;
+  position:relative;margin-bottom:20px;border-radius:20px;border-color:rgba(150,185,255,.22);color:var(--p-ink);
+  background:linear-gradient(160deg,rgba(61,123,240,.14),rgba(255,255,255,.03) 55%),#0B0E15;
+  box-shadow:0 30px 80px -40px rgba(0,0,0,.75);transition:border-color .2s ease-out,transform .3s ease-out}
+.pin:hover{border-color:rgba(157,184,255,.45);transform:translateY(-3px)}
+.pin:hover h3{text-decoration:none}
+.pin::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;z-index:2;background:var(--g-speed);filter:brightness(1.35) saturate(1.1)}
+/* the whole frame, its labels and the photographer's strip: never cropped */
+.pin .media{aspect-ratio:auto;display:flex;align-items:center;background:#0A0F1A;border-bottom:0}
+.pin .media img{height:auto;aspect-ratio:16/9;object-fit:contain}
+.pin .body{gap:10px;padding:20px 18px 22px}
+.pin .kick{letter-spacing:.12em;color:var(--p-soft)}
+.pin h3{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:clamp(24px,6.4vw,30px);line-height:1.05;letter-spacing:-.005em;color:var(--p-ink)}
+.pin .take{font-size:15px;color:var(--p-soft)}
+.kf-h{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-top:8px;
+  font-family:var(--f-mono);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--p-sky)}
+.kf-h span{font-size:10.5px;font-weight:500;letter-spacing:.04em;text-transform:none;color:var(--p-soft)}
+.kf{display:grid;gap:10px}
+.kf-row{display:grid;grid-template-columns:minmax(0,1.25fr) 52px 34px minmax(70px,1.6fr) 34px;align-items:center;gap:10px}
+.kf-l{font-size:14px;font-weight:600;line-height:1.15;color:var(--p-ink)}
+.kf-l i{display:block;font-family:var(--f-mono);font-style:normal;font-weight:500;font-size:10.5px;letter-spacing:.03em;color:var(--p-soft)}
+.kf-v{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:24px;line-height:1;color:var(--p-ink);text-align:right}
+.kf-lo,.kf-hi{font-family:var(--f-mono);font-weight:500;font-size:10.5px;color:var(--p-soft)}
+.kf-lo{text-align:right}
+.kf-bar{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.1)}
+.kf-bar i{position:absolute;top:0;bottom:0;left:var(--a);right:calc(100% - var(--b));border-radius:4px;background:linear-gradient(90deg,var(--p-blue),var(--p-sky))}
+.kf-bar::after{content:"";position:absolute;top:50%;left:var(--m);width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;
+  background:#fff;box-shadow:0 0 0 3px #0C1729}
+.kf-note{margin-top:6px;padding:10px 12px;border-radius:10px;background:rgba(107,240,138,.08);border:1px solid rgba(107,240,138,.22);
+  font-size:13.5px;line-height:1.4;color:var(--p-soft)}
+.kf-note b{display:block;font-weight:600;color:var(--p-good)}
+.pin .go{margin-top:4px;font-size:14px;font-weight:700;color:var(--p-coral)}
 @container (min-width:900px){
-  .study.lead{flex-direction:row}
-  .study.lead .media{flex:1.35 1 0;aspect-ratio:auto;min-height:340px;border-bottom:0;border-right:1px solid var(--c-line)}
-  .study.lead .media img{position:absolute;inset:0}
-  /* A drawing keeps its shape in a cell taller than it is, so it gets a mat. */
-  .study.lead .media.contain img{padding:16px}
-  .study.lead .body{flex:1 1 0;justify-content:center;gap:12px;padding:28px 30px}
-  .study.lead h3{font-size:26px;line-height:1.2}
-  .study.lead .take{font-size:15.5px}
-  .study.lead .stats{margin-top:6px;padding-top:16px}
-  .study.lead .stat .n{font-size:26px}
-  .study.lead .foot{margin-top:0;padding-top:4px}
+  .pin{flex-direction:row}
+  .pin .media{flex:1.12 1 0}
+  .pin .body{flex:1 1 0;justify-content:center;padding:clamp(20px,2.2vw,30px)}
+  .pin h3{font-size:clamp(24px,3.4cqw,36px)}
+  /* an odd number of studies: the newest takes a row of its own, on its side */
+  .study.wide{grid-column:1/-1;flex-direction:row}
+  .study.wide .media{flex:1.12 1 0;aspect-ratio:auto;min-height:300px;border-bottom:0;border-right:1px solid var(--c-line)}
+  .study.wide .media img{position:absolute;inset:0}
+  .study.wide .media.contain img{padding:16px}
+  .study.wide .body{flex:1 1 0;justify-content:center;gap:12px;padding:28px 30px}
+  .study.wide h3{font-size:24px;line-height:1.2}
+  .study.wide .take{font-size:15.5px}
+  .study.wide .meta{margin-top:0}
 }
-.study.lead .go{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--c-blue-dk)}
-.study.lead .go svg{width:16px;height:16px;flex:none}
 /* The way into the app: a navy card with the one coral button, in the guides'
    grid, as wide as the cells its row has left (d1-d3 at three columns, t1-t2
    at two), so a row of guides never ends on a hole. */
@@ -280,13 +309,18 @@ _HUB_CSS = _CARD_CSS + """
   .acard.cta.t2 h3{font-size:20px;line-height:1.25}
 }
 .empty{color:var(--c-ink-soft);padding:24px 0}
+.hub-credit{font-family:var(--f-mono);font-size:10.5px;color:var(--c-ink-faint)}
 @media(max-width:640px){
-  .acad-hero .veil{background:rgba(11,17,29,.8)}
-  .acad-hero .wrap{padding:28px 16px 18px}
-  .acad-hero .credit{position:static;margin-top:14px}
-  .hub{padding:20px 16px 8px}
-  .fbar{margin-bottom:22px}
+  .hub{padding:22px 16px 8px}
+  .hub-head{margin-bottom:22px}
+  .hub-head p{font-size:15px}
   .sec{margin-bottom:36px}
+  .studies{grid-template-columns:minmax(0,1fr)}
+  .study h3{font-size:18px}
+  .pin .body{padding:16px 16px 20px}
+  .kf-row{grid-template-columns:minmax(0,1.2fr) 50px minmax(72px,1fr);gap:10px}
+  .kf-lo,.kf-hi{display:none}
+  .kf-v{font-size:22px}
   /* among the phone's rows the card keeps its navy ground and its corners */
   .guides .acard.cta{margin-top:18px;padding:14px;border-radius:var(--radius-card);background:var(--c-navy-ground);border:0;align-items:center}
   .guides .acard.cta .media{border:0}
@@ -295,8 +329,8 @@ _HUB_CSS = _CARD_CSS + """
 """
 
 # The sport filter. Cards carry data-sport; a section with nothing left hides,
-# and the first study still showing takes the lead. The choice lasts the visit,
-# so Back from an article returns to the same list.
+# and when an odd number of studies is left the newest takes the full row. The
+# choice lasts the visit, so Back from an article returns to the same list.
 _HUB_JS = """
 (function(){
   var bar=document.getElementById('acadFilter'), hub=document.querySelector('.hub'); if(!bar||!hub) return;
@@ -307,9 +341,8 @@ _HUB_JS = """
     all('.fchip').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-f')===f?'true':'false'); });
     all('[data-sport]').forEach(function(c){ c.hidden = f!=='all' && c.getAttribute('data-sport')!==f; });
     all('.sec').forEach(function(s){ s.hidden = !s.querySelector('[data-sport]:not([hidden])'); });
-    var lead=null;
-    all('.study').forEach(function(c){ c.classList.remove('lead'); if(!lead&&!c.hidden) lead=c; });
-    if(lead) lead.classList.add('lead');
+    var shown=all('.study').filter(function(c){ c.classList.remove('wide'); return !c.hidden; });
+    if(shown.length%2) shown[0].classList.add('wide');
     place();
     try{ sessionStorage.setItem('flapp-acad-filter',f); }catch(e){}
   }
@@ -332,6 +365,8 @@ _HUB_JS = """
   var f=null; try{ f=sessionStorage.getItem('flapp-acad-filter'); }catch(e){}
   if(f==='bike'||f==='run') set(f);
   if(cta) cta.addEventListener('click',function(){ cap('academy_cta_clicked',{slug:'hub',where:'hub'}); });
+  var pin=hub.querySelector('.acard.pin');
+  if(pin) pin.addEventListener('click',function(){ cap('academy_pinned_clicked',{slug:pin.getAttribute('href').split('/').pop()}); });
 })();
 """
 
@@ -1032,6 +1067,12 @@ def _media(m: ArticleMeta, *, eager: bool = False) -> str:
     )
 
 
+def _headline(m: ArticleMeta) -> str:
+    """The title as a card says it: the finding, in sentence case. The page's
+    own <h1> and <title> keep ``title``."""
+    return m.headline or m.title
+
+
 def _card(m: ArticleMeta) -> str:
     """A guide's card: its cover, what it is about, and the one line a reader
     takes away (the long meta description only when there is no such line)."""
@@ -1040,33 +1081,71 @@ def _card(m: ArticleMeta) -> str:
         f"{_media(m)}"
         '<span class="body">'
         f'<span class="kick">{_esc(m.category_label)} · {m.read_time} min</span>'
-        f"<h3>{_esc(m.title)}</h3>"
+        f"<h3>{_esc(_headline(m))}</h3>"
         f'<span class="take">{_esc(m.takeaway or m.description)}</span>'
         "</span></a>"
     )
 
 
-def _study_card(m: ArticleMeta, *, lead: bool = False) -> str:
-    """A study's card, the way the landing page presents our research: what was
-    measured, the finding, two numbers with what they are."""
-    stats = "".join(
-        f'<span class="stat"><span class="n">{_esc(num)}'
-        + (f" <small>vs {_esc(vs)}</small>" if vs else "")
-        + f'</span><span class="l">{_esc(label)}</span></span>'
-        for num, vs, label in m.stats
-    )
-    when = _date(m.published)
-    meta = " · ".join(x for x in (m.category_label, when, f"{m.read_time} min") if x)
+def _study_card(m: ArticleMeta, *, wide: bool = False) -> str:
+    """A study's card: its picture, what was measured, the finding, one line."""
+    meta = " · ".join(x for x in (_date(m.published), f"{m.read_time} min") if x)
     return (
-        f'<a class="acard study{" lead" if lead else ""}" data-sport="{m.sport}" href="/academy/{_esc(m.slug)}">'
-        f"{_media(m, eager=lead)}"
+        f'<a class="acard study{" wide" if wide else ""}" data-sport="{m.sport}" href="/academy/{_esc(m.slug)}">'
+        f"{_media(m)}"
         '<span class="body">'
-        f'<span class="kick"><span class="new">Latest</span>Study{" · " + _esc(m.sample) if m.sample else ""}</span>'
-        f"<h3>{_esc(m.title)}</h3>"
+        f'<span class="kick">Study{" · " + _esc(m.sample) if m.sample else ""}</span>'
+        f"<h3>{_esc(_headline(m))}</h3>"
         f'<span class="take">{_esc(m.takeaway or m.description)}</span>'
-        + (f'<span class="stats">{stats}</span>' if stats else "")
-        + f'<span class="foot"><span class="meta">{_esc(meta)}</span>'
-        f'<span class="go">Read the study{_ICONS["arr-r"]}</span></span>'
+        f'<span class="meta">{_esc(meta)}</span>'
+        "</span></a>"
+    )
+
+
+def _fmt(v: float) -> str:
+    return f"{v:g}"
+
+
+def _pin_card(m: ArticleMeta) -> str:
+    """The pinned study, as the landing page presents it: the whole cover
+    beside the field's medians, each drawn on its range (the bar is everyone,
+    the band the middle half, the dot the median), one finding, one way in.
+    A pinned study without rows shows its one line instead."""
+    rows = ""
+    for label, sub, med, q1, q3, lo, hi, unit in m.ranges:
+        a, b, at = ((v - lo) / (hi - lo) * 100 for v in (q1, q3, med))
+        rows += (
+            f'<span class="kf-row" style="--a:{a:.1f}%;--b:{b:.1f}%;--m:{at:.1f}%">'
+            f'<span class="kf-l">{_esc(label)}' + (f"<i>{_esc(sub)}</i>" if sub else "") + "</span>"
+            f'<b class="kf-v">{_fmt(med)}{_esc(unit)}</b>'
+            f'<span class="kf-lo">{_fmt(lo)}{_esc(unit)}</span>'
+            '<span class="kf-bar" aria-hidden="true"><i></i></span>'
+            f'<span class="kf-hi">{_fmt(hi)}{_esc(unit)}</span></span>'
+        )
+    if rows:
+        head = (
+            f'<span class="kf-h">{_esc(m.ranges_title)}<span>{_esc(m.ranges_key)}</span></span>'
+            if m.ranges_title or m.ranges_key else ""
+        )
+        inner = f'{head}<span class="kf">{rows}</span>'
+    else:
+        inner = f'<span class="take">{_esc(m.takeaway or m.description)}</span>'
+    note = (
+        f'<span class="kf-note"><b>{_esc(m.callout)}</b>{" " + _esc(m.callout_note) if m.callout_note else ""}</span>'
+        if m.callout else ""
+    )
+    picture = (
+        f'<span class="media"><img src="{_esc(m.cover)}" alt="{_esc(m.cover_alt)}"{_wh(m.cover)} fetchpriority="high"></span>'
+        if m.cover else ""
+    )
+    return (
+        f'<a class="acard pin" data-sport="{m.sport}" href="/academy/{_esc(m.slug)}">'
+        f"{picture}"
+        '<span class="body">'
+        f'<span class="kick">Our study{" · " + _esc(m.sample) if m.sample else ""}</span>'
+        f"<h3>{_esc(_headline(m))}</h3>"
+        f"{inner}{note}"
+        '<span class="go">Read the study →</span>'
         "</span></a>"
     )
 
@@ -1093,9 +1172,12 @@ def _cta_card(guides_before: int) -> str:
 # ---------------------------------------------------------------------------
 def render_hub(articles: list[ArticleMeta], base_url: str) -> str:
     canonical = f"{base_url}/academy"
-    # Studies on our own data first, newest leading; then the guides by sport,
-    # cycling first -- most analyses are of a bike.
+    # Studies on our own data first: the pinned one in the large card, the rest
+    # newest first; then the guides by sport, cycling first -- most analyses
+    # are of a bike.
     studies = sorted((m for m in articles if m.kind == "research"), key=lambda m: m.published or "", reverse=True)
+    pin = next((m for m in studies if m.pinned), None)
+    rest = [m for m in studies if m is not pin]
     rows = [
         ("research", "Our research", "Our data", studies),
         ("cycling", "Bike position and aero", "Guides",
@@ -1113,8 +1195,12 @@ def render_hub(articles: list[ArticleMeta], base_url: str) -> str:
         if not metas:
             continue
         if key == "research":
-            cards = "".join(_study_card(m, lead=i == 0) for i, m in enumerate(metas))
-            grid = f'<div class="grid studies">{cards}</div>'
+            # an odd number beside the pinned one: the newest takes the full row
+            cards = "".join(_study_card(m, wide=i == 0 and len(rest) % 2 == 1) for i, m in enumerate(rest))
+            grid = (
+                '<div class="rs">' + (_pin_card(pin) if pin else "")
+                + (f'<div class="grid studies">{cards}</div>' if cards else "") + "</div>"
+            )
         else:
             cards = "".join(_card(m) for m in metas) + (_cta_card(len(metas)) if key == cta_in else "")
             grid = f'<div class="grid">{cards}</div>'
@@ -1137,17 +1223,21 @@ def render_hub(articles: list[ArticleMeta], base_url: str) -> str:
         )
         + "</div>"
     )
-    grid = (fbar + "".join(sections)) if sections else '<p class="empty">No articles yet. Check back soon.</p>'
+    # The share picture is the pinned study's cover, which carries its own
+    # credit. Without one it is Marey's plate, and Wellcome's licence wants the
+    # credit on the page.
+    share, share_alt = (pin.cover, pin.cover_alt) if pin and pin.cover else (HERO, HERO_ALT)
+    credit = "" if share != HERO else f'<p class="hub-credit">Share picture: {_esc(HERO_CREDIT)}</p>'
     body = (
-        '<header class="acad-hero">'
-        f'<img class="bg" src="{HERO}" alt="{_esc(HERO_ALT)}"{_wh(HERO)} fetchpriority="high">'
-        '<div class="veil"></div><div class="wrap">'
+        '<main class="hub">'
+        '<header class="hub-head"><div>'
         '<div class="eyebrow">Flapp Academy</div>'
         "<h1>Running form and bike position, measured</h1>"
         "<p>Studies on our own data, and guides to every number in your report</p>"
-        f'<div class="credit">{_esc(HERO_CREDIT)}</div>'
-        "</div></header>"
-        f'<main class="hub">{grid}</main>'
+        f"</div>{fbar if sections else ''}</header>"
+        + ("".join(sections) if sections else '<p class="empty">No articles yet. Check back soon.</p>')
+        + credit
+        + "</main>"
     )
     jsonld = {
         "@context": "https://schema.org",
@@ -1156,7 +1246,7 @@ def render_hub(articles: list[ArticleMeta], base_url: str) -> str:
         "url": canonical,
         "description": "Evidence-based guides on running form, running "
         "economy, cycling position and aerodynamics.",
-        "image": base_url + HERO,
+        "image": base_url + share,
         "mainEntity": {
             "@type": "ItemList",
             "itemListElement": [
@@ -1182,8 +1272,8 @@ def render_hub(articles: list[ArticleMeta], base_url: str) -> str:
         jsonld=jsonld,
         og_type="website",
         extra_js=_HUB_JS,
-        image=base_url + HERO,
-        image_alt=HERO_ALT,
+        image=base_url + share,
+        image_alt=share_alt,
     )
 
 
@@ -1341,7 +1431,9 @@ def render_sitemap(articles: list[ArticleMeta], base_url: str) -> str:
         urls += [(u, None) for u in render_sitemap_entries(base_url)]
     except Exception:  # noqa: BLE001 - a missing sample must not break robots
         pass
-    images = {f"{base_url}/academy": [base_url + HERO]}
+    # the hub shows no picture of its own: its share picture is the pinned study's cover
+    pinned = next((m for m in articles if m.kind == "research" and m.pinned and m.cover), None)
+    images = {f"{base_url}/academy": [base_url + (pinned.cover if pinned else HERO)]}
     for m in articles:
         loc = f"{base_url}/academy/{m.slug}"
         urls.append((loc, m.updated or m.published))

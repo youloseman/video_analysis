@@ -2,15 +2,9 @@
 slug: "kona-2026-hip-over-crank"
 title: "Kona Pros Don't Sit Higher. They Sit Further Forward."
 description: "We measured 31 pros and 68 age-groupers at the Ironman World Championship 2026. Their knees at the bottom of the stroke were the same. Their hips over the crank were not: the pros sit about 3° (4–5 cm) further forward, men and women alike."
+headline: "Pros don't sit higher. They sit further forward"
 takeaway: "Same knee, different seat: the pros' hips sit 4–5 cm further forward over the crank"
-sample: "31 pros, 68 age-groupers"
-stats:
-  - num: "88°"
-    vs: "85°"
-    label: "Hip over the crank: pros against Kona age-groupers"
-  - num: "145°"
-    vs: "146°"
-    label: "Knee at the bottom. A tie: it isn't saddle height"
+sample: "Kona 2026 · 31 pros, 68 age-groupers"
 category: "bike-position"
 sport: "bike"
 read_time: 6

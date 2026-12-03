@@ -2,14 +2,9 @@
 slug: "field-cda"
 title: "Field CdA: A Breeze You Can't Feel Outweighs Any Helmet"
 description: "A helmet swap is worth 0.002-0.010 m² of CdA. A 1 m/s headwind you didn't notice moves one ride by 0.058. We worked out what a power-meter CdA can see, what it can't, and the protocol that makes it see more."
-takeaway: "One ride, one way, is a guess. Two setups on one loop share almost every error"
+headline: "Field CdA: one ride, one way, is a guess"
+takeaway: "Two setups on one loop share almost every error"
 sample: "Field CdA at 35 km/h"
-stats:
-  - num: "+23%"
-    vs: "-0.2%"
-    label: "CdA error from an unfelt 1 m/s headwind: one way against out and back"
-  - num: "+35%"
-    label: "CdA error from a 0.5% rise taken for flat"
 category: "bike-aero"
 sport: "bike"
 read_time: 6

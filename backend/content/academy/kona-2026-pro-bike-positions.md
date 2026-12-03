@@ -2,13 +2,55 @@
 slug: "kona-2026-pro-bike-positions"
 title: "Kona 2026: What 32 Pro Bike Positions Actually Measure"
 description: "We measured thirty-two professional triathlon positions from the Ironman World Championship, men's and women's, and checked every joint point by hand. Hands are up, torsos are not as low as you think, and a closed shoulder is a choice. The numbers, and what an age-grouper should take from them."
+headline: "What 32 pro bike positions actually measure"
 takeaway: "Hands up, torso low but never flat"
-sample: "32 pro positions"
-stats:
-  - num: "26°"
-    label: "Forearm tilt, median. No pro rode flat"
-  - num: "20°"
-    label: "Torso from horizontal, median"
+sample: "Kona 2026 · 32 pros, every joint checked by hand"
+pinned: true
+ranges_title: "The median pro"
+ranges_key: "bar: all 32 · band: middle half · dot: median"
+ranges:
+  - label: "Torso"
+    sub: "from horizontal"
+    median: 20
+    q1: 19
+    q3: 22
+    min: 12
+    max: 27
+    unit: "°"
+  - label: "Shoulder"
+    sub: "torso to upper arm"
+    median: 88
+    q1: 83
+    q3: 92
+    min: 74
+    max: 100
+    unit: "°"
+  - label: "Elbow"
+    sub: "bend"
+    median: 84
+    q1: 76
+    q3: 88
+    min: 66
+    max: 102
+    unit: "°"
+  - label: "Forearm tilt"
+    sub: "above horizontal"
+    median: 26
+    q1: 23
+    q3: 28
+    min: 19
+    max: 32
+    unit: "°"
+  - label: "Helmet"
+    sub: "above the back, % of torso"
+    median: 18
+    q1: 14
+    q3: 21
+    min: 7
+    max: 33
+    unit: "%"
+callout: "Not one of the 32 rode flat forearms"
+callout_note: "The flattest was tilted 19° up"
 category: "bike-aero"
 sport: "bike"
 read_time: 8

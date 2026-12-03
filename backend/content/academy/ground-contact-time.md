@@ -2,6 +2,7 @@
 slug: "ground-contact-time"
 title: "Ground Contact Time: How Long Your Foot Stays Down, and Why It Matters"
 description: "What ground contact time measures, why less time on the ground usually means more efficient running, and how it's really a mirror of your cadence and landing rather than something to train directly."
+headline: "Ground contact time: how long your foot stays down, and why it matters"
 takeaway: "Shorter is usually more efficient, but you fix it through cadence and landing"
 category: "running-economy"
 sport: "run"

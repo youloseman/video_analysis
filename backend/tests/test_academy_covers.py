@@ -56,8 +56,13 @@ def test_the_hub_shows_every_cover_and_credits_the_archive(metas):
     page = render_hub(metas, BASE)
     for m in metas:
         assert f'src="{m.cover}"' in page, m.slug
-    assert HERO_CREDIT in page and "CC BY 4.0" in HERO_CREDIT, "Wellcome's licence needs its credit"
-    assert f'<meta property="og:image" content="{BASE}{HERO}">' in page
+    # The hub has no picture of its own since 2026-12-03: its share picture is
+    # the pinned study's cover, which carries its credit in the frame. Marey's
+    # plate (Wellcome, CC BY 4.0) is the fallback and then prints its credit
+    # (tests/test_academy_hub.py).
+    pinned = next(m for m in metas if m.pinned)
+    assert f'<meta property="og:image" content="{BASE}{pinned.cover}">' in page
+    assert HERO not in page and "CC BY 4.0" in HERO_CREDIT
     # The sections keep their ids; the chips that jumped to them became the
     # sport filter (tests/test_academy_hub.py).
     for key in ("research", "running", "cycling"):

@@ -2,6 +2,7 @@
 slug: "bike-aero-position"
 title: "Aero Position: Where Your Speed Actually Hides"
 description: "At racing speed most of what slows you down is your own body, not your bike. Here is what the wind-tunnel evidence says about torso angle, CdA and how much a better position is really worth."
+headline: "Aero position: where your speed actually hides"
 takeaway: "Your body is about three-quarters of your drag. How you sit moves more than any component"
 category: "bike-aero"
 sport: "bike"

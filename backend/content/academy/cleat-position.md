@@ -2,6 +2,7 @@
 slug: "cleat-position"
 title: "Cleat Position: What the Research Actually Says"
 description: "Fore-aft, rotation and stance width: a practical, evidence-based guide to setting up your cycling cleats. What the studies show about foot pain, economy and the triathlon myth, and how to change position without wrecking your fit."
+headline: "Cleat position: what the research actually says"
 takeaway: "Pedal axle under the ball of the foot. Sore or numb feet: move the cleat back, not forward"
 category: "bike-position"
 sport: "bike"

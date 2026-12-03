@@ -2,6 +2,7 @@
 slug: "overstriding"
 title: "Overstriding: The Braking Force Hiding in Your Stride"
 description: "What overstriding actually is, why a foot that lands ahead of your hips brakes you on every step, and the simple cadence-and-posture fixes that pull your landing back underneath you, with the biomechanics behind it."
+headline: "Overstriding: the braking force hiding in your stride"
 takeaway: "A foot that lands too far ahead of the hips brakes every step. The fix is cadence and posture"
 category: "running-form"
 sport: "run"

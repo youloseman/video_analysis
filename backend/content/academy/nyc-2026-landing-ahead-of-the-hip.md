@@ -2,14 +2,9 @@
 slug: "nyc-2026-landing-ahead-of-the-hip"
 title: "New York's Winner Lands Half a Leg in Front of His Hips. That Isn't the Fault."
 description: "Andreas Almgren won the 2026 New York City Marathon on debut. In both frames we measured, his foot lands 0.45 leg lengths ahead of his hip: textbook overstriding. His shin and knee say otherwise, and that's where the difference between a stride and a reach actually lives."
+headline: "The winner lands half a leg in front of his hips"
 takeaway: "Elites land as far ahead of the hip as amateurs who reach. The shin and the knee tell them apart"
 sample: "New York City Marathon 2026"
-stats:
-  - num: "0.45"
-    label: "Leg lengths ahead of the hip: the winner's landing"
-  - num: "150°"
-    vs: "178°"
-    label: "Knee at touchdown: Almgren against an amateur reach"
 category: "running-form"
 sport: "run"
 read_time: 4

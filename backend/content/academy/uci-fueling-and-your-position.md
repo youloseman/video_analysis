@@ -2,6 +2,7 @@
 slug: "uci-fueling-and-your-position"
 title: "Fueling for Cycling: What the UCI Says, and Where Your Position Comes In"
 description: "The UCI's 2026 nutrition statement in five points, how often a triathlete leaves the bars to eat, what it costs, and how to check your own feeding position with three photos."
+headline: "Fueling for cycling: what the UCI says, and where your position comes in"
 takeaway: "40 feeds in an Ironman bike leg. Where you take them costs 16 to 35 seconds"
 category: "bike-position"
 sport: "bike"

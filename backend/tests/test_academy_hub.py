@@ -1,18 +1,17 @@
-"""The Academy hub: one size of card, studies with their numbers, a sport filter.
+"""The Academy hub: one pinned study, studies in two columns, guides in three.
 
-Artur, 2026-12-02: the hub "does not look good or clear", and the landing
-page presents the same articles better. What was wrong, measured on the page:
-cards came in three widths chosen per article and packed with
-``grid-auto-flow:dense``, so five studies (four of them wide) left empty
-columns and stretched cards; every description was cut off with an ellipsis;
-the hero took half the first screen; and the page ran to 6,000 px on a desktop
-and 7,700 px on a phone.
+Artur, 2026-12-02: the hub "does not look good or clear". Cards came in three
+widths packed with ``grid-auto-flow:dense``, every description was cut off
+with an ellipsis, and the page ran to 6,000 px on a desktop.
 
-Now: a guide is one card in a grid of three (a row with a small picture on a
-phone), a study is one card in a grid of two with what was measured and its
-two numbers, the landing page's way of presenting our research, and the newest
-study leads. Each card carries one written line instead of a truncated meta
-description. The hub is about 3,600 px on a desktop and 4,900 px on a phone.
+Artur, 2026-12-03: "I don't like how it looks, let's redo it to best practice,
+pin the Kona article, and make its preview the way the landing page has it".
+The first pass had answered with a photograph band over the page, the newest
+study as the lead and two mono numbers on every study card: three things
+asking to be read first. Now the head is the app's page title, the Kona study
+is pinned in the landing page's block (the whole frame beside the field's
+medians drawn on their ranges), and a study card is a picture, what was
+measured, the finding in sentence case and one line.
 """
 from __future__ import annotations
 
@@ -21,8 +20,8 @@ import re
 import pytest
 
 from app.services.academy import get_all_articles, get_article, invalidate_cache
-from app.services.academy.parser import CONTENT_DIR, _stats
-from app.services.academy.renderer import _cta_card, _others_picture, render_article, render_hub
+from app.services.academy.parser import CONTENT_DIR, _ranges
+from app.services.academy.renderer import _cta_card, _others_picture, _pin_card, render_article, render_hub
 
 BASE = "https://getflapp.com"
 
@@ -52,36 +51,135 @@ def test_every_article_is_on_the_hub_once_in_one_size_of_card(hub, metas):
     assert not re.search(r'class="acard[^"]*\b(?:wide|full)\b', hub)
 
 
-def test_the_newest_study_leads_and_only_it(hub, metas):
+def _body(slug: str) -> str:
+    return (CONTENT_DIR / f"{slug}.md").read_text(encoding="utf-8").split("\n---", 1)[1]
+
+
+def test_the_kona_study_is_pinned_and_the_rest_run_newest_first(hub, metas):
     studies = sorted((m for m in metas if m.kind == "research"), key=lambda m: m.published, reverse=True)
-    leads = re.findall(r'<a class="acard study lead" data-sport="[a-z]+" href="/academy/([a-z0-9-]+)"', hub)
-    assert leads == [studies[0].slug]
+    pins = re.findall(r'<a class="acard pin" data-sport="[a-z]+" href="/academy/([a-z0-9-]+)"', hub)
+    assert pins == ["kona-2026-pro-bike-positions"]
+    assert [m.slug for m in metas if m.pinned] == pins, "one pinned article, and it is the one in the large card"
     order = re.findall(r'<a class="acard study[^"]*" data-sport="[a-z]+" href="/academy/([a-z0-9-]+)"', hub)
-    assert order == [m.slug for m in studies], "studies run newest first"
+    assert order == [m.slug for m in studies if not m.pinned], "the other studies run newest first"
+    assert hub.index('class="acard pin"') < hub.index('class="acard study')
+    # the landing's own tag over it, and it is the page's share picture
+    pin = hub[hub.index('<a class="acard pin"'):hub.index('<div class="grid studies">')]
+    assert '<span class="kick">Our study · Kona 2026 · 32 pros, every joint checked by hand</span>' in pin
+    assert '<span class="go">Read the study →</span>' in pin
+    cover = next(m.cover for m in metas if m.pinned)
+    assert f'<meta property="og:image" content="{BASE}{cover}">' in hub
 
 
-def test_a_study_card_says_what_was_measured_and_shows_two_numbers(hub, metas):
+def test_the_pinned_card_draws_the_field_the_way_the_landing_page_does(hub, metas):
+    """Each row is one measure: the median as the number, the full range as
+    the bar's ends, the middle half as the band. The landing page's block,
+    built from the article's frontmatter instead of typed into the page."""
+    m = next(m for m in metas if m.pinned)
+    assert [r[0] for r in m.ranges] == ["Torso", "Shoulder", "Elbow", "Forearm tilt", "Helmet"]
+    pin = hub[hub.index('<a class="acard pin"'):hub.index('<div class="grid studies">')]
+    assert pin.count('class="kf-row"') == 5
+    # torso: 12-27 in all, 19-22 the middle half, 20 the median
+    assert 'style="--a:46.7%;--b:66.7%;--m:53.3%"' in pin
+    assert '<b class="kf-v">20°</b><span class="kf-lo">12°</span>' in pin and '<span class="kf-hi">27°</span>' in pin
+    assert '<b class="kf-v">18%</b>' in pin
+    assert "The median pro" in pin and "band: middle half" in pin
+    assert "<b>Not one of the 32 rode flat forearms</b> The flattest was tilted 19° up" in pin
+    # the whole frame, uncropped, and no second credit over the one in the picture
+    assert 'class="src"' not in pin
+    assert ".pin .media img{height:auto;aspect-ratio:16/9;object-fit:contain}" in hub
+
+
+def test_the_pinned_cards_numbers_are_the_articles_own(metas):
+    """Nothing on the card is rounded or composed for it: every median, middle
+    half and range is a cell of the article's table."""
     for m in metas:
-        if m.kind != "research":
+        body = _body(m.slug)
+        for _label, _sub, med, q1, q3, lo, hi, unit in m.ranges:
+            for figure in (f"| {med:g}{unit} |", f"{q1:g}–{q3:g}{unit}", f"{lo:g}–{hi:g}{unit}"):
+                assert figure in body, f"{m.slug}: {figure} is on the card but not in the article"
+        if m.callout_note:
+            for figure in re.findall(r"\d+[°%]", m.callout_note):
+                assert figure in body, f"{m.slug}: {figure}"
+
+
+def test_the_pinned_card_wears_the_landings_dress_in_both_themes(hub):
+    """Artur, 2026-12-03, sending the landing's block beside the hub: "it
+    should be shown this way". The first pass had redrawn it in the app's dress
+    (Plex headline, mono figures, a grey note, a blue link). Now it is the
+    landing's: Archivo italic for the headline and the medians, the finding in
+    green, the way in coral, on a dark card whatever the theme -- so none of
+    its colours may come from a token that turns with the theme."""
+    css = hub[hub.index(".pin{--p-ink"):hub.index("@container (min-width:900px)")]
+    assert "--p-blue:#3D7BF0;--p-sky:#9DB8FF;--p-good:#6BF08A;--p-coral:#FF6B57" in css, "the landing's --l-* values"
+    assert ".pin h3{font-family:var(--f-brand);font-style:italic;font-weight:900" in css
+    assert ".kf-v{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:24px" in css
+    assert ".kf-note b{display:block;font-weight:600;color:var(--p-good)}" in css
+    assert "color:var(--p-coral)" in css
+    assert not re.search(r"var\(--(?:c|st)-", css), "a theme token would repaint the card in the light theme"
+    # the band runs through the landing's two blues. The speed gradient, blue
+    # to coral, never sits on a bar with a range (coral means out of range):
+    # it is the page title's stripe and the card's top edge, nothing else.
+    assert "background:linear-gradient(90deg,var(--p-blue),var(--p-sky))" in css
+    assert hub.count("var(--g-speed)") == 2
+
+
+def test_a_study_card_says_what_was_measured_and_carries_no_numbers(hub, metas):
+    for m in metas:
+        if m.kind != "research" or m.pinned:
             continue
         card = next(c for c in _cards(hub) if f'/academy/{m.slug}"' in c)
-        assert m.sample and len(m.stats) == 2, f"{m.slug}: a study needs its sample and two numbers"
+        assert m.sample, f"{m.slug}: a study says what was measured"
         assert f"Study · {m.sample}" in card.replace("&#x27;", "'")
-        assert card.count('class="stat"') == 2
-        for num, vs, _label in m.stats:
-            assert f'<span class="n">{num}' in card
-            if vs:
-                assert f"<small>vs {vs}</small>" in card
+        assert 'class="stat"' not in card and "kf-row" not in card
+    assert "class=\"stats\"" not in hub
 
 
-def test_a_cards_number_is_one_the_article_states(metas):
-    """The numbers on a card are copied from the article, never rounded or
-    composed for the card: each one appears in the article's own text."""
+def test_a_card_says_the_title_in_sentence_case(hub, metas):
+    """The page keeps its Title Case <h1>; a card says the finding the way the
+    landing page does. A headline differs from the title in case or length,
+    never by a claim the takeaway and the article do not carry."""
     for m in metas:
-        body = (CONTENT_DIR / f"{m.slug}.md").read_text(encoding="utf-8").split("\n---", 1)[1]
-        for num, vs, _label in m.stats:
-            for figure in filter(None, (num, vs)):
-                assert figure in body, f"{m.slug}: {figure} is on the card but not in the article"
+        assert m.headline, f"{m.slug}: no headline, the card would shout the title"
+        assert not m.headline.endswith(".") and "—" not in m.headline, m.slug
+        card = next(c for c in _cards(hub) if f'/academy/{m.slug}"' in c)
+        text = card.replace("&#x27;", "'")
+        assert f"<h3>{m.headline}</h3>" in text
+        words = m.headline.replace(":", "").replace(".", "").split()
+        shouting = [w for w in words[1:] if w.istitle() and w.lower() in ("the", "what", "why", "your", "and", "how", "it", "is", "actually")]
+        assert not shouting, f"{m.slug}: {shouting}"
+
+
+def test_the_ranges_drop_a_row_that_would_draw_wrong():
+    ok = {"label": "Torso", "sub": "from horizontal", "median": 20, "q1": 19, "q3": 22, "min": 12, "max": 27, "unit": "°"}
+    assert _ranges([ok]) == (("Torso", "from horizontal", 20.0, 19.0, 22.0, 12.0, 27.0, "°"),)
+    assert _ranges([{**ok, "median": 30}]) == (), "a median outside its middle half"
+    assert _ranges([{**ok, "min": 27}]) == ()
+    assert _ranges([{k: v for k, v in ok.items() if k != "q3"}]) == ()
+    assert _ranges([{**ok, "label": ""}, "text"]) == () and _ranges(None) == ()
+
+
+def test_a_pinned_study_without_rows_still_has_its_line(metas):
+    from dataclasses import replace
+
+    m = replace(next(m for m in metas if m.pinned), ranges=(), callout="")
+    card = _pin_card(m)
+    assert f'<span class="take">{m.takeaway}</span>' in card and "kf-row" not in card
+
+
+def test_an_odd_number_of_studies_gives_the_newest_the_row(metas):
+    """Two columns: an odd study out would leave a hole, so the newest lies
+    across the row. With the four beside the pinned one there is none."""
+    from dataclasses import replace
+
+    assert 'class="acard study wide"' not in render_hub(metas, BASE)
+    fewer = [m for m in metas if m.slug != "field-cda"]
+    page = render_hub(fewer, BASE)
+    wide = re.findall(r'<a class="acard study wide" data-sport="[a-z]+" href="/academy/([a-z0-9-]+)"', page)
+    assert wide == ["triathlon-helmets-2026"]
+    # nothing pinned: no large card, and Marey's plate is the share picture with its credit
+    plain = render_hub([replace(m, pinned=False) for m in metas], BASE)
+    assert 'class="acard pin"' not in plain and "Wellcome Collection" in plain
 
 
 def test_every_card_has_its_one_line_in_the_house_style(metas):
@@ -89,9 +187,10 @@ def test_every_card_has_its_one_line_in_the_house_style(metas):
         assert m.takeaway, f"{m.slug}: no takeaway, the card would fall back to a cut-off description"
         assert len(m.takeaway) <= 110, f"{m.slug}: the line has to fit the card"
         assert not m.takeaway.endswith("."), f"{m.slug}: no period at the end of a card's line"
-        for text in (m.takeaway, m.sample, *(label for _n, _v, label in m.stats)):
+        for text in (m.takeaway, m.sample, m.callout, m.callout_note, m.ranges_title):
             assert "—" not in text, m.slug
             assert not text.endswith("."), f"{m.slug}: {text!r}"
+        assert "—" not in m.ranges_key
 
 
 def test_no_card_text_is_cut_off_mid_sentence(hub, metas):
@@ -142,17 +241,16 @@ def test_a_picture_credit_sits_on_a_card_only_when_it_names_someone_else():
         assert not _others_picture(ours), ours
 
 
-def test_the_hero_no_longer_takes_half_the_first_screen(hub):
-    hero = hub[hub.index('<header class="acad-hero">'):hub.index("</header>")]
-    assert hero.count("<p>") == 1 and len(re.search(r"<p>(.*?)</p>", hero).group(1)) < 90
-    assert "hchip" not in hub
-
-
-def test_stats_keep_two_and_drop_a_half_made_one():
-    full = {"num": "88°", "vs": "85°", "label": "Hip over the crank"}
-    assert _stats([full, {"num": "1"}, {"label": "no number"}, "text", full, full]) == (
-        ("88°", "85°", "Hip over the crank"), ("88°", "85°", "Hip over the crank"))
-    assert _stats(None) == () and _stats("88°") == ()
+def test_the_head_is_the_apps_page_title_not_a_photograph(hub):
+    """Archivo italic over the 72 px stripe, as every page title in the app;
+    the filter sits beside it. No picture behind it: the pinned study is the
+    first picture on the page."""
+    head = hub[hub.index('<header class="hub-head">'):hub.index("</header>")]
+    assert head.count("<h1>") == 1 and head.count("<p>") == 1 and len(re.search(r"<p>(.*?)</p>", head).group(1)) < 90
+    assert "<img" not in head and 'id="acadFilter"' in head
+    assert "acad-hero" not in hub and "marey-runner-1883" not in hub
+    assert ".hub-head h1{font-family:var(--f-brand);font-weight:900;font-style:italic" in hub
+    assert ".hub-head h1::after{content:\"\";display:block;height:4px;width:72px;border-radius:999px;background:var(--g-speed)" in hub
 
 
 def test_keep_reading_uses_the_same_card(metas):

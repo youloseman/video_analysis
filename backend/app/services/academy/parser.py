@@ -29,10 +29,16 @@ example)::
     featured     bool  opt       listed first in "Keep reading" and the page's item list
     sources      list  opt       [{author, year, title, finding}] bibliography
     updated      str   opt       ISO date of the last real revision (dateModified)
-    kind         str   opt       guide | research (research gets its own hub row, with its numbers)
+    kind         str   opt       guide | research (research gets its own hub row)
     takeaway     str   opt       the card's one line: what the reader will know after it (no final period)
     sample       str   opt       a study's tag on its card: what was measured ("31 pros, 68 age-groupers")
-    stats        list  opt       a study's key numbers on its card, two at most: [{num, vs, label}]
+    headline     str   opt       the title as a card says it: sentence case, the finding (default: title)
+    pinned       bool  opt       true: the study leads the hub in the large card, whatever its date
+    ranges       list  opt       the pinned card's rows: [{label, sub, median, q1, q3, min, max, unit}]
+    ranges_title str   opt       what the rows are ("The median pro")
+    ranges_key   str   opt       how to read a row ("bar: all 32 · band: middle half · dot: median")
+    callout      str   opt       the pinned card's one finding in bold
+    callout_note str   opt       the line after it
     cover        str   opt       /media/... 16:9 picture: hub card, article head, og:image
     cover_alt    str   opt       what the cover shows, for alt text
     cover_credit str   opt       whose picture and under what licence, printed on it
@@ -98,7 +104,14 @@ class ArticleMeta:
     cover_fit: str = "cover"
     takeaway: str = ""
     sample: str = ""
-    stats: tuple[tuple[str, str, str], ...] = ()  # (num, vs, label)
+    headline: str = ""
+    pinned: bool = False
+    # (label, sub, median, q1, q3, min, max, unit)
+    ranges: tuple[tuple[str, str, float, float, float, float, float, str], ...] = ()
+    ranges_title: str = ""
+    ranges_key: str = ""
+    callout: str = ""
+    callout_note: str = ""
     byline: bool = True
     cta: str = ""
     cta_button: str = ""
@@ -443,19 +456,31 @@ def _app_href(value: Any) -> str:
     return v if ok else "/app"
 
 
-def _stats(value: Any) -> tuple[tuple[str, str, str], ...]:
-    """A study's key numbers for its hub card, as (num, vs, label): "88°" against
-    "85°", and what the number is. Two at most -- a card holds two side by side,
-    and a third would be the one nobody reads. An entry without a number or a
-    label is dropped rather than shown half-made."""
-    out: list[tuple[str, str, str]] = []
+def _num(value: Any) -> float | None:
+    try:
+        return float(str(value).strip())
+    except ValueError:
+        return None
+
+
+def _ranges(value: Any) -> tuple[tuple[str, str, float, float, float, float, float, str], ...]:
+    """The rows of a pinned study's card: one measure each, with the field's
+    median, its middle half and its full range, drawn as a bar. A row whose
+    numbers are missing or out of order (min <= q1 <= median <= q3 <= max) is
+    dropped rather than drawn wrong."""
+    out = []
     for item in value if isinstance(value, list) else []:
         if not isinstance(item, dict):
             continue
-        num, label = str(item.get("num", "")).strip(), str(item.get("label", "")).strip()
-        if num and label:
-            out.append((num, str(item.get("vs", "")).strip(), label))
-    return tuple(out[:2])
+        label = str(item.get("label", "")).strip()
+        nums = [_num(item.get(k)) for k in ("median", "q1", "q3", "min", "max")]
+        if not label or any(n is None for n in nums):
+            continue
+        med, q1, q3, lo, hi = nums
+        if not (lo <= q1 <= med <= q3 <= hi) or lo == hi:
+            continue
+        out.append((label, str(item.get("sub", "")).strip(), med, q1, q3, lo, hi, str(item.get("unit", "")).strip()))
+    return tuple(out[:6])
 
 
 def _parse_file(path: Path) -> Article | None:
@@ -510,7 +535,13 @@ def _parse_file(path: Path) -> Article | None:
         cover_fit="contain" if str(fm.get("cover_fit") or "").strip() == "contain" else "cover",
         takeaway=str(fm.get("takeaway") or "").strip(),
         sample=str(fm.get("sample") or "").strip(),
-        stats=_stats(fm.get("stats")),
+        headline=str(fm.get("headline") or "").strip(),
+        pinned=fm.get("pinned") is True,
+        ranges=_ranges(fm.get("ranges")),
+        ranges_title=str(fm.get("ranges_title") or "").strip(),
+        ranges_key=str(fm.get("ranges_key") or "").strip(),
+        callout=str(fm.get("callout") or "").strip(),
+        callout_note=str(fm.get("callout_note") or "").strip(),
         byline=fm.get("byline") is not False,
         cta=str(fm.get("cta") or "").strip(),
         cta_button=str(fm.get("cta_button") or "").strip(),

@@ -2,6 +2,7 @@
 slug: "trunk-lean"
 title: "Trunk Lean: Run Tall, Not Folded"
 description: "How much your torso should lean when you run, why an upright trunk is more economical than folding at the waist, and where the lean should actually come from: the evidence behind good running posture."
+headline: "Trunk lean: run tall, not folded"
 takeaway: "Lean 2–10° from the ankles, not the waist"
 category: "running-form"
 sport: "run"
