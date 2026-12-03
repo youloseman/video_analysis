@@ -215,7 +215,7 @@ class TestThePanel:
         fn = _fn(html, "renderBilateral")
         assert "asymmetry" not in fn.lower().replace("no asymmetry number", "")
         assert "no asymmetry number" in fn
-        assert "the instrument, not your legs" in fn
+        assert "that gap comes from the instrument" in fn
 
     def test_the_panel_is_skipped_for_ordinary_single_clip_results(self, html):
         fn = _fn(html, "renderBilateral")

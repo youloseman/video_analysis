@@ -14,7 +14,7 @@ def test_readings_are_grouped_by_what_they_did():
     body = _progress()
     assert "'Moving away'" in body and "'Improving'" in body and "Held steady" in body
     # a reading with no range is shown as a line, never counted as steady
-    assert "loose=rest.filter(x=>!x.opt)" in body and "No range to read against" in body
+    assert "loose=rest.filter(x=>!x.opt)" in body and "Other readings" in body
 
 
 def test_the_band_is_the_one_the_dashboard_and_report_use():

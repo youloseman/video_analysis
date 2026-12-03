@@ -56,7 +56,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Flapp">
 <meta property="og:title" content="Flapp · Running and Cycling Form Analysis">
-<meta property="og:description" content="Upload a side-view clip of your run or ride and get joint angles, a technique score and an annotated overlay, measured by computer vision, not estimated by eye.">
+<meta property="og:description" content="Upload a side-view clip of your run or ride and get joint angles, a technique score and an annotated overlay, measured by computer vision.">
 <meta property="og:image" content="/og-image.png">
 <meta property="og:url" content="/app">
 <meta name="twitter:card" content="summary_large_image">
@@ -764,7 +764,7 @@
             <option value="comfort">Comfort</option>
             <option value="speed">Speed</option>
           </select>
-          <span class="askopt">preference, not a measurement</span>
+          <span class="askopt">your preference</span>
         </div>
         <p class="mob-clear"><button class="btn btn-ghost btn-sm" id="mobClear" type="button">Forget my measurements</button></p>
       </details>
@@ -1042,8 +1042,8 @@
         <div class="score-label">Technique score</div>
         <div class="ring" id="scoreRing" role="img" aria-label="Technique score">
             <svg viewBox="0 0 144 144" aria-hidden="true">
-              <circle class="ring-track" cx="72" cy="72" r="66" fill="none" stroke-width="12"/>
-              <circle class="ring-bar" cx="72" cy="72" r="66" fill="none" stroke-width="12"
+              <circle class="ring-track" cx="72" cy="72" r="66" fill="none" stroke-width="6"/>
+              <circle class="ring-bar" cx="72" cy="72" r="66" fill="none" stroke-width="6"
                       stroke-dasharray="414.7" stroke-dashoffset="414.7" transform="rotate(-90 72 72)"/>
             </svg>
             <div class="ring-inner"><div class="score-num" id="scoreNum">—<small>/100</small></div></div>
@@ -1474,8 +1474,8 @@
         <div class="score-label">Technique score</div>
         <div class="ring" id="pScoreRing" role="img" aria-label="Technique score">
             <svg viewBox="0 0 144 144" aria-hidden="true">
-              <circle class="ring-track" cx="72" cy="72" r="66" fill="none" stroke-width="12"/>
-              <circle class="ring-bar" cx="72" cy="72" r="66" fill="none" stroke-width="12"
+              <circle class="ring-track" cx="72" cy="72" r="66" fill="none" stroke-width="6"/>
+              <circle class="ring-bar" cx="72" cy="72" r="66" fill="none" stroke-width="6"
                       stroke-dasharray="414.7" stroke-dashoffset="414.7" transform="rotate(-90 72 72)"/>
             </svg>
             <div class="ring-inner"><div class="score-num" id="pScoreNum">—<small>/100</small></div></div>
@@ -1676,7 +1676,7 @@
       </span>
     </div>
     <div id="histList"></div>
-    <p class="hint hist-hint" id="histHint" hidden>Analyses run for someone else? <span class="hh-wide">Tap <b>✕</b> on a card</span><span class="hh-phone">Swipe a card left</span> to remove just that one, or <button class="btn-inline" id="histClear" type="button">clear all</button> to reset your stats</p>
+    <p class="hint hist-hint" id="histHint" hidden><button class="btn-inline" id="histClear" type="button">Clear history</button></p>
   </section>
 
   <!-- ============ PROGRESS / TRENDS ============ -->
@@ -1703,13 +1703,12 @@
     <div class="dvis prog-vis"><div id="progThen"></div><div id="progKona"></div></div>
     <!-- Ask about this series of clips (renderProgChat). -->
     <div class="block hidden" id="progChatBlock"></div>
-    <p class="hint prog-foot">The green band is the optimal range. Each camera side keeps its own line: changing side moves the numbers by itself</p>
   </section>
 
   <!-- ============ COMPARE (BEFORE / AFTER) ============ -->
   <section id="compare" class="hidden" aria-labelledby="compareTitle">
     <div class="again-row u-m-0 u-mb-5">
-      <button class="btn btn-ghost btn-sm" id="cmpBack" type="button">
+      <button class="btn btn-link" id="cmpBack" type="button">
         <svg class="ic arr-l" aria-hidden="true"><use href="#i-arr-l"/></svg> Back to progress
       </button>
     </div>
@@ -1745,8 +1744,8 @@
         <div class="score-label">Technique score</div>
           <div class="ring" id="hdScoreRing" role="img" aria-label="Technique score">
             <svg viewBox="0 0 144 144" aria-hidden="true">
-              <circle class="ring-track" cx="72" cy="72" r="66" fill="none" stroke-width="12"/>
-              <circle class="ring-bar" cx="72" cy="72" r="66" fill="none" stroke-width="12"
+              <circle class="ring-track" cx="72" cy="72" r="66" fill="none" stroke-width="6"/>
+              <circle class="ring-bar" cx="72" cy="72" r="66" fill="none" stroke-width="6"
                       stroke-dasharray="414.7" stroke-dashoffset="414.7" transform="rotate(-90 72 72)"/>
             </svg>
             <div class="ring-inner"><div class="score-num" id="hdScore">—<small>/100</small></div></div>
@@ -4523,8 +4522,13 @@ function setScoreRing(sel,score){
 }
 /* The same ring where the score is built into a template instead of sitting
    in the page: the dashboard's sport cards and the two Compare pickers. */
+/* 2026-12-02 (Artur: "looks like an AI dashboard"): in a list the score is the
+   number alone, in its band's colour; only the big score keeps a ring, and a
+   thin one. */
 function ringHtml(score,size,inner){
-  const st=scoreStatus(score), sw=Math.round(size/12), r=(size-sw)/2, c=2*Math.PI*r;
+  const st=scoreStatus(score);
+  if(size<=64) return `<div class="ring ring-plain ${st?'ring-'+st:''}" role="img" aria-label="${st?'Score '+score+' out of 100':'Not scored'}">${inner}</div>`;
+  const sw=Math.max(3,Math.round(size/24)), r=(size-sw)/2, c=2*Math.PI*r;
   const off=c*(1-(st?Math.max(0,Math.min(100,score))/100:0));
   return `<div class="ring ${st?'ring-'+st:''}" role="img" aria-label="${st?'Score '+score+' out of 100':'Not scored'}">
     <svg viewBox="0 0 ${size} ${size}" aria-hidden="true">
@@ -4845,7 +4849,7 @@ const METRIC_DEFS={
   'Pelvic ratio':'Mean hip angle ÷ mean trunk angle. How the low position is produced: a higher ratio means the hip stays open while the back drops (pelvis rotated forward); a lower one means the hip closes for the same torso angle.',
   'Head align':'0–100: how close the ear sits to the line of the back, extended forward. 100 = head tucked on the back line; lower = head lifted above it. Higher is better.',
   'Saddle height':'Read from the knee angle at the bottom of the pedal stroke: a low saddle leaves the knee bent there, a high one stretches it.',
-  'Position':'The riding posture the trunk and elbow angles most resemble. A label, not a grade.',
+  'Position':'The riding posture the trunk and elbow angles most resemble. It does not change the score.',
   'Foot through the stroke':'The ankle angle pattern across one pedal revolution: toe-down, flat or heel-down pedaling.',
   'Knee · bottom':'Knee angle with the pedal at the bottom of the stroke (most extended).',
   'Knee · top':'Knee angle with the pedal at the top of the stroke (most bent).',
@@ -4984,7 +4988,7 @@ function measBody(list){
   // What is shown but not graded folds into one line (Report board): it is
   // context, and it sat under the verdicts at full height.
   const infoHead=g=>`<tr class="mgroup mg-info"><th colspan="4" scope="colgroup"><button type="button" class="mg-toggle" aria-expanded="false">`
-    +`Shown, not graded <span>· ${g.length} · ${esc(g.map(m=>String(m.lbl).toLowerCase()).join(', '))}</span>`
+    +`Not graded <span>· ${g.length} · ${esc(g.map(m=>String(m.lbl).toLowerCase()).join(', '))}</span>`
     +`<svg class="ic" aria-hidden="true"><use href="#i-chev-d"/></svg></button></th></tr>`;
   return [['Needs attention',by.attn],['On the edge',by.edge],['In range',by.ok],['Not graded',by.info]]
     .filter(([,g])=>g.length)
@@ -5204,7 +5208,7 @@ function runTiles(s){
   }
   // Shown, not graded (technique_scorer.RUNNING_WEIGHTS): it grows with speed,
   // and the contact frame on phone video is too coarse to judge it.
-  if(s.overstride_ratio!=null) t.push(tile('Overstride',num(s.overstride_ratio,2),'×','× leg length ahead of hip · shown, not scored: it grows with speed'));
+  if(s.overstride_ratio!=null) t.push(tile('Overstride',num(s.overstride_ratio,2),'×','× leg length ahead of hip · not scored: it grows with speed'));
   // Knee is scored at two gait phases, not as a full-cycle mean: knee_max is
   // extension near footstrike (contact), knee_min is peak flexion in swing.
   if(s.knee_max!=null) t.push(tileA('Knee · contact','knee_max',s.knee_max,null,RB('knee_max',s.knee_max,140,175,'°'),'run'));
@@ -5221,7 +5225,7 @@ function runTiles(s){
    athlete's own earlier clips — which is exactly what Before/after does with
    it — and not a verdict. Same for both sports. */
 function kneeVelocityTiles(s){
-  const note='deg/s · compare to your own clips, not to a book';
+  const note='deg/s · compare with your own clips';
   const out=[];
   if(s.knee_extension_velocity_dps!=null)
     out.push(tile('Knee opening speed',num(s.knee_extension_velocity_dps),'°/s',note,null,true));
@@ -5393,7 +5397,7 @@ function renderAeroPanel(s){
     ${(torsoSlider||headSlider)?`<div class="aero-levers-h">What if <span class="hint">(move a slider, the minutes above follow)</span></div>
       <div class="aero-wi">${torsoSlider}${headSlider}</div>`:''}
     <div class="aero-foot"><a class="btn btn-ghost btn-sm" href="/academy/bike-aero-position">How to get lower →</a> <a class="btn btn-ghost btn-sm" href="/academy/triathlon-helmets-2026">Which helmet →</a></div>
-    <p class="aero-disc">An estimate, not a measurement: constant power on a flat course, rider + bike ${m.physics.mass_kg} kg, CdA ${m.physics.cda}. Torso from measured frontal area (Fintelman 2015, van Druenen &amp; Blocken 2023).${head?' Head interpolated between head-up and tucked (4.6–6.4% drag) across the Kona 2026 pro range.':''} Lower only pays if you can still hold power, breathe, see the road and handle the bike: stability on descents and in crosswinds is not measured here.</p>${aeroMeasuredHtml()}`;
+    <p class="aero-disc">An estimate for constant power on a flat course, rider + bike ${m.physics.mass_kg} kg, CdA ${m.physics.cda}. Torso from measured frontal area (Fintelman 2015, van Druenen &amp; Blocken 2023).${head?' Head interpolated between head-up and tucked (4.6–6.4% drag) across the Kona 2026 pro range.':''} Lower only pays if you can still hold power, breathe, see the road and handle the bike: stability on descents and in crosswinds is not measured here.</p>${aeroMeasuredHtml()}`;
   aeroUpdate();
   blk.classList.remove('hidden');
 }
@@ -5497,7 +5501,7 @@ function renderPhotoContact(res){
     return;
   }
   const info=(label,val,why,title)=>`<tr class="row-info"><th scope="row">${esc(label)}</th><td class="num">${val}</td><td class="muted">${esc(why)}</td>
-    <td><span class="pill pill-info" title="${esc(title||'')}"><span class="dot" aria-hidden="true"></span>shown, not scored</span></td></tr>`;
+    <td><span class="pill pill-info" title="${esc(title||'')}"><span class="dot" aria-hidden="true"></span>not scored</span></td></tr>`;
   const rows=[];
   if(c.shin_angle!=null){
     const st=c.shin_status||'unknown', band=c.shin_band||[-10,20];
@@ -5592,7 +5596,7 @@ function renderPhotoFindings(A, phase, res){
     // A point the model put on the wrong spot reads as a finding; say how to check.
     if(!$('#pAdjust').classList.contains('hidden'))
       html+=`<button type="button" class="fd-act" data-padjust><span><b>The skeleton sat wrong?</b><small>Drag a joint to where it really is and every angle is measured again</small></span></button>`;
-    if(ok.length) html+=`<div class="fd-inrange"><b>In range · ${ok.length}</b>${ok.map(x=>`<span>${esc(x.m.lbl)}</span>`).join('')}</div>`;
+    if(ok.length) html+=`<div class="fd-inrange"><b>In range</b>${ok.map(x=>`<span>${esc(x.m.lbl)}</span>`).join('')}</div>`;
   } else {
     html+=`<div class="banner good u-mt-0"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Every graded angle on this photo is in range</span></div>`;
   }
@@ -5651,7 +5655,7 @@ function fitRangeNote(sel, sport, pro, col){
   const on=sport==='bike';
   el.classList.toggle('hidden', !on);
   // One line: the [?] on each range names its studies (band_evidence.py).
-  if(on) el.innerHTML=`<b>${col||'Optimal'}</b>: where bike fitters place riders, not an aero optimum.${pro?' <b>Kona 2026</b>: what the pros rode.':''}`;
+  if(on) el.innerHTML=`<b>${col||'Optimal'}</b>: where bike fitters usually place riders. It is not tuned for aero.${pro?' <b>Kona 2026</b>: what the pros rode.':''}`;
 }
 function renderPhotoAngles(){
   const res=state.photoRes; if(!res) return;
@@ -5942,11 +5946,11 @@ function renderHob(res, which, opts){
         <div class="hob-cap">over the crank axle, from the back<br><span class="hint">${h.hip_source==='video_median'?`hip = median of ${h.frames} frames`:'from this one frame'} · repeatability ±${h.repeatability_deg}°</span></div></div>
       ${aero?hobScale(h):''}
       <p class="hob-lead">${aero?`You sit <b>${Math.abs(gap).toFixed(1)} cm ${ahead?'ahead of':'behind'}</b> the Kona pros' middle (88°), ${hobPlace(h)}`:`Measured at ${h.angle_deg}°. No road field yet: compare it between your own setups, filmed from the same side`}</p>
-      <ul class="hob-notes"><li>${{auto_chainring:'Crank axle found automatically on the chainring.',auto_wheels:'Crank axle placed from the wheels, not checked by hand. Worth a look.',auto_guess:'Crank axle estimated, not found. Mark it again for a real reading.',user:'Crank axle placed by you.'}[h.c_source]||'Crank axle placed by you.'} ${canMark?'If it is off, tap Mark again and drag it.':''}</li><li>${ref}</li><li>${scale}</li>${!h.saddle_tilt&&canMark?'<li>Mark the saddle nose and back too, and the report reads its tilt.</li>':''}</ul>
+      <ul class="hob-notes"><li>${{auto_chainring:'Crank axle found automatically on the chainring.',auto_wheels:'Crank axle placed from the wheels. Worth checking.',auto_guess:'Crank axle estimated. Mark it again for a real reading.',user:'Crank axle placed by you.'}[h.c_source]||'Crank axle placed by you.'} ${canMark?'If it is off, tap Mark again and drag it.':''}</li><li>${ref}</li><li>${scale}</li>${!h.saddle_tilt&&canMark?'<li>Mark the saddle nose and back too, and the report reads its tilt.</li>':''}</ul>
       ${hobSaddleHtml(h.saddle_tilt)}
       <details class="hob-more"><summary>What this does and doesn't mean</summary>
         <p>${introTxt}</p>
-        ${aero?`<p>It is a field, not a target: it says where the fastest riders sat, not where you must. The pros also sat flatter, and further forward usually goes with lower and closer to the bars. Moving the saddle forward moves the hip about 1:1, but it also changes reach and the knee over the pedal. One change at a time, in 5 mm steps, then film again. <a href="${esc(h.article||'/academy/kona-2026-pro-bike-positions')}">How we measured the Kona field →</a></p>`
+        ${aero?`<p>It shows where the fastest riders sat. You do not have to sit there. The pros also sat flatter, and further forward usually goes with lower and closer to the bars. Moving the saddle forward moves the hip about 1:1, but it also changes reach and the knee over the pedal. One change at a time, in 5 mm steps, then film again. <a href="${esc(h.article||'/academy/kona-2026-pro-bike-positions')}">How we measured the Kona field →</a></p>`
         :`<p>Moving the saddle forward moves the hip about 1:1, but it also changes reach and the knee over the pedal. One change at a time, in 5 mm steps, then film again from the same spot.</p>`}
       </details>
       ${canMark?`<div class="aero-foot"><button class="btn btn-ghost btn-sm" type="button" data-hob-mark="${which}"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg> Mark again</button></div>`:''}`;
@@ -6892,7 +6896,7 @@ async function mountCompareVideo(Ae,Be,sides){
     lock.innerHTML=`<span class="bil-flag bil-ok">locked ${noun} to ${noun}</span>`;
     note.textContent=`${tagA} leads; ${tagB} follows it through each ${noun}: the ${sport==='bike'?'bottom of the stroke':'landing'} on the left lands on the ${sport==='bike'?'bottom of the stroke':'landing'} on the right, whatever the cadence. `
       +(na!==nb?`${tagA} has ${na} ${noun}s and ${tagB} ${nb}; the shorter one repeats. `:'')
-      +'Two clips are two camera setups: compare the positions, not the pixels.';
+      +'Two clips mean two camera setups, so compare the positions.';
     host.querySelector('.sy-ev').classList.remove('hidden');
   } else {
     lock.innerHTML=`<span class="bil-flag bil-warn">not locked</span>`;
@@ -7531,7 +7535,7 @@ function renderCoachCard(){
         ${COACH.logo?`<button class="btn btn-link btn-sm" type="button" id="coachLogoDrop">Remove</button>`:''}
         <p class="hint">PNG, JPEG or WebP; shown about 48 px tall</p></div>
       <div><div class="cp-lblrow"><label for="coachCues">Cue library · one per line</label><span class="cp-count">${nc} of 40</span></div>
-        <textarea id="coachCues" placeholder="Land under your hips, not in front of them&#10;Quiet upper body, let the legs do the work&#10;Heel drops a touch earlier through the bottom">${esc((COACH.cues||[]).join('\n'))}</textarea>
+        <textarea id="coachCues" placeholder="Land under your hips&#10;Quiet upper body, let the legs do the work&#10;Heel drops a touch earlier through the bottom">${esc((COACH.cues||[]).join('\n'))}</textarea>
         <p class="hint u-m-0 u-mt-1">Offered as one-click chips when you write a note on a report</p></div>
       <div class="cnote-actions"><button class="btn btn-primary" type="button" id="coachSave">Save coach profile</button><span class="cnote-status" id="coachStatus"></span></div>
     </div>`;
@@ -8083,7 +8087,7 @@ function renderPrintHead(meta){
     <div class="ph-meta">
       <span>${esc(bits.join(' \u00b7 '))}</span>
       <span>${meta.score==null?'':'Technique '+esc(String(meta.score))+'/100'}${meta.grade?' ('+esc(meta.grade)+')':''}${conf}</span>
-      <span>${coachOn()&&COACH.name?'Analysed with Flapp \u00b7 ':''}getflapp.com</span>
+      <span>${coachOn()&&COACH.name?'Analyzed with Flapp \u00b7 ':''}getflapp.com</span>
     </div>`;
 }
 /* Shown to the tier that pays for it. Everyone else keeps Ctrl-P, which is
@@ -8120,7 +8124,7 @@ function renderPrintable(r, entry){
     foot.innerHTML =
       `<p><b>How to read this.</b> Every angle is measured from one side-view clip
         by 2D pose estimation. It is a comparison against reference ranges and
-        against your own earlier clips, not a laboratory measurement, and not a
+        against your own earlier clips. It is not a laboratory measurement or a
         substitute for a bike fit or a clinician.</p>`
       + (conf?`<p><b>Confidence on this clip:</b> ${esc(conf)}</p>`:'')
       + ((coachOn()&&COACH.name)?`<p><b>Prepared by ${esc(COACH.name)}</b>${COACH.tagline?' · '+esc(COACH.tagline):''}, with Flapp by Clariva · getflapp.com</p>`:`<p>Flapp by Clariva · getflapp.com</p>`);
@@ -8326,7 +8330,7 @@ function cdaStepCell(cur,prev){
   if(!cdaLike(cur,prev)) return '<span class="cda-d cda-dim">measured differently</span>';
   const d=cur.value_m2-prev.value_m2;
   if(Math.abs(d)<0.0005) return '<span class="cda-d cda-dim">no change</span>';
-  return `<span class="cda-d ${d<0?'cda-dn':'cda-up'}"><span class="visually-hidden">${d<0?'down':'up'} </span>${d<0?'▼':'▲'}${Math.abs(d).toFixed(3)}</span>`;
+  return `<span class="cda-d ${d<0?'cda-dn':'cda-up'}"><span class="visually-hidden">${d<0?'down':'up'} </span>${d<0?'−':'+'}${Math.abs(d).toFixed(3)}</span>`;
 }
 function profCdaHead(p){
   const c=p.cda||[];
@@ -8799,7 +8803,7 @@ function cdaSinceChip(rows){
   if(!base) return '';
   const d=last.value_m2-base.value_m2;
   if(Math.abs(d)<0.0005) return `<p class="cda-since cda-since-flat">No change since ${esc(cdaShortDay(base.measured_on))} · same method</p>`;
-  return `<p class="cda-since${d<0?'':' cda-since-up'}">${d<0?'▼':'▲'} <span class="num">${cdaNum(Math.abs(d))}</span> since ${esc(cdaShortDay(base.measured_on))} · same method</p>`;
+  return `<p class="cda-since${d<0?'':' cda-since-up'}">${d<0?'−':'+'}<span class="num">${cdaNum(Math.abs(d))}</span> since ${esc(cdaShortDay(base.measured_on))}, same method</p>`;
 }
 function cdaPanel(p){
   const adding=state.cdaAdding, rows=p.cda||[];
@@ -8808,7 +8812,7 @@ function cdaPanel(p){
     <div class="pc-chartcol">
       <h4 class="pc-h">Measured CdA on this setup <small>· lower is faster</small></h4>
       ${rows.length>=2?cdaStepChart(rows)+cdaSinceChip(rows):`<p class="hint">${rows.length?'One measurement so far. The second one draws the line':'No measurements yet. Add one from a field test, a tunnel or a CFD service'}</p>`}
-      ${mixed?'<p class="hint">Measured with different tools or methods: a step between them may be the tool, not the change</p>':''}
+      ${mixed?'<p class="hint">Measured with different tools or methods: part of a step between them may come from the tool</p>':''}
     </div>
     <div class="pc-listcol">
       ${rows.length?cdaRowsHtml(rows):''}
@@ -9810,7 +9814,7 @@ function drawPricing(){
     /* Silently blank tier cards on the pricing page are a dead end that costs
        money — name the failure and offer the retry the network owed us. */
     if(PLANS_ERR) host.innerHTML=`<div class="planserr" role="alert">
-      <p>The price list didn&rsquo;t load: a network hiccup, not a missing plan.</p>
+      <p>The price list didn&rsquo;t load. Check the connection and try again.</p>
       <button class="btn btn-outline btn-sm" type="button" onclick="retryPlans()">Retry</button></div>`;
     return;                        // renderPricing() re-enters when it lands
   }
@@ -11198,7 +11202,7 @@ const FIT_ACTION={
   lower_saddle:'Lower the saddle',
   move_saddle_back:'Slide the saddle back',
   move_saddle_forward:'Slide the saddle forward',
-  move_saddle_forward_far:'Move the saddle forward: a seatpost, not the rails',
+  move_saddle_forward_far:'Move the saddle forward with a setback-free seatpost: the rails will not reach',
   reassess_after_fore_aft:'Set it after the fore-aft change',
   raise_bars:'Raise the bars',
   lower_bars:'Lower the bars',
@@ -11454,7 +11458,7 @@ function angleTableRows(A, sport, position, srcByKey, pro){
     const flagged=art>0 && artPct>ARTEFACT_FLAG_PCT;
     let statusCell='<td class="col-status muted"></td>';
     if(muted && art>0 && !valid){
-      statusCell=`<td class="col-status"><span class="pill pill-medium" title="Every frame read outside the physiological range for this joint: a tracking artefact, not a measurement"><span class="dot" aria-hidden="true"></span>outside envelope</span></td>`;
+      statusCell=`<td class="col-status"><span class="pill pill-medium" title="Every frame read outside the physiological range for this joint, most likely a tracking error"><span class="dot" aria-hidden="true"></span>outside envelope</span></td>`;
     } else if(flagged){
       // The number is still shown (it was taken from the surviving frames),
       // but a joint the tracker got wrong this often is not graded.
@@ -11531,7 +11535,7 @@ function renderAngleTable(r, sport){
   const pn=$('#angleProNote');
   if(pn){
     pn.classList.toggle('hidden', !pro);
-    if(pro) pn.innerHTML=`<b>Kona pros</b>: the median and middle half of ${pro.n} professional positions we measured at the 2026 Ironman World Championship (${pro.men} men, ${pro.women} women), every joint point checked by hand. A field to place yourself against, not a target: the pros built up to these positions over years. Many age-groupers can move toward them in small steps; how far pays depends on whether you can still make power, breathe and handle the bike. <a href="${esc(pro.article||'/academy/kona-2026-pro-bike-positions')}" target="_blank" rel="noopener">Read the study</a>.`;
+    if(pro) pn.innerHTML=`<b>Kona pros</b>: the median and middle half of ${pro.n} professional positions we measured at the 2026 Ironman World Championship (${pro.men} men, ${pro.women} women), every joint point checked by hand. The pros built up to these positions over years. Many age-groupers can move toward them in small steps; how far pays depends on whether you can still make power, breathe and handle the bike. <a href="${esc(pro.article||'/academy/kona-2026-pro-bike-positions')}" target="_blank" rel="noopener">Read the study</a>.`;
   }
   fitRangeNote('#angleSrcNote', sport, pro);
   // Explain the intentional "no ref" cells (run knee/hip/ankle are phase-dependent).
@@ -11747,7 +11751,7 @@ function renderFindings(v){
       <span>No major technique issues detected in this clip</span></div>`;
   }
   const okChips=v.ok.length&&(v.out.length||v.near.length||v.issues.length)
-    ?`<div class="fd-inrange"><b>In range · ${v.ok.length}</b>${v.ok.map(x=>`<span>${esc(x.m.lbl)}</span>`).join('')}</div>`:'';
+    ?`<div class="fd-inrange"><b>In range</b>${v.ok.map(x=>`<span>${esc(x.m.lbl)}</span>`).join('')}</div>`:'';
   ib.innerHTML=counts+body+okChips;
   verdictGo(ib);
 }
@@ -11871,7 +11875,7 @@ function render(job,opts){
     const fwLine=(lead,rest)=>`<span class="fw-line"><span>${lead}</span><button type="button" class="fw-why" aria-expanded="false" aria-controls="fwMore">Why <span aria-hidden="true">▾</span></button></span><span class="fw-more hidden" id="fwMore">${rest}</span>`;
     fw.innerHTML = !small ? '' : fileSmall
       ? fwLine(`<b>Low-resolution file</b> · less accurate`,
-         `The clip was downscaled before it reached us${fileHpx?` (${fileHpx} px tall)`:''}. Send the original from the camera roll, not through a messenger.`)
+         `The clip was downscaled before it reached us${fileHpx?` (${fileHpx} px tall)`:''}. Send the original from the camera roll: messengers shrink it.`)
       : fwLine(`<b>Small in the frame</b>${fr.subject_height_frac?` (${Math.round(fr.subject_height_frac*100)}%)`:''} · less accurate`,
          `The legs are a few pixels apart and can swap. ${(r.sport_type||r.sport)==='run'
            ?'Hold the phone sideways: you come out about 1.8 times taller.'
@@ -11918,7 +11922,7 @@ function render(job,opts){
   const gb=$('#gateBanner');
   gb.innerHTML = gated
     ? `<div class="banner warn"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>
-      <span><b>Partial analysis</b>: capture quality was limited. ${esc((q.reasons||[])[0]||'Some metrics may be less reliable.')} Treat the score as a reference, not a measurement.</span></div>`
+      <span><b>Partial analysis</b>: capture quality was limited. ${esc((q.reasons||[])[0]||'Some metrics may be less reliable.')} Treat the score as a rough guide.</span></div>`
     : '';
   // The capture report supersedes the loose warning strings when it is present:
   // same facts, but measured, ordered by effect, and each with the change that
@@ -12766,7 +12770,7 @@ async function buildShareCard(card){
   x.font=`500 48px ${CARD_BODY}`; x.fillStyle=CARD.soft;
   x.fillText(word,tx,ty+56);
   if(up){
-    const t=`▲ +${up} SINCE FIRST`;
+    const t=`+${up} SINCE FIRST`;
     x.font=`500 26px ${CARD_MONO}`;
     const pw=Math.ceil(x.measureText(t).width)+44, ph=52, px=tx, py=cy+90;
     x.save(); rrect(x,px,py,pw,ph,ph/2);
@@ -14422,7 +14426,7 @@ function histDelta(e,list){
   const noun=e.sport==='run'?'run':'ride';
   const p=cmpPrevious(e,list);
   if(p&&p.score!=null&&e.score!=null){ const d=e.score-p.score;
-    return d===0?`same<span class="hd-w"> as last ${noun}</span>`:`<span class="${d>0?'hd-up':'hd-down'}">${d>0?'▲ +':'▼ '}${Math.abs(d)}</span><span class="hd-w"> vs last ${noun}</span>`; }
+    return d===0?`same<span class="hd-w"> as last ${noun}</span>`:`<span class="${d>0?'hd-up':'hd-down'}">${d>0?'+':'−'}${Math.abs(d)}</span><span class="hd-w"> vs last ${noun}</span>`; }
   const earlier=list.some(x=>x.sport===e.sport&&x.id!==e.id&&(x.filmedAt||x.at||0)<(e.filmedAt||e.at||0));
   return earlier?'':`first ${noun}`;
 }
@@ -14482,7 +14486,15 @@ function renderHistList(){
   const swims=state.histProfile==null&&!state.histSport ? swimCardsHtml() : '';
   const meta=$('#histMeta');
   if(meta){ meta.textContent=auth?'':'Saved on this device'; meta.hidden=!!auth; }
-  const strip=$('#histStrip'); if(strip){ strip.innerHTML=a.length>1?histStripHtml(a):''; fitHistStrip(strip); }
+  // Fit again once the fonts are in: a "100" measured in the fallback font is
+  // narrower, and its dot then sat over the next one (Artur's history, 2026-12-02).
+  // Fit again whenever the strip gets its size: it is drawn while the History
+  // screen may still be hidden (width 0, nothing placed), and a "100" measured
+  // before the font is in is narrower. Either left two dots on top of each
+  // other (Artur's history, 2026-12-02).
+  const strip=$('#histStrip'); if(strip){ strip.innerHTML=a.length>1?histStripHtml(a):''; fitHistStrip(strip);
+    try{ document.fonts.ready.then(()=>fitHistStrip(strip)); }catch(e){}
+    try{ if(!strip._ro){ strip._ro=new ResizeObserver(()=>fitHistStrip(strip)); strip._ro.observe(strip); } }catch(e){} }
   // Management toolbar (count + Clear all) + the tidy-up hint only when non-empty.
   const tools=$('#histTools'), hint=$('#histHint');
   // Follows the cabinet rather than the filtered view: "Clear all" is about
@@ -15603,7 +15615,7 @@ function renderProgress(){
   const card=x=>{ const u=x.m.unit||'', inR=inBandShown(x.last,x.opt,FORM_DEC[x.m.key]??(Math.abs(x.last)<10?1:0));
     const d=x.last-x.first, mag=fmt(x,Math.abs(d));
     const word=!x.opt?'':x.dd.cls==='reg'?'further from the range':x.dd.cls==='imp'?(inR?'now in range':'closer to the range'):'steady';
-    const chip=Math.abs(d)<1e-9?word:`${d>0?'▲':'▼'} ${mag}${u}${word?' · '+word:''}`;
+    const chip=Math.abs(d)<1e-9?word:`${d>0?'+':'−'}${mag}${u}${word?', '+word:''}`;
     return `<div class="tcard pcard">
       <div class="tc-head">${pic(x)}<span class="tc-lbl">${esc(x.m.label)}</span>${chip?`<span class="tdelta ${x.opt?x.dd.cls:'sta'}">${chip}</span>`:''}</div>
       <p class="pc-head">${esc(trendHeadline(x,noun,x.tser))}</p>
@@ -15614,7 +15626,7 @@ function renderProgress(){
   const phone=PHONE_MQ.matches;
   const row=x=>{ const u=x.m.unit||'', d=x.last-x.first, inR=inBandShown(x.last,x.opt,FORM_DEC[x.m.key]??(Math.abs(x.last)<10?1:0));
     const word=!x.opt?'':x.dd.cls==='reg'?'further from the range':x.dd.cls==='imp'?(inR?'now in range':'closer to the range'):'steady';
-    const chg=Math.abs(d)<1e-9?word:`${d>0?'▲':'▼'} ${fmt(x,Math.abs(d))}${u}${word?' · '+word:''}`;
+    const chg=Math.abs(d)<1e-9?word:`${d>0?'+':'−'}${fmt(x,Math.abs(d))}${u}${word?', '+word:''}`;
     return `<details class="tcard pcard pc-fold"><summary>
         ${pic(x)}<span class="pcf-l"><span class="tc-lbl">${esc(x.m.label)}</span>
           <span class="pcf-v"><small class="num">${fmt(x,x.first)}${u} →</small> <b class="num">${fmt(x,x.last)}${u}</b></span>
@@ -15622,32 +15634,32 @@ function renderProgress(){
         ${progSpark(x.series,x.opt)}</summary>
       <p class="pc-head">${esc(trendHeadline(x,noun,x.tser))}</p>
       ${trendChart2(x.series,x.opt,x.m.unit,{ts:x.tser,dec:FORM_DEC[x.m.key]})}</details>`; };
-  const group=(cls,h,sub,list)=>list.length?`<section class="pgroup"><h3 class="pg-h ${cls}">${h} <span>${sub}</span></h3><div class="tgrid${phone&&cls!=='pg-reg'?' pg-rows':''}">${list.map(phone&&cls!=='pg-reg'?row:card).join('')}</div></section>`:'';
+  const group=(cls,h,sub,list)=>list.length?`<section class="pgroup"><h3 class="pg-h ${cls}">${h}${sub?` <span>${sub}</span>`:''}</h3><div class="tgrid${phone&&cls!=='pg-reg'?' pg-rows':''}">${list.map(phone&&cls!=='pg-reg'?row:card).join('')}</div></section>`:'';
   // The score, first to latest, and what moved under it.
   const sumHtml=sc?`<div class="psum">
       <div class="psum-l"><span class="psum-h">Technique score</span>
-        <div class="psum-score"><span class="psum-first">${Math.round(sc.first)} →</span>${ringHtml(Math.round(sc.last),96,`<div class="ds-score">${Math.round(sc.last)}</div>`)}${Math.round(sc.last-sc.first)?`<span class="tdelta ${sc.dd.cls}">${sc.last>sc.first?'▲ +':'▼ '}${Math.abs(Math.round(sc.last-sc.first))}</span>`:'<span class="tdelta sta">no change</span>'}</div>
+        <div class="psum-score"><span class="psum-first">${Math.round(sc.first)} →</span>${ringHtml(Math.round(sc.last),96,`<div class="ds-score">${Math.round(sc.last)}</div>`)}${Math.round(sc.last-sc.first)?`<span class="tdelta ${sc.dd.cls}">${sc.last>sc.first?'+':'−'}${Math.abs(Math.round(sc.last-sc.first))}</span>`:'<span class="tdelta sta">no change</span>'}</div>
         <ul class="psum-counts">
           <li class="pc-imp"><b>${imp.length}</b> ${imp.length===1?'reading':'readings'} moved toward ${imp.length===1?'its':'their'} range</li>
           ${away.length?`<li class="pc-reg"><b>${away.length}</b> moved away: ${esc(away.map(x=>x.m.label.toLowerCase()).join(', '))}</li>`:''}
           <li class="pc-sta"><b>${steady.length}</b> held steady</li></ul>
-        <div class="psum-tiles"><span class="pst-imp"><b>${imp.length}</b>improving</span><span class="pst-reg${away.length?'':' pst-zero'}"><b>${away.length}</b>moving away</span><span class="pst-sta"><b>${steady.length}</b>steady</span></div></div>
+        </div>
       <div class="psum-chart"><p class="pc-head">${esc(sc.last>sc.first?`Score up ${Math.round(sc.last-sc.first)} points ${trendHeadline(sc,noun,sc.tser).replace(/^(Up|Down) \S+ /,'')}: ${Math.round(sc.first)} to ${Math.round(sc.last)}`:trendHeadline(sc,noun,sc.tser))}</p>${trendChart2(sc.series,null,'',{ts:sc.tser,dec:0,wide:window.innerWidth>640,grades:true})}</div></div>`:'';
-  const steadyHtml=steady.length?`<details class="pgroup pg-steady"><summary><b>Held steady</b><span>${esc(steady.map(x=>`${x.m.label} ${fmt(x,x.last)}${x.m.unit||''}`).join(' · '))} · across ${all.length} ${noun}s</span><span class="pg-show">Show</span></summary><div class="tgrid${phone?' pg-rows':''}">${steady.map(phone?row:card).join('')}</div></details>`:'';
+  const steadyHtml=steady.length?`<details class="pgroup pg-steady"><summary><b>Held steady</b><span>${esc(steady.map(x=>`${x.m.label} ${fmt(x,x.last)}${x.m.unit||''}`).join(', '))}</span><span class="pg-show">Show</span></summary><div class="tgrid${phone?' pg-rows':''}">${steady.map(phone?row:card).join('')}</div></details>`:'';
   // The end of the page on a phone: the first clip against the latest.
-  const cmpEnd=phone&&all.length>1?`<button class="btn btn-ghost pg-cmpend" type="button" data-cmpend="1">Compare ${esc(shortDate(all[0].filmedAt||all[0].at))} with ${esc(shortDate(lastE.filmedAt||lastE.at))} →</button>`:'';
+  const cmpEnd=phone&&all.length>1?`<button class="btn btn-link pg-cmpend" type="button" data-cmpend="1">Compare ${esc(shortDate(all[0].filmedAt||all[0].at))} with ${esc(shortDate(lastE.filmedAt||lastE.at))} →</button>`:'';
   // Free tier: the score trend is real; the rest are gated -> show them as
   // locked previews with one upsell CTA (never more than one per screen).
   let lockCards='';
   if(isFreeUser()) lockCards=TREND_METRICS[sport].filter(m=>m.key!=='score' && !m.noTrend && !shown.has(m.key)).map(lockedTrendCard).join('');
-  grid.innerHTML=(sumHtml+group('pg-reg','Moving away','look at these first',away)+group('pg-imp','Improving',`closer to the range than on your first ${noun}`,imp)
-    +group('pg-loose','No range to read against','the line alone, no verdict',loose)+steadyHtml+(lockCards?`<div class="tgrid">${lockCards}</div>`:'')+cmpEnd)
+  grid.innerHTML=(sumHtml+group('pg-reg','Moving away','',away)+group('pg-imp','Improving','',imp)
+    +group('pg-loose','Other readings','',loose)+steadyHtml+(lockCards?`<div class="tgrid">${lockCards}</div>`:'')+cmpEnd)
     || `<p class="hint">Not enough data yet for ${sport} trends</p>`;
   const ce=grid.querySelector('[data-cmpend]'); if(ce) ce.addEventListener('click',()=>openCompare(all[0].id,lastE.id,'progress'));
   toggleCompareCta();
   if(teaser && isFreeUser() && lockCards){
     teaser.innerHTML=teaserPanelHtml(PROGRESS_TEASER_ITEMS, {src:'progress-teaser',
-      title:'Track every metric, not just your score',
+      title:'Track every metric over time',
       body:'You’re seeing your <em>score</em> trend. Upgrade to chart cadence, joint angles and gait metrics over time, and see exactly where your form is heading.'});
   }
 }
@@ -15734,7 +15746,7 @@ function sportCard(sport, entries){
   const deltaHtml=last.score==null ? `<span class="dsc-pill">Not scored${last.kind==='photo'?' · photo':''}</span>`
     : !dd ? '<span class="dkpi-note">first analysis: trends build from #2</span>'
     : (dd.delta===0 ? `<span class="tdelta sta">same as first</span>`
-      : `<span class="tdelta ${dd.cls}">${dd.delta>0?'▲ +':'▼ '}${dd.delta} vs first</span>`);
+      : `<span class="tdelta ${dd.cls}">${dd.delta>0?'+':'−'}${Math.abs(dd.delta)} vs first</span>`);
   // Personal record: the latest score is a *new* PB only when it strictly beats
   // every prior one (a tie just shows "Best N · date", no fanfare).
   const best=scores.length?Math.max(...scores):null;
@@ -15867,8 +15879,8 @@ function fixHowTable(e){
     cadence:{low:'Take quicker steps at the same pace: set a metronome app to your cadence plus 5%'},
     overstride:{high:'Land with the foot closer under the hip: quicker, shorter steps, cadence up about 5%'},
     vertical_oscillation:{high:'Push the ground back, not down: quicker steps (cadence up about 5%) flatten the bounce'},
-    trunk_lean:{low:'Lean slightly forward from the ankles, body in one line, not bent at the waist',
-                high:'Run taller: hips under the shoulders, the lean from the ankles, not the waist'},
+    trunk_lean:{low:'Lean slightly forward from the ankles, body in one line',
+                high:'Run taller: hips under the shoulders, the lean from the ankles'},
     ground_contact:{high:'Quick, light steps: cadence up about 5%, plus skips or fast-feet drills'},
   };
   return e.sport==='bike'?B:RUN;
@@ -16045,7 +16057,7 @@ function formTiles(sport, entries){
       const pv=prev?tv(prev,m.key):null;
       if(pv!=null){ const d=metricDelta(pv,v,band,m.hi);
         t.trend = d.delta===0 ? '<span class="dform-first">no change</span>'
-          : `<span class="tdelta ${d.cls}">${d.delta>0?'▲ +':'▼ '}${Math.round(Math.abs(d.delta)*100)/100}${measUnit(unit)}</span>`; }
+          : `<span class="tdelta ${d.cls}">${d.delta>0?'+':'−'}${Math.round(Math.abs(d.delta)*100)/100}${measUnit(unit)}</span>`; }
     }
     return t;
   }).filter(Boolean);
@@ -16217,7 +16229,7 @@ function thenNowCard(all, sport){
   const fig=(e,lbl)=>`<figure class="dthen-fig kf-load" data-then-id="${esc(e.id)}"><img alt="" class="kf-slot">
       <span class="dthen-tag">${lbl}</span>
       <figcaption>${esc(shortDate(e.at))}${e.score!=null?` · <span class="dthen-sc">${e.score}</span>`:''}</figcaption></figure>`;
-  const ch=thenChanges(sport,all).ch.slice(0,3).map(({m,a,b,d,dec,u})=>({html:`<li><span>${esc(m.label)}</span><span class="dthen-v">${num(a,dec)}${u} → <b>${num(b,dec)}${u}</b></span>${d.delta===0?'<span class="dform-first">no change</span>':`<span class="tdelta ${d.cls}">${d.delta>0?'▲ +':'▼ '}${num(Math.abs(d.delta),dec||1)}${u}</span>`}</li>`}));
+  const ch=thenChanges(sport,all).ch.slice(0,3).map(({m,a,b,d,dec,u})=>({html:`<li><span>${esc(m.label)}</span><span class="dthen-v">${num(a,dec)}${u} → <b>${num(b,dec)}${u}</b></span>${d.delta===0?'<span class="dform-first">no change</span>':`<span class="tdelta ${d.cls}">${d.delta>0?'+':'−'}${num(Math.abs(d.delta),dec||1)}${u}</span>`}</li>`}));
   return `<div class="dcard dthen">
     <div class="dcard-head"><h2>Then → now</h2></div>
     <p class="dcard-note dthen-sub">Your last two ${sport==='run'?'runs':'rides'} filmed the same way, ${days} day${days===1?'':'s'} apart</p>
@@ -16276,20 +16288,22 @@ function renderKona(all, hostId){
     if(!field||!field.metrics||host.dataset.for!==e.id) return;
     const rows=KONA_ROWS.map(([k,fk,label,lowWord,highWord])=>{
       const v=e.trends[k], f=field.metrics[fk]; if(v==null||!f) return '';
-      const where=konaWhere(v,f,lowWord,highWord).t;
+      // The legend names the field once; a row only says where you sit when it
+      // is not the pros' middle half (2026-12-02: the same sentence ran under every row).
+      const kw=konaWhere(v,f,lowWord,highWord), where=kw.t, wk=kw.k;
       // Our own range for this position beside the pros (Artur 2026-11-18):
       // the band the report grades against, then where the field sits.
       const opt=formBand('bike',k,e), inR=opt&&v>=opt[0]&&v<=opt[1];
       return `<li><div class="ks-top"><span>${esc(label)}</span><b>${num(v,0)}°</b></div>
         ${konaStrip(v,f,opt)}
-        <p class="ks-cap">${opt?`<span class="ks-optcap${inR?'':' ks-optout'}">Range ${num(opt[0],0)}–${num(opt[1],0)}°, ${inR?'in range':v<opt[0]?'below it':'above it'}</span> · `:''}Pros ${num(f.median,0)}° (middle half ${num(f.q1,0)}–${num(f.q3,0)}°) · you are ${where}</p></li>`;
+        <p class="ks-cap">${opt?`<span class="ks-optcap${inR?'':' ks-optout'}">${inR?'In range':v<opt[0]?'Below the range':'Above the range'} ${num(opt[0],0)}–${num(opt[1],0)}°</span>`:''}${wk==='mid'?'':`${opt?', ':''}${esc(opt?where:where[0].toUpperCase()+where.slice(1))}`}</p></li>`;
     }).join('');
     if(!rows) return;
     host.innerHTML=`<div class="dcard dkona">
       <div class="dcard-head"><h2>You vs the Kona field</h2><span class="dcard-note">${esc(POSITION_NAMES[e.position]||'Aero')} · ${esc(shortDate(e.at))}</span></div>
       <ul class="ks-legend" aria-hidden="true"><li><i class="ks-l-range"></i>All ${field.n} pros</li><li><i class="ks-l-mid"></i>Middle half</li><li><i class="ks-l-med"></i>Median</li><li><i class="ks-l-you"></i>You</li><li><i class="ks-l-opt"></i>Our range</li></ul>
       <ul class="ks-rows">${rows}</ul>
-      <p class="dkpi-note">${field.n} professional positions measured at the 2026 Ironman World Championship. A field to place yourself in, not a target. <a href="${esc(field.article||'/academy/kona-2026-pro-bike-positions')}">Read the study</a></p>
+      <p class="dkpi-note">${field.n} professional positions measured at the 2026 Ironman World Championship. <a href="${esc(field.article||'/academy/kona-2026-pro-bike-positions')}">Read the study</a></p>
     </div>`;
   };
   host.dataset.for=e.id;
@@ -16440,7 +16454,7 @@ function squadCell(e, prev, m){
   const o=(e.trendOpt||{})[m.key], off=o&&(v<o[0]||v>o[1]);
   const pv=prev?tv(prev,m.key):null, d=pv!=null?v-pv:null;
   const dec=m.key==='overstride'?2:0;
-  const dTxt=d==null||Math.abs(d)<0.05?'':`<small class="sq-d">${d>0?'▲':'▼'}${Math.abs(d).toFixed(dec)}</small>`;
+  const dTxt=d==null||Math.abs(d)<0.05?'':`<small class="sq-d">${d>0?'+':'−'}${Math.abs(d).toFixed(dec)}</small>`;
   let bar='';
   if(o){ const span=(o[1]-o[0])||1, lo=Math.min(o[0]-span*0.8,v-span*0.2), hi=Math.max(o[1]+span*0.8,v+span*0.2), P=x=>((x-lo)/(hi-lo)*100).toFixed(1);
     bar=`<span class="sq-bar" aria-hidden="true"><i style="--x:${P(o[0])}%;--w:${(P(o[1])-P(o[0])).toFixed(1)}%"></i><b style="--x:${P(v)}%"></b></span>`; }
@@ -16497,7 +16511,7 @@ function renderSquadKona(rows){
       <div class="dcard-head"><h2>Against the Kona pros</h2><div class="seg seg-sm" role="group" aria-label="Which reading" id="sqKonaSeg">${KONA_ROWS.map(x=>`<button type="button" data-k="${x[0]}" aria-pressed="${x[0]===k}">${esc(x[2].replace(' angle',''))}</button>`).join('')}</div></div>
       <ul class="ks-legend" aria-hidden="true"><li><i class="ks-l-range"></i>All ${field.n} pros</li><li><i class="ks-l-mid"></i>Middle half</li><li><i class="ks-l-med"></i>Median ${num(f.median,0)}°</li><li><i class="ks-l-you"></i>Your athlete</li></ul>
       <ul class="ks-rows">${lines||'<li class="sq-na">No aero clip with this reading yet</li>'}</ul>
-      <p class="dkpi-note">Each athlete's latest aero clip. ${field.n} professional positions at the 2026 Ironman World Championship: a field to place someone in, not a target</p></div>`;
+      <p class="dkpi-note">Each athlete's latest aero clip. ${field.n} professional positions at the 2026 Ironman World Championship</p></div>`;
     host.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{ state.squadKona=b.dataset.k; draw(field); }));
   };
   if(state.konaField) return draw(state.konaField);
@@ -16558,7 +16572,7 @@ function clipChange(e){
   const shown=ms.filter(m=>t[m.key]!=null), banded=shown.filter(m=>o[m.key]);
   const inR=!banded.length?'':banded.length===shown.length?'everything in range'
     :`${banded.map(m=>m.label.replace(/ (BDC|TDC)$/,'').toLowerCase()).join(' and ')} in range`;
-  const mv=moved&&Math.abs(moved.d)>=0.05?`${esc(moved.m.label)} ${moved.d>0?'▲':'▼'}${Math.abs(moved.d).toFixed(moved.m.key==='overstride'?2:0)}${moved.m.unit}`:'';
+  const mv=moved&&Math.abs(moved.d)>=0.05?`${esc(moved.m.label)} ${moved.d>0?'+':'−'}${Math.abs(moved.d).toFixed(moved.m.key==='overstride'?2:0)}${moved.m.unit}`:'';
   const txt=[mv,inR].filter(Boolean).join(' · ');
   return txt?`<span class="sq-rev-ok">${txt.charAt(0).toUpperCase()+txt.slice(1)}</span>`:'<span class="sq-na">no range on these readings</span>';
 }
@@ -16656,7 +16670,7 @@ function renderSquadHome(){
         <td class="sq-score">${e&&e.score!=null?e.score:'—'}</td></tr>`; };
     const order={race:'nearest race first',attention:'needs attention first',name:'by name'}[state.squadSort];
     return `<section class="sq-sport"><div class="sq-sport-h"><h2>${sp==='run'?'Run':'Bike'}</h2><span>· ${list.length} athlete${list.length===1?'':'s'} · ${order}</span>
-        <span class="sq-key" aria-hidden="true"><i class="sq-k-band"></i>optimal range <i class="sq-k-off"></i>outside the range ▲▼ since their last clip like this one</span></div>
+        <span class="sq-key" aria-hidden="true"><i class="sq-k-band"></i>optimal range <i class="sq-k-off"></i>outside the range, +/− since their last clip like this one</span></div>
       <div class="sq-tablewrap"><table class="sq-table sq-t2">
         <thead><tr><th scope="col"></th><th scope="col"></th><th scope="col">Athlete</th><th scope="col">Next race</th><th scope="col">Last clip</th>${ms.map(m=>`<th scope="col" class="sq-ch">${esc(m.label)}</th>`).join('')}${cdaCol?`<th scope="col"${sp==='bike'?' title="Measured elsewhere and entered by hand; Flapp does not calculate it"':''}>${sp==='bike'?'Measured CdA':'Your last note'}</th>`:''}<th scope="col" class="sq-score">Score</th></tr></thead>
         <tbody>${list.map(tr).join('')}</tbody></table></div>
@@ -16682,7 +16696,7 @@ function renderSquadHome(){
     </div>
     ${['bike','run'].filter(sp=>!state.squadSport||state.squadSport===sp).map(sportTable).join('')||'<p class="sq-att-ok">Nobody here matches</p>'}
     <div id="sqKona"></div>
-    <div class="sq-me"><button class="btn btn-ghost btn-sm" type="button" id="sqMe">My technique</button><span class="subhint">your own clips, as before</span></div>`;
+    <div class="sq-me"><button class="btn btn-ghost btn-sm" type="button" id="sqMe">My technique</button></div>`;
   wireCoachNameAsk();
   host.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openAthlete(b.dataset.open)));
   host.querySelectorAll('[data-batch]').forEach(b=>b.addEventListener('click',openBatch));
@@ -16765,7 +16779,6 @@ function renderSquadLite({host, everyone, groups, squad, rows, review, attention
   const meta=$('#dashMeta'); if(meta) meta.innerHTML='';
   const acts=$('#sqHeadActs');
   if(acts) acts.innerHTML=`<button class="btn btn-primary" type="button" id="sqBatch">Upload clips</button>`;
-  const racing=rows.filter(r=>r.a.next_race&&r.a.next_race.days_to_go>=0&&r.a.next_race.days_to_go<=21).length;
   const rIn=r=>r.a.next_race&&r.a.next_race.days_to_go>=0?r.a.next_race.days_to_go:1e9;
   const list=rows.slice().sort((x,y)=>(rIn(x)-rIn(y))||x.a.name.localeCompare(y.a.name));
   const openId=state.sqlOpen!=null&&list.some(r=>String(r.a.id)===String(state.sqlOpen))?String(state.sqlOpen):(list[0]?String(list[0].a.id):null);
@@ -16778,7 +16791,7 @@ function renderSquadLite({host, everyone, groups, squad, rows, review, attention
         <span class="sql-txt"><b>${esc(r.a.name)}${r.a.unreviewed?` <i class="wn-badge">${r.a.unreviewed} new</i>`:''}</b><small>${sqlSub(r)}</small></span>
         ${sqlChip(r,now)}<span class="sql-score">${e&&e.score!=null?e.score:'—'}</span></button>
       ${open?`<div class="sql-more">${sqlTiles(e)}${note(r)}
-        <div class="sql-acts">${e?`<button type="button" class="btn btn-ghost" data-entry="${esc(e.id)}">Open report</button>`:''}<button type="button" class="btn btn-ghost" data-open="${id}">Athlete page</button></div></div>`:''}</li>`; };
+        <div class="sql-acts">${e?`<button type="button" class="sql-act" data-entry="${esc(e.id)}">Open report →</button>`:''}<button type="button" class="sql-act" data-open="${id}">Athlete page →</button></div></div>`:''}</li>`; };
   const rev=({a,e})=>{ const nr=a.next_race;
     return `<li class="sql-rev"><button type="button" class="sql-row" data-entry="${esc(e.id)}">
         <span class="hthumb sql-fig${thumbPendCls(e)}"${thumbPendData(e)}>${thumbMarkup(e,'')}</span>
@@ -16790,15 +16803,9 @@ function renderSquadLite({host, everyone, groups, squad, rows, review, attention
   const aeroN=rows.filter(r=>r.es.some(x=>x.sport==='bike'&&x.trends&&(x.position==='tt_aero'||x.position==='triathlon'))).length;
   const firstAtt=attention.length?attention[0].replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim():'';
   host.innerHTML=`${coachNameAsk()}
-    <div class="sql-kpis">
-      <div class="sql-kpi"><b>${review.length}</b><span>to review</span></div>
-      <div class="sql-kpi sql-kpi-race"><b>${racing}</b><span>racing soon</span></div>
-      <div class="sql-kpi sql-kpi-bad"><b>${off.length}</b><span>out of range</span></div>
-    </div>
     ${review.length?`<details class="sql-card" open><summary><span><b>To review</b> ${review.length}</span><svg class="ic sql-fold" aria-hidden="true"><use href="#i-chev-d"/></svg></summary>
       <ul class="sql-list" id="sqlRev">${review.slice(0,6).map(rev).join('')}</ul>
-      ${review.length>6?`<p class="sql-foot">and ${review.length-6} more: open an athlete to see theirs</p>`:''}
-      <p class="sql-foot">Opening a report marks it seen. Swipe a row left to mark it without opening</p></details>`:''}
+      ${review.length>6?`<p class="sql-foot">and ${review.length-6} more: open an athlete to see theirs</p>`:''}</details>`:''}
     ${attention.length?`<details class="sql-card sql-att"><summary><span class="sql-att-t"><span><b>Needs attention</b> ${attention.length}</span><small>${esc(firstAtt)}</small></span><svg class="ic sql-fold" aria-hidden="true"><use href="#i-chev-r"/></svg></summary>
       <ul class="sql-attlist">${attention.join('')}</ul></details>`:`<p class="sq-att-ok">Everyone is filmed and in range</p>`}
     ${groups.length?`<div class="sql-groups" role="group" aria-label="Show"><button type="button" data-group="" aria-pressed="${state.squadGroup==null}">Everyone <small>${everyone.length}</small></button>${groups.map(g=>`<button type="button" data-group="${g.id}" aria-pressed="${String(g.id)===String(state.squadGroup)}">${esc(g.name)} <small>${everyone.filter(a=>(a.group_ids||[]).includes(g.id)).length}</small></button>`).join('')}</div>`:''}
@@ -16806,7 +16813,7 @@ function renderSquadLite({host, everyone, groups, squad, rows, review, attention
       <ul class="sql-list">${shown.map(row).join('')}</ul>
       ${list.length>shown.length?`<button type="button" class="sql-all" id="sqlAll">Show the other ${list.length-shown.length}</button>`:''}</section>
     ${aeroN?`<details class="sql-card sql-kona" id="sqlKona"><summary><span class="sql-att-t"><span><b>Against the Kona pros</b> ${aeroN} aero</span><small>each athlete's latest aero clip against the 2026 pro field</small></span><svg class="ic sql-fold" aria-hidden="true"><use href="#i-chev-r"/></svg></summary><div id="sqKona"></div></details>`:''}
-    <div class="sq-me"><button class="btn btn-ghost btn-sm" type="button" id="sqMe">My technique</button><span class="subhint">your own clips, as before</span></div>`;
+    <div class="sq-me"><button class="btn btn-ghost btn-sm" type="button" id="sqMe">My technique</button></div>`;
   wireCoachNameAsk();
   host.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openAthlete(b.dataset.open)));
   host.querySelectorAll('[data-batch]').forEach(b=>b.addEventListener('click',openBatch));
@@ -18174,7 +18181,7 @@ function cmpCaveats(A,B){
   if(A.kind!==B.kind) out.push('One is a photo and one is a video. A photo catches a single instant of the stroke; a video measures the whole of it. Compare like with like.');
   const sa=A.cameraSide, sb=B.cameraSide;
   if(sa&&sb&&sa!==sb&&sa!=='both'&&sb!=='both')
-    out.push('These were filmed from opposite sides. On a bike the two sides read the knee at the bottom of the stroke up to 9° apart, so part of any gap here can be the camera, not the rider. Film both from the same side.');
+    out.push('These were filmed from opposite sides. On a bike the two sides read the knee at the bottom of the stroke up to 9° apart, so part of any gap here can come from the camera. Film both from the same side.');
   if((A.position||'')!==(B.position||'')&&A.position&&B.position)
     out.push(`Different positions (${esc(POSITION_NAMES[A.position]||A.position)} and ${esc(POSITION_NAMES[B.position]||B.position)}) have different target ranges.`);
   if(String(A.profileId==null?'':A.profileId)!==String(B.profileId==null?'':B.profileId))
@@ -18223,7 +18230,7 @@ function cmpHeadline(A,B,sport,optOf){
     head?head.charAt(0).toUpperCase()+head.slice(1)+'.':'',
     (typeof A.score==='number'&&typeof B.score==='number')?`Score ${A.score} → ${B.score}`:'',
     ...rows.slice(0,3).map(r=>r.txt)].filter(Boolean).join('\n');
-  return `<div class="cmp-what"><div class="cmp-what-top"><div class="cmp-ai-h">What changed</div>${(sc||body)?'<button type="button" class="btn btn-ghost btn-sm" onclick="copyWithToast(state.cmpSummary,\'Summary copied.\')">Copy summary</button>':''}</div>${head?`<h3 class="cmp-what-h">${esc(head.charAt(0).toUpperCase()+head.slice(1))}</h3>`:''}${
+  return `<div class="cmp-what"><div class="cmp-what-top"><div class="cmp-ai-h">What changed</div>${(sc||body)?'<button type="button" class="btn btn-link" onclick="copyWithToast(state.cmpSummary,\'Summary copied.\')">Copy summary</button>':''}</div>${head?`<h3 class="cmp-what-h">${esc(head.charAt(0).toUpperCase()+head.slice(1))}</h3>`:''}${
     (sc||body)?`<ul>${sc}${body}</ul>`:''}${
     body?'':`<p>No measurement moved by more than the method can tell apart. If you made a change, it is smaller than a camera can see. Trust how it feels, and give it a few rides.</p>`}</div>`;
 }
@@ -18354,10 +18361,21 @@ function renderSetupPickers(){
       renderCompare();
     }));
 }
+/* A compare option: the score first, so a narrow select never cuts it ("98/10C"
+   on a phone, 2026-12-02), then the day. The time only when two clips share the
+   day, the side only when the list has both, the athlete only on a coach's list. */
+function cmpOptLabel(e,list,o){
+  const day=x=>shortDate(x.filmedAt||x.at);
+  const sameDay=list.filter(x=>day(x)===day(e)).length>1;
+  const sides=(!o||o.side!==false)&&new Set(list.map(sideWord).filter(Boolean)).size>1;
+  const who=athleteName(e.athleteId);
+  const bits=[(e.score==null?'—':e.score)+'/100', who||'', e.label||'', sameDay?fmtWhen(e.filmedAt||e.at):day(e), sides?sideWord(e):''];
+  return esc(bits.filter(Boolean).join(' · '));
+}
 function renderComparePickers(){
   const {list,aId,bId}=state.cmp;
   const people=cmpPeople(cmpEntry(aId),cmpEntry(bId));
-  const opt=(e,sel)=>`<option value="${e.id}"${e.id===sel?' selected':''}>${athleteName(e.athleteId)?esc(athleteName(e.athleteId))+' · ':''}${e.label?esc(e.label)+' · ':''}${esc(fmtWhen(e.filmedAt||e.at))}${sideWord(e)?' · '+sideWord(e):''} · ${e.score==null?'—':e.score}/100</option>`;
+  const opt=(e,sel)=>`<option value="${e.id}"${e.id===sel?' selected':''}>${cmpOptLabel(e,list)}</option>`;
   const sel=(side,cur)=>`<label class="cmp-pick">
       <span class="cmp-pick-lbl">${people?(side==='a'?'First':'Second'):side==='a'?'Before':'After'}</span>
       <select class="cmp-select" data-side="${side}">${list.map(e=>opt(e,cur)).join('')}</select>
@@ -18399,7 +18417,7 @@ function cmpDbRow(label,unit,a,b,opt,hi,noise,dec){
     word=!inA&&inB?'now inside the range':inA&&!inB?'now outside the range':dd.cls==='imp'?'closer to the range':dd.cls==='reg'?'further from the range':inB?'in range':'steady'; }
   else word=Math.abs(b-a)<1e-9?'steady':'';
   const cls=small?'sta':opt?dd.cls:'sta';
-  const d=b-a, chip=Math.abs(d)<1e-9||small?word:`${d>0?'▲':'▼'} ${f(Math.abs(d))}${word?' · '+word:''}`;
+  const d=b-a, chip=Math.abs(d)<1e-9||small?word:`${d>0?'+':'−'}${f(Math.abs(d))}${word?', '+word:''}`;
   let lo=Math.min(a,b), hi2=Math.max(a,b); if(opt){ lo=Math.min(lo,opt[0]); hi2=Math.max(hi2,opt[1]); }
   const pad=(hi2-lo)*0.12||1; lo-=pad; hi2+=pad; const P=v=>((v-lo)/(hi2-lo)*100).toFixed(1);
   const bar=`<div class="cmp-track" role="img" aria-label="${esc(`${label}: ${f(a)} to ${f(b)}${opt?`, range ${opt[0]} to ${opt[1]}${u}`:''}`)}">${opt?`<i class="cmp-band" style="--x:${P(opt[0])}%;--w:${(P(opt[1])-P(opt[0])).toFixed(1)}%"></i>`:''}<i class="cmp-link" style="--x:${P(Math.min(a,b))}%;--w:${(Math.abs(P(b)-P(a))).toFixed(1)}%"></i><i class="cmp-was" style="--x:${P(a)}%"></i><i class="cmp-now ${cls}" style="--x:${P(b)}%"></i></div>`;
@@ -18520,7 +18538,7 @@ function renderBilateral(b){
       <p class="bil-note u-mt-1">Knee at the bottom of the stroke, and the saddle verdict built on it, from the <b>${esc(ks.side||'one')}-side clip alone</b>: ${whyKnee}. It was not pooled with the other clip, because a knee the two clips cannot put on one scale would be an average of two different rulers.</p>
       ${vids}
       <div class="bil-sides">${cards}</div>
-      <p class="bil-note">A side view can only see the leg nearest the camera, so no left-right comparison is offered here either: the difference between the two clips’ own knee readings is the instrument, not your legs.</p>
+      <p class="bil-note">A side view can only see the leg nearest the camera, so no left-right comparison is offered here either: the difference between the two clips’ own knee readings comes from the instrument.</p>
     </div>`;
     return;
   }
@@ -18540,7 +18558,7 @@ function renderBilateral(b){
       ${b.scale_chord_disagreement_pct!=null?` (They disagree by <b>${b.scale_chord_disagreement_pct}%</b> on a length that cannot change between two clips of one bike.)`:''}</p>
       ${vids}
       <div class="bil-sides">${cards}</div>
-      <p class="bil-note">Both clips were analyzed and both are real, but <b>the score, the readings and the saddle verdict above were measured from the ${esc(b.metrics_side||'one')}-side clip alone</b>, not from the pair; the joint table shows each clip\u2019s own near side. We are withholding the merged verdict, not the measurements: a combined number we can\u2019t stand behind is worse than none.</p>
+      <p class="bil-note">Both clips were analyzed and both are real, but <b>the score, the readings and the saddle verdict above were measured from the ${esc(b.metrics_side||'one')}-side clip alone</b>, not from the pair; the joint table shows each clip\u2019s own near side. The measurements are all shown; only the combined verdict is held back: a combined number we can\u2019t stand behind is worse than none.</p>
     </div>`;
     return;
   }
@@ -18556,7 +18574,7 @@ function renderBilateral(b){
     <p class="bil-note u-mt-1">Knee at the bottom of the stroke, measured from <b>both</b> clips against one body. Each clip on its own only ever sees one leg.</p>
     ${vids}
     <div class="bil-sides">${cards}</div>
-    <p class="bil-note"><b>Read alone, the two clips put this knee a few degrees apart, and that gap is the instrument, not your legs.</b>
+    <p class="bil-note"><b>Read alone, the two clips put this knee a few degrees apart, and that gap comes from the instrument.</b>
       A side view can only see the leg nearest the camera, so the two clips have to be put on a common
       scale before they can be pooled, and we measured that whatever difference is left between the
       sides afterwards is just that scaling, restated. Left-right difference and scale error cannot be
@@ -18622,7 +18640,7 @@ function renderRunSession(s){
       ${worst!=null?`<p class="bil-note">Both clips measure your <b>${esc(runMetricName((s.agreement||{}).worst_metric||''))}</b>
         independently, and they disagree by <b>${worst}%</b>, on a number that cannot differ between two clips of one run.</p>`:''}
       <div class="bil-sides">${cards}</div>
-      <p class="bil-note">Both clips were analyzed and both are shown above. What is withheld is the combined verdict, not the measurements.</p>
+      <p class="bil-note">Both clips were analyzed and both are shown above. Only the combined verdict is held back.</p>
     </div>`;
     return;
   }
@@ -18692,7 +18710,7 @@ function baSliderHtml(A,B){
     <input type="range" min="0" max="100" value="50" id="baRange"
            aria-label="Wipe between the before and after frames">
   </div>
-  <p class="ba-note">Drag to wipe. Two clips mean two camera setups: this compares your positions, not pixels</p>`;
+  <p class="ba-note">Drag the line to compare</p>`;
 }
 function wireBaSlider(){
   const host=$('#baSlider'); if(!host) return;
@@ -18771,7 +18789,7 @@ function renderCompare(){
   const verdict = (setups||sidesMode) ? '' : (()=>{
     const cv=cmpCaveats(A,B);
     const warn=head=>cv.length?`<div class="cmp-warn" role="note"><p><b>${head}</b></p>${cv.map(t=>`<p>${t}</p>`).join('')}</div>`:'';
-    if(people) return `<p class="hint u-m-0 u-mb-4">Two people, not a before and after. A gap here is a difference between them, and the right number for one body may not be the right one for the other.</p>`+warn('Filmed differently, so part of the gap can be the camera');
+    if(people) return `<p class="hint u-m-0 u-mb-4">Two different athletes. A gap here is a difference between them, and the right number for one body may not be the right one for the other.</p>`+warn('Filmed differently, so part of the gap can be the camera');
     return warn('Not a clean comparison') + cmpHeadline(A,B,sport,optOf);
   })();
   $('#cmpBody').innerHTML = head + verdict + (db
@@ -18782,8 +18800,8 @@ function renderCompare(){
        <div class="cmp-d">${setups?'Difference':(sidesMode?'Asymmetry':people?'Gap':'Change')}</div>
        <div class="cmp-b">${setups?'B':(sidesMode?'Right':people?tagB:'After')}</div>
      </div>${numRows}${catRows}</div>`)
-    + (setups?`<p class="hint u-m-0 u-mt-4">Averaged across everything filmed on each setup. A difference here is
-       the setup, not the day: one clip carries that session's fatigue and camera angle.</p>`:'')
+    + (setups?`<p class="hint u-m-0 u-mt-4">Averaged across everything filmed on each setup. A difference here comes from
+       the setup: a single clip carries that session's fatigue and camera angle.</p>`:'')
     + (sidesMode?`<p class="hint u-m-0 u-mt-4">Each side-view clip measures the leg nearest the camera, so these two clips
        together are your two legs, but they are also two separate readings of your body, taken
        from opposite sides, and the pose model rebuilds you from scratch in each one. We measured
@@ -18793,8 +18811,8 @@ function renderCompare(){
        Because a nearly straight leg turns a 1% length error into about 4°, ordinary
        differences of this size say nothing about your legs. So a gap is only called out here
        once it is <b>bigger than we can explain by measurement</b>. Below that line, treat the
-       two sides as equal. And if you want a real asymmetry answer, that is a fitter with
-       hands on you, not a phone.</p>`:'');
+       two sides as equal. And if you want a real asymmetry answer, that takes a fitter
+       in person.</p>`:'');
   if(!setups&&!sidesMode){ observeKeyframes($('#cmpBody')); wireBaSlider(); }
   // The two clips themselves, locked stride to stride (or stroke to stroke).
   // Sessions and sides only: a setup is an average and has no clip.
@@ -18812,7 +18830,7 @@ function renderCompare(){
 function renderSidePickers(){
   const {aId,bId}=state.cmp;
   const sides=cmpSides();
-  const opt=(e,sel)=>`<option value="${e.id}"${e.id===sel?' selected':''}>${esc(fmtWhen(e.filmedAt||e.at))} · ${e.score==null?'—':e.score}/100</option>`;
+  const opt=(e,sel)=>`<option value="${e.id}"${e.id===sel?' selected':''}>${cmpOptLabel(e,sides.left.concat(sides.right),{side:false})}</option>`;
   const sel=(side,list,cur,lbl)=>`<label class="cmp-pick">
       <span class="cmp-pick-lbl">${lbl}</span>
       <select class="cmp-select" data-side="${side}">${list.map(e=>opt(e,cur)).join('')}</select>
@@ -18833,7 +18851,7 @@ function renderCompareSummary(){
   if(pA&&pB&&String(pA.athleteId||'')!==String(pB.athleteId||'')){ host.innerHTML=''; return; }
   if(c.summary){ host.innerHTML=`<div class="cmp-ai"><div class="cmp-ai-h">Coach's read</div>${mdToHtml(c.summary)}</div>`; return; }
   if(c.summaryLoading){ host.innerHTML=`<div class="cmp-ai cmp-ai-load">Analyzing your progress…</div>`; return; }
-  host.innerHTML=`<div class="again-row u-m-0 u-mb-4"><button class="btn btn-ghost btn-sm" id="cmpAiBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-progress"/></svg> Summarise the change</button></div>`;
+  host.innerHTML=`<div class="again-row u-m-0 u-mb-4"><button class="btn btn-link" id="cmpAiBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-progress"/></svg> Summarize the change</button></div>`;
   const btn=$('#cmpAiBtn'); if(btn) btn.addEventListener('click',fetchCompareSummary);
 }
 function fetchCompareSummary(){
