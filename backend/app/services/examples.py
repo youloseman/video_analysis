@@ -335,8 +335,11 @@ def _meas_row(cls: str, label: str, unit: str, v: float, lo: float, hi: float,
         f'<th scope="row" class="m"><b>{_esc(label)}</b>'
         + (f'<span class="src">{_esc(source)}</span>' if source else "")
         + "</th>"
-        f'<td class="v">{_num(v, digits)}{u}</td>'
-        f'<td class="b"><span class="bar" role="img" aria-label="{_esc(label)} {_num(v, digits)}{u}, reference {rng}, {word.lower()}">'
+        # A worded unit ("× leg length", "spm") goes under the number: beside
+        # it, it ran into the bar column (prod, 2026-12-01). Degrees stay on.
+        + (f'<td class="v">{_num(v, digits)}{u}</td>' if unit.strip() in ("", "°", "%")
+           else f'<td class="v">{_num(v, digits)}<span class="u">{u}</span></td>')
+        + f'<td class="b"><span class="bar" role="img" aria-label="{_esc(label)} {_num(v, digits)}{u}, reference {rng}, {word.lower()}">'
         f'<span class="band" style="left:{pct(lo):.1f}%;width:{pct(hi) - pct(lo):.1f}%"></span>'
         f'<span class="mk" style="left:{pct(v):.1f}%"></span></span>'
         f'<span class="rng">{rng}</span></td>'
@@ -575,7 +578,7 @@ _CSS = """
 .ex-legend .ld.out{background:var(--m-out)} .ex-legend .ld.near{background:var(--m-near)} .ex-legend .ld.ok{background:var(--m-ok)}
 .ex-tw-meas{overflow:visible}
 .ex-meas{table-layout:fixed;min-width:0;font-size:13px}
-.ex-meas thead th:nth-child(1){width:34%} .ex-meas thead th:nth-child(2){width:96px;text-align:right}
+.ex-meas thead th:nth-child(1){width:34%} .ex-meas thead th:nth-child(2){width:112px;text-align:right}
 .ex-meas thead th:nth-child(4){width:120px}
 .ex-meas thead th{background:var(--c-ground)}
 .ex-meas tr.ex-grp th{padding:10px 14px;background:var(--c-panel);font-size:12px;font-weight:600;color:var(--c-head);text-align:left;border-bottom:1px solid var(--c-line)}
@@ -592,6 +595,7 @@ _CSS = """
 .ex-meas .bar .mk{position:absolute;top:-3px;width:4px;height:16px;margin-left:-2px;border-radius:var(--radius-xs);background:var(--c-ink)}
 .ex-meas tr.ok .mk{background:var(--m-ok)} .ex-meas tr.near .mk{background:var(--m-near)} .ex-meas tr.out .mk{background:var(--m-out)}
 .ex-meas .rng{display:block;margin-top:6px;font-family:var(--f-mono);font-size:11px;color:var(--c-ink-faint)}
+.ex-meas td.v .u{display:block;margin-top:2px;font-size:11px;font-weight:500;white-space:normal}
 .ex-meas td.s .w{display:block;font-size:13px;font-weight:600}
 .ex-meas td.s .d{display:block;font-family:var(--f-mono);font-size:12px;color:var(--c-ink-soft)}
 

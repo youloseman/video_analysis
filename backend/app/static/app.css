@@ -600,7 +600,7 @@ video.ex-media{background:var(--c-media-bg)}
 /* Progress: the reading's pictogram leads its card and its phone row; the dot
    is the latest reading's status (.pg-st), the chip beside it is the trend. */
 .pg-st{display:inline-flex;flex:none;align-self:center}
-.pg-st .pm{width:44px;height:44px;margin:-10px 0 -10px -6px}
+.pg-st .pm{width:38px;height:38px;margin:-8px 0 -8px -4px}
 .pcard .tc-head:has(.pg-st){justify-content:flex-start;align-items:center}
 .pcard .tc-head:has(.pg-st) .tdelta{margin-left:auto}
 .pg-st.m-out .pm{--pm-dot:var(--m-out)} .pg-st.m-near .pm{--pm-dot:var(--m-near-text)}
@@ -735,7 +735,7 @@ video.ex-media{background:var(--c-media-bg)}
 /* A reading on the sport card: its pictogram where the status dot was, and a
    short scale where the words were (the words stay for a screen reader).
    Borderline is neutral here, as the dot was. */
-.dsc-rows .pm{width:44px;height:44px;margin:-10px 2px -10px -6px}
+.dsc-rows .pm{width:38px;height:38px;margin:-8px 2px -8px -4px}
 .dsc-rows .m-out .pm{--pm-dot:var(--m-out)} .dsc-rows .m-near .pm{--pm-dot:var(--c-ink-faint)} .dsc-rows .m-ok .pm{--pm-dot:var(--m-ok)}
 .pmbar{position:relative;flex:none;width:72px;height:6px;margin-left:auto;border-radius:999px;background:var(--c-line)}
 .pmbar-band{position:absolute;top:0;bottom:0;left:var(--x);width:var(--w);border-radius:999px;background:var(--st-good-band)}
@@ -1830,7 +1830,7 @@ h2.sec{font-family:var(--f-brand);font-weight:900;font-style:italic;color:var(--
    ground the far limbs are knocked out of, so it follows the surface. */
 /* svg only: the pricing block's period classes are .pm/.py too, and a 40 px
    width squeezed "Expert Review for US$29" into a one-word column in the app. */
-svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;stroke-linejoin:round;color:var(--c-head)}
+svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;stroke-linejoin:round;color:var(--c-head)}
 .pg-fbk{opacity:.3}
 .pg-fw{stroke:currentColor;stroke-width:3.6}
 .pg-ff{stroke:currentColor;stroke-width:2.4}
@@ -1846,11 +1846,11 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 .pg-fm{stroke:var(--pm-dot,var(--c-coral));stroke-width:4.4}
 .pg-fj{fill:var(--pm-dot,var(--c-coral));stroke:var(--c-bg);stroke-width:2.8}
 .pg-fhm{fill:var(--pm-dot,var(--c-coral));stroke:var(--c-bg);stroke-width:2;paint-order:stroke}
-.modetabs.what button .pic{width:36px;height:36px;margin:0 8px 0 -4px}
+.modetabs.what button .pic{width:30px;height:30px;margin:0 8px 0 -2px}
 .modetabs.what button .pic-photo .pic{margin-right:0}
 .modetabs.what button:hover .pic{--c-bg:var(--c-panel)}
 .pic-photo{position:relative;display:inline-flex;margin-right:8px}
-.modetabs.what button .pic-photo .ic{position:absolute;right:-12px;top:-4px;width:18px;height:18px;padding:2px;border-radius:999px;background:var(--c-bg)}
+.modetabs.what button .pic-photo .ic{position:absolute;right:-11px;top:-5px;width:16px;height:16px;padding:2px;border-radius:999px;background:var(--c-bg)}
 .modetabs.what button:hover .pic-photo .ic{background:var(--c-panel)}
 /* Chosen: the tile is navy, so every glyph on it turns light (the bike icon
    used to sit navy on navy and vanish). */
@@ -2573,7 +2573,7 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 .fd-row.m-near .fd-val,.fd-row.m-near .fd-st{color:var(--m-near-text)}
 /* The reading's pictogram leads its name; the dot says what the value says. */
 .fd-name{display:flex;align-items:center;gap:10px}
-.fd-name .pm{width:44px;height:44px;margin:-10px 0 -2px -4px}
+.fd-name .pm{width:38px;height:38px;margin:-8px 0 -2px -4px}
 .fd-row.m-out .pm{--pm-dot:var(--m-out)} .fd-row.m-near .pm{--pm-dot:var(--m-near-text)} .fd-row.m-ok .pm{--pm-dot:var(--m-ok)}
 .fd-st{font-size:14px;font-weight:600}
 .fd-st .num{font-family:var(--f-mono);font-weight:500}
@@ -3199,7 +3199,7 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 /* A fix: the reading's pictogram, and the change as a chip (which part, which
    way, how much) with the reason beside it. The full sentence stays for a
    screen reader. */
-.fx-item .pm{width:52px;height:52px;margin:-6px 0 0 -4px}
+.fx-item .pm{width:44px;height:44px;margin:-6px 0 0 -4px}
 .fx-out .pm{--pm-dot:var(--m-out)} .fx-near .pm{--pm-dot:var(--c-ink-faint)}
 .fx-act{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}
 .fx-chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:4px 14px 4px 10px;border:1px solid var(--c-line-strong);border-radius:999px;background:var(--c-bg);font-size:14px;font-weight:600;color:var(--c-ink)}
@@ -3245,9 +3245,9 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 /* The drawn rider beside a bike row (BIKE_ICON in index.html). */
 .m-head{display:flex;align-items:center;gap:12px}
 .m-head > div{min-width:0}
-.m-fig{flex:none;width:52px;height:52px}
+.m-fig{flex:none;width:44px;height:44px}
 .mrow.m-out .pm{--pm-dot:var(--m-out)} .mrow.m-near .pm{--pm-dot:var(--m-near-text)} .mrow.m-ok .pm{--pm-dot:var(--m-ok)} .mrow.m-info .pm,.m-info-row .pm{--pm-dot:var(--c-ink-faint)}
-@media(max-width:640px){.m-fig{width:44px;height:44px}.m-head{gap:8px}}
+@media(max-width:640px){.m-fig{width:38px;height:38px}.m-head{gap:8px}}
 .meastable .m-val{text-align:right;font-family:var(--f-mono);font-size:18px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--c-ink);white-space:nowrap}
 .m-val small{font-size:12px;font-weight:400;color:var(--c-ink-faint)}
 .m-val .m-txt{font-family:var(--f-body);font-size:14px;white-space:normal}
@@ -3300,7 +3300,7 @@ svg.pic,svg.pm{width:40px;height:40px;flex:none;fill:none;stroke-linecap:round;s
 #measTable thead th:nth-child(4){width:180px}
 @media(min-width:901px){
   #measTable .mrow > *{padding-top:10px;padding-bottom:10px}
-  #measTable .m-fig{width:44px;height:44px}
+  #measTable .m-fig{width:38px;height:38px}
 }
 @media print{ .meastable .mrow{break-inside:avoid} }
 /* ---------- Aero panel ---------- */

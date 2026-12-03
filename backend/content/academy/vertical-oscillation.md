@@ -2,6 +2,7 @@
 slug: "vertical-oscillation"
 title: "Vertical Oscillation: The Bounce That Costs You Nothing to Fix"
 description: "Why bouncing up and down wastes energy that could move you forward, how much vertical movement is normal, and the simple cue-and-cadence changes that flatten your stride: the evidence on running's most visible inefficiency."
+takeaway: "6–10 cm of bounce is efficient. Lower it with cadence, not by staying low"
 category: "running-economy"
 sport: "run"
 read_time: 7

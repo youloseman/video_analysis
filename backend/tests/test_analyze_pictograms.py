@@ -24,11 +24,12 @@ def test_the_sprite_has_both_figures():
 
 
 def test_video_and_photo_tiles_show_the_figure():
-    assert '<use href="#pic-run"/>' in _tile("run-video")
-    assert '<use href="#pic-bike"/>' in _tile("bike-video")
-    for what, fig in (("bike-photo", "pic-bike"), ("run-photo", "pic-run")):
+    # Every tile says what it takes (Artur 2026-12-01): a camcorder on the video
+    # tiles (the Analyze button's glyph), a camera on the photo ones.
+    for what, fig, badge in (("run-video", "pic-run", "i-video"), ("bike-video", "pic-bike", "i-video"),
+                             ("bike-photo", "pic-bike", "i-camera"), ("run-photo", "pic-run", "i-camera")):
         t = _tile(what)
-        assert f'<use href="#{fig}"/>' in t and '<use href="#i-camera"/>' in t and 'class="pic-photo"' in t
+        assert f'<use href="#{fig}"/>' in t and f'<use href="#{badge}"/>' in t and 'class="pic-photo"' in t
 
 
 def test_a_chosen_tile_turns_its_glyphs_light():

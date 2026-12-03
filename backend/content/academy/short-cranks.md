@@ -2,6 +2,7 @@
 slug: "short-cranks"
 title: "Short Cranks: Why the Pros Went 165 mm (and It Isn't About Your Legs)"
 description: "The short-crank trend that swept the 2025-26 pro peloton isn't about leverage. It's a fit change that opens your hip angle, lets you get lower, and helps you breathe. Here's the evidence and how to switch without wrecking your position."
+takeaway: "A shorter crank opens the hip, so you can get lower and still breathe"
 category: "bike-position"
 sport: "bike"
 read_time: 9

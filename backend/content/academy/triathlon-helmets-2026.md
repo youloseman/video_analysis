@@ -2,6 +2,14 @@
 slug: "triathlon-helmets-2026"
 title: "Black Friday 2026: The Triathlon Helmet Deals Worth Buying"
 description: "Black Friday ideas for next season's helmet. We scored 28 TT and aero road helmets, read 913 owner and tester opinions and checked this week's prices in the US, UK and EU. The deals are on 2024 and 2025 models; most 2026 helmets aren't discounted at all."
+takeaway: "Buy last year's model: the deals are on 2024 and 2025 helmets, and a helmet doesn't get slower in a year"
+sample: "28 helmets, 913 opinions"
+stats:
+  - num: "38%"
+    label: "Median discount on 2024 models. Most 2026 models: none"
+  - num: "3-4 W"
+    vs: "1 W"
+    label: "Your head position against the best helmet swap, at 35 km/h"
 category: "bike-aero"
 sport: "bike"
 read_time: 6
@@ -10,7 +18,6 @@ featured: true
 kind: "research"
 cover: "/media/academy/triathlon-helmets-2026/cover.webp"
 cover_alt: "Black Friday 2026: which tri helmet to buy. 28 TT and aero road helmets scored, our five picks, this week's prices; 2024 models a median 38% off. A TT helmet and an aero road helmet with sale tags, sunglasses and cycling shoes on a dark background"
-card: "wide"
 byline: false
 sources:
   - author: "Graae, K. V. (AeroGain)"

@@ -58,8 +58,10 @@ def test_the_hub_shows_every_cover_and_credits_the_archive(metas):
         assert f'src="{m.cover}"' in page, m.slug
     assert HERO_CREDIT in page and "CC BY 4.0" in HERO_CREDIT, "Wellcome's licence needs its credit"
     assert f'<meta property="og:image" content="{BASE}{HERO}">' in page
+    # The sections keep their ids; the chips that jumped to them became the
+    # sport filter (tests/test_academy_hub.py).
     for key in ("research", "running", "cycling"):
-        assert f'id="{key}"' in page and f'href="#{key}"' in page
+        assert f'id="{key}"' in page
 
 
 def test_an_article_carries_its_picture_in_the_head_and_the_schema(metas):

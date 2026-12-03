@@ -2,6 +2,13 @@
 slug: "kona-2026-pro-bike-positions"
 title: "Kona 2026: What 32 Pro Bike Positions Actually Measure"
 description: "We measured thirty-two professional triathlon positions from the Ironman World Championship, men's and women's, and checked every joint point by hand. Hands are up, torsos are not as low as you think, and a closed shoulder is a choice. The numbers, and what an age-grouper should take from them."
+takeaway: "Hands up, torso low but never flat"
+sample: "32 pro positions"
+stats:
+  - num: "26°"
+    label: "Forearm tilt, median. No pro rode flat"
+  - num: "20°"
+    label: "Torso from horizontal, median"
 category: "bike-aero"
 sport: "bike"
 read_time: 8
