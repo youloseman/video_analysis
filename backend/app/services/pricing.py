@@ -1056,7 +1056,7 @@ def _swim(mode: str) -> str:
 # amounts are the ones core/config.py names for STRIPE_PRICE_COACH_M / _Y; the
 # limits are read from models/user.py and services/retention.py so the panel
 # cannot drift from what the plan does. Since 2026-12-03 the app's block carries
-# it too (_coach_app), bought through STRIPE_PRICE_COACH_M / _Y when they are set.
+# the landing's card too, bought through STRIPE_PRICE_COACH_M / _Y when they are set.
 COACH_PLAN_PREVIEW = True
 # Artur 2026-12-02: US$39 a month, US$349 a year (save 25%).
 COACH_PLAN_MONTH = 3900
@@ -1153,51 +1153,12 @@ def coach_page_prices() -> dict[str, str]:
     }
 
 
-def _coach_app() -> str:
-    """The Coach plan in the app's price list (Artur 2026-12-03: "there is no
-    coach plan in the app's pricing, and it should be there"). The landing
-    card's words and prices, in the app's plain style: no dark ground, no
-    drawn tiles; the four facts as one line each. The button is a slot the app
-    fills (Stripe checkout, current plan, or a mail to us while the Stripe
-    prices are not set)."""
-    from app.models.user import TIER_COACH, athlete_limit
-
-    seats = athlete_limit(TIER_COACH)
-    clips, per = tier_limit(TIER_COACH)
-    saved = round((1 - COACH_PLAN_YEAR / (COACH_PLAN_MONTH * 12)) * 100)
-    facts = (f"<b>{seats}</b> clients you film for", f"<b>{clips}</b> clips a {per}",
-             "Your name and logo on their reports", "CdA from your field test, per setup")
-    return (
-        '<section class="pr-cpa" id="pr-coachplan" aria-label="Flapp Coach">'
-        '<div class="pr-cpa-txt">'
-        '<p class="pr-cpa-eye">For coaches &amp; bike fitters <span class="pr-cpa-new">New</span></p>'
-        '<h3 class="pr-cpa-h">Flapp Coach <span>Your whole squad, one screen</span></h3>'
-        '<p class="pr-cpa-lede">Send your athletes one link. Their clips land on your board with the score '
-        'and every angle, and you see who needs you first</p>'
-        '<ul class="pr-cpa-facts">' + "".join(f"<li>{f}</li>" for f in facts) + '</ul>'
-        '</div>'
-        '<div class="pr-cpa-buy">'
-        f'<span class="pr-amt"><span class="py">{usd(round(COACH_PLAN_YEAR / 12))}</span>'
-        f'<span class="pm">{usd(COACH_PLAN_MONTH)}</span><span class="pr-per"> /mo</span></span>'
-        f'<span class="pr-cpa-terms"><span class="py">billed yearly as {usd(COACH_PLAN_YEAR)} · save {saved}% · </span>'
-        '<span class="pm">billed monthly · </span><b>Full</b> for you included</span>'
-        '<span class="pr-slot py" data-slot="coach-cta" data-cycle="year"></span>'
-        '<span class="pr-slot pm" data-slot="coach-cta" data-cycle="month"></span>'
-        f'<a class="pr-cpa-more" href="{COACH_PAGE_HREF}" target="_blank" rel="noopener">See the coach area</a>'
-        f'<span class="pr-cpa-club">More than {seats} clients? '
-        f'<a href="mailto:{SUPPORT_EMAIL}?subject=Coach%20plan%20for%20a%20club">Write to us</a></span>'
-        '</div></section>'
-    )
-
-
 def _coach_teaser(mode: str) -> str:
     """The landing's way to the coach page. Since 2026-11-30 (Artur: "too thin")
     it carries the plan itself: how it works in a line, the price with its
     terms, the four facts as the coach plan draws them, and two ways on."""
     if not COACH_PLAN_PREVIEW:
         return ""
-    if mode == "app":
-        return _coach_app()
     from app.models.user import TIER_COACH, athlete_limit
 
     seats = athlete_limit(TIER_COACH)
@@ -1216,10 +1177,20 @@ def _coach_teaser(mode: str) -> str:
         '<small>/mo</small></span><span class="pr-ct-terms">'
         f'<span class="py">billed yearly as {usd(COACH_PLAN_YEAR)} · save {saved}% · </span>'
         f'<span class="pm">billed monthly · </span><b>Full</b> for you included</span></p>'
-        '<div class="pr-ct-act">'
-        f'<a class="pr-ct-go" href="{COACH_PAGE_HREF}">See the coach area{arrow}</a>'
-        f'<a class="pr-ct-alt" href="{COACH_PLAN_HREF}">Start with your squad</a>'
-        '</div></div>'
+        + (
+            # The app (Artur 2026-12-03, "the coach plan its own card, as on the
+            # landing"): the same card, its button the app's checkout slot.
+            '<div class="pr-ct-act">'
+            '<span class="pr-slot py" data-slot="coach-cta" data-cycle="year"></span>'
+            '<span class="pr-slot pm" data-slot="coach-cta" data-cycle="month"></span>'
+            f'<a class="pr-ct-alt" href="{COACH_PAGE_HREF}" target="_blank" rel="noopener">See the coach area</a>'
+            '</div></div>'
+            if mode == "app" else
+            '<div class="pr-ct-act">'
+            f'<a class="pr-ct-go" href="{COACH_PAGE_HREF}">See the coach area{arrow}</a>'
+            f'<a class="pr-ct-alt" href="{COACH_PLAN_HREF}">Start with your squad</a>'
+            '</div></div>'
+        ) +
         '<div class="pr-ct-art" aria-hidden="true">'
         '<img class="a" src="/media/v3/app-home.webp" alt="" loading="lazy" width="540" height="1169">'
         '<img class="b" src="/media/v3/cam-go.webp" alt="" loading="lazy" width="540" height="1169">'
@@ -1271,7 +1242,9 @@ def render_pricing(mode: str = "landing") -> str:
     # The landing page opens on Yearly (Artur 2026-11-30): a visitor there is
     # choosing a plan, and US$5.75 a month is the price that reads. The app stays
     # on Monthly, where the abandoned yearly checkouts were (see _period_toggle).
-    first = "year" if mode == "landing" else "month"
+    # Since 2026-12-03 the app opens on Yearly too (Artur: "the yearly price by
+    # default, as on the landing").
+    first = "year"
     return (
         f"<style>{PRICING_CSS}</style>"
         f'<div class="pr" data-mode="{mode}" data-period="{first}" data-pick="E,F" data-hide="S">'
@@ -1799,26 +1772,6 @@ PRICING_CSS = """
   .pr-ct-rich .pr-cp-bento{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .pr-ct-rich .pr-cpc{padding:14px 12px 12px}.pr-ct-rich .pr-cpn{font-size:30px}.pr-ct-rich .pr-cpc h4{font-size:13.5px}
   .pr-ct-rich .pr-cpv{transform:scale(.8);transform-origin:0 50%}}
-/* the coach plan in the app: plain, like the rest of the app's price list */
-.pr-cpa{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px 36px;align-items:start;padding:24px;border:1px solid var(--c-line);border-radius:10px;background:var(--c-bg)}
-.pr-cpa-txt{display:flex;flex-direction:column;gap:8px;min-width:0}
-.pr-cpa-eye{margin:0;display:flex;align-items:center;gap:10px;font:500 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--c-ink-faint)}
-.pr-cpa-new{font:italic 600 12px var(--f-body);letter-spacing:0;text-transform:none;color:var(--c-coral-text)}
-.pr-cpa-h{margin:0;font:600 22px/1.25 var(--f-body);color:var(--c-head)}
-.pr-cpa-h span{display:block;font-weight:400;font-size:17px;color:var(--c-ink-soft)}
-.pr-cpa-lede{margin:0;max-width:52ch;font-size:15px;line-height:1.5;color:var(--c-ink-soft)}
-.pr-cpa-facts{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
-.pr-cpa-facts li{padding:8px 0;border-top:1px solid var(--c-line);font-size:14px;color:var(--c-ink)}
-.pr-cpa-facts b{font-weight:600;color:var(--c-head)}
-.pr-cpa-buy{display:flex;flex-direction:column;gap:8px}
-.pr-cpa-buy .pr-amt{font-size:34px}
-.pr-cpa-terms{font-size:13px;color:var(--c-ink-soft)}
-.pr-cpa-terms b{font-weight:600;color:var(--c-head)}
-.pr-cpa-buy .pr-slot{display:block;margin-top:6px}
-.pr-cpa-buy .pr-btn{width:100%}
-.pr-cpa-more{font-weight:600;font-size:14px;color:var(--c-blue-dk)}
-.pr-cpa-club{font-size:12.5px;color:var(--c-ink-faint)}
-.pr-cpa-club a{color:var(--c-ink-soft)}
 /* /coach: only the coach plan, the switch above it */
 .pr-only-cp{gap:18px}
 .pr-only-cp>.pr-period{align-self:center}
@@ -1847,7 +1800,5 @@ PRICING_CSS = """
   .pr-h2{font-size:26px}
   .pr-ask{flex-direction:column;align-items:stretch}
   .pr-research>div{grid-template-columns:1fr}
-  .pr-cpa{grid-template-columns:minmax(0,1fr);padding:18px 16px}
-  .pr-cpa-facts{grid-template-columns:minmax(0,1fr)}
 }
 """

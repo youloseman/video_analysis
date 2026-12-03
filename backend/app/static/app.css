@@ -5006,3 +5006,9 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
   #adThen .dthen-ch{margin:0}
 }
 @media(max-width:900px){.ad-now{grid-template-columns:minmax(0,1fr);padding:12px}}
+/* The coach plan's card in the app is the landing's (pricing._coach_teaser):
+   a dark card on purpose, the one plan that is not the athlete's. */
+#pricingHost button.pr-ct-go{border:0;cursor:pointer;font-family:var(--f-body)}
+#pricingHost .pr-ct-go{text-decoration:none}
+#pricingHost .pr-ct-cur{display:inline-flex;align-items:center;padding:12px 22px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c-on-media) 35%,transparent);color:var(--c-on-media);font-weight:600;font-size:14px}
+@container (max-width:760px){#pricingHost .pr-ct-act .pr-ct-go{width:100%;justify-content:center}}

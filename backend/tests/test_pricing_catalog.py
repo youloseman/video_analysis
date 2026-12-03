@@ -81,20 +81,20 @@ def test_annual_saving_is_computed_from_the_amounts_not_written_down():
 
 
 def test_the_period_the_block_opens_on():
-    """In the app the block opens on Monthly: yearly was the default there and its
-    checkouts were abandoned (3 paid of 25 opened, to 2026-10-28, against 4 of 6
-    monthly). The landing page opens on Yearly (Artur 2026-11-30). Both periods
-    stay in the markup, and the SPA's own memory of the period starts monthly."""
-    html = pricing.render_pricing("app")
-    assert 'class="pr" data-mode="app" data-period="month"' in html
-    assert 'data-per="month" aria-pressed="true"' in html
-    assert 'data-per="year" aria-pressed="false"' in html
-    html = pricing.render_pricing("landing")
-    assert 'class="pr" data-mode="landing" data-period="year"' in html
-    assert 'data-per="year" aria-pressed="true"' in html
-    assert 'data-per="month" aria-pressed="false"' in html
+    """Both blocks open on Yearly: the landing since 2026-11-30, the app since
+    2026-12-03 (Artur: "the yearly price by default, as on the landing"; the
+    app had opened on Monthly after 3 of 25 yearly checkouts were paid, to
+    2026-10-28). Both periods stay in the markup. The SPA's billPeriod (which the
+    report's upgrade cards read) still starts monthly; the price list shows
+    yearly until the reader presses the switch."""
+    for mode in ("app", "landing"):
+        html = pricing.render_pricing(mode)
+        assert f'class="pr" data-mode="{mode}" data-period="year"' in html
+        assert 'data-per="year" aria-pressed="true"' in html
+        assert 'data-per="month" aria-pressed="false"' in html
     spa = (Path(__file__).resolve().parents[1] / "app" / "static" / "index.html").read_text(encoding="utf-8")
-    assert "let billPeriod='monthly';" in spa
+    assert "let billPeriod='monthly';" in spa and "let billPicked=false;" in spa
+    assert "const per = !billPicked || billPeriod==='yearly' ? 'year' : 'month';" in spa
 
 
 def test_the_yearly_note_carries_the_same_saving_as_the_badge():
