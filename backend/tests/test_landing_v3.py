@@ -304,7 +304,7 @@ def test_the_coach_plan_panel_is_a_landing_preview_and_reads_the_code():
 
     land, app_ = pricing.render_pricing("landing"), pricing.render_pricing("app")
     assert 'id="pr-coachplan"' in land and 'id="pr-coachplan"' in app_
-    app_card = app_[app_.index('id="pr-coachplan"'):app_.index('class="pr-coach"')]
+    app_card = app_[app_.index('id="pr-coachplan"'):app_.index('class="pr-hx"')]
     assert '<div class="pr-ct pr-ct-rich" id="pr-coachplan">' in app_  # the landing's card, not a plain one
     assert 'data-slot="coach-cta" data-cycle="year"' in app_card and 'data-slot="coach-cta" data-cycle="month"' in app_card
     assert pricing.usd(pricing.COACH_PLAN_MONTH) in app_card and pricing.usd(pricing.COACH_PLAN_YEAR) in app_card
