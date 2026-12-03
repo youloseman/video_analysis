@@ -75,9 +75,13 @@ def test_a_dark_app_prints_in_the_light_values():
     assert "addEventListener('beforeprint'" in SPA and "addEventListener('afterprint'" in SPA
 
 
-def test_while_it_is_tested_only_an_admin_gets_the_switch():
+def test_dark_is_the_default_and_everyone_has_the_switch():
+    """2026-12-03 (Artur: "Включай тёмную тему по умолчанию"): no stored choice
+    means dark; only an explicit 'light' from the switch stays light."""
+    head = SPA[: SPA.index("</head>")]
+    assert "if (t === 'light') return;" in head and "if (t !== 'dark') return;" not in head
     assert 'id="navTheme" class="navlink hidden"' in SPA
-    assert "const THEME_FOR_ALL=false;" in SPA
+    assert "const THEME_FOR_ALL=true;" in SPA
     assert "function themeAllowed(){ return THEME_FOR_ALL || !!(auth && auth.tier==='admin'); }" in SPA
     assert "if(themeAllowed()) site.push(" in SPA
     assert "applyThemeGate();" in SPA

@@ -73,6 +73,6 @@ def test_the_coach_items_and_the_switch_are_gated_as_in_the_app():
 def test_the_chosen_theme_is_on_html_before_the_tokens_paint(client, path):
     html = client.get(path).text
     head = html[:html.index("</head>")]
-    assert "localStorage.getItem('flapp_theme')==='dark'" in head
+    assert "t=localStorage.getItem('flapp_theme')" in head and "if(t!=='light')" in head
     assert head.index("flapp_theme") < head.index('href="/tokens.css"')
     assert 'id="acadTheme"' in html

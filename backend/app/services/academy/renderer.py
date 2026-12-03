@@ -788,17 +788,17 @@ _NAV_JS = (
     "document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.body.classList.contains('nav-open'))c();});}"
 )
 
-# Dark is admin-only while Artur tests it, as in the app (index.html
-# THEME_FOR_ALL; a test keeps the two equal).
-THEME_FOR_ALL = False
+# Dark is the default and everyone has the switch, as in the app (index.html
+# THEME_FOR_ALL; a test keeps the two equal). 2026-12-03.
+THEME_FOR_ALL = True
 
-# The theme this device chose, on <html> before tokens.css paints -- the same
-# script as the app's <head>, so a dark reader never flashes white here.
+# The theme on <html> before tokens.css paints -- the same rule as the app's
+# <head>: dark unless this device chose light, so nothing flashes white here.
 _THEME_HEAD = (
     '<meta name="color-scheme" content="light">'
-    "<script>try{if(localStorage.getItem('flapp_theme')==='dark'){"
-    "document.documentElement.setAttribute('data-theme','dark');"
-    "document.querySelector('meta[name=\"color-scheme\"]').setAttribute('content','dark');}}catch(e){}</script>"
+    "<script>var t=null;try{t=localStorage.getItem('flapp_theme');}catch(e){}"
+    "if(t!=='light'){document.documentElement.setAttribute('data-theme','dark');"
+    "document.querySelector('meta[name=\"color-scheme\"]').setAttribute('content','dark');}</script>"
 )
 
 # Account box: mirror the app's renderAuth on these static pages. Anonymous

@@ -193,8 +193,8 @@ footer{border-top:1px solid var(--line);padding-block:28px 56px;font-size:13px;c
   <h2>Пять поверхностей</h2>
   <p class="lead">У Flapp один бренд и пять мест, где он живёт. У каждого свой набор цветов, но шрифты, знак, коралловая кнопка и смысл статусов везде одни.</p>
   <div class="cols">
-    <div class="box"><span class="tag">По умолчанию</span><h4>Приложение, светлая</h4><p>Тёплый фон #F6F5F2, белые карточки, тонкие линии. Это то, что видит каждый пользователь. Значения: <code>tokens.css :root</code>.</p></div>
-    <div class="box"><span class="tag">Выбор, админ</span><h4>Приложение, тёмная</h4><p>Приложение в одежде лендинга: фон #08090C, карточка #101318. Пока только у админа (<code>THEME_FOR_ALL=false</code>), план: сделать по умолчанию через несколько дней после лендинга. Значения: <code>:root[data-theme="dark"]</code>.</p></div>
+    <div class="box"><span class="tag">Выбор в меню</span><h4>Приложение, светлая</h4><p>Тёплый фон #F6F5F2, белые карточки, тонкие линии. Остаётся у того, кто выбрал Light theme в меню (<code>flapp_theme='light'</code>). Значения: <code>tokens.css :root</code>.</p></div>
+    <div class="box"><span class="tag">По умолчанию с 12-03</span><h4>Приложение, тёмная</h4><p>Приложение в одежде лендинга: фон #08090C, карточка #101318. Открывается у всех, если не выбрана светлая (приложение и Academy, <code>THEME_FOR_ALL=true</code>). Значения: <code>:root[data-theme="dark"]</code>.</p></div>
     <div class="box"><span class="tag">Всегда тёмный</span><h4>Лендинг v3</h4><p><code>/</code>, <code>/run</code>, <code>/coach</code>, <code>/how-it-works</code>, <code>/research</code>. Свои токены <code>--l-*</code>, один цвет на роль. Темы нет.</p></div>
     <div class="box"><span class="tag">Всегда белая</span><h4>Бумага</h4><p>PDF-отчёт и печать: чёрное на белом при любой теме экрана (<code>--print-*</code>, <code>report_pdf.py</code>). Тёмная тема при печати снимается.</p></div>
     <div class="box"><span class="tag">Одинаково везде</span><h4>Поверх видео и карточка «Поделиться»</h4><p>Скелет, подписи углов и share card не зависят от темы: <code>--ov-*</code>, <code>--card-*</code>. Оверлей видео рисует сервер (<code>overlay_style.py</code>, шрифт DejaVu).</p></div>
@@ -226,7 +226,7 @@ footer{border-top:1px solid var(--line);padding-block:28px 56px;font-size:13px;c
   <h2>Цвет приложения</h2>
   <p class="lead">Один акцент и одна кнопка действия. Синий ведёт по навигации, данным и ссылкам. Коралловый значит действие: одна залитая кнопка на экран (Analyze, Unlock, Choose a plan), больше коралловым ничего не заливается. Navy носит выбранное значение и бренд-полосу.</p>
 
-  <h3>Светлая (по умолчанию)</h3>
+  <h3>Светлая (по выбору)</h3>
   <div class="chips">
     <div class="chip" data-tok="--c-ground" data-set="light" data-hex="#F6F5F2"><div class="c" style="background:#F6F5F2"></div><div class="t"><b>Фон страницы</b><span>--c-ground #F6F5F2</span></div></div>
     <div class="chip" data-tok="--c-bg" data-set="light" data-hex="#FFFFFF"><div class="c" style="background:#FFFFFF"></div><div class="t"><b>Карточка</b><span>--c-bg #FFFFFF</span></div></div>
@@ -245,7 +245,7 @@ footer{border-top:1px solid var(--line);padding-block:28px 56px;font-size:13px;c
     <div class="chip" data-tok="--c-media-bg" data-set="light" data-hex="#0E1116"><div class="c" style="background:#0E1116"></div><div class="t"><b>Фон под видео</b><span>--c-media-bg #0E1116</span></div></div>
   </div>
 
-  <h3>Тёмная</h3>
+  <h3>Тёмная (по умолчанию)</h3>
   <div class="chips dark darkbox">
     <div class="chip" data-tok="--c-ground" data-set="dark" data-hex="#08090C"><div class="c" style="background:#08090C"></div><div class="t"><b>Фон страницы</b><span>--c-ground #08090C</span></div></div>
     <div class="chip" data-tok="--c-bg" data-set="dark" data-hex="#101318"><div class="c" style="background:#101318"></div><div class="t"><b>Карточка</b><span>--c-bg #101318</span></div></div>
@@ -265,7 +265,7 @@ footer{border-top:1px solid var(--line);padding-block:28px 56px;font-size:13px;c
     <li><b>Выбранное значение на тёмной</b> заливается сланцем #465060, а не синим: синий на каждом переключателе читался вторым акцентом (ревью Артура 12-02).</li>
     <li><b>Что не меняется с темой:</b> navy-полоса и плитка знака, всё поверх видео, карточка «Поделиться», бумага.</li>
     <li><b>На тёмном один красный и один белый</b> (2026-12-03): всё красное, что читается как текст или знак, это #FF6B57, в приложении и на лендинге. Отдельно только заливка #E0524C, на ней белые цифры. Весь светлый текст на тёмном #F2F4F7. Новый оттенок красного или белого не заводить.</li>
-    <li><b>Тема включается атрибутом</b> <code>data-theme="dark"</code> по выбору читателя, никогда по <code>prefers-color-scheme</code> (это проверяет тест).</li>
+    <li><b>Тема включается атрибутом</b> <code>data-theme="dark"</code>: по умолчанию тёмная, светлая только по выбору читателя, никогда по <code>prefers-color-scheme</code> (это проверяет тест). Любой новый экран проверяется в обеих темах, тёмная первой.</li>
     <li><b>В app.css нет ни одного hex</b>, только <code>var(--…)</code> (тест <code>test_app_css_has_no_raw_colours</code>). Новый цвет появляется сначала в <code>tokens.css</code>, в обоих наборах.</li>
   </ul>
 </section>

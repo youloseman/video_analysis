@@ -16,13 +16,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Flapp">
 <script>
-  // The theme the reader chose (flapp_theme: 'dark' | 'light'), put on <html>
-  // before the stylesheet paints, so a dark app never flashes white on load.
-  // Light is the default; the switch is in the menu (setTheme, further down).
+  // The theme, put on <html> before the stylesheet paints, so the app never
+  // flashes white on load. Dark is the default since 2026-12-03 (Artur:
+  // "Включай тёмную тему по умолчанию"); only a reader who chose light in the
+  // menu (flapp_theme = 'light', setTheme further down) stays light.
   (function () {
     var t = null;
     try { t = localStorage.getItem('flapp_theme'); } catch (e) {}
-    if (t !== 'dark') return;
+    if (t === 'light') return;
     document.documentElement.setAttribute('data-theme', 'dark');
     var cs = document.querySelector('meta[name="color-scheme"]');
     if (cs) cs.setAttribute('content', 'dark');
@@ -2378,11 +2379,11 @@ function setTheme(theme, src){
   window.dispatchEvent(new Event('resize'));
 }
 function toggleTheme(src){ setTheme(currentTheme()==='dark'?'light':'dark', src); }
-/* Dark is admin-only while it is tested (Artur 2026-12-01: "for a few days,
-   then the landing and dark by default"). Flip THEME_FOR_ALL to give everyone
-   the switch. A signed-in reader who is not allowed it and still carries a
-   stored 'dark' (a shared device, a test) is put back on light, quietly. */
-const THEME_FOR_ALL=false;
+/* Everyone has the switch and dark is the default (2026-12-03, after a few
+   days admin-only from 2026-12-01). The gate stays so the switch can be taken
+   back to admins in one line: with THEME_FOR_ALL false, a signed-in reader who
+   is not an admin is put back on light, quietly. */
+const THEME_FOR_ALL=true;
 function themeAllowed(){ return THEME_FOR_ALL || !!(auth && auth.tier==='admin'); }
 function applyThemeGate(){
   const nav=document.getElementById('navTheme'); if(nav) nav.classList.toggle('hidden', !themeAllowed());
