@@ -460,5 +460,9 @@ def test_the_engine_is_wired_where_things_happen():
     assert "background.add_task(lifecycle.on_sale, sale)" in (app / "api" / "billing.py").read_text(encoding="utf-8")
     main = (app / "main.py").read_text(encoding="utf-8")
     assert main.count("_lifecycle_failure(job)") == 2 and '@app.post("/unsubscribe"' in main
-    assert "await lifecycle.tick(db)" in (app / "services" / "tier_grants.py").read_text(encoding="utf-8")
+    sweeper = (app / "services" / "tier_grants.py").read_text(encoding="utf-8")
+    assert "await lifecycle.tick(db)" in sweeper
+    # Every half hour (Artur, 2026-12-03), inside a loop that turns every ten minutes.
+    assert L.SWEEP_EVERY_S == 30 * 60
+    assert "if time.monotonic() - letters_at >= lifecycle.SWEEP_EVERY_S:" in sweeper
     assert STATE_SENT == "sent"

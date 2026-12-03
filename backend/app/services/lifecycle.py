@@ -7,7 +7,7 @@ a letter is a rule here -- who it is for, when, and what makes it moot.
 How a letter comes to be sent:
 
 * something happens (a sign-up, a failed analysis, a payment) and the code that
-  saw it calls ``queue``; or the ten-minute sweep finds an account in a state a
+  saw it calls ``queue``; or the half-hourly sweep finds an account in a state a
   rule answers (three days without a clip, a week after the only report);
 * the row waits in ``lifecycle_mail`` until it is due;
 * at that moment the rule is asked AGAIN. An athlete who uploaded a clip during
@@ -81,6 +81,11 @@ DAY_MS = 24 * HOUR_MS
 
 HELP = "help"      # no price in it: how to film, what went wrong, "tell us"
 OFFER = "offer"    # news, a nudge back, anything with a price
+
+# How often the sweep runs (services/tier_grants.grant_sweeper_loop). Half an
+# hour (Artur, 2026-12-03): the welcome is due fifteen minutes after a sign-up,
+# so it lands fifteen to forty-five minutes after it.
+SWEEP_EVERY_S = 30 * 60
 
 # ---- the guards, as numbers -------------------------------------------------
 SPACING_MS = 3 * DAY_MS             # between two letters nobody asked for
@@ -674,7 +679,7 @@ async def _entry_wave(db: AsyncSession, now: int) -> int:
     queued = 0
     for user, kind in await _base_candidates(db):
         if LETTERS[kind].cls == OFFER and not newsletter.is_recipient(user):
-            # Written down, so the account is not weighed again every ten minutes.
+            # Written down, so the account is not weighed again every sweep.
             db.add(LifecycleMail(
                 user_id=user.id, kind=kind, ref="", created_at_ms=now, due_at_ms=now,
                 state=STATE_SKIPPED, note="left the offers box empty",
@@ -772,7 +777,7 @@ async def _send_due(db: AsyncSession, now: int, *, dry: bool) -> int:
 
 
 async def tick(db: AsyncSession, now: int | None = None) -> dict[str, int]:
-    """One sweep. Safe to run every few minutes."""
+    """One sweep. Run every ``SWEEP_EVERY_S`` by the grant sweeper; safe to run more often."""
     current = mode()
     if current == "off":
         return {}

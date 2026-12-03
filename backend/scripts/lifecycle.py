@@ -13,7 +13,7 @@
     # what the engine would do right now on this database (sends nothing)
     python scripts/lifecycle.py --plan
 
-The engine itself runs inside the app every ten minutes (services/lifecycle.py,
+The engine itself runs inside the app every half hour (services/lifecycle.py,
 from the grant sweeper) and is switched by LIFECYCLE_MAIL=off|dry|on.
 """
 

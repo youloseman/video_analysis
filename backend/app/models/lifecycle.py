@@ -3,7 +3,7 @@
 One row is one letter for one person: queued when something happens (a sign-up,
 a failed analysis, a payment) or when a scan finds the account in a state the
 customer-journey map answers, and kept after it is sent. The unique key is what
-makes the engine safe to run every ten minutes and after every restart: the
+makes the engine safe to run every half hour and after every restart: the
 same letter cannot be queued, or sent, twice.
 """
 

@@ -26,6 +26,7 @@ it back. Three rules hold it together:
 from __future__ import annotations
 
 import asyncio
+import time
 from datetime import datetime, timedelta, timezone
 
 import structlog
@@ -193,21 +194,26 @@ async def grant_sweeper_loop() -> None:
     from app.services import lifecycle
     from app.services.plan_lapse import send_lapse_emails
 
+    letters_at = 0.0     # monotonic time of the last lifecycle pass
     while True:
         try:
             await asyncio.sleep(SWEEP_INTERVAL_S)
             async with SessionLocal() as db:
                 n = await expire_tier_grants(db)
                 mailed = await send_lapse_emails(db)
-            # Its own session and its own failure: a letter that cannot be
-            # rendered must not stop grants expiring.
-            try:
-                async with SessionLocal() as db:
-                    done = await lifecycle.tick(db)
-                if done.get("sent") or done.get("queued"):
-                    logger.info("LIFECYCLE_SWEEP", **done)
-            except Exception as e:  # noqa: BLE001
-                logger.warning("LIFECYCLE_SWEEP_FAILED", err=str(e))
+            # The letters ride this loop at their own, slower pace (every half
+            # hour: Artur, 2026-12-03). Their own session and their own
+            # failure: a letter that cannot be rendered must not stop grants
+            # expiring.
+            if time.monotonic() - letters_at >= lifecycle.SWEEP_EVERY_S:
+                letters_at = time.monotonic()
+                try:
+                    async with SessionLocal() as db:
+                        done = await lifecycle.tick(db)
+                    if done.get("sent") or done.get("queued"):
+                        logger.info("LIFECYCLE_SWEEP", **done)
+                except Exception as e:  # noqa: BLE001
+                    logger.warning("LIFECYCLE_SWEEP_FAILED", err=str(e))
             if n:
                 logger.info("TIER_GRANTS_SWEPT", expired=n)
             if mailed:
