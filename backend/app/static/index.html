@@ -4118,6 +4118,52 @@ function announce(text){ // SR live region: only meaningful transitions, never p
   $('#srStage').textContent=text;
 }
 
+/* A clip upload that drops is sent again before the athlete sees an error.
+   PostHog, Aug to Dec 2026: "Network error during upload" was the most common
+   failure (29 times, 13 people), phones on a link that broke mid-file; 11 of
+   the 13 tapped Try again and it went through, and 4 of them bought. So the
+   tap is made for them: UPLOAD_TRIES sends with a short pause between.
+   Only a drop BEFORE the last byte left is sent again: once the whole file is
+   out, the server may have started the job and only its answer was lost, and
+   a second send would count a second analysis. */
+const UPLOAD_TRIES=3, UPLOAD_PAUSE_MS=[2000,5000];
+function postUpload(url, fd, onProgress, onLoad){
+  let tryNo=1;
+  const send=()=>{
+    const xhr=new XMLHttpRequest();
+    state.xhr=xhr;
+    let sent=0, total=0;
+    xhr.open('POST',url);
+    // Send the bearer token so a signed-in user is analysed on their own tier
+    // (admin/paid). Without this the request is anonymous and always free-gated.
+    const tok=getToken(); if(tok) xhr.setRequestHeader('Authorization','Bearer '+tok);
+    xhr.upload.onprogress=e=>{
+      if(!e.lengthComputable) return;
+      sent=e.loaded; total=e.total;
+      onProgress(e);
+    };
+    xhr.onerror=()=>{
+      if(state.xhr!==xhr) return;            // cancelled under it
+      state.xhr=null;
+      const whole=total>0 && sent>=total;
+      if(tryNo<UPLOAD_TRIES && !whole){
+        const pause=UPLOAD_PAUSE_MS[tryNo-1]||5000;
+        tryNo++;
+        track('upload_retried',{mode:state.mode, sport:state.sport, try:tryNo,
+          at_pct: total ? Math.round(100*sent/total) : null});
+        stage(`The connection dropped. Sending again (${tryNo} of ${UPLOAD_TRIES})…`);
+        announce('Connection dropped, sending again');
+        state.uploadRetry=setTimeout(()=>{ state.uploadRetry=null; setFill(0); send(); }, pause);
+        return;
+      }
+      fail('Network error during upload. Check your connection and try again.',{keepFile:true,status:0});
+    };
+    xhr.onload=()=>{ state.xhr=null; onLoad(xhr); };
+    xhr.send(fd);
+  };
+  send();
+}
+
 function analyze(){
   if(state.mode==='photo') return analyzePhoto();
   // The top of the funnel that matters: uploads started, against uploads that
@@ -4155,14 +4201,7 @@ function analyze(){
   setFill(0);
   stage('Uploading…');
 
-  const xhr=new XMLHttpRequest();
-  state.xhr=xhr;
-  xhr.open('POST','/analyze');
-  // Send the bearer token so a signed-in user is analysed on their own tier
-  // (admin/paid). Without this the request is anonymous and always free-gated.
-  const _tok=getToken(); if(_tok) xhr.setRequestHeader('Authorization','Bearer '+_tok);
-  xhr.upload.onprogress=e=>{
-    if(!e.lengthComputable) return;
+  postUpload('/analyze', fd, e=>{
     const pct=Math.round(e.loaded/e.total*100);
     setFill(pct);
     pbar.setAttribute('aria-valuenow',String(pct));
@@ -4171,10 +4210,7 @@ function analyze(){
     if(pct>=25 && pct<50) announce('Upload 25%');
     else if(pct>=50 && pct<75) announce('Upload 50%');
     else if(pct>=75 && pct<100) announce('Upload 75%');
-  };
-  xhr.onerror=()=>fail('Network error during upload. Check your connection and try again.',{keepFile:true,status:0});
-  xhr.onload=()=>{
-    state.xhr=null;
+  }, xhr=>{
     const limit=xhr.getResponseHeader('X-RateLimit-Limit'), rem=xhr.getResponseHeader('X-RateLimit-Remaining');
     if(limit!=null && rem!=null) quotaSave(+limit,+rem);
     let j={}; try{ j=JSON.parse(xhr.responseText); }catch(e){}
@@ -4187,8 +4223,7 @@ function analyze(){
     jobTokenSave(j.job_id, j.job_token);
     setUrl('#job='+state.jobId);
     startPolling();
-  };
-  xhr.send(fd);
+  });
 }
 
 /* Two clips, one job, one verdict. Shares the whole upload/poll path with
@@ -4222,21 +4257,13 @@ function analyzePair(){
   setFill(0);
   stage('Uploading two clips…');
 
-  const xhr=new XMLHttpRequest();
-  state.xhr=xhr;
-  xhr.open('POST','/analyze-pair');
-  const _tok=getToken(); if(_tok) xhr.setRequestHeader('Authorization','Bearer '+_tok);
-  xhr.upload.onprogress=e=>{
-    if(!e.lengthComputable) return;
+  postUpload('/analyze-pair', fd, e=>{
     const pct=Math.round(e.loaded/e.total*100);
     setFill(pct);
     pbar.setAttribute('aria-valuenow',String(pct));
     if(e.loaded>=e.total) stage('Uploads received. Starting the session…');
     else stage(`Uploading… <b>${fmtSize(e.loaded)}</b> of <b>${fmtSize(e.total)}</b>`);
-  };
-  xhr.onerror=()=>fail('Network error during upload. Check your connection and try again.',{keepFile:true,status:0});
-  xhr.onload=()=>{
-    state.xhr=null;
+  }, xhr=>{
     const limit=xhr.getResponseHeader('X-RateLimit-Limit'), rem=xhr.getResponseHeader('X-RateLimit-Remaining');
     if(limit!=null && rem!=null) quotaSave(+limit,+rem);
     let j={}; try{ j=JSON.parse(xhr.responseText); }catch(e){}
@@ -4248,8 +4275,7 @@ function analyzePair(){
     jobTokenSave(j.job_id, j.job_token);
     setUrl('#job='+state.jobId);
     startPolling();
-  };
-  xhr.send(fd);
+  });
 }
 
 /* Job capability token. The job id lives in the URL fragment, so it is not a
@@ -4402,6 +4428,7 @@ async function pollOnce(){
 
 function cancelRun(){
   if(state.xhr){ try{state.xhr.abort();}catch(e){} state.xhr=null; }
+  clearTimeout(state.uploadRetry); state.uploadRetry=null;   // a resend waiting out its pause
   clearInterval(state.polling);
   setUrl(location.pathname+location.search);
   setState('upload',{focus:'#uploaderTitle'});
