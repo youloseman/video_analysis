@@ -9744,10 +9744,6 @@ function retryPlans(){ PLANS_ERR=false; renderPricing(); }
    Monthly is the default (see pricing._period_toggle): yearly checkouts were
    opened and abandoned, 3 paid of 25, against 4 of 6 monthly. */
 let billPeriod='monthly';   // 'monthly' | 'yearly'
-/* The price list itself opens on Yearly, as on the landing (Artur 2026-12-03),
-   until the reader presses the switch; billPeriod above still drives the
-   report's upgrade cards. */
-let billPicked=false;
 /* The order bump on Enthusiast: an Expert Review added to the subscription's
    first invoice at the catalogue's bump price. */
 let reviewBump=false;
@@ -9812,14 +9808,14 @@ function prCoachFill(root){
   fill('notes-sub', credits>0
     ? 'Your plan already includes a full Expert Review, the complete version of these notes. Use that first'
     : (re ? `Then: a full review of your next clip, US${esc(re.display)}` : ''));
-  // The Coach plan (pricing._coach_app): checkout when its Stripe price is set,
-  // otherwise a mail to us (the plan is still granted by hand).
+  // The Coach plan (pricing._coach_plan_app): checkout when its Stripe price is
+  // set; while it is not, the plan is granted by hand, so a mail to us.
   const cp=PLANS.coach_plan||{};
-  root.querySelectorAll('[data-slot="coach-cta"]').forEach(el=>{
-    const pr=cp[el.dataset.cycle]||{};
-    el.innerHTML = auth&&auth.tier==='coach' ? '<span class="pr-ct-cur">Your current plan</span>'
-      : pr.available ? `<button class="pr-ct-go" type="button" onclick="startCheckout('${esc(pr.plan)}')">Start with your squad</button>`
-      : '<a class="pr-ct-go" href="mailto:support@getflapp.com?subject=Flapp%20Coach">Ask for the coach plan</a>';
+  root.querySelectorAll('[data-slot="coachplan-cta"]').forEach(el=>{
+    const plan=el.dataset.plan;
+    el.innerHTML = auth&&auth.tier==='coach' ? '<button class="pr-btn-s" type="button" onclick="openPortal()">Your current plan · manage</button>'
+      : cp[plan] ? `<button class="pr-btn-s" type="button" onclick="startCheckout('${esc(plan)}')">Start with your squad</button>`
+      : '<a class="pr-btn-s" href="mailto:support@getflapp.com?subject=Flapp%20Coach">Ask for the coach plan</a>';
   });
   // Under the Expert Review price (pricing.SAMPLE_LINK_TEXT, the landing's words).
   fill('sample', '<a href="#" onclick="event.preventDefault();openSampleReport()">See a sample review</a>');
@@ -9840,7 +9836,7 @@ function drawPricing(){
   host.innerHTML=PLANS.html||'';
   const root=host.querySelector('.pr');
   if(!root) return;
-  const per = !billPicked || billPeriod==='yearly' ? 'year' : 'month';
+  const per = billPeriod==='monthly' ? 'month' : 'year';
   root.dataset.period=per;
   root.querySelectorAll('[data-per]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.per===per)));
   const cards=PLANS.cards||[];
@@ -9850,12 +9846,7 @@ function drawPricing(){
   });
   root.querySelectorAll('[data-slot="bump"]').forEach(slot=>{ slot.innerHTML=prBumpHtml(); });
   prCoachFill(root);
-  // As on the landing: where the table shows, the period switch sits in its
-  // empty first cell instead of a row of its own above it.
-  const sw=root.querySelector(':scope > .pr-period'), cell=root.querySelector('.pr-desk .pr-what');
-  if(sw&&cell&&host.clientWidth>=861){ cell.textContent=''; cell.appendChild(sw); }
 }
-addEventListener('resize', ()=>{ clearTimeout(drawPricing.t); drawPricing.t=setTimeout(()=>{ if(!$('#pricing').classList.contains('hidden')) drawPricing(); }, 200); });
 /* To the uploader, not to sign-up: "Start free" on the Starter card opens the
    register form, and a visitor who has seen nothing yet should see the product. */
 function pricingFreeGo(){
@@ -15022,7 +15013,7 @@ $('#swBack').addEventListener('click',()=>{ if(document.body.dataset.state==='sw
 // The block's period toggle is inline in its markup; this only remembers it.
 $('#pricingHost').addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-per]');
-  if(b){ billPeriod = b.dataset.per==='month' ? 'monthly' : 'yearly'; billPicked=true; }
+  if(b) billPeriod = b.dataset.per==='month' ? 'monthly' : 'yearly';
 });
 $('#delAccountBtn').addEventListener('click',deleteAccount);
 $('#wordmark').addEventListener('click',()=>reset());

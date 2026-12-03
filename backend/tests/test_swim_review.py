@@ -206,21 +206,14 @@ def test_the_price_list_sells_swimming_on_its_own_marked_new():
     from app.services import pricing
 
     app_html, landing = pricing.render_pricing("app"), pricing.render_pricing("landing")
-    band = landing[landing.index('<section class="pr-swim"'):]
-    band = band[:band.index("</section>")]
-    assert '<span class="pr-swnew">New</span>' in band
-    assert "Not part of a plan" in band
-    assert "US$12" in band
-    # A subscriber is told why a swim clip is charged, and what Full saves.
-    assert "Full members" in band and "US$29" in band
-    # The app (2026-12-03, Artur: the swim cards repeated the review cards) sells
-    # swimming inside the one advice block: a swim button on each card, its terms
-    # in one line marked new, and no second band.
-    assert '<section class="pr-swim"' not in app_html
-    hx = app_html[app_html.index('<section class="pr-hx"'):]
-    hx = hx[:hx.index("</section>")]
-    assert hx.count('onclick="openSwim()"') == 2
-    assert '<span class="pr-swnew">New</span> Swim:' in hx and "Not part of a plan" in hx
+    for html in (app_html, landing):
+        band = html[html.index('<section class="pr-swim"'):]
+        band = band[:band.index("</section>")]
+        assert '<span class="pr-swnew">New</span>' in band
+        assert "Not part of a plan" in band
+        assert "US$12" in band
+        # A subscriber is told why a swim clip is charged, and what Full saves.
+        assert "Full members" in band and "US$29" in band
     # The app opens the swim screen in place; the landing opens the guest order form.
     assert 'onclick="openSwim()"' in app_html
     assert 'data-guest-order="notes" data-guest-sport="swim"' in landing
