@@ -1772,7 +1772,15 @@
         </button>
       </div>
       <div id="hdFilmNotes"></div>
-      <div>
+      <!-- The overlay video(s) of a saved report, fetched on open through a
+           media token (the file outlives the job on the volume; the <video>
+           tag has no header to send, so the token rides in its URL). While
+           the clip is kept the player stands here, beside Findings, and the
+           still frame steps aside (.has-overlay): the two showed the same
+           skeleton twice (Artur, 2026-12-03). Once the clip is gone, or for a
+           photo, the frame is what is left. -->
+      <div id="hdVideos"></div>
+      <div class="hd-still">
         <div class="videoframe" id="hdImgWrap">
           <!-- background-color (not the `background` shorthand) so .kf-wait can
                paint its loading shimmer over it -->
@@ -1790,10 +1798,6 @@
         <div id="hdFindingsBody"></div>
       </div>
     </div>
-    <!-- The overlay video(s) of a saved report, fetched on open through a
-         media token (the file outlives the job on the volume; the <video>
-         tag has no header to send, so the token rides in its URL). -->
-    <div id="hdVideos"></div>
     <!-- A two-sided session, as the cabinet remembers it: what was merged,
          what was not, and the knee's provenance. -->
     <div id="hdBilateral"></div>
@@ -14990,13 +14994,17 @@ async function putLinkedNote(e, note){
 function renderHistoryVideos(e){
   const host=$('#hdVideos'); if(!host) return;
   host.innerHTML='';
+  // With a player on the page the still frame steps aside (see the markup).
+  const top=host.closest('.result-top');
+  if(top) top.classList.remove('has-overlay');
   if(!e || e.kind!=='video' || !e.jobId || e.access!=='full' || !auth) return;
   const show=ovs=>{
     if(!state.histOpen || state.histOpen.id!==e.id) return;
     const sides=ovs.single ? [['single',ovs.single]] : ['left','right'].filter(k=>ovs[k]).map(k=>[k,ovs[k]]);
     if(!sides.length) return;
     const api=window.FLAPP_API_BASE||'';
-    host.innerHTML=`<div class="bil u-mt-4"><div class="bil-h"><b>Annotated overlay</b>
+    if(top) top.classList.add('has-overlay');
+    host.innerHTML=`<div class="bil"><div class="bil-h"><b>Annotated overlay</b>
         <span class="bil-flag bil-ok">from your clip${sides.length>1?'s':''}</span></div>
       <div class="bil-vids${sides.length===1?' bil-vids-one':''}">${sides.map(([k,url])=>`<div class="bil-vid">
         <div class="bil-vid-player" data-side="${k}"><video src="${api}${url}" controls playsinline preload="metadata" aria-label="${k==='single'?'':k+' side '}annotated overlay"></video></div>

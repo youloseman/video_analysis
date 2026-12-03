@@ -2334,7 +2334,13 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 #historyDetail .result-top{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
 #historyDetail .result-top > .scorecard,#historyDetail .result-top > #hdFilmNotes{grid-column:1/-1}
 #historyDetail .result-top > #hdFindings{grid-column:2;margin-top:0}
-#historyDetail .result-top:has(#hdImgWrap.hidden) > #hdFindings{grid-column:1/-1}
+#historyDetail .result-top:not(.has-overlay):has(#hdImgWrap.hidden) > #hdFindings{grid-column:1/-1}
+/* A saved clip that still has its overlay: the player takes the frame's place
+   beside Findings. On paper the frame comes back, a video prints as a blank. */
+.result-top > #hdVideos:empty{display:none}
+.result-top > #hdVideos .bil{margin-top:0}
+.result-top.has-overlay > .hd-still{display:none}
+@media print{.result-top.has-overlay > .hd-still{display:block}.result-top.has-overlay > #hdVideos{display:none}}
 #hdFindings .blockhead{margin-bottom:8px}
 #hdFindings .fd-row{grid-template-columns:minmax(0,1fr) auto}
 #hdFindings .fd-bar{grid-column:1/-1}
@@ -4039,6 +4045,7 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
   .result-top.no-video > #issuesBlock,
   .result-top.pair > #issuesBlock,
   .result-top > #pFindings,
+  .result-top > #hdVideos,
   #historyDetail .result-top > #hdFindings,
   #historyDetail .result-top > #hdFilmNotes{grid-column:1}
   /* The saved report's own two-column rule carries an id; it needs its own reset. */
