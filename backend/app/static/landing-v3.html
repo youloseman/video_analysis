@@ -2323,6 +2323,30 @@ html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;m
 .strip-row figure.has-pov:hover img{transform:none}
 @media(max-width:640px){.pov .pc,.pov .pl,.pov .pr,.pov .pt{display:none}.scs.mob{display:flex}.pbrand{font-size:11px;padding:3px 7px;right:8px;bottom:8px}}
 @media(prefers-reduced-motion:reduce){.pov *,.scs,.pbrand{transition:none!important}}
+/* /run hero (Artur 2026-12-03, "the runner, then the scan, then the overlay"):
+   a line sweeps across him and lights every point the app found as it passes,
+   then the report's skeleton draws and three readings come in. Points and numbers
+   are analyze_photo on this very photo; timings sit in --a / --s0 / --sd. */
+.pscan{position:absolute;top:0;bottom:0;left:var(--x0);width:2px;z-index:2;pointer-events:none;opacity:0;
+  background:var(--l-neon);box-shadow:0 0 10px 1px var(--l-neon),0 0 36px 6px color-mix(in srgb,var(--l-neon) 35%,transparent)}
+.pscan::before{content:"";position:absolute;top:0;bottom:0;right:2px;width:140px;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--l-neon) 14%,transparent))}
+.pov.on .pscan{animation:pscan var(--sd) cubic-bezier(.45,.05,.55,.95) var(--s0) both}
+@keyframes pscan{0%{left:var(--x0);opacity:0}8%{opacity:1}86%{opacity:1}100%{left:var(--x1);opacity:0}}
+.pov .pm{fill:#fff;opacity:0;transform-box:fill-box;transform-origin:center}
+.pov.on .pm{animation:pmark .9s cubic-bezier(.2,1.4,.4,1) calc(var(--a)*1s) both}
+@keyframes pmark{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1.6)}100%{opacity:.5;transform:scale(1)}}
+.pstat{position:absolute;left:50.3%;top:30%;z-index:3;font:600 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:#fff;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.pstat i{position:absolute;left:0;top:0;font-style:normal;opacity:0}
+.pstat .ps-a{color:var(--l-neon)}
+.pov.on .pstat .ps-a{animation:psa var(--sd) linear var(--s0) both}
+.pov.on .pstat .ps-b{animation:psb .5s ease-out calc(var(--s0) + var(--sd)) both}
+@keyframes psa{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@keyframes psb{from{opacity:0;transform:translateY(4px)}to{opacity:.85;transform:none}}
+.open>.hero-mob{transition-delay:2.6s}   /* the readings come after the scan, as on a wide screen */
+@media(max-aspect-ratio:13/10){.open>.hero-mob{top:calc(75vw - 100px);left:12px}.pstat{font-size:10px;top:27%;left:34%}.pstat .ps-b{display:none}}
+@media(prefers-reduced-motion:reduce){.pscan,.pstat .ps-a{display:none}.pov .pm{animation:none!important;opacity:.5}.pov .pstat .ps-b{animation:none!important;opacity:.85}}
+
 
 /* ---------- The closing band: the road, and the real report in a hand ---------- */
 .cta-band.has-photo{background:linear-gradient(180deg,var(--g) 0,transparent 22%,transparent 80%,var(--g)),linear-gradient(90deg,rgba(8,9,12,.94) 0,rgba(8,9,12,.62) 55%,rgba(8,9,12,.3) 100%),url(media/v3/gen-road.webp) 50% 60%/cover no-repeat var(--g);padding:clamp(70px,9vw,120px) 0}

@@ -521,3 +521,17 @@ def test_run_pair_draws_the_trunk_the_app_reads():
     assert "<em>TRUNK LEAN</em><b>0°</b>" in pair and "−0°" not in pair
     css = (STATIC / "landing-v3.html").read_text(encoding="utf-8")
     assert ".pov.on .pvx{opacity:1}" in css
+
+
+def test_run_hero_scans_the_runner_then_reads_him():
+    """Artur 2026-12-03: the /run hero shows the runner, a scan across him, then the
+    app's reading. The points and numbers are analyze_photo on this photo."""
+    run = (STATIC / "landing-run.html").read_text(encoding="utf-8")
+    hero = run[run.index('<section class="open rev"'):run.index('id="outcomes"')]
+    assert 'class="pov hero-pov" data-w="2000" data-h="1493"' in hero
+    assert 'class="pscan"' in hero and hero.count('class="pm"') >= 20
+    for chip in ("<em>TRUNK LEAN</em><b>3°</b>", "<em>HIP ANGLE</em><b>170°</b>", "<em>KNEE ANGLE</em><b>141°</b>"):
+        assert chip in hero
+    css = (STATIC / "landing-v3.html").read_text(encoding="utf-8")
+    assert "@keyframes pscan" in css and ".pov.on .pscan{" in css
+    assert "@media(prefers-reduced-motion:reduce){.pscan" in css
