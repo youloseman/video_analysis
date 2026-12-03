@@ -1,11 +1,11 @@
 ---
-subject: Still stuck on that clip?
+subject: Still stuck on that clip? Four fixes get most of them scored
 kicker: Filming help
-preheader: Four things fix most clips that could not be scored
+preheader: Your report is one good clip away
 ---
-# The framing that works
+# Get your clip scored
 
-Your last clip could not be scored, and there has been no new one since. These four things fix most of them.
+Your last clip could not be scored, so you have not seen what to change yet. These four things fix most of them.
 
 - Film from the side, with the camera at hip height
 - Keep your whole body in the frame, head to feet, for the whole clip
@@ -14,6 +14,6 @@ Your last clip could not be scored, and there has been no new one since. These f
 
 > A clip that could not be scored does not use up your free report
 
-[Analyze another clip]({{app_url}})
+[Try again and get my report]({{app_url}})
 
 If you would like me to look at the clip, reply to this email with it attached.

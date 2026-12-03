@@ -1,11 +1,11 @@
 ---
-subject: What changed in Flapp since your plan ended
+subject: Your reports can tell you more now
 kicker: What is new
 preheader: Questions about your own report, saddle changes in millimeters, the studies behind each range
 ---
-# What changed since your plan ended
+# The report now tells you more about what to change
 
-Your reports are still in your history. A few things around them are different now.
+Your reports are still in your history. Since your plan ended, they got more specific.
 
 - **Ask about your report**: type a question and the answer comes from your own numbers
 - **Saddle changes in millimeters** wherever the report asks for one

@@ -1,11 +1,11 @@
 ---
-subject: Your Expert Review is already paid for
+subject: A coach's eyes on your clip, already paid for
 kicker: Coach review
-preheader: It comes with your plan and has not been used yet
+preheader: Your plan includes an Expert Review that has not been used yet
 ---
-# Your Expert Review is waiting
+# Get a coach's answer on your technique
 
-Your plan includes an Expert Review, and it has not been used. A coach watches one clip of yours and writes back within five days with what to change first.
+Your plan includes an Expert Review, and it has not been used. A coach watches one clip of yours and writes back within five days with what to change first and how to work on it.
 
 ## Pick the clip
 

@@ -1,21 +1,21 @@
 ---
-subject: A week on: film again and see what moved
+subject: A week on: did the change work?
 kicker: Time to film again
-preheader: Your last {{sport_word}} scored {{score}}
+preheader: Your last {{sport_word}} scored {{score}}. One clip shows whether it moved
 ---
-# Your last {{sport_word}} scored {{score}}
+# Did the change work?
 
-That was a week ago.
+A week ago your {{sport_word}} scored {{score}}.
 
 {{finding_line}}
 
-Film a second clip from the same side and Flapp compares it with the first.
+If you worked on it, a second clip shows whether it moved: the new score, and which angles changed.
 
 ## Film it the same way
 
 - Same side, same pace, camera at hip height
 - About ten seconds
 
-[Film again]({{app_url}})
+[Check my progress]({{app_url}})
 
-Your first report is [still in your history]({{report_url}}).
+The score is free. The full report on the new clip opens for {{unlock_price}}, or Enthusiast at {{plan_price}} a month covers {{plan_clips}} clips, with before and after for every angle. Your first report is [still in your history]({{report_url}}).

@@ -5,7 +5,7 @@ preheader: Every report in full, 30 analyses a month, clips kept for 12 months
 ---
 # Enthusiast is on
 
-Thank you for subscribing. This is what changed on your account.
+Thank you for subscribing. From now on every clip tells you exactly what to change, and the next one shows whether it worked.
 
 - **Every report in full**, including the ones already in your history
 - **30 analyses a month**
@@ -13,7 +13,7 @@ Thank you for subscribing. This is what changed on your account.
 - **Clips kept for 12 months**, so this season can be compared with the next
 - **Ask about your report**: type a question and the answer comes from your own numbers
 
-## A good first week
+## Your first week
 
 1. Open your latest report and read it in full
 2. Make the one change it puts first

@@ -119,8 +119,21 @@ def test_help_letters_carry_no_price():
     for name in L.TEMPLATES:
         base = "plan_welcome" if name.startswith("plan_welcome") else "welcome" if name.startswith("welcome") else name
         if L.LETTERS[base].cls == L.HELP:
-            _s, text, _h = L.render(name, L.sample_context(name), unsubscribe="u")
+            # offer_line is the one priced part a help letter has, and decide
+            # leaves it empty for an account that does not take offers.
+            ctx = {**L.sample_context(name), "offer_line": ""}
+            _s, text, _h = L.render(name, ctx, unsubscribe="u")
             assert "$" not in text, name
+
+
+def test_the_offer_in_the_first_report_letter_is_priced_from_the_catalogue():
+    """Daria, 2026-12-03: the welcome after a first report says where to go
+    next, what it costs and why it is worth it."""
+    from app.services import pricing
+
+    line = L.next_report_offer("welcome_report")
+    assert pricing.money(pricing.UNLOCK_AMOUNT) in line and pricing.headline_price("enthusiast") in line
+    assert "utm_campaign=welcome_report" in line and "—" not in line
 
 
 @pytest.mark.parametrize("name", L.TEMPLATES)
@@ -170,11 +183,28 @@ async def test_the_welcome_says_what_the_account_looks_like_by_then(db, person, 
     await db.commit()
     await L.tick(db, NOW + 16 * 60_000)
     got = {m["to"]: m["subject"] for m in outbox}
-    assert got[nothing.email] == "Your first clip takes two minutes"
+    assert got[nothing.email] == "Find what is holding your ride or run back"
     assert got[report.email].startswith("Your ride scored 78")
     assert got[failed.email].startswith("Your clip did not go through")
     assert {r.note for r in await _rows(db) if r.kind == "welcome"} == {
         "welcome_no_clip", "welcome_report", "welcome_failed"}
+
+
+async def test_the_first_report_letter_prices_the_next_step_only_for_offers(db, person, outbox, monkeypatch):
+    """Daria, 2026-12-03: after a first report, say where to go next and what
+    it costs. An account that left the offers box empty gets the same welcome
+    without the price."""
+    monkeypatch.setattr(L, "now_ms", lambda: NOW)
+    takes = await person()
+    declined = await person(privacy_accepted_at=ACCEPTED, marketing_opt_in=False)
+    for u in (takes, declined):
+        await L.on_signup(db, u)
+        await _analysis(db, u, at=NOW - 5 * 60_000)
+    await db.commit()
+    await L.tick(db, NOW + 16 * 60_000)
+    text = {m["to"]: m["text"] for m in outbox}
+    assert "$4" in text[takes.email] and "See the plans" in text[takes.email]
+    assert "$" not in text[declined.email] and "Open my report" in text[declined.email]
 
 
 async def test_a_letter_is_never_sent_twice(db, person, outbox):
@@ -196,7 +226,7 @@ async def test_help_after_a_failed_clip_is_dropped_once_a_clip_works(db, person,
     await _analysis(db, fixed, at=NOW + 20 * 60_000)
     await L.tick(db, NOW + HOUR + 60_000)
     assert [m["to"] for m in outbox] == [stuck.email]
-    assert outbox[0]["subject"] == "Still stuck on that clip?"
+    assert outbox[0]["subject"] == "Still stuck on that clip? Four fixes get most of them scored"
     state = {(r.user_id, r.kind): (r.state, r.note) for r in await _rows(db)}
     assert state[(fixed.id, "fail_help")] == (STATE_SKIPPED, "recovered")
     # The personal offer to look at the clip follows three days on, to the one still stuck.
@@ -219,8 +249,8 @@ async def test_three_days_without_a_clip_and_a_week_after_the_only_report(db, pe
     await L.tick(db, start + HOUR)                       # the two welcomes
     await L.tick(db, NOW)                                # the scan, eight days on
     subjects = {(m["to"], m["subject"]) for m in outbox}
-    assert (idle.email, "See a finished report before you film") in subjects
-    assert (once.email, "A week on: film again and see what moved") in subjects
+    assert (idle.email, "Where your ride or run is losing speed and comfort") in subjects
+    assert (once.email, "A week on: did the change work?") in subjects
 
 
 # --------------------------------------------------------------------------
@@ -244,7 +274,7 @@ async def test_an_empty_offers_box_gets_help_and_no_offers(db, person, outbox):
     await L.queue(db, user.id, "noclip_3d", now=NOW - HOUR)         # offer class
     await db.commit()
     await L.tick(db, NOW)
-    assert [m["subject"] for m in outbox] == ["Your first clip takes two minutes"]
+    assert [m["subject"] for m in outbox] == ["Find what is holding your ride or run back"]
     skipped = [r for r in await _rows(db, user) if r.kind == "noclip_3d"][0]
     assert skipped.state == STATE_SKIPPED and "box" in skipped.note
 
@@ -308,7 +338,7 @@ async def test_no_offer_in_the_week_after_a_purchase(db, person, outbox):
     await L.tick(db, NOW)
     assert outbox == []
     await L.tick(db, NOW + 7 * DAY)
-    assert [m["subject"] for m in outbox] == ["A week on: film again and see what moved"]
+    assert [m["subject"] for m in outbox] == ["A week on: did the change work?"]
 
 
 async def test_letters_that_can_wait_keep_to_the_sending_hours(db, person, outbox):
@@ -318,7 +348,7 @@ async def test_letters_that_can_wait_keep_to_the_sending_hours(db, person, outbo
     await L.queue(db, user.id, "welcome", now=night - HOUR)         # answers an action: goes at once
     await db.commit()
     await L.tick(db, night)
-    assert [m["subject"] for m in outbox] == ["Your first clip takes two minutes"]
+    assert [m["subject"] for m in outbox] == ["Find what is holding your ride or run back"]
 
 
 async def test_a_welcome_three_days_late_is_not_sent(db, person, outbox):

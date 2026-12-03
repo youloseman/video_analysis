@@ -1,22 +1,22 @@
 ---
-subject: Your first clip takes two minutes
+subject: Find what is holding your ride or run back
 kicker: Getting started
-preheader: One clip from the side, about ten seconds, and the report is ready in a minute or two
+preheader: One clip from the side shows what to change first, and your first report is free
 ---
-# Your first clip takes two minutes
+# Find what is holding your ride or run back
 
-You have a Flapp account and no analysis yet. One clip from the side is enough to start.
+Speed and comfort are often lost to one or two things you cannot feel yourself: a saddle a centimeter off, a hip angle that is too closed, a foot that lands too far ahead. One clip from the side shows which ones are yours, and the change to make first.
 
-## How to film it
+> Your first video report is free
+
+[Show me what to fix]({{app_url}})
+
+## Filming takes a minute
 
 1. Phone at hip height, side-on to you, three to four meters away
 2. Your whole body in the frame, and nobody else in the shot
 3. About ten seconds of steady pedaling or running
 
-> Your first video report is free: the score, the findings and the coaching notes
-
-[Analyze my first clip]({{app_url}})
-
 Want to see a finished report first? [Open a sample]({{examples_url}}).
 
-Not sure your clip is good enough? Reply to this email and I will tell you.
+Not sure your clip will work? Reply to this email and I will tell you.

@@ -1,19 +1,19 @@
 ---
-subject: Film again and compare with your first {{sport_word}}
+subject: Has your {{sport_word}} changed since it scored {{score}}?
 kicker: Time to film again
-preheader: Your first {{sport_word}} scored {{score}}
+preheader: One clip from the same side shows what moved
 ---
-# Your first {{sport_word}} scored {{score}}
+# Has your {{sport_word}} changed since it scored {{score}}?
 
 {{finding_line}}
 
-One report is a starting point. Film a second clip from the same side and Flapp compares the two.
+If you worked on it, a second clip from the same side shows whether it moved: the new score, and which angles changed.
 
 ## Film it the same way
 
 - Same side, same pace, camera at hip height
 - About ten seconds
 
-[Film again]({{app_url}})
+[Check my progress]({{app_url}})
 
 Your first report is [still in your history]({{report_url}}).

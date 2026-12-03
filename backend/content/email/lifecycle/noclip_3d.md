@@ -1,18 +1,21 @@
 ---
-subject: See a finished report before you film
+subject: Where your ride or run is losing speed and comfort
 kicker: Getting started
-preheader: A sample report, and the one clip it takes to get yours
+preheader: One clip from the side shows it, and your first report is free
 ---
-# See a report before you film
+# Find what is holding your ride or run back
 
-You signed up a few days ago and have not analyzed a clip yet. This is what one looks like when it is done.
+Speed and comfort are often lost to one or two things you cannot see yourself: a saddle a centimeter off, a hip angle that is too closed, a foot that lands too far ahead. One clip from the side finds yours and tells you what to change first.
 
-[Open a sample report]({{examples_url}})
+## What you walk away with
 
-## Yours takes one clip
+- **The one change to make first**, and how to make it
+- **On the bike**: saddle height in millimeters, hip angle, how aero you sit
+- **On the run**: cadence, overstride, how your foot lands
+- **A score out of 100** to check against after the change
 
-- Side-on, camera at hip height, whole body in the frame
-- About ten seconds of steady pedaling or running
-- The report is ready in a minute or two
+This is what it looks like on a real rider: [see a finished report]({{examples_url}}).
 
-Ready when you are: [analyze your first clip]({{app_url}}).
+Yours is free and takes ten seconds of filming: side-on, camera at hip height, whole body in the frame.
+
+[Show me what to fix in mine]({{app_url}})

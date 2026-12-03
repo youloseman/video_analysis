@@ -69,6 +69,7 @@ from app.models.user import (
     TIER_STARTER,
     PlanLapse,
     User,
+    tier_limit,
 )
 from app.services import analytics, email_layout, newsletter, notify, pricing, result_gating
 
@@ -387,6 +388,8 @@ def render(name: str, ctx: dict[str, str], *, unsubscribe: str) -> tuple[str, st
     full.setdefault("pricing_url", url("/app#pricing", name))
     full.setdefault("examples_url", url("/examples", name))
     full.setdefault("unlock_price", pricing.money(pricing.UNLOCK_AMOUNT))
+    full.setdefault("plan_price", pricing.headline_price("enthusiast"))
+    full.setdefault("plan_clips", str(tier_limit(TIER_ENTHUSIAST)[0]))
     subject = _fill(meta["subject"], full)
     markup = _fill(body, full)
     pre = _fill(meta["preheader"], full) if meta.get("preheader") else None
@@ -407,6 +410,25 @@ TEMPLATES = (
 )
 
 
+def next_report_offer(name: str) -> str:
+    """The way on from a first free report, with what it costs and why it is
+    worth it (Daria's read, 2026-12-03: the letter that says "film again" must
+    say where and for how much). Only for accounts that take offers: with it
+    the welcome would be an offer, and the ones who declined still get the
+    welcome."""
+    card = pricing.CARD_BY_ID["enthusiast"]
+    year = next((p.amount for p in card.prices if p.interval == "year"), None)
+    year_line = (f" A single session with a bike fitter or a running coach usually costs more "
+                 f"than a year of Enthusiast ({pricing.money(year)})." if year else "")
+    return (
+        f"**Your second clip is where you see progress.** Its score is free, and the full report "
+        f"opens for {pricing.money(pricing.UNLOCK_AMOUNT)}. Enthusiast at "
+        f"{pricing.headline_price('enthusiast')} a month opens every report, {tier_limit(TIER_ENTHUSIAST)[0]} "
+        f"clips a month, with the overlay video and before and after for every angle."
+        f"{year_line} [See the plans]({url('/app#pricing', name)})"
+    )
+
+
 def sample_context(name: str) -> dict[str, str]:
     """A believable reader for a template: the preview page, the sample send
     and the test that every slot in every letter is filled."""
@@ -416,6 +438,7 @@ def sample_context(name: str) -> dict[str, str]:
         "sport_news": SPORT_NEWS["bike"],
         "report_url": url("/app#history=sample", name),
         "what": "Coach Notes", "when": "within 72 hours",
+        "offer_line": next_report_offer(name) if name == "welcome_report" else "",
         "review_line": ("**Your plan includes an Expert Review.** Pick your best clip in the app "
                         "and a coach writes back within five days." if name.endswith("_full") else ""),
     }
@@ -463,6 +486,7 @@ async def decide(db: AsyncSession, user: User, row: LifecycleMail) -> tuple[str,
     if kind == "welcome":
         ctx = await _report_ctx(db, user, "welcome_report")
         if ctx:
+            ctx["offer_line"] = next_report_offer("welcome_report") if newsletter.gets_offers(user) else ""
             return SEND, "welcome_report", ctx
         if await _has_row(db, user.id, ("fail_help",)):
             return SEND, "welcome_failed", {}

@@ -1,22 +1,22 @@
 ---
-subject: Your {{sport_word}} scored {{score}}. Here is what to do with it
+subject: Your {{sport_word}} scored {{score}}. Here is how to raise it
 kicker: Your first report
-preheader: One change, one week, then film again from the same side
+preheader: Your report is ready, with the one change to make first
 ---
-# Your {{sport_word}} scored {{score}}
+# Your report is ready
 
-Your first report is in your history and it stays there.
+Your {{sport_word}} scored {{score}} out of 100. The report is waiting for you, with what to fix first and how.
 
 {{finding_line}}
 
-[Open the report]({{report_url}})
+[Open my report]({{report_url}})
 
-## What to do with it
+## What to do next
 
-1. Pick the one change the report puts first
-2. Work on it for a week
-3. Film again from the same side, at the same pace
+1. Read the change the report puts first and make it
+2. Ride or run with it for a week
+3. Film again from the same side and see whether the score moved
 
-The second clip is where it gets useful: Flapp compares it with this one and shows how the score moved.
+{{offer_line}}
 
 If a number looks wrong or the skeleton sits off your body, reply to this email. I read every reply.

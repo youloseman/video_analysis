@@ -1,19 +1,19 @@
 ---
-subject: Your clip did not go through. Here is how to film one that does
+subject: Your clip did not go through. Your free report is still waiting
 kicker: Getting started
-preheader: Four things fix most first clips, and your free report is still there
+preheader: Four things get most first clips scored
 ---
-# Your clip did not go through
+# Your free report is still waiting
 
-Flapp could not read your first clip well enough to score it. That is common on a first try, and it does not use up your free report.
+Flapp could not read your first clip well enough to score it. That is common on a first try, and the free report is still yours: what is costing you speed or comfort, and the change to make first.
 
-## What usually fixes it
+## What gets a clip through
 
 - Film from the side, with the camera at hip height
 - Keep your whole body in the frame, head to feet, for the whole clip
 - One person in the shot, in good light, for about ten seconds
 - On the bike, keep the full crank circle in view
 
-[Try another clip]({{app_url}})
+[Get my report]({{app_url}})
 
 If it fails again, reply with the clip attached and I will look at what is in the way.
