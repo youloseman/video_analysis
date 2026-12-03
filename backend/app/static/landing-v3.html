@@ -670,6 +670,9 @@ html:not(.m) .he{display:none}
   transition:background-color .15s ease-out,border-color .15s ease-out}
 .goal-btn:hover,.goal-btn:focus-visible{background:#1D1D20;border-color:var(--c-coral)}
 .goal-btn svg{flex:none;width:16px;height:16px;color:var(--c-coral)}
+/* the fourth way in is for coaches (Artur 2026-12-03), with the nav's New badge */
+.goal-coach span{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.goal-coach .nav-new{font-size:9.5px}
 .hero-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
 .hero-cta .btn{white-space:nowrap;padding:14px 22px;font-size:15.5px}
 .trust{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;color:var(--w2)}
@@ -3081,7 +3084,7 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
             <a class="goal-btn" id="goalKnee" href="/app?goal=knee"><span>My knee hurts</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             <a class="goal-btn" id="goalRace" href="/app?goal=race"><span>Check my position</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             <a class="goal-btn" id="goalFaster" href="/app?goal=faster"><span>I want to be faster</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-            <a class="goal-btn" id="goalRun" href="/app?goal=run"><span>Improve my running</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="goal-btn goal-coach" id="goalCoach" href="/coach"><span>I’m a coach <b class="nav-new">New</b></span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           </div>
           <div class="hero-cta"><a class="btn btn-accent btn-lg" id="heroGo" href="/app">Analyze free</a><a class="btn btn-ghost btn-lg" id="heroSample" href="/examples/bike-road" data-sample="bike-road" data-sample-open>Sample report</a></div>
           <p class="trust"><span>Phone clip or one photo</span><i></i><span>First report in full</span></p>

@@ -93,7 +93,9 @@ def test_the_hero_keeps_its_line_and_every_way_in(html):
     assert "Faster and pain-free" in hero
     assert "Film again" not in hero
     goals = re.findall(r'class="goal-btn" id="\w+" href="/app\?goal=([a-z]+)"', hero)
-    assert goals == ["knee", "race", "faster", "run"]
+    assert goals == ["knee", "race", "faster"]
+    # the fourth way in is for coaches, with the New badge (Artur 2026-12-03)
+    assert 'id="goalCoach" href="/coach"><span>I’m a coach <b class="nav-new">New</b>' in hero
 
 
 def test_no_marketing_link_opens_the_sign_up_form(html):
