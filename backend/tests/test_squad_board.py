@@ -21,9 +21,12 @@ def test_the_header_carries_the_counts_and_the_coach_actions():
 
 def test_a_card_only_says_in_range_for_readings_that_have_one():
     """A ride keeps a range for the knee alone: "everything in range" over an
-    ungraded trunk and hip was a claim the data did not make."""
+    ungraded trunk and hip was a claim the data did not make. Nor is it said
+    when all three are in: the card reads three rows of the report, and the
+    report had the shoulder on the edge (2026-12-03). Each one is named."""
     change = SPA[SPA.index("function clipChange(e){"):SPA.index("function raceWhen(")]
-    assert "banded.length===shown.length?'everything in range'" in change
+    assert "everything in range" not in change
+    assert "t[m.key]!=null&&o[m.key]" in change and "} in range`" in change
     body = _squad()
     assert "data-note=" in body and "goCoachNote()" in body
     assert "id=\"sqSeenAll\"" in body

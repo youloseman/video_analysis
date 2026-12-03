@@ -2345,6 +2345,10 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 .cr-main{display:flex;flex-direction:column;background:var(--c-bg);border:1px solid var(--c-line);border-radius:var(--radius-card);padding:20px}
 .cr-main > .block{margin:0;padding:0;border:0;background:none}
 .cr-main > .block + .block{margin-top:18px;padding-top:18px;border-top:1px solid var(--c-line)}
+/* The card's first section, or the note with no review above it: no rule and
+   no gap over it (the id beats the report's flat-section rule on .block) */
+#historyDetail .cr-main > .block:first-child,
+#historyDetail .cr-main > .block.hidden + .block{margin-top:0;padding-top:0;border-top:0}
 .cr-main .blockhead h3{font-family:var(--f-display);font-weight:600;font-size:22px}
 .cr-main #hdCoachNoteBlock .blockhead h3{font-family:var(--f-body);font-style:normal;font-weight:600;font-size:14px}
 .cr-main #hdCoachNoteBlock .eyebrow,.cr-main #hdCoachNoteBlock .speedline-sm{display:none}
@@ -4939,6 +4943,18 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 .sq-toolbar .ad-more > summary{width:40px;height:36px}
 .ad-more .pc-menu-list{left:0;right:auto}
 .ad-more .pc-menu-list button:disabled{color:var(--c-ink-faint);cursor:default}
+/* Coach area on a phone (2026-12-03): nothing past the right edge at 360 px,
+   and what a thumb taps is at least 40 px tall */
+@media(max-width:640px){
+  .ad-more .pc-menu-list{left:auto;right:0}
+  .ad-clip-seen{white-space:normal;flex-wrap:wrap;gap:2px 10px}
+  .ad-racelist .p-copy{min-width:40px;min-height:40px;font-size:14px}
+  .cnote-cues button{min-height:40px;padding:4px 12px;font-size:14px}
+  .btn-inline[data-adcmp]{padding:10px 0;margin:-10px 0}
+  .ad-clip-t .sq-name{padding:10px 0;margin:-10px 0}
+}
+.sql-txt b .wn-badge{white-space:nowrap}
+.sq-c .sq-ph{display:block;font-size:12px;color:var(--c-ink-faint)}
 #athStays > summary{cursor:pointer;font-size:14px;color:var(--c-ink-faint)}
 #athStays > p{margin:8px 0 0}
 .cda-none{display:flex;align-items:center;justify-content:space-between;gap:12px}

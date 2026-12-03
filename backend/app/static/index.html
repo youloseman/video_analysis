@@ -2450,8 +2450,10 @@ const BOTNAV_FOR_STATE = { dashboard:'#botHome', history:'#botHistory', historyd
 function syncActiveNav(name){
   // A coach on their own page: My technique is lit, not the Squad.
   const active = (name==='dashboard'&&hasCoachPlan()&&state.squadMe) ? '#navMine' : (NAV_FOR_STATE[name] || '#navAnalyze');        // default: Analyze
-  // A coach's Progress lives on the More page; their Compare is the tab.
-  const botActive = (hasCoachPlan()&&name==='trends') ? '#botMore' : (BOTNAV_FOR_STATE[name] || '#botAnalyze');
+  // A coach's Progress lives on the More page; their Compare is the tab. Their
+  // athletes, an athlete's page and clip, and the batch are all the Squad tab.
+  const squadSide = hasCoachPlan()&&(['athletes','athletedetail','batch'].includes(name)||(name==='historydetail'&&state.navSquadClip));
+  const botActive = squadSide ? '#botHome' : (hasCoachPlan()&&name==='trends') ? '#botMore' : (BOTNAV_FOR_STATE[name] || '#botAnalyze');
   document.querySelectorAll('.sidenav .navlink').forEach(a=>a.removeAttribute('aria-current'));
   document.querySelectorAll('.botnav .botlink').forEach(a=>a.removeAttribute('aria-current'));
   const el = $(active); if(el) el.setAttribute('aria-current','page');
@@ -14681,6 +14683,7 @@ function renderHistoryDetail(e){
   renderHistoryPdf(e);
   placeCoachNote(e);
   const hb=$('#hBack'); if(hb) hb.lastChild.textContent=(hasCoachPlan()&&e.athleteId!=null&&athleteName(e.athleteId))?` Back to ${athleteName(e.athleteId)}`:' Back to history';
+  state.navSquadClip=hasCoachPlan()&&e.athleteId!=null; syncActiveNav(document.body.dataset.state);
   const hs=$('#hShareBtn'); if(hs) hs.classList.toggle('hidden', !!e.linkedAthleteId);
   renderHistoryPlan(e);
   renderHistoryAngles(e);
@@ -16490,8 +16493,20 @@ function squadCell(e, prev, m){
   let bar='';
   if(o){ const span=(o[1]-o[0])||1, lo=Math.min(o[0]-span*0.8,v-span*0.2), hi=Math.max(o[1]+span*0.8,v+span*0.2), P=x=>((x-lo)/(hi-lo)*100).toFixed(1);
     bar=`<span class="sq-bar" aria-hidden="true"><i style="--x:${P(o[0])}%;--w:${(P(o[1])-P(o[0])).toFixed(1)}%"></i><b style="--x:${P(v)}%"></b></span>`; }
-  return `<td class="sq-c${off?' sq-off':''}" data-l="${esc(m.label)}" title="${o?`range ${o[0]}–${o[1]}${m.unit}`:'no range for this one'}"><span class="sq-v">${num(v,dec)}${m.unit}</span>${dTxt}${bar}</td>`;
+  const lbl=squadLabel(e,m), other=lbl!==m.label?`<small class="sq-ph">${esc(lbl)}</small>`:'';
+  return `<td class="sq-c${off?' sq-off':''}" data-l="${esc(lbl)}" title="${o?`range ${o[0]}–${o[1]}${m.unit}`:'no range for this one'}"><span class="sq-v">${num(v,dec)}${m.unit}</span>${other}${dTxt}${bar}</td>`;
 }
+/* A bike photo is one instant of the stroke: its knee and hip are read at the
+   dead centre it caught, so the top of the stroke is named as the top even
+   under a column that says BDC (Jonas, 82° against 60-72, read as "Knee BDC"). */
+function squadLabel(e, m){
+  const ph=photoPhase(e);
+  if(ph&&m.key==='knee') return ph==='tdc'?'Knee TDC':'Knee BDC';
+  if(ph&&m.key==='hip') return ph==='bdc'?'Hip BDC':'Hip TDC';
+  return m.label;
+}
+/* An athlete with no clip yet: the same figure the Athletes list shows. */
+const NO_CLIP_THUMB='<span class="hthumb-none"><svg class="ic" aria-hidden="true"><use href="#i-person"/></svg></span>';
 function athleteDoes(a, sp){ return a.sport===sp||a.sport==='both'||!a.sport; }
 function squadEntriesFor(a){
   return coachPool().filter(e=>e&&String(e.athleteId)===String(a.id));
@@ -16599,11 +16614,11 @@ function clipChange(e){
     return `<span class="sq-rev-bad">${esc(w.charAt(0).toUpperCase()+w.slice(1))} outside the range</span>`; }
   const p=cmpPrevious(e,coachPool().filter(x=>String(x.athleteId)===String(e.athleteId)));
   const moved=p&&p.trends?ms.filter(m=>tv(e,m.key)!=null&&tv(p,m.key)!=null).map(m=>({m,d:tv(e,m.key)-tv(p,m.key)})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0]:null;
-  // "In range" only for the readings that have a range: a ride keeps one for
-  // the knee, so the card names it rather than claiming everything.
-  const shown=ms.filter(m=>t[m.key]!=null), banded=shown.filter(m=>o[m.key]);
-  const inR=!banded.length?'':banded.length===shown.length?'everything in range'
-    :`${banded.map(m=>m.label.replace(/ (BDC|TDC)$/,'').toLowerCase()).join(' and ')} in range`;
+  // "In range" only for the readings that have a range, each named: the card
+  // reads three of the report's rows, and "all of them in range" sat over a
+  // shoulder the report had on the edge.
+  const nm=ms.filter(m=>t[m.key]!=null&&o[m.key]).map(m=>m.label.replace(/ (BDC|TDC)$/,'').toLowerCase());
+  const inR=!nm.length?'':`${nm.length>1?nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]:nm[0]} in range`;
   const mv=moved&&Math.abs(moved.d)>=0.05?`${esc(moved.m.label)} ${moved.d>0?'+':'−'}${Math.abs(moved.d).toFixed(moved.m.key==='overstride'?2:0)}${moved.m.unit}`:'';
   const txt=[mv,inR].filter(Boolean).join(' · ');
   return txt?`<span class="sq-rev-ok">${txt.charAt(0).toUpperCase()+txt.slice(1)}</span>`:'<span class="sq-na">no range on these readings</span>';
@@ -16629,7 +16644,7 @@ function renderSquadHome(){
         <li><b>Compare them here:</b> everyone on one table, against the range, against their last clip and against the Kona pros</li>
       </ol>
       <div class="sq-actions"><button class="btn btn-primary" type="button" onclick="openAthletes(true)">Add an athlete</button> <button class="btn btn-ghost" type="button" onclick="openBatch()">Upload several clips</button></div>
-      <p class="hint u-mt-4">Your own clips live under <a href="#" onclick="event.preventDefault();state.squadMe=true;openDashboard()">My technique</a></p>
+      <p class="hint u-mt-4">Your own clips live under <button type="button" class="btn-inline" onclick="state.squadMe=true;openDashboard()">My technique</button></p>
     </div>`;
     wireCoachNameAsk();
     return;
@@ -16646,7 +16661,8 @@ function renderSquadHome(){
   const refilm=lane.filter(i=>i.status==='no_go');
   const inLine=lane.filter(i=>['queued','scanning','running'].includes(i.status));
   // Also (Squad board): one tag and one line each, the tag saying why.
-  const att=(id,tag,cls,name,why)=>`<li><button type="button" class="sq-also" data-open="${id}"><i class="sq-tag ${cls}">${tag}</i><b>${esc(name)}</b> <span>${why}</span></button></li>`;
+  // data-line is the same item as one sentence, for the folded card on a phone.
+  const att=(id,tag,cls,name,why)=>`<li data-line="${esc(name)}: ${tag.charAt(0).toLowerCase()+tag.slice(1)}, ${why}"><button type="button" class="sq-also" data-open="${id}"><i class="sq-tag ${cls}">${tag}</i><b>${esc(name)}</b> <span>${why}</span></button></li>`;
   // Unseen clips, the athlete racing soonest first: that report cannot wait.
   const raceIn=a=>a.next_race?a.next_race.days_to_go:1e9, racePri=a=>a.next_race?a.next_race.priority:'Z';
   const review=rows.flatMap(r=>r.es.filter(clipUnseen).map(e=>({a:r.a,e})))
@@ -16657,7 +16673,7 @@ function renderSquadHome(){
   const inReview=new Set(review.map(x=>String(x.a.id)));
   const attention=[
     ...racing.map(r=>att(r.a.id,`Race ${raceWhen(r.a.next_race)}`,'sq-tag-race',r.a.name,r.last?`no clip for ${Math.round((now-r.last.at)/86400000)} days`:'no clip yet')),
-    ...refilm.slice(0,3).map(i=>`<li><button type="button" class="sq-also" data-batch="1"><i class="sq-tag sq-tag-bad">Film again</i><b>${esc(i.athlete_name||i.filename||'A clip')}</b> <span>clip to film again</span></button></li>`),
+    ...refilm.slice(0,3).map(i=>`<li data-line="${esc(i.athlete_name||i.filename||'A clip')}: clip to film again"><button type="button" class="sq-also" data-batch="1"><i class="sq-tag sq-tag-bad">Film again</i><b>${esc(i.athlete_name||i.filename||'A clip')}</b> <span>clip to film again</span></button></li>`),
     ...rows.filter(r=>filmLook(r.last)).map(r=>att(r.a.id,'Film again','sq-tag-bad',r.a.name,`last ${r.last.sport==='run'?'run':'ride'}, ${esc(filmLook(r.last).short)}`)),
     ...off.filter(r=>!inReview.has(String(r.a.id))).map(r=>att(r.a.id,'Out of range','sq-tag-bad',r.a.name,`in the last ${r.last.sport==='run'?'run':'ride'}`)),
     ...lapsed.map(r=>att(r.a.id,'Free plan','sq-tag-info',r.a.name,'you see what they see')),
@@ -16692,7 +16708,7 @@ function renderSquadHome(){
     const tr=r=>{ const e=r.last, picked=state.squadPick.includes(String(r.a.id)), nr=r.a.next_race;
       return `<tr data-id="${r.a.id}">
         <td class="sq-pick"><input type="checkbox" data-pick="${r.a.id}" aria-label="Compare ${esc(r.a.name)}"${picked?' checked':''}${e&&e.trends?'':' disabled'}></td>
-        <td class="sq-thumb">${e?`<div class="hthumb${thumbPendCls(e)}"${thumbPendData(e)}>${thumbMarkup(e,'')}</div>`:'<div class="hthumb"></div>'}</td>
+        <td class="sq-thumb">${e?`<div class="hthumb${thumbPendCls(e)}"${thumbPendData(e)}>${thumbMarkup(e,'')}</div>`:`<div class="hthumb">${NO_CLIP_THUMB}</div>`}</td>
         <th scope="row"><button type="button" class="sq-name" data-open="${r.a.id}">${esc(r.a.name)}</button>${r.a.unreviewed?`<i class="new-pill" title="Clips you have not opened yet">${r.a.unreviewed} new</i>`:''}<small>${esc(ATHLETE_SPORT_LABEL[r.a.sport]||'')}${r.a.linked?' · linked':''}${r.a.note?' · '+esc(r.a.note):''}</small></th>
         <td class="sq-racec" data-l="Next race">${nr?`<span class="sq-racen">${esc(nr.name)}</span><small class="sq-racechip${nr.days_to_go<=21?' sq-race-soon':''}">${esc(nr.priority)} · ${raceWhen(nr)}</small>`:`<span class="sq-na">no race yet</span><button type="button" class="p-copy" data-open="${r.a.id}">add one</button>`}</td>
         <td class="sq-last" data-l="Last clip">${e?`${esc(fmtWhen(e.filmedAt||e.at))}<small>${sideWord(e)}${e.label?' · '+esc(e.label):''}</small>${filmFlag(e)}${!r.prev&&r.es.filter(x=>x.sport===sp).length>1?`<small class="sq-na">${esc(cmpGapWord(e,r.es))}</small>`:''}`:'<span class="sq-na">no clip yet</span>'}</td>
@@ -16791,20 +16807,21 @@ function sqlChip(r, now){
   const e=r.last;
   if(!e) return '<span class="sql-chip sql-chip-na">no clip yet</span>';
   const age=Math.round((now-(e.at||0))/86400000);
-  if(age>=14) return `<span class="sql-chip sql-chip-na">no clip ${age} d</span>`;
+  // The last clip's age, not "no clip": the row beside it carries that clip's score.
+  if(age>=14) return `<span class="sql-chip sql-chip-na">${age} d ago</span>`;
   const n=sqlOutCount(e);
   return n?`<span class="sql-chip sql-chip-bad">${n} out</span>`:(e.trends?'<span class="sql-chip sql-chip-ok">in range</span>':'');
 }
 function sqlSub(r){
   const nr=r.a.next_race, e=r.last;
-  const clip=e?`${e.sport==='run'?'Run':'Ride'} ${esc(fmtWhen(e.filmedAt||e.at))}`:'';
+  const clip=e?`${e.sport==='run'?'Run':'Ride'} ${esc(shortDate(e.filmedAt||e.at))}`:'';
   return nr&&nr.days_to_go>=0?`${esc(nr.name)} ${raceWhen(nr)}${clip?' · '+clip.toLowerCase():''}`:(clip||'no clip yet');
 }
 function sqlTiles(e){
   if(!e||!e.trends) return '';
   const ms=(SQUAD_METRICS[e.sport]||[]).filter(m=>tv(e,m.key)!=null).slice(0,4);
   return ms.length?`<div class="sql-tiles">${ms.map(m=>{ const v=tv(e,m.key), o=(e.trendOpt||{})[m.key], off=o&&(v<o[0]||v>o[1]), dec=m.key==='overstride'?2:0;
-    return `<div class="sql-tile"><span>${esc(m.label)}</span><b class="num${off?' sql-off':''}">${num(v,dec)}${m.unit}</b>${o?`<small class="num">${num(o[0],dec)}–${num(o[1],dec)}</small>`:''}</div>`; }).join('')}</div>`:'';
+    return `<div class="sql-tile"><span>${esc(squadLabel(e,m))}</span><b class="num${off?' sql-off':''}">${num(v,dec)}${m.unit}</b>${o?`<small class="num">${num(o[0],dec)}–${num(o[1],dec)}</small>`:''}</div>`; }).join('')}</div>`:'';
 }
 function renderSquadLite({host, everyone, groups, squad, rows, review, attention, off}){
   const now=Date.now();
@@ -16819,7 +16836,7 @@ function renderSquadLite({host, everyone, groups, squad, rows, review, attention
   const row=r=>{ const id=String(r.a.id), open=id===openId, e=r.last;
     return `<li class="sql-ath${open?' is-open':''}">
       <button type="button" class="sql-row" data-sqlopen="${id}" aria-expanded="${open}">
-        <span class="hthumb sql-fig${e?thumbPendCls(e):''}"${e?thumbPendData(e):''}>${e?thumbMarkup(e,''):''}</span>
+        <span class="hthumb sql-fig${e?thumbPendCls(e):''}"${e?thumbPendData(e):''}>${e?thumbMarkup(e,''):NO_CLIP_THUMB}</span>
         <span class="sql-txt"><b>${esc(r.a.name)}${r.a.unreviewed?` <i class="wn-badge">${r.a.unreviewed} new</i>`:''}</b><small>${sqlSub(r)}</small></span>
         ${sqlChip(r,now)}<span class="sql-score">${e&&e.score!=null?e.score:'—'}</span></button>
       ${open?`<div class="sql-more">${sqlTiles(e)}${note(r)}
@@ -16827,18 +16844,19 @@ function renderSquadLite({host, everyone, groups, squad, rows, review, attention
   const rev=({a,e})=>{ const nr=a.next_race;
     return `<li class="sql-rev"><button type="button" class="sql-row" data-entry="${esc(e.id)}">
         <span class="hthumb sql-fig${thumbPendCls(e)}"${thumbPendData(e)}>${thumbMarkup(e,'')}</span>
-        <span class="sql-txt"><b>${esc(a.name)}</b><small>${e.sport==='run'?'Run':'Ride'}${e.kind==='photo'?' photo':''} · ${esc(fmtWhen(e.filmedAt||e.at))}</small></span>
+        <span class="sql-txt"><b>${esc(a.name)}</b><small>${e.sport==='run'?'Run':'Ride'}${e.kind==='photo'?' photo':''} · ${esc(shortDate(e.filmedAt||e.at))}</small></span>
         ${nr&&nr.days_to_go>=0&&nr.days_to_go<=21?`<span class="sql-chip sql-chip-race">${nr.days_to_go===0?'today':nr.days_to_go+' days'}</span>`:'<span></span>'}
         <svg class="ic sql-chev" aria-hidden="true"><use href="#i-chev-r"/></svg></button>
       <button type="button" class="sql-seen" data-seen="${esc(e.id)}">Seen</button></li>`; };
   // The Kona row only when someone has an aero clip to place in the field.
   const aeroN=rows.filter(r=>r.es.some(x=>x.sport==='bike'&&x.trends&&(x.position==='tt_aero'||x.position==='triathlon'))).length;
-  const firstAtt=attention.length?attention[0].replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim():'';
+  // One sentence, name first: "Jonas Weber: race in 11 days, no clip for 16 days" (already escaped).
+  const firstAtt=attention.length?((attention[0].match(/data-line="([^"]*)"/)||[])[1]||''):'';
   host.innerHTML=`${coachNameAsk()}
     ${review.length?`<details class="sql-card" open><summary><span><b>To review</b> ${review.length}</span><svg class="ic sql-fold" aria-hidden="true"><use href="#i-chev-d"/></svg></summary>
       <ul class="sql-list" id="sqlRev">${review.slice(0,6).map(rev).join('')}</ul>
       ${review.length>6?`<p class="sql-foot">and ${review.length-6} more: open an athlete to see theirs</p>`:''}</details>`:''}
-    ${attention.length?`<details class="sql-card sql-att"><summary><span class="sql-att-t"><span><b>Needs attention</b> ${attention.length}</span><small>${esc(firstAtt)}</small></span><svg class="ic sql-fold" aria-hidden="true"><use href="#i-chev-r"/></svg></summary>
+    ${attention.length?`<details class="sql-card sql-att"><summary><span class="sql-att-t"><span><b>Needs attention</b> ${attention.length}</span><small>${firstAtt}</small></span><svg class="ic sql-fold" aria-hidden="true"><use href="#i-chev-r"/></svg></summary>
       <ul class="sql-attlist">${attention.join('')}</ul></details>`:`<p class="sq-att-ok">Everyone is filmed and in range</p>`}
     ${groups.length?`<div class="sql-groups" role="group" aria-label="Show"><button type="button" data-group="" aria-pressed="${state.squadGroup==null}">Everyone <small>${everyone.length}</small></button>${groups.map(g=>`<button type="button" data-group="${g.id}" aria-pressed="${String(g.id)===String(state.squadGroup)}">${esc(g.name)} <small>${everyone.filter(a=>(a.group_ids||[]).includes(g.id)).length}</small></button>`).join('')}</div>`:''}
     <section class="sql-card"><div class="sql-h"><span><b>Athletes</b> ${squad.length}</span><small>racing soonest first</small></div>
@@ -16929,7 +16947,7 @@ function openAthlete(id){
         <div class="ad-clip-t"><button type="button" class="sq-name" data-entry="${esc(e.id)}">${e.sport==='run'?'Run':e.sport==='swim'?'Swim':'Ride'}${e.kind==='photo'?' photo':''} · ${esc(shortDate(e.filmedAt||e.at))}${sideWord(e)?' · '+sideWord(e):''}</button>
           <small>${[e.label?esc(e.label):(e.position?esc(POSITION_NAMES[e.position]||e.position):''),e.score!=null?`score ${e.score}`:''].filter(Boolean).join(' · ')}${note}</small>${filmFlag(e)}
           <p>${e.sport==='swim'?'':clipChange(e)}</p></div>
-        <div class="ad-clip-seen">${!markable||unseen?'':`<span>seen ${esc(fmtWhen(e.reviewedAt))}</span><button type="button" class="btn btn-ghost btn-sm ad-unseen" data-unseen="${esc(e.id)}">Mark as new</button>`}</div></li>`; };
+        <div class="ad-clip-seen">${!markable||unseen?'':`<span>seen ${esc(shortDate(e.reviewedAt))}</span><button type="button" class="btn btn-ghost btn-sm ad-unseen" data-unseen="${esc(e.id)}">Mark as new</button>`}</div></li>`; };
     const clipsHtml=`<div class="ad-box ad-clips">
         <div class="ad-box-h"><h3>Clips${unseenN?` <i class="new-pill">${unseenN} new</i>`:''}</h3>${unseenN?`<button class="btn btn-ghost btn-sm" type="button" id="adSeenAll">Mark all as seen</button>`:''}</div>
         ${es.length?`<ul class="ad-cliplist">${es.map(clipRow).join('')}</ul>`:'<p class="sq-na">No clips yet</p>'}
