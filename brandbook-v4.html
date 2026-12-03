@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flapp Brandbook v4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,800;1,900;0,800;0,900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!--
+  Брандбук v4 (2026-12-03): описание того, что РЕАЛЬНО работает в продукте после
+  плоского интерфейса (12-02), отчёта без «ИИ-вида» (12-03), тёмной темы (12-01) и
+  лендинга v3 (в проде с 12-03). Заменяет brandbook-v3.html.
+
+  Источник истины для значений: backend/app/static/tokens.css (приложение, обе темы)
+  и :root в backend/app/static/landing-v3.html (--l-*). Образцы цвета ниже несут
+  data-tok / data-set / data-hex, и tests/test_brandbook.py сверяет их с кодом:
+  поменял токен, а брандбук нет -> красный тест.
+-->
+<style>
+:root{
+  --f-brand:'Archivo','Arial Black',sans-serif;
+  --f-body:'IBM Plex Sans','Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --g-speed:linear-gradient(90deg,#2457C5 0%,#6A5AC8 45%,#F1553F 100%);
+  --page:#F6F5F2; --card:#FFFFFF; --ink:#14181F; --ink2:#3C424C; --ink3:#5B6470; --line:#DEDBD4; --navy:#14294B; --coral:#F1553F;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 var(--f-body);overflow-x:clip}
+a{color:#2457C5}
+code{font-family:var(--f-mono);font-size:13px;background:#EFEDE8;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+
+/* ---- top band: the landing's ground, the brand's voice ---- */
+.top{background:#08090C;color:#F4F3EF;padding-block:40px 48px}
+.lock{display:flex;align-items:center;gap:10px;font:italic 900 26px/1 var(--f-brand);letter-spacing:-.02em;color:#fff}
+.tile{width:36px;height:36px;border-radius:6px;background:#14294B;display:flex;align-items:center;justify-content:center;color:#fff}
+.tile svg{width:28px;height:23px}
+.top h1{font:italic 900 clamp(40px,7vw,84px)/.98 var(--f-brand);letter-spacing:-.018em;margin:36px 0 0}
+.top h1 span{color:#F1553F;display:block}
+.top p{max-width:62ch;color:rgba(244,243,239,.72);margin:18px 0 0;font-size:17px}
+.kick{font:500 12px/1.4 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(244,243,239,.6);margin-top:28px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.toc a{font:500 14px var(--f-body);color:#F4F3EF;text-decoration:none;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 14px}
+.toc a:hover{border-color:#fff}
+
+/* ---- sections ---- */
+section{padding-block:56px;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0}
+h2{font:italic 900 40px/1.05 var(--f-brand);letter-spacing:-.01em;color:var(--navy);margin:0}
+h2::after{content:"";display:block;width:72px;height:4px;border-radius:999px;background:var(--g-speed);margin-top:10px}
+h3{font:600 22px/1.25 var(--f-body);margin:36px 0 12px;color:var(--ink)}
+.lead{max-width:70ch;color:var(--ink2);margin:16px 0 0}
+p{max-width:72ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.box h4{font:600 18px/1.3 var(--f-body);margin:0 0 6px}
+.box p{margin:0;color:var(--ink2);font-size:15px}
+.tag{display:inline-block;font:500 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px}
+ul.rules{margin:12px 0 0;padding-left:20px;max-width:76ch}
+ul.rules li{margin:6px 0;color:var(--ink2)}
+ul.rules b{color:var(--ink)}
+.rule-no li::marker{content:"✕  ";color:#C5221F}
+.rule-yes li::marker{content:"●  ";color:#2E7D3A}
+.scroll{overflow-x:auto;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 14px;border-top:1px solid var(--line);vertical-align:middle}
+thead th{border-top:0;font:500 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);white-space:nowrap}
+td.tk{font-family:var(--f-mono);font-size:13px;white-space:nowrap}
+.sw{display:inline-flex;align-items:center;gap:8px;font:13px var(--f-mono);white-space:nowrap}
+.sw i{width:28px;height:28px;border-radius:6px;border:1px solid rgba(0,0,0,.12);display:inline-block;flex:none}
+
+/* ---- swatch grid ---- */
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
+.chip{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.chip .c{height:72px}
+.chip .t{padding:8px 10px;font-size:13px;line-height:1.35}
+.chip .t b{display:block;font-weight:600}
+.chip .t span{font-family:var(--f-mono);color:var(--ink3);font-size:12px}
+.chips.dark .chip{background:#101318;border-color:#232831;color:#F2F4F7}
+.chips.dark .chip .t span{color:#98A2B3}
+.darkbox{background:#08090C;border-radius:16px;padding:20px;margin-top:16px}
+
+/* ---- the gradient ---- */
+.grad{height:28px;border-radius:999px;background:var(--g-speed);margin-top:16px;max-width:640px}
+
+/* ---- type specimens ---- */
+.spec{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 24px;align-items:baseline;padding:16px 0;border-top:1px solid var(--line)}
+.spec .k{font:500 12px/1.5 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.f-arch{font-family:var(--f-brand);font-weight:900;font-style:italic;letter-spacing:-.02em}
+.f-mono{font-family:var(--f-mono)}
+.scale{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;margin-top:12px}
+.scale span{white-space:nowrap}
+.scale small{display:block;font:12px var(--f-mono);color:var(--ink3)}
+
+/* ---- live component specimens: the app in each theme ----
+   Values are copies of tokens.css; the swatch test pins the ones that matter. */
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:20px}
+.app{--bg:#FFFFFF;--ground:#F6F5F2;--panel:#EFEDE8;--line:#DEDBD4;--lineS:#B9B5AC;--ink:#14181F;--head:#14294B;--ink2:#3C424C;--ink3:#5B6470;--blue:#2457C5;--sel:#14294B;--action:#CE3F2B;--ok:#1F7A4D;--near:#8A5600;--nearG:#B26A00;--out:#A3231B;--band:#CFE6D9;--ring:#2E7D3A;
+  background:var(--ground);color:var(--ink);border-radius:16px;padding:20px;border:1px solid #DEDBD4}
+.app.dk{--bg:#101318;--ground:#08090C;--panel:#181C23;--line:#232831;--lineS:#3A424E;--ink:#F2F4F7;--head:#F2F4F7;--ink2:#C6CCD6;--ink3:#98A2B3;--blue:#6C9BF5;--sel:#465060;--action:#CE3F2B;--ok:#6BF08A;--near:#F2C14E;--nearG:#F2C14E;--out:#FF7A68;--band:#24553A;--ring:#6BF08A;border-color:#232831}
+.app .lbl{font:500 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.app .ttl{font:italic 900 28px/1.1 var(--f-brand);letter-spacing:-.01em;color:var(--head);margin:6px 0 0}
+.app .ttl::after{content:"";display:block;width:72px;height:4px;border-radius:999px;background:var(--g-speed);margin-top:10px}
+.app .meta{font-size:14px;color:var(--ink3);margin-top:10px}
+.app .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.btn{font:500 16px/1 var(--f-body);border-radius:8px;min-height:44px;padding:0 20px;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;cursor:pointer}
+.btn.p{background:var(--action);color:#fff}
+.btn.p:hover{background:#B8341F}
+.app.dk .btn.p:hover{background:#E2503B}
+.btn.g{background:var(--bg);color:var(--ink);border-color:var(--lineS)}
+.btn.s{min-height:32px;font-size:14px;padding:0 12px}
+.seg{display:inline-flex;border:1px solid var(--lineS);border-radius:8px;overflow:hidden;background:var(--bg)}
+.seg b{font:500 14px var(--f-body);padding:8px 14px;color:var(--ink2)}
+.seg b.on{background:var(--sel);color:#fff}
+.pillset{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font:500 14px var(--f-body);border:1px solid var(--lineS);border-radius:999px;padding:5px 12px;color:var(--ink2);background:var(--bg)}
+.pill.on{background:var(--sel);border-color:var(--sel);color:#fff}
+.pill small{font:12px var(--f-mono);margin-left:4px;opacity:.8}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
+.score{background:var(--panel);border-radius:6px;padding:16px;display:flex;gap:16px;align-items:center;margin-top:16px}
+.ring{width:76px;height:76px;border-radius:50%;border:4px solid var(--ring);display:flex;align-items:center;justify-content:center;font:italic 900 32px/1 var(--f-brand);color:var(--ink);flex:none}
+.score b{font:600 18px var(--f-body);display:block}
+.score span{font-size:14px;color:var(--ink3)}
+.rd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.rd:first-child{border-top:0;padding-top:0}
+.rd .n{font:600 16px var(--f-body)}
+.rd .v{font:500 16px var(--f-mono);text-align:right}
+.rd .w{grid-column:1/-1;font-size:14px;color:var(--ink3)}
+.rd .w b{font-weight:600}
+.ok{color:var(--ok)}.near{color:var(--near)}.out{color:var(--out)}
+.bar{grid-column:1/-1;position:relative;height:6px;border-radius:999px;background:var(--panel)}
+.bar .bd{position:absolute;top:0;bottom:0;border-radius:999px;background:var(--band)}
+.bar .mk{position:absolute;top:-4px;width:3px;height:14px;border-radius:2px;background:var(--ink)}
+
+/* ---- landing specimen ---- */
+.land{background:#08090C;color:#F4F3EF;border-radius:16px;padding:28px;margin-top:20px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
+.land .k2{font:500 12px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(244,243,239,.68)}
+.land .h{font:italic 900 clamp(32px,4.4vw,56px)/.98 var(--f-brand);letter-spacing:-.018em;margin:10px 0 0}
+.land .h span{color:#F1553F;display:block}
+.land p{color:rgba(244,243,239,.68);margin:14px 0 0;font-size:16px}
+.land .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.lb{font:600 15px var(--f-body);border-radius:8px;padding:12px 26px;border:1px solid transparent}
+.lb.a{background:#CE3F2B;color:#fff}
+.lb.gh{color:#fff;border-color:rgba(255,255,255,.4)}
+.lb.gs{font-size:14px;padding:9px 18px}
+.photo{position:relative;border-radius:12px;background:linear-gradient(160deg,#20252e,#0A0B0E);aspect-ratio:4/3;overflow:hidden}
+.photo svg{position:absolute;inset:0;width:100%;height:100%}
+.pchip{position:absolute;font:500 11px var(--f-mono);background:rgba(14,17,22,.78);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:6px;padding:4px 8px;white-space:nowrap}
+.pchip b{font-weight:500;color:#6BF08A;margin-left:6px}
+.pchip.w b{color:#F2C14E}
+.nv{background:#14294B;border-radius:12px;padding:16px;margin-top:16px;color:#fff}
+.nv small{color:#C7D2EE}
+
+footer{border-top:1px solid var(--line);padding-block:28px 56px;font-size:13px;color:var(--ink3)}
+@media(max-width:720px){
+  h2{font-size:28px}
+  .spec{grid-template-columns:minmax(0,1fr)}
+  .land{grid-template-columns:minmax(0,1fr)}
+  section{padding-block:40px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mark" viewBox="0 0 780 632">
+    <g transform="translate(148 -168)">
+      <path d="M0 224 L430 224 L430 364 L150 364 L150 470 L390 470 L390 596 L150 596 L150 800 L0 800 Z" fill="currentColor" opacity=".22" transform="translate(155.5 0) skewX(-11) translate(-148 0)"/>
+      <path d="M0 224 L430 224 L430 364 L150 364 L150 470 L390 470 L390 596 L150 596 L150 800 L0 800 Z" fill="currentColor" opacity=".45" transform="translate(155.5 0) skewX(-11) translate(-74 0)"/>
+      <path d="M0 224 L430 224 L430 364 L150 364 L150 470 L390 470 L390 596 L150 596 L150 800 L0 800 Z" fill="currentColor" transform="translate(155.5 0) skewX(-11)"/>
+      <circle cx="446" cy="246" r="78" fill="#F1553F" transform="translate(155.5 0) skewX(-11)"/>
+    </g>
+  </symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <div class="lock"><span class="tile"><svg><use href="#i-mark"/></svg></span>Flapp</div>
+    <div class="kick">Брандбук v4 · 3 декабря 2026 · заменяет v3</div>
+    <h1>Как выглядит Flapp<span>и как его менять</span></h1>
+    <p>Записано то, что сейчас работает в продукте: приложение в светлой и тёмной теме, лендинг v3, PDF-отчёт, рисунок поверх видео. Значения берутся из кода, тест сверяет с ним этот файл. Прежде чем менять вид, читать здесь, менять сначала токены, потом брандбук в том же коммите.</p>
+    <nav class="toc">
+      <a href="#surfaces">Поверхности</a><a href="#brand">Знак и градиент</a><a href="#colour">Цвет</a><a href="#status">Статусы</a><a href="#landing">Лендинг</a><a href="#footage">Видео и графики</a><a href="#type">Шрифты</a><a href="#shape">Форма</a><a href="#components">Компоненты</a><a href="#copy">Текст</a><a href="#rejected">Отвергнуто</a><a href="#change">Как менять</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ================================================================ -->
+<section id="surfaces">
+  <h2>Пять поверхностей</h2>
+  <p class="lead">У Flapp один бренд и пять мест, где он живёт. У каждого свой набор цветов, но шрифты, знак, коралловая кнопка и смысл статусов везде одни.</p>
+  <div class="cols">
+    <div class="box"><span class="tag">По умолчанию</span><h4>Приложение, светлая</h4><p>Тёплый фон #F6F5F2, белые карточки, тонкие линии. Это то, что видит каждый пользователь. Значения: <code>tokens.css :root</code>.</p></div>
+    <div class="box"><span class="tag">Выбор, админ</span><h4>Приложение, тёмная</h4><p>Приложение в одежде лендинга: фон #08090C, карточка #101318. Пока только у админа (<code>THEME_FOR_ALL=false</code>), план: сделать по умолчанию через несколько дней после лендинга. Значения: <code>:root[data-theme="dark"]</code>.</p></div>
+    <div class="box"><span class="tag">Всегда тёмный</span><h4>Лендинг v3</h4><p><code>/</code>, <code>/run</code>, <code>/coach</code>, <code>/how-it-works</code>, <code>/research</code>. Свои токены <code>--l-*</code>, один цвет на роль. Темы нет.</p></div>
+    <div class="box"><span class="tag">Всегда белая</span><h4>Бумага</h4><p>PDF-отчёт и печать: чёрное на белом при любой теме экрана (<code>--print-*</code>, <code>report_pdf.py</code>). Тёмная тема при печати снимается.</p></div>
+    <div class="box"><span class="tag">Одинаково везде</span><h4>Поверх видео и карточка «Поделиться»</h4><p>Скелет, подписи углов и share card не зависят от темы: <code>--ov-*</code>, <code>--card-*</code>. Оверлей видео рисует сервер (<code>overlay_style.py</code>, шрифт DejaVu).</p></div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="brand">
+  <h2>Знак и градиент</h2>
+  <h3>Знак</h3>
+  <p>Плитка цвета navy с наклонной «F» в три слоя и коралловой точкой, рядом слово Flapp в Archivo 900 italic. Точка живёт только в плитке: вторая точка после слова или голая «F» рядом со словом читаются как знак, сказанный дважды. Логотип не перерисовывать (решение октября 2026).</p>
+  <div class="cols">
+    <div class="box" style="display:flex;align-items:center;gap:10px"><span class="tile"><svg><use href="#i-mark"/></svg></span><span class="f-arch" style="font-size:26px;color:#14294B">Flapp</span></div>
+    <div class="box" style="background:#08090C;border-color:#232831;display:flex;align-items:center;gap:10px"><span class="tile"><svg><use href="#i-mark"/></svg></span><span class="f-arch" style="font-size:26px;color:#fff">Flapp</span></div>
+  </div>
+  <h3>Градиент скорости</h3>
+  <div class="grad"></div>
+  <p>Синий #2457C5 через фиолетовый #6A5AC8 в коралловый #F1553F. Это идентичность бренда, поэтому он редкий.</p>
+  <ul class="rules rule-yes">
+    <li><b>Где можно:</b> полоса 72×4 px под заголовком страницы, цифры шагов и счётчики, то, что продвигается (загрузка, прогресс, выполненные упражнения), один акцентный край на экран (карточка, которая важнее всех, рекомендуемый тариф), линия оценки во времени на Progress.</li>
+  </ul>
+  <ul class="rules rule-no">
+    <li><b>Никогда:</b> на поверхности и кнопке, в тексте, на показании с диапазоном или статусом, на числе внутри кольца оценки. Синий в коралловый там читается как «хорошо в плохо», а коралловый и так значит «вне диапазона».</li>
+  </ul>
+</section>
+
+<!-- ================================================================ -->
+<section id="colour">
+  <h2>Цвет приложения</h2>
+  <p class="lead">Один акцент и одна кнопка действия. Синий ведёт по навигации, данным и ссылкам. Коралловый значит действие: одна залитая кнопка на экран (Analyze, Unlock, Choose a plan), больше коралловым ничего не заливается. Navy носит выбранное значение и бренд-полосу.</p>
+
+  <h3>Светлая (по умолчанию)</h3>
+  <div class="chips">
+    <div class="chip" data-tok="--c-ground" data-set="light" data-hex="#F6F5F2"><div class="c" style="background:#F6F5F2"></div><div class="t"><b>Фон страницы</b><span>--c-ground #F6F5F2</span></div></div>
+    <div class="chip" data-tok="--c-bg" data-set="light" data-hex="#FFFFFF"><div class="c" style="background:#FFFFFF"></div><div class="t"><b>Карточка</b><span>--c-bg #FFFFFF</span></div></div>
+    <div class="chip" data-tok="--c-panel" data-set="light" data-hex="#EFEDE8"><div class="c" style="background:#EFEDE8"></div><div class="t"><b>Панель внутри карточки, счёт</b><span>--c-panel #EFEDE8</span></div></div>
+    <div class="chip" data-tok="--c-line" data-set="light" data-hex="#DEDBD4"><div class="c" style="background:#DEDBD4"></div><div class="t"><b>Линия</b><span>--c-line #DEDBD4</span></div></div>
+    <div class="chip" data-tok="--c-line-strong" data-set="light" data-hex="#B9B5AC"><div class="c" style="background:#B9B5AC"></div><div class="t"><b>Линия поля, кнопки</b><span>--c-line-strong #B9B5AC</span></div></div>
+    <div class="chip" data-tok="--c-ink" data-set="light" data-hex="#14181F"><div class="c" style="background:#14181F"></div><div class="t"><b>Текст 1, значения</b><span>--c-ink #14181F</span></div></div>
+    <div class="chip" data-tok="--c-head" data-set="light" data-hex="#14294B"><div class="c" style="background:#14294B"></div><div class="t"><b>Заголовки, знак</b><span>--c-head #14294B</span></div></div>
+    <div class="chip" data-tok="--c-ink-soft" data-set="light" data-hex="#3C424C"><div class="c" style="background:#3C424C"></div><div class="t"><b>Текст 2</b><span>--c-ink-soft #3C424C</span></div></div>
+    <div class="chip" data-tok="--c-ink-faint" data-set="light" data-hex="#5B6470"><div class="c" style="background:#5B6470"></div><div class="t"><b>Подписи, единицы</b><span>--c-ink-faint #5B6470</span></div></div>
+    <div class="chip" data-tok="--c-blue" data-set="light" data-hex="#2457C5"><div class="c" style="background:#2457C5"></div><div class="t"><b>Акцент: ссылки, данные</b><span>--c-blue #2457C5</span></div></div>
+    <div class="chip" data-tok="--c-brand-navy" data-set="light" data-hex="#14294B"><div class="c" style="background:#14294B"></div><div class="t"><b>Выбранное значение</b><span>--c-brand-navy #14294B</span></div></div>
+    <div class="chip" data-tok="--c-coral-btn" data-set="light" data-hex="#CE3F2B"><div class="c" style="background:#CE3F2B"></div><div class="t"><b>Кнопка действия</b><span>--c-coral-btn #CE3F2B</span></div></div>
+    <div class="chip" data-tok="--c-coral-dk" data-set="light" data-hex="#B8341F"><div class="c" style="background:#B8341F"></div><div class="t"><b>Её hover</b><span>--c-coral-dk #B8341F</span></div></div>
+    <div class="chip" data-tok="--c-coral" data-set="light" data-hex="#F1553F"><div class="c" style="background:#F1553F"></div><div class="t"><b>Коралловый бренда (точка)</b><span>--c-coral #F1553F</span></div></div>
+    <div class="chip" data-tok="--c-media-bg" data-set="light" data-hex="#0E1116"><div class="c" style="background:#0E1116"></div><div class="t"><b>Фон под видео</b><span>--c-media-bg #0E1116</span></div></div>
+  </div>
+
+  <h3>Тёмная</h3>
+  <div class="chips dark darkbox">
+    <div class="chip" data-tok="--c-ground" data-set="dark" data-hex="#08090C"><div class="c" style="background:#08090C"></div><div class="t"><b>Фон страницы</b><span>--c-ground #08090C</span></div></div>
+    <div class="chip" data-tok="--c-bg" data-set="dark" data-hex="#101318"><div class="c" style="background:#101318"></div><div class="t"><b>Карточка</b><span>--c-bg #101318</span></div></div>
+    <div class="chip" data-tok="--c-panel" data-set="dark" data-hex="#181C23"><div class="c" style="background:#181C23"></div><div class="t"><b>Панель, счёт</b><span>--c-panel #181C23</span></div></div>
+    <div class="chip" data-tok="--c-line" data-set="dark" data-hex="#232831"><div class="c" style="background:#232831"></div><div class="t"><b>Линия</b><span>--c-line #232831</span></div></div>
+    <div class="chip" data-tok="--c-line-strong" data-set="dark" data-hex="#3A424E"><div class="c" style="background:#3A424E"></div><div class="t"><b>Линия поля</b><span>--c-line-strong #3A424E</span></div></div>
+    <div class="chip" data-tok="--c-ink" data-set="dark" data-hex="#F2F4F7"><div class="c" style="background:#F2F4F7"></div><div class="t"><b>Текст 1 и заголовки</b><span>--c-ink #F2F4F7</span></div></div>
+    <div class="chip" data-tok="--c-ink-soft" data-set="dark" data-hex="#C6CCD6"><div class="c" style="background:#C6CCD6"></div><div class="t"><b>Текст 2</b><span>--c-ink-soft #C6CCD6</span></div></div>
+    <div class="chip" data-tok="--c-ink-faint" data-set="dark" data-hex="#98A2B3"><div class="c" style="background:#98A2B3"></div><div class="t"><b>Подписи</b><span>--c-ink-faint #98A2B3</span></div></div>
+    <div class="chip" data-tok="--c-blue" data-set="dark" data-hex="#6C9BF5"><div class="c" style="background:#6C9BF5"></div><div class="t"><b>Акцент: ссылки, данные</b><span>--c-blue #6C9BF5</span></div></div>
+    <div class="chip" data-tok="--c-brand-navy" data-set="dark" data-hex="#465060"><div class="c" style="background:#465060"></div><div class="t"><b>Выбранное значение (сланец)</b><span>--c-brand-navy #465060</span></div></div>
+    <div class="chip" data-tok="--c-coral-dk" data-set="dark" data-hex="#E2503B"><div class="c" style="background:#E2503B"></div><div class="t"><b>Hover кнопки: светлее</b><span>--c-coral-dk #E2503B</span></div></div>
+    <div class="chip" data-tok="--c-coral-text" data-set="dark" data-hex="#F4664F"><div class="c" style="background:#F4664F"></div><div class="t"><b>Коралловый словами</b><span>--c-coral-text #F4664F</span></div></div>
+  </div>
+  <ul class="rules">
+    <li><b>Кнопка действия одна и та же в обеих темах:</b> #CE3F2B с белой надписью. На тёмной hover становится светлее, а не темнее.</li>
+    <li><b>Выбранное значение на тёмной</b> заливается сланцем #465060, а не синим: синий на каждом переключателе читался вторым акцентом (ревью Артура 12-02).</li>
+    <li><b>Что не меняется с темой:</b> navy-полоса и плитка знака, всё поверх видео, карточка «Поделиться», бумага.</li>
+    <li><b>Тема включается атрибутом</b> <code>data-theme="dark"</code> по выбору читателя, никогда по <code>prefers-color-scheme</code> (это проверяет тест).</li>
+    <li><b>В app.css нет ни одного hex</b>, только <code>var(--…)</code> (тест <code>test_app_css_has_no_raw_colours</code>). Новый цвет появляется сначала в <code>tokens.css</code>, в обоих наборах.</li>
+  </ul>
+</section>
+
+<!-- ================================================================ -->
+<section id="status">
+  <h2>Статусы</h2>
+  <p class="lead">Зелёный в диапазоне, жёлтый на краю, красный вне диапазона. Статус никогда не передаётся одним цветом: всегда есть слово или знак (+5°, In range). Цветные слова вместо таблеток и точек (плоский интерфейс 12-02).</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Статус</th><th>Слово в продукте</th><th>Светлая</th><th>Тёмная</th></tr></thead>
+    <tbody>
+      <tr><td>Внутри</td><td>In range · Everything in range</td>
+        <td><span class="sw" data-tok="--m-ok" data-set="light" data-hex="#1F7A4D"><i style="background:#1F7A4D"></i>--m-ok #1F7A4D</span></td>
+        <td><span class="sw" data-tok="--m-ok" data-set="dark" data-hex="#6BF08A"><i style="background:#6BF08A"></i>#6BF08A</span></td></tr>
+      <tr><td>На краю</td><td>Borderline · Near the limit · Worth a look</td>
+        <td><span class="sw" data-tok="--m-near-text" data-set="light" data-hex="#8A5600"><i style="background:#8A5600"></i>--m-near-text #8A5600</span></td>
+        <td><span class="sw" data-tok="--m-near" data-set="dark" data-hex="#F2C14E"><i style="background:#F2C14E"></i>#F2C14E</span></td></tr>
+      <tr><td>Вне</td><td>Out of range · Too high · Too low · Fix first</td>
+        <td><span class="sw" data-tok="--m-out" data-set="light" data-hex="#A3231B"><i style="background:#A3231B"></i>--m-out #A3231B</span></td>
+        <td><span class="sw" data-tok="--m-out" data-set="dark" data-hex="#FF7A68"><i style="background:#FF7A68"></i>#FF7A68</span></td></tr>
+      <tr><td>Полоса диапазона</td><td>зелёная полоса под маркером</td>
+        <td><span class="sw" data-tok="--m-band" data-set="light" data-hex="#CFE6D9"><i style="background:#CFE6D9"></i>--m-band #CFE6D9</span></td>
+        <td><span class="sw" data-tok="--m-band" data-set="dark" data-hex="#24553A"><i style="background:#24553A"></i>#24553A</span></td></tr>
+      <tr><td>Таблицы (текст на подложке)</td><td>good / warn / bad</td>
+        <td><span class="sw" data-tok="--st-good" data-set="light" data-hex="#14532A"><i style="background:#14532A"></i>#14532A</span> <span class="sw" data-tok="--st-warn" data-set="light" data-hex="#6B4E06"><i style="background:#6B4E06"></i>#6B4E06</span> <span class="sw" data-tok="--st-bad" data-set="light" data-hex="#7E1611"><i style="background:#7E1611"></i>#7E1611</span></td>
+        <td><span class="sw" data-tok="--st-good" data-set="dark" data-hex="#7EE0A0"><i style="background:#7EE0A0"></i>#7EE0A0</span> <span class="sw" data-tok="--st-warn" data-set="dark" data-hex="#F3C969"><i style="background:#F3C969"></i>#F3C969</span> <span class="sw" data-tok="--st-bad" data-set="dark" data-hex="#F79189"><i style="background:#F79189"></i>#F79189</span></td></tr>
+    </tbody>
+  </table></div>
+  <h3>Оценка и грейд</h3>
+  <ul class="rules">
+    <li><b>Грейды словами:</b> A Excellent · B Good · C Fair · D и F Needs work. Грейд пишется словом, без заливки.</li>
+    <li><b>На грейде A никогда нет «Fix first»:</b> первый пункт называется «Worth a look» и он жёлтый (решение 12-03). У A на велосипеде нет красных строк.</li>
+    <li><b>Если сработал гейт качества,</b> оценки нет нигде: ни в карточке, ни в кинограмме, ни у коуча, ни во free.</li>
+    <li><b>Кольцо оценки</b> зелёное при A, число внутри всегда цветом текста, градиента внутри кольца нет.</li>
+  </ul>
+</section>
+
+<!-- ================================================================ -->
+<section id="landing">
+  <h2>Лендинг v3</h2>
+  <p class="lead">Всегда тёмный. Свои токены <code>--l-*</code> в <code>:root</code> landing-v3.html, один цвет на одну роль, никакие области их не переопределяют. Новое правило CSS на лендинге берёт <code>--l-*</code>, а не свежий hex. Атрибуты SVG и строки в JS не умеют <code>var()</code>, поэтому там тот же hex, что в токене.</p>
+  <div class="chips dark darkbox">
+    <div class="chip" data-tok="--l-ground" data-set="landing" data-hex="#08090C"><div class="c" style="background:#08090C"></div><div class="t"><b>Фон</b><span>--l-ground #08090C</span></div></div>
+    <div class="chip" data-tok="--l-ground2" data-set="landing" data-hex="#101318"><div class="c" style="background:#101318"></div><div class="t"><b>Карточка</b><span>--l-ground2 #101318</span></div></div>
+    <div class="chip" data-tok="--l-stage" data-set="landing" data-hex="#0A0B0E"><div class="c" style="background:#0A0B0E"></div><div class="t"><b>Сцена</b><span>--l-stage #0A0B0E</span></div></div>
+    <div class="chip" data-tok="--l-navy" data-set="landing" data-hex="#14294B"><div class="c" style="background:#14294B"></div><div class="t"><b>Navy-секция (.nv)</b><span>--l-navy #14294B</span></div></div>
+    <div class="chip" data-tok="--l-text" data-set="landing" data-hex="#E9ECF1"><div class="c" style="background:#E9ECF1"></div><div class="t"><b>Текст</b><span>--l-text #E9ECF1</span></div></div>
+    <div class="chip" data-tok="--l-coral" data-set="landing" data-hex="#F1553F"><div class="c" style="background:#F1553F"></div><div class="t"><b>Акцентная строка заголовка</b><span>--l-coral #F1553F</span></div></div>
+    <div class="chip" data-tok="--l-action" data-set="landing" data-hex="#CE3F2B"><div class="c" style="background:#CE3F2B"></div><div class="t"><b>Кнопка</b><span>--l-action #CE3F2B</span></div></div>
+    <div class="chip" data-tok="--l-good" data-set="landing" data-hex="#6BF08A"><div class="c" style="background:#6BF08A"></div><div class="t"><b>В диапазоне</b><span>--l-good #6BF08A</span></div></div>
+    <div class="chip" data-tok="--l-warn" data-set="landing" data-hex="#F2C14E"><div class="c" style="background:#F2C14E"></div><div class="t"><b>На краю</b><span>--l-warn #F2C14E</span></div></div>
+    <div class="chip" data-tok="--l-bad" data-set="landing" data-hex="#FF6B57"><div class="c" style="background:#FF6B57"></div><div class="t"><b>Вне</b><span>--l-bad #FF6B57</span></div></div>
+    <div class="chip" data-tok="--l-neon" data-set="landing" data-hex="#3DFF6E"><div class="c" style="background:#3DFF6E"></div><div class="t"><b>Скелет</b><span>--l-neon #3DFF6E</span></div></div>
+    <div class="chip" data-tok="--l-sky" data-set="landing" data-hex="#9DB8FF"><div class="c" style="background:#9DB8FF"></div><div class="t"><b>Ссылка, мягкий синий</b><span>--l-sky #9DB8FF</span></div></div>
+    <div class="chip" data-tok="--l-blue" data-set="landing" data-hex="#3D7BF0"><div class="c" style="background:#3D7BF0"></div><div class="t"><b>Синий данных</b><span>--l-blue #3D7BF0</span></div></div>
+  </div>
+
+  <div class="land">
+    <div>
+      <div class="k2">What brings you here?</div>
+      <div class="h">Faster and pain-free<span>starts with one change</span></div>
+      <p><b style="color:#fff">Running form</b> and <b style="color:#fff">bike fit</b>, measured from a 10-second clip</p>
+      <div class="row"><span class="lb a">Analyze free</span><span class="lb gh">Sample report</span></div>
+    </div>
+    <div class="photo" aria-hidden="true">
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+        <g stroke="#3DFF6E" stroke-width="3" stroke-linecap="round" fill="none" opacity=".95">
+          <path d="M176 70 L196 140 L248 168 L236 236"/><path d="M196 140 L150 160 L120 150"/><path d="M176 70 L150 112 L112 118"/>
+        </g>
+        <g fill="#3DFF6E"><circle cx="176" cy="70" r="5"/><circle cx="196" cy="140" r="5"/><circle cx="248" cy="168" r="5"/><circle cx="236" cy="236" r="5"/><circle cx="150" cy="112" r="5"/></g>
+      </svg>
+      <span class="pchip" style="left:8%;top:14%">TRUNK<b>22°</b></span>
+      <span class="pchip" style="right:8%;top:44%">HIP<b>57°</b></span>
+      <span class="pchip w" style="left:10%;bottom:14%">KNEE<b>139°</b></span>
+    </div>
+  </div>
+  <ul class="rules">
+    <li><b>Заголовок:</b> Archivo 900 italic, <code>clamp(36px,6vw,84px)</code>, межстрочный .98, трекинг -.018em. Вторая строка коралловая. Это приём лендинга: в приложении цветной строки в заголовке нет.</li>
+    <li><b>Надзаголовок (kick):</b> IBM Plex Mono 12 px, капс, трекинг .14em, 68% белого.</li>
+    <li><b>Кнопки:</b> залитая коралловая и прозрачная с белой рамкой 40%. 15 px, 600, скругление 8 px, большая 16 px.</li>
+    <li><b>Плашки на фото</b> один блок «тёмного стекла»: rgba(14,17,22,.78), рамка 14% белого. Светлую карточку на фото не возвращать.</li>
+    <li><b>Navy-секции</b> (<code>.nv</code>) всегда со светлым текстом (<code>.dk</code>), это проверяет тест.</li>
+    <li><b>Движение:</b> сцены по скроллу на широком экране. Ниже 540 px высоты (телефон боком) страница становится блоками. Текста мельче 10 px нет. Анимация показывает процесс, а не украшает появление.</li>
+    <li><b>Пиксель Meta</b> только на лендинге, никогда в <code>/app</code>.</li>
+  </ul>
+</section>
+
+<!-- ================================================================ -->
+<section id="footage">
+  <h2>Поверх видео и графики</h2>
+  <p class="lead">Всё, что рисуется на кадре, одинаково в любой теме и на любой поверхности: в приложении, на лендинге, в PDF и в share card.</p>
+  <div class="chips">
+    <div class="chip" data-tok="--ov-skel" data-set="light" data-hex="#3DFF6E"><div class="c" style="background:#3DFF6E"></div><div class="t"><b>Скелет</b><span>--ov-skel #3DFF6E</span></div></div>
+    <div class="chip" data-tok="--ov-accent" data-set="light" data-hex="#FFA82E"><div class="c" style="background:#FFA82E"></div><div class="t"><b>Акцент на кадре</b><span>--ov-accent #FFA82E</span></div></div>
+    <div class="chip" data-tok="--ov-bad" data-set="light" data-hex="#FF5A4D"><div class="c" style="background:#FF5A4D"></div><div class="t"><b>NO-GO камеры</b><span>--ov-bad #FF5A4D</span></div></div>
+    <div class="chip" data-tok="--card-ground" data-set="light" data-hex="#0E1116"><div class="c" style="background:#0E1116"></div><div class="t"><b>Share card</b><span>--card-ground #0E1116</span></div></div>
+    <div class="chip" data-tok="--chart-1" data-set="light" data-hex="#2F6DE0"><div class="c" style="background:#2F6DE0"></div><div class="t"><b>График, серия 1</b><span>--chart-1 #2F6DE0</span></div></div>
+    <div class="chip" data-tok="--chart-2" data-set="light" data-hex="#7C4DD1"><div class="c" style="background:#7C4DD1"></div><div class="t"><b>Серия 2</b><span>--chart-2 #7C4DD1</span></div></div>
+    <div class="chip" data-tok="--chart-3" data-set="light" data-hex="#B0417A"><div class="c" style="background:#B0417A"></div><div class="t"><b>Серия 3</b><span>--chart-3 #B0417A</span></div></div>
+    <div class="chip" data-tok="--chart-mean" data-set="light" data-hex="#12B3A6"><div class="c" style="background:#12B3A6"></div><div class="t"><b>Среднее</b><span>--chart-mean #12B3A6</span></div></div>
+  </div>
+  <ul class="rules">
+    <li><b>Оверлей на видео</b> с прежними светлыми подписями углов. Тёмные плашки с выносками отвергнуты 11-22, не предлагать.</li>
+    <li><b>Цвета графиков</b> по одному на серию, ни один не означает вердикт. На тёмной теме те же оттенки на шаг светлее.</li>
+    <li><b>Пиктограммы метрик:</b> один стиль, генератор <code>backend/scripts/pictograms/</code>. Спрайт в SPA и <code>pictograms.svg</code> для PDF пересобираются вместе. Иконки спорта контурные, цвета строки.</li>
+  </ul>
+</section>
+
+<!-- ================================================================ -->
+<section id="type">
+  <h2>Шрифты</h2>
+  <p class="lead">Три гарнитуры, все из Google Fonts, одни и те же в приложении, на лендинге и в PDF.</p>
+  <div class="spec"><div class="k">Archivo 900 italic<br>--f-brand</div><div><span class="f-arch" style="font-size:40px;color:#14294B">Ride photo · Nov 14</span><p style="margin:6px 0 0;color:var(--ink2);font-size:15px">Знак, заголовки страниц (<code>h2.sec</code>, <code>.uphead</code>), заголовок и число отчёта (<code>.v-head</code>, <code>.score-num</code>), продающие карточки, заголовки лендинга. Больше нигде.</p></div></div>
+  <div class="spec"><div class="k">IBM Plex Sans<br>400 · 500 · 600<br>--f-body</div><div><span style="font-size:22px;font-weight:600">Findings</span> <span style="font-size:16px">Every graded reading is inside its range.</span><p style="margin:6px 0 0;color:var(--ink2);font-size:15px">Всё остальное: текст, заголовки секций и карточек (прямые, 600), кнопки (500), поля.</p></div></div>
+  <div class="spec"><div class="k">IBM Plex Mono<br>400 · 500<br>--f-mono</div><div><span class="f-mono" style="font-size:16px;font-weight:500">71°  22°  57°  99/100</span> <span class="f-mono" style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-left:12px">Thursday, December 3</span><p style="margin:6px 0 0;color:var(--ink2);font-size:15px">Числа и единицы, надзаголовки капсом (.08em в приложении, .14em на лендинге). Не для фраз.</p></div></div>
+
+  <h3>Шкала приложения: восемь размеров</h3>
+  <div class="scale">
+    <span style="font-size:12px">Aa<small>12 метки, тики</small></span>
+    <span style="font-size:14px">Aa<small>14 второстепенное</small></span>
+    <span style="font-size:16px">Aa<small>16 текст, кнопки</small></span>
+    <span style="font-size:18px;font-weight:600">Aa<small>18 заголовок карточки</small></span>
+    <span style="font-size:22px;font-weight:600">Aa<small>22 секция</small></span>
+    <span class="f-arch" style="font-size:28px">Aa<small>28 h1 на телефоне</small></span>
+    <span class="f-arch" style="font-size:40px">Aa<small>40 h1 на десктопе</small></span>
+    <span class="f-arch" style="font-size:52px">99<small>52 счёт</small></span>
+  </div>
+  <p>Другие размеры в app.css запрещены тестом (<code>test_type_sizes_are_on_the_scale</code>), исключение только 96 px у обратного отсчёта над камерой. Основной текст приложения 14 px, лендинга 16 px.</p>
+</section>
+
+<!-- ================================================================ -->
+<section id="shape">
+  <h2>Форма и ритм</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Что</th><th>Значение</th><th>Где</th></tr></thead>
+    <tbody>
+      <tr><td>Скругление карточки</td><td class="tk">--radius-card 16px</td><td>.card, .dcard, модалка, тариф</td></tr>
+      <tr><td>Панель и картинка</td><td class="tk">--radius-panel 12px</td><td>видео, превью, баннер</td></tr>
+      <tr><td>Контрол</td><td class="tk">--radius-ctl 8px</td><td>кнопка, поле, пункт меню, сегмент</td></tr>
+      <tr><td>Метка, счёт</td><td class="tk">--radius-tag 6px</td><td>плашка на фото, карточка счёта, плитка знака</td></tr>
+      <tr><td>Маркер диапазона</td><td class="tk">--radius-bar 2px</td><td>маркер полосы, полоса Kona</td></tr>
+      <tr><td>Таблетка, точка</td><td class="tk">999px · 50%</td><td>фильтры, полоса под заголовком</td></tr>
+      <tr><td>Отступы</td><td class="tk">4 · 8 · 12 · 16 · 20 · 24 · 32</td><td>только чётные, 1 px только у линии</td></tr>
+      <tr><td>Тени</td><td class="tk">--shadow · --shadow-lg</td><td>меню и тост; модалка. Больше теней нет, секции отчёта без тени</td></tr>
+      <tr><td>Фокус</td><td class="tk">--ring</td><td>2 px фона + 2 px синего</td></tr>
+      <tr><td>Hover и нажатие</td><td class="tk">цвет на шаг · 1px вниз</td><td>ничего не поднимается и не отбрасывает тень</td></tr>
+      <tr><td>Переходы</td><td class="tk">.15s · .3s</td><td>.3s только у полосы прогресса анализа</td></tr>
+      <tr><td>Брейкпоинты</td><td class="tk">560 · 640 · 900/901 · 1100</td><td>1100 только для кинограммы</td></tr>
+      <tr><td>Высота кнопки</td><td class="tk">44px</td><td>на любом указателе</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================================================================ -->
+<section id="components">
+  <h2>Компоненты</h2>
+  <p class="lead">Живые образцы на значениях из токенов, слева светлая, справа тёмная. Так выглядит экран отчёта после плоского прохода 12-02 и правил «без ИИ-вида» 12-03.</p>
+  <div class="duo">
+    <div class="app"><div class="lbl">Thursday, December 3</div><div class="ttl">Ride photo · Nov 14</div><div class="meta">Maya Chen · Time Trial · right side</div>
+      <div class="row"><span class="btn p">Analyze</span><span class="btn g">Share result</span><span class="btn g s">Seen</span></div>
+      <div class="row"><span class="seg"><b class="on">Bike</b><b>Run</b></span><span class="pillset"><span class="pill on">Everyone<small>5</small></span><span class="pill">Run group<small>2</small></span></span></div>
+      <div class="score"><div class="ring">99</div><div><b>A · Excellent</b><span>Technique score · one frame</span></div></div>
+      <div class="card">
+        <div class="rd"><span class="n">Knee angle</span><span class="v">71°</span><div class="bar"><span class="bd" style="left:40%;width:30%"></span><span class="mk" style="left:58%"></span></div><span class="w"><b class="ok">In range</b> · band 60–72°</span></div>
+        <div class="rd"><span class="n">Shoulder angle</span><span class="v">80°</span><div class="bar"><span class="bd" style="left:30%;width:40%"></span><span class="mk" style="left:29%"></span></div><span class="w"><b class="near">Borderline</b> −0.2° · band 80–100°</span></div>
+        <div class="rd"><span class="n">Trunk angle</span><span class="v">31°</span><div class="bar"><span class="bd" style="left:20%;width:35%"></span><span class="mk" style="left:78%"></span></div><span class="w"><b class="out">Too high</b> · band 15–25°</span></div>
+      </div>
+    </div>
+    <div class="app dk"><div class="lbl">Thursday, December 3</div><div class="ttl">Ride photo · Nov 14</div><div class="meta">Maya Chen · Time Trial · right side</div>
+      <div class="row"><span class="btn p">Analyze</span><span class="btn g">Share result</span><span class="btn g s">Seen</span></div>
+      <div class="row"><span class="seg"><b class="on">Bike</b><b>Run</b></span><span class="pillset"><span class="pill on">Everyone<small>5</small></span><span class="pill">Run group<small>2</small></span></span></div>
+      <div class="score"><div class="ring">99</div><div><b>A · Excellent</b><span>Technique score · one frame</span></div></div>
+      <div class="card">
+        <div class="rd"><span class="n">Knee angle</span><span class="v">71°</span><div class="bar"><span class="bd" style="left:40%;width:30%"></span><span class="mk" style="left:58%"></span></div><span class="w"><b class="ok">In range</b> · band 60–72°</span></div>
+        <div class="rd"><span class="n">Shoulder angle</span><span class="v">80°</span><div class="bar"><span class="bd" style="left:30%;width:40%"></span><span class="mk" style="left:29%"></span></div><span class="w"><b class="near">Borderline</b> −0.2° · band 80–100°</span></div>
+        <div class="rd"><span class="n">Trunk angle</span><span class="v">31°</span><div class="bar"><span class="bd" style="left:20%;width:35%"></span><span class="mk" style="left:78%"></span></div><span class="w"><b class="out">Too high</b> · band 15–25°</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="nv"><b>Navy-полоса</b> <small>· бренд-полоса над страницей, плитка знака, обложка PDF. Navy одинаков в обеих темах</small></div>
+  <h3>Правила компонентов</h3>
+  <ul class="rules">
+    <li><b>Заголовок страницы:</b> Archivo italic, под ним полоса градиента 72×4 px. Заголовки секций и карточек прямые Plex Sans 600.</li>
+    <li><b>Надзаголовок:</b> Plex Mono 12 px капсом, цвет подписи.</li>
+    <li><b>Кнопки:</b> одна коралловая на экран, остальные контурные (фон карточки, рамка <code>--c-line-strong</code>). Маленькая 32 px для действий в строке.</li>
+    <li><b>Выбранное значение</b> (сегмент, фильтр-таблетка) заливается navy, на тёмной сланцем, под белым текстом.</li>
+    <li><b>Карточка счёта плоская:</b> фон панели, без градиента, свечения, сетки и navy-края, скругление 6 px. Грейд словом. Уверенность словами в строке мета.</li>
+    <li><b>Строка показания:</b> название, значение моно справа, полоса диапазона с маркером, ниже цветное слово статуса и диапазон. На телефоне одна строка = один блок.</li>
+    <li><b>Отчёт</b> это длинная страница с рейлом, не вкладки. Секции: заголовок и содержимое, без бесконечного стека свёрток.</li>
+    <li><b>Выноски</b> без цветной полосы слева и без синей подложки.</li>
+  </ul>
+</section>
+
+<!-- ================================================================ -->
+<section id="copy">
+  <h2>Текст</h2>
+  <p class="lead">Продукт говорит по-английски, коротко и конкретно. Этот раздел действует для всех поверхностей.</p>
+  <ul class="rules rule-yes">
+    <li><b>Заголовки без точки в конце:</b> h1–h4, крупные титулы, заголовки карточек и цен, подписи, короткие утверждения. Точки между фразами внутри остаются: «Find it. Fix it. Prove it».</li>
+    <li><b>Без длинного тире.</b> Только дефис с пробелами: «Analyze your form - free». Исключение: знак «не входит» в таблице тарифов.</li>
+    <li><b>Названия метрик не переименовывать</b> в «простой язык»: Knee BDC, Trunk angle, Hip at TDC.</li>
+    <li><b>Числа с единицей,</b> единица моно. Проценты улучшения только из источника.</li>
+    <li><b>CTA ведут в <code>/app</code>,</b> никогда в <code>/app#signup</code>.</li>
+    <li><b>Город публикуем только «Vancouver»,</b> юрлицо «Clariva».</li>
+  </ul>
+  <ul class="rules rule-no">
+    <li>Конструкция «X, not Y».</li>
+    <li>Строки, объясняющие интерфейс («Opening a report marks it seen»).</li>
+    <li>Одна и та же фраза под каждой строкой списка.</li>
+    <li>Тон коучинга в заголовках, «правило трёх», опрос «Does this match?», плашки уверенности.</li>
+    <li>Слова кода в интерфейсе: «not filed», «rehydrate», «teaser».</li>
+    <li>Обещание того, что покупка не даёт.</li>
+  </ul>
+</section>
+
+<!-- ================================================================ -->
+<section id="rejected">
+  <h2>Отвергнуто, не предлагать снова</h2>
+  <p class="lead">Всё ниже уже строилось, показывалось Артуру и было отклонено. Возвращать только если он попросит сам.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Дата</th><th>Что</th><th>Итог</th></tr></thead>
+    <tbody>
+      <tr><td class="tk">2026-10-18</td><td>Отчёт вкладками (Measurements | Coach | Kinogram …) без рейла</td><td>«Как было мне нравится больше», длинная страница с рейлом</td></tr>
+      <tr><td class="tk">2026-10</td><td>Новый логотип</td><td>Логотип остаётся текущим</td></tr>
+      <tr><td class="tk">2026-11-22</td><td>Тёмные плашки с выносками и иконками на оверлее видео</td><td>Остаётся старый оверлей со светлыми подписями</td></tr>
+      <tr><td class="tk">2026-11-21</td><td>Абстрактные глифы и детальный AI-райдер вместо пиктограмм</td><td>Векторный «коренастый» райдер целиком</td></tr>
+      <tr><td class="tk">2026-12-02</td><td>Минимальный прототип: одна поверхность без карточек, счёт без карточки, без полосы-градиента, надзаголовки обычным регистром</td><td>Принят e01a720: карточки, полоса, моно-капс остаются</td></tr>
+      <tr><td class="tk">2026-12-03</td><td>Рестайл прайс-листа в приложении (компактная таблица, Yearly по умолчанию, тёмная карточка тренера с лендинга, плавание внутри ревью), три попытки</td><td>Прайс-лист приложения не трогать; добавлять блоки в его текущем стиле, Monthly по умолчанию</td></tr>
+      <tr><td class="tk">2026-12-03</td><td>«ИИ-вид» отчёта: тёмная индиго-карточка с градиентом, искры, стек свёрток, таблетки</td><td>Плоская карточка, секции, статус словом. В чате остаются готовые подсказки</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================================================================ -->
+<section id="change">
+  <h2>Как менять</h2>
+  <ol class="rules" style="padding-left:22px">
+    <li><b>Цвет приложения:</b> сначала <code>tokens.css</code>, в обоих наборах (<code>:root</code> и <code>[data-theme="dark"]</code>), потом <code>var()</code> в app.css. Hex в app.css и инлайн-стили в index.html не пройдут тесты.</li>
+    <li><b>Цвет лендинга:</b> токен <code>--l-*</code> в <code>:root</code> landing-v3.html; для SVG и JS тот же hex.</li>
+    <li><b>Размер, отступ, скругление, брейкпоинт</b> только со шкал выше. Новая ступень шкалы означает правку этого файла и теста.</li>
+    <li><b>Проверка глазами:</b> экран в светлой и тёмной теме, десктоп и телефон (390 px). Для лендинга ещё 720 px и телефон боком.</li>
+    <li><b>Тесты:</b> <code>ruff</code>, затем <code>pytest</code> целиком. Дизайн стерегут <code>test_design_rules.py</code>, <code>test_spa_styles.py</code>, <code>test_landing_v3.py</code>, <code>test_brandbook.py</code>.</li>
+    <li><b>Брандбук обновляется в том же коммите,</b> что и токен: <code>test_brandbook.py</code> сверяет каждый образец цвета здесь с <code>tokens.css</code> и <code>--l-*</code> лендинга.</li>
+    <li><b>Рестайл целого экрана</b> делается только по просьбе Артура, сначала показ, потом код.</li>
+  </ol>
+</section>
+
+</main>
+<footer><div class="wrap">Flapp by Clariva · Брандбук v4, 2026-12-03 · Источник значений: backend/app/static/tokens.css и landing-v3.html :root</div></footer>
+</body>
+</html>
