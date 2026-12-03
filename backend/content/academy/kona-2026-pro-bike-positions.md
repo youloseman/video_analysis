@@ -112,7 +112,7 @@ After the Ironman World Championship we ran thirty-two professional bike positio
 | Forearm tilt, above horizontal | 26° | 23–28° | 19–32° | 5–30° |
 | Helmet above the back, % of torso length | 18% | 14–21% | 7–33% | up to 23% |
 
-![Each dot is one of the thirty-two positions; the green strip is the range Flapp uses for a triathlon aero position. Amber marks a reading below the range that costs no points.](/media/academy/kona-2026/field.webp)
+![Each dot is one of the thirty-two positions; the green strip is the range Flapp uses for a triathlon aero position. Amber marks a reading below the range that costs little or nothing: a torso flatter than the range costs no points, a closed shoulder a third of the usual penalty.](/media/academy/kona-2026/field.webp)
 
 ## 1. The hands have gone up
 
@@ -130,7 +130,7 @@ Two cautions. The saving is rider-specific, and the same study found that a smal
 
 ## 2. The torso is not as low as you would think
 
-The median torso was 20°, and half the field sat between 18° and 22°. That is lower than most age-groupers ride, but it is not the flat back of a track pursuit. Steinmetz makes the same point: the pros' back angles have hardly changed in recent years. What changed is where the hands and the reach are.
+The median torso was 20°, and half the field sat between 19° and 22°. That is lower than most age-groupers ride, but it is not the flat back of a track pursuit. Steinmetz makes the same point: the pros' back angles have hardly changed in recent years. What changed is where the hands and the reach are.
 
 There is a reason the back stops where it does. Fintelman's work on nineteen trained cyclists measured what a lower torso buys and what it costs. Going from 24° to 16° cut frontal area by about 5%, and going on to 8° cut about another 5%. But maximal power and every physiological variable fell as the torso dropped, and the flattest position was significantly worse than all the others. His models put the best torso angle around 17° for speeds between 32 and 39 km/h, and found that a fully flat back is never optimal.
 
@@ -144,7 +144,7 @@ Four positions closed the shoulder below 80°, the furthest to 74°. The people 
 
 ![Gustav Iden: the shoulder closed to 74°, forearms at 25°, elbow at 71°. Photo: Scott Flathouse (@scottflathousephoto).](/media/academy/kona-2026/position-14.webp)
 
-![The same position in Flapp's joint-angle table. The shoulder below its range reads "acceptable", amber, with no points lost. The elbow is flagged; see the caution in section 1.](/media/academy/kona-2026/rider-c-table.webp)
+![The same position in Flapp's joint-angle table. The shoulder below its range reads "acceptable", amber, at a third of the usual penalty. The elbow is flagged; see the caution in section 1.](/media/academy/kona-2026/rider-c-table.webp)
 
 What to check if you ride with the shoulder that closed: whether the shoulders are shrugged up toward the ears, which is tiring and hard to breathe through, and whether the arms are carrying you or you are holding yourself up.
 
@@ -196,6 +196,8 @@ Every position we measured, ordered from the flattest forearms to the steepest. 
 | 30 | unnamed | Men | 31° | 20° | 88° | 77° | +21% |
 | 31 | unnamed | Men | 32° | 21° | 87° | 76° | +19% |
 | 32 | unnamed | Women | 32° | 19° | 91° | 78° | +23% |
+
+Values in the table are rounded to the whole degree or percent; the counts in the text are taken from the unrounded readings, so a torso of 19.8° shows as 20° here but counts as below 20°, and a helmet at 23.2% shows as +23% but counts as above 23%.
 
 Position 27 is Trevor Foley, from a photo a reader shared; an earlier Kona, not the 2026 race. Positions 5 and 18 are the same athlete, Matthew Hanson, in two frames: a broadcast still and a race photograph. We kept both; dropping either moves no median by more than half a degree. The one helmet left blank is the rider caught with the head ducked under the line of the back (section 4).
 

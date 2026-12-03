@@ -557,6 +557,12 @@ _ARTICLE_CSS = """
 #zoom .zoom-hint{position:absolute;top:22px;left:16px;font:12px var(--f-mono);color:#C9D1DE;letter-spacing:.04em}
 #zoom .zoom-cap{margin:0 auto;max-width:760px;padding:8px 16px 16px;font-size:13px;line-height:1.45;color:#C9D1DE;text-align:center}
 .prose figcaption{margin-top:8px;font-size:13.5px;line-height:1.5;color:var(--c-ink-faint)}
+.prose .gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px;align-items:start;margin:26px 0 28px}
+.prose .gallery figure{margin:0}
+.prose .gallery figure img{aspect-ratio:4/3;object-fit:contain;background:var(--c-panel)}
+.prose .gallery figcaption{margin-top:6px;font-size:12px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:640px){.prose .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}}
 .prose ul,.prose ol{margin:0 0 18px;padding-left:24px}
 .prose li{margin:0 0 8px}
 .prose li::marker{color:var(--c-ink-faint)}

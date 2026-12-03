@@ -220,3 +220,46 @@ def test_every_article_with_figures_opens_them_full_screen():
     page = render_article(get_article("kona-2026-hip-over-crank"), "https://getflapp.com")
     assert "querySelectorAll('.cover img, .prose figure img')" in page and "#zoom{" in page
     assert "cursor:zoom-in" in page
+
+
+class TestReaderReview20261203:
+    """A reader's review of the Kona study (2026-12-03): the article and the
+    app must say the same thing, and the gallery must not be the page."""
+
+    def test_six_figures_in_a_row_become_one_grid_and_a_pair_does_not(self):
+        fig = "![Cap {0}](/media/academy/kona-2026/position-{0:02d}.webp)"
+        six = markdown_to_html("\n\n".join(fig.format(i) for i in range(1, 7)))
+        assert six.startswith('<div class="gallery"><figure>') and six.count("<figure>") == 6
+        pair = markdown_to_html("Text.\n\n" + fig.format(1) + "\n\n" + fig.format(2) + "\n\nMore.")
+        assert "gallery" not in pair and pair.count("<figure>") == 2
+
+    def test_the_kona_gallery_is_a_grid_that_still_opens_full_size(self):
+        from app.services.academy import get_article, invalidate_cache
+        from app.services.academy.renderer import render_article
+        invalidate_cache()
+        art = get_article("kona-2026-pro-bike-positions")
+        grid = re.search(r'<div class="gallery">(.*?)</div>', art.body_html, flags=re.S)
+        assert grid and grid.group(1).count("<figure>") == len(SCOTT_FRAMES)
+        page = render_article(art, "https://getflapp.com")
+        assert ".prose .gallery{display:grid" in page
+        assert "'.cover img, .prose figure img'" in page, "grid photos open in the zoom with the caption"
+
+    def test_a_closed_shoulder_costs_what_the_scorer_charges(self):
+        # The chart and a caption said "no points lost"; the scorer charges a third.
+        from app.services.video_analysis.biomechanics.cycling_positions import SHOULDER_CLOSED_FORGIVENESS
+        assert SHOULDER_CLOSED_FORGIVENESS == 3
+        text = DRAFT.read_text(encoding="utf-8")
+        assert "no points lost" not in text and "costs no points." not in text
+        assert text.count("a third of the usual penalty") == 2
+        assert "costs a third of the penalty" in text
+        chart = (BACKEND / "scripts" / "field_study" / "field_chart.html").read_text(encoding="utf-8")
+        assert "no points lost" not in chart and "little or no cost" in chart
+
+    def test_the_middle_half_of_the_torso_reads_the_same_twice(self):
+        text = DRAFT.read_text(encoding="utf-8")
+        assert "| Torso, from horizontal | 20° | 19–22° |" in text
+        assert "half the field sat between 19° and 22°" in text
+        assert "q1: 19\n    q3: 22" in text
+
+    def test_the_table_says_its_counts_come_from_the_unrounded_readings(self):
+        assert "the counts in the text are taken from the unrounded readings" in DRAFT.read_text(encoding="utf-8")

@@ -344,7 +344,34 @@ def markdown_to_html(md: str) -> str:
             i += 1
         out.append("<p>" + _inline(" ".join(para)) + "</p>")
 
-    return "\n".join(out)
+    return "\n".join(_galleries(out))
+
+
+GALLERY_MIN = 6
+
+
+def _galleries(blocks: list[str]) -> list[str]:
+    """A run of GALLERY_MIN or more figures in a row becomes one grid.
+
+    The Kona study's 24 photographs, one under another, were most of the
+    page's length. In a grid each still opens full size with its whole
+    caption on a tap (the zoom script reads the figcaption); a pair or a
+    trio of figures in the text stays full width.
+    """
+    out: list[str] = []
+    run: list[str] = []
+    for b in [*blocks, ""]:
+        if b.startswith("<figure>"):
+            run.append(b)
+            continue
+        if len(run) >= GALLERY_MIN:
+            out.append('<div class="gallery">' + "".join(run) + "</div>")
+        else:
+            out.extend(run)
+        run = []
+        if b:
+            out.append(b)
+    return out
 
 
 _FIGURE = re.compile(r"^!\[([^\]]*)\]\((/media/[A-Za-z0-9_./-]+\.(?:webp|png|jpe?g))\)$")
