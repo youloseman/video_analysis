@@ -3766,7 +3766,7 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 .ath-gr{display:flex;flex-wrap:wrap;gap:6px}
 .ath-chip{display:inline-block;font-size:12px;color:var(--c-ink-soft);white-space:nowrap}
 .ath-chip.ath-race{background:var(--c-panel);border-color:transparent;white-space:normal;border-radius:var(--radius-tag);max-width:100%}
-.ath-chip.ath-race.sq-race-soon{background:var(--st-warn-bg);color:var(--m-near-text);font-weight:500}
+.ath-chip.ath-race.sq-race-soon{color:var(--m-near-text);font-weight:500}
 .ath-last{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--c-ink-faint)}
 .ath-score{font-family:var(--f-display);font-weight:600;font-size:18px;color:var(--c-ink)}
 .prof-row.ath-row .p-n{text-align:right}
@@ -4252,7 +4252,8 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 }
 
 /* ---- The swim launch (2026-10-31); the home-screen card went quiet and to the foot 2026-11-02 ---- */
-.new-pill{display:inline-block;margin-left:6px;vertical-align:2px;font:700 12px var(--f-mono);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--c-blue-ink);background:var(--c-blue);padding:2px 8px;border-radius:999px}
+/* "2 new" reads as a word, like the phone Squad's badge (2026-12-02: the filled caps pill was the last one) */
+.new-pill{display:inline-block;margin-left:6px;font:italic 600 12px var(--f-body);color:var(--c-blue-dk)}
 /* The swim tile takes its own row, ringed in coral, so it is not one more
    option among the analyses. */
 .modetabs.what button[data-what="swim"]{grid-column:1/-1;border:1.5px solid var(--c-blue);background:color-mix(in srgb,var(--c-blue) 7%,var(--c-bg))}
@@ -4322,8 +4323,8 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 .sq-also:hover{border-color:var(--c-ink)}
 .sq-also span{color:var(--c-ink-faint)}
 .sq-tag{font-style:normal;font-size:12px;font-weight:600;color:var(--c-ink-soft);white-space:nowrap}
-.sq-tag.sq-tag-bad{background:var(--st-bad-bg);color:var(--st-bad-text)}
-.sq-tag.sq-tag-race{background:var(--st-warn-bg);color:var(--m-near-text)}
+.sq-tag.sq-tag-bad{color:var(--st-bad-text)}
+.sq-tag.sq-tag-race{color:var(--m-near-text)}
 .sq-att-ok{margin:0 0 20px;font-size:14px;color:var(--c-ink-soft)}
 @media(max-width:640px){ .sq-revcard{grid-template-columns:96px minmax(0,1fr)} .sq-review-h .btn{margin-left:0} }
 .sq-filter{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 16px}
@@ -4350,7 +4351,7 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 .sq-off .sq-bar b{background:var(--m-out)}
 .sq-racen{display:block;font-size:14px;color:var(--c-ink);white-space:normal;max-width:180px}
 .sq-racechip{display:inline-block;margin-top:2px;font-size:12px;color:var(--c-ink-soft)}
-.sq-racechip.sq-race-soon{background:var(--st-warn-bg);color:var(--m-near-text)}
+.sq-racechip.sq-race-soon{color:var(--m-near-text)}
 .sq-t2 .sq-notec{white-space:normal;max-width:240px;font-size:14px;color:var(--c-ink-soft)}
 .sq-t2 .sq-cda b{font-family:var(--f-mono);font-weight:500}
 .sq-t2 .sq-cda small{display:block;font-size:12px;color:var(--c-ink-faint)}
@@ -4420,7 +4421,7 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 .sq-more{margin:6px 0 0;font-size:12px;color:var(--c-ink-faint)}
 .sq-table tbody th small.sq-race{color:var(--c-ink-soft)}
 .sq-race-soon,.sq-table tbody th small.sq-race-soon{color:var(--st-warn);font-weight:500}
-.sq-table .new-pill{font-weight:700}
+.sq-table .new-pill{font-weight:600}
 .ad-plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 14px}
 .ad-box{background:var(--c-bg);border:1px solid var(--c-line);border-radius:var(--radius-card);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 #athGroups .ad-box{margin-top:16px}
