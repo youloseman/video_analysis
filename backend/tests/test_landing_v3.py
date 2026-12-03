@@ -30,23 +30,24 @@ def html() -> str:
     return (STATIC / "landing-v3.html").read_text(encoding="utf-8")
 
 
-def test_v3_is_the_home_page_and_the_old_one_is_a_line_away():
-    """/ serves v3 since the switch; the classic page stays at /classic, so going
-    back is one route in main.py, and the preview address lands on /."""
+def test_v3_is_previewed_at_v3_until_it_ships():
+    """2026-12-03 (Artur: ship the app's updates, not the landing): / stays the
+    classic page; v3 and its pages are served for preview, all noindex. The
+    switch is one line in main.py."""
     with TestClient(app) as client:
-        home, classic = client.get("/").text, client.get("/classic").text
-        old = client.get("/v3", follow_redirects=False)
-    assert 'class="hf hf-bike' in home and 'class="hf hf-bike' not in classic
-    # one page for search engines: the classic one names / as its canonical
-    assert re.search(r'<link rel="canonical" href="[^"]*/">', classic)
-    assert old.status_code == 301 and old.headers["location"] == "/"
+        home, v3 = client.get("/").text, client.get("/v3").text
+        pages = [client.get(p).text for p in ("/run", "/coach", "/how-it-works", "/research")]
+    assert 'class="hf hf-bike' not in home and 'class="hf hf-bike' in v3
+    assert '<meta name="robots" content="noindex">' not in home
+    for page in [v3] + pages:
+        assert '<meta name="robots" content="noindex">' in page
     for page in ("landing-coach.html", "landing-run.html", "landing-how.html", "landing-research.html"):
         assert 'href="/v3' not in (STATIC / page).read_text(encoding="utf-8"), page
 
 
 def test_the_route_renders_it_like_the_live_page():
     with TestClient(app) as client:
-        page = client.get("/").text
+        page = client.get("/v3").text
     assert "Faster and pain-free" in page
     for token in ("<!--PRICING-->", "<!--FREE-LIMIT-->", "<!--NOTES-PRICE-->", "<!--EXPERT-PRICE-->", "ADPIXEL"):
         assert token not in page, token
@@ -245,7 +246,7 @@ def test_the_coach_screens_live_on_their_own_page(html):
     assert 'id="coaches"' not in html and 'href="#coaches"' not in html
     assert 'href="/coach"' in html
     with TestClient(app) as client:
-        land, page = client.get("/").text, client.get("/coach").text
+        land, page = client.get("/v3").text, client.get("/coach").text
     # the card carries the plan since 2026-11-30; its main button goes to /coach
     assert 'class="pr-ct pr-ct-rich" id="pr-coachplan"' in land
     assert 'class="pr-ct-go" href="/coach"' in land
@@ -326,7 +327,7 @@ _HEADING = re.compile(r'<(h[1-6])\b[^>]*>(.*?)</\1>|<p class="h"[^>]*>(.*?)</p>'
 
 def test_headings_have_no_closing_full_stop():
     with TestClient(app) as client:
-        page = client.get("/").text
+        page = client.get("/v3").text
     for m in _HEADING.finditer(page):
         inner = m.group(2) if m.group(2) is not None else m.group(3)
         for line in re.split(r"<br\s*/?>", inner):

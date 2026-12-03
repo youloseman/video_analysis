@@ -100,6 +100,7 @@ def test_the_landing_page_is_not_split(client):
     whole job is to paint fast would be a loss."""
     assert _spa_script("landing.html") is None
     assert "/app.js" not in client.get("/").text
+    assert "/app.js" not in client.get("/v3").text
 
 
 # --------------------------------------------------------------------------
