@@ -31,6 +31,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+# Redirected to a file on Windows, stdout is cp1251/cp1252 and the rider's
+# "81.5º" ends the run with a UnicodeEncodeError after the first answer.
+sys.stdout.reconfigure(encoding="utf-8")
 
 from app.services import report_chat  # noqa: E402
 from app.services.export import ai_export  # noqa: E402
