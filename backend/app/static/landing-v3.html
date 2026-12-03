@@ -893,6 +893,14 @@ html:not(.m) .ob-focus{display:none}
 .rp-shot img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:10px;min-height:0}
 .rp-shot picture{display:contents}
 .rp-curve.rp-shot img{max-height:calc(50% + 60px)}
+/* the measurements as the report shows them (Artur 2026-12-03): the full width of
+   the frame at the report's own type size, from the top, the rest under a fade as
+   a screen you would scroll; phones keep their own crop */
+@media(min-width:641px){
+  .rp-table.rp-shot{justify-content:flex-start}
+  .rp-table.rp-shot img{width:100%;height:100%;max-height:none;object-fit:cover;object-position:top;
+    -webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}
+}
 .rp-table figcaption,.rp-curve figcaption{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--w2)}
 /* The table as the app draws it now (Artur 2026-11-25): fix first, then the
    rows grouped "Needs attention" / "In range", the app's pictograms, whole

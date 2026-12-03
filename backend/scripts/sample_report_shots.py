@@ -190,9 +190,17 @@ def main() -> None:
                     im = Image.open(io.BytesIO(base64.b64decode(poster.split(",", 1)[1]))).convert("RGB")
                     im.thumbnail((720, 1280))
                     im.save(v3 / "rr-frame.webp", "WEBP", quality=82, method=6)
+                # /run shows these in a frame about 620 px wide: taken from the report
+                # at 720 px, they sit there near 1:1, the type as the user reads it
+                # (Artur 2026-12-03: taken at 1440 the table read as a thumbnail)
+                pg.set_viewport_size({"width": 720, "height": 1000})
+                pg.wait_for_timeout(1500)
+                pg.evaluate(NO_CHROME)
+                rail = pg.add_style_tag(content="#reportRail{display:none!important}")
                 _piece(pg, "#metricsBlock", v3 / "rr-table.webp")
                 _piece(pg, "#whatsLeft", v3 / "rr-left.webp")
                 _piece(pg, "#resultTop .sc-main", v3 / "rr-score.webp")
+                rail.evaluate("e => e.remove()")
             # the same page as a phone, at a phone's pixel density
             pg.set_viewport_size({"width": 390, "height": 844})
             pg.wait_for_timeout(2000)
