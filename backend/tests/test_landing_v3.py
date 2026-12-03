@@ -507,3 +507,17 @@ def test_the_run_report_scene_says_what_the_real_report_says():
         assert (STATIC / "media" / "v3" / f"{f}.webp").exists()
     v3 = (STATIC / "landing-v3.html").read_text(encoding="utf-8")
     assert "range 170–225, at the bottom" in v3 and "Treadmill · 98/100" in v3
+
+
+def test_run_pair_draws_the_trunk_the_app_reads():
+    """Artur 2026-12-02: the shin pair on /run shows the trunk the new way: the line
+    through the middle of the shoulders and hips, the vertical it is read against,
+    and its angle, as the app reads these two photos (reach -4 amber, under 0 green)."""
+    run = (STATIC / "landing-run.html").read_text(encoding="utf-8")
+    pair = run[run.index('class="pair"'):run.index("Lieberman et al. 2015")]
+    assert pair.count('class="pvx"') == 2
+    assert pair.count("<em>TRUNK LEAN</em>") == 4           # columns + the phone stack, both photos
+    assert '<span class="pc warn l sm"' in pair and "<em>TRUNK LEAN</em><b>−4°</b>" in pair
+    assert "<em>TRUNK LEAN</em><b>0°</b>" in pair and "−0°" not in pair
+    css = (STATIC / "landing-v3.html").read_text(encoding="utf-8")
+    assert ".pov.on .pvx{opacity:1}" in css

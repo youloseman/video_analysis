@@ -2251,6 +2251,9 @@ html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;m
 .pov .pb.gl{stroke:var(--l-neon-dim);stroke-width:12;opacity:.38}
 .pov .pb.bad{stroke:var(--l-bad)}.pov .pb.bad.gl{stroke:#C5221F}
 .pov .pb.warn{stroke:var(--l-warn)}.pov .pb.warn.gl{stroke:#B7791F}
+/* the vertical a run photo's trunk lean is read against (from the middle of the hips) */
+.pov .pvx{stroke:rgba(236,239,243,.85);stroke-width:2px;stroke-dasharray:6 6;vector-effect:non-scaling-stroke;opacity:0;transition:opacity .4s calc(var(--a)*1s)}
+.pov.on .pvx{opacity:1}
 .pov .pj{fill:var(--l-neon);stroke:var(--l-ground);stroke-width:1.5;opacity:0;transition:opacity .3s calc(var(--a)*1s)}
 .pov .pl{fill:none;stroke:rgba(236,239,243,.88);stroke-width:1.4px;vector-effect:non-scaling-stroke;opacity:0;transition:opacity .4s calc(var(--a)*1s)}
 .pov .pr{fill:none;stroke:var(--l-good);stroke-width:2px;vector-effect:non-scaling-stroke;opacity:0;transition:opacity .4s calc(var(--a)*1s)}
@@ -2295,7 +2298,8 @@ html:not(.m) .cs-txt{position:static;transform:none;width:auto;max-width:720px;m
 @media(max-aspect-ratio:13/10){.open>.pbrand{top:calc(75vw - 34px);bottom:auto;right:8px}}
 .strip-row figure.on .scs,.pon>.scs{opacity:1}
 .scs.mob{display:none}
-.fr>.scs.mob{top:auto;bottom:8px}
+/* /run pair, phone: shin + trunk stacked in the top corner, over background, clear of the foot and the wordmark */
+.fr>.scs.mob{top:20px;left:20px;bottom:auto}
 .open>.scs.mob{top:calc(75vw - 8px);left:16px;transform:translateY(-100%)}
 .strip-row figure.has-pov:hover img{transform:none}
 @media(max-width:640px){.pov .pc,.pov .pl,.pov .pr,.pov .pt{display:none}.scs.mob{display:flex}.pbrand{font-size:11px;padding:3px 7px;right:8px;bottom:8px}}
