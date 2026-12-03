@@ -1042,8 +1042,8 @@
         <div class="score-label">Technique score</div>
         <div class="ring" id="scoreRing" role="img" aria-label="Technique score">
             <svg viewBox="0 0 144 144" aria-hidden="true">
-              <circle class="ring-track" cx="72" cy="72" r="66" fill="none" stroke-width="6"/>
-              <circle class="ring-bar" cx="72" cy="72" r="66" fill="none" stroke-width="6"
+              <circle class="ring-track" cx="72" cy="72" r="66" fill="none" stroke-width="12"/>
+              <circle class="ring-bar" cx="72" cy="72" r="66" fill="none" stroke-width="12"
                       stroke-dasharray="414.7" stroke-dashoffset="414.7" transform="rotate(-90 72 72)"/>
             </svg>
             <div class="ring-inner"><div class="score-num" id="scoreNum">—<small>/100</small></div></div>
@@ -1474,8 +1474,8 @@
         <div class="score-label">Technique score</div>
         <div class="ring" id="pScoreRing" role="img" aria-label="Technique score">
             <svg viewBox="0 0 144 144" aria-hidden="true">
-              <circle class="ring-track" cx="72" cy="72" r="66" fill="none" stroke-width="6"/>
-              <circle class="ring-bar" cx="72" cy="72" r="66" fill="none" stroke-width="6"
+              <circle class="ring-track" cx="72" cy="72" r="66" fill="none" stroke-width="12"/>
+              <circle class="ring-bar" cx="72" cy="72" r="66" fill="none" stroke-width="12"
                       stroke-dasharray="414.7" stroke-dashoffset="414.7" transform="rotate(-90 72 72)"/>
             </svg>
             <div class="ring-inner"><div class="score-num" id="pScoreNum">—<small>/100</small></div></div>
@@ -1708,7 +1708,7 @@
   <!-- ============ COMPARE (BEFORE / AFTER) ============ -->
   <section id="compare" class="hidden" aria-labelledby="compareTitle">
     <div class="again-row u-m-0 u-mb-5">
-      <button class="btn btn-link" id="cmpBack" type="button">
+      <button class="btn btn-ghost btn-sm" id="cmpBack" type="button">
         <svg class="ic arr-l" aria-hidden="true"><use href="#i-arr-l"/></svg> Back to progress
       </button>
     </div>
@@ -1744,8 +1744,8 @@
         <div class="score-label">Technique score</div>
           <div class="ring" id="hdScoreRing" role="img" aria-label="Technique score">
             <svg viewBox="0 0 144 144" aria-hidden="true">
-              <circle class="ring-track" cx="72" cy="72" r="66" fill="none" stroke-width="6"/>
-              <circle class="ring-bar" cx="72" cy="72" r="66" fill="none" stroke-width="6"
+              <circle class="ring-track" cx="72" cy="72" r="66" fill="none" stroke-width="12"/>
+              <circle class="ring-bar" cx="72" cy="72" r="66" fill="none" stroke-width="12"
                       stroke-dasharray="414.7" stroke-dashoffset="414.7" transform="rotate(-90 72 72)"/>
             </svg>
             <div class="ring-inner"><div class="score-num" id="hdScore">—<small>/100</small></div></div>
@@ -4522,13 +4522,8 @@ function setScoreRing(sel,score){
 }
 /* The same ring where the score is built into a template instead of sitting
    in the page: the dashboard's sport cards and the two Compare pickers. */
-/* 2026-12-02 (Artur: "looks like an AI dashboard"): in a list the score is the
-   number alone, in its band's colour; only the big score keeps a ring, and a
-   thin one. */
 function ringHtml(score,size,inner){
-  const st=scoreStatus(score);
-  if(size<=64) return `<div class="ring ring-plain ${st?'ring-'+st:''}" role="img" aria-label="${st?'Score '+score+' out of 100':'Not scored'}">${inner}</div>`;
-  const sw=Math.max(3,Math.round(size/24)), r=(size-sw)/2, c=2*Math.PI*r;
+  const st=scoreStatus(score), sw=Math.round(size/12), r=(size-sw)/2, c=2*Math.PI*r;
   const off=c*(1-(st?Math.max(0,Math.min(100,score))/100:0));
   return `<div class="ring ${st?'ring-'+st:''}" role="img" aria-label="${st?'Score '+score+' out of 100':'Not scored'}">
     <svg viewBox="0 0 ${size} ${size}" aria-hidden="true">
@@ -5596,7 +5591,7 @@ function renderPhotoFindings(A, phase, res){
     // A point the model put on the wrong spot reads as a finding; say how to check.
     if(!$('#pAdjust').classList.contains('hidden'))
       html+=`<button type="button" class="fd-act" data-padjust><span><b>The skeleton sat wrong?</b><small>Drag a joint to where it really is and every angle is measured again</small></span></button>`;
-    if(ok.length) html+=`<div class="fd-inrange"><b>In range</b>${ok.map(x=>`<span>${esc(x.m.lbl)}</span>`).join('')}</div>`;
+    if(ok.length) html+=`<div class="fd-inrange"><b>In range · ${ok.length}</b>${ok.map(x=>`<span>${esc(x.m.lbl)}</span>`).join('')}</div>`;
   } else {
     html+=`<div class="banner good u-mt-0"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Every graded angle on this photo is in range</span></div>`;
   }
@@ -8330,7 +8325,7 @@ function cdaStepCell(cur,prev){
   if(!cdaLike(cur,prev)) return '<span class="cda-d cda-dim">measured differently</span>';
   const d=cur.value_m2-prev.value_m2;
   if(Math.abs(d)<0.0005) return '<span class="cda-d cda-dim">no change</span>';
-  return `<span class="cda-d ${d<0?'cda-dn':'cda-up'}"><span class="visually-hidden">${d<0?'down':'up'} </span>${d<0?'−':'+'}${Math.abs(d).toFixed(3)}</span>`;
+  return `<span class="cda-d ${d<0?'cda-dn':'cda-up'}"><span class="visually-hidden">${d<0?'down':'up'} </span>${d<0?'▼':'▲'}${Math.abs(d).toFixed(3)}</span>`;
 }
 function profCdaHead(p){
   const c=p.cda||[];
@@ -8803,7 +8798,7 @@ function cdaSinceChip(rows){
   if(!base) return '';
   const d=last.value_m2-base.value_m2;
   if(Math.abs(d)<0.0005) return `<p class="cda-since cda-since-flat">No change since ${esc(cdaShortDay(base.measured_on))} · same method</p>`;
-  return `<p class="cda-since${d<0?'':' cda-since-up'}">${d<0?'−':'+'}<span class="num">${cdaNum(Math.abs(d))}</span> since ${esc(cdaShortDay(base.measured_on))}, same method</p>`;
+  return `<p class="cda-since${d<0?'':' cda-since-up'}">${d<0?'▼':'▲'} <span class="num">${cdaNum(Math.abs(d))}</span> since ${esc(cdaShortDay(base.measured_on))} · same method</p>`;
 }
 function cdaPanel(p){
   const adding=state.cdaAdding, rows=p.cda||[];
@@ -11751,7 +11746,7 @@ function renderFindings(v){
       <span>No major technique issues detected in this clip</span></div>`;
   }
   const okChips=v.ok.length&&(v.out.length||v.near.length||v.issues.length)
-    ?`<div class="fd-inrange"><b>In range</b>${v.ok.map(x=>`<span>${esc(x.m.lbl)}</span>`).join('')}</div>`:'';
+    ?`<div class="fd-inrange"><b>In range · ${v.ok.length}</b>${v.ok.map(x=>`<span>${esc(x.m.lbl)}</span>`).join('')}</div>`:'';
   ib.innerHTML=counts+body+okChips;
   verdictGo(ib);
 }
@@ -12770,7 +12765,7 @@ async function buildShareCard(card){
   x.font=`500 48px ${CARD_BODY}`; x.fillStyle=CARD.soft;
   x.fillText(word,tx,ty+56);
   if(up){
-    const t=`+${up} SINCE FIRST`;
+    const t=`▲ +${up} SINCE FIRST`;
     x.font=`500 26px ${CARD_MONO}`;
     const pw=Math.ceil(x.measureText(t).width)+44, ph=52, px=tx, py=cy+90;
     x.save(); rrect(x,px,py,pw,ph,ph/2);
@@ -14426,7 +14421,7 @@ function histDelta(e,list){
   const noun=e.sport==='run'?'run':'ride';
   const p=cmpPrevious(e,list);
   if(p&&p.score!=null&&e.score!=null){ const d=e.score-p.score;
-    return d===0?`same<span class="hd-w"> as last ${noun}</span>`:`<span class="${d>0?'hd-up':'hd-down'}">${d>0?'+':'−'}${Math.abs(d)}</span><span class="hd-w"> vs last ${noun}</span>`; }
+    return d===0?`same<span class="hd-w"> as last ${noun}</span>`:`<span class="${d>0?'hd-up':'hd-down'}">${d>0?'▲ +':'▼ '}${Math.abs(d)}</span><span class="hd-w"> vs last ${noun}</span>`; }
   const earlier=list.some(x=>x.sport===e.sport&&x.id!==e.id&&(x.filmedAt||x.at||0)<(e.filmedAt||e.at||0));
   return earlier?'':`first ${noun}`;
 }
@@ -14486,8 +14481,6 @@ function renderHistList(){
   const swims=state.histProfile==null&&!state.histSport ? swimCardsHtml() : '';
   const meta=$('#histMeta');
   if(meta){ meta.textContent=auth?'':'Saved on this device'; meta.hidden=!!auth; }
-  // Fit again once the fonts are in: a "100" measured in the fallback font is
-  // narrower, and its dot then sat over the next one (Artur's history, 2026-12-02).
   // Fit again whenever the strip gets its size: it is drawn while the History
   // screen may still be hidden (width 0, nothing placed), and a "100" measured
   // before the font is in is narrower. Either left two dots on top of each
@@ -15615,7 +15608,7 @@ function renderProgress(){
   const card=x=>{ const u=x.m.unit||'', inR=inBandShown(x.last,x.opt,FORM_DEC[x.m.key]??(Math.abs(x.last)<10?1:0));
     const d=x.last-x.first, mag=fmt(x,Math.abs(d));
     const word=!x.opt?'':x.dd.cls==='reg'?'further from the range':x.dd.cls==='imp'?(inR?'now in range':'closer to the range'):'steady';
-    const chip=Math.abs(d)<1e-9?word:`${d>0?'+':'−'}${mag}${u}${word?', '+word:''}`;
+    const chip=Math.abs(d)<1e-9?word:`${d>0?'▲':'▼'} ${mag}${u}${word?' · '+word:''}`;
     return `<div class="tcard pcard">
       <div class="tc-head">${pic(x)}<span class="tc-lbl">${esc(x.m.label)}</span>${chip?`<span class="tdelta ${x.opt?x.dd.cls:'sta'}">${chip}</span>`:''}</div>
       <p class="pc-head">${esc(trendHeadline(x,noun,x.tser))}</p>
@@ -15626,7 +15619,7 @@ function renderProgress(){
   const phone=PHONE_MQ.matches;
   const row=x=>{ const u=x.m.unit||'', d=x.last-x.first, inR=inBandShown(x.last,x.opt,FORM_DEC[x.m.key]??(Math.abs(x.last)<10?1:0));
     const word=!x.opt?'':x.dd.cls==='reg'?'further from the range':x.dd.cls==='imp'?(inR?'now in range':'closer to the range'):'steady';
-    const chg=Math.abs(d)<1e-9?word:`${d>0?'+':'−'}${fmt(x,Math.abs(d))}${u}${word?', '+word:''}`;
+    const chg=Math.abs(d)<1e-9?word:`${d>0?'▲':'▼'} ${fmt(x,Math.abs(d))}${u}${word?' · '+word:''}`;
     return `<details class="tcard pcard pc-fold"><summary>
         ${pic(x)}<span class="pcf-l"><span class="tc-lbl">${esc(x.m.label)}</span>
           <span class="pcf-v"><small class="num">${fmt(x,x.first)}${u} →</small> <b class="num">${fmt(x,x.last)}${u}</b></span>
@@ -15638,16 +15631,16 @@ function renderProgress(){
   // The score, first to latest, and what moved under it.
   const sumHtml=sc?`<div class="psum">
       <div class="psum-l"><span class="psum-h">Technique score</span>
-        <div class="psum-score"><span class="psum-first">${Math.round(sc.first)} →</span>${ringHtml(Math.round(sc.last),96,`<div class="ds-score">${Math.round(sc.last)}</div>`)}${Math.round(sc.last-sc.first)?`<span class="tdelta ${sc.dd.cls}">${sc.last>sc.first?'+':'−'}${Math.abs(Math.round(sc.last-sc.first))}</span>`:'<span class="tdelta sta">no change</span>'}</div>
+        <div class="psum-score"><span class="psum-first">${Math.round(sc.first)} →</span>${ringHtml(Math.round(sc.last),96,`<div class="ds-score">${Math.round(sc.last)}</div>`)}${Math.round(sc.last-sc.first)?`<span class="tdelta ${sc.dd.cls}">${sc.last>sc.first?'▲ +':'▼ '}${Math.abs(Math.round(sc.last-sc.first))}</span>`:'<span class="tdelta sta">no change</span>'}</div>
         <ul class="psum-counts">
           <li class="pc-imp"><b>${imp.length}</b> ${imp.length===1?'reading':'readings'} moved toward ${imp.length===1?'its':'their'} range</li>
           ${away.length?`<li class="pc-reg"><b>${away.length}</b> moved away: ${esc(away.map(x=>x.m.label.toLowerCase()).join(', '))}</li>`:''}
           <li class="pc-sta"><b>${steady.length}</b> held steady</li></ul>
-        </div>
+        <div class="psum-tiles"><span class="pst-imp"><b>${imp.length}</b>improving</span><span class="pst-reg${away.length?'':' pst-zero'}"><b>${away.length}</b>moving away</span><span class="pst-sta"><b>${steady.length}</b>steady</span></div></div>
       <div class="psum-chart"><p class="pc-head">${esc(sc.last>sc.first?`Score up ${Math.round(sc.last-sc.first)} points ${trendHeadline(sc,noun,sc.tser).replace(/^(Up|Down) \S+ /,'')}: ${Math.round(sc.first)} to ${Math.round(sc.last)}`:trendHeadline(sc,noun,sc.tser))}</p>${trendChart2(sc.series,null,'',{ts:sc.tser,dec:0,wide:window.innerWidth>640,grades:true})}</div></div>`:'';
   const steadyHtml=steady.length?`<details class="pgroup pg-steady"><summary><b>Held steady</b><span>${esc(steady.map(x=>`${x.m.label} ${fmt(x,x.last)}${x.m.unit||''}`).join(', '))}</span><span class="pg-show">Show</span></summary><div class="tgrid${phone?' pg-rows':''}">${steady.map(phone?row:card).join('')}</div></details>`:'';
   // The end of the page on a phone: the first clip against the latest.
-  const cmpEnd=phone&&all.length>1?`<button class="btn btn-link pg-cmpend" type="button" data-cmpend="1">Compare ${esc(shortDate(all[0].filmedAt||all[0].at))} with ${esc(shortDate(lastE.filmedAt||lastE.at))} →</button>`:'';
+  const cmpEnd=phone&&all.length>1?`<button class="btn btn-ghost pg-cmpend" type="button" data-cmpend="1">Compare ${esc(shortDate(all[0].filmedAt||all[0].at))} with ${esc(shortDate(lastE.filmedAt||lastE.at))} →</button>`:'';
   // Free tier: the score trend is real; the rest are gated -> show them as
   // locked previews with one upsell CTA (never more than one per screen).
   let lockCards='';
@@ -15746,7 +15739,7 @@ function sportCard(sport, entries){
   const deltaHtml=last.score==null ? `<span class="dsc-pill">Not scored${last.kind==='photo'?' · photo':''}</span>`
     : !dd ? '<span class="dkpi-note">first analysis: trends build from #2</span>'
     : (dd.delta===0 ? `<span class="tdelta sta">same as first</span>`
-      : `<span class="tdelta ${dd.cls}">${dd.delta>0?'+':'−'}${Math.abs(dd.delta)} vs first</span>`);
+      : `<span class="tdelta ${dd.cls}">${dd.delta>0?'▲ +':'▼ '}${dd.delta} vs first</span>`);
   // Personal record: the latest score is a *new* PB only when it strictly beats
   // every prior one (a tie just shows "Best N · date", no fanfare).
   const best=scores.length?Math.max(...scores):null;
@@ -16057,7 +16050,7 @@ function formTiles(sport, entries){
       const pv=prev?tv(prev,m.key):null;
       if(pv!=null){ const d=metricDelta(pv,v,band,m.hi);
         t.trend = d.delta===0 ? '<span class="dform-first">no change</span>'
-          : `<span class="tdelta ${d.cls}">${d.delta>0?'+':'−'}${Math.round(Math.abs(d.delta)*100)/100}${measUnit(unit)}</span>`; }
+          : `<span class="tdelta ${d.cls}">${d.delta>0?'▲ +':'▼ '}${Math.round(Math.abs(d.delta)*100)/100}${measUnit(unit)}</span>`; }
     }
     return t;
   }).filter(Boolean);
@@ -16229,7 +16222,7 @@ function thenNowCard(all, sport){
   const fig=(e,lbl)=>`<figure class="dthen-fig kf-load" data-then-id="${esc(e.id)}"><img alt="" class="kf-slot">
       <span class="dthen-tag">${lbl}</span>
       <figcaption>${esc(shortDate(e.at))}${e.score!=null?` · <span class="dthen-sc">${e.score}</span>`:''}</figcaption></figure>`;
-  const ch=thenChanges(sport,all).ch.slice(0,3).map(({m,a,b,d,dec,u})=>({html:`<li><span>${esc(m.label)}</span><span class="dthen-v">${num(a,dec)}${u} → <b>${num(b,dec)}${u}</b></span>${d.delta===0?'<span class="dform-first">no change</span>':`<span class="tdelta ${d.cls}">${d.delta>0?'+':'−'}${num(Math.abs(d.delta),dec||1)}${u}</span>`}</li>`}));
+  const ch=thenChanges(sport,all).ch.slice(0,3).map(({m,a,b,d,dec,u})=>({html:`<li><span>${esc(m.label)}</span><span class="dthen-v">${num(a,dec)}${u} → <b>${num(b,dec)}${u}</b></span>${d.delta===0?'<span class="dform-first">no change</span>':`<span class="tdelta ${d.cls}">${d.delta>0?'▲ +':'▼ '}${num(Math.abs(d.delta),dec||1)}${u}</span>`}</li>`}));
   return `<div class="dcard dthen">
     <div class="dcard-head"><h2>Then → now</h2></div>
     <p class="dcard-note dthen-sub">Your last two ${sport==='run'?'runs':'rides'} filmed the same way, ${days} day${days===1?'':'s'} apart</p>
@@ -16454,7 +16447,7 @@ function squadCell(e, prev, m){
   const o=(e.trendOpt||{})[m.key], off=o&&(v<o[0]||v>o[1]);
   const pv=prev?tv(prev,m.key):null, d=pv!=null?v-pv:null;
   const dec=m.key==='overstride'?2:0;
-  const dTxt=d==null||Math.abs(d)<0.05?'':`<small class="sq-d">${d>0?'+':'−'}${Math.abs(d).toFixed(dec)}</small>`;
+  const dTxt=d==null||Math.abs(d)<0.05?'':`<small class="sq-d">${d>0?'▲':'▼'}${Math.abs(d).toFixed(dec)}</small>`;
   let bar='';
   if(o){ const span=(o[1]-o[0])||1, lo=Math.min(o[0]-span*0.8,v-span*0.2), hi=Math.max(o[1]+span*0.8,v+span*0.2), P=x=>((x-lo)/(hi-lo)*100).toFixed(1);
     bar=`<span class="sq-bar" aria-hidden="true"><i style="--x:${P(o[0])}%;--w:${(P(o[1])-P(o[0])).toFixed(1)}%"></i><b style="--x:${P(v)}%"></b></span>`; }
@@ -16572,7 +16565,7 @@ function clipChange(e){
   const shown=ms.filter(m=>t[m.key]!=null), banded=shown.filter(m=>o[m.key]);
   const inR=!banded.length?'':banded.length===shown.length?'everything in range'
     :`${banded.map(m=>m.label.replace(/ (BDC|TDC)$/,'').toLowerCase()).join(' and ')} in range`;
-  const mv=moved&&Math.abs(moved.d)>=0.05?`${esc(moved.m.label)} ${moved.d>0?'+':'−'}${Math.abs(moved.d).toFixed(moved.m.key==='overstride'?2:0)}${moved.m.unit}`:'';
+  const mv=moved&&Math.abs(moved.d)>=0.05?`${esc(moved.m.label)} ${moved.d>0?'▲':'▼'}${Math.abs(moved.d).toFixed(moved.m.key==='overstride'?2:0)}${moved.m.unit}`:'';
   const txt=[mv,inR].filter(Boolean).join(' · ');
   return txt?`<span class="sq-rev-ok">${txt.charAt(0).toUpperCase()+txt.slice(1)}</span>`:'<span class="sq-na">no range on these readings</span>';
 }
@@ -16670,7 +16663,7 @@ function renderSquadHome(){
         <td class="sq-score">${e&&e.score!=null?e.score:'—'}</td></tr>`; };
     const order={race:'nearest race first',attention:'needs attention first',name:'by name'}[state.squadSort];
     return `<section class="sq-sport"><div class="sq-sport-h"><h2>${sp==='run'?'Run':'Bike'}</h2><span>· ${list.length} athlete${list.length===1?'':'s'} · ${order}</span>
-        <span class="sq-key" aria-hidden="true"><i class="sq-k-band"></i>optimal range <i class="sq-k-off"></i>outside the range, +/− since their last clip like this one</span></div>
+        <span class="sq-key" aria-hidden="true"><i class="sq-k-band"></i>optimal range <i class="sq-k-off"></i>outside the range ▲▼ since their last clip like this one</span></div>
       <div class="sq-tablewrap"><table class="sq-table sq-t2">
         <thead><tr><th scope="col"></th><th scope="col"></th><th scope="col">Athlete</th><th scope="col">Next race</th><th scope="col">Last clip</th>${ms.map(m=>`<th scope="col" class="sq-ch">${esc(m.label)}</th>`).join('')}${cdaCol?`<th scope="col"${sp==='bike'?' title="Measured elsewhere and entered by hand; Flapp does not calculate it"':''}>${sp==='bike'?'Measured CdA':'Your last note'}</th>`:''}<th scope="col" class="sq-score">Score</th></tr></thead>
         <tbody>${list.map(tr).join('')}</tbody></table></div>
@@ -16779,6 +16772,7 @@ function renderSquadLite({host, everyone, groups, squad, rows, review, attention
   const meta=$('#dashMeta'); if(meta) meta.innerHTML='';
   const acts=$('#sqHeadActs');
   if(acts) acts.innerHTML=`<button class="btn btn-primary" type="button" id="sqBatch">Upload clips</button>`;
+  const racing=rows.filter(r=>r.a.next_race&&r.a.next_race.days_to_go>=0&&r.a.next_race.days_to_go<=21).length;
   const rIn=r=>r.a.next_race&&r.a.next_race.days_to_go>=0?r.a.next_race.days_to_go:1e9;
   const list=rows.slice().sort((x,y)=>(rIn(x)-rIn(y))||x.a.name.localeCompare(y.a.name));
   const openId=state.sqlOpen!=null&&list.some(r=>String(r.a.id)===String(state.sqlOpen))?String(state.sqlOpen):(list[0]?String(list[0].a.id):null);
@@ -16791,7 +16785,7 @@ function renderSquadLite({host, everyone, groups, squad, rows, review, attention
         <span class="sql-txt"><b>${esc(r.a.name)}${r.a.unreviewed?` <i class="wn-badge">${r.a.unreviewed} new</i>`:''}</b><small>${sqlSub(r)}</small></span>
         ${sqlChip(r,now)}<span class="sql-score">${e&&e.score!=null?e.score:'—'}</span></button>
       ${open?`<div class="sql-more">${sqlTiles(e)}${note(r)}
-        <div class="sql-acts">${e?`<button type="button" class="sql-act" data-entry="${esc(e.id)}">Open report →</button>`:''}<button type="button" class="sql-act" data-open="${id}">Athlete page →</button></div></div>`:''}</li>`; };
+        <div class="sql-acts">${e?`<button type="button" class="btn btn-ghost" data-entry="${esc(e.id)}">Open report</button>`:''}<button type="button" class="btn btn-ghost" data-open="${id}">Athlete page</button></div></div>`:''}</li>`; };
   const rev=({a,e})=>{ const nr=a.next_race;
     return `<li class="sql-rev"><button type="button" class="sql-row" data-entry="${esc(e.id)}">
         <span class="hthumb sql-fig${thumbPendCls(e)}"${thumbPendData(e)}>${thumbMarkup(e,'')}</span>
@@ -16803,6 +16797,11 @@ function renderSquadLite({host, everyone, groups, squad, rows, review, attention
   const aeroN=rows.filter(r=>r.es.some(x=>x.sport==='bike'&&x.trends&&(x.position==='tt_aero'||x.position==='triathlon'))).length;
   const firstAtt=attention.length?attention[0].replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim():'';
   host.innerHTML=`${coachNameAsk()}
+    <div class="sql-kpis">
+      <div class="sql-kpi"><b>${review.length}</b><span>to review</span></div>
+      <div class="sql-kpi sql-kpi-race"><b>${racing}</b><span>racing soon</span></div>
+      <div class="sql-kpi sql-kpi-bad"><b>${off.length}</b><span>out of range</span></div>
+    </div>
     ${review.length?`<details class="sql-card" open><summary><span><b>To review</b> ${review.length}</span><svg class="ic sql-fold" aria-hidden="true"><use href="#i-chev-d"/></svg></summary>
       <ul class="sql-list" id="sqlRev">${review.slice(0,6).map(rev).join('')}</ul>
       ${review.length>6?`<p class="sql-foot">and ${review.length-6} more: open an athlete to see theirs</p>`:''}</details>`:''}
@@ -18230,7 +18229,7 @@ function cmpHeadline(A,B,sport,optOf){
     head?head.charAt(0).toUpperCase()+head.slice(1)+'.':'',
     (typeof A.score==='number'&&typeof B.score==='number')?`Score ${A.score} → ${B.score}`:'',
     ...rows.slice(0,3).map(r=>r.txt)].filter(Boolean).join('\n');
-  return `<div class="cmp-what"><div class="cmp-what-top"><div class="cmp-ai-h">What changed</div>${(sc||body)?'<button type="button" class="btn btn-link" onclick="copyWithToast(state.cmpSummary,\'Summary copied.\')">Copy summary</button>':''}</div>${head?`<h3 class="cmp-what-h">${esc(head.charAt(0).toUpperCase()+head.slice(1))}</h3>`:''}${
+  return `<div class="cmp-what"><div class="cmp-what-top"><div class="cmp-ai-h">What changed</div>${(sc||body)?'<button type="button" class="btn btn-ghost btn-sm" onclick="copyWithToast(state.cmpSummary,\'Summary copied.\')">Copy summary</button>':''}</div>${head?`<h3 class="cmp-what-h">${esc(head.charAt(0).toUpperCase()+head.slice(1))}</h3>`:''}${
     (sc||body)?`<ul>${sc}${body}</ul>`:''}${
     body?'':`<p>No measurement moved by more than the method can tell apart. If you made a change, it is smaller than a camera can see. Trust how it feels, and give it a few rides.</p>`}</div>`;
 }
@@ -18417,7 +18416,7 @@ function cmpDbRow(label,unit,a,b,opt,hi,noise,dec){
     word=!inA&&inB?'now inside the range':inA&&!inB?'now outside the range':dd.cls==='imp'?'closer to the range':dd.cls==='reg'?'further from the range':inB?'in range':'steady'; }
   else word=Math.abs(b-a)<1e-9?'steady':'';
   const cls=small?'sta':opt?dd.cls:'sta';
-  const d=b-a, chip=Math.abs(d)<1e-9||small?word:`${d>0?'+':'−'}${f(Math.abs(d))}${word?', '+word:''}`;
+  const d=b-a, chip=Math.abs(d)<1e-9||small?word:`${d>0?'▲':'▼'} ${f(Math.abs(d))}${word?' · '+word:''}`;
   let lo=Math.min(a,b), hi2=Math.max(a,b); if(opt){ lo=Math.min(lo,opt[0]); hi2=Math.max(hi2,opt[1]); }
   const pad=(hi2-lo)*0.12||1; lo-=pad; hi2+=pad; const P=v=>((v-lo)/(hi2-lo)*100).toFixed(1);
   const bar=`<div class="cmp-track" role="img" aria-label="${esc(`${label}: ${f(a)} to ${f(b)}${opt?`, range ${opt[0]} to ${opt[1]}${u}`:''}`)}">${opt?`<i class="cmp-band" style="--x:${P(opt[0])}%;--w:${(P(opt[1])-P(opt[0])).toFixed(1)}%"></i>`:''}<i class="cmp-link" style="--x:${P(Math.min(a,b))}%;--w:${(Math.abs(P(b)-P(a))).toFixed(1)}%"></i><i class="cmp-was" style="--x:${P(a)}%"></i><i class="cmp-now ${cls}" style="--x:${P(b)}%"></i></div>`;
@@ -18851,7 +18850,7 @@ function renderCompareSummary(){
   if(pA&&pB&&String(pA.athleteId||'')!==String(pB.athleteId||'')){ host.innerHTML=''; return; }
   if(c.summary){ host.innerHTML=`<div class="cmp-ai"><div class="cmp-ai-h">Coach's read</div>${mdToHtml(c.summary)}</div>`; return; }
   if(c.summaryLoading){ host.innerHTML=`<div class="cmp-ai cmp-ai-load">Analyzing your progress…</div>`; return; }
-  host.innerHTML=`<div class="again-row u-m-0 u-mb-4"><button class="btn btn-link" id="cmpAiBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-progress"/></svg> Summarize the change</button></div>`;
+  host.innerHTML=`<div class="again-row u-m-0 u-mb-4"><button class="btn btn-ghost btn-sm" id="cmpAiBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-progress"/></svg> Summarize the change</button></div>`;
   const btn=$('#cmpAiBtn'); if(btn) btn.addEventListener('click',fetchCompareSummary);
 }
 function fetchCompareSummary(){

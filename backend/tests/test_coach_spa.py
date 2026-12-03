@@ -448,11 +448,10 @@ def test_a_phone_gets_the_lite_squad():
     spa = (Path(__file__).resolve().parents[1] / "app" / "static" / "index.html").read_text(encoding="utf-8")
     assert "if(PHONE_MQ.matches){ renderSquadLite(" in spa
     fn = spa[spa.index("function renderSquadLite"):][:9000]
-    for bit in ("data-seen", "Needs attention", "Show the other", "aeroN?"):
+    for bit in ("sql-kpis", "data-seen", "Needs attention", "Show the other", "aeroN?"):
         assert bit in fn, bit
-    # 2026-12-02 (Artur's review): no count tiles over the lists, no line explaining the swipe
-    for gone in ("sql-kpis", "Swipe a row left"):
-        assert gone not in fn, gone
+    # 2026-12-02 (Artur's review): no line explaining the swipe
+    assert "Swipe a row left" not in fn
 
 
 def test_batch_on_a_phone_folds_defaults_and_lane():

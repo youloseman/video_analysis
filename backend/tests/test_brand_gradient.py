@@ -22,11 +22,11 @@ def test_the_ring_numeral_and_readings_never_take_the_gradient():
     sel = block[block.index("{") + 1:block.index("{", block.index("{") + 1)]
     for never in (".ds-score", ".score-num", ".ring", ".pc-big", ".dsc-v", ".tdelta"):
         assert never not in sel, never
-    # the phone Squad's count tiles are gone (2026-12-02): no gradient numeral for them
-    assert ".sql-kpi" not in sel
+    # a count in a warning colour keeps it
+    assert ".sql-kpi:not(.sql-kpi-race):not(.sql-kpi-bad) b" in sel
     # last in the file, so it beats each base rule's colour
     assert APP.rstrip().endswith("}")
-    assert APP.index("/* Numerals in the gradient") > APP.index(".ring.ring-plain{")
+    assert APP.index("/* Numerals in the gradient") > APP.index(".sql-kpi b{")
 
 
 def test_drills_done_is_a_progress_bar_without_inline_style():
