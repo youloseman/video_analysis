@@ -214,6 +214,17 @@ class Settings:
     # Where "reply" goes when the athlete answers the notification. Falls back
     # to email_from.
     email_reply_to: str | None = None
+    # --- Lifecycle letters (services/lifecycle.py): the customer-journey map
+    # answered by mail. "off" queues nothing and sends nothing; "dry" works out
+    # who would get what and only logs it; "on" sends. ---
+    lifecycle_mail: str = "off"
+    # Who the letters are from, and where a reply goes. support@ is routed to
+    # Artur's inbox, so an answer to "reply, I read every one" arrives.
+    lifecycle_from: str = "Artur at Flapp <support@getflapp.com>"
+    lifecycle_reply_to: str = "support@getflapp.com"
+    # The sender's postal line under every letter (CASL). The street is never
+    # published by rule, so until a mailbox exists this is the city.
+    mail_address: str = "Vancouver, BC, Canada"
     smtp_host: str | None = None
     smtp_port: int = 587                      # STARTTLS; 25 is blocked on most hosts
     smtp_user: str | None = None
@@ -418,6 +429,14 @@ def _load_settings() -> Settings:
         email_api_key=os.environ.get("EMAIL_API_KEY") or None,
         email_from=os.environ.get("EMAIL_FROM") or None,
         email_reply_to=os.environ.get("EMAIL_REPLY_TO") or None,
+        lifecycle_mail=(
+            (os.environ.get("LIFECYCLE_MAIL") or "").strip().lower()
+            if (os.environ.get("LIFECYCLE_MAIL") or "").strip().lower() in ("off", "dry", "on")
+            else Settings.lifecycle_mail
+        ),
+        lifecycle_from=os.environ.get("LIFECYCLE_FROM") or Settings.lifecycle_from,
+        lifecycle_reply_to=os.environ.get("LIFECYCLE_REPLY_TO") or Settings.lifecycle_reply_to,
+        mail_address=(os.environ.get("NEWSLETTER_ADDRESS") or "").strip() or Settings.mail_address,
         smtp_host=os.environ.get("SMTP_HOST") or None,
         smtp_port=_int_env("SMTP_PORT", Settings.smtp_port),
         smtp_user=os.environ.get("SMTP_USER") or None,

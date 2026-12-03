@@ -121,7 +121,7 @@ from app.services import ad_pixel, analytics, failure_log, pricing
 from app.services.analytics import log_analytics_configuration
 from app.services.export import ai_export
 from app.services.keyframe_store import backfill_keyframes
-from app.services.notify import log_email_configuration
+from app.services.notify import log_email_configuration, unsubscribe_token
 from app.services.preview_release import release_orphaned_previews
 from app.services.tier_grants import expire_tier_grants, grant_sweeper_loop
 from app.services.result_gating import (
@@ -372,6 +372,16 @@ def _submit_to_server_loop(coro: Any, what: str, **ctx: Any) -> bool:
 
     asyncio.run_coroutine_threadsafe(coro, loop).add_done_callback(done)
     return True
+
+
+def _lifecycle_failure(job: dict[str, Any]) -> None:
+    """A clip that failed, or finished without a score: queue the help letters
+    (services/lifecycle.py). Called from the analysis thread."""
+    from app.services import lifecycle
+
+    uid = job.get("owner_user_id")
+    if uid and lifecycle.mode() != "off":
+        _submit_to_server_loop(lifecycle.note_failure(uid), "LIFECYCLE_FAILURE", user_id=uid)
 
 
 @asynccontextmanager
@@ -771,6 +781,8 @@ def _process_job(
         )
         if job["status"] == "completed":
             _schedule_ready_mail(job_id)
+        if job["status"] == "failed" or safe.get("score_withheld"):
+            _lifecycle_failure(job)
         if wants_overlay and not rendered.wait(OVERLAY_RENDER_WAIT_S):
             # The render still reads the clip; re-encoding it underneath
             # would break the video. Keep the full-size clip this once.
@@ -794,6 +806,7 @@ def _process_job(
         # told "'>' not supported between instances of 'NoneType' and 'int'".
         job["error"] = failure_log.user_message(e)
         job["overlay_rendering"] = False
+        _lifecycle_failure(job)
     finally:
         ANALYSIS_SLOTS.release()
 
@@ -1251,23 +1264,6 @@ def _process_pair_job(
         ANALYSIS_SLOTS.release()
 
 
-def unsubscribe_token(user_id: int, kind: str = "ready") -> str:
-    """Signed, login-free proof that this address asked to stop.
-
-    HMAC over the id with the app secret: it cannot be guessed for another
-    account, it carries no password, and it survives a restart (unlike
-    anything held in memory). An unsubscribe link that demands a login is a
-    link most people answer with the spam button instead.
-    """
-    # One token per list: a link from the product news must not switch off
-    # the analysis-ready mail, or the other way round. The analysis-ready
-    # token keeps its original message so links already sent still work.
-    msg = f"unsub:{user_id}" if kind == "ready" else f"unsub-{kind}:{user_id}"
-    return hmac.new(
-        settings.jwt_secret.encode(), msg.encode(), hashlib.sha256,
-    ).hexdigest()[:32]
-
-
 # How long the job keeps its analysis slot after the report is served while
 # the overlay renders behind it (ffmpeg's own limit is 300 s). Past it the clip
 # is left uncompressed rather than re-encoded under a render still reading it.
@@ -1711,6 +1707,17 @@ def og_image() -> FileResponse:
 # ---- PWA (installable app + Capacitor-ready asset set) -----------------------
 # Icons are plain files; StaticFiles gives us content-type + conditional GETs.
 app.mount("/icons", StaticFiles(directory=STATIC_DIR / "icons"), name="icons")
+
+
+@app.post("/unsubscribe", include_in_schema=False)
+async def unsubscribe_one_click(
+    u: int, t: str, list: str | None = None,  # noqa: A002
+    db: AsyncSession = Depends(get_session),
+) -> Response:
+    """The mail client's own "Unsubscribe" button (RFC 8058): Gmail and Apple
+    Mail POST to the address in ``List-Unsubscribe`` without opening a page."""
+    await unsubscribe(u, t, list, db)
+    return Response(status_code=200)
 
 
 @app.get("/unsubscribe", include_in_schema=False)

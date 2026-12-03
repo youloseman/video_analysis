@@ -190,6 +190,7 @@ async def grant_sweeper_loop() -> None:
     reader the time it takes to work out why user rows are being written by
     something called a file reaper.
     """
+    from app.services import lifecycle
     from app.services.plan_lapse import send_lapse_emails
 
     while True:
@@ -198,6 +199,15 @@ async def grant_sweeper_loop() -> None:
             async with SessionLocal() as db:
                 n = await expire_tier_grants(db)
                 mailed = await send_lapse_emails(db)
+            # Its own session and its own failure: a letter that cannot be
+            # rendered must not stop grants expiring.
+            try:
+                async with SessionLocal() as db:
+                    done = await lifecycle.tick(db)
+                if done.get("sent") or done.get("queued"):
+                    logger.info("LIFECYCLE_SWEEP", **done)
+            except Exception as e:  # noqa: BLE001
+                logger.warning("LIFECYCLE_SWEEP_FAILED", err=str(e))
             if n:
                 logger.info("TIER_GRANTS_SWEPT", expired=n)
             if mailed:

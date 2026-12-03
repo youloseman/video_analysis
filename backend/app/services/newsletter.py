@@ -37,16 +37,26 @@ def is_test_address(email: str | None) -> bool:
     return not email or bool(_TEST_EMAIL.search(email.strip()))
 
 
-def is_recipient(user: Any) -> bool:
-    """Whether this account gets product news.
+def gets_offers(user: Any) -> bool:
+    """Whether news, tips and offers go to this account (Artur, 2026-12-03).
 
-    Only with express consent (``marketing_opt_in``: the sign-up box or the
-    Account page) since 2026-10-24 -- an account that never ticked it is not
-    on the list, however long it has existed.
+    Every account gets them unless it said no. Saying no is any of: the
+    one-click unsubscribe or the Account switch (``news_opt_out``), or having
+    been shown the "send me news and offers" box at sign-up and leaving it
+    empty. That box existed from 2026-10-24 (the accounts that carry
+    ``privacy_accepted_at``) until the sign-up form replaced it with a line
+    saying the mail comes; an account from before the box was never asked,
+    and one made after it was told.
     """
+    if getattr(user, "news_opt_out", False):
+        return False
+    return bool(getattr(user, "marketing_opt_in", False)) or getattr(user, "privacy_accepted_at", None) is None
+
+
+def is_recipient(user: Any) -> bool:
+    """``gets_offers``, minus the accounts that are not athletes."""
     return (
-        bool(getattr(user, "marketing_opt_in", False))
-        and not getattr(user, "news_opt_out", False)
+        gets_offers(user)
         and getattr(user, "tier", None) != TIER_ADMIN
         and not is_test_address(getattr(user, "email", None))
     )
@@ -55,8 +65,8 @@ def is_recipient(user: Any) -> bool:
 # The legal lines under every issue written as Markdown: why they get it, who
 # sends it with the postal address CASL asks for, and the way off the list.
 FOOTER = (
-    "You're getting this because you said yes to product news when you signed up "
-    "for Flapp. Flapp is operated by Clariva, " + ADDRESS_PLACEHOLDER + ".\n"
+    "You're getting this because you have a Flapp account. "
+    "Flapp is operated by Clariva, " + ADDRESS_PLACEHOLDER + ".\n"
     "Don't want product news? [Unsubscribe in one click](" + UNSUB_PLACEHOLDER + "). "
     "Mail about your own analyses keeps coming."
 )
@@ -123,4 +133,4 @@ def render(issue: dict[str, str], unsubscribe_url: str, address: str) -> tuple[s
 
 
 __all__ = ["ADDRESS_PLACEHOLDER", "CONTENT_DIR", "FOOTER", "UNSUB_PLACEHOLDER",
-           "is_recipient", "is_test_address", "load_issue", "render"]
+           "gets_offers", "is_recipient", "is_test_address", "load_issue", "render"]

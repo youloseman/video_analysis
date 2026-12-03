@@ -312,4 +312,46 @@ def render(
     return "\n\n".join(parts) + "\n", html
 
 
-__all__ = ["ARTUR", "Signature", "render"]
+_NUM = re.compile(r"^\d+\.\s+")
+
+
+def render_note(markup: str, *, preheader: str | None = None, footer: str | None = None) -> tuple[str, str]:
+    """(text, html) for a note that reads as typed by one person to another.
+
+    No stripe, no mark, no button: paragraphs and links in the reader's own
+    font, on white. Used for the letters that ask for a reply ("How was your
+    first report?"), which a designed mail gets far fewer of. The sign-off is
+    part of the markup; ``footer`` is the same small legal foot as ``render``.
+    """
+    blocks = _blocks(markup)
+    pre = ""
+    if preheader:
+        pre = ('<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;'
+               f'line-height:1px;color:{CARD}">{_esc(preheader)}' + "&nbsp;&zwnj;" * 40 + "</div>")
+    parts_html: list[str] = []
+    parts_text: list[str] = []
+    for b in blocks:
+        if _all(b, r"^\d+\.\s"):
+            items = "".join(
+                '<li style="margin:0 0 6px">' + _inline(_NUM.sub("", ln)) + "</li>"
+                for ln in _lines(b))
+            parts_html.append(f'<ol style="margin:0 0 16px;padding-left:22px">{items}</ol>')
+        else:
+            parts_html.append('<p style="margin:0 0 16px">'
+                              + "<br>".join(_inline(ln) for ln in _lines(b)) + "</p>")
+        parts_text.append("\n".join(_plain_inline(ln) for ln in _lines(b)))
+    foot = _footer_html(footer) if footer else ""
+    html = (
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">'
+        f'</head><body style="margin:0;padding:0;background:{CARD}">{pre}'
+        f'<div style="max-width:600px;padding:20px 16px;font-family:{FONT};font-size:16px;'
+        f'line-height:1.6;color:{INK}">' + "".join(parts_html) + foot + "</div></body></html>"
+    )
+    if footer:
+        parts_text.append("--\n" + "\n".join(_plain_inline(ln) for ln in _lines(footer)))
+    return "\n\n".join(parts_text) + "\n", html
+
+
+__all__ = ["ARTUR", "Signature", "render", "render_note"]

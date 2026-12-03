@@ -1,11 +1,14 @@
-"""Sign-up consents (2026-10-24): one required, one optional and separate.
+"""Sign-up consents (2026-10-24, the mail rule changed 2026-12-03).
 
 1. No account without agreeing to the Terms and Privacy Policy -- and the
    moment it was given is on the row.
-2. News and offers need their own yes, default no, recorded with a time.
-3. The Account switch gives and withdraws it; the one-click unsubscribe in an
-   issue withdraws it too.
-4. The form in the app sends both and cannot submit without the first.
+2. Tips, news and offers go to every account unless it said no (Artur,
+   2026-12-03). The app's form no longer has a second box: it says the mail
+   comes and sends ``marketing: true``. A client that still shows the old box
+   and sends ``false`` (the bundled native builds) is taken at its word.
+3. The Account switch gives and withdraws it; the one-click unsubscribe in a
+   letter withdraws it too.
+4. The form cannot submit without the first.
 """
 from __future__ import annotations
 
@@ -83,12 +86,13 @@ def test_the_issue_unsubscribe_withdraws_consent_too():
     assert "user.news_opt_out = True" in block and "user.marketing_opt_in = False" in block
 
 
-def test_the_sign_up_form_asks_for_both_separately():
+def test_the_sign_up_form_has_one_box_and_says_the_mail_comes():
     html = (STATIC / "index.html").read_text(encoding="utf-8")
     form = html[html.index('id="authConsent"'):]
     form = form[:form.index('id="authErr"')]
-    assert 'id="authPrivacy"' in form and 'id="authMarketing"' in form
-    # neither is pre-ticked
+    assert 'id="authPrivacy"' in form and 'id="authMarketing"' not in form
+    assert "filming tips, news and offers" in form
+    # the one box is not pre-ticked
     assert "checked" not in form
     js = html[html.index("async function submitAuth("):]
     js = js[:js.index("function logout(")]
@@ -100,4 +104,4 @@ def test_the_account_page_has_the_switch_and_the_policy_says_it():
     html = (STATIC / "index.html").read_text(encoding="utf-8")
     assert 'id="acctMarketing"' in html and "'/auth/me/marketing'" in html
     policy = (STATIC / "privacy.html").read_text(encoding="utf-8")
-    assert 'id="emails"' in policy and "only if you said yes" in policy
+    assert 'id="emails"' in policy and "one-click unsubscribe" in policy

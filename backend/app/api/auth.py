@@ -29,7 +29,7 @@ from app.core.security import (
 )
 from app.models.user import User, crank_access, run_photo_access
 from app.services.report_chat import chat_state as report_chat_state
-from app.services import analytics, notify, unlock_credit
+from app.services import analytics, lifecycle, newsletter, notify, unlock_credit
 from app.services.preview_release import preview_state
 
 logger = structlog.get_logger()
@@ -258,6 +258,14 @@ async def register(
     db.add(user)
     await db.commit()
     await db.refresh(user)
+    # The welcome, fifteen minutes on (services/lifecycle.py). Its own commit:
+    # a letter that cannot be queued must not undo the account.
+    try:
+        await lifecycle.on_signup(db, user)
+        await db.commit()
+    except Exception as e:  # noqa: BLE001
+        await db.rollback()
+        logger.warning("LIFECYCLE_QUEUE_FAILED", user_id=user.id, err=str(e))
     return TokenOut(
         token=create_token(user.id, user.password_hash), email=user.email,
         tier=user.tier, is_pro=user.is_paid,
@@ -427,7 +435,9 @@ def _user_out(user: User) -> UserOut:
         report_chat=report_chat_state(user),
         analytics_id=analytics.person_id(user),
         height_cm=user.height_cm,
-        marketing_opt_in=bool(user.marketing_opt_in),
+        # What the Account switch shows: whether the mail actually comes, which
+        # for an account older than the sign-up box is yes until it says no.
+        marketing_opt_in=newsletter.gets_offers(user),
         research_opt_in=bool(user.research_opt_in),
     )
 

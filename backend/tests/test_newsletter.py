@@ -44,10 +44,20 @@ def test_athletes_get_it_unless_they_left_or_run_the_place():
     assert not NL.is_recipient(_u("top.raider90@gmail.com", tier="admin"))
 
 
-def test_no_consent_no_news():
-    """Since 2026-10-24 news needs the athlete's own yes (CASL): an account
-    that never ticked the box is not on the list, however old it is."""
-    assert not NL.is_recipient(_u("normap.ca@gmail.com", marketing=False))
+def test_news_goes_to_everyone_who_did_not_say_no():
+    """Artur, 2026-12-03: every account gets the news unless it said no. An
+    account from before the sign-up box (no ``privacy_accepted_at``) was never
+    asked and is on the list; one that was shown the box and left it empty is
+    not."""
+    from datetime import datetime, timezone
+
+    never_asked = _u("normap.ca@gmail.com", marketing=False)
+    assert NL.is_recipient(never_asked)
+    declined = _u("normap.ca@gmail.com", marketing=False)
+    declined.privacy_accepted_at = datetime(2026, 11, 1, tzinfo=timezone.utc)
+    assert not NL.is_recipient(declined)
+    declined.marketing_opt_in = True
+    assert NL.is_recipient(declined)
 
 
 @pytest.mark.parametrize("slug", ["2026-10-kona-crank", "2026-10-android-test"])
@@ -141,7 +151,11 @@ def test_only_file_is_parsed_leniently(tmp_path):
 def test_only_cannot_reach_someone_without_consent(tmp_path):
     from scripts.newsletter import read_only_list
 
-    users = [_u("yes@gmail.com", marketing=True), _u("no@gmail.com", marketing=False)]
+    from datetime import datetime, timezone
+
+    declined = _u("no@gmail.com", marketing=False)
+    declined.privacy_accepted_at = datetime(2026, 11, 1, tzinfo=timezone.utc)   # saw the box, left it empty
+    users = [_u("yes@gmail.com", marketing=True), declined]
     only = read_only_list(_only_list(tmp_path, "yes@gmail.com\nno@gmail.com\n"))
     assert [u.email for u in _recipients_after_only(users, only)] == ["yes@gmail.com"]
 

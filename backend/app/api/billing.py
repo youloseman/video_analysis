@@ -59,7 +59,7 @@ from app.models.user import (
     has_full,
 )
 from app.services import (
-    analytics, coach_brief, expert_review, guest, notify, plan_lapse, pricing, swim,
+    analytics, coach_brief, expert_review, guest, lifecycle, notify, plan_lapse, pricing, swim,
     unlock_credit,
 )
 from app.services.result_gating import ACCESS_FULL, access_for_stored
@@ -1554,6 +1554,16 @@ async def mark_report_read(
         await db.commit()
 
 
+@admin_router.get("/admin/lifecycle")
+async def admin_lifecycle(
+    _admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_session),
+) -> dict[str, Any]:
+    """What the lifecycle letters would do right now, without sending any:
+    how the existing accounts fall on the map, what is queued, what is due."""
+    return await lifecycle.plan(db)
+
+
 @admin_router.post("/admin/email-test")
 async def admin_email_test(
     _admin: User = Depends(require_admin),
@@ -1657,6 +1667,8 @@ async def webhook(
             background.add_task(_coach_after_unlock, sale["user_id"], sale["analysis_client_id"])
         if sale.get("guest") and sale.get("plan") in REVIEW_ORDER_PLANS:
             background.add_task(guest.send_welcome, sale["user_id"], sale["plan"], sale.get("sport"))
+        # What the buyer hears from us after paying (services/lifecycle.py).
+        background.add_task(lifecycle.on_sale, sale)
     return {"received": True}
 
 

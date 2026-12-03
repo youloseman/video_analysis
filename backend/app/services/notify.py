@@ -23,6 +23,8 @@ stall every other request for its duration.
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import smtplib
 import ssl
@@ -72,16 +74,22 @@ def log_email_configuration() -> None:
         )
 
 
-def _send_resend(to: str, subject: str, text: str, html: str) -> None:
+def _send_resend(
+    to: str, subject: str, text: str, html: str, *,
+    sender: str | None = None, reply_to: str | None = None,
+    headers: dict[str, str] | None = None,
+) -> None:
     body: dict[str, object] = {
-        "from": settings.email_from,     # Resend takes "Name <a@b.com>" as a string
+        "from": sender or settings.email_from,   # Resend takes "Name <a@b.com>" as a string
         "to": [to],
         "subject": subject,
         "text": text,
         "html": html,
     }
-    if settings.email_reply_to:
-        body["reply_to"] = settings.email_reply_to
+    if reply_to or settings.email_reply_to:
+        body["reply_to"] = reply_to or settings.email_reply_to
+    if headers:
+        body["headers"] = headers
     req = urllib.request.Request(
         RESEND_ENDPOINT,
         data=json.dumps(body).encode("utf-8"),
@@ -114,13 +122,19 @@ def _send_resend(to: str, subject: str, text: str, html: str) -> None:
         raise RuntimeError(f"resend returned {e.code}: {detail}") from e
 
 
-def _send_smtp(to: str, subject: str, text: str, html: str) -> None:
+def _send_smtp(
+    to: str, subject: str, text: str, html: str, *,
+    sender: str | None = None, reply_to: str | None = None,
+    headers: dict[str, str] | None = None,
+) -> None:
     msg = EmailMessage()
-    msg["From"] = settings.email_from
+    msg["From"] = sender or settings.email_from
     msg["To"] = to
     msg["Subject"] = subject
-    if settings.email_reply_to:
-        msg["Reply-To"] = settings.email_reply_to
+    if reply_to or settings.email_reply_to:
+        msg["Reply-To"] = reply_to or settings.email_reply_to
+    for name, value in (headers or {}).items():
+        msg[name] = value
     msg.set_content(text)
     msg.add_alternative(html, subtype="html")
     with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=TIMEOUT_S) as s:
@@ -130,8 +144,16 @@ def _send_smtp(to: str, subject: str, text: str, html: str) -> None:
         s.send_message(msg)
 
 
-def send_email(to: str, subject: str, text: str, html: str) -> bool:
+def send_email(
+    to: str, subject: str, text: str, html: str, *,
+    sender: str | None = None, reply_to: str | None = None,
+    headers: dict[str, str] | None = None,
+) -> bool:
     """Send one message. Returns whether it actually went.
+
+    ``sender`` and ``reply_to`` override the configured ones for this message
+    (the lifecycle letters go out as Artur, and a reply reaches him);
+    ``headers`` are extra mail headers, e.g. ``List-Unsubscribe``.
 
     Never raises: this is called from the publish path, and a mail outage must
     not fail the delivery of a review that is otherwise complete and paid for.
@@ -146,10 +168,8 @@ def send_email(to: str, subject: str, text: str, html: str) -> bool:
         )
         return False
     try:
-        if settings.email_provider == "resend":
-            _send_resend(to, subject, text, html)
-        else:
-            _send_smtp(to, subject, text, html)
+        send = _send_resend if settings.email_provider == "resend" else _send_smtp
+        send(to, subject, text, html, sender=sender, reply_to=reply_to, headers=headers)
     except (urllib.error.URLError, OSError, smtplib.SMTPException, RuntimeError) as e:
         logger.warning(
             "EMAIL_FAILED", to=to, subject=subject,
@@ -173,6 +193,23 @@ def send_email(to: str, subject: str, text: str, html: str) -> bool:
 # minutes ago, and the polite version of "we will email you" is "and here is
 # how to stop".
 # --------------------------------------------------------------------------
+def unsubscribe_token(user_id: int, kind: str = "ready") -> str:
+    """Signed, login-free proof that this address asked to stop.
+
+    HMAC over the id with the app secret: it cannot be guessed for another
+    account, it carries no password, and it survives a restart (unlike
+    anything held in memory). An unsubscribe link that demands a login is a
+    link most people answer with the spam button instead.
+    """
+    # One token per list: a link from the product news must not switch off
+    # the analysis-ready mail, or the other way round. The analysis-ready
+    # token keeps its original message so links already sent still work.
+    msg = f"unsub:{user_id}" if kind == "ready" else f"unsub-{kind}:{user_id}"
+    return hmac.new(
+        settings.jwt_secret.encode(), msg.encode(), hashlib.sha256,
+    ).hexdigest()[:32]
+
+
 def base_url() -> str:
     """Where links in a mail point."""
     return (settings.public_base_url or "https://getflapp.com").rstrip("/")
