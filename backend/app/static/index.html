@@ -1199,6 +1199,12 @@
     <!-- A 90+ clip: the next number that can still move (whats_left.py).
          Outside Findings so a free reader sees it too, without the numbers. -->
     <div class="block wl-block hidden" id="whatsLeft"></div>
+    <!-- 2026-12-03 (Artur: "the AI chat should read as the top feature"): it comes
+         right after the summary, on a panel of its own, not at the foot. -->
+    <!-- Ask about this report: questions answered from this analysis's stored
+         numbers, the bike profile and logged CdA (services/report_chat.py).
+         Paid plans; filled by renderChat. -->
+    <div class="block hidden" id="chatBlock"></div>
     <div id="gateBanner"></div>
     <div id="bilateralBlock"></div>
     <p class="hint hidden ephem-note u-mt-4" id="ephemNote">Results aren’t stored. Save what you need before leaving</p>
@@ -1444,10 +1450,6 @@
     </div>
     <div class="hidden" id="cmpNextV"></div>
 
-    <!-- Ask about this report: questions answered from this analysis's stored
-         numbers, the bike profile and logged CdA (services/report_chat.py).
-         Paid plans; filled by renderChat. -->
-    <div class="block hidden" id="chatBlock"></div>
 
     <details class="raw hidden" id="rawBlock"><summary>Raw result JSON</summary><pre id="rawJson"></pre></details>
 
@@ -1796,6 +1798,8 @@
     <!-- A two-sided session, as the cabinet remembers it: what was merged,
          what was not, and the knee's provenance. -->
     <div id="hdBilateral"></div>
+    <!-- the chat right after the summary, as on a fresh report (2026-12-03) -->
+    <div class="block hidden" id="hdChatBlock"></div>
     <!-- The same offer the fresh report made, for a report opened later. The
          teaser was saved, the athlete went to read the plans, came back to the
          cabinet -- and the $4 button had only ever existed on the screen they
@@ -1900,7 +1904,6 @@
         </button>
       </div>
     </div>
-    <div class="block hidden" id="hdChatBlock"></div>
     <div class="hidden" id="cmpNextH"></div>
     <div class="notes-offer hidden" id="hdNotesOffer"></div>
   </section>
@@ -11680,7 +11683,8 @@ function renderVerdict(v){
     ${v.why?`<p class="v-why">${v.why}</p>`:''}
     ${v.chip?`<p class="v-fix"><span class="fx-chip"><i class="fx-ar">${v.chip[0]}</i>${esc(v.chip[1])} <b>${esc(v.chip[2])}</b></span>${v.chip[3]?`<span class="v-fix-n">${esc(v.chip[3])}</span>`:''}</p>`:''}
     ${v.side?`<p class="v-side">${v.side}</p>`:''}
-    ${v.go?`<button type="button" class="v-go" data-vgo="${v.go[0]}">${esc(v.go[1])} <span aria-hidden="true">↓</span></button>`:''}`;
+    ${v.go?`<button type="button" class="v-go" data-vgo="${v.go[0]}">${esc(v.go[1])} <span aria-hidden="true">↓</span></button>`:''}
+    ${(auth&&auth.report_chat)==='open'?`<button type="button" class="v-go v-ask" data-vgo="chatBlock"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg> Ask about this report <span aria-hidden="true">↓</span></button>`:''}`;
   verdictGo(host);
 }
 /* Findings, beside the clip. The server's issues when it sent any (they carry
@@ -12285,10 +12289,10 @@ function foldReport(r, sport, v){
    it locked, and a rail pointing at sections that are not there is worse than
    no rail. */
 const RAIL_SECTIONS=[
-  ['issuesBlock','Findings'], ['aeroBlock','Aero'], ['coachBlock','Coach'],
+  ['issuesBlock','Findings'], ['chatBlock','Ask'], ['aeroBlock','Aero'], ['coachBlock','Coach'],
   ['planBlock','Plan'], ['fitBlock','Fit'], ['metricsBlock','Metrics'],
   ['kinogramBlock','Kinogram'], ['anglesBlock','Angles'], ['hobBlock','Crank'],
-  ['biomechBlock','Lab'], ['exportBlock','Export'], ['chatBlock','Ask'],
+  ['biomechBlock','Lab'], ['exportBlock','Export'],
 ];
 function renderReportRail(r, sport){
   const rail=$('#reportRail'), nav=$('#railNav'), sc=$('#railScore');
@@ -12947,6 +12951,8 @@ function renderChat(blockId, e, opts){
   // differently, and the assistant read it as "score withheld" (2026-11-22).
   const show=!!(mode && e && e.id && e.access==='full' && e.kind!=='photo');
   block.classList.toggle('hidden', !show);
+  // the score card's "Ask about this report" only where the chat answers
+  document.querySelectorAll('.v-ask').forEach(b=>b.classList.toggle('hidden', !show||mode!=='open'));
   if(!show){ block.innerHTML=''; block.dataset.entry=''; return; }
   block.dataset.entry=e.id;
   block.dataset.max=(opts&&opts.max)||'';
@@ -12955,7 +12961,7 @@ function renderChat(blockId, e, opts){
       <div class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg> Ask</div>
       <h3>${esc((opts&&opts.title)||'Ask about this report')}</h3>
       <div class="speedline-sm"></div>
-    </div>${opts&&opts.sub?`<p class="chat-about">${opts.sub}</p>`:''}`;
+    </div>${opts&&opts.sub?`<p class="chat-about">${opts.sub}</p>`:'<p class="chat-about">Answers from this report’s numbers, your bike and your logged CdA. Nothing made up.</p>'}`;
   if(!paid){
     block.innerHTML=head+`<p class="hint chat-hint">Questions about a report are part of ${mode==='full'?'the Full plan':'the plans'}: why a number is flagged, what a change would cost you, how to film the next clip</p>
       <button class="btn btn-primary btn-sm" type="button" data-chatplans>See plans</button>`;

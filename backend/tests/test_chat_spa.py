@@ -28,9 +28,12 @@ def test_both_screens_have_a_chat_block():
     assert "renderChat('hdChatBlock', e)" in SPA
 
 
-def test_the_chat_sits_after_the_report_not_inside_it():
-    assert SPA.index('id="exportBlock"') < SPA.index('id="chatBlock"') < SPA.index('id="rawBlock"')
-    assert SPA.index('id="hdExportBlock"') < SPA.index('id="hdChatBlock"') < SPA.index('id="hdNotesOffer"')
+def test_the_chat_comes_right_after_the_summary():
+    # 2026-12-03 (Artur: the AI chat should read as the top feature): after the
+    # findings and "Near the limits", before the evidence, on both reports
+    assert SPA.index('id="whatsLeft"') < SPA.index('id="chatBlock"') < SPA.index('id="filmAero"')
+    assert SPA.index('id="hdFindings"') < SPA.index('id="hdChatBlock"') < SPA.index('id="hdCoachBlock"')
+    assert "class=\"v-go v-ask\" data-vgo=\"chatBlock\"" in SPA
 
 
 def test_only_a_report_read_in_full_offers_the_chat():

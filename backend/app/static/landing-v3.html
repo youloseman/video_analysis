@@ -1491,7 +1491,7 @@ html:not(.m) .bf svg{display:none}
 .bk-step .big{font-family:var(--f-brand);font-weight:900;font-style:italic;font-size:clamp(68px,10vw,150px);line-height:.95;letter-spacing:-.025em;color:#fff;white-space:nowrap}
 .bk .credit{position:absolute;left:16px;bottom:12px;z-index:3;text-shadow:0 1px 3px #000}
 @media(max-aspect-ratio:13/10){
-  .bk .pin{--bfw:min(100vw,calc(100svh - 300px))}
+  .bk .pin{--bfw:min(100vw,calc(100svh - 370px))}   /* room under the frame for the step (2026-12-03: the number ran onto the photo) */
   .bf{top:64px;bottom:auto;left:50%;width:var(--bfw);height:auto;transform:translateX(-50%);
     -webkit-mask-image:linear-gradient(180deg,#000 88%,transparent),linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent);
     mask-image:linear-gradient(180deg,#000 88%,transparent),linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent)}
@@ -1499,11 +1499,14 @@ html:not(.m) .bf svg{display:none}
   .bk-txt,.m .bk-txt{left:16px;right:16px;width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);transform:none;height:190px}
   .m .bk-step{top:auto;bottom:0;transform:translateY(calc(var(--d,0)*50px))}
   .bk-step{padding:0}
-  .bk .credit{left:16px;right:16px;text-align:center;bottom:auto;top:calc(64px + var(--bfw)*.95 - 28px);font-size:10px;line-height:1.3;letter-spacing:0}
-  .rn .bf{width:min(100vw,calc((100svh - 300px)*0.944))}
-  .rn.rnw .bf{width:min(100vw,calc((100svh - 300px)*0.743))}
+  /* 2026-12-03 (Artur: "the credit stands out too much on a phone"): small, faint,
+     in the photo's bottom corner, name and handle only */
+  .bk .credit{left:auto;right:calc((100vw - var(--bfw))/2 + 10px);text-align:right;bottom:auto;top:calc(64px + var(--bfw)*.95 - 22px);font-size:9px;line-height:1.3;letter-spacing:0;opacity:.6}
+  .bk .credit .cr-site{display:none}
+  .rn .bf{width:min(100vw,calc((100svh - 370px)*0.944))}
+  .rn.rnw .bf{width:min(100vw,calc((100svh - 370px)*0.743))}
   .rn.rnw .credit{display:none}   /* its spot is sized for the home runner's frame */
-  .bk-step .big{font-size:clamp(60px,17vw,100px)}
+  .bk-step .big{font-size:clamp(52px,15vw,84px)}
   /* the step that ends the bike series carries the button: on a phone its range chart
      goes (the line above it says the same three numbers), or the button lands on the
      note under it and the kicker on the photo credit */
@@ -2825,7 +2828,11 @@ footer{background:var(--g)}
   -webkit-mask-composite:source-in;mask-composite:intersect}
 @media(max-aspect-ratio:13/10){
   .swim-par::before{background:url(media/v3/swim-pool-1100.webp) 78% 240px/auto 62vw no-repeat}
-  .swim-par{-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.85) 0,rgba(0,0,0,.6) 30%,transparent 52%);mask-image:linear-gradient(180deg,rgba(0,0,0,.85) 0,rgba(0,0,0,.6) 30%,transparent 52%)}
+  /* faded within the picture (62vw tall), not by the section's height, and at both
+     sides: its bottom and side edges showed as hard lines (Artur 2026-12-03) */
+  .swim-par{-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.85) 0,rgba(0,0,0,.6) 26vw,transparent 48vw),linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent);
+    mask-image:linear-gradient(180deg,rgba(0,0,0,.85) 0,rgba(0,0,0,.6) 26vw,transparent 48vw),linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent);
+    -webkit-mask-composite:source-in;mask-composite:intersect}
 }
 /* the closing band: the road at dawn, faded into the black, a dark veil for the words */
 .bk-tail .cta-band.has-photo{background:none;isolation:isolate}
@@ -3177,7 +3184,7 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
           <g class="gd gd1"><line class="u" x1="377.3" y1="786.5" x2="187.3" y2="786.5" pathLength="1"/><line class="rf" x1="377.3" y1="786.5" x2="187.3" y2="786.5" pathLength="1"/><line class="u" x1="377.3" y1="786.5" x2="350.4" y2="326.3" pathLength="1"/><line class="ms" x1="377.3" y1="786.5" x2="350.4" y2="326.3" pathLength="1"/><circle class="dt" cx="377.3" cy="786.5" r="7"/><circle class="dt" cx="350.4" cy="326.3" r="7"/><path class="af" d="M377.3 786.5L285.3 786.5A92 92 0 0 1 371.9 694.7Z"/><path class="u" d="M285.3 786.5A92 92 0 0 1 371.9 694.7" pathLength="1"/><path class="ac" d="M285.3 786.5A92 92 0 0 1 371.9 694.7" pathLength="1"/><g class="pl" transform="translate(268.2 683.6)"><rect x="-38.5" y="-21.0" width="77.0" height="42" rx="21.0"/><text y="1">87°</text></g><text class="tg" x="397.3" y="822.5" text-anchor="start">crank axle</text><text class="tg" x="328.4" y="310.3" text-anchor="end">hip</text><text class="tg" x="191.3" y="774.5" text-anchor="start">horizontal</text></g>
         </svg>
       </div></figure>
-      <p class="credit">Photo: Scott Flathouse (<a href="https://www.instagram.com/scottflathousephoto/" rel="noopener">@scottflathousephoto</a>) · <a href="https://www.scottflathousephoto.com/events/" rel="noopener">scottflathousephoto.com/events</a></p>
+      <p class="credit">Photo: Scott Flathouse (<a href="https://www.instagram.com/scottflathousephoto/" rel="noopener">@scottflathousephoto</a>)<span class="cr-site"> · <a href="https://www.scottflathousephoto.com/events/" rel="noopener">scottflathousephoto.com/events</a></span></p>
       <div class="bk-txt">
         <div class="bk-step on"><p class="out-tag speed">Speed · bike</p><div class="big">3.9<small>min</small></div><p class="ln">Trunk from 30° to 20°, over 90 km. Find yours, beside 32 pros</p><div class="ob-ctas"><a class="btn btn-ghost ob-cta" href="/app?goal=faster">Compare your position →</a><a class="ob-alt" href="/research#aeroTool">Try the calculator</a></div><p class="src">Estimate at 35 km/h · Fintelman et al. 2015 · <a href="/academy/kona-2026-pro-bike-positions">Flapp Kona 2026 study</a></p></div>
         <div class="bk-step"><p class="kick">Knee at the bottom</p><div class="big">145°</div><p class="ln">This rider, with the pedal at the bottom: right on the Kona pros' median</p><div class="rg" aria-hidden="true"><div class="rg-r"><span class="rg-n">Pros</span><div class="rg-t"><i class="rg-q" style="left:36.67%;width:calc(70.00% - 36.67%)"></i><i class="rg-m" style="left:50.00%"><b>145°</b></i><i class="rg-y" style="left:49.00%"><b>145°</b></i></div></div><div class="rg-r"><span class="rg-n">Age-groupers</span><div class="rg-t ag"><i class="rg-q" style="left:43.33%;width:calc(66.67% - 43.33%)"></i><i class="rg-m" style="left:53.33%"><b>146°</b></i></div></div><div class="rg-r rg-ax"><span class="rg-n"></span><div><span>130°</span><span>160°</span></div></div><p class="rg-k"><i class='kq'></i>middle half <i class='km'></i>median <i class='ky'></i>this rider · 31 pros, 68 age-groupers</p></div><div class="pk"><a class="pk-s" id="bikeSeriesKona" href="/academy/kona-2026-pro-bike-positions">The Kona study →</a></div></div>

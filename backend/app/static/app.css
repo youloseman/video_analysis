@@ -4896,6 +4896,18 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
   #results .more-h ~ .block.foldable > .fold-head{min-height:52px;padding:12px 0}
 }
 
+/* The AI chat is the report's headline feature (Artur 2026-12-03): its own panel,
+   a coral edge (the action colour, as its Ask button), a larger title and the line
+   that says what it answers from. No gradient, no sparkles. */
+:is(#results,#historyDetail) #chatBlock.block{background:var(--c-panel);border:1px solid color-mix(in srgb,var(--c-coral-btn) 45%,var(--c-line));border-radius:var(--radius-panel);padding:20px}
+#chatBlock .blockhead h3{font-size:22px}
+#chatBlock .blockhead .eyebrow{color:var(--c-coral-text)}
+#chatBlock .chat-about{margin:0 0 14px;font-size:16px;color:var(--c-ink-soft)}
+#chatBlock .chat-sugg .btn{border-color:color-mix(in srgb,var(--c-coral-btn) 35%,var(--c-line-strong));background:var(--c-bg)}
+.v-go.v-ask{display:inline-flex;align-items:center;gap:6px;color:var(--c-coral-text)}
+.v-go.v-ask .ic{width:16px;height:16px}
+@media screen and (max-width:640px){:is(#results,#historyDetail) #chatBlock.block{padding:16px}}
+
 /* Numerals in the gradient (last in the file: it must beat each base rule's
    colour): the step numbers and the counts that are neither
    a score nor a status (a count in a warning colour keeps its colour). The
