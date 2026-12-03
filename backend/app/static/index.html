@@ -9808,6 +9808,15 @@ function prCoachFill(root){
   fill('notes-sub', credits>0
     ? 'Your plan already includes a full Expert Review, the complete version of these notes. Use that first'
     : (re ? `Then: a full review of your next clip, US${esc(re.display)}` : ''));
+  // The Coach plan (pricing._coach_app): checkout when its Stripe price is set,
+  // otherwise a mail to us (the plan is still granted by hand).
+  const cp=PLANS.coach_plan||{};
+  root.querySelectorAll('[data-slot="coach-cta"]').forEach(el=>{
+    const pr=cp[el.dataset.cycle]||{};
+    el.innerHTML = auth&&auth.tier==='coach' ? CURRENT_BADGE+MANAGE_BTN
+      : pr.available ? `<button class="pr-btn pr-btn-enthusiast" type="button" onclick="startCheckout('${esc(pr.plan)}')">Start with your squad</button>`
+      : '<a class="pr-btn pr-btn-enthusiast" href="mailto:support@getflapp.com?subject=Flapp%20Coach">Ask for the coach plan</a>';
+  });
   // Under the Expert Review price (pricing.SAMPLE_LINK_TEXT, the landing's words).
   fill('sample', '<a href="#" onclick="event.preventDefault();openSampleReport()">See a sample review</a>');
 }
@@ -9837,7 +9846,12 @@ function drawPricing(){
   });
   root.querySelectorAll('[data-slot="bump"]').forEach(slot=>{ slot.innerHTML=prBumpHtml(); });
   prCoachFill(root);
+  // As on the landing: where the table shows, the period switch sits in its
+  // empty first cell instead of a row of its own above it.
+  const sw=root.querySelector(':scope > .pr-period'), cell=root.querySelector('.pr-desk .pr-what');
+  if(sw&&cell&&host.clientWidth>=861){ cell.textContent=''; cell.appendChild(sw); }
 }
+addEventListener('resize', ()=>{ clearTimeout(drawPricing.t); drawPricing.t=setTimeout(()=>{ if(!$('#pricing').classList.contains('hidden')) drawPricing(); }, 200); });
 /* To the uploader, not to sign-up: "Start free" on the Starter card opens the
    register form, and a visitor who has seen nothing yet should see the product. */
 function pricingFreeGo(){
@@ -16241,7 +16255,7 @@ function thenChanges(sport, all){
   }).filter(Boolean).sort((x,y)=>y.rel-x.rel);
   return {now,then,days,ch};
 }
-function thenNowCard(all, sport){
+function thenNowCard(all, sport, who){
   if(!sport||!thenPair(sport,all)) return '';
   const {now,then,days}=thenChanges(sport,all);
   const fig=(e,lbl)=>`<figure class="dthen-fig kf-load" data-then-id="${esc(e.id)}"><img alt="" class="kf-slot">
@@ -16250,14 +16264,14 @@ function thenNowCard(all, sport){
   const ch=thenChanges(sport,all).ch.slice(0,3).map(({m,a,b,d,dec,u})=>({html:`<li><span>${esc(m.label)}</span><span class="dthen-v">${num(a,dec)}${u} → <b>${num(b,dec)}${u}</b></span>${d.delta===0?'<span class="dform-first">no change</span>':`<span class="tdelta ${d.cls}">${d.delta>0?'+':'−'}${num(Math.abs(d.delta),dec||1)}${u}</span>`}</li>`}));
   return `<div class="dcard dthen">
     <div class="dcard-head"><h2>Then → now</h2></div>
-    <p class="dcard-note dthen-sub">Your last two ${sport==='run'?'runs':'rides'} filmed the same way, ${days} day${days===1?'':'s'} apart</p>
+    <p class="dcard-note dthen-sub">${who?esc(who)+'’s':'Your'} last two ${sport==='run'?'runs':'rides'} filmed the same way, ${days} day${days===1?'':'s'} apart</p>
     <div class="dthen-pair">${fig(then,'Before')}${fig(now,'Latest')}</div>
     ${ch.length?`<ul class="dthen-ch">${ch.map(c=>c.html).join('')}</ul>`:''}
   </div>`;
 }
-function renderThenNow(all, hostId, sport){
+function renderThenNow(all, hostId, sport, who){
   const host=$('#'+hostId); if(!host) return;
-  host.innerHTML=thenNowCard(all, sport);
+  host.innerHTML=thenNowCard(all, sport, who);
   host.querySelectorAll('[data-then-id]').forEach(fig=>{
     const e=all.find(x=>x.id===fig.dataset.thenId); if(!e) return;
     fetchKeyframe(e).then(k=>{ const img=fig.querySelector('img'); fig.classList.remove('kf-load');
@@ -16936,6 +16950,8 @@ function openAthlete(id){
       </div>
       ${a.linked?`<p class="hint">${esc(a.name)} linked their own account. Clips they film reach you by themselves</p>`:''}
       ${mine.filter(p=>p.sport!=='bike').length?`<p class="hint">Shoes: ${mine.filter(p=>p.sport!=='bike').map(p=>esc(p.name)).join(' · ')}</p>`:''}
+      ${adNowHtml(a, es)}
+      <div id="adThen"></div>
       <div class="ad-cols">${racesHtml}${clipsHtml}</div>
       <div id="adCda"></div>
       ${notes.length?`<div class="sq-feed"><h2>Your notes</h2><ul class="ad-notes">${notes.map(e=>`<li><button type="button" class="sq-attbtn" data-entry="${esc(e.id)}">${esc(e.label||fmtWhen(e.filmedAt||e.at))}</button><div class="cnote-read">${esc(e.coachNote)}</div></li>`).join('')}</ul></div>`:''}`;
@@ -16988,6 +17004,7 @@ function openAthlete(id){
     const lk=$('#adLink'); if(lk) lk.addEventListener('click',()=>{ track('athlete_link_copied',{}); copyWithToast(athleteLink(a),'Link copied. It needs no account.'); });
     $('#adCode').addEventListener('click',()=>{ track('athlete_code_copied',{}); copyWithToast(a.upload_token,'Code copied. They enter it under Account, My coach.'); });
     $('#adProgress').addEventListener('click',()=>{ state.histAthlete=String(a.id); state.histProfile=null; const r=ready[0]; if(r) state.progressSport=r.sport; openProgress(); });
+    adNowWire(a, es, list);
     renderAthleteCda(a);
     observeKeyframes(list);
   };
@@ -16995,6 +17012,40 @@ function openAthlete(id){
   draw();
   setState('athletedetail',{focus:'#adName',route:{id:a.id}});
   if(a.linked) loadLinkedHist(a.id).then(()=>{ if(document.body.dataset.state==='athletedetail'&&state.athleteOpen===a.id) draw(); });
+}
+/* The athlete as the coach last saw them (Artur 2026-12-03: "hard to tell
+   whose numbers these are, nothing to see"): the latest clip's frame with its
+   skeleton, its readings against their ranges, and then -> now when the two
+   latest clips were filmed the same way. Swim has no frame or readings. */
+function adNowPool(es){ return es.filter(e=>e.sport!=='swim'); }
+function adNowHtml(a, es){
+  const pool=adNowPool(es), cur=pool.find(e=>keyframeOf(e)||e.has_keyframe)||pool[0];
+  if(!cur) return '';
+  const sport=cur.sport, withT=pool.filter(e=>e.sport===sport&&e.trends);
+  const meas=withT.length&&withT[0].id===cur.id?currentFormTable(sport,withT):'';
+  const what=[`${sport==='run'?'Run':'Ride'}${cur.kind==='photo'?' photo':''}`, shortDate(cur.filmedAt||cur.at),
+    cur.label||(cur.position?(POSITION_NAMES[cur.position]||cur.position):''), sideWord(cur)].filter(Boolean).map(esc).join(' · ');
+  const other=!thenPair(sport,pool)&&withT.find(e=>e.id!==cur.id);
+  return `<section class="ad-now" aria-label="${esc(a.name)}, latest analysis">
+    <figure class="ad-now-fig kf-load" data-now-id="${esc(cur.id)}"><img alt="" class="kf-slot"></figure>
+    <div class="ad-now-txt">
+      <p class="ad-now-eye">Latest analysis</p>
+      <h3 class="ad-now-h">${what}</h3>
+      ${cur.score!=null?`<p class="ad-now-sc"><b>${cur.score}</b> score</p>`:''}
+      <button class="btn btn-ghost btn-sm" type="button" data-entry="${esc(cur.id)}">Open the report</button>
+      ${meas}
+      ${other?`<p class="hint ad-now-why">No then → now yet: the last two ${sport==='run'?'runs':'rides'} were not filmed the same way (side, position or setup).
+        <button type="button" class="btn-inline" data-adcmp="${esc(other.id)}|${esc(withT[0].id)}">Compare them anyway</button></p>`:''}
+    </div></section>`;
+}
+function adNowWire(a, es, list){
+  const pool=adNowPool(es), fig=list.querySelector('[data-now-id]');
+  if(fig){ const e=pool.find(x=>x.id===fig.dataset.nowId);
+    if(e) fetchKeyframe(e).then(k=>{ const img=fig.querySelector('img'); fig.classList.remove('kf-load');
+      if(k){ img.src=k; img.alt=`${a.name}, ${e.sport==='run'?'run':'ride'} on ${shortDate(e.filmedAt||e.at)}`; img.classList.remove('kf-slot'); }
+      else fig.classList.add('dthen-none'); }); }
+  const cur=pool[0]; if(cur) renderThenNow(pool,'adThen',cur.sport,a.name.split(' ')[0]);
+  list.querySelectorAll('[data-adcmp]').forEach(b=>b.addEventListener('click',()=>{ const [x,y]=b.dataset.adcmp.split('|'); openCompare(x,y,'athlete'); }));
 }
 /* ============================================================
    A batch: up to ten clips and photos, and go for a coffee.

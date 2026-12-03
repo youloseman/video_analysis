@@ -797,8 +797,11 @@ details.dform[open] > .dform-sum{margin-bottom:14px}
 .prog-vis{margin:0 0 24px;grid-template-columns:minmax(0,1fr)}
 /* Then -> now across Progress (Artur 2026-11-20): the two frames on the
    left, what changed beside them. */
-@media(min-width:901px){
-  #progThen .dthen{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);column-gap:32px;align-items:start}
+/* Side by side only when the card itself is wide enough (Artur 2026-12-03:
+   at 1262 px with the rail the list column was squeezed out of the card). */
+#progThen{container-type:inline-size}
+@container (min-width:760px){
+  #progThen .dthen{display:grid;grid-template-columns:minmax(0,460px) minmax(260px,1fr);column-gap:32px;align-items:start}
   #progThen .dthen > .dcard-head,#progThen .dthen-sub{grid-column:1/-1}
   #progThen .dthen-pair{max-width:none}
   #progThen .dthen-ch{margin:0}
@@ -4966,3 +4969,40 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 .wl-list span{font-size:16px;line-height:1.4;color:var(--c-ink)}
 .wl-list span b{font-weight:600;color:var(--c-head)}
 .wl-list small{font-size:14px;line-height:1.4;color:var(--c-ink-soft)}
+
+/* The price list as on the landing (Artur 2026-12-03: "like the landing, shorter"):
+   rows on one line, no row explanations or table notes, smaller heads. */
+#pricingHost .pr-table th,#pricingHost .pr-table td{padding-top:6px;padding-bottom:6px;line-height:1.3;vertical-align:middle}
+#pricingHost .pr-table thead th{vertical-align:bottom}
+#pricingHost .pr-table tbody th small,#pricingHost .pr-fn,#pricingHost .pr-tnotes,#pricingHost .pr-head .pr-lead{display:none}
+#pricingHost .pr-table td small{font-size:12px;margin-top:0}
+#pricingHost .pr-table tr.pr-grp th{padding-top:12px;padding-bottom:4px}
+#pricingHost .pr-head{gap:4px}
+#pricingHost .pr-head .pr-pills,#pricingHost .pr-head .pr-billed{min-height:0}
+#pricingHost .pr-amt{font-size:28px}
+#pricingHost .pr-what{vertical-align:middle}
+#pricingHost .pr-what .pr-period{margin:0;align-self:auto}
+#pricingHost .pr-what .pr-period button{padding:6px 12px;min-height:36px;font-size:12px;white-space:nowrap}
+
+/* The athlete page's latest analysis (Artur 2026-12-03): the frame left, what
+   it is and its readings beside it; then -> now under it. */
+.ad-now{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px 28px;align-items:start;margin:12px 0 16px;padding:16px;background:var(--c-bg);border:1px solid var(--c-line);border-radius:var(--radius-card)}
+.ad-now-fig{position:relative;margin:0;border-radius:var(--radius-panel);overflow:hidden;background:var(--c-media-bg);aspect-ratio:4/3}
+.ad-now-fig img{display:block;width:100%;height:100%;object-fit:contain}
+.ad-now-txt{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.ad-now-txt .dform-sport{align-self:stretch;margin-top:8px}
+.ad-now .dform-sub{display:none}
+.ad-now-eye{margin:0;font:500 12px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--c-ink-faint)}
+.ad-now-h{margin:0;font:600 18px/1.3 var(--f-body);color:var(--c-head)}
+.ad-now-sc{margin:0;font-size:14px;color:var(--c-ink-soft)}
+.ad-now-sc b{font-size:22px;font-weight:600;color:var(--c-head);margin-right:4px}
+.ad-now-why{margin:4px 0 0}
+#adThen:empty{display:none}
+#adThen{margin:0 0 16px;container-type:inline-size}
+@container (min-width:760px){
+  #adThen .dthen{display:grid;grid-template-columns:minmax(0,460px) minmax(260px,1fr);column-gap:32px;align-items:start}
+  #adThen .dthen > .dcard-head,#adThen .dthen-sub{grid-column:1/-1}
+  #adThen .dthen-pair{max-width:none}
+  #adThen .dthen-ch{margin:0}
+}
+@media(max-width:900px){.ad-now{grid-template-columns:minmax(0,1fr);padding:12px}}

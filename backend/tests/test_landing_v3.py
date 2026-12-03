@@ -295,15 +295,24 @@ def test_the_coach_page_quotes_the_plan_prices_from_the_code():
 
 
 def test_the_coach_plan_panel_is_a_landing_preview_and_reads_the_code():
-    """PROTOTYPE (2026-11-16): the Coach plan shows on the marketing pages only
-    -- a card in the landing's prices, the full panel on /coach. The app's block
-    must not offer a plan nobody can buy yet, and the panel's numbers are the
-    ones the plan runs on."""
+    """The Coach plan: a card in the landing's prices, the full panel on /coach,
+    and since 2026-12-03 (Artur: "the app's pricing has no coach plan") a plain
+    card in the app's block whose button the app fills (checkout, or a mail
+    while the Stripe prices are not set). The numbers are the ones the plan runs on."""
     from app.models import user as u
     from app.services import pricing
 
     land, app_ = pricing.render_pricing("landing"), pricing.render_pricing("app")
-    assert 'id="pr-coachplan"' in land and "pr-coachplan" not in app_
+    assert 'id="pr-coachplan"' in land and 'id="pr-coachplan"' in app_
+    app_card = app_[app_.index('id="pr-coachplan"'):app_.index('class="pr-coach"')]
+    assert 'data-slot="coach-cta" data-cycle="year"' in app_card and 'data-slot="coach-cta" data-cycle="month"' in app_card
+    assert pricing.usd(pricing.COACH_PLAN_MONTH) in app_card and pricing.usd(pricing.COACH_PLAN_YEAR) in app_card
+    assert f"<b>{u.athlete_limit(u.TIER_COACH)}</b> clients you film for" in app_card
+    cat = pricing.catalog({"coach_monthly": "price_m"})
+    assert cat["coach_plan"]["month"] == {"plan": "coach_monthly", "available": True}
+    assert cat["coach_plan"]["year"]["available"] is False
+    spa = (Path(__file__).resolve().parents[1] / "app" / "static" / "index.html").read_text(encoding="utf-8")
+    assert "querySelectorAll('[data-slot=\"coach-cta\"]')" in spa and "startCheckout('${esc(pr.plan)}')" in spa
     card = land[land.index('id="pr-coachplan"'):land.index('class="pr-ask"')]
     assert 'href="/coach"' in card and pricing.usd(pricing.COACH_PLAN_MONTH) in card
     plan = pricing.render_coach_plan()
