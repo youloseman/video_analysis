@@ -489,7 +489,10 @@ def test_run_has_a_wide_scene_for_wide_screens():
     tall = run[run.index('<div class="scene bk rn rnw"'):run.index('<div class="scene bk rn rnl"')]
     wide = run[run.index('<div class="scene bk rn rnl"'):]
     wide = wide[:wide.index("</section>")]
-    assert "run-series-w-900.webp" in tall and "run-series-w" not in wide
+    # 2026-12-03: phones get the same lagoon runner as a portrait crop, its overlay
+    # the wide one's under a viewBox on the same window (no black-and-white runner)
+    assert "run-series-m-912.webp" in tall and "run-series-w" not in tall and 'id="runCamW"' in tall
+    assert '<svg viewBox="263.2 0 414.1 558"' in tall
     assert 'src="media/v3/run-series-l-2200.webp"' in wide and 'id="runCamL"' in wide
     v3 = (STATIC / "landing-v3.html").read_text(encoding="utf-8")
     assert "@media(min-aspect-ratio:13/10){.scene.rnw{display:none}}" in v3
