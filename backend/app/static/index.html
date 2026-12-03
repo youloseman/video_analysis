@@ -11611,7 +11611,12 @@ function resultVerdict(r, sport, tiles){
   const diag=sport==='bike'?(((r.fit_plan||{}).diagnostics)||[]).find(d=>d.action&&['needs_adjustment','warning','critical','medical_risk'].includes((d.status||'').toLowerCase())):null;
   const drill=sport==='run'?((((r.training_plan||{}).top_3_priorities)||[]).find(p=>p.drill)||null):null;
   const lead=out[0]||near[0]||null;
-  const level=(out.length||diag)?'bad':(near.length||issues.length)?'warn':'good';
+  let level=(out.length||diag)?'bad':(near.length||issues.length)?'warn':'good';
+  // An A has nothing red (the bike caps a red row at 89), so on an A what is left
+  // is the fit plan's next step or a reading at the edge: worth a look, not a fix
+  // first (Artur 2026-12-03, the TT sample: 100 A over "Lower the saddle 5mm").
+  const gradeA=r.letter_grade==='A';
+  if(gradeA&&level==='bad') level='warn';
   const unitOf=m=>m.range&&m.range.unit!=null?m.range.unit:m.unit;
   let head, why='';
   if(diag) head=`${FIT_ACTION[diag.action]||fitWords(diag.action)}${diag.amount?' '+diag.amount:''}`;
@@ -11646,7 +11651,7 @@ function resultVerdict(r, sport, tiles){
     const how=fixHow(x,key,dir); chip=how?fixChip(x,how):null;
   }
   const go=diag?['fitBlock','What to change on the bike']:drill?['planBlock',`Drill: ${drill.drill}${drill.weeks?`, about ${drill.weeks} ${drill.weeks>1?'weeks':'week'}`:''}`]:(lead||issues.length)?['metricsBlock','The measurements']:null;
-  return {level, head, why, side, go, out, near, ok, issues, diag, drill, chip};
+  return {level, head, why, side, go, out, near, ok, issues, diag, drill, chip, gradeA};
 }
 /* A fit-plan metric -> the name the report uses for it, for Fix first's line. */
 const DIAG_LABEL={trunk_angle:'Trunk',knee_at_bdc:'Knee at the bottom',ankle_at_bdc:'Foot at the bottom',knee_angle_bdc:'Knee at the bottom',knee_at_tdc:'Knee at the top',
@@ -11729,7 +11734,7 @@ function renderFindings(v){
       const lead=i===0 && v.issues.length>1;
       return `<div class="issue ${sevCls}${lead?' issue-lead':''}">
         ${issueGlyph(it.type)}
-        ${lead?'<div class="i-first">Fix first</div>':''}
+        ${lead?`<div class="i-first">${v.gradeA?'Worth a look':'Fix first'}</div>`:''}
         <div class="i-top"><span class="i-type">${esc(pretty(it.type||''))}</span>
           <span class="pill pill-${sevCls}"><span class="dot" aria-hidden="true"></span>${esc(it.severity||'')}</span></div>
         <div class="i-rec">${esc(it.recommendation||'')}</div>
@@ -15966,12 +15971,12 @@ function renderDashFix(all){
       return `<label class="dplan-item fx-item${on?' done':''}${i.lvl?' fx-'+i.lvl:''}"><input type="checkbox" class="fx-cb" data-fx="${i.fx}" data-id="${esc(i.x.id)}" data-key="${esc(i.key)}"${on?' checked':''}>${DPLAN_CHECK}
         ${pic}<span class="fx-txt"><span class="dplan-drill">${i.fx==='drill'?'<span class="fx-tag">Drill</span>':''}${dash(esc(i.t))}</span>${i.d||i.from?`<span class="fx-d">${dash(esc(i.d))}${i.d&&i.from?' · ':''}${esc(i.from||'')}</span>`:''}${how}</span></label>`; };
     // One sport is first; the other's fixes are just to fix.
-    const chip=tips.clean?'In range':tips.level==='edge'?'Worth a look':lead?'Fix first':'To fix';
+    const chip=tips.clean?'In range':tips.level==='edge'||e.grade==='A'?'Worth a look':lead?'Fix first':'To fix';
     // The cue once: a drill that carries it already says it.
     const next=tips.next&&!items.some(i=>i.d===tips.next)?tips.next:'';
     return `<section class="fx-sec" data-sport="${e.sport}">
       <div class="fx-h"><b><svg class="ic" aria-hidden="true"><use href="#i-${e.sport}"/></svg> ${e.sport==='run'?'Run':'Bike'}</b>
-        <span class="dfx-chip${tips.clean?' dfx-clean':''}">${chip}</span><span class="fx-when">${esc(shortDate(e.filmedAt||e.at))}</span></div>
+        <span class="dfx-chip${tips.clean?' dfx-clean':chip==='Worth a look'?' dfx-warn':''}">${chip}</span><span class="fx-when">${esc(shortDate(e.filmedAt||e.at))}</span></div>
       ${tips.clean?`<p class="fx-clean">${e.sport==='run'?'Keep this form on the next run':'Hold this position on the next ride'}</p>`:''}
       ${items.length?`<div class="dplan-list">${items.map(row).join('')}</div>`:''}
       ${items.length>1?fxProgHtml(items.filter(i=>((i.fx==='drill'?i.x.planDone:i.x.fixDone)||{})[i.key]).length,items.length):''}

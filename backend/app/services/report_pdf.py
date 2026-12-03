@@ -1113,7 +1113,7 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
     glance = "".join([
         f"<div class='card fix'><div class='eyebrow'>Film again first</div><b>{_e(str(low[0]['short']).capitalize())}</b>"
         "Confirm on a better clip before changing anything</div>" if low else
-        f"<div class='card fix'><div class='eyebrow'>Fix first</div><b>{_e(prio_label(first))}</b>{_e(_clean(first.get('cue') or first.get('drill') or first.get('why')))}</div>"
+        f"<div class='card fix'><div class='eyebrow'>{'Worth a look' if grade == 'A' else 'Fix first'}</div><b>{_e(prio_label(first))}</b>{_e(_clean(first.get('cue') or first.get('drill') or first.get('why')))}</div>"
         if first else "",
         since_card,
         f"<div class='card ok'><div class='eyebrow'>Already working</div><b>{_e(ok_names[0])}</b>"
