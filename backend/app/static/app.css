@@ -888,6 +888,10 @@ details.dform[open] > .dform-sum{margin-bottom:14px}
 .ks-top{display:flex;align-items:baseline;justify-content:space-between;font-size:14px;font-weight:600;color:var(--c-ink);margin:0 0 8px}
 .ks-top b{font-family:var(--f-mono);font-size:16px}
 .kstrip{position:relative;height:14px}
+.kstrip:has(.ks-lbl){margin-bottom:18px}
+.ks-lbl{position:absolute;top:calc(100% + 2px);left:var(--x);transform:translateX(-50%);font-size:12px;line-height:1;color:var(--c-ink-faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ks-lbl-lo{transform:none}
+.ks-lbl-hi{transform:translateX(-100%)}
 .kstrip::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--c-line)}
 .ks-range{position:absolute;top:3px;height:8px;background:var(--c-panel);border:1px solid var(--c-line-strong);border-radius:var(--radius-bar);left:var(--x);width:var(--w)}
 .ks-mid{position:absolute;top:3px;height:8px;background:var(--c-line-strong);border-radius:var(--radius-bar);left:var(--x);width:var(--w)}

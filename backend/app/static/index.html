@@ -16274,7 +16274,9 @@ function renderThenNow(all, hostId, sport){
 const KONA_ROWS=[['trunk','trunk_angle_avg','Trunk angle','flatter','more upright'],
   ['shoulder','shoulder_angle_avg','Shoulder angle','more closed','more open'],
   ['elbow','elbow_angle_avg','Elbow angle','more closed','more open']];
-function konaStrip(v,f,opt){
+/* `labels` (Squad, Artur 2026-12-03): the pros' numbers under the strip, small:
+   the whole field at its ends, the middle half under its band. */
+function konaStrip(v,f,opt,labels){
   // One axis for the pros, the reading and our own range (opt), when given.
   const lo=Math.min(f.lo,v,...(opt?[opt[0]]:[])), hi=Math.max(f.hi,v,...(opt?[opt[1]]:[])), pad=(hi-lo)*0.08||1;
   const a=lo-pad, b=hi+pad, P=x=>((x-a)/(b-a)*100).toFixed(1);
@@ -16282,7 +16284,9 @@ function konaStrip(v,f,opt){
     <span class="ks-range" style="--x:${P(f.lo)}%;--w:${(P(f.hi)-P(f.lo)).toFixed(1)}%"></span>
     <span class="ks-mid" style="--x:${P(f.q1)}%;--w:${(P(f.q3)-P(f.q1)).toFixed(1)}%"></span>
     <span class="ks-med" style="--x:${P(f.median)}%"></span>
-    <span class="ks-you" style="--x:${P(v)}%"></span></div>`;
+    <span class="ks-you" style="--x:${P(v)}%"></span>${labels?`<span class="ks-lbl ks-lbl-lo" style="--x:${P(f.lo)}%">${num(f.lo,0)}°</span>`
+      +`<span class="ks-lbl ks-lbl-mid" style="--x:${((+P(f.q1)+ +P(f.q3))/2).toFixed(1)}%">${num(f.q1,0)}–${num(f.q3,0)}°</span>`
+      +`<span class="ks-lbl ks-lbl-hi" style="--x:${P(f.hi)}%">${num(f.hi,0)}°</span>`:''}</div>`;
 }
 /* The Kona field, fetched once for the session. */
 function konaField(){
@@ -16523,7 +16527,7 @@ function renderSquadKona(rows){
     const lines=aero.filter(r=>r.e.trends[k]!=null).map(r=>{
       const v=r.e.trends[k];
       const where=v>=f.q1&&v<=f.q3?'in the middle half':v>=f.lo&&v<=f.hi?`inside the field, ${v<f.median?lowWord:highWord} than most`:`outside the field, ${v<f.lo?lowWord:highWord} than every pro`;
-      return `<li title="${esc(r.a.name)}: ${num(v,0)}°, ${esc(where)}"><div class="ks-top"><span>${esc(r.a.name)}</span><b>${num(v,0)}°</b></div>${konaStrip(v,f)}<p class="ks-cap">${esc(where)}</p></li>`;
+      return `<li title="${esc(r.a.name)}: ${num(v,0)}°, ${esc(where)}"><div class="ks-top"><span>${esc(r.a.name)}</span><b>${num(v,0)}°</b></div>${konaStrip(v,f,null,true)}<p class="ks-cap">${esc(where)}</p></li>`;
     }).join('');
     host.innerHTML=`<div class="dcard dkona sq-konacard">
       <div class="dcard-head"><h2>Against the Kona pros</h2><div class="seg seg-sm" role="group" aria-label="Which reading" id="sqKonaSeg">${KONA_ROWS.map(x=>`<button type="button" data-k="${x[0]}" aria-pressed="${x[0]===k}">${esc(x[2].replace(' angle',''))}</button>`).join('')}</div></div>
