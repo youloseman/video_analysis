@@ -875,3 +875,19 @@ def test_long_dashes_become_commas():
                                   "Should I move the saddle forward?")
     assert "\u2014" not in out and out == "It lowers effective saddle height, so it changes the knee, and the hip."
     assert report_chat.tidy_answer("Range 138\u2013145.", "q?") == "Range 138\u2013145."   # en dash stays
+
+
+@pytest.mark.parametrize("answer", [
+    # Live pass 3, 2026-12-03: two wordings the first pattern missed.
+    "Lower the saddle 10 mm first, then film again. Because your setup is not filed under a saved bike, "
+    "the compatibility of your seatpost clamp for making this adjustment is unknown for your frame, so "
+    "check it with the maker if needed.",
+    "Lower the saddle 10 mm first, then film again. To make this adjustment, please save your bike on a "
+    "bike profile in Profiles, as part compatibility for this frame is currently unknown.",
+])
+def test_other_wordings_of_the_parts_aside_are_cut(answer):
+    assert report_chat.tidy_answer(answer, "My crank length is 172.5mm.") == "Lower the saddle 10 mm first, then film again."
+
+
+def test_an_own_hip_number_is_placed_against_both_medians():
+    assert "3.5 behind the age-groupers, 6.5 behind the pros" in report_chat.fit_block(BIKE_RESULT)

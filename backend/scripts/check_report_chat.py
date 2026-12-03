@@ -114,7 +114,11 @@ def flags(key: str, answer: str) -> list[str]:
             out.append("says Flapp cannot measure hip over crank")
         if key == "r_hipangle" and "mark" not in a:
             out.append("does not say how to mark the crank axle")
-        if key == "r_hipfwd" and re.search(r"clos\w* (your |the )?hip", a):
+        # Only a sentence about moving FORWARD: "lowering the saddle closes the hip" is right.
+        if key == "r_hipfwd" and any(
+            "forward" in x and "lower" not in x and re.search(r"clos\w* (your |the )?hip", x)
+            for x in re.split(r"(?<=[.!?])\s+", a)
+        ):
             out.append("says forward closes the hip")
         if key == "r_saddle" and "18" not in a:
             out.append("does not quote the card's 18 mm")

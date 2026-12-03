@@ -777,6 +777,8 @@ def fit_block(result: dict[str, Any]) -> str | None:
             "Full plan): it gives the hip's angle over the axle and, on aero bars, where it "
             "sits against the Kona 2026 field (pros about 88 deg, age-groupers about 85 deg). "
             "The marking is done on this report, on the clip already uploaded: no new clip. "
+            "If the athlete gives a number of their own, say how many degrees it sits from "
+            "each median (an 81.5 deg reading is 3.5 behind the age-groupers, 6.5 behind the pros). "
             "Asked about it, say it is not marked here and point to that block."
         )]
     return "\n".join(out)
@@ -791,7 +793,7 @@ _PART_WORDS = re.compile(
 )
 # The aside Flash-Lite tacks on regardless of the rule.
 _PART_ASIDE = re.compile(
-    r"[^.!?\n]*\b(parts? list|on record for (your|this) frame|compatibility is unknown|"
+    r"[^.!?\n]*\b(parts? list|on record for (your|this) frame|compatibilit[^.!?\n]*unknown|"
     r"check with (the|your) (manufacturer|maker)|make,? model,? (and|or) crank length)"
     r"[^.!?\n]*[.!?]",
     re.I,
