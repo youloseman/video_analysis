@@ -153,7 +153,12 @@ workflows:
       app_store_connect: appstore
     environment:
       node: 24.13.0
-      xcode: latest
+      # Pinned, never `latest`: an app built with the iOS 27 SDK must use the
+      # UIScene life cycle or iOS 27 kills it at launch, and Capacitor 7 has no
+      # scene delegate. 1.0.1 went out built on Xcode 27.2, passed review on an
+      # older iOS and closed at once on an iOS 27 phone (2026-12-04). Move off
+      # 26.x only together with the scene migration (Capacitor 8.5).
+      xcode: 26.6
       cocoapods: default
       groups:
         - ios_signing_creds   # CERTIFICATE_PRIVATE_KEY
