@@ -42,6 +42,7 @@ import re
 import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Any
 
@@ -854,11 +855,47 @@ async def plan(db: AsyncSession, now: int | None = None) -> dict[str, Any]:
         "base_days": -(-sum(base.values()) // ENTRY_PER_DAY) if base else 0,
         "queue": [{"kind": k, "state": s, "n": n} for k, s, n in states],
         "due_now": now_list,
+        "sent": await history(db, at),
+    }
+
+
+LOCAL_TZ = ZoneInfo("America/Vancouver")   # the owner's day, as the analytics report counts it
+
+
+async def history(db: AsyncSession, now: int | None = None, days: int = 14, log: int = 200) -> dict[str, Any]:
+    """What went out (Artur, 2026-12-04: "who got which letter, when, and how
+    many"): letters a day by template over ``days`` Vancouver days, and the
+    latest ``log`` letters one by one. Read from our own table, so it is whole
+    where PostHog is a floor (ad-blockers)."""
+    at = now if now is not None else now_ms()
+    since = at - days * DAY_MS
+    rows = (await db.execute(
+        select(LifecycleMail, User.email).join(User, User.id == LifecycleMail.user_id)
+        .where(LifecycleMail.state.in_((STATE_SENT, STATE_FAILED)), LifecycleMail.sent_at_ms >= since)
+        .order_by(LifecycleMail.sent_at_ms.desc())
+    )).all()
+    by_day: dict[str, dict[str, int]] = {}
+    totals: dict[str, int] = {}
+    entries = []
+    for row, email in rows:
+        when = datetime.fromtimestamp(row.sent_at_ms / 1000, tz=LOCAL_TZ)
+        name = row.note or row.kind
+        if row.state == STATE_SENT:
+            day = by_day.setdefault(when.date().isoformat(), {})
+            day[name] = day.get(name, 0) + 1
+            totals[name] = totals.get(name, 0) + 1
+        if len(entries) < log:
+            entries.append({"at": when.strftime("%Y-%m-%d %H:%M"), "user_id": row.user_id, "email": email,
+                            "template": name, "state": row.state})
+    return {
+        "days": days, "timezone": "America/Vancouver",
+        "total": sum(totals.values()), "by_template": dict(sorted(totals.items(), key=lambda kv: -kv[1])),
+        "by_day": dict(sorted(by_day.items(), reverse=True)), "log": entries,
     }
 
 
 __all__ = [
     "HELP", "LETTERS", "OFFER", "TEMPLATES", "decide", "entry_kind", "load_template", "mode",
-    "note_failure", "on_sale", "on_signup", "plan", "queue", "reachable", "render",
+    "history", "note_failure", "on_sale", "on_signup", "plan", "queue", "reachable", "render",
     "sample_context", "tick", "url",
 ]

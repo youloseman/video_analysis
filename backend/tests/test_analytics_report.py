@@ -43,3 +43,31 @@ def test_delta_and_money():
     assert r.delta(15, 10) == "+50%"
     assert r.delta(0, 0) == "-" and r.delta(3, 0) == "new"
     assert r.money([("unlock", 2), ("full_yearly", 1), ("mystery", 5)]) == (107, 8)
+
+
+def test_a_letter_is_credited_with_its_own_clicks_and_the_next_action_only():
+    """10. Letters: a click counts for the letter whose campaign it carries and
+    only within 7 days after it; a clip or a purchase goes to the LAST letter
+    before it, inside the window, and never to two letters."""
+    sent = [
+        ("u1", "welcome_report", "2026-12-01T10:00:00Z"),
+        ("u1", "reshoot_7d", "2026-12-08T10:00:00Z"),
+        ("u2", "welcome_report", "2026-12-01T11:00:00Z"),
+        ("u3", "welcome_report", "2026-12-01T12:00:00Z"),
+    ]
+    clicks = [
+        ("u1", "welcome_report", "2026-12-01T10:05:00Z"),   # credited
+        ("u2", "welcome_report", "2026-12-20T10:00:00Z"),   # too late: any-device only
+        ("anon", "welcome_report", "2026-12-01T10:06:00Z"),  # not linked to a person who got it
+        ("u1", "noclip_3d", "2026-12-02T10:00:00Z"),        # a campaign nobody here got
+    ]
+    actions = [
+        ("u1", "analysis_started", "", "2026-12-08T12:00:00Z"),          # after reshoot_7d
+        ("u1", "purchase_completed", "enthusiast_monthly", "2026-12-09T09:00:00Z"),
+        ("u3", "purchase_completed", "unlock", "2026-11-30T09:00:00Z"),  # before the letter
+        ("u2", "purchase_completed", "unlock", "2026-12-30T09:00:00Z"),  # past 14 days
+    ]
+    rows = {r[0]: r[1:] for r in r.credit_letters(sent, clicks, actions)}
+    assert rows["welcome_report"] == [3, 1, 3, 0, 0, "$0"]
+    assert rows["reshoot_7d"] == [1, 0, 0, 1, 1, "$9"]
+    assert "noclip_3d" not in rows

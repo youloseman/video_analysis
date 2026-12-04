@@ -496,3 +496,21 @@ def test_the_engine_is_wired_where_things_happen():
     assert L.SWEEP_EVERY_S == 30 * 60
     assert "if time.monotonic() - letters_at >= lifecycle.SWEEP_EVERY_S:" in sweeper
     assert STATE_SENT == "sent"
+
+
+async def test_history_says_who_got_which_letter_and_when(db, person, outbox, monkeypatch):
+    """Artur, 2026-12-04: the record of what went out, per day and one by one,
+    from our own table (whole, where PostHog is a floor)."""
+    monkeypatch.setattr(L, "now_ms", lambda: NOW)
+    a, b = await person(), await person()
+    for u in (a, b):
+        await L.on_signup(db, u)
+    await db.commit()
+    await L.tick(db, NOW + 16 * 60_000)
+    got = await L.history(db, NOW + HOUR)
+    assert got["total"] == 2 and got["by_template"] == {"welcome_no_clip": 2}
+    assert sum(sum(d.values()) for d in got["by_day"].values()) == 2
+    assert {e["email"] for e in got["log"]} == {a.email, b.email}
+    assert all(e["template"] == "welcome_no_clip" and e["state"] == "sent" and e["at"] for e in got["log"])
+    plan = await L.plan(db, NOW + HOUR)
+    assert plan["sent"]["total"] == 2

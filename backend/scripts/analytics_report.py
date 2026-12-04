@@ -671,6 +671,9 @@ def standing(days: int | None) -> None:
     # on the admin Feedback screen.
     ai_chat(where)
 
+    # 10. Letters ---------------------------------------------------------
+    letters(where)
+
 
 def ai_chat(where: str) -> None:
     head("9. AI chat")
@@ -707,6 +710,94 @@ def ai_chat(where: str) -> None:
                 GROUP BY 1 ORDER BY 4 DESC LIMIT 10"""))
     note("Cost is estimated from characters at list prices, on the high side. The words "
          "people asked are on the admin Feedback screen, not here.")
+
+
+# -- 10. Letters ------------------------------------------------------------
+# The lifecycle letters (services/lifecycle.py). The server records each one as
+# `lifecycle_mail_sent` under the athlete's own person id; every link in a
+# letter carries utm_medium=lifecycle&utm_campaign=<template>, so a click is a
+# pageview with those properties. What a letter is credited with:
+#   * a click: the same person, that template's campaign, within 7 days after;
+#   * a clip / a purchase: the LAST letter the person got before it, within 7 /
+#     14 days. One action is credited to one letter, never to two.
+# No control group yet, so "paid after the letter" is not "paid because of it".
+CLICK_DAYS, CLIP_DAYS, PAY_DAYS = 7, 7, 14
+
+
+def _ts(v) -> datetime:
+    d = datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+    return d if d.tzinfo else d.replace(tzinfo=UTC)
+
+
+def credit_letters(sent: list, clicks: list, actions: list) -> list[list]:
+    """Rows of [template, letters, clicked, clicked any device, clip in 7 d,
+    paid in 14 d, revenue $] from raw rows:
+    sent (person, template, ts), clicks (person, campaign, ts),
+    actions (person, event, plan, ts)."""
+    letters = sorted(((p, tpl, _ts(ts)) for p, tpl, ts in sent), key=lambda r: r[2])
+    by_person: dict[str, list] = {}
+    for p, tpl, ts in letters:
+        by_person.setdefault(p, []).append((ts, tpl))
+    stats: dict[str, dict] = {}
+    for _p, tpl, _at in letters:
+        s = stats.setdefault(tpl, {"n": 0, "click": set(), "any": set(), "clip": set(), "paid": 0, "rev": 0})
+        s["n"] += 1
+    for p, camp, ts in clicks:
+        if camp not in stats:
+            continue
+        stats[camp]["any"].add(p)
+        at = _ts(ts)
+        if any(t == camp and 0 <= (at - when).total_seconds() <= CLICK_DAYS * 86400
+               for when, t in by_person.get(p, [])):
+            stats[camp]["click"].add(p)
+
+    def last_letter(p: str, at: datetime, days: int) -> str | None:
+        before = [(when, t) for when, t in by_person.get(p, [])
+                  if 0 <= (at - when).total_seconds() <= days * 86400]
+        return max(before)[1] if before else None
+
+    for p, event, plan, ts in actions:
+        at = _ts(ts)
+        if event == "analysis_started":
+            tpl = last_letter(p, at, CLIP_DAYS)
+            if tpl:
+                stats[tpl]["clip"].add(p)
+        elif event == "purchase_completed":
+            tpl = last_letter(p, at, PAY_DAYS)
+            if tpl:
+                stats[tpl]["paid"] += 1
+                stats[tpl]["rev"] += PRICE_USD.get(plan or "", 0)
+    rows = [[tpl, s["n"], len(s["click"]), len(s["any"]), len(s["clip"]), s["paid"], f"${s['rev']}"]
+            for tpl, s in stats.items()]
+    return sorted(rows, key=lambda r: -r[1])
+
+
+def letters(where: str) -> None:
+    head("10. Letters")
+    sent = q(f"""SELECT person_id, toString(properties.template), timestamp FROM events
+                 WHERE event='lifecycle_mail_sent' AND {where} LIMIT 10000""")
+    if not sent:
+        note("No lifecycle letter sent in this window (LIFECYCLE_MAIL is off or dry).")
+        return
+    clicks = q(f"""SELECT person_id, toString(properties.utm_campaign), timestamp FROM events
+                   WHERE event={PV} AND properties.utm_medium='lifecycle' AND {where} LIMIT 10000""")
+    actions = q(f"""SELECT person_id, event, toString(properties.plan), timestamp FROM events
+                    WHERE event IN ('analysis_started', 'purchase_completed') AND {where}
+                      AND person_id IN (SELECT person_id FROM events
+                                        WHERE event='lifecycle_mail_sent' AND {where})
+                    LIMIT 10000""")
+    rows = credit_letters(sent, clicks, actions)
+    tot = [sum(r[i] for r in rows) for i in (1, 2, 4, 5)]
+    table(["letter", "sent", "clicked", "clicks, any device", f"clip in {CLIP_DAYS} d",
+           f"paid in {PAY_DAYS} d", "revenue"], rows, bar=1)
+    note(f"{tot[0]} letters: {pct(tot[1], tot[0])} clicked, {pct(tot[2], tot[0])} filmed a clip "
+         f"within {CLIP_DAYS} days, {tot[3]} purchases within {PAY_DAYS} days. A clip or a purchase is "
+         f"credited to the last letter before it. No control group yet: after the letter, not because of it.")
+    table(["week", "letters", "people"],
+          q(f"""SELECT toStartOfWeek(timestamp), count(), uniq(person_id) FROM events
+                WHERE event='lifecycle_mail_sent' AND {where} GROUP BY 1 ORDER BY 1 LIMIT 100"""))
+    note("Who got which letter and when, one by one: /admin/lifecycle (our own table, whole). "
+         "These counts come from PostHog and are a floor.")
 
 
 def main() -> None:
