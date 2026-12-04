@@ -24,6 +24,7 @@
  *      app" -- see the section for the policy.
  *   7. Saving what the SPA builds (the result card into Photos, the PDF
  *      through the share sheet): FLAPP_BRIDGE.saveFile / shareFile.
+ *   8. Analytics: every event from the app says which store app sent it.
  */
 (function () {
   'use strict';
@@ -306,6 +307,20 @@
   function shareFile(blob, name, title) {
     return blobToBase64(blob).then(function (dataUrl) { return shareViaFile(dataUrl, name, title); });
   }
+
+  /* -- 8. Analytics: tag the app's events --------------------------------- */
+  // The PostHog loader (injected by sync-www.mjs ahead of this file) defines
+  // window.flappAnalytics; these properties ride on every event after it, so
+  // a funnel can be read per store app against the website. A bundle built
+  // without analytics has no flappAnalytics, and this is a no-op.
+  try {
+    if (window.flappAnalytics) {
+      window.flappAnalytics.register({
+        platform: (cap && cap.getPlatform && cap.getPlatform()) || 'web',
+        app_shell: 'native'
+      });
+    }
+  } catch (e) { /* analytics must never break the app */ }
 
   window.FLAPP_BRIDGE = {
     ready: ready,

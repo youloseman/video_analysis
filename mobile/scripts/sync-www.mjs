@@ -31,10 +31,39 @@ try {
 }
 mkdirSync(wwwDir, { recursive: true });
 
+// 0. Product analytics. On the web the server injects the PostHog loader into
+// every page it serves (backend/app/services/analytics.py); the bundle is a
+// copy of index.html off disk, so it never had one and the store apps sent
+// nothing. Take the loader the live server serves, and ship PostHog's library
+// inside the app instead of fetching code at run time. No network or no key
+// -> the bundle builds without analytics, as before: every call site in the
+// SPA already no-ops when window.flappAnalytics is absent.
+const VENDOR_JS = 'vendor/posthog-array.js';
+async function analyticsLoader() {
+  try {
+    const page = await (await fetch(apiBase.replace(/\/+$/, '') + '/app')).text();
+    const m = page.match(/<script>\(function\(w,d\)\{\s*var KEY=[\s\S]*?<\/script>/);
+    if (!m) return null;
+    const assets = (m[0].match(/ASSETS=("[^"]+")/) || [])[1];
+    if (!assets) return null;
+    const lib = await fetch(JSON.parse(assets) + '/static/array.js');
+    if (!lib.ok) return null;
+    const script = m[0].replace("ASSETS+'/static/array.js'", JSON.stringify(VENDOR_JS));
+    if (script === m[0]) return null;   // the loader changed shape: build without it
+    return { script, lib: await lib.text() };
+  } catch (err) {
+    console.warn('analytics loader not fetched, building without it:', err.message);
+    return null;
+  }
+}
+const analytics = await analyticsLoader();
+
 // 1. index.html with the injected config + bridge (before </head>).
 let html = readFileSync(join(staticDir, 'index.html'), 'utf8');
 const inject = [
   '<script>window.FLAPP_MOBILE_CONFIG=' + JSON.stringify({ apiBase, webOrigin: 'https://getflapp.com' }) + ';</script>',
+  // Before the bridge, which registers the platform on window.flappAnalytics.
+  ...(analytics ? [analytics.script] : []),
   '<script src="bridge.js"></script>',
 ].join('\n');
 if (!html.includes('</head>')) throw new Error('index.html has no </head> to inject into');
@@ -51,6 +80,10 @@ writeFileSync(join(wwwDir, 'index.html'), html);
 
 // 2. Bridge + static assets the SPA references by absolute path.
 cpSync(join(mobileDir, 'bridge', 'bridge.js'), join(wwwDir, 'bridge.js'));
+if (analytics) {
+  mkdirSync(join(wwwDir, 'vendor'), { recursive: true });
+  writeFileSync(join(wwwDir, VENDOR_JS), analytics.lib);
+}
 for (const asset of ['app.css', 'tokens.css', 'favicon.svg', 'apple-touch-icon.png']) {
   const src = join(staticDir, asset);
   if (existsSync(src)) cpSync(src, join(wwwDir, asset));
@@ -61,4 +94,4 @@ if (existsSync(join(staticDir, 'media'))) {
 // Deliberately NOT copied: sw.js + manifest (service workers don't run on the
 // capacitor:// scheme; registration in the SPA fails silently by design).
 
-console.log(`www/ built (apiBase=${apiBase})`);
+console.log(`www/ built (apiBase=${apiBase}, analytics ${analytics ? 'on' : 'OFF'})`);
