@@ -5374,6 +5374,7 @@ function aeroSavePrefs(p){ try{ localStorage.setItem('flapp-aero-course', JSON.s
 function leverRow(l){
   const ok=l.status==='ok', r=l.drag_reduction_range_pct;
   const tag = ok ? '<span class="lev-tag lev-ok">good</span>'
+    : l.status==='held' ? '<span class="lev-tag lev-cue">after the saddle</span>'
     : (l.drag_reduction_pct ? `<span class="lev-tag lev-w">−${r?`${(+r[0]).toFixed(1)}–${(+r[1]).toFixed(1)}`:(+l.drag_reduction_pct).toFixed(1)}% drag</span>` : '<span class="lev-tag lev-cue">cue</span>');
   return `<div class="lev-row${ok?' is-ok':''}">
     <div class="lev-head"><span class="lev-lbl">${esc(l.label)}</span>${tag}</div>
@@ -5410,6 +5411,9 @@ function renderAeroPanel(s){
   if(!ae||!ae.zone_label){ blk.classList.add('hidden'); host.innerHTML=''; state.aero=null; return; }
   const levers=ae.levers||[], nz=ae.next_zone, m=ae.model||AERO_MODEL_FALLBACK;
   const anyAvail=levers.some(l=>l.status==='available');
+  // A torso held for the saddle (hold_torso) is not "well placed": it is a
+  // lever for the next clip.
+  const held=levers.some(l=>l.status==='held');
   const head=levers.find(l=>l.key==='head' && l.now!=null);
   // Nothing to put a number on (no measured lever, no helmet reading): the
   // levers as cues, no minutes.
@@ -5418,8 +5422,8 @@ function renderAeroPanel(s){
     host.innerHTML=`<div class="aero-big"><span class="num aero-pct">${ae.drag_vs_upright_pct}%</span>
       <span class="aero-pct-l">of upright drag · ${esc(ae.zone_label)} zone</span></div>
       ${aeroZones(ae.zone_key)}
-      ${anyAvail?'':'<p class="aero-say">Well placed: no meaningful aero gain left within a safe fit</p>'}
-      ${(anyAvail||head)?`<div class="aero-levers u-mt-3">${(anyAvail?levers:[head]).map(leverRow).join('')}</div>`:''}
+      ${(anyAvail||held)?'':'<p class="aero-say">Well placed: no meaningful aero gain left within a safe fit</p>'}
+      ${(anyAvail||held||head)?`<div class="aero-levers u-mt-3">${(anyAvail||held?levers:[head]).map(leverRow).join('')}</div>`:''}
       <p class="aero-disc">${esc(ae.disclaimer||'')}</p>${aeroMeasuredHtml()}`;
     blk.classList.remove('hidden'); return;
   }

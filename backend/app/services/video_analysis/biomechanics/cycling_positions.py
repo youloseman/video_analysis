@@ -730,10 +730,6 @@ _ARCHETYPE_INFO: dict[str, dict[str, str]] = {
             "reach the bars. This can work well but watch for closed hip "
             "angles at the top of the pedal stroke."
         ),
-        "recommendation": (
-            "If extending reach, preserve your shoulder angle and let the "
-            "bars come to you rather than reaching for them."
-        ),
     },
     "saddle_chaser": {
         "label": "Saddle Chaser",
@@ -741,10 +737,6 @@ _ARCHETYPE_INFO: dict[str, dict[str, str]] = {
             "Your position is extended -- you stay anchored on the saddle "
             "with open shoulder and arm angles. This 'superman' style can "
             "be very aero but ensure you feel stable on the front end."
-        ),
-        "recommendation": (
-            "Modern trend (Steinmetz 2024): consider adding 10-20 deg bar "
-            "tilt to create a 'pocket' for your head."
         ),
     },
     "balanced": {
@@ -754,10 +746,6 @@ _ARCHETYPE_INFO: dict[str, dict[str, str]] = {
             "compactness. This is similar to what we see in athletes like "
             "Magnus Ditlev and Sam Laidlow -- effective 'all-day' aero "
             "positions."
-        ),
-        "recommendation": (
-            "Maintain this balance. Focus on comfort and sustainability "
-            "at race power."
         ),
     },
 }
@@ -777,7 +765,9 @@ def detect_position_archetype(
     - Saddle chasers stay seated, extend arm/shoulder angles (superman)
     - Balanced riders have good reach/compactness equilibrium
 
-    Returns dict with type/label/confidence/description/recommendation,
+    Returns dict with type/label/confidence/description (the app shows the
+    label, the coach reads the description; a per-archetype "recommendation"
+    shipped in the JSON and was read by nothing, dropped 2026-12-01),
     or None if inputs are insufficient or confidence is too low.
     """
     # Guard: need valid angle measurements
@@ -838,5 +828,4 @@ def detect_position_archetype(
         "confidence": confidence,
         "extension_score": round(extension_score, 3),
         "description": info["description"],
-        "recommendation": info["recommendation"],
     }

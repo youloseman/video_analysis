@@ -346,6 +346,32 @@ def helmet_lever(
     }
 
 
+# Why the torso lever is held back, by the reason runner gives.
+HELD_TORSO_CUES = {
+    # Artur's ladder (2026-12-01): the trunk went 26.5 -> 18 deg from -4 to
+    # +4 cm of saddle, bars untouched. A "flatten your torso" beside "raise
+    # the saddle" asks for a change the saddle will partly make by itself.
+    "saddle_first": ("Saddle first: moving the saddle moves the torso too. "
+                     "Read the torso again on the clip after the saddle change."),
+}
+
+
+def hold_torso(aero: dict[str, Any] | None, reason: str,
+               position: str | None) -> dict[str, Any] | None:
+    """The aero read-out with "get lower" held back: no flatter target, and
+    the torso lever says why instead of offering the minutes. Other levers
+    (the head) stay; the totals are recomputed without the torso."""
+    if not isinstance(aero, dict) or aero.get("next_zone") is None:
+        return aero
+    levers = [
+        {"key": "torso", "label": lv.get("label", "Torso angle"), "status": "held",
+         "cue": HELD_TORSO_CUES[reason]} if lv.get("key") == "torso" else lv
+        for lv in aero.get("levers") or []
+    ]
+    return _with_totals({**aero, "next_zone": None, "next_zone_withheld": reason,
+                         "levers": levers}, position)
+
+
 def with_helmet_lever(
     aero: dict[str, Any] | None,
     helmet_above_back: float | None,

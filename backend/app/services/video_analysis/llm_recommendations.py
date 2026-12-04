@@ -513,6 +513,19 @@ def _bike_data_block(
                 f"@ {aero.get('reference_speed_kmh')}km/h). NOT an absolute CdA; only "
                 f"suggest it if the rider can hold power and breathe there."
             )
+        elif aero.get("next_zone_withheld") == "saddle_first":
+            lines.append(
+                f"- Aero (relative, torso-angle only): {aero.get('zone_label')} "
+                f"(~{aero.get('drag_vs_upright_pct')}% of upright drag). Do NOT suggest a "
+                "lower or flatter torso now: the saddle changes first and moves the torso "
+                "with it; the torso is read again on the clip after."
+            )
+        elif aero.get("next_zone_withheld") == "mobility_limited":
+            lines.append(
+                f"- Aero (relative, torso-angle only): {aero.get('zone_label')} "
+                f"(~{aero.get('drag_vs_upright_pct')}% of upright drag). Do NOT suggest a "
+                "lower torso: the rider's own mobility screens say the range is not there."
+            )
         else:
             lines.append(
                 f"- Aero (relative, torso-angle only): {aero.get('zone_label')} "

@@ -188,6 +188,18 @@ def _withhold_aero_next_zone(
         aero["next_zone_withheld"] = "mobility_limited"
 
 
+def _hold_torso_for_saddle(
+    summary: dict[str, Any], fit_plan: dict[str, Any] | None, position: str | None,
+) -> None:
+    """Saddle before torso: with a saddle card in the plan, the aero card
+    does not also ask for a lower torso (aero_estimator.hold_torso) -- the
+    saddle change moves the torso by itself. Mutates ``summary``."""
+    if any(d.get("component") == "saddle_height" and d.get("status") == "needs_adjustment"
+           for d in (fit_plan or {}).get("diagnostics") or []):
+        from app.services.video_analysis.biomechanics.aero_estimator import hold_torso
+        summary["aero_estimate"] = hold_torso(summary.get("aero_estimate"), "saddle_first", position)
+
+
 def _tracked_ratio(
     detected: int, video_info: dict[str, Any], sampling_meta: dict[str, Any],
 ) -> float | None:
@@ -1987,6 +1999,7 @@ def analyze_from_frames(
             ))
         except Exception as e:  # noqa: BLE001
             logger.warning("FIT_PLAN_FAILED", err=str(e))
+        _hold_torso_for_saddle(summary, fit_plan, cycling_position)
 
     # Step 7 (Milestone 5): LLM coaching recommendations. Skips gracefully when
     # no API key is configured or the call fails -- never blocks the result.

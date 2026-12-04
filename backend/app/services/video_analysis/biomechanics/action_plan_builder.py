@@ -934,6 +934,23 @@ def build_action_plan(
             for d in diagnostics
         )
         cranks_already = any(d.component == "crank_length" for d in diagnostics)
+        # A knee at the top out of its band the same way the saddle card
+        # points is that saddle, not a second fault: on Artur's ladder
+        # (2026-12-01) it ran 65 -> 78 deg from -4 to +4 cm, out of range only
+        # on the high saddles. Said on the saddle card, so a red row in the
+        # table is not read as one more thing to fix.
+        saddle_card = next((d for d in diagnostics if d.component == "saddle_height"
+                            and d.status == "needs_adjustment"), None)
+        tdc_side = _classify(knee_tdc, tdc_min, tdc_max, "knee_at_tdc")
+        if saddle_card is not None and " -- " in saddle_card.reason and (
+                (saddle_card.action == "raise_saddle" and tdc_side == "out_low")
+                or (saddle_card.action == "lower_saddle" and tdc_side == "out_high")):
+            moves = ("opens as the saddle goes up" if saddle_card.action == "raise_saddle"
+                     else "closes as the saddle comes down")
+            saddle_card.reason = saddle_card.reason.replace(
+                " -- ",
+                f". The knee at TDC is {knee_tdc:.0f} deg (optimal {tdc_min:.0f}-{tdc_max:.0f} deg) "
+                f"for the same reason and {moves} -- ", 1)
         # Any knee past the band's deadband, not only below 55: a road knee
         # at 58 against 65-75 used to fall through both branches and vanish
         # from the plan -- neither a fix nor a good metric.
