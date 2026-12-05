@@ -361,6 +361,7 @@ def last_week() -> dict:
                   FROM events WHERE event={PV} AND {FORTNIGHT}
                   GROUP BY p ORDER BY 2 DESC, 3 DESC""")
     failed = q(f"SELECT uniqIf(person_id, {FAILED}) FROM events WHERE {WEEK}")[0][0]
+    mail = letters_week(wk)
 
     head("At a glance")
     pw, co = cur[5], cur[6]
@@ -379,6 +380,9 @@ def last_week() -> dict:
                      f"({pct(ref[0][1], cur[0])} of the week)")
     if pages and cur[0]:
         lines.append(f"Top page: {pages[0][0]} — {pages[0][1]:,} visitors")
+    if mail["total"] or mail["total0"]:
+        lines.append(f"Letters sent {mail['total']} ({delta(mail['total'], mail['total0'])} on the 7 days "
+                     f"before: {mail['total0']}), {mail['clicked']} people clicked one")
     if cur[3]:
         lines.append(f"Analysis failures hit {failed} of {cur[3]} people who started one "
                      f"({pct(failed, cur[3])})")
@@ -466,6 +470,17 @@ def last_week() -> dict:
                     person.properties.entry_goal
                    FROM events WHERE event='purchase_completed' AND {WEEK}
                    ORDER BY timestamp""")])
+
+    head("Letters, by topic")
+    if mail["rows"]:
+        table(["area", "sent", "the 7 days before", "change", "clicked"], by_area(mail["rows"]), bar=1)
+        table(["letter", "topic", "sent", "the 7 days before", "change", "clicked"], mail["rows"], bar=2)
+        table(["day", "letters"], mail["days"])
+        note("Counted from the server's own record of each send (lifecycle_mail_sent), so whole, "
+             "not a floor. Clicked: people who opened a link of that letter within 7 days. "
+             "Clips and purchases after a letter are in section 10.")
+    else:
+        note("No lifecycle letter in either week.")
 
     head("Product")
     table(["sport", "mode", "runs", "people"],
@@ -710,6 +725,79 @@ def ai_chat(where: str) -> None:
                 GROUP BY 1 ORDER BY 4 DESC LIMIT 10"""))
     note("Cost is estimated from characters at list prices, on the high side. The words "
          "people asked are on the admin Feedback screen, not here.")
+
+
+# What each letter is about, for the weekly table (services/lifecycle.py TEMPLATES).
+LETTER_TOPIC = {
+    "welcome_no_clip": "Welcome: no clip yet", "welcome_report": "Welcome: first report ready",
+    "welcome_failed": "Welcome: first clip failed", "fail_help": "Clip failed: filming help",
+    "fail_reply": "Clip failed: send it to us", "noclip_3d": "3 days, no clip",
+    "reshoot_7d": "A week after the only report", "unlock_thanks": "Bought a $4 report",
+    "review_ordered": "Ordered a coach review", "plan_welcome_enthusiast": "Started Enthusiast",
+    "plan_welcome_full": "Started Full", "paid_no_clip": "Paying, no clip yet",
+    "paid_checkin": "First paid report: check-in", "review_unused": "Expert Review unused",
+    "entry_payer": "Base: paying now", "entry_lapsed": "Base: plan ended",
+    "entry_many": "Base: 2+ reports", "entry_one": "Base: one report",
+    "entry_no_clip": "Base: no clip", "digest": "Monthly: big changes",
+}
+
+
+# The area of the journey each letter answers, for the weekly roll-up.
+LETTER_AREA = {
+    "welcome_no_clip": "New account", "welcome_report": "New account", "welcome_failed": "New account",
+    "noclip_3d": "New account", "reshoot_7d": "New account",
+    "fail_help": "Clip failed", "fail_reply": "Clip failed",
+    "unlock_thanks": "Purchase", "review_ordered": "Purchase", "plan_welcome_enthusiast": "Purchase",
+    "plan_welcome_full": "Purchase", "paid_no_clip": "Purchase", "paid_checkin": "Purchase",
+    "review_unused": "Purchase",
+    "entry_payer": "Existing base", "entry_lapsed": "Existing base", "entry_many": "Existing base",
+    "entry_one": "Existing base", "entry_no_clip": "Existing base",
+    "digest": "Monthly news",
+}
+AREA_ORDER = ("New account", "Clip failed", "Purchase", "Existing base", "Monthly news")
+
+
+def by_area(rows: list[list]) -> list[list]:
+    """[area, sent, the week before, change, clicked] from the by-letter rows."""
+    acc: dict[str, list[int]] = {}
+    for name, _topic, n, n0, _d, c in rows:
+        if name == "total":
+            continue
+        a = acc.setdefault(LETTER_AREA.get(name, "Other"), [0, 0, 0])
+        a[0], a[1], a[2] = a[0] + n, a[1] + n0, a[2] + c
+    order = {k: i for i, k in enumerate(AREA_ORDER)}
+    return [[k, v[0], v[1], delta(v[0], v[1]), v[2]] for k, v in sorted(acc.items(), key=lambda kv: order.get(kv[0], 99))]
+
+
+def letters_week(wk: str) -> dict:
+    """This week's letters by template against the week before, the clicks on
+    this week's, and a count a day (the weekly ask, Artur 2026-12-05)."""
+    rows = q(f"""SELECT {wk}, person_id, toString(properties.template), timestamp FROM events
+                 WHERE event='lifecycle_mail_sent' AND {FORTNIGHT} LIMIT 10000""")
+    this = [(p, tpl, ts) for w, p, tpl, ts in rows if w == "this"]
+    n, n0 = {}, {}
+    for w, _p, tpl, _at in rows:
+        bucket = n if w == "this" else n0
+        bucket[tpl] = bucket.get(tpl, 0) + 1
+    clicks = q(f"""SELECT person_id, toString(properties.utm_campaign), timestamp FROM events
+                   WHERE event={PV} AND properties.utm_medium='lifecycle' AND {RECENT} LIMIT 10000""") if this else []
+    clicked = {r[0]: r[2] for r in credit_letters(this, clicks, [])}
+    names = sorted(set(n) | set(n0), key=lambda k: (-n.get(k, 0), -n0.get(k, 0), k))
+    out = [[k, LETTER_TOPIC.get(k, k), n.get(k, 0), n0.get(k, 0), delta(n.get(k, 0), n0.get(k, 0)),
+            clicked.get(k, 0)] for k in names]
+    if out:
+        out.append(["total", "", sum(n.values()), sum(n0.values()), delta(sum(n.values()), sum(n0.values())),
+                    sum(clicked.values())])
+    days = q(f"""SELECT {DAY}, count() FROM events WHERE event='lifecycle_mail_sent' AND {WEEK}
+                 GROUP BY 1 ORDER BY 1 LIMIT 10""") if this else []
+    got = {}
+    for p, tpl, ts in this:
+        got.setdefault(p, []).append((tpl, _ts(ts)))
+    people = {p for p, camp, ts in clicks
+              if any(t == camp and 0 <= (_ts(ts) - at).total_seconds() <= CLICK_DAYS * 86400
+                     for t, at in got.get(p, []))}
+    return {"rows": out, "days": [[_day(d), c] for d, c in days], "total": sum(n.values()),
+            "total0": sum(n0.values()), "clicked": len(people)}
 
 
 # -- 10. Letters ------------------------------------------------------------

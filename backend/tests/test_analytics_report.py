@@ -71,3 +71,38 @@ def test_a_letter_is_credited_with_its_own_clicks_and_the_next_action_only():
     assert rows["welcome_report"] == [3, 1, 3, 0, 0, "$0"]
     assert rows["reshoot_7d"] == [1, 0, 0, 1, 1, "$9"]
     assert "noclip_3d" not in rows
+
+
+def test_the_week_counts_letters_by_topic_against_the_week_before(monkeypatch):
+    """Artur 2026-12-05: a weekly count of the letters, by topic."""
+    sent = [
+        ["this", "u1", "entry_payer", "2026-12-07T10:00:00Z"],
+        ["this", "u2", "entry_payer", "2026-12-07T10:01:00Z"],
+        ["this", "u3", "welcome_no_clip", "2026-12-08T10:00:00Z"],
+        ["prev", "u4", "welcome_no_clip", "2026-11-30T10:00:00Z"],
+    ]
+    clicks = [["u1", "entry_payer", "2026-12-07T12:00:00Z"], ["u3", "entry_payer", "2026-12-08T12:00:00Z"]]
+
+    def fake_q(hogql):
+        if "lifecycle_mail_sent" in hogql and "GROUP BY 1" in hogql:
+            return [["2026-12-07", 2], ["2026-12-08", 1]]
+        if "lifecycle_mail_sent" in hogql:
+            return sent
+        return clicks
+
+    monkeypatch.setattr(r, "q", fake_q)
+    got = r.letters_week("wk")
+    rows = {row[0]: row[1:] for row in got["rows"]}
+    assert rows["entry_payer"] == ["Base: paying now", 2, 0, "new", 1]
+    assert rows["welcome_no_clip"] == ["Welcome: no clip yet", 1, 1, "+0%", 0]
+    assert rows["total"][1:] == [3, 1, "+200%", 1]
+    assert got["total"] == 3 and got["total0"] == 1 and got["clicked"] == 1   # u3 clicked a letter it never got
+    assert got["days"] == [["Mon 07 Dec", 2], ["Tue 08 Dec", 1]]
+    assert r.by_area(got["rows"]) == [["New account", 1, 1, "+0%", 0], ["Existing base", 2, 0, "new", 1]]
+
+
+def test_every_lifecycle_template_has_a_topic():
+    from app.services import lifecycle
+
+    assert set(lifecycle.TEMPLATES) <= set(r.LETTER_TOPIC)
+    assert set(lifecycle.TEMPLATES) <= set(r.LETTER_AREA)
