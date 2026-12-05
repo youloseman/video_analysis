@@ -441,6 +441,12 @@
     <div class="cam-count hidden" id="camCount" aria-hidden="true"></div>
     <div class="cam-top">
       <button class="cam-btn" id="camClose" type="button" aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      <!-- Run / Bike right here (Artur 2026-12-04): the guide bars and the live
+           check are the sport's own, and going back to the form to change it
+           closed the camera. The chip says only the side. -->
+      <div class="cam-sport" id="camSportSeg" role="group" aria-label="Sport">
+        <button type="button" data-sport="run" aria-pressed="false">Run</button><button type="button" data-sport="bike" aria-pressed="true">Bike</button>
+      </div>
       <span class="cam-chip" id="camSport"></span>
       <!-- Live GO / NO-GO (camLive*): one short command, in the verdict's colour. -->
       <span class="cam-live hidden" id="camLive" role="status" aria-live="polite"><i class="dot" aria-hidden="true"></i><span id="camLiveT"></span></span>
@@ -454,6 +460,9 @@
         <div class="cam-timer" id="camTimer" role="group" aria-label="Countdown before recording">
           <button type="button" data-t="0">0s</button><button type="button" data-t="5">5s</button><button type="button" data-t="10">10s</button>
         </div>
+        <!-- Slow motion, on a run (camSlo*): 120 fps where this camera gives it
+             to the browser, otherwise the way to film it in the Camera app. -->
+        <button class="cam-btn cam-slo hidden" id="camSlo" type="button" aria-pressed="false">Slo-mo</button>
       </div>
       <div class="cam-row">
         <button class="cam-btn" id="camPick" type="button" aria-label="Choose a clip from your library instead"><svg aria-hidden="true"><use href="#i-image"/></svg></button>
@@ -882,6 +891,11 @@
           Analyze
         </button>
         <p class="hint" id="hint" role="status" aria-live="polite">Upload a video to continue</p>
+        <!-- The same button, kept in reach (Artur 2026-12-04): on a phone the
+             real one ends a long form, and a photo is ready the moment it is
+             picked. Shown only while the button is ready and scrolled out of
+             view; it runs exactly what the button runs (goFab*). -->
+        <button class="btn btn-go gofab hidden" id="goFab" type="button">Analyze</button>
         <div class="gometa">
           <!-- What is left, as a bar (renderQuota): shown once the server has
                said how many are left, never guessed from the plan. -->
@@ -2783,8 +2797,8 @@ async function openCam(slot){
   const modal=$('#camModal'), bike=state.sport==='bike';
   $('#camErr').classList.add('hidden'); $('#camErr').textContent='';
   camPhase('idle');
-  $('#camStage').dataset.sport=bike?'bike':'run';     // the live check's bars are the sport's own
-  $('#camSport').textContent=`${bike?'Bike':'Run'} · ${isPair()?(camSlot==='b'?'Right side':'Left side'):'Side-on'}`;
+  $('#camSport').textContent=isPair()?(camSlot==='b'?'Right side':'Left side'):'Side-on';
+  camSportPaint();
   camTimerS=camTimerGet(); camTimerPaint();
   $('#camFlip').classList.add('hidden'); $('#camZoom').classList.add('hidden');
   modal.classList.remove('hidden');
@@ -2796,19 +2810,27 @@ async function openCam(slot){
 }
 /* Open (or swap) the camera. The old stream is stopped FIRST: a phone will
    not run its two cameras at once, and the second request just fails. */
-async function camStream(facing, quiet){
+/* What to ask the camera for. The shape follows the phone: asked for
+   1920x1920, an iPhone held upright gave a SQUARE picture, and the athlete,
+   between guide lines at 20 and 80% of it, came out small (Artur
+   2026-12-04). Upright asks 9:16, sideways 16:9. `swap` flips that once, for
+   a browser that answers the other way round (camStream checks).
+   Alone, the back camera films you and the front one lets you watch the
+   framing; on a laptop there is only one and the browser falls back.
+   audio:false on purpose: the analysis never uses sound, and not asking is
+   one permission prompt fewer. */
+function camAsk(facing, swap){
+  const tall=(window.innerHeight>=window.innerWidth)!==!!swap;
+  const v={facingMode:facing, width:{ideal:tall?1080:1920}, height:{ideal:tall?1920:1080}, aspectRatio:{ideal:tall?9/16:16/9}};
+  if(camSlo.on) v.frameRate={ideal:CAM_SLO_FPS};
+  return {video:v, audio:false};
+}
+async function camStream(facing, quiet, swap){
   camLiveStop();
   if(camState){ camState.stream.getTracks().forEach(t=>t.stop()); camState=null; }
   let stream;
   try{
-    stream=await navigator.mediaDevices.getUserMedia({
-      // Alone, the back camera films you and the front one lets you watch the
-      // framing; on a laptop there is only one and the browser falls back.
-      // audio:false on purpose: the analysis never uses sound, and not asking
-      // is one permission prompt fewer.
-      video:{facingMode:facing, width:{ideal:1920}, height:{ideal:1920}},
-      audio:false,
-    });
+    stream=await navigator.mediaDevices.getUserMedia(camAsk(facing, swap));
   }catch(err){
     if(quiet) return false;
     const msg = err && err.name==='NotAllowedError'
@@ -2821,9 +2843,17 @@ async function camStream(facing, quiet){
   }
   if($('#camModal').classList.contains('hidden')){ stream.getTracks().forEach(t=>t.stop()); return false; }   // closed while we waited
   const vt=stream.getVideoTracks()[0], set=(vt && vt.getSettings && vt.getSettings())||{};
+  // The picture came back the other way round from the phone (or square):
+  // ask once more with the sides swapped, and keep whatever that gives.
+  if(!swap && set.width && set.height && ((set.height>set.width)!==(window.innerHeight>=window.innerWidth))){
+    stream.getTracks().forEach(t=>t.stop());
+    return camStream(facing, quiet, true);
+  }
   const front = set.facingMode ? set.facingMode==='user' : facing==='user';
-  camState={stream, rec:null, chunks:[], mime:camMime(), timers:[], facing:front?'user':'environment', zoom:null};
+  camState={stream, rec:null, chunks:[], mime:camMime(), timers:[], facing:front?'user':'environment', zoom:null,
+            fps:set.frameRate?Math.round(set.frameRate):null};
   camZoomRead();
+  camSloRead();
   // A selfie preview is a mirror: you step left, the picture steps left. Only
   // the preview is flipped -- the recording stays the way the camera saw it.
   $('#camStage').classList.toggle('mirror', front);
@@ -2934,6 +2964,63 @@ function camKeep(){
    scaled in CSS would promise a frame the clip does not have. Offered only
    where the browser exposes it; nothing is asked for in getUserMedia, so no
    extra permission prompt appears. */
+/* Run / Bike inside the camera. The form's own tile does the switching, so
+   the two can never disagree; not while counting down or recording. */
+function camSportSet(sport){
+  const ph=$('#camStage').dataset.phase;
+  if(ph==='count' || ph==='rec') return;
+  if(state.sport!==sport || state.mode!=='video') $(`#whatSeg [data-what="${sport}-video"]`).click();
+  camSportPaint();
+  track('cam_sport',{to:state.sport});
+}
+function camSportPaint(){
+  const s=state.sport==='bike'?'bike':'run';
+  $('#camStage').dataset.sport=s;     // the live check's bars are the sport's own
+  document.querySelectorAll('#camSportSeg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.sport===s)));
+  camSloPaint();
+}
+/* Slow motion, on a run (Artur 2026-12-04: the run is read better from it).
+   The browser's camera gives 120 fps only where the phone exposes it to web
+   pages -- on most it stops at 60. There the button says how to get the real
+   thing: the Camera app's Slo-Mo, then the gallery button, which the
+   analysis reads as slow motion. */
+const CAM_SLO_FPS=120, CAM_SLO_MIN=100;
+const camSlo={on:false};
+function camSloRead(){
+  let max=null;
+  try{
+    const vt=camState.stream.getVideoTracks()[0];
+    const caps=vt.getCapabilities ? vt.getCapabilities() : null;
+    if(caps && caps.frameRate && caps.frameRate.max) max=Math.round(caps.frameRate.max);
+  }catch(e){}
+  camState.fpsMax=max;
+  camSloPaint();
+}
+function camSloPaint(){
+  const b=$('#camSlo'); if(!b) return;
+  const run=$('#camStage').dataset.sport==='run';
+  b.classList.toggle('hidden', !run || !camState);
+  const live=camSlo.on && camState && camState.fps>=CAM_SLO_MIN;
+  b.setAttribute('aria-pressed', String(!!live));
+  b.textContent=live ? `Slo-mo ${camState.fps}` : 'Slo-mo';
+}
+async function camSloToggle(){
+  if(!camState || $('#camStage').dataset.phase!=='idle') return;
+  const max=camState.fpsMax;
+  if(!(max>=CAM_SLO_MIN)){
+    track('cam_slo',{max, on:false, why:'no_fps'});
+    toast(`This camera films at up to ${max||30} fps here. For slow motion, film in the Camera app in Slo-Mo, then pick the clip with the gallery button`);
+    return;
+  }
+  camSlo.on=!camSlo.on;
+  const facing=camState.facing;
+  await camStream(facing, true) || await camStream(facing);
+  track('cam_slo',{max, on:camSlo.on, fps:camState?camState.fps:null});
+  if(camSlo.on && camState && !(camState.fps>=CAM_SLO_MIN)){
+    camSlo.on=false; camSloPaint();
+    toast('This camera would not film faster than '+(camState.fps||60)+' fps here. For slow motion, film in the Camera app in Slo-Mo, then pick the clip with the gallery button');
+  }
+}
 const CAM_ZOOMS=[1,1.5,2,3];
 function camZoomRead(){
   let z=null;
@@ -3199,6 +3286,10 @@ $('#camStop').addEventListener('click',()=>{
 });
 $('#camFlip').addEventListener('click',camFlip);
 $('#camZoom').addEventListener('click',camZoomStep);
+$('#camSlo').addEventListener('click',camSloToggle);
+$('#camSportSeg').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-sport]'); if(b) camSportSet(b.dataset.sport);
+});
 (function camPinch(){
   const st=$('#camStage');
   let p=null;
@@ -3216,6 +3307,25 @@ $('#camZoom').addEventListener('click',camZoomStep);
 $('#camTimer').addEventListener('click',e=>{
   const b=e.target.closest('[data-t]'); if(b) camTimerSet(Number(b.dataset.t));
 });
+/* The floating Analyze (goFab): the real button, in reach. Visible only when
+   that button is ready and out of view -- the moment it scrolls into view
+   the small one goes, and the full one is there instead. */
+(function goFab(){
+  const fab=$('#goFab'), btn=$('#analyze');
+  if(!fab || !btn || !('IntersectionObserver' in window)) return;
+  let inView=true;
+  const paint=()=>{
+    const ready=btn.getAttribute('aria-disabled')!=='true' && !btn.disabled;
+    fab.classList.toggle('hidden', !ready || inView);
+  };
+  // Always the short word: the full button's label ("Create free account &
+  // analyze" for a guest) is what it runs, but a pill that long covers the form.
+  // The tab bar covers the foot of the screen on a phone: a button hidden
+  // behind it is not in view.
+  new IntersectionObserver(es=>{ inView=es[0].isIntersecting; paint(); },{rootMargin:'0px 0px -80px 0px'}).observe(btn);
+  new MutationObserver(paint).observe(btn,{attributes:true, attributeFilter:['aria-disabled','disabled'], childList:true, characterData:true, subtree:true});
+  fab.addEventListener('click',()=>{ track('analyze_fab',{mode:state.mode, sport:state.sport}); btn.click(); });
+})();
 // The way out that every camera error names: the same picker the upload step opens.
 $('#camPick').addEventListener('click',()=>{
   const slot=camSlot;

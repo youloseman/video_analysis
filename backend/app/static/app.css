@@ -1264,6 +1264,14 @@ table.data td.dform-tr{font-family:var(--f-body);font-weight:500;white-space:now
 .cam-chip{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;background:rgba(3,10,24,.55);
   color:var(--ov-ink-soft);border:1px solid var(--ov-ink-faint);line-height:22px}
 .cam-live,.cam-rec{flex:none;display:inline-flex;align-items:center;gap:6px}
+/* Run / Bike in the camera: the countdown control's pill, smaller. */
+.cam-sport{flex:none;display:inline-flex;border-radius:999px;overflow:hidden;background:rgba(3,10,24,.55);border:1px solid var(--ov-ink-faint)}
+.cam-sport button{min-height:32px;padding:0 12px;border:none;border-left:1px solid var(--ov-ink-faint);background:transparent;
+  color:var(--ov-ink-mid);font-family:var(--f-body);font-size:14px;font-weight:500;cursor:pointer;transition:background-color .15s,color .15s}
+.cam-sport button:first-child{border-left:0}
+.cam-sport button[aria-pressed="true"]{background:var(--c-on-dark);color:var(--c-media-bg)}
+.cam-sport button:focus-visible{outline:2px solid var(--c-on-dark);outline-offset:-2px}
+.cam-stage[data-phase="count"] .cam-sport,.cam-stage[data-phase="rec"] .cam-sport{visibility:hidden}
 .cam-live{background:var(--cam-tone);color:var(--c-media-bg);text-transform:uppercase;transition:background-color .15s}
 .cam-live .dot{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.55}
 .cam-rec{background:rgba(3,10,24,.62);color:var(--c-on-dark);font-size:14px}
@@ -1279,6 +1287,9 @@ table.data td.dform-tr{font-family:var(--f-body);font-weight:500;white-space:now
   background:linear-gradient(rgba(3,10,24,0),rgba(3,10,24,.72) 45%)}
 .cam-opts{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;width:100%;max-width:340px}
 .cam-zoom{grid-column:1;border:1px solid var(--ov-ink-faint);font-family:var(--f-body);font-size:14px;font-weight:500}
+.cam-slo{grid-column:3;width:auto;min-width:44px;padding:0 12px;border-radius:999px;border:1px solid var(--ov-ink-faint);
+  font-family:var(--f-body);font-size:14px;font-weight:500;white-space:nowrap}
+.cam-slo[aria-pressed="true"]{background:var(--c-on-dark);color:var(--c-media-bg)}
 .cam-timer{grid-column:2;display:inline-flex;border-radius:999px;overflow:hidden;background:rgba(3,10,24,.55);border:1px solid var(--ov-ink-faint)}
 .cam-timer button{min-width:56px;min-height:36px;padding:0 12px;border:none;border-left:1px solid var(--ov-ink-faint);
   background:transparent;color:var(--ov-ink-mid);font-family:var(--f-mono);font-size:16px;cursor:pointer;
@@ -2236,6 +2247,11 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 .unlock-credit .ic{width:14px;height:14px;vertical-align:-2px}
 .gobox .btn-go{width:100%;min-height:52px;font-size:16px;font-weight:600}
 .gobox .hint{margin:0;font-size:14px;color:var(--c-ink-soft)}
+/* The floating Analyze: a small pill above the tab bar, never over the form's
+   own button (it hides when that one is in view). */
+.gobox .gofab{position:fixed;right:16px;bottom:24px;z-index:34;width:auto;min-height:48px;padding:10px 22px;border-radius:999px;
+  font-size:16px;font-weight:600;box-shadow:var(--shadow-lg)}
+@media(max-width:900px){.gobox .gofab{bottom:calc(68px + 12px + env(safe-area-inset-bottom,0px))}}
 .gobox .hint:empty{display:none}
 .upclip .gobox{border-top:1px solid var(--c-line);padding-top:16px}
 .gobox .hint.err{color:var(--st-bad)}
