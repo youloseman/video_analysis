@@ -1,5 +1,7 @@
 ---
 audience: everyone
+major: yes
+email: Home now lists what to change as actions you can tick, like lowering the saddle 5 mm, so you always know the next step
 summary: Home is a checklist of what to fix, sport by sport, with each change said as an action
 ---
 # My technique, as a checklist

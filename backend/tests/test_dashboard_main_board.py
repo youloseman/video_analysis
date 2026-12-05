@@ -67,7 +67,12 @@ def test_one_news_banner_and_one_coral_button():
     card = SPA[SPA.index("async function renderReviewCard("):SPA.index("/* ---- the athlete's copy ---- */")]
     assert "btn-primary" not in card
     assert "#dashReview .rev-card.is-unread" in _fn("renderDashSwim")
-    assert "renderReviewCard().finally(renderDashSwim);" in SPA
+    # A big change (changelog major) takes the one banner place before the
+    # swim news (Artur 2026-12-04), and waits for an unread review the same way.
+    assert "renderReviewCard().finally(renderDashBanners);" in SPA
+    assert "#dashReview .rev-card.is-unread" in _fn("renderDashMajor")
+    banners = _fn("renderDashBanners")
+    assert "renderDashMajor()" in banners and "renderDashSwim()" in banners
 
 
 def test_the_card_and_what_to_fix_agree_and_line_up():

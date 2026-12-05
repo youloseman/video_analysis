@@ -20,8 +20,16 @@ File format:
   and it drives the list's filter chips. ``summary`` is the one line under
   the title in the app; without it the first sentence of the body stands in.
   ``asked: yes`` marks a release that riders asked for ("Suggest a feature"):
-  the note then wears an "Asked for by riders" tag. Nothing else is
-  configurable.
+  the note then wears an "Asked for by riders" tag.
+* **A big change carries ``major: yes``** (Artur, 2026-12-04: one letter a
+  month, only when there is something to say). It is what the monthly letter
+  (services/lifecycle.py, ``digest``) and the one-time card on Home are made
+  of. Big means it changes the athlete's result or what they can do: a score
+  rule, a new reading, a new capability. Look and copy changes are not.
+  ``email`` is the one sentence the letter says about it, written as what the
+  athlete gets (the summary stands in without it). ``rescores: yes`` marks a
+  change to how a score is counted: the letter then tells the reader their
+  last score was counted before it, and asks for a new clip.
 
 Markdown conversion is borrowed from the Academy parser rather than
 reimplemented, so both surfaces support exactly the same subset.
@@ -62,6 +70,9 @@ class Entry:
     summary: str = ""
     audience: tuple[str, ...] = ("everyone",)
     asked: bool = False
+    major: bool = False
+    email: str = ""
+    rescores: bool = False
 
     @property
     def date_label(self) -> str:
@@ -90,8 +101,15 @@ def _parse_file(path: Path) -> Entry | None:
         body_html=markdown_to_html(body),
         summary=str(meta.get("summary") or "").strip() or _first_sentence(body),
         audience=aud,
-        asked=str(meta.get("asked") or "").strip().lower() in ("yes", "true", "1"),
+        asked=_yes(meta.get("asked")),
+        major=_yes(meta.get("major")),
+        email=str(meta.get("email") or "").strip(),
+        rescores=_yes(meta.get("rescores")),
     )
+
+
+def _yes(v: object) -> bool:
+    return str(v or "").strip().lower() in ("yes", "true", "1")
 
 
 def _first_sentence(body: str) -> str:

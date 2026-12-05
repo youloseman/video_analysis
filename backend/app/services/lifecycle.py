@@ -41,7 +41,7 @@ import asyncio
 import re
 import time
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Any
@@ -65,6 +65,7 @@ from app.models.lifecycle import (
 from app.models.order import ORDER_REFUNDED, Order
 from app.models.user import (
     TIER_ADMIN,
+    TIER_COACH,
     TIER_ENTHUSIAST,
     TIER_FULL,
     TIER_STARTER,
@@ -73,6 +74,7 @@ from app.models.user import (
     tier_limit,
 )
 from app.services import analytics, email_layout, newsletter, notify, pricing, result_gating
+from app.services.changelog.parser import get_entries as changelog_entries
 
 logger = structlog.get_logger()
 
@@ -95,6 +97,11 @@ QUIET_AFTER_PURCHASE_MS = 7 * DAY_MS
 DAILY_CAP = 60                      # Resend's free tier is 100 a day; the rest is
 #                                     for receipts, resets and "your report is ready"
 ENTRY_PER_DAY = 40                  # the existing base, per day
+DIGEST_PER_DAY = 40                 # the monthly letter, per day: room left for the event letters
+DIGEST_LAST_DAY = 20                # no "what changed last month" after the 20th
+# The first issue (January 2027) also covers November, when the big changes
+# this letter is for began (Artur, 2026-12-04).
+DIGEST_FIRST = ("2027-01", "2026-11-01")
 PER_SWEEP = 20                      # and never a burst: the provider allows two a second
 SEND_GAP_S = 0.6
 SEND_WINDOW_UTC = (14, 2)           # 14:00-02:00 UTC: morning to evening in North
@@ -137,6 +144,8 @@ LETTERS: dict[str, Letter] = {letter.kind: letter for letter in (
     Letter("entry_many", cls=OFFER),
     Letter("entry_one", cls=OFFER),
     Letter("entry_no_clip", cls=OFFER),
+    # -- the big changes, once a month (content/changelog, ``major: yes``) ----
+    Letter("digest", cls=OFFER),
 )}
 
 ENTRY_KINDS = tuple(k for k in LETTERS if k.startswith("entry_"))
@@ -408,6 +417,7 @@ TEMPLATES = (
     "noclip_3d", "reshoot_7d", "unlock_thanks", "review_ordered",
     "plan_welcome_enthusiast", "plan_welcome_full", "paid_no_clip", "paid_checkin",
     "review_unused", "entry_payer", "entry_lapsed", "entry_many", "entry_one", "entry_no_clip",
+    "digest",
 )
 
 
@@ -440,6 +450,14 @@ def sample_context(name: str) -> dict[str, str]:
         "report_url": url("/app#history=sample", name),
         "what": "Coach Notes", "when": "within 72 hours",
         "offer_line": next_report_offer(name) if name == "welcome_report" else "",
+        # the monthly letter, for a rider whose last ride came before a score change
+        "subject_line": "Your last ride was scored before these changes", "period": "November and December",
+        "rescore_line": ("Your last ride scored **78** on 12 November, before these changes. "
+                         "A new clip from the same side shows where you stand now."),
+        "items": "\n\n".join(f"## {e.title}\n\n{(e.email or e.summary).rstrip('.')}." for e in
+                              digest_entries("2026-11-01", "2027-01-01") if "run" not in e.audience),
+        "preheader_line": "A hip closed past its range now costs points, and the saddle card gives millimeters",
+        "cta": f"[Film a new clip]({url('/app', name)})", "changelog_url": url("/changelog", name),
         "review_line": ("**Your plan includes an Expert Review.** Pick your best clip in the app "
                         "and a coach writes back within five days." if name.endswith("_full") else ""),
     }
@@ -551,6 +569,13 @@ async def decide(db: AsyncSession, user: User, row: LifecycleMail) -> tuple[str,
 
     if kind in ("review_unused", "entry_review"):
         return (SEND, "review_unused", {}) if (user.expert_credits or 0) > 0 else (SKIP, "review used", {})
+
+    if kind == "digest":
+        _key, since, until, period = digest_issue(row.created_at_ms)
+        entries = await digest_for(db, user, since, until)
+        if not entries:
+            return SKIP, "nothing for them", {}
+        return SEND, kind, await _digest_ctx(db, user, entries, period)
 
     if kind in ENTRY_KINDS:
         if await entry_kind(db, user) != kind:
@@ -716,6 +741,105 @@ async def _entry_wave(db: AsyncSession, now: int) -> int:
     return queued
 
 
+# --------------------------------------------------------------------------
+# The monthly letter: the big changes (Artur, 2026-12-04: "once a month")
+# --------------------------------------------------------------------------
+def digest_issue(now: int) -> tuple[str, str, str, str]:
+    """(issue "YYYY-MM", first day covered, first day not covered, what the
+    period is called) for the month ``now`` falls in, Vancouver time. The
+    issue of month M covers the changes of month M-1."""
+    today = datetime.fromtimestamp(now / 1000, tz=LOCAL_TZ).date()
+    until = today.replace(day=1)
+    prev = (until - timedelta(days=1)).replace(day=1)
+    key = until.strftime("%Y-%m")
+    since = date.fromisoformat(DIGEST_FIRST[1]) if key == DIGEST_FIRST[0] else prev
+    months = []
+    d = since
+    while d < until:
+        months.append(d.strftime("%B"))
+        d = (d.replace(day=28) + timedelta(days=4)).replace(day=1)
+    return key, since.isoformat(), until.isoformat(), " and ".join(months)
+
+
+def digest_entries(since: str, until: str) -> list[Any]:
+    return [e for e in changelog_entries() if e.major and since <= e.date < until]
+
+
+async def _sports(db: AsyncSession, user_id: int) -> set[str]:
+    return {s for s in (await db.execute(
+        select(Analysis.sport).where(Analysis.user_id == user_id, Analysis.athlete_id.is_(None)).distinct()
+    )).scalars() if s}
+
+
+async def digest_for(db: AsyncSession, user: User, since: str, until: str) -> list[Any]:
+    """The big changes this person has a stake in: their sports (or everyone's
+    when they never filmed), and only what changed after they joined."""
+    sports = await _sports(db, user.id)
+    if user.tier == TIER_COACH:
+        sports.add("coaches")
+    joined = user.created_at.date().isoformat() if getattr(user, "created_at", None) else ""
+    return [e for e in digest_entries(since, until)
+            if e.date >= joined and ("everyone" in e.audience or sports & set(e.audience))]
+
+
+async def _digest_ctx(db: AsyncSession, user: User, entries: list[Any], period: str) -> dict[str, str]:
+    items = "\n\n".join(f"## {e.title}\n\n{(e.email or e.summary).rstrip('.')}." for e in entries)
+    rescore, subject = "", f"New in Flapp: {entries[0].title}"
+    last = await _latest_scored(db, user.id)
+    if last is not None:
+        changed = [e.date for e in entries if e.rescores
+                   and ("everyone" in e.audience or (last.sport or "") in e.audience)]
+        taken = datetime.fromtimestamp(last.created_at_ms / 1000, tz=LOCAL_TZ).date()
+        if changed and taken.isoformat() < max(changed):
+            word = sport_word(last.sport)
+            rescore = (f"Your last {word} scored **{last.score}** on {taken.day} {taken.strftime('%B')}, "
+                       f"before these changes. A new clip from the same side shows where you stand now.")
+            subject = f"Your last {word} was scored before these changes"
+    cta = "Film a new clip" if rescore else "Open Flapp"
+    return {
+        "subject_line": subject, "period": period, "items": items, "rescore_line": rescore,
+        "preheader_line": (entries[0].email or entries[0].summary).rstrip("."),
+        "cta": f"[{cta}]({url('/app', 'digest')})", "changelog_url": url("/changelog", "digest"),
+    }
+
+
+async def _digest_wave(db: AsyncSession, now: int) -> int:
+    """Today's share of this month's letter. Queued a day's worth at a time, so
+    a new athlete's welcome is never stuck behind the whole list."""
+    key, since, until, _period = digest_issue(now)
+    day = datetime.fromtimestamp(now / 1000, tz=LOCAL_TZ).day
+    if key < DIGEST_FIRST[0] or day > DIGEST_LAST_DAY or not digest_entries(since, until):
+        return 0
+    used = int(await db.scalar(
+        select(func.count()).select_from(LifecycleMail).where(
+            LifecycleMail.kind == "digest", LifecycleMail.ref == key,
+            LifecycleMail.created_at_ms > now - DAY_MS,
+        )
+    ) or 0)
+    room = DIGEST_PER_DAY - used
+    if room <= 0:
+        return 0
+    done = select(LifecycleMail.user_id).where(LifecycleMail.kind == "digest", LifecycleMail.ref == key)
+    users = (await db.execute(
+        select(User).where(User.id.not_in(done)).order_by(User.created_at)
+    )).scalars().all()
+    queued = 0
+    for user in users:
+        if queued >= room:
+            break
+        if not reachable(user) or is_guest(user) or user.tier not in (TIER_STARTER, *PAID, TIER_COACH):
+            continue
+        why = ("left the offers box empty" if not newsletter.is_recipient(user)
+               else "" if await digest_for(db, user, since, until) else "nothing for them")
+        if why:
+            # Written down, so the account is not weighed again every sweep.
+            db.add(LifecycleMail(user_id=user.id, kind="digest", ref=key, created_at_ms=now,
+                                 due_at_ms=now, state=STATE_SKIPPED, note=why))
+            continue
+        queued += await queue(db, user.id, "digest", ref=key, now=now)
+    return queued
+
+
 async def _paused(db: AsyncSession, now: int) -> bool:
     """Too many refused by the provider in a day: stop, and say so in the log."""
     rows = (await db.execute(
@@ -810,6 +934,7 @@ async def tick(db: AsyncSession, now: int | None = None) -> dict[str, int]:
     queued = await _scan(db, at)
     if current == "on":
         queued += await _entry_wave(db, at)
+        queued += await _digest_wave(db, at)
     await db.commit()
     sent = await _send_due(db, at, dry=current != "on")
     return {"queued": queued, "sent": sent}
@@ -856,7 +981,18 @@ async def plan(db: AsyncSession, now: int | None = None) -> dict[str, Any]:
         "queue": [{"kind": k, "state": s, "n": n} for k, s, n in states],
         "due_now": now_list,
         "sent": await history(db, at),
+        "digest": _digest_plan(at),
     }
+
+
+def _digest_plan(at: int) -> dict[str, Any]:
+    """This month's issue as it stands: which big changes it is made of."""
+    key, since, until, period = digest_issue(at)
+    first = key >= DIGEST_FIRST[0]
+    entries = digest_entries(since, until) if first else []
+    return {"issue": key, "covers": period if first else None, "first_issue": DIGEST_FIRST[0],
+            "entries": [{"date": e.date, "title": e.title, "audience": list(e.audience),
+                         "rescores": e.rescores} for e in entries]}
 
 
 LOCAL_TZ = ZoneInfo("America/Vancouver")   # the owner's day, as the analytics report counts it

@@ -1,5 +1,8 @@
 ---
-audience: everyone
+audience: bike
+major: yes
+rescores: yes
+email: A hip closed past its range at the top of the stroke now costs points, so the score tells you when your position is too cramped
 summary: A hip closed past its range at the top of the stroke now costs points, and on an A it holds the grade at B
 ---
 # The closed hip counts in the bike score

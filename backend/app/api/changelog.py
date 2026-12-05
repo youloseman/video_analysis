@@ -54,6 +54,8 @@ def changelog_json(response: Response) -> dict[str, Any]:
                 "summary": e.summary,
                 "audience": list(e.audience),
                 "asked": e.asked,
+                "major": e.major,
+                "email": e.email,
                 "html": e.body_html,
             }
             for e in get_entries()

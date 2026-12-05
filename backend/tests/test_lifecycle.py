@@ -514,3 +514,66 @@ async def test_history_says_who_got_which_letter_and_when(db, person, outbox, mo
     assert all(e["template"] == "welcome_no_clip" and e["state"] == "sent" and e["at"] for e in got["log"])
     plan = await L.plan(db, NOW + HOUR)
     assert plan["sent"]["total"] == 2
+
+
+# --------------------------------------------------------------------------
+# The monthly letter: the big changes from content/changelog (major: yes)
+# --------------------------------------------------------------------------
+# 2027-01-05 18:00 UTC: the January issue, inside the sending hours.
+JAN = int(datetime(2027, 1, 5, 18, 0, tzinfo=timezone.utc).timestamp() * 1000)
+OLD = datetime(2026, 10, 1, tzinfo=timezone.utc)
+
+
+def test_an_issue_covers_the_month_before_and_the_first_one_november_too():
+    assert L.digest_issue(JAN)[0] == "2027-01"
+    assert L.digest_issue(JAN)[1:] == ("2026-11-01", "2027-01-01", "November and December")
+    feb = int(datetime(2027, 2, 3, 18, tzinfo=timezone.utc).timestamp() * 1000)
+    assert L.digest_issue(feb)[1:] == ("2027-01-01", "2027-02-01", "January")
+
+
+async def test_the_monthly_letter_says_what_changed_for_each_reader(db, person, outbox):
+    rider = await person(created_at=OLD)
+    runner = await person(created_at=OLD)
+    newcomer = await person(created_at=datetime(2026, 12, 20, tzinfo=timezone.utc))
+    declined = await person(created_at=OLD, privacy_accepted_at=ACCEPTED, marketing_opt_in=False)
+    nov12 = int(datetime(2026, 11, 12, 18, tzinfo=timezone.utc).timestamp() * 1000)
+    await _analysis(db, rider, at=nov12, score=78, sport="bike")
+    await _analysis(db, runner, at=JAN - DAY, score=90, sport="run")   # filmed after the change
+    assert await L._digest_wave(db, JAN) == 2
+    await db.commit()
+    await L._send_due(db, JAN, dry=False)
+    by = {m["to"]: m for m in outbox}
+    assert set(by) == {rider.email, runner.email}
+    ride = by[rider.email]
+    assert ride["subject"] == "Your last ride was scored before these changes"
+    assert "scored 78 on 12 November, before these changes" in ride["text"]
+    assert "The closed hip counts in the bike score" in ride["html"]
+    assert "Run score: a fast stride is not a fault" not in ride["html"]
+    assert "utm_campaign=digest" in ride["html"]
+    run = by[runner.email]
+    assert run["subject"].startswith("New in Flapp: ")          # filmed after the change: no rescore line
+    assert "Run score: a fast stride is not a fault" in run["html"]
+    assert "closed hip" not in run["html"].lower()
+    notes = {(r.user_id, r.note) for r in await _rows(db) if r.kind == "digest" and r.state == STATE_SKIPPED}
+    assert (newcomer.id, "nothing for them") in notes
+    assert (declined.id, "left the offers box empty") in notes
+    # once an issue: the next sweep finds nobody new
+    assert await L._digest_wave(db, JAN + HOUR) == 0
+
+
+async def test_no_monthly_letter_after_the_twentieth_or_without_a_big_change(db, person, outbox):
+    await person(created_at=OLD)
+    late = int(datetime(2027, 1, 21, 18, tzinfo=timezone.utc).timestamp() * 1000)
+    assert await L._digest_wave(db, late) == 0
+    december = int(datetime(2026, 12, 5, 18, tzinfo=timezone.utc).timestamp() * 1000)   # before the first issue
+    assert await L._digest_wave(db, december) == 0
+
+
+async def test_a_month_without_a_big_change_sends_nothing(db, person, outbox):
+    await person(created_at=OLD)
+    feb = int(datetime(2027, 2, 3, 18, tzinfo=timezone.utc).timestamp() * 1000)
+    if not L.digest_entries("2027-01-01", "2027-02-01"):
+        assert await L._digest_wave(db, feb) == 0
+    plan = L._digest_plan(JAN)
+    assert plan["issue"] == "2027-01" and plan["covers"] == "November and December"
+    assert {e["title"] for e in plan["entries"]} >= {"The closed hip counts in the bike score"}

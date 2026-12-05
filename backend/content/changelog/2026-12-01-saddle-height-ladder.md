@@ -1,5 +1,8 @@
 ---
-audience: everyone
+audience: bike
+major: yes
+rescores: yes
+email: The saddle card now tells you how many millimeters to move your saddle, checked against a tape measure at five saddle heights
 summary: A saddle far too high now reads as one, and the saddle card gives millimetres wherever it asks for a change
 ---
 # Saddle height: checked against a tape measure

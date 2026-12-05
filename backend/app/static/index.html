@@ -515,6 +515,8 @@
     <div id="dashForm"></div>
     <!-- The swim review, last: the page is about your technique first. Until
          it is closed or a swim clip is sent. -->
+    <!-- A big change (changelog major: yes), once, in place of the swim news. -->
+    <div id="dashMajor"></div>
     <div id="dashSwim"></div>
     <!-- The coach's home (Coach plan): the squad, not "my technique".
          Filled by renderSquadHome(); the section wears .dash-squad and the
@@ -16644,7 +16646,7 @@ function renderDashLinks(all){
 }
 function renderDashboard(){
   // One banner at a time: the swim news only when no review news is up.
-  renderReviewCard().finally(renderDashSwim);
+  renderReviewCard().finally(renderDashBanners);
   const dd=$('#dashDate');
   if(dd){ try{ dd.textContent=new Date().toLocaleDateString(UI_LOCALE,{weekday:'long',day:'numeric',month:'long'}); }catch(e){ dd.textContent=''; } }
   // On a coach's account, the coach's own clips: their athletes have the squad.
@@ -16707,6 +16709,46 @@ function renderDashSeg(all){
 /* The swim review at the foot of the home screen (Artur 2026-11-02: at the
    top it read as an ad). Gone for good once closed, and not shown to anyone
    who has already sent a swim clip -- they found it. */
+/* One banner under the review cards: a big change first (Artur 2026-12-04,
+   "once a month, when there is something to say"), the swim news otherwise. */
+function renderDashBanners(){ if(renderDashMajor()) { const s=$('#dashSwim'); if(s) s.innerHTML=''; } else renderDashSwim(); }
+/* The newest big change this athlete has not seen: changelog `major: yes`, for
+   their sport or everyone, from the last 60 days, and newer than both the card
+   they closed and the What's new they last read (opening What's new retires it). */
+const MAJOR_SEEN_KEY='flapp_major_seen';
+function majorNews(){
+  if(!auth||!(state.changelog||[]).length) return null;
+  let closed=null; try{ closed=localStorage.getItem(MAJOR_SEEN_KEY); }catch(e){}
+  const read=clSeen();
+  if(read===null) return null;                       // a first visit: no backlog
+  const base=[closed||'',read].sort().pop();
+  const sports=new Set(loadHist().filter(e=>e.athleteId==null).map(e=>e.sport));
+  const cutoff=new Date(Date.now()-60*864e5).toISOString().slice(0,10);
+  return state.changelog.find(e=>e.major&&e.date>=cutoff&&e.id>base&&
+    ((e.audience||[]).includes('everyone')||(e.audience||[]).some(a=>sports.has(a))))||null;
+}
+function renderDashMajor(){
+  const host=$('#dashMajor'); if(!host) return false;
+  const e=majorNews();
+  if(!e||document.querySelector('#dashReview .rev-card.is-unread')){ host.innerHTML=''; return false; }
+  host.innerHTML=`<div class="swim-news" role="region" aria-label="New in Flapp">
+    <span class="swim-news-ic" aria-hidden="true"><svg class="ic"><use href="#i-bell"/></svg></span>
+    <div class="swim-news-t">
+      <p class="swim-news-eye"><i class="new-pill">New</i>What's new</p>
+      <h2>${esc(e.title)}</h2>
+      <p>${esc(e.email||e.summary||'')}</p>
+    </div>
+    <div class="swim-news-cta">
+      <button class="btn btn-ghost" type="button" id="mjNewsGo">See what changed</button>
+      <button class="swim-news-x" type="button" id="mjNewsX" aria-label="Close">&times;</button>
+    </div>
+  </div>`;
+  const done=()=>{ try{ localStorage.setItem(MAJOR_SEEN_KEY,e.id); }catch(_e){} host.innerHTML=''; };
+  if(state.majorShown!==e.id){ state.majorShown=e.id; track('major_news_shown',{id:e.id}); }
+  $('#mjNewsGo').addEventListener('click',()=>{ track('major_news_clicked',{id:e.id}); done(); openWhatsNew(); });
+  $('#mjNewsX').addEventListener('click',()=>{ track('major_news_closed',{id:e.id}); done(); renderDashSwim(); });
+  return true;
+}
 const SWIM_NEWS_KEY='flapp_swim_news_closed';
 function renderDashSwim(){
   const host=$('#dashSwim'); if(!host) return;
@@ -18129,6 +18171,8 @@ function initChangelog(){
       const seen=clSeen();
       if(seen===null){ clMarkSeen(j.latest); return; }
       setNewDot(clIsNew(j.latest, seen));
+      // Home may have drawn before the notes arrived: the big-change card now.
+      if(!$('#dashboard').classList.contains('hidden')) renderDashBanners();
     })
     .catch(()=>{});
 }

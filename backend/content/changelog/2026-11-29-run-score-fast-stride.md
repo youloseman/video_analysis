@@ -1,5 +1,8 @@
 ---
-audience: everyone
+audience: run
+major: yes
+rescores: yes
+email: A strong, fast stride no longer costs you points, so your run score now reflects your form and not your pace
 summary: Run scores no longer lose points for a fast stride, and an A on a run is harder to get
 ---
 # Run score: a fast stride is not a fault
