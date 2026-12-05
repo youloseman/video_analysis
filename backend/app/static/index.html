@@ -2810,20 +2810,32 @@ async function openCam(slot){
 }
 /* Open (or swap) the camera. The old stream is stopped FIRST: a phone will
    not run its two cameras at once, and the second request just fails. */
-/* What to ask the camera for. The shape follows the phone: asked for
-   1920x1920, an iPhone held upright gave a SQUARE picture, and the athlete,
-   between guide lines at 20 and 80% of it, came out small (Artur
-   2026-12-04). Upright asks 9:16, sideways 16:9. `swap` flips that once, for
-   a browser that answers the other way round (camStream checks).
+/* What to ask the camera for. Asked for 1920x1920, an iPhone held upright
+   gave a SQUARE picture and the athlete, between guide lines at 20 and 80%
+   of it, came out small (Artur 2026-12-04). The next try, 1080x1920 plus an
+   aspectRatio of 9/16, came back LANDSCAPE on the same iPhone: WebKit turns
+   width and height with the phone but not the aspect ratio, so the two
+   fought. So: no aspect ratio, the classic 1920x1080 first (which a phone
+   held upright turns into a tall picture), and camStream checks the picture
+   that actually arrives -- not what the track claims -- and asks once more
+   with the sides swapped if it came out the other way round.
    Alone, the back camera films you and the front one lets you watch the
    framing; on a laptop there is only one and the browser falls back.
    audio:false on purpose: the analysis never uses sound, and not asking is
    one permission prompt fewer. */
 function camAsk(facing, swap){
-  const tall=(window.innerHeight>=window.innerWidth)!==!!swap;
-  const v={facingMode:facing, width:{ideal:tall?1080:1920}, height:{ideal:tall?1920:1080}, aspectRatio:{ideal:tall?9/16:16/9}};
+  const v={facingMode:facing, width:{ideal:swap?1080:1920}, height:{ideal:swap?1920:1080}};
   if(camSlo.on) v.frameRate={ideal:CAM_SLO_FPS};
   return {video:v, audio:false};
+}
+/* The picture's real size, once the video element has it (or null). */
+function camShape(view){
+  return new Promise(res=>{
+    const done=()=>res(view.videoWidth && view.videoHeight ? {w:view.videoWidth, h:view.videoHeight} : null);
+    if(view.videoWidth) return done();
+    const t=setTimeout(done, 2500);
+    view.addEventListener('loadedmetadata',()=>{ clearTimeout(t); done(); },{once:true});
+  });
 }
 async function camStream(facing, quiet, swap){
   camLiveStop();
@@ -2843,12 +2855,6 @@ async function camStream(facing, quiet, swap){
   }
   if($('#camModal').classList.contains('hidden')){ stream.getTracks().forEach(t=>t.stop()); return false; }   // closed while we waited
   const vt=stream.getVideoTracks()[0], set=(vt && vt.getSettings && vt.getSettings())||{};
-  // The picture came back the other way round from the phone (or square):
-  // ask once more with the sides swapped, and keep whatever that gives.
-  if(!swap && set.width && set.height && ((set.height>set.width)!==(window.innerHeight>=window.innerWidth))){
-    stream.getTracks().forEach(t=>t.stop());
-    return camStream(facing, quiet, true);
-  }
   const front = set.facingMode ? set.facingMode==='user' : facing==='user';
   camState={stream, rec:null, chunks:[], mime:camMime(), timers:[], facing:front?'user':'environment', zoom:null,
             fps:set.frameRate?Math.round(set.frameRate):null};
@@ -2858,6 +2864,18 @@ async function camStream(facing, quiet, swap){
   // the preview is flipped -- the recording stays the way the camera saw it.
   $('#camStage').classList.toggle('mirror', front);
   $('#camView').srcObject=stream;
+  // Judge the picture that arrived, not the track's claim. Upright phone and
+  // a wide picture (or the other way round): ask once more, sides swapped,
+  // and keep whatever that gives. What each try gave goes to analytics, so
+  // the next phone that answers differently shows up in the data.
+  const shape=await camShape($('#camView'));
+  const upright=window.innerHeight>=window.innerWidth;
+  track('cam_shape',{swap:!!swap, upright, sw:set.width||null, sh:set.height||null,
+                     vw:shape?shape.w:null, vh:shape?shape.h:null, fps:camState.fps});
+  if(!swap && shape && shape.w!==shape.h && ((shape.h>shape.w)!==upright)){
+    return camStream(facing, quiet, true);
+  }
+  if(!camState || camState.stream!==stream) return true;   // closed or replaced while we waited
   camPhase('idle');
   camLiveStart();
   if(navigator.mediaDevices.enumerateDevices) navigator.mediaDevices.enumerateDevices().then(ds=>{

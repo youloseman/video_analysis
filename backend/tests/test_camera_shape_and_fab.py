@@ -2,7 +2,7 @@
 
 * The camera asked for 1920x1920 and an upright iPhone gave a square picture;
   the athlete, between guide lines at 20 and 80% of it, came out small. The
-  ask follows the phone (9:16 upright), and a browser that answers the other
+  picture that arrives is checked against how the phone is held, and a browser that answers the other
   way round is asked once more with the sides swapped.
 * Run / Bike switch inside the camera, through the form's own tile.
 * Slow motion on a run: 120 fps where the browser's camera offers it,
@@ -26,14 +26,19 @@ def _fn(name: str) -> str:
     return HTML[start:start + 2400]
 
 
-def test_the_camera_asks_for_the_phones_own_shape() -> None:
+def test_the_camera_judges_the_picture_that_arrives() -> None:
+    """1920x1920 gave a square on an upright iPhone; 1080x1920 + aspectRatio
+    9/16 gave LANDSCAPE (WebKit turns width/height with the phone, not the
+    ratio). No ratio now, and the check reads the video element's own size."""
     ask = _fn("camAsk")
+    assert "aspectRatio" not in ask, "the ratio fought the turned width/height on iOS"
     assert "height:{ideal:1920}}" not in HTML.replace(" ", ""), "the square ask is back"
-    assert "width:{ideal:tall?1080:1920}" in ask and "height:{ideal:tall?1920:1080}" in ask
-    assert "aspectRatio:{ideal:tall?9/16:16/9}" in ask
+    assert "width:{ideal:swap?1080:1920}" in ask and "height:{ideal:swap?1920:1080}" in ask
     stream = _fn("camStream")
     assert "camAsk(facing, swap)" in stream
+    assert "await camShape($('#camView'))" in stream, "judging the track's claim, not the picture"
     assert "return camStream(facing, quiet, true)" in stream, "no second ask with the sides swapped"
+    assert "track('cam_shape'" in stream, "what each phone gave must reach the data"
 
 
 def test_run_or_bike_is_switched_in_the_camera_through_the_form() -> None:
