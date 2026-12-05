@@ -5910,8 +5910,8 @@ function photoGradeWord(sc){
   const L=n!=null?scoreLetter(n):null, word=L&&GRADE_WORD[L];
   g.classList.toggle('grade-pill', !!word);
   if(word){ g.textContent=`${L} · ${word}`; g.setAttribute('aria-label',`Grade ${L}, ${word}`); }
-  /* A run photo stops one point under an A (photo_analyzer.RUN_PHOTO_MAX):
-     the way up is a clip, not a better frame. */
+  /* A run photo saved between 2026-11-29 and 2026-12-05 was held one point
+     under an A (score.ceiling "one_frame"); new ones carry no such ceiling. */
   const oneFrame=sc&&sc.ceiling&&sc.ceiling.because==='one_frame';
   const t=word&&oneFrame?'A needs a clip':word&&GRADE_NEXT[L]?`${GRADE_NEXT[L][0]} from ${GRADE_NEXT[L][1]}`:'';
   nx.textContent=t; nx.classList.toggle('hidden', !t);
@@ -5929,8 +5929,8 @@ function placePhotoActs(){
 function setPhotoPartial(sc){
   const el=$('#pPartial'); if(!el) return;
   const p=sc&&sc.partial;
-  /* A run photo held at its ceiling (photo_analyzer.RUN_PHOTO_MAX): said here
-     too, or a clean frame reads 89 with nothing in the table to explain it. */
+  /* A saved run photo from the weeks it was held at 89 (see photoGradeWord):
+     said here too, or it reads 89 with nothing in the table to explain it. */
   const oneFrame=sc&&sc.ceiling&&sc.ceiling.because==='one_frame';
   el.classList.toggle('hidden',!p&&!oneFrame);
   const stop=(p&&sc.ceiling&&sc.ceiling.max!=null)?`, so the score stops at ${sc.ceiling.max}`:'';

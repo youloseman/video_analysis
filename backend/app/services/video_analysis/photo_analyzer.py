@@ -1038,25 +1038,19 @@ def _hold_partial(score_data: dict[str, Any]) -> None:
         score_data["ceiling"] = {"max": PARTIAL_COVERAGE_MAX}
 
 
-# The most a single photo of a run can score: one point under an A.
+# A run photo has no ceiling of its own.
 #
-# One frame is one instant of a stride, and the bands a frame is read against
-# have to accept every instant: knee 80-175, elbow 70-135, ankle 65-115. Of
-# thirty-eight run photos read on 2026-11-29, thirty-one came back Excellent
-# and the median was 100 -- the number said "a person is running". A photo can
-# still find a fault and score lower; what it cannot do is certify a stride it
-# saw a fiftieth of a second of. Artur, 2026-11-29 (for running this replaces
-# his call of the day before that a photo keeps its A).
-RUN_PHOTO_MAX = 89
-
-
-def _hold_run_photo(score_data: dict[str, Any]) -> None:
-    """A run photo's score stops at RUN_PHOTO_MAX, and says why."""
-    overall = score_data.get("overall_score")
-    if overall is not None and overall > RUN_PHOTO_MAX:
-        score_data["overall_score"] = RUN_PHOTO_MAX
-        score_data["grade"] = _assign_photo_grade(RUN_PHOTO_MAX)
-        score_data["ceiling"] = {"max": RUN_PHOTO_MAX, "because": "one_frame"}
+# From 2026-11-29 to 2026-12-05 it stopped at 89 ("one frame is one instant of a
+# stride"): of thirty-eight run photos thirty-one had come back Excellent. Artur,
+# 2026-12-05, on a clean landing frame held at 89 Good: a photo must not score
+# low as a rule; what holds a grade is a fault that was found. So a run photo
+# keeps the score its rows earn -- as his call of 2026-11-28 had it for every
+# photo -- and two things still stand between a frame and an A: a red row
+# (``reds`` in _score_photo_angles: 89, as on the bike) and a frame without the
+# knee or hip (_hold_partial). What one frame cannot tell is said in words
+# (PHOTO_LIMITS), not taken off the number. Measured on the 84 run photos we
+# hold, touchdown reading: 59 of 75 scored are Excellent, 46 at 100; the 16
+# below carry a shin, hip, trunk or ankle outside its band.
 
 
 def _row_is_red(
@@ -3464,9 +3458,6 @@ def analyze_from_pose(
                 "a frame at the instant the foot lands scores the knee, the hip "
                 "and the shin"
             )
-
-    if sport == "run":
-        _hold_run_photo(score_data)
 
     # 7. Thumbnail
     thumbnail_b64: str | None = None

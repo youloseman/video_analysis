@@ -107,33 +107,32 @@ def test_a_ride_keeps_its_ceiling_of_95():
     assert cov["ceiling"]["max"] == 95
 
 
-# --- rule 3: one photo ------------------------------------------------------
+# --- one photo: no ceiling of its own (2026-12-05) ---------------------------
 
-def test_a_run_photo_stops_under_excellent():
-    sc = {"overall_score": 100, "grade": "Excellent"}
-    pa._hold_run_photo(sc)
-    assert sc["overall_score"] == pa.RUN_PHOTO_MAX == 89
-    assert sc["grade"] == "Good"
-    assert sc["ceiling"] == {"max": 89, "because": "one_frame"}
-
-
-def test_a_run_photo_that_found_a_fault_keeps_its_score():
-    sc = {"overall_score": 72, "grade": "Fair"}
-    pa._hold_run_photo(sc)
-    assert sc == {"overall_score": 72, "grade": "Fair"}
-
-
-def test_a_withheld_run_photo_stays_withheld():
-    sc = {"overall_score": None, "grade": None, "withheld": "between_phases"}
-    pa._hold_run_photo(sc)
-    assert "ceiling" not in sc
-
-
-def test_only_a_run_photo_is_held():
+def test_a_run_photo_has_no_ceiling_of_its_own():
+    """From 2026-11-29 a run photo stopped at 89. Artur, 2026-12-05, on a clean
+    landing frame read 89 Good: a photo must not score low as a rule; a fault
+    that was found is what holds a grade."""
     import inspect
 
-    src = inspect.getsource(pa.analyze_from_pose)
-    assert 'if sport == "run":\n        _hold_run_photo(score_data)' in src.replace("\r\n", "\n")
+    assert not hasattr(pa, "RUN_PHOTO_MAX") and not hasattr(pa, "_hold_run_photo")
+    assert "one_frame" not in inspect.getsource(pa)
+
+
+def test_a_clean_run_frame_keeps_its_a():
+    angles = {"knee": 150.0, "hip": 150.0, "trunk": 5.0}
+    bands = {"knee": (140.0, 170.0), "hip": (138.0, 165.0), "trunk": (-2.0, 10.0)}
+    sc = pa._score_photo_angles(angles, bands, "run", None)
+    assert sc["overall_score"] == 100 and sc["grade"] == "Excellent"
+    assert "ceiling" not in sc and "red_rows" not in sc
+
+
+def test_a_red_row_is_what_holds_a_run_photo_under_an_a():
+    angles = {"knee": 150.0, "hip": 122.0, "trunk": 5.0}
+    bands = {"knee": (140.0, 170.0), "hip": (138.0, 165.0), "trunk": (-2.0, 10.0)}
+    sc = pa._score_photo_angles(angles, bands, "run", None)
+    assert sc["red_rows"] == ["hip"]
+    assert sc["overall_score"] <= 89 and sc["grade"] != "Excellent"
 
 
 # --- every surface says why -------------------------------------------------
@@ -157,6 +156,7 @@ def test_the_pdf_names_the_red_row_on_a_run():
 
 @pytest.mark.parametrize("text", [
     "A needs every measure graded",
+    # a run photo saved while it was held at 89 still explains itself
     "A needs a clip",
     "film a clip for the full score",
     "'an A'} is every measure graded and in range",
