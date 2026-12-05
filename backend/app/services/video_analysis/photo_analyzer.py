@@ -650,6 +650,39 @@ _RUN_SHIN_WEIGHT = 0.20
 # (MSC race photo, shin -30, 2026-11-13). At 50 the worst touchdown still costs
 # about 25 points -- the bottom of Good -- and a moderate one (-15) is unchanged.
 _RUN_SHIN_FLOOR = 50
+# Graded from vertical, not from the edge of the band (2026-12-05). With the
+# flat ceiling on run photos gone, 28 of the 51 touchdown frames we hold read
+# exactly 100: every shin down to -10 deg was free, and so was everything else
+# inside the wide run bands. Artur: no ceiling for being a photo -- narrow the
+# range or take points for the small things. The shin is the one reading on a
+# touchdown frame with a direction to it: vertical, or the knee ahead of the
+# foot, is the landing under the body; each degree it leans back puts the foot
+# further in front of the knee. So a shin at vertical keeps full marks and the
+# band's edge (-10) is worth 90; from there it runs to the 70 it always had at
+# the end of amber (-16) and on at the old 5 a degree. On the whole score that
+# is half a point a degree: -5 reads 98, -10 reads 95. A judgement, like the
+# band itself: no source gives points per degree. The table's verdict is
+# unchanged -- green to -10 -- and the breakdown shows the row's points.
+_RUN_SHIN_EDGE_POINTS = 90.0
+
+
+def _run_shin_points(shin: float) -> int:
+    """Points for the shin at touchdown: 100 at vertical, falling as it leans back."""
+    lo, hi = _RUN_SHIN_BAND
+    margin, past = _NON_DEGREE_SCALES["shin"]
+    if shin >= 0.0:
+        # Leaning forward: free to the top of the band, the general rule past it.
+        points = float(_score_single_angle(shin, lo, hi, falloff=past) or 0)
+    elif shin >= lo:
+        points = 100.0 - (100.0 - _RUN_SHIN_EDGE_POINTS) * (shin / lo)
+    else:
+        amber_end = 100.0 - margin * past  # 70: what the end of amber always scored
+        back = lo - shin
+        if back <= margin:
+            points = _RUN_SHIN_EDGE_POINTS - (_RUN_SHIN_EDGE_POINTS - amber_end) * back / margin
+        else:
+            points = amber_end - (back - margin) * past
+    return int(round(max(float(_RUN_SHIN_FLOOR), min(100.0, points))))
 _RUN_OVERSTRIDE_INFO = (
     "Shown, not scored: how far ahead of the hip the foot lands grows with "
     "speed, and a photo does not know how fast you were going. The shin angle "
@@ -917,7 +950,7 @@ def _score_photo_angles(
         if sport == "bike" and angle_key == "hip" and value > opt_max:
             score = 100
         if sport == "run" and angle_key == "shin":
-            score = max(score, _RUN_SHIN_FLOOR)
+            score = _run_shin_points(value)
         if angle_key == "helmet_above_back":
             score = helmet_points(value)  # the clip's rule (head_silhouette)
         elif sport == "bike" and _row_is_red(
@@ -1049,8 +1082,11 @@ def _hold_partial(score_data: dict[str, Any]) -> None:
 # (``reds`` in _score_photo_angles: 89, as on the bike) and a frame without the
 # knee or hip (_hold_partial). What one frame cannot tell is said in words
 # (PHOTO_LIMITS), not taken off the number. Measured on the 84 run photos we
-# hold, touchdown reading: 59 of 75 scored are Excellent, 46 at 100; the 16
-# below carry a shin, hip, trunk or ankle outside its band.
+# hold, touchdown reading: 59 of 75 scored were Excellent, 46 at exactly 100;
+# the 16 below carried a shin, hip, trunk or ankle outside its band. With the
+# shin graded from vertical (_run_shin_points, the same day) 25 stay at 100 --
+# 5 touchdowns with the shin at vertical, 20 push-off and midstance frames,
+# where one frame has no reading with a direction to grade.
 
 
 def _row_is_red(

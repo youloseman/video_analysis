@@ -41,7 +41,15 @@ def test_one_touchdown_cannot_sink_a_run_photo_to_fair():
     assert 70 <= out["overall_score"] < 90
 
 
-def test_a_moderate_lean_back_is_scored_as_before():
-    out = pa._score_photo_angles({"shin": -15.0}, {"shin": pa._RUN_SHIN_BAND}, "run",
-                                 {"shin": pa._RUN_SHIN_WEIGHT})
-    assert out["per_angle"]["shin"]["score"] == 75
+def test_the_end_of_amber_scores_what_it_always_did():
+    # -16 is where amber ends and it always read 70. Since 2026-12-05 the shin
+    # is graded from vertical, so the way down to it starts at 100 and not at
+    # the band's edge; past it the old 5 a degree still runs.
+    def shin(v):
+        out = pa._score_photo_angles({"shin": v}, {"shin": pa._RUN_SHIN_BAND}, "run",
+                                     {"shin": pa._RUN_SHIN_WEIGHT})
+        return out["per_angle"]["shin"]["score"]
+
+    assert shin(-16.0) == 70
+    assert shin(-18.0) == 60
+    assert shin(-15.0) == 73

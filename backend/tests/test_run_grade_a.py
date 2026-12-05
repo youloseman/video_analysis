@@ -135,6 +135,52 @@ def test_a_red_row_is_what_holds_a_run_photo_under_an_a():
     assert sc["overall_score"] <= 89 and sc["grade"] != "Excellent"
 
 
+# --- the small things: the shin graded from vertical (2026-12-05) ------------
+#
+# Without the ceiling 26 of 52 touchdown frames read exactly 100: every shin
+# down to -10 deg was free. Artur: narrow the range or take points for the
+# small things. The shin at touchdown is the one reading with a direction.
+
+def _touchdown(shin):
+    angles = {"knee": 160.0, "hip": 152.0, "trunk": 4.0, "ankle": 90.0, "shin": shin}
+    bands = {**pa._get_running_optimal_ranges("initial_contact", phased_knee=True),
+             "shin": pa._RUN_SHIN_BAND}
+    return pa._score_photo_angles(
+        angles, bands, "run", {**pa.PHOTO_RUNNING_WEIGHTS, "shin": pa._RUN_SHIN_WEIGHT},
+    )
+
+
+@pytest.mark.parametrize("shin", [0.0, 0.5, 8.0, 20.0])
+def test_a_shin_at_vertical_or_forward_keeps_full_marks(shin):
+    sc = _touchdown(shin)
+    assert sc["per_angle"]["shin"]["score"] == 100 and sc["overall_score"] == 100
+
+
+def test_each_degree_back_costs_a_little_inside_the_range():
+    scores = [_touchdown(v)["overall_score"] for v in (0.0, -3.0, -5.0, -8.0, -10.0)]
+    assert scores == sorted(scores, reverse=True) and len(set(scores)) == len(scores)
+    assert _touchdown(-5.0)["per_angle"]["shin"]["score"] == 95
+    assert _touchdown(-10.0)["per_angle"]["shin"]["score"] == 90
+    # Small things, small points: the edge of the range is still an A.
+    assert _touchdown(-10.0)["overall_score"] == 95
+    assert "red_rows" not in _touchdown(-10.0)
+
+
+def test_the_shin_has_no_step_at_the_edge_of_its_range():
+    values = [v / 10.0 for v in range(0, -260, -1)]
+    points = [pa._run_shin_points(v) for v in values]
+    assert all(a - b in (0, 1) for a, b in zip(points, points[1:]))
+    assert points[-1] == pa._RUN_SHIN_FLOOR
+
+
+def test_only_the_shin_is_graded_inside_its_range():
+    # Knee, hip, trunk and ankle have no direction inside their bands on one
+    # frame: anywhere in the band is full marks, as before.
+    sc = _touchdown(0.0)
+    assert {k: v["score"] for k, v in sc["per_angle"].items()} == {
+        "knee": 100, "trunk": 100, "hip": 100, "ankle": 100, "shin": 100}
+
+
 # --- every surface says why -------------------------------------------------
 
 def test_the_pdf_says_which_ceiling():
