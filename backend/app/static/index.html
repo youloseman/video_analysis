@@ -549,7 +549,6 @@
         <div class="uphero-t">
           <h1 class="uphead" id="uploaderTitle" tabindex="-1">Analyze a <span id="fileNounCap">clip</span></h1>
         </div>
-        <span class="ph-lede">One side-view clip, about 1–2 minutes to a report</span>
       </header>
       <!-- Filled by renderGoalNote() when the visitor came in through one of
            the landing page's "What brings you here?" buttons. -->
@@ -568,8 +567,8 @@
            tiles drive: every handler (mode reset, profile/height/mobility,
            capture guide) hangs off them and is untouched. -->
       <div class="ustep" id="stepWhat">
-        <div class="ustep-head"><span class="ustep-n" aria-hidden="true"></span>
-          <h3>What are we analyzing?</h3></div>
+        <!-- No heading (Artur 2026-12-05): the pictogram tiles say what they
+             are; the group keeps its name for screen readers. -->
         <div class="modetabs bigtiles what" id="whatSeg" role="group" aria-label="What to analyze">
           <button type="button" data-what="run-video" aria-pressed="false">
             <span class="pic-photo" aria-hidden="true"><svg class="pic"><use href="#pic-run"/></svg><svg class="ic"><use href="#i-video"/></svg></span>
@@ -583,8 +582,8 @@
             <span class="pic-photo" aria-hidden="true"><svg class="pic"><use href="#pic-bike"/></svg><svg class="ic"><use href="#i-camera"/></svg></span>
             <span><b>Bike<i class="wd"> ·</i> photo</b><small>static fit</small></span>
           </button>
-          <!-- Offered only where the account has it (auth.run_photo): the
-               touchdown readings are still being checked on real frames. -->
+          <!-- Offered where the account has it (auth.run_photo), and to a
+               visitor, who signs up before anything is analysed (runPhotoOn). -->
           <button type="button" data-what="run-photo" aria-pressed="false" id="whatRunPhoto" hidden>
             <span class="pic-photo" aria-hidden="true"><svg class="pic"><use href="#pic-run"/></svg><svg class="ic"><use href="#i-camera"/></svg></span>
             <span><b>Run<i class="wd"> ·</i> photo</b><small>foot landing</small></span>
@@ -744,15 +743,6 @@
         <span>Render overlay video<span class="subhint">Draws the skeleton and joint angles on your clip. Adds ~20 s</span></span>
       </label>
       </details>
-      <!-- Shown INSTEAD of the switch on a free plan. The server never renders
-           an overlay for one, so offering the toggle promised a video, charged
-           the athlete the ~20 s it advertises, and returned a report with no
-           player in it. Says what it is before it says what it costs. -->
-      <p class="hint overlay-locked hidden" id="overlayLocked">
-        <svg class="ic" aria-hidden="true"><use href="#i-video"/></svg>
-        <span><b>Overlay video</b> (your own clip with the skeleton and angles drawn on it) is part of the paid plans.
-        <a href="#pricing" onclick="event.preventDefault();openPricing()">See plans</a></span>
-      </p>
 
       <!-- Off-bike mobility (bike only). Folded, and folded is the point: it
            is measured once and then informs every analysis afterwards, so it
@@ -808,7 +798,7 @@
           <label class="drop" id="drop" for="file">
             <svg class="ic-lg" aria-hidden="true"><use href="#i-upload"/></svg>
             <b id="dropTitle">Drag &amp; drop video or click to browse</b>
-            <small id="dropHelp">MP4, MOV, or WEBM · 5–15 s · 1080p is plenty (4K just uploads slower)</small>
+            <small class="drop-help" id="dropHelp">MP4, MOV, or WEBM · 5–15 s · 1080p is plenty (4K just uploads slower)</small>
           </label>
 
           <!-- Outside the <label> on purpose: a button inside it would also open
@@ -820,7 +810,7 @@
           <p class="camrow hidden" id="camRow">
             <button class="camtile" id="camOpen" type="button">
               <svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>
-              <span class="cam-d">Or record with the camera</span><span class="cam-m">Record with the camera</span><span class="cam-n">Record new</span>
+              <span class="cam-d">Or record with the camera</span><span class="cam-m">Record</span><span class="cam-n">Record new</span>
             </button>
           </p>
           <p class="hint hidden" id="upBatch">Several clips? <a href="#" onclick="event.preventDefault();openBatch(state.athleteId)">Upload up to 10 at once</a></p>
@@ -3333,13 +3323,16 @@ $('#camTimer').addEventListener('click',e=>{
   if(!fab || !btn || !('IntersectionObserver' in window)) return;
   let inView=true;
   const paint=()=>{
-    const ready=btn.getAttribute('aria-disabled')!=='true' && !btn.disabled;
+    // A clip or photo must be in: for a guest the button reads "Create free
+    // account & analyze" and is enabled before anything is picked.
+    const ready=!!state.file && btn.getAttribute('aria-disabled')!=='true' && !btn.disabled;
     fab.classList.toggle('hidden', !ready || inView);
   };
   // Always the short word: the full button's label ("Create free account &
   // analyze" for a guest) is what it runs, but a pill that long covers the form.
   // The tab bar covers the foot of the screen on a phone: a button hidden
   // behind it is not in view.
+  window.goFabPaint=paint;     // setFile and the reset call it: picking a clip may not touch the button
   new IntersectionObserver(es=>{ inView=es[0].isIntersecting; paint(); },{rootMargin:'0px 0px -80px 0px'}).observe(btn);
   new MutationObserver(paint).observe(btn,{attributes:true, attributeFilter:['aria-disabled','disabled'], childList:true, characterData:true, subtree:true});
   fab.addEventListener('click',()=>{ track('analyze_fab',{mode:state.mode, sport:state.sport}); btn.click(); });
@@ -3455,6 +3448,7 @@ function setFile(f){
     }
   }
   state.file=f;
+  if(window.goFabPaint) goFabPaint();
   track('analyze_step_done', {step:'clip', slot:'a', mode:state.mode});
   const url=URL.createObjectURL(f);
   const vid=$('#preview'), img=$('#previewImg');
@@ -3683,7 +3677,7 @@ function bringAnalyzeIntoView(){
 function dropCopyFor(photo){
   const touch = matchMedia('(pointer: coarse)').matches;
   // No "record one below": on a phone the camera button sits ABOVE this one.
-  if(touch) return photo ? 'Tap to choose a photo' : 'Tap to choose a clip or photo from your library';
+  if(touch) return photo ? 'Tap to choose a photo' : 'Tap to choose a clip (5–15 s) or photo';
   return photo ? 'Drag & drop photo or click to browse' : 'Drag & drop video or click to browse';
 }
 /* Pre-flight: everything we can tell about a clip BEFORE spending an upload
@@ -3811,7 +3805,10 @@ $('#modeSeg').addEventListener('click',e=>{
    tile on a run would otherwise leave "run" behind for one tick. ---- */
 const WHAT_OF={'run-video':['video','run'],'bike-video':['video','bike'],'bike-photo':['photo','bike'],'run-photo':['photo','run']};
 /* Running from one photo: offered to the accounts the server opens it for. */
-function runPhotoOn(){ return !!(auth&&auth.run_photo); }
+/* A visitor sees the tile too (Artur 2026-12-05: three tiles and no running
+   photo looked like a gap). Nothing is analysed before sign-up, and once
+   signed in the account's own flag decides. */
+function runPhotoOn(){ return auth ? !!auth.run_photo : true; }
 function syncRunPhotoTile(){
   const t=$('#whatRunPhoto'); if(!t) return;
   t.hidden=!runPhotoOn();
@@ -7641,9 +7638,11 @@ function isFreeUser(){ return !auth || auth.tier==='starter'; }
    opened a report with no player in it. */
 function syncOverlayField(){
   const photo = state.mode==='photo', free = isFreeUser();
-  const sw=$('#overlayField'), note=$('#overlayLocked');
+  const sw=$('#overlayField');
+  // A free plan sees nothing here: the switch would promise a video the
+  // server never renders for it, and the note that said so went too
+  // (Artur 2026-12-05).
   if(sw) sw.classList.toggle('hidden', photo || free);
-  if(note) note.classList.toggle('hidden', photo || !free);
 }
 
 /* ============================================================
@@ -13637,6 +13636,7 @@ function reset(keepFile=false){
   } else {
     state.prescanTok=null; scanNote(null); renderCapCheck(null); setPreviewPoster(null);
     state.file=null; state.fileB=null; pairRevoke('a'); pairRevoke('b');
+    if(window.goFabPaint) goFabPaint();
     fileInput.value=''; fileInput.removeAttribute('tabindex');
     drop.classList.remove('hidden','err'); fprev.classList.remove('show');
     const pi=$('#previewImg'); pi.classList.add('hidden'); pi.removeAttribute('src');
