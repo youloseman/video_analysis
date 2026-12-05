@@ -2012,7 +2012,9 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 }
 #file:focus-visible + .drop{box-shadow:var(--ring)}
 .drop.err{border-color:var(--st-bad-fill)}
-.drop .ic-lg{margin:0 auto 12px;color:var(--c-on-media);display:block;width:32px;height:32px}
+.drop .ic-lg{margin:14px auto 10px;color:var(--c-on-media);display:block;width:28px;height:28px;padding:14px;box-sizing:content-box;
+  border-radius:50%;background:rgba(245,247,250,.08);border:1px solid var(--ov-ink-faint);transition:background-color .15s}
+.drop:hover .ic-lg,.drop.drag .ic-lg{background:rgba(245,247,250,.16)}
 .drop b{color:var(--c-on-media);font-weight:600;font-size:16px}
 .drop small{display:inline-block;color:var(--card-soft);font-size:12px;margin-top:6px;
   background:rgba(14,17,22,.66);padding:4px 12px;border-radius:999px}
@@ -4137,12 +4139,12 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
   .camtile .cam-m{display:inline}
   /* The compact library slot keeps the viewfinder's colour: a 2 px frame in
      the speed gradient instead of a grey dash (the brackets have no room). */
-  .cliprow:not(:has(.camrow.hidden)) .drop{min-height:56px;padding:10px 16px;border:2px solid transparent;
+  /* Big again (Artur 2026-12-05): title, the round upload mark, the line under it. */
+  .cliprow:not(:has(.camrow.hidden)) .drop{min-height:176px;padding:20px 16px;border:2px solid transparent;
     background:linear-gradient(var(--c-media-bg),var(--c-media-bg)) padding-box,var(--g-speed) border-box}
   .cliprow:not(:has(.camrow.hidden)) .drop::before,
-  .cliprow:not(:has(.camrow.hidden)) .drop::after,
-  .cliprow:not(:has(.camrow.hidden)) .drop .ic-lg{display:none}
-  .cliprow:not(:has(.camrow.hidden)) .drop small{background:none;padding:0;margin-top:2px;font-size:12px}
+  .cliprow:not(:has(.camrow.hidden)) .drop::after{display:none}
+  .cliprow:not(:has(.camrow.hidden)) .drop small{background:none;padding:0;margin-top:0;font-size:14px}
   /* A clip in: the camera comes back under the verdict as a plain "Record new". */
   .upgrid > #stepClip:has(.filepreview.show) .cliprow{order:9}
   .upgrid > #stepClip:has(.filepreview.show) .camrow:not(.hidden){display:flex}

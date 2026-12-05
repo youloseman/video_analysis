@@ -795,9 +795,11 @@
         <div class="cliprow">
           <input type="file" id="file" class="visually-hidden" accept="video/*,image/*"
                  aria-describedby="dropHelp" aria-labelledby="uploaderTitle">
+          <!-- Title, then the upload mark as a round target, then what can be
+               picked (Artur 2026-12-05): a big zone that reads as "tap here". -->
           <label class="drop" id="drop" for="file">
-            <svg class="ic-lg" aria-hidden="true"><use href="#i-upload"/></svg>
             <b id="dropTitle">Drag &amp; drop video or click to browse</b>
+            <svg class="ic-lg" aria-hidden="true"><use href="#i-upload"/></svg>
             <small class="drop-help" id="dropHelp">MP4, MOV, or WEBM · 5–15 s · 1080p is plenty (4K just uploads slower)</small>
           </label>
 
