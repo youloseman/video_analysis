@@ -66,6 +66,6 @@ def test_the_floating_analyze_runs_the_real_button() -> None:
     assert "IntersectionObserver" in block and "btn.click()" in block
     assert "aria-disabled" in block, "shown before the clip is ready"
     assert "!!state.file &&" in block, "a guest's button is enabled with no clip picked"
-    assert HTML.count("if(window.goFabPaint) goFabPaint();") == 2, "picking or clearing a clip must repaint it"
+    assert HTML.count("if(window.goFabPaint) window.goFabPaint();") == 2, "picking or clearing a clip must repaint it"
     assert "fab.textContent" not in block, "the long guest label made the pill cover the form"
     assert ".gobox .gofab{position:fixed;" in CSS, "loses to .gobox .btn-go{width:100%}"

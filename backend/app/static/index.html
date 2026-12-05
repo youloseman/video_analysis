@@ -3450,7 +3450,7 @@ function setFile(f){
     }
   }
   state.file=f;
-  if(window.goFabPaint) goFabPaint();
+  if(window.goFabPaint) window.goFabPaint();
   track('analyze_step_done', {step:'clip', slot:'a', mode:state.mode});
   const url=URL.createObjectURL(f);
   const vid=$('#preview'), img=$('#previewImg');
@@ -13643,7 +13643,7 @@ function reset(keepFile=false){
   } else {
     state.prescanTok=null; scanNote(null); renderCapCheck(null); setPreviewPoster(null);
     state.file=null; state.fileB=null; pairRevoke('a'); pairRevoke('b');
-    if(window.goFabPaint) goFabPaint();
+    if(window.goFabPaint) window.goFabPaint();
     fileInput.value=''; fileInput.removeAttribute('tabindex');
     drop.classList.remove('hidden','err'); fprev.classList.remove('show');
     const pi=$('#previewImg'); pi.classList.add('hidden'); pi.removeAttribute('src');
