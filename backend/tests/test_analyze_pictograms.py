@@ -51,9 +51,14 @@ def test_figure_classes_are_defined_and_prefixed():
         assert re.search(rf"\.{re.escape(c)}\{{", APP), c
 
 
-def test_phone_library_slot_has_a_gradient_frame():
+def test_phone_library_slot_is_a_dashed_frame_with_a_gradient_ring():
+    """Artur 2026-12-05, variant D of four: the gradient frame (2026-11-21)
+    became the classic dashed upload frame, and the speed gradient moved to
+    the ring around the upload mark, the one coloured thing to tap."""
     rule = re.search(r"\.cliprow:not\(:has\(\.camrow\.hidden\)\) \.drop\{([^}]*)\}", APP)
     assert rule
     body = rule.group(1)
-    assert "dashed" not in body
-    assert "var(--g-speed) border-box" in body and "border:2px solid transparent" in body
+    assert "border:2px dashed var(--c-line-strong)" in body
+    assert ".drop::after{display:none}" in APP, "the viewfinder brackets are back on the phone slot"
+    ring = re.search(r"\.drop \.ic-lg\{([^}]*)\}", APP)
+    assert ring and "var(--g-speed) border-box" in ring.group(1) and "border-radius:50%" in ring.group(1)

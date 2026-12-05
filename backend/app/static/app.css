@@ -2012,9 +2012,14 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 }
 #file:focus-visible + .drop{box-shadow:var(--ring)}
 .drop.err{border-color:var(--st-bad-fill)}
-.drop .ic-lg{margin:14px auto 10px;color:var(--c-on-media);display:block;width:28px;height:28px;padding:14px;box-sizing:content-box;
-  border-radius:50%;background:rgba(245,247,250,.08);border:1px solid var(--ov-ink-faint);transition:background-color .15s}
-.drop:hover .ic-lg,.drop.drag .ic-lg{background:rgba(245,247,250,.16)}
+/* The upload mark in a ring of the brand's speed gradient (Artur 2026-12-05):
+   the one coloured thing in the zone, so it reads as the place to tap. */
+.drop .ic-lg{margin:14px auto 10px;color:var(--c-on-media);display:block;width:28px;height:28px;padding:12px;box-sizing:content-box;
+  border-radius:50%;border:2px solid transparent;
+  background:linear-gradient(rgba(245,247,250,.08),rgba(245,247,250,.08)) padding-box,
+    linear-gradient(var(--c-media-bg),var(--c-media-bg)) padding-box,var(--g-speed) border-box}
+.drop:hover .ic-lg,.drop.drag .ic-lg{background:linear-gradient(rgba(245,247,250,.16),rgba(245,247,250,.16)) padding-box,
+    linear-gradient(var(--c-media-bg),var(--c-media-bg)) padding-box,var(--g-speed) border-box}
 .drop b{color:var(--c-on-media);font-weight:600;font-size:16px}
 .drop small{display:inline-block;color:var(--card-soft);font-size:12px;margin-top:6px;
   background:rgba(14,17,22,.66);padding:4px 12px;border-radius:999px}
@@ -4139,9 +4144,10 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
   .camtile .cam-m{display:inline}
   /* The compact library slot keeps the viewfinder's colour: a 2 px frame in
      the speed gradient instead of a grey dash (the brackets have no room). */
-  /* Big again (Artur 2026-12-05): title, the round upload mark, the line under it. */
-  .cliprow:not(:has(.camrow.hidden)) .drop{min-height:176px;padding:20px 16px;border:2px solid transparent;
-    background:linear-gradient(var(--c-media-bg),var(--c-media-bg)) padding-box,var(--g-speed) border-box}
+  /* Big again, and the classic upload frame (Artur 2026-12-05, variant D of
+     four): a dashed border people read as "drop here"; the colour is the ring. */
+  .cliprow:not(:has(.camrow.hidden)) .drop{min-height:200px;padding:20px 16px;border:2px dashed var(--c-line-strong);
+    background:rgba(245,247,250,.03)}
   .cliprow:not(:has(.camrow.hidden)) .drop::before,
   .cliprow:not(:has(.camrow.hidden)) .drop::after{display:none}
   .cliprow:not(:has(.camrow.hidden)) .drop small{background:none;padding:0;margin-top:0;font-size:14px}
