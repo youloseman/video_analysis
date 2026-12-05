@@ -87,9 +87,11 @@ def test_history_cards_do_not_nest_one_control_in_another():
 def test_the_drop_zone_copy_follows_the_pointer_not_the_screen():
     assert "function dropCopyFor(" in SPA
     assert "matchMedia('(pointer: coarse)')" in SPA
-    assert "Tap to choose a clip (5–15 s) or photo" in SPA
-    # One line on a phone (Artur 2026-12-05): the formats line is desktop-only.
-    assert "@media (pointer:coarse){.drop .drop-help{display:none}}" in (Path(__file__).resolve().parents[1] / "app" / "static" / "app.css").read_text(encoding="utf-8")
+    # Artur 2026-12-05: on a phone "Tap to choose" over "Video 5–15 s or
+    # photo"; the formats and limits are the desktop's line.
+    assert "if(touch) return 'Tap to choose';" in SPA
+    assert "photo ? 'Photo' : 'Video 5–15 s or photo'" in SPA
+    assert SPA.count("dropHelpFor(") >= 3, "boot and the mode switch both set the line"
     # Both the boot path and the mode switch go through it.
     assert SPA.count("dropCopyFor(") >= 3
 

@@ -3677,8 +3677,15 @@ function bringAnalyzeIntoView(){
 function dropCopyFor(photo){
   const touch = matchMedia('(pointer: coarse)').matches;
   // No "record one below": on a phone the camera button sits ABOVE this one.
-  if(touch) return photo ? 'Tap to choose a photo' : 'Tap to choose a clip (5–15 s) or photo';
+  if(touch) return 'Tap to choose';
   return photo ? 'Drag & drop photo or click to browse' : 'Drag & drop video or click to browse';
+}
+/* The line under it. On a phone, what can be picked, short (Artur
+   2026-12-05: "Tap to choose" over "Video 5–15 s or photo"); on a desktop the
+   formats and limits, where the zone is a big target with room. */
+function dropHelpFor(photo){
+  if(matchMedia('(pointer: coarse)').matches) return photo ? 'Photo' : 'Video 5–15 s or photo';
+  return photo ? 'JPG, PNG, or HEIC · up to 25 MB' : 'MP4, MOV, or WEBM · 5–15 s · 1080p is plenty (4K just uploads slower)';
 }
 /* Pre-flight: everything we can tell about a clip BEFORE spending an upload
    and an analysis on it.
@@ -3780,9 +3787,7 @@ $('#modeSeg').addEventListener('click',e=>{
   reset();                        // clears the old-mode file first
   state.mode=b.dataset.mode;
   $('#dropTitle').textContent = dropCopyFor(photo);
-  $('#dropHelp').textContent = photo
-    ? 'JPG, PNG, or HEIC · up to 25 MB'
-    : 'MP4, MOV, or WEBM · 5–15 s · 1080p is plenty (4K just uploads slower)';
+  $('#dropHelp').textContent = dropHelpFor(photo);
   $('#change').textContent = photo?'Change photo':'Change clip';
   $('#fileNounCap').textContent = photo?'photo':'clip';
   $('#fileNounLow').textContent = photo?'photo':'clip';
@@ -14011,6 +14016,7 @@ function init(){
   syncCaptureGuide();          // figure matches the sport the uploader starts on
   // The markup carries the pointer copy; a touch device is told to tap.
   $('#dropTitle').textContent = dropCopyFor(state.mode==='photo');
+  $('#dropHelp').textContent = dropHelpFor(state.mode==='photo');
   syncSideSummary();           // the folded camera-side control states its setting
   // In the mobile app the platform bridge restores the auth token from native
   // storage asynchronously; wait for it so checkAuth sees the token. On the web

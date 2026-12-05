@@ -2247,9 +2247,6 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 .unlock-credit .ic{width:14px;height:14px;vertical-align:-2px}
 .gobox .btn-go{width:100%;min-height:52px;font-size:16px;font-weight:600}
 .gobox .hint{margin:0;font-size:14px;color:var(--c-ink-soft)}
-/* On a phone the drop zone is one line (Artur 2026-12-05); the formats and
-   limits stay for a desktop, where the zone is a big target with room. */
-@media (pointer:coarse){.drop .drop-help{display:none}}
 /* The floating Analyze: a small pill above the tab bar, never over the form's
    own button (it hides when that one is in view). */
 .gobox .gofab{position:fixed;right:16px;bottom:24px;z-index:34;width:auto;min-height:48px;padding:10px 22px;border-radius:999px;
