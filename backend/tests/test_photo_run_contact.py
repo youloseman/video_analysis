@@ -253,6 +253,18 @@ def test_every_refusal_has_words():
         assert "No score" in _WITHHELD_MESSAGES[key]
 
 
+def test_a_refusal_is_short_enough_to_be_read():
+    """Artur, 2026-12-05, on 75 words where the score would have been: "nobody
+    will read it". What happened and what to do, no closing period (the block
+    is a card, not a paragraph)."""
+    for key, text in _WITHHELD_MESSAGES.items():
+        assert len(text.split()) <= 45, key
+        assert not text.endswith("."), key
+        assert "—" not in text, key
+    for key in ("run_leg_not_measured", "run_legs_unreadable", "stride_phase_uncertain"):
+        assert len(_WITHHELD_MESSAGES[key].split()) <= 30, key
+
+
 def test_the_run_messages_are_about_running():
     """The bike's message talks about the fit and the bike. Reusing it for a
     runner would tell them to move a bicycle that is not there."""

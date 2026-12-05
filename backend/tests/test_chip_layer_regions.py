@@ -73,3 +73,17 @@ def test_ink_boxes_cover_every_inked_pixel_and_split_far_bands():
 
 def test_module_still_exports_what_callers_use():
     assert hasattr(overlay_style, "ChipLayer")
+
+
+def test_a_chip_staged_after_the_mark_keeps_out_of_its_corner():
+    """A runner's front foot lands in the bottom-right corner, and the ankle
+    chip was painted under the FLAPP mark there (2026-12-05). The mark holds
+    its corner for every chip staged after it."""
+    frame = np.zeros((600, 800, 3), dtype=np.uint8)
+    layer = ChipLayer(frame)
+    layer.brand((790, 590), "FLAPP", "")
+    mark = layer._taken[-1]
+    rect = layer.metric_chip((640, 580), "ANKLE ANGLE", "87", "good")
+    assert not ChipLayer._overlaps(rect, mark)
+    assert rect[3] <= mark[1]          # nudged up, clear of the mark
+

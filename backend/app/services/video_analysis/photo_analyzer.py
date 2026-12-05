@@ -321,35 +321,32 @@ _BIKE_PHASE_NOTES = {
 _FRONT_VIEW_WARNING = "The photo appears to be from the front or back"
 
 _WITHHELD_MESSAGES = {
+    # Short on purpose (Artur 2026-12-05, on a block of 75 words where the score
+    # would have been: "nobody will read it"). One sentence for what happened,
+    # one for what to do; the screen adds the buttons, not more words.
+    #
     # Replaces the other reasons when the photo is face-on: every angle read
     # off it is foreshortened, and the "torso not low / rider not found" text
     # sent a head-on Kona shot looking for the wrong fault (2026-11-13).
     "not_side_view": (
         "No score: this photo is taken from the front or the back, and joint "
-        "angles only read true from the side. Upload a side-on photo, the camera "
-        "level with the hip and the whole body in frame."
+        "angles read true only from the side. Use a side-on photo"
     ),
     "leg_not_measured": (
-        "No score: the leg nearest the camera could not be measured, so this "
-        "photo cannot say anything about the fit. Usually another person or the "
-        "bike is in front of the leg, or the model found someone else in the "
-        "frame. One rider, full side view, leg against a plain background."
+        "No score: the leg nearest the camera could not be measured. One rider, "
+        "side-on, nothing in front of the leg"
     ),
     # Same rule and thresholds as the video's position_mismatch.
     "not_aero": (
-        "No score: on the aero bars the torso sits low and the elbows bent, and "
-        "this photo reads neither. Usually the pose model did not find the rider "
-        "properly -- a screenshot, a rider small in the frame, or text and "
-        "watermarks across the body -- and sometimes the photo is on the base "
-        "bar. Upload the original photo, side-on, with the rider filling most of "
-        "it, or pick the position you rode."
+        "No score: the torso and elbows do not read as an aero position. Usually "
+        "the skeleton missed the rider: a screenshot, a rider small in the frame, "
+        "text across the body. Use the original photo side-on, or pick the "
+        "position you rode"
     ),
     # Running. Same rule as the bike's, in the sport's own words.
     "run_leg_not_measured": (
-        "No score: the leg nearest the camera could not be measured, so this "
-        "photo cannot say anything about the stride. Usually another runner or "
-        "an object is in front of it, or the model found someone else in the "
-        "frame. One runner, full side view, both legs clear of the background."
+        "No score: the leg could not be measured, so the photo says nothing "
+        "about the stride. One runner, side-on, both legs in view"
     ),
     # The legs could not be named at all: no direction of travel, or a foot
     # not seen. Chicago 2026-10-28: a pacer group shot 3/4 from the front was
@@ -357,15 +354,11 @@ _WITHHELD_MESSAGES = {
     # one where nobody could tell which way the runner was going.
     "run_legs_unreadable": (
         "No score: we could not tell which way you are running or which foot "
-        "is on the ground. That usually means the photo was taken from the "
-        "front or at an angle, or other runners overlap you. One runner, "
-        "side-on, both feet in view."
+        "is on the ground. One runner, side-on, both feet in view"
     ),
     "stride_phase_uncertain": (
-        "No score: this frame was caught between the moments a stride can be "
-        "judged at. The angles depend on which instant of the cycle the camera "
-        "froze, and this one is neither a foot landing nor a push-off. A frame "
-        "at the instant the foot touches down is the one that says most."
+        "No score: this frame does not show which foot is on the ground. Use "
+        "one where a foot is landing or pushing off"
     ),
 }
 
@@ -1199,6 +1192,39 @@ def _score_to_color(score: int | None) -> tuple[int, int, int]:
         return (0, 0, 255)     # Red
 
 
+def _draw_other_leg(
+    cv2_mod: Any, frame: Any, pixel_coords: list[tuple[int, int, float]],
+    camera_side: str, scale: float,
+) -> None:
+    """The runner's other leg, traced pale under the measured one, in place.
+
+    A still measures one leg, the one on the ground or landing; the other is at
+    a different instant of the stride and carries no band. Left undrawn, the
+    picture read as if the app had not seen it, and on a frame with the stride
+    open the athlete could not tell which leg the numbers belonged to (Artur,
+    2026-12-05: "why is the overlay on the far leg, why not both"). So both are
+    drawn: the measured leg in the neon line with its chips, this one pale and
+    bare.
+    """
+    hip = 24 if camera_side == "left" else 23
+    knee, ankle, heel, toe = _LEG_CHAINS["right" if camera_side == "left" else "left"]
+    if len(pixel_coords) <= max(hip, toe):
+        return
+    seen = {i: pixel_coords[i][:2] for i in (hip, knee, ankle, heel, toe)
+            if pixel_coords[i][2] >= _VIS_THRESHOLD}
+    bones = [(a, b) for a, b in ((hip, knee), (knee, ankle), (ankle, heel), (ankle, toe), (heel, toe))
+             if a in seen and b in seen]
+    if not bones:
+        return
+    layer = frame.copy()
+    pale = (255, 255, 255)
+    for a, b in bones:
+        cv2_mod.line(layer, seen[a], seen[b], pale, max(2, int(2 * scale)), cv2_mod.LINE_AA)
+    for i in {i for bone in bones for i in bone}:
+        cv2_mod.circle(layer, seen[i], max(2, int(3 * scale)), pale, -1, cv2_mod.LINE_AA)
+    cv2_mod.addWeighted(layer, 0.6, frame, 0.4, 0, dst=frame)
+
+
 def _draw_arc(
     cv2_mod, frame, pixel_coords: list[tuple[int, int, float]],
     prox_idx: int, vert_idx: int, dist_idx: int,
@@ -1371,6 +1397,8 @@ def _generate_photo_thumbnail(
 
     # scale the skeleton weight to the image so it reads on both small and large photos
     _sk = max(1.0, min(2.4, w / 900))
+    if sport == "run":
+        _draw_other_leg(cv2_mod, frame, pixel_coords, camera_side, _sk)
     overlay_style.draw_glow_skeleton(
         cv2_mod, frame, _segments, _dots,
         glow=True, line_w=max(2, int(2 * _sk)), dot_r=max(3, int(4 * _sk)),
@@ -1435,6 +1463,9 @@ def _generate_photo_thumbnail(
         chips.header((_pad, _pad), _sport_labels.get(sport, sport.upper()),
                      _score_text, _grade, _hdr_status,
                      right_text=_title, frame_w=w, scale=_sk)
+    # The mark before the chips: it holds its corner, they route around it.
+    chips.brand((w - _pad, h - _pad), "FLAPP",
+                "FREE" if hide_angle_values else "", scale=_sk)
 
     # --- 2. ANGLE ARCS + LABELS ---
     if len(pixel_coords) > 25:
@@ -1540,9 +1571,12 @@ def _generate_photo_thumbnail(
                     )
 
             status_rgb = overlay_style.STATUS_COLORS.get(status, overlay_style.INK_SOFT)
-            overlay_style.draw_leader(cv2_mod, frame, (jx, jy), (lx, ly), status_rgb)
-            chips.metric_chip((lx, ly), label_name, value_txt, status,
-                              scale=_sk, align=align)
+            rect = chips.metric_chip((lx, ly), label_name, value_txt, status,
+                                     scale=_sk, align=align)
+            # The leader ends on the chip where it was finally put: one nudged
+            # clear of a neighbour used to leave its line pointing at nothing.
+            end = (rect[2] if align == "right" else rect[0], (rect[1] + rect[3]) // 2)
+            overlay_style.draw_leader(cv2_mod, frame, (jx, jy), end, status_rgb)
 
     # --- 2b. HELMET ABOVE THE BACK LINE (bike only) ---
     # A level line through the top of the back, out to the helmet, and a tick
@@ -1651,10 +1685,7 @@ def _generate_photo_thumbnail(
     # joint. The number stays in the report's tiles and the score. Artur's
     # call, 2026-09-17.
 
-    # --- 3. BRANDING, then paint the header + every chip in one PIL pass ---
-    chips.brand((w - _pad, h - _pad), "FLAPP",
-                "FREE" if hide_angle_values else "", scale=_sk)
-
+    # --- 3. Paint the header, the mark and every chip in one PIL pass ---
     frame = chips.flush()
 
     # Encode (see _THUMB_JPEG_QUALITY -- the format is a payload decision)
@@ -1865,10 +1896,20 @@ def _name_run_legs(nl: Any, wl: Any, image: Any, camera_side: str) -> tuple[Any,
     (``_run_pelvis_hip``).
 
     ``legs``: ``stance`` (front / under / rear), ``dx`` (stance ankle vs the
-    hip midpoint, leg lengths, + = ahead), ``clear`` (one foot is plainly the
-    lowest), ``swapped``, ``swing_knee`` (the other leg's knee). ``clear`` is
-    False and the rest None when the direction of travel or the feet cannot be
-    read -- the phase is then uncertain and the run is not scored.
+    hip midpoint, leg lengths, + = ahead), ``clear`` (the stance leg is known:
+    one foot is plainly the lowest, or ``level``), ``level`` (feet at one
+    height with the stride fully open, read on the front leg), ``swapped``,
+    ``swing_knee`` (the other leg's knee). ``clear`` is False and the rest
+    None when the direction of travel or the feet cannot be read -- the phase
+    is then uncertain and the run is not scored.
+
+    ``level``, measured 2026-12-05 on the 84 run photos we hold: 7 sat here
+    (feet within 3% of a leg length, one ankle 0.31-0.36 ahead of the hip, the
+    other 0.56-0.65 behind) and all 7 had been refused a score, the lagoon
+    runner on our own /run page among them. Read on the front leg they come
+    out as landings with the shin inside its band (-10..+0.5); no other photo
+    of the 84 changed. The front foot may still be a few centimetres up, as it
+    already could be when it was the lower one by 3%.
     """
     pl = _image_plane(nl, image)
     forward = _running_forward_sign(pl)
@@ -1881,7 +1922,7 @@ def _name_run_legs(nl: Any, wl: Any, image: Any, camera_side: str) -> tuple[Any,
         return math.dist((pl[h].x, pl[h].y), (pl[k].x, pl[k].y)) + \
             math.dist((pl[k].x, pl[k].y), (pl[a].x, pl[a].y))
 
-    blank = {"stance": None, "dx": None, "clear": False, "swapped": False, "swing_knee": None,
+    blank = {"stance": None, "dx": None, "clear": False, "level": False, "swapped": False, "swing_knee": None,
              "knee_gap": None}
     if forward == 0 or any(math.isnan(v) for v in lows.values()):
         return nl, wl, blank
@@ -1891,6 +1932,19 @@ def _name_run_legs(nl: Any, wl: Any, image: Any, camera_side: str) -> tuple[Any,
     stance = max(lows, key=lows.get)
     other = "right" if stance == "left" else "left"
     clear = (lows[stance] - lows[other]) / length >= _RUN_FOOT_CLEAR
+    level = False
+    if not clear:
+        # Feet level. With the stride fully open -- one ankle out in front of
+        # the hip, the other well behind -- this is the frame photographers
+        # take: the front foot landing, or a few centimetres from it. Which
+        # foot came out a pixel lower is noise (the same picture read the front
+        # leg from the original and the rear from a phone screenshot), so the
+        # legs' places name the stance leg: the one reaching out to land.
+        ahead = {s: (pl[_LEG_CHAINS[s][1]].x - hip.x) * forward / length for s in lows}
+        front = max(ahead, key=ahead.get)
+        rear = "right" if front == "left" else "left"
+        if ahead[front] > _RUN_CONTACT_AHEAD and ahead[rear] < _RUN_TOEOFF_BEHIND:
+            stance, other, clear, level = front, rear, True, True
     dx = (pl[_LEG_CHAINS[stance][1]].x - hip.x) * forward / length
 
     swapped = stance != camera_side
@@ -1906,7 +1960,7 @@ def _name_run_legs(nl: Any, wl: Any, image: Any, camera_side: str) -> tuple[Any,
     knee_gap = math.dist((pl[nk].x, pl[nk].y), (pl[fk].x, pl[fk].y)) / length
     return nl, wl, {
         "stance": "front" if dx > 0.05 else ("rear" if dx < -0.05 else "under"),
-        "dx": round(dx, 3), "clear": bool(clear), "swapped": swapped,
+        "dx": round(dx, 3), "clear": bool(clear), "level": level, "swapped": swapped,
         "swing_knee": _safe_round(swing_knee),
         "knee_gap": round(knee_gap, 3),
     }

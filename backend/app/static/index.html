@@ -7501,8 +7501,8 @@ function renderPhoto(res,opts){
     why=why.charAt(0).toUpperCase()+why.slice(1);
     pwh.innerHTML = sc.withheld
       ? `<span class="sn-fig"><img src="/media/empty-withheld.webp" alt="" width="56" height="56"></span>
-         <span><b>We didn\u2019t score this photo.</b> ${esc(why)}
-         <span class="wh-next">Take another photo side-on, with you filling most of the picture<span data-wh-adjust-txt class="hidden">, or, if the skeleton landed in the wrong place, move the points by hand and the angles are measured again</span>.</span>
+         <span><b>No score for this photo</b>
+         <span class="wh-next">${esc(why)}</span>
          <span class="wh-acts"><button class="btn btn-sm" type="button" data-wh-refilm>Take another photo</button><button class="btn btn-sm hidden" type="button" data-wh-adjust>Adjust the joints</button></span></span>`
       : '';
     pwh.classList.toggle('hidden', !sc.withheld);

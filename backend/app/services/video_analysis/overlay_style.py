@@ -484,7 +484,16 @@ class ChipLayer:
         self._ops.append(("header", (at, sport, score, grade, status, right_text, frame_w, scale), {}))
 
     def brand(self, at: tuple[int, int], main: str, sub: str, *, scale: float = 1.0) -> None:
-        """Stage the bottom-right wordmark."""
+        """Stage the bottom-right wordmark.
+
+        Chips staged AFTER it keep out of its corner: a runner's front foot
+        lands there, and the ankle chip was painted under the mark. Stage it
+        before the chips where that matters (the photo does).
+        """
+        tw, th = text_size(main, True, max(12, int(19 * scale)))
+        dot, pad = max(2, int(3 * scale)), int(6 * scale)
+        self._taken.append((at[0] - tw - dot * 2 - pad * 2 - 2, at[1] - th - pad,
+                            at[0] + pad, at[1] + pad + (int(12 * scale) if sub else 0)))
         self._ops.append(("brand", (at, main, sub, scale), {}))
 
     def caption(

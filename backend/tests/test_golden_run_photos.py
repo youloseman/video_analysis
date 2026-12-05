@@ -6,7 +6,9 @@ REAR leg in 12 of 13 frames while the runner's tattooed calf showed the two
 physical legs plainly alternating, so the old reading never found a touchdown
 and filed early-swing frames as toe-off. Hand-checked on the overlays
 (2026-10-19): photo_1, 5 and 9 are a foot landing ahead of the hip, 2, 6, 7, 8
-and 13 a foot under the body, 4 and 11 both feet in the air.
+and 13 a foot under the body, 4 and 11 both feet in the air at one height
+with the stride open -- read on the front leg, as the landing it is about to
+be (2026-12-05; until then they were refused a score).
 
 The photos are gitignored (upload/), so like the golden clips this is a local
 guard: it skips loudly without them, and runs with ``-m golden``.
@@ -26,7 +28,7 @@ DIR = Path(__file__).resolve().parents[2] / "upload" / "photo_run"
 EXPECTED = {
     1: "initial_contact", 5: "initial_contact", 9: "initial_contact",
     2: "midstance", 6: "midstance", 7: "midstance", 8: "midstance", 13: "midstance",
-    4: "uncertain", 11: "uncertain",
+    4: "initial_contact", 11: "initial_contact",
     10: "toe_off", 12: "toe_off",
 }
 
@@ -60,6 +62,16 @@ def test_a_touchdown_photo_reads_the_landing_leg():
     assert "overstride_status" not in c
     assert c["shin_band"] == [-10.0, 20.0] and c["shin_status"] == "acceptable"
     assert "check" not in r["angles_with_context"]["knee"]
+
+
+@pytest.mark.golden
+@pytest.mark.parametrize("n", [4, 11])
+def test_level_feet_are_read_on_the_front_leg(n):
+    r = analyze_photo(_photo(n).read_bytes(), "run", None, False, True)
+    legs = r["contact"]["legs"]
+    assert legs["level"] is True and legs["stance"] == "front"
+    assert r["score"]["overall_score"] is not None
+    assert -10.0 <= r["contact"]["shin_angle"] <= 20.0
 
 
 @pytest.mark.golden

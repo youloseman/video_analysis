@@ -217,6 +217,21 @@ def test_the_withheld_message_is_hidden_when_there_is_a_score(spa: str):
     assert "classList.toggle('hidden', !withheld)" in block
 
 
+def test_a_photo_without_a_score_says_it_in_one_breath(spa: str):
+    """Artur, 2026-12-05: the block where the number would have been ran to 75
+    words ("nobody will read it"). The server's sentence already says what
+    happened and what to do; the screen adds a title and the buttons, and no
+    longer a paragraph telling every refused photo to be retaken side-on --
+    said to a side-on photo caught between two instants, that was wrong too."""
+    block = spa[spa.index("const pwh=$('#pScoreWithheld')"):]
+    block = block[:block.index("setScoreRing('#pScoreRing'")]
+    assert "<b>No score for this photo</b>" in block
+    assert '<span class="wh-next">${esc(why)}</span>' in block
+    assert "filling most of the picture" not in block
+    assert "move the points by hand" not in block
+    assert "data-wh-refilm" in block and "data-wh-adjust" in block
+
+
 def test_the_style_lives_in_the_stylesheet():
     from tests.conftest import read_app_css
 

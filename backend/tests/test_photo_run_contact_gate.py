@@ -181,10 +181,40 @@ def test_the_instant_comes_from_where_the_stance_foot_is(knee, thigh, phase):
     assert _on(knee, thigh)["gait_phase"] == phase
 
 
-def test_a_frame_in_flight_is_not_placed():
-    """Both feet at one height: no foot is on the ground, nothing to read the
-    instant from -- no score, and saying so."""
+def test_level_feet_with_the_stride_open_read_the_landing_leg():
+    """Both feet at one height, one ankle out in front and the other well
+    behind: the front foot landing or a few centimetres from it. This is the
+    frame on our own /run page, and the app refused it a score (Artur,
+    2026-12-05). Read on the front leg, as a landing."""
     r = _on(165.0, other_lift=0.0)
+    assert r["gait_phase"] == "initial_contact"
+    assert r["score"]["overall_score"] is not None
+    legs = r["contact"]["legs"]
+    assert legs["level"] is True and legs["stance"] == "front"
+    assert r["angles_with_context"]["knee"]["value"] == pytest.approx(165.0, abs=1.5)
+
+
+@pytest.mark.parametrize("lift", [0.004, 0.0, -0.004])
+@pytest.mark.parametrize("far", [False, True])
+def test_a_pixel_of_height_does_not_pick_the_leg(lift, far):
+    """Which foot came out a hair lower is noise: the same picture read the
+    front leg from the original and the rear one from a phone screenshot. With
+    the feet level the front leg is measured either way, on either label."""
+    r = _on(165.0, other_lift=lift, on_far_label=far)
+    assert r["gait_phase"] == "initial_contact"
+    assert r["contact"]["legs"]["level"] is True
+    assert r["contact"]["legs"]["swapped"] is far
+    assert r["angles_with_context"]["knee"]["value"] == pytest.approx(165.0, abs=1.5)
+
+
+def test_a_foot_plainly_lowest_is_not_called_level():
+    assert _on(165.0)["contact"]["legs"]["level"] is False
+
+
+def test_level_feet_without_an_open_stride_are_not_placed():
+    """Both feet at one height and neither reaching out in front: nothing says
+    which foot is on the ground -- no score, and saying so."""
+    r = _on(165.0, 0.0, other_lift=0.0)
     assert r["gait_phase"] == "uncertain"
     assert r["score"]["overall_score"] is None
     assert r["score"]["withheld"] == "stride_phase_uncertain"
@@ -351,3 +381,52 @@ def test_on_does_not_touch_the_bike():
                               render_thumbnail=False, contact_metrics=True)
     assert "contact" not in on
     assert on["score"] == off["score"]
+
+
+# --------------------------------------------------------------------------
+# the picture shows both legs
+# --------------------------------------------------------------------------
+
+def _leg_pixels(vis: float = 1.0):
+    """Pixel coords of a body whose RIGHT leg (the far one, camera on the left)
+    runs straight down the column x=300."""
+    coords = [(50, 50, 1.0)] * 33
+    for i, y in ((24, 100), (26, 250), (28, 400), (30, 420), (32, 420)):
+        coords[i] = (300 if i != 32 else 340, y, vis)
+    return coords
+
+
+def test_the_other_leg_is_traced_pale():
+    """A still measures one leg; the other was left undrawn, so on an open
+    stride the athlete could not tell which leg the numbers belonged to
+    (Artur, 2026-12-05: "why not both"). It is drawn, pale and without chips."""
+    frame = np.zeros((500, 600, 3), dtype=np.uint8)
+    PA._draw_other_leg(cv2, frame, _leg_pixels(), "left", 1.0)
+    thigh, shank = frame[175, 300], frame[325, 300]
+    assert thigh.min() > 100 and shank.min() > 100          # there
+    assert thigh.max() < 255                                 # and paler than a bone
+    assert int(thigh[0]) == int(thigh[1]) == int(thigh[2])   # no colour: not a verdict
+    assert frame[175, 100].max() == 0                        # nothing elsewhere
+
+
+def test_a_leg_the_model_did_not_see_is_not_invented():
+    frame = np.zeros((500, 600, 3), dtype=np.uint8)
+    PA._draw_other_leg(cv2, frame, _leg_pixels(vis=0.1), "left", 1.0)
+    assert frame.max() == 0
+
+
+def test_a_run_picture_carries_the_other_leg():
+    """End to end: the same pose rendered with and without the helper differs
+    exactly along the other leg."""
+    world, norm = _run_pose(165.0)
+    image = np.full((H, W, 3), 128, dtype=np.uint8)
+    seen = []
+    real = PA._draw_other_leg
+    PA._draw_other_leg = lambda *a, **k: (seen.append(a[3]), real(*a, **k))[1]
+    try:
+        r = PA.analyze_from_pose(image, world, norm, "left", [], "run", None,
+                                 render_thumbnail=True, contact_metrics=True)
+    finally:
+        PA._draw_other_leg = real
+    assert r.get("thumbnail_base64") and seen == ["left"]
+
