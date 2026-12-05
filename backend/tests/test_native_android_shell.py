@@ -102,16 +102,27 @@ def test_back_depth_counts_the_spa_pushes(bridge: str, spa: str) -> None:
 def test_back_returns_to_the_start_tab_before_leaving(bridge: str, spa: str) -> None:
     """Found on a phone: a guest's Back from History backgrounded the app.
 
-    The launch screen is never recorded, so the first tab a guest opens has
-    no entry behind it. The start tab is the first visible bottom tab, which
-    only works while Home comes before Analyze and is hidden for guests.
+    The launch screen is never recorded, so the first tab opened has no entry
+    behind it. Back returns to the screen the app opens on, and only that one
+    backgrounds the app. Since 2026-12-05 (Artur) that is the Squad for a
+    coach and Analyze for everyone else, so the bridge asks the SPA which.
     """
-    assert "'.botnav .botlink:not(.hidden)'" in bridge
+    assert "window.hasCoachPlan()" in bridge
+    assert "coach ? '#botHome' : '#botAnalyze'" in bridge
+    assert "coach ? 'dashboard' : 'upload'" in bridge
     assert "start.click()" in bridge
     assert "here !== 'progress'" in bridge
-    botnav = spa[spa.index('<nav class="botnav"'):]
-    assert botnav.index('id="botHome"') < botnav.index('id="botAnalyze"')
+    assert "function hasCoachPlan(" in spa
     assert '<body data-state="upload">' in spa
+
+
+def test_the_app_opens_on_squad_for_a_coach_and_analyze_for_the_rest(spa: str) -> None:
+    """Artur 2026-12-05: a returning coach lands on the Squad; anyone else
+    stays on Analyze instead of being sent to the dashboard."""
+    boot = spa[spa.index("// The first screen (Artur 2026-12-05)"):]
+    boot = boot[:400]
+    assert "if(hasCoachPlan() && document.body.dataset.state==='upload'" in boot
+    assert "Signed-in users land on their dashboard" not in spa
 
 
 def test_release_version_code_comes_from_the_build() -> None:

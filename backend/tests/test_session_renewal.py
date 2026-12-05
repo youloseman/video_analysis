@@ -34,4 +34,8 @@ def test_signing_in_loads_the_roster_like_a_page_load():
     loader = _fn("loadSignedIn")
     assert "await loadAthletes();" in loader and "loadCoach();" in loader and "loadAllLinked()" in loader
     assert "await loadSignedIn();" in _fn("checkAuth")
-    assert "renderAuth(); closeAuth(); loadSignedIn(); renderPromoBanner();" in SPA
+    # Signing in still loads the roster like a page load; since 2026-12-05 a
+    # coach on the bare Analyze screen then goes on to the Squad.
+    sign_in = _fn("submitAuth")
+    assert "renderAuth(); closeAuth(); renderPromoBanner();" in sign_in
+    assert "loadSignedIn().then(()=>{ if(hasCoachPlan()" in sign_in

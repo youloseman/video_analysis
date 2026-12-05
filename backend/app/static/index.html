@@ -810,9 +810,14 @@
           <!-- Desktop: a secondary line under the drop zone. Phone: the first
                and filled option, since that is where the clip gets filmed. -->
           <p class="camrow hidden" id="camRow">
+            <!-- Phone (Artur 2026-12-05, variant D of four): a camera shutter,
+                 "Record a clip" and what to film, so it reads as the way to
+                 shoot. Desktop keeps its secondary line; with a clip in, the
+                 plain "Record new" comes back. -->
             <button class="camtile" id="camOpen" type="button">
-              <svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>
-              <span class="cam-d">Or record with the camera</span><span class="cam-m">Record</span><span class="cam-n">Record new</span>
+              <svg class="ic" aria-hidden="true"><use href="#i-video"/></svg>
+              <i class="cam-shut" aria-hidden="true"><i></i></i>
+              <span class="cam-d">Or record with the camera</span><span class="cam-m"><b>Record a clip</b><small>Side-on · 10 s is enough</small></span><span class="cam-n">Record new</span>
             </button>
           </p>
           <p class="hint hidden" id="upBatch">Several clips? <a href="#" onclick="event.preventDefault();openBatch(state.athleteId)">Upload up to 10 at once</a></p>
@@ -13864,7 +13869,10 @@ async function submitAuth(e){
                         : {pending_analysis: !!state.pendingAnalyze});
     // Login carries no consent flags; ask the server so the Account switch is right.
     if(mode!=='register') fetch('/auth/me',{headers:authHeaders()}).then(r=>r.ok?r.json():null).then(u=>{ if(u&&auth){ auth.marketing_opt_in=!!u.marketing_opt_in; auth.research_opt_in=!!u.research_opt_in; auth.preview=u.preview||null; syncPreframe(); } }).catch(()=>{});
-    renderAuth(); closeAuth(); loadSignedIn(); renderPromoBanner();
+    renderAuth(); closeAuth(); renderPromoBanner();
+    // A coach signing in on the bare Analyze screen goes to the Squad, the
+    // same first screen a returning coach gets; anyone with a clip in stays.
+    loadSignedIn().then(()=>{ if(hasCoachPlan() && document.body.dataset.state==='upload' && !state.file) openDashboard(); });
     if(mode==='register'){ const pc=($('#authPromo').value||'').trim(); if(pc) promoRemember(pc); }
     applyPendingPromo();
     if(mode==='reset') toast('Password updated. You\'re logged in.');
@@ -13999,9 +14007,10 @@ async function checkAuth(){
   if(auth){
     // A coach's home draws from linked athletes' histories too (loadSignedIn).
     await loadSignedIn();
-    // Signed-in users land on their dashboard ("My technique"), unless a job is
-    // being restored or they've already navigated off the initial screen.
-    if(document.body.dataset.state==='upload' && !location.hash.startsWith('#job=')) openDashboard();
+    // The first screen (Artur 2026-12-05): a coach lands on the Squad, everyone
+    // else stays on Analyze, which is what they open the app to do. Not when a
+    // job is being restored or they have already moved off the first screen.
+    if(hasCoachPlan() && document.body.dataset.state==='upload' && !location.hash.startsWith('#job=')) openDashboard();
   }
 }
 $('#authClose').addEventListener('click',closeAuth);

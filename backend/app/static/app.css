@@ -1767,7 +1767,7 @@ h2.sec{font-family:var(--f-brand);font-weight:900;font-style:italic;color:var(--
   background:var(--c-bg);border:1px solid var(--c-blue);border-radius:var(--radius-ctl);color:var(--c-head);
   font-family:var(--f-body);font-size:14px;font-weight:600;cursor:pointer;transition:background-color .15s ease-out,border-color .15s ease-out}
 .camtile .ic{width:18px;height:18px;color:var(--c-blue)}
-.camtile .cam-m,.camtile .cam-n{display:none}
+.camtile .cam-m,.camtile .cam-n,.camtile .cam-shut{display:none}
 /* With a clip in, the board's desktop card shows the clip and nothing else:
    "Change clip" sits on the picture. The phone brings the camera back under
    the verdict as "Record new" (below). */
@@ -4137,11 +4137,18 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
      Without a camera (a photo, or no recorder) the viewfinder keeps its size. */
   .cliprow{gap:8px}
   .camrow{order:-1}
-  .camtile{min-height:56px;background:var(--c-brand-navy);border-color:var(--c-brand-navy);color:var(--c-on-dark);font-size:16px}
+  /* Variant D: a shutter on the left, the label and one line of help. */
+  .camtile{min-height:76px;justify-content:flex-start;gap:16px;padding:10px 16px;background:var(--c-brand-navy);
+    border-color:var(--c-brand-navy);color:var(--c-on-dark);font-size:16px}
   .camtile .ic{color:var(--c-on-dark);width:20px;height:20px}
   .camtile:hover{background:var(--c-brand-mid);border-color:var(--c-brand-mid)}
-  .camtile .cam-d{display:none}
-  .camtile .cam-m{display:inline}
+  .camtile .cam-d,.camtile > .ic{display:none}
+  .camtile .cam-shut{display:flex;flex:none;align-items:center;justify-content:center;width:48px;height:48px;
+    border-radius:50%;border:3px solid var(--c-on-dark)}
+  .camtile .cam-shut i{display:block;width:34px;height:34px;border-radius:50%;background:var(--ov-bad)}
+  .camtile .cam-m{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.25}
+  .camtile .cam-m b{font-size:18px;font-weight:600}
+  .camtile .cam-m small{font-size:14px;font-weight:400;color:var(--ov-ink-mid)}
   /* The compact library slot keeps the viewfinder's colour: a 2 px frame in
      the speed gradient instead of a grey dash (the brackets have no room). */
   /* Big again, and the classic upload frame (Artur 2026-12-05, variant D of
@@ -4156,7 +4163,10 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
   .upgrid > #stepClip:has(.filepreview.show) .camrow:not(.hidden){display:flex}
   .upgrid > #stepClip:has(.filepreview.show) .camtile{min-height:48px;background:var(--c-bg);border-color:var(--c-line-strong);color:var(--c-ink)}
   .upgrid > #stepClip:has(.filepreview.show) .camtile .ic{color:var(--c-ink)}
-  .upgrid > #stepClip:has(.filepreview.show) .camtile .cam-m{display:none}
+  .upgrid > #stepClip:has(.filepreview.show) .camtile{min-height:48px;justify-content:center;gap:8px}
+  .upgrid > #stepClip:has(.filepreview.show) .camtile .cam-m,
+  .upgrid > #stepClip:has(.filepreview.show) .camtile .cam-shut{display:none}
+  .upgrid > #stepClip:has(.filepreview.show) .camtile > .ic{display:block}
   .upgrid > #stepClip:has(.filepreview.show) .camtile .cam-n{display:inline}
   .gobox{margin-top:16px}
   .upclip .gobox{border-top:0;padding-top:0}

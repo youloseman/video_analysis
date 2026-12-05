@@ -193,7 +193,7 @@
   //
   //   a dialog or the menu is open  ->  close it
   //   a view was navigated to       ->  go back one view
-  //   any other screen              ->  the start tab (Home / Analyze)
+  //   any other screen              ->  the start tab (Squad / Analyze)
   //   the start tab                 ->  background the app (NOT exit): the
   //                                     task stays warm, so coming back lands
   //                                     on the same report rather than a
@@ -248,12 +248,14 @@
       // starts at "upload" without a setState), so a guest who taps History
       // from it lands there with no entry behind it, and Back used to
       // background the app from History. Back first returns to the start tab
-      // -- the first visible bottom tab: Home when signed in, Analyze for a
-      // guest -- as Android's own bottom-navigation apps do, and only the
-      // start tab backgrounds the app. A running analysis is left alone:
-      // the Analyze tab resets the form and would stop polling the job.
-      var start = document.querySelector('.botnav .botlink:not(.hidden)');
-      var startState = start && start.id === 'botHome' ? 'dashboard' : 'upload';
+      // -- the screen the app opens on: the Squad for a coach, Analyze for
+      // everyone else (2026-12-05) -- as Android's own bottom-navigation
+      // apps do, and only the start tab backgrounds the app. A running
+      // analysis is left alone: the Analyze tab resets the form and would
+      // stop polling the job.
+      var coach = typeof window.hasCoachPlan === 'function' && window.hasCoachPlan();
+      var start = document.querySelector(coach ? '#botHome' : '#botAnalyze');
+      var startState = coach ? 'dashboard' : 'upload';
       var here = document.body.dataset.state;
       if (start && here !== startState && here !== 'progress') {
         start.click();
