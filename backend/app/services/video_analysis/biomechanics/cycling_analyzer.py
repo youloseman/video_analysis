@@ -244,6 +244,21 @@ def _image_plane(lm: Any, aspect: float) -> SimpleNamespace:
 TRUNK_METHOD = "shoulder_hip"
 
 
+# Cadence is shown, not graded. 40-140 rpm covers every rider on a trainer or
+# a climb; outside it the clip's clock is wrong (slow motion) or the strokes
+# were miscounted, and no number is better than a wrong one.
+CADENCE_RPM_RANGE = (40.0, 140.0)
+MIN_CADENCE_STROKES = 3
+
+
+def shown_cadence(rpm: float | None, strokes: int | None) -> int | None:
+    """The cadence the report prints, or None when there is nothing honest to print."""
+    if rpm is None or (strokes or 0) < MIN_CADENCE_STROKES:
+        return None
+    if not CADENCE_RPM_RANGE[0] <= rpm <= CADENCE_RPM_RANGE[1]:
+        return None
+    return round(float(rpm))
+
 class CyclingAnalyzer(SportAnalyzer):
     """Analyzer for cycling bike fit technique."""
 
@@ -536,6 +551,13 @@ class CyclingAnalyzer(SportAnalyzer):
 
         bdc_vals = arr[bdc_idx]
         tdc_vals = arr[tdc_idx]
+        # Cadence from the same extremes: one BDC and one TDC per revolution,
+        # so the median gap between like extremes is one revolution. A peak
+        # dropped on an unmeasured frame doubles one gap; the median shrugs it
+        # off. In the series' own seconds (see ``distance`` above).
+        gaps = [float(g) for g in np.diff(bdc_idx)] + [float(g) for g in np.diff(tdc_idx)]
+        period = float(np.median(gaps)) if gaps else 0.0
+        cadence = 60.0 * self.get_effective_fps() / period if period > 0 else None
         return {
             "bdc": float(np.median(bdc_vals)),
             "tdc": float(np.median(tdc_vals)),
@@ -549,6 +571,7 @@ class CyclingAnalyzer(SportAnalyzer):
             "bdc_values": [float(v) for v in bdc_vals],
             # ...and of the TDC extrema, where the hip is most closed.
             "tdc_indices": tdc_idx,
+            "cadence_rpm": cadence,
         }
 
     def _knee_series(self, side: str) -> list[float]:
@@ -649,6 +672,8 @@ class CyclingAnalyzer(SportAnalyzer):
             diag: dict[str, Any] = {"method": method}
             if peaks is not None:
                 diag["pedal_strokes"] = int(peaks["n_strokes"])
+                if peaks.get("cadence_rpm") is not None:
+                    diag["cadence_rpm"] = peaks["cadence_rpm"]
                 diag["bdc_variability_deg"] = round(peaks["bdc_std"], 1)
                 diag["tdc_variability_deg"] = round(peaks["tdc_std"], 1)
                 steady = knee_bdc_steadiness(peaks.get("bdc_values"))
@@ -1012,6 +1037,14 @@ class CyclingAnalyzer(SportAnalyzer):
             }
             if near_diag.get("steadiness"):
                 bdc_tdc_diag["steadiness"] = near_diag["steadiness"]
+            # Pedalling cadence, shown and never graded (Artur 2026-12-06: a
+            # competitor's report leads with it, riders look for it). Three
+            # revolutions at least, and only a cadence a rider pedals: a
+            # slow-motion clip reads 10-20 rpm off its own clock and is dropped
+            # here rather than reported as a crawl.
+            rpm = shown_cadence(near_diag.get("cadence_rpm"), near_diag.get("pedal_strokes"))
+            if rpm is not None:
+                summary["cadence_rpm"] = rpm
             # Foot posture at BDC -- present only when measurable on the
             # peak path. plantarflexion_at_bdc lowers confidence in the
             # saddle-height assessment (toe-down inflates knee extension).

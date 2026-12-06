@@ -5056,7 +5056,7 @@ const METRIC_DEFS={
   'Knee · top':'Knee angle with the pedal at the top of the stroke (most bent).',
   'Knee opening speed':'Peak rate at which the knee straightens through the down-stroke, in degrees per second.',
   'Knee closing speed':'Peak rate at which the knee bends through the up-stroke, in degrees per second.',
-  'Cadence':'Steps per minute, both feet counted.',
+  'Cadence':'On the run, steps per minute, both feet counted. On the bike, pedal revolutions per minute.',
   'Vert. oscillation':'How far the hips rise and fall each stride, in centimeters. Less bounce means less energy spent going up rather than forward.',
   'Ground contact':'Time the foot spends on the ground per step, in milliseconds. From 2D video this is read off the ankle path, so it is an estimate.',
   'Flight time':'Time with both feet off the ground between steps, in milliseconds.',
@@ -5284,6 +5284,10 @@ function bikeTiles(s, position, plan){
     t.push(tile('Stroke to stroke','±'+num(kst.spread_deg,1),'°',
       `knee at the bottom over ${kst.strokes} pedal strokes${kr.length===2?`, ${num(kr[0])}–${num(kr[1])}°`:''}`));
   }
+  /* Cadence from the same strokes (cycling_analyzer, Artur 2026-12-06):
+     shown, never graded. A gear and an effort choice, not a fit fault. */
+  if(s.cadence_rpm!=null) t.push(tile('Cadence',num(s.cadence_rpm),'rpm',
+    kst&&kst.strokes?`over ${kst.strokes} pedal strokes · not graded`:'not graded'));
   if(s.knee_at_tdc!=null) t.push(tileA('Knee · top','knee_at_tdc',s.knee_at_tdc,null,rng('knee_at_tdc',s.knee_at_tdc,'knee_at_tdc'),'bike'));
   // Hip is asymmetric: above optimal max = more open = comfort/OK, never a fault.
   // The reading is the CLOSED hip -- torso to thigh at the top of the stroke

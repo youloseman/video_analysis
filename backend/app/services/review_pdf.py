@@ -37,6 +37,8 @@ _BIKE_ROWS: tuple[tuple[str, str, str, tuple[float, float]], ...] = (
     # what unit (Gona, 2026-11-10).
     ("pelvic_ratio", "Pelvic ratio", "", (1, 6)),
     ("helmet_above_back", "Helmet above the back", "%", (0, 40)),
+    # Shown, never graded (Artur 2026-12-06): a gear and effort choice.
+    ("cadence_rpm", "Cadence", " rpm", (40, 130)),
 )
 # What each row measures, between which points, in a line under its bar. Knee
 # 141 is the inside angle (Retul writes 39 for the same leg), and the hip on
@@ -51,6 +53,7 @@ HOW_MEASURED = {
     "forearm_tilt_avg": "The elbow-to-wrist line against the horizontal; above 0° the hands sit higher than the elbows.",
     "pelvic_ratio": ("The average hip angle divided by the torso angle. Higher: the pelvis rolls "
                      "forward and the back stays long; lower: the hip closes and the back rounds."),
+    "cadence_rpm": "Pedal revolutions per minute, timed from the bottom of each stroke in the clip.",
     "helmet_above_back": "How far the top of the helmet (or the head, without one) rises above the top of the back, as a share of torso length.",
 }
 
@@ -157,6 +160,8 @@ def metric_rows(result: dict[str, Any]) -> list[dict[str, Any]]:
             band, noband = None, "an aero-bar measure: shown, not graded off the aero bars"
         if band is None and not is_graded(result.get("cycling_position"), field.removesuffix("_avg")):
             noband = UNGRADED_NOTE      # the drops elbow and shoulder (2026-11-22)
+        if field == "cadence_rpm":
+            band, noband = None, "not graded: a gear and effort choice, not a fit fault"
         if field == "helmet_above_back":
             band = (0.0, 23.0)
             if not isinstance(v, (int, float)):

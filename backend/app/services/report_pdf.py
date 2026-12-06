@@ -299,6 +299,21 @@ _RUN_FIELDS = {"cadence", "overstride", "vertical_osc", "trunk_lean", "knee_cont
                "elbow_angle", "foot_strike", "ground_contact", "flight_time"}
 
 
+# The iPhone app, at the very end of the report: a small code to scan for the
+# next check (Artur 2026-12-06, after a competitor's full-width one on page 1).
+# The address is fixed, so the code is a file, not a dependency.
+APP_STORE_URL = "https://apps.apple.com/app/id6811158284"
+_APP_QR = Path(__file__).resolve().parents[1] / "static" / "media" / "qr-app-store.svg"
+
+
+def app_qr_block() -> str:
+    if not _APP_QR.is_file():
+        return ""
+    return (f"<div class='app-qr'><a href='{APP_STORE_URL}'>{_APP_QR.read_text(encoding='utf-8')}</a>"
+            "<div><b>Flapp for iPhone</b><span>Scan to install, and film the next check "
+            "after you change something</span></div></div>")
+
+
 @lru_cache(maxsize=1)
 def pictogram_sprite() -> str:
     """The symbols, once per document (scripts/pictograms/build.py)."""
@@ -819,6 +834,10 @@ _ISSUE_ROW = {"insufficient_knee_drive": "knee_swing", "low_cadence": "cadence",
 
 
 _EXTRA_CSS = """
+.app-qr{display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:10px 0 0;border-top:1px solid #DCE2EA;break-inside:avoid}
+.app-qr svg{width:22mm;height:22mm;display:block}
+.app-qr b{display:block;font-size:9.6pt;color:#14294B}
+.app-qr span{font-size:8.6pt;color:#5C6675}
 /* A browser prints its date, title and the page's address in any page margin, and
    the box for it is ticked by default: every page of a coach's document carried its
    /r/ link. No margin, no room for them. A repeating table head and foot make the
@@ -1359,6 +1378,7 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
   {metrics_table(table_rows) if table_rows else ''}
   {ranges_sources(rows, sport, result.get('cycling_position')) if rows else ''}
   {f'<div class="keep"><div class="eyebrow" style="margin-top:12px">{"One stride, five positions" if sport == "run" else "One pedal revolution"}</div><figure class="fig"><img src="{kino}" alt="Kinogram"></figure></div>' if kino else ''}
+  {app_qr_block()}
   <div class="foot"><span>Flapp · getflapp.com</span><span>{_e(meta.get('prepared'))}</span></div>
 </section>""" if (rows or kino) else ""
 
