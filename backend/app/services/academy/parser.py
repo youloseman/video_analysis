@@ -306,7 +306,10 @@ def markdown_to_html(md: str) -> str:
         h = re.match(r"^(#{1,4})\s+(.*)$", stripped)
         if h:
             level = len(h.group(1))
-            out.append(f"<h{level}>{_inline(h.group(2).strip())}</h{level}>")
+            text = h.group(2).strip()
+            anchor = _heading_id(text) if level in (2, 3) else ""
+            attr = f' id="{anchor}"' if anchor else ""
+            out.append(f"<h{level}{attr}>{_inline(text)}</h{level}>")
             i += 1
             continue
 
@@ -316,13 +319,30 @@ def markdown_to_html(md: str) -> str:
             out.append(block)
             continue
 
-        # blockquote
+        # blockquote. A bare ``>`` line splits it into paragraphs; a first line
+        # ``[!s1]``..``[!s4]`` ties it to a chart series (the quote of the model
+        # that series draws), coloured like the chart.
         if stripped.startswith(">"):
             quote: list[str] = []
             while i < n and lines[i].strip().startswith(">"):
                 quote.append(lines[i].strip()[1:].strip())
                 i += 1
-            out.append("<blockquote>" + _inline(" ".join(quote)) + "</blockquote>")
+            cls = ""
+            if quote and (sm := _QUOTE_SERIES.match(quote[0])):
+                cls = f' class="series s{sm.group(1)}"'
+                quote = quote[1:]
+            paras: list[list[str]] = [[]]
+            for q in quote:
+                if q:
+                    paras[-1].append(q)
+                elif paras[-1]:
+                    paras.append([])
+            paras = [p for p in paras if p]
+            if len(paras) > 1:
+                inner = "".join("<p>" + _inline(" ".join(p)) + "</p>" for p in paras)
+            else:
+                inner = _inline(" ".join(paras[0])) if paras else ""
+            out.append(f"<blockquote{cls}>" + inner + "</blockquote>")
             continue
 
         # unordered list
@@ -374,11 +394,13 @@ def _galleries(blocks: list[str]) -> list[str]:
     return out
 
 
-_FIGURE = re.compile(r"^!\[([^\]]*)\]\((/media/[A-Za-z0-9_./-]+\.(?:webp|png|jpe?g))\)$")
+# the caption may carry links ([text](#anchor)), nothing else in brackets
+_FIGURE = re.compile(r"^!\[((?:[^\[\]]|\[[^\[\]]*\]\([^)\s]+\))*)\]\((/media/[A-Za-z0-9_./-]+\.(?:webp|png|jpe?g))\)$")
 
 
 def _strip_inline(text: str) -> str:
     """Caption text without Markdown markers, for an alt attribute."""
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)  # a link keeps its words
     return re.sub(r"[*`]", "", text)
 
 
@@ -406,6 +428,30 @@ def _consume_list(lines: list[str], i: int, n: int, ordered: bool) -> tuple[str,
     return "".join(items), i
 
 
+def _heading_id(text: str) -> str:
+    """An anchor for an h2/h3, so a caption or a shared link can point at a
+    section ("#why-2-cm-low-counts-as-fine")."""
+    plain = _strip_inline(text).lower().replace("−", "-")
+    return re.sub(r"[^a-z0-9]+", "-", plain).strip("-")
+
+
+_QUOTE_SERIES = re.compile(r"^\[!s([1-4])\]$")
+_ALL_BOLD = re.compile(r"^\*\*[^*]+\*\*$")
+_ALL_ITALIC = re.compile(r"^\*[^*]+\*$")
+
+
+def _row_class(row_cells: list[str]) -> str:
+    """A row whose every filled cell is bold is the one to read first (hl); every
+    cell in italics is a reference row, set apart and quieter (ref). A bold first
+    cell alone is just a row label and changes nothing."""
+    filled = [c for c in row_cells if c]
+    if filled and all(_ALL_BOLD.match(c) for c in filled):
+        return ' class="hl"'
+    if filled and all(_ALL_ITALIC.match(c) for c in filled):
+        return ' class="ref"'
+    return ""
+
+
 def _consume_table(lines: list[str], i: int, n: int) -> tuple[str, int]:
     def cells(row: str) -> list[str]:
         row = row.strip()
@@ -421,7 +467,7 @@ def _consume_table(lines: list[str], i: int, n: int) -> tuple[str, int]:
     while i < n and "|" in lines[i] and lines[i].strip():
         row_cells = cells(lines[i])
         tds = "".join(f"<td>{_inline(c)}</td>" for c in row_cells)
-        body_rows.append(f"<tr>{tds}</tr>")
+        body_rows.append(f"<tr{_row_class(row_cells)}>{tds}</tr>")
         i += 1
     ths = "".join(f"<th>{_inline(c)}</th>" for c in header)
     return (

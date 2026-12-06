@@ -539,6 +539,7 @@ _ARTICLE_CSS = """
 .prose h2{font-family:var(--f-display);font-weight:600;text-transform:none;font-size:22px;
   color:var(--c-ink);letter-spacing:0;margin:40px 0 14px;line-height:1.25}
 .prose h3{font-family:var(--f-body);font-weight:600;font-size:18px;color:var(--c-ink);margin:28px 0 10px}
+.prose h2[id],.prose h3[id]{scroll-margin-top:84px}
 .prose h4{font-weight:600;font-size:16px;color:var(--c-ink);margin:22px 0 8px}
 .prose p{margin:0 0 18px}
 .prose figure{margin:26px 0 28px}
@@ -570,6 +571,12 @@ _ARTICLE_CSS = """
 .prose a{color:var(--c-blue-dk);text-underline-offset:3px}
 .prose blockquote{border-left:3px solid var(--c-blue);background:var(--c-panel-blue);
   padding:14px 20px;border-radius:var(--radius);margin:0 0 20px;color:var(--c-ink);font-weight:500}
+.prose blockquote p{margin:0}
+.prose blockquote p+p{margin-top:10px;padding-top:10px;border-top:1px solid var(--c-line);font-size:14px;color:var(--c-ink-soft)}
+.prose blockquote.series{background:var(--c-bg);border:1px solid var(--c-line);border-left:4px solid var(--q-c);font-weight:400}
+.prose blockquote.series strong{display:block;margin-bottom:4px}
+.prose blockquote.s1{--q-c:var(--chart-1)}.prose blockquote.s2{--q-c:var(--chart-2)}
+.prose blockquote.s3{--q-c:var(--chart-3)}.prose blockquote.s4{--q-c:var(--chart-4)}
 .prose code{font-family:var(--f-mono);font-size:.9em;background:var(--c-panel);padding:2px 6px;border-radius:2px;color:var(--c-ink)}
 .prose pre{background:var(--c-media-bg);color:#C6CCD6;padding:18px 20px;border-radius:var(--radius);overflow-x:auto;margin:0 0 20px}
 .prose pre code{background:none;color:inherit;padding:0}
@@ -578,6 +585,8 @@ _ARTICLE_CSS = """
 .prose thead th{background:var(--c-bg);font-family:var(--f-mono);font-weight:500;color:var(--c-ink-faint);font-size:11px;
   text-transform:uppercase;letter-spacing:.06em}
 .prose tbody tr:nth-child(even){background:var(--c-panel)}
+.prose tbody tr.hl{background:var(--c-panel-blue)}
+.prose tbody tr.ref td{border-top:1px dashed var(--c-line-strong);color:var(--c-ink-faint)}
 /* sources */
 .sources{margin-top:44px;padding-top:28px;border-top:1px solid var(--c-line)}
 .sources h2{font-family:var(--f-mono);font-weight:500;text-transform:uppercase;font-size:11px;

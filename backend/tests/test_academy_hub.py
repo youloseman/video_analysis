@@ -48,7 +48,8 @@ def test_every_article_is_on_the_hub_once_in_one_size_of_card(hub, metas):
         assert hub.count(f'href="/academy/{m.slug}"') == 1, m.slug
     # the per-article widths and the dense packing that left holes are gone
     assert "grid-auto-flow" not in hub
-    assert not re.search(r'class="acard[^"]*\b(?:wide|full)\b', hub)
+    assert not re.search(r'class="acard[^"]*\bfull\b', hub)
+    assert len(re.findall(r'class="acard study wide"', hub)) <= 1, "only an odd study out lies across the row"
 
 
 def _body(slug: str) -> str:
@@ -169,14 +170,21 @@ def test_a_pinned_study_without_rows_still_has_its_line(metas):
 
 def test_an_odd_number_of_studies_gives_the_newest_the_row(metas):
     """Two columns: an odd study out would leave a hole, so the newest lies
-    across the row. With the four beside the pinned one there is none."""
+    across the row. An even number leaves no hole and no wide card."""
     from dataclasses import replace
 
-    assert 'class="acard study wide"' not in render_hub(metas, BASE)
-    fewer = [m for m in metas if m.slug != "field-cda"]
-    page = render_hub(fewer, BASE)
-    wide = re.findall(r'<a class="acard study wide" data-sport="[a-z]+" href="/academy/([a-z0-9-]+)"', page)
-    assert wide == ["triathlon-helmets-2026"]
+    def wide_cards(ms):
+        return re.findall(r'<a class="acard study wide" data-sport="[a-z]+" href="/academy/([a-z0-9-]+)"',
+                          render_hub(ms, BASE))
+
+    def newest_first(ms):
+        rest = [m for m in ms if m.kind == "research" and not m.pinned]
+        return sorted(rest, key=lambda m: m.published, reverse=True)
+
+    # as published, and with the oldest study taken out so the count flips
+    for ms in (metas, [m for m in metas if m.slug != newest_first(metas)[-1].slug]):
+        rest = newest_first(ms)
+        assert wide_cards(ms) == ([rest[0].slug] if len(rest) % 2 else []), len(rest)
     # nothing pinned: no large card, and Marey's plate is the share picture with its credit
     plain = render_hub([replace(m, pinned=False) for m in metas], BASE)
     assert 'class="acard pin"' not in plain and "Wellcome Collection" in plain
