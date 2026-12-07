@@ -27,6 +27,8 @@ _TMP_DB_DIR = Path(tempfile.mkdtemp(prefix="flapp-tests-"))
 os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{_TMP_DB_DIR / 'test.db'}"
 os.environ["JWT_SECRET"] = "test-secret-not-the-prod-one"
 os.environ.pop("ADMIN_EMAIL", None)
+# No DNS from the suite: lifecycle asks a domain for its MX before a letter.
+os.environ["LIFECYCLE_MX_CHECK"] = "0"
 # ``Settings`` is a frozen dataclass loaded once from the environment, so price
 # IDs have to be planted here rather than monkeypatched onto it later. These are
 # the ids the webhook tests map to tiers.

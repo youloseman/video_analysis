@@ -38,6 +38,7 @@ whose password resets land in spam.
 from __future__ import annotations
 
 import asyncio
+import os
 import re
 import time
 from dataclasses import dataclass
@@ -188,6 +189,56 @@ def now_ms() -> int:
 # --------------------------------------------------------------------------
 # Who may be written to
 # --------------------------------------------------------------------------
+# Addresses that cannot take a letter. Resend, 2026-12-04..07: 9 of the first
+# 126 letters bounced (7%; a provider starts to worry at 4%), every one a
+# sign-up nobody confirms: gmail names under 6 characters (gmail gives none),
+# a one-letter yahoo, a 10-minute mailbox, a domain with a null MX, one of our
+# own. Asked before every letter; a DNS failure is not the address's fault,
+# so it lets the letter go and is not remembered.
+_MIN_LOCAL = {"gmail.com": 6, "googlemail.com": 6, "yahoo.com": 4}
+_DISPOSABLE_MX = (
+    "10minutemail", "mailinator", "guerrillamail", "sharklasers", "yopmail", "temp-mail",
+    "tempmail", "trashmail", "dispostable", "maildrop", "getnada", "mohmal", "emailondeck",
+)
+_domain_ok: dict[str, bool] = {}
+
+
+def address_shape_ok(email: str | None) -> bool:
+    local, _, domain = (email or "").strip().lower().rpartition("@")
+    if not local or not domain or domain == "getflapp.com":
+        return False
+    need = _MIN_LOCAL.get(domain)
+    return not (need and len(local.split("+")[0].replace(".", "")) < need)
+
+
+async def domain_takes_mail(domain: str) -> bool:
+    if os.environ.get("LIFECYCLE_MX_CHECK", "1") == "0":
+        return True
+    if domain in _domain_ok:
+        return _domain_ok[domain]
+    try:
+        import dns.asyncresolver
+        import dns.resolver
+    except ImportError:
+        return True
+    try:
+        answer = await dns.asyncresolver.resolve(domain, "MX", lifetime=4)
+        hosts = [str(r.exchange).rstrip(".").lower() for r in answer]
+        ok = any(hosts) and not any(d in h for h in hosts for d in _DISPOSABLE_MX)
+    except dns.resolver.NXDOMAIN:
+        ok = False
+    except dns.resolver.NoAnswer:
+        ok = True          # no MX record: mail goes to the A record (RFC 5321)
+    except Exception:
+        return True
+    _domain_ok[domain] = ok
+    return ok
+
+
+async def deliverable(email: str | None) -> bool:
+    return address_shape_ok(email) and await domain_takes_mail((email or "").strip().lower().rpartition("@")[2])
+
+
 def reachable(user: Any) -> bool:
     """An address a letter can go to at all: a person's, and not one that said stop."""
     return bool(
@@ -606,6 +657,8 @@ async def _gate(db: AsyncSession, user: User | None, row: LifecycleMail, now: in
         return SKIP, "not reachable"
     if is_guest(user):
         return SKIP, "guest account"
+    if not await deliverable(user.email):
+        return SKIP, "address takes no mail"
     if letter.cls == OFFER and not newsletter.is_recipient(user):
         return SKIP, "left the offers box empty"
     if now - row.due_at_ms > (STALE_EVENT_MS if letter.event else STALE_MS):

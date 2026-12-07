@@ -57,8 +57,9 @@ def test_cancel_stops_a_waiting_resend(html):
 _HARNESS = r"""
 const SRC = %(src)s, CONSTS = %(consts)s, SCRIPT = %(script)s;
 const log = [];
-const state = {mode:'video', sport:'bike'};
-let attempt = 0;
+const state = {mode:'video', sport:'bike', duration:14};
+let attempt = 0, clock = 0;
+Date.now = () => clock;
 const timers = [];
 function setTimeout(f){ timers.push(f); return timers.length; }
 function clearTimeout(id){ if(id) timers[id-1] = null; }
@@ -71,7 +72,8 @@ class XMLHttpRequest {
   open(){} setRequestHeader(){}
   send(){
     const plan = SCRIPT[this.n-1];
-    const total = 100, sent = plan === 'drop_after_upload' ? 100 : 40;
+    const total = 36500000, sent = plan === 'drop_after_upload' ? total : 27600000;
+    if(plan === 'cut') clock += 300000;   // Railway's edge closes the request at 300 s
     this.upload.onprogress({lengthComputable:true, loaded:sent, total});
     if(plan === 'ok'){ this.status = 200; this.onload(); }
     else this.onerror();
@@ -86,7 +88,8 @@ console.log(JSON.stringify({attempts: attempt, log}));
 
 def _run(html: str, script: list[str]) -> dict:
     src = _fn(html, "postUpload")
-    consts = re.search(r"const UPLOAD_TRIES=.*?;\n", html).group(0)
+    consts = (re.search(r"const UPLOAD_TRIES=.*?;\n", html).group(0)
+              + re.search(r"const UPLOAD_CAP_MS=.*?;\n", html).group(0) + _fn(html, "slowUploadMsg"))
     js = _HARNESS % {"src": json.dumps(src), "consts": json.dumps(consts),
                      "script": json.dumps(script)}
     out = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=30)
@@ -103,7 +106,7 @@ def test_one_drop_then_through(html):
     assert r["attempts"] == 2
     assert r["log"][-1] == ["loaded", 2]
     assert not any(e[0] == "fail" for e in r["log"])
-    assert ["track", "upload_retried", 2, 40] in r["log"]
+    assert ["track", "upload_retried", 2, 76] in r["log"]
 
 
 @needs_node
@@ -120,3 +123,17 @@ def test_a_drop_after_the_whole_file_is_not_sent_twice(html):
     r = _run(html, ["drop_after_upload", "ok"])
     assert r["attempts"] == 1
     assert [e[0] for e in r["log"]] == ["fail"]
+
+
+@needs_node
+def test_a_try_cut_at_the_five_minute_cap_is_not_sent_again(html):
+    """2026-12-07: 36.5 MB at 0.1 MB/s, cut at 70-85% three times. The next
+    try starts from zero at the same speed, so: one try, and the way out."""
+    r = _run(html, ["cut", "ok"])
+    assert r["attempts"] == 1
+    assert ["track", "upload_too_slow", 1, 76] in r["log"]
+    fails = [e[1] for e in r["log"] if e[0] == "fail"]
+    assert len(fails) == 1
+    assert "about 7 minutes" in fails[0] and "the limit is 5" in fails[0]
+    assert "Trim it to 9 seconds" in fails[0]
+    assert "—" not in fails[0]

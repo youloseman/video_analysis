@@ -4291,12 +4291,28 @@ function announce(text){ // SR live region: only meaningful transitions, never p
    out, the server may have started the job and only its answer was lost, and
    a second send would count a second analysis. */
 const UPLOAD_TRIES=3, UPLOAD_PAUSE_MS=[2000,5000];
+/* Railway's edge closes any request at 300 s (502, "i/o timeout"). A try
+   that dies there was cut for time, not by a drop, and the next try starts
+   from zero at the same speed: 2026-12-07, a 36.5 MB clip at 0.1 MB/s got to
+   70-85% three times in a row, 15 minutes, no report. So no resend then: say
+   how long the clip needs and how short to trim it. */
+const UPLOAD_CAP_MS=300000;
+function slowUploadMsg(sent, total, ms){
+  const rate=sent/Math.max(ms/1000,1);                  // bytes a second
+  const need=Math.max(6, Math.ceil(total/Math.max(rate,1)/60));
+  const fits=state.duration && total ? Math.floor(state.duration*rate*270/total) : 0;
+  const next=fits>=5
+    ? `Trim it to ${Math.min(fits,10)} seconds (in Photos: Edit, then drag the ends), or try it on Wi-Fi.`
+    : 'Try it on Wi-Fi, or record at 1080p 30 fps.';
+  return `Your connection is too slow for this clip: it needs about ${need} minutes to upload and the limit is 5. ${next}`;
+}
 function postUpload(url, fd, onProgress, onLoad){
   let tryNo=1;
   const send=()=>{
     const xhr=new XMLHttpRequest();
     state.xhr=xhr;
     let sent=0, total=0;
+    const began=Date.now();
     xhr.open('POST',url);
     // Send the bearer token so a signed-in user is analysed on their own tier
     // (admin/paid). Without this the request is anonymous and always free-gated.
@@ -4310,6 +4326,13 @@ function postUpload(url, fd, onProgress, onLoad){
       if(state.xhr!==xhr) return;            // cancelled under it
       state.xhr=null;
       const whole=total>0 && sent>=total;
+      const ms=Date.now()-began;
+      if(!whole && total>0 && ms>=UPLOAD_CAP_MS-15000){
+        track('upload_too_slow',{mode:state.mode, sport:state.sport, try:tryNo,
+          at_pct:Math.round(100*sent/total), file_mb:Math.round(total/1e5)/10, seconds:Math.round(ms/1000)});
+        fail(slowUploadMsg(sent,total,ms),{keepFile:true,status:0});
+        return;
+      }
       if(tryNo<UPLOAD_TRIES && !whole){
         const pause=UPLOAD_PAUSE_MS[tryNo-1]||5000;
         tryNo++;
@@ -4528,6 +4551,21 @@ async function pollOnce(){
         stage('The server was updated mid-analysis. Sending your clip again…');
         announce('Server updated, resubmitting');
         setTimeout(analyze, 1500);
+        return;
+      }
+      // An old tab (#job= from a reload, a Back, a phone reopening Safari)
+      // asks for a job whose hours are long over. PostHog, 18 Nov to 7 Dec
+      // 2026: 13 "lost track" errors, all of them restored tabs, 12 from
+      // athletes whose report was already done and saved. So no error: the
+      // saved report if this browser holds it, else History, else the start.
+      if(state.restored){
+        clearInterval(state.polling);
+        const id=state.jobId, saved=loadHist().find(e=>e && e.jobId && e.jobId===id);
+        track('restored_job_expired',{found:!!saved, signed_in:!!auth});
+        state.restored=false;
+        reset(false);
+        if(saved) openHistory(saved.id);
+        else if(auth) openHistoryView();
         return;
       }
       // Also what an unauthorized read looks like — the server answers 404 on

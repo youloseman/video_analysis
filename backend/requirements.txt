@@ -57,3 +57,4 @@ bcrypt==4.0.1
 stripe==15.1.0
 # The report PDF goes to Gotenberg over HTTP (services/pdf_render.py).
 httpx==0.28.1
+dnspython==2.8.0     # lifecycle: an address whose domain takes no mail gets no letter
