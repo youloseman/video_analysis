@@ -37,6 +37,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from datetime import UTC, date, datetime
@@ -114,18 +115,27 @@ def _creds() -> tuple[str, str]:
     return _creds_cache
 
 
-def q(hogql: str) -> list:
+def q(hogql: str, tries: int = 3) -> list:
+    # PostHog now and then answers 504 query_timeout on a query that takes
+    # seconds a minute later (2026-12-08 04:00 UTC run): retry 5xx before
+    # giving up, so one bad minute doesn't cost the whole report.
     key, pid = _creds()
-    req = urllib.request.Request(
-        f"{HOST}/api/projects/{pid}/query/",
-        data=json.dumps({"query": {"kind": "HogQLQuery", "query": hogql}}).encode(),
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-        method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=180) as r:
-            return json.loads(r.read().decode()).get("results", [])
-    except urllib.error.HTTPError as e:
-        sys.exit(f"PostHog HTTP {e.code}: {e.read().decode()[:400]}")
+    body = json.dumps({"query": {"kind": "HogQLQuery", "query": hogql}}).encode()
+    for attempt in range(1, tries + 1):
+        req = urllib.request.Request(
+            f"{HOST}/api/projects/{pid}/query/", data=body,
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+            method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                return json.loads(r.read().decode()).get("results", [])
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode()[:400]
+            if e.code < 500 or attempt == tries:
+                sys.exit(f"PostHog HTTP {e.code}: {detail}")
+            print(f"PostHog HTTP {e.code}, retry {attempt}/{tries - 1}", file=sys.stderr)
+            time.sleep(20 * attempt)
+    return []
 
 
 # --------------------------------------------------------------------------
