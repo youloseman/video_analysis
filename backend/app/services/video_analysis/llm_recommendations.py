@@ -190,6 +190,12 @@ def llm_failures_24h() -> int:
 def _gemini_tuning(model: str) -> dict[str, Any]:
     """The thinking knob this Gemini generation accepts. See the note above."""
     m = model.lower()
+    if m.startswith("gemini-4"):
+        # 2026-12-08, live: Gemini 4 ignores thinking_budget=0 and thinks
+        # anyway -- Hydrogen and Neon spent the whole 900-token answer on
+        # thoughts and returned nothing -- and 400s on "minimal". "low" holds
+        # Carbon at zero thought tokens and the others at ~300.
+        return {"thinking_level": "low"}
     if m.startswith("gemini-3"):
         # "minimal" exists on the lite/smaller 3.x models and is rejected by
         # the full Flash ones; "low" is accepted by both, but costs tokens the
@@ -247,13 +253,16 @@ def _call_openai(
     return (getattr(resp, "output_text", None) or "").strip()
 
 
-def _chain() -> list[tuple[str, str, dict[str, Any]]]:
-    """``(provider, model, tuning)`` in the order they are tried."""
+def _chain(gemini_model: str | None = None) -> list[tuple[str, str, dict[str, Any]]]:
+    """``(provider, model, tuning)`` in the order they are tried.
+
+    ``gemini_model`` overrides GEMINI_MODEL for one caller (the chat runs on
+    GEMINI_CHAT_MODEL); the fallback vendor is the same for everyone.
+    """
     out: list[tuple[str, str, dict[str, Any]]] = []
     if settings.gemini_api_key:
-        out.append((
-            "gemini", settings.gemini_model, _gemini_tuning(settings.gemini_model),
-        ))
+        model = gemini_model or settings.gemini_model
+        out.append(("gemini", model, _gemini_tuning(model)))
     if settings.openai_api_key:
         out.append((
             "openai", settings.openai_model,
@@ -262,13 +271,15 @@ def _chain() -> list[tuple[str, str, dict[str, Any]]]:
     return out
 
 
-def _complete(system: str, prompt: str, max_tokens: int, tag: str) -> dict[str, Any] | None:
+def _complete(
+    system: str, prompt: str, max_tokens: int, tag: str, gemini_model: str | None = None,
+) -> dict[str, Any] | None:
     """Walk the chain. Returns ``{"text", "model"}``, or ``None`` if all failed.
 
     ``tag`` names the caller (video / photo / progress) so the logs say which
     report lost its coaching, not just that one did.
     """
-    chain = _chain()
+    chain = _chain(gemini_model)
     if not chain:
         logger.info("LLM_SKIP", reason="no_api_key", tag=tag)
         return None

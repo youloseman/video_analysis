@@ -36,9 +36,10 @@ more than the subscription brings in"):
 
 * **Questions a month** (CHAT_LIMITS) -- what the athlete sees: "12 of 50
   left". One call is ~5-9k tokens in (the report, the account, the last few
-  turns), a few hundred out: about $0.004 on Gemini 3.5 Flash-Lite.
+  turns), a few hundred out: about $0.006-0.011 on Gemini 3.8 Flash
+  (GEMINI_CHAT_MODEL), against $0.004 on 3.5 Flash-Lite.
 * **Dollars a month** (CHAT_BUDGET_USD) -- the backstop the athlete never
-  sees until it bites: a tenth of the plan's monthly price, priced per model
+  sees until it bites: about a tenth of the plan's monthly price, priced per model
   (MODEL_PRICES) from the tokens each answer used. It exists for the day the
   chain falls back to a dearer model, a model turns up its thinking, or the
   context grows: the question count alone would not notice any of them.
@@ -89,11 +90,13 @@ def chat_limit(tier: str | None) -> int:
     return CHAT_LIMITS.get(tier or "", 0)
 
 
-# What a month of answers may cost us, per plan: a tenth of its monthly price
+# What a month of answers may cost us, per plan: about a tenth of its monthly price
 # (Enthusiast $9, Full $13, Coach $39). Typical use spends a fraction of it.
 CHAT_BUDGET_USD: dict[str, float] = {
     TIER_ENTHUSIAST: 0.90,
-    TIER_FULL: 1.30,
+    # Full raised to $2 (15%) on 2026-12-08 with the move to 3.8 Flash: at
+    # the 2027 rate $1.30 ran out near 120 answers, under the 200 promised.
+    TIER_FULL: 2.00,
     TIER_COACH: 3.90,
     TIER_ADMIN: 5.00,
 }
@@ -102,7 +105,12 @@ CHAT_BUDGET_USD: dict[str, float] = {
 # list prices, 2026-11-22: Gemini 3.5 Flash-Lite 0.30 / 2.50 (aggregators
 # quoting ai.google.dev), gpt-5-mini 0.25 / 2.00. Anything unlisted is priced
 # like a large model, so a surprise model can only make the ceiling tighter.
+# 2026-12-08: 3.8 Flash at the 2027-01-01 rate aggregators quote (1.50 /
+# 7.50; 0.75 / 3.75 until then), Gemini 4 Carbon at 4 / 20 -- the dearer
+# figure on purpose, the official page was not reachable to confirm.
 MODEL_PRICES: tuple[tuple[str, float, float], ...] = (
+    ("gemini-3.8-flash", 1.50, 7.50),
+    ("gemini-4", 4.00, 20.00),
     ("gemini-3.5-flash-lite", 0.30, 2.50),
     ("gemini-2.5-flash-lite", 0.10, 0.40),
     ("gemini", 0.30, 2.50),
@@ -142,8 +150,11 @@ def projected_cost_usd(prompt: str) -> float:
     """What the next answer may cost at most: the prompt, a full-length
     answer, priced as the primary model or the dearer fallback, whichever is
     more."""
+    from app.core.config import settings
+
     t_in = estimate_tokens(SYSTEM) + estimate_tokens(prompt)
-    return max(cost_usd(m, t_in, ANSWER_MAX_TOKENS) for m, _i, _o in MODEL_PRICES[:4])
+    chain = (settings.gemini_chat_model, settings.openai_model)
+    return max(cost_usd(m, t_in, ANSWER_MAX_TOKENS) for m in chain)
 
 
 def answer_cost(m: ChatMessage) -> float:
@@ -610,9 +621,10 @@ def ask(prompt: str) -> dict[str, Any] | None:
 
     Sync: the SDKs are blocking. The route runs it in a thread.
     """
+    from app.core.config import settings
     from app.services.video_analysis.llm_recommendations import _complete
 
-    return _complete(SYSTEM, prompt, ANSWER_MAX_TOKENS, "chat")
+    return _complete(SYSTEM, prompt, ANSWER_MAX_TOKENS, "chat", gemini_model=settings.gemini_chat_model)
 
 
 # --------------------------------------------------------------------------

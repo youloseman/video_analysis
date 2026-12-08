@@ -58,6 +58,11 @@ class Settings:
     # recommendations are skipped gracefully and analysis still works.
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
+    # Report chat and Ask Flapp: an answer the athlete reads line by line and
+    # pays for. Bench 2026-12-08 on the real chat prompt: 3.5 Flash-Lite told a
+    # sore lower back to lengthen the reach; 3.8 Flash weighed reach against
+    # stack and answered in ~4-5 s. Coaching blurbs stay on GEMINI_MODEL.
+    gemini_chat_model: str = "gemini-3.8-flash"
     # Hard ceiling on a single Gemini request. Every LLM call is made from a
     # threadpool thread (the photo endpoint blocks the user on it outright), so
     # without this a hung request holds a worker slot until the socket gives up
@@ -365,6 +370,7 @@ def _load_settings() -> Settings:
         uploads_dir=Path(uploads_dir).resolve() if uploads_dir else Settings.uploads_dir,
         gemini_api_key=os.environ.get("GEMINI_API_KEY") or None,
         gemini_model=os.environ.get("GEMINI_MODEL") or Settings.gemini_model,
+        gemini_chat_model=os.environ.get("GEMINI_CHAT_MODEL") or Settings.gemini_chat_model,
         gemini_timeout_s=_float_env("GEMINI_TIMEOUT_S", Settings.gemini_timeout_s),
         openai_api_key=os.environ.get("OPENAI_API_KEY") or None,
         openai_model=os.environ.get("OPENAI_MODEL") or Settings.openai_model,

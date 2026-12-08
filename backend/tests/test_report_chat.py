@@ -397,13 +397,16 @@ def test_each_paid_plan_has_a_dollar_ceiling_under_its_price():
     from app.services.pricing import COACH_PLAN_MONTH
     price = {TIER_ENTHUSIAST: 9, TIER_FULL: 13, TIER_COACH: COACH_PLAN_MONTH / 100}
     for tier, monthly in price.items():
-        assert 0 < report_chat.chat_budget(tier) <= monthly * 0.1 + 1e-9
+        # A tenth of the price, Full a little more (Artur 2026-12-08, 3.8 Flash).
+        assert 0 < report_chat.chat_budget(tier) <= monthly * 0.16 + 1e-9
     assert report_chat.chat_budget(TIER_STARTER) == 0
 
 
 def test_a_question_is_cheap_and_an_unknown_model_is_priced_dear():
     prompt = "x" * 30_000      # ~8.6k tokens: a long report and a long thread
-    assert report_chat.projected_cost_usd(prompt) < 0.02
+    # Priced as GEMINI_CHAT_MODEL (3.8 Flash at its 2027 rate) since 2026-12-08:
+    # still well under 3 cents for the longest question.
+    assert report_chat.projected_cost_usd(prompt) < 0.03
     assert report_chat.model_price("some-new-model") == report_chat.UNKNOWN_MODEL_PRICE
     assert report_chat.cost_usd("gemini-3.5-flash-lite", 1_000_000, 0) == pytest.approx(0.30)
 

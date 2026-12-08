@@ -77,6 +77,10 @@ def _fakes(monkeypatch, gemini, openai):
         ("gemini-3.5-flash-lite", {"thinking_level": "minimal"}),
         ("gemini-3.8-flash", {"thinking_level": "low"}),
         ("gemini-2.5-flash", {"thinking_budget": 0}),
+        # 2026-12-08: Gemini 4 thinks through thinking_budget=0 and 400s on
+        # "minimal"; "low" is the knob that holds it.
+        ("gemini-4-carbon", {"thinking_level": "low"}),
+        ("gemini-4-hydrogen", {"thinking_level": "low"}),
     ],
 )
 def test_thinking_knob_matches_the_model_generation(model, expected):
@@ -242,3 +246,17 @@ def test_public_helpers_return_none_when_everything_fails(monkeypatch):
     assert llm.generate_recommendations("run", 88, "B", [], {}, {}) is None
     assert llm.generate_photo_recommendations("bike", {"score": {}}) is None
     assert llm.generate_progress_summary("run", {}, {}) is None
+
+
+def test_the_chat_can_run_on_its_own_gemini_model(monkeypatch):
+    """GEMINI_CHAT_MODEL swaps the Gemini model for one caller; the knob
+    follows that model and the fallback vendor stays the same."""
+    _configure(monkeypatch)
+    calls = _fakes(monkeypatch, "chat answer", "unused")
+
+    got = llm._complete("sys", "prompt", 100, tag="chat", gemini_model="gemini-3.8-flash")
+
+    assert got == {"text": "chat answer", "model": "gemini-3.8-flash"}
+    assert calls[0][1:3] == ("gemini-3.8-flash", {"thinking_level": "low"})
+    assert [m for _p, m, _t in llm._chain("gemini-3.8-flash")] == ["gemini-3.8-flash", "gpt-5-mini"]
+    assert [m for _p, m, _t in llm._chain()] == ["gemini-3.5-flash-lite", "gpt-5-mini"]

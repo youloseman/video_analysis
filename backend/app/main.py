@@ -2008,7 +2008,11 @@ def _coaching_health() -> dict[str, Any]:
         chain.append(settings.gemini_model)
     if settings.openai_api_key:
         chain.append(settings.openai_model)
+    chat = [settings.gemini_chat_model] if settings.gemini_api_key else []
+    if settings.openai_api_key:
+        chat.append(settings.openai_model)
     return {
+        "chat_chain": chat,
         # Model names, never keys: which model wrote a report is already
         # printed under the report itself.
         "chain": chain,
