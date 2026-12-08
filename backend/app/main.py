@@ -925,12 +925,16 @@ def with_hip_over_bb(result: dict[str, Any], block: dict[str, Any]) -> dict[str,
     return out
 
 
-async def _persist_hob(db: AsyncSession, user: User, job_id: str, block: dict[str, Any]) -> None:
+async def _persist_hob(db: AsyncSession, user: User, job_id: str, block: dict[str, Any],
+                       crank_length_mm: float | None = None) -> None:
     """Write a crank reading into the stored analysis, so it survives the
-    job store and shows on the saved report -- not only in this tab."""
+    job store and shows on the saved report -- not only in this tab. With
+    both wheel axles marked, the trunk and forearm are levelled on them there
+    too (axle_level.py)."""
     from sqlalchemy import select
 
     from app.models.analysis import Analysis
+    from app.services.video_analysis.biomechanics.axle_level import level_video_result
 
     rows = (await db.execute(
         select(Analysis).where(Analysis.user_id == user.id, Analysis.job_id == job_id)
@@ -938,7 +942,7 @@ async def _persist_hob(db: AsyncSession, user: User, job_id: str, block: dict[st
     for row in rows:
         if not row.result:
             continue
-        res = with_hip_over_bb(dict(row.result), block)
+        res = with_hip_over_bb(level_video_result(dict(row.result), block, crank_length_mm), block)
         res["bike_points"] = block.get("points")
         ssm = res.get("sport_specific_metrics")
         if isinstance(ssm, dict):
@@ -3351,7 +3355,14 @@ async def job_bike_points(
     # Onto the result the athlete's history copies (api/me._attach_result), and
     # beside the other bike readings so the coach prompt sees it next time.
     block["c_source"] = _clean_c_source(body.c_source)
-    updated = with_hip_over_bb(result, block)
+    # Both wheel axles marked: the trunk and forearm are read against them
+    # too, and the score, plan and aero card with them (axle_level.py). The
+    # crank length the plan was built with, not the one typed for this scale.
+    from app.services.video_analysis.biomechanics.axle_level import level_video_result
+
+    plan_crank = (job.get("params") or {}).get("crank_length_mm")
+    levelled = level_video_result(result, block, plan_crank)
+    updated = with_hip_over_bb(levelled, block)
     result.clear()
     result.update(updated)
     result["bike_points"] = block["points"]
@@ -3359,10 +3370,13 @@ async def job_bike_points(
     if isinstance(summary, dict):
         summary["hip_over_bb"] = block
     job["bike_points"] = block["points"]
-    await _persist_hob(db, user, job_id, block)
+    await _persist_hob(db, user, job_id, block, plan_crank)
     logger.info("HIP_OVER_BB", job_id=job_id, user_id=user.id, angle=block["angle_deg"],
-                ref=block["ref"], frames=n, restored=bool(job.get("restored")))
-    return {"job_id": job_id, "hip_over_bb": block}
+                ref=block["ref"], frames=n, restored=bool(job.get("restored")),
+                levelled=result.get("level"))
+    # The client draws the whole report again when the numbers moved.
+    return {"job_id": job_id, "hip_over_bb": block,
+            "level": result.get("level"), "relevelled": levelled is not result}
 
 
 @app.delete("/jobs/{job_id}/corrections", status_code=202)

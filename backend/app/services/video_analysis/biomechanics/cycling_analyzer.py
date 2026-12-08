@@ -259,6 +259,29 @@ def shown_cadence(rpm: float | None, strokes: int | None) -> int | None:
         return None
     return round(float(rpm))
 
+
+def trunk_issue(trunk_avg: float, reference: dict[str, Any], cycling_position: str | None) -> dict[str, Any] | None:
+    """The trunk's own line in the issue list, or None inside its margins.
+    Also read again when the trunk is levelled on the wheel axles
+    (axle_level.py)."""
+    opt_min, opt_max = reference["trunk_angle"]
+    label = get_position_label(cycling_position)
+    if trunk_avg < opt_min - 5:
+        return {
+            "type": "trunk_too_aggressive",
+            "severity": "info",
+            "value": f"{trunk_avg:.0f} deg",
+            "recommendation": f"Very aggressive trunk position ({trunk_avg:.0f} deg). May cause discomfort. Optimal for {label}: {opt_min}-{opt_max} deg.",
+        }
+    if trunk_avg > opt_max + 10:
+        return {
+            "type": "trunk_too_upright",
+            "severity": "info",
+            "value": f"{trunk_avg:.0f} deg",
+            "recommendation": f"Trunk is quite upright ({trunk_avg:.0f} deg). Less aerodynamic. Optimal for {label}: {opt_min}-{opt_max} deg.",
+        }
+    return None
+
 class CyclingAnalyzer(SportAnalyzer):
     """Analyzer for cycling bike fit technique."""
 
@@ -1147,21 +1170,8 @@ class CyclingAnalyzer(SportAnalyzer):
         # Trunk position (NaN-safe)
         trunk_vals = [v for v in self.trunk_angles if not np.isnan(v)]
         if trunk_vals:
-            trunk_avg = float(np.mean(trunk_vals))
-            opt_min, opt_max = self.reference["trunk_angle"]
-            if trunk_avg < opt_min - 5:
-                issues.append({
-                    "type": "trunk_too_aggressive",
-                    "severity": "info",
-                    "value": f"{trunk_avg:.0f} deg",
-                    "recommendation": f"Very aggressive trunk position ({trunk_avg:.0f} deg). May cause discomfort. Optimal for {get_position_label(self.cycling_position)}: {opt_min}-{opt_max} deg.",
-                })
-            elif trunk_avg > opt_max + 10:
-                issues.append({
-                    "type": "trunk_too_upright",
-                    "severity": "info",
-                    "value": f"{trunk_avg:.0f} deg",
-                    "recommendation": f"Trunk is quite upright ({trunk_avg:.0f} deg). Less aerodynamic. Optimal for {get_position_label(self.cycling_position)}: {opt_min}-{opt_max} deg.",
-                })
+            issue = trunk_issue(float(np.mean(trunk_vals)), self.reference, self.cycling_position)
+            if issue:
+                issues.append(issue)
 
         return issues

@@ -251,6 +251,25 @@ def recompute_photo(
     ) if joints else []
     apply_corrections([frame], joints, sport, image_plane_angles=True)
 
+    # Both wheel axles marked: the trunk and forearm are read against them
+    # (axle_level.py), measured off the same corrected pose as the crank.
+    level = None
+    if points and "FA" in points and "RA" in points:
+        from app.services.video_analysis.biomechanics.axle_level import (
+            MIN_TILT_DEG,
+            front_up_deg,
+        )
+        nl0 = frame["normalized_landmarks"]
+        hi, si = (23, 11) if side == "left" else (24, 12)
+        hip0, sh0 = (float(nl0[hi].x), float(nl0[hi].y)), (float(nl0[si].x), float(nl0[si].y))
+        if all(math.isfinite(v) for v in hip0):
+            level = front_up_deg(hip_over_bb(
+                hip0, points, aspect=(w / h) if h else 1.0,
+                shoulder=sh0 if all(math.isfinite(v) for v in sh0) else None,
+            ))
+            if level is not None and abs(level) < MIN_TILT_DEG:
+                level = None
+
     result = analyze_from_pose(
         image, frame["world_landmarks"], frame["normalized_landmarks"], side,
         warnings, sport,
@@ -260,7 +279,7 @@ def recompute_photo(
         cycling_position or baseline.get("cycling_position"),
         hide_angle_values=hide_angle_values, corrections=corrections,
         silhouette_top=silhouette_top, helmet_offsets=helmet_offsets,
-        contact_metrics=run,
+        contact_metrics=run, level_deg=level,
     )
     result["baseline"] = {
         "angles": baseline.get("angles"),

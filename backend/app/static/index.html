@@ -6163,6 +6163,15 @@ function hobSaddleHtml(t){
   return `<div class="hob-saddle"><p class="hob-lead"><b>Saddle tilt: ${esc(what)}</b> <span class="hint">±${t.plus_minus_deg}° · ${lvl}</span></p>
     <p>${esc(t.note||'')}</p><p class="hint">Nose to back along the top of the saddle. ${esc(t.source||'')}</p></div>`;
 }
+/* The trunk and forearm read against the marked wheel axles (axle_level.py):
+   what the camera read beside it, and what still shows the camera's numbers. */
+function hobLevelTxt(res){
+  const L=res&&res.level; if(!L||!L.frame) return '';
+  const now=res.angles?res.angles.trunk:(res.sport_specific_metrics||{}).trunk_angle_avg;
+  const cam=L.frame.trunk!=null?L.frame.trunk:L.frame.trunk_angle_avg;
+  if(now==null||cam==null) return '';
+  return ` The trunk and forearm are read against them too: trunk ${num(now,1)}°, where the camera read ${num(cam,1)}°.${res.angles?'':' The video and the kinogram keep the camera\'s numbers.'}`;
+}
 function renderHob(res, which, opts){
   opts=opts||{};
   const blk=$(which==='photo'?'#pHobBlock':which==='history'?'#hdHobBlock':'#hobBlock'),
@@ -6185,8 +6194,8 @@ function renderHob(res, which, opts){
   let body='';
   if(h){
     const gap=h.gap_pro_cm, ahead=h.gap_pro_deg>0, ref=h.ref==='axles'
-      ? `Levelled on the wheel axles: ${Math.abs(h.tilt_deg)>=0.5?`a ${Math.abs(h.tilt_deg)}° tilt of the picture taken out`:'the picture was level'}.`
-      : `Assumes the phone was level: 2° of tilt is about 3 cm. Mark both wheel axles to take it out.`;
+      ? `Levelled on the wheel axles: ${Math.abs(h.tilt_deg)>=0.5?`a ${Math.abs(h.tilt_deg)}° tilt of the picture taken out`:'the picture was level'}.${hobLevelTxt(res)}`
+      : `Assumes the phone was level: 2° of tilt is about 3 cm. Mark both wheel axles to take it out, from the trunk and forearm angles too.`;
     const scale=h.scale_source==='typical' ? 'Centimeters at a typical crank-to-hip distance (1.45 cm per degree); mark the pedal axle for your own.'
       : `Centimeters from your cranks (${h.crank_to_hip_cm} cm crank to hip${h.scale_source==='crank_default'?', 172.5 mm cranks assumed':''}).`;
     body=`<div class="hob-hero"><div class="hob-num">${h.angle_deg}<small>°</small></div>
@@ -7467,7 +7476,8 @@ async function applyBikePoints(){
     if(!r.ok){ vedStatus(j.detail||('Measurement failed (HTTP '+r.status+').'),true); return; }
     const res=ved.res; res.hip_over_bb=j.hip_over_bb; res.bike_points=j.hip_over_bb.points;
     if(res.sport_specific_metrics) res.sport_specific_metrics.hip_over_bb=j.hip_over_bb;
-    track('hip_over_bb_measured',{mode:ved.where==='history'?'history':'video',angle:j.hip_over_bb.angle_deg,ref:j.hip_over_bb.ref});
+    track('hip_over_bb_measured',{mode:ved.where==='history'?'history':'video',angle:j.hip_over_bb.angle_deg,ref:j.hip_over_bb.ref,levelled:!!j.level});
+    if(j.relevelled){ await hobRelevelled(); return; }
     if(ved.where==='history'){
       // The server has stored the reading on the analysis; redraw the block.
       vedClose(); renderHob(res,'history',{canMark:true});
@@ -7480,6 +7490,29 @@ async function applyBikePoints(){
     toast('Measured where you sit over the crank.');
     const hb=$('#hobBlock'); if(hb) hb.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});
   }catch(e){ ved.busy=false; vedStatus('Network error. Check your connection and try again.',true); }
+}
+/* The wheel axles levelled the trunk and forearm (axle_level.py): the score,
+   the plan and the aero card moved with them, so the whole report is drawn
+   again from the server, not only the crank block. */
+async function hobRelevelled(){
+  const where=ved.where, id=ved.job, e=state.histOpen;
+  vedClose();
+  try{
+    if(where==='history'&&e){
+      const r=await fetch(meUrl(e,'result'),{headers:authHeaders()}), j=r.ok?await r.json():null;
+      if(j&&j.result){
+        const fresh=entryFromResult(e.kind, j.result, e); fresh.access=e.access; fresh.sellable=e.sellable;
+        state.cloudHist=(state.cloudHist||[]).map(x=>x.id===fresh.id?fresh:x);
+        fetch('/me/analyses',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(fresh)}).catch(()=>{});
+        hobHist[e.id]={res:j.result, src:(hobHist[e.id]||{}).src||null};
+        renderHistoryDetail(fresh); renderHistList();
+      }
+    } else {
+      const r=await fetch(withJobToken('/jobs/'+id, id),{headers:authHeaders()}), j=r.ok?await r.json():null;
+      if(j&&j.result) render(j,{reuseHistId:state.videoHistId,recomputed:true});
+    }
+  }catch(err){ /* the reading is stored; the next open shows it */ }
+  toast('Measured. The trunk and forearm are now read against your wheel axles.');
 }
 async function resetVideoCorrections(){
   if(!state.jobId||ved.busy) return;

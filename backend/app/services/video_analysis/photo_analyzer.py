@@ -2917,8 +2917,14 @@ def analyze_from_pose(
     silhouette_top: list[float | None] | None = None,
     helmet_offsets: dict[int, tuple[float, float]] | None = None,
     contact_metrics: bool = False,
+    level_deg: float | None = None,
 ) -> dict[str, Any]:
     """The measuring half of :func:`analyze_photo`: angles, score, picture.
+
+    ``level_deg`` (bike): how far the bike's front sits above the picture's
+    horizontal, from the wheel axles the athlete marked
+    (axle_level.front_up_deg). The trunk and the forearm are read against the
+    axles instead of the frame edge; the joint angles do not depend on it.
 
     ``contact_metrics`` (running only): also apply the run "no score" rule
     and, on a frame at initial contact, measure overstride, shin angle and
@@ -3106,6 +3112,10 @@ def analyze_from_pose(
         else:
             forearm_tilt, _ = calculate_forearm_tilt_2d(pl, 14, 16)
         angles["forearm_tilt"] = _safe_round(forearm_tilt)
+        if level_deg:
+            frame_read = {"trunk": angles["trunk"], "forearm_tilt": angles["forearm_tilt"]}
+            angles["trunk"] = _safe_round(trunk - level_deg)
+            angles["forearm_tilt"] = _safe_round(forearm_tilt - level_deg)
 
         # Helmet above the top of the back, off the silhouette (head_silhouette.py).
         # It replaces the "Head position" score: ear below a line through the
@@ -3536,6 +3546,10 @@ def analyze_from_pose(
         # measurement for an automatic one.
         "corrections": list(corrections) if corrections else None,
     }
+    if sport == "bike" and level_deg:
+        # The camera's own reading beside the levelled one (axle_level.py).
+        response["level"] = {"ref": "axles", "front_up_deg": round(float(level_deg), 1),
+                             "frame": frame_read}
     if not withheld:
         # With every scored photo: what the score does not cover (PHOTO_LIMITS).
         response["photo_limits"] = photo_limits(sport)
