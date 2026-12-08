@@ -59,8 +59,8 @@ from app.models.user import (
     has_full,
 )
 from app.services import (
-    analytics, coach_brief, expert_review, guest, lifecycle, notify, plan_lapse, pricing, swim,
-    unlock_credit,
+    analytics, club_discount, coach_brief, expert_review, guest, lifecycle, notify, plan_lapse,
+    pricing, swim, unlock_credit,
 )
 from app.services.result_gating import ACCESS_FULL, access_for_stored
 from app.services.tier_grants import clear_grant
@@ -771,10 +771,23 @@ async def start_checkout(
     )
     if bump:
         line_items.append({"price": settings.stripe_price_expert_bump, "quantity": 1})
+    # A club member's 20% first year rides on the session, so nobody has to
+    # retype the club code (services/club_discount). The $4 credit keeps its
+    # place when both apply: Stripe takes one discount, and the page has
+    # already promised that one.
+    club_promo = (
+        await run_in_threadpool(club_discount.promotion_code_id, user.promo_code)
+        if is_subscription and not credited and user.promo_code else None
+    )
+    if credited:
+        discount: dict[str, Any] = {"discounts": [{"coupon": settings.stripe_coupon_unlock_credit}]}
+    elif club_promo:
+        discount = {"discounts": [{"promotion_code": club_promo}]}
+    else:
+        discount = {"allow_promotion_codes": True}
 
-    try:
-        session_obj = await run_in_threadpool(
-            stripe.checkout.Session.create,
+    def _session(discount: dict[str, Any]) -> Any:
+        return stripe.checkout.Session.create(
             mode="subscription" if is_subscription else "payment",
             customer=customer_id,
             client_reference_id=str(user.id),
@@ -785,10 +798,7 @@ async def start_checkout(
                          else f"{base}/app?checkout=success&plan={body.plan}"),
             cancel_url=(f"{base}{return_to}?order=cancelled" if return_to
                         else f"{base}/app?checkout=cancel"),
-            **(
-                {"discounts": [{"coupon": settings.stripe_coupon_unlock_credit}]}
-                if credited else {"allow_promotion_codes": True}
-            ),
+            **discount,
             metadata={
                 "user_id": str(user.id),
                 "plan": body.plan,
@@ -799,11 +809,30 @@ async def start_checkout(
                 "analysis_client_id": (body.analysis_client_id or "")[:64],
                 "review_bump": "1" if bump else "",
                 "member_price": "1" if member_price else "",
+                "club_promo": ((user.promo_code or "")
+                               if discount.get("discounts", [{}])[0].get("promotion_code") else ""),
             },
         )
+
+    try:
+        try:
+            session_obj = await run_in_threadpool(_session, discount)
+        except stripe.InvalidRequestError as e:
+            # Stripe can still refuse a club code it listed as active (first-
+            # order-only, a product it does not cover). The sale matters more
+            # than the discount: retry with the box, where the member can type it.
+            if not club_promo:
+                raise
+            logger.warning("CLUB_DISCOUNT_REFUSED", err=str(e), user_id=user.id,
+                           code=user.promo_code)
+            club_promo, discount = None, {"allow_promotion_codes": True}
+            session_obj = await run_in_threadpool(_session, discount)
     except stripe.StripeError as e:  # noqa: BLE001
         logger.warning("CHECKOUT_FAILED", err=str(e), user_id=user.id)
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "Could not start checkout.")
+    if club_promo:
+        logger.info("CHECKOUT_CLUB_DISCOUNT", user_id=user.id, plan=body.plan,
+                    code=user.promo_code, promotion_code=club_promo)
     if credited:
         logger.info(
             "CHECKOUT_UNLOCK_CREDITED", user_id=user.id, plan=body.plan,
