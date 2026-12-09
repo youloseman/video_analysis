@@ -60,7 +60,7 @@ from app.models.user import (
 )
 from app.services import (
     analytics, club_discount, coach_brief, expert_review, guest, lifecycle, notify, plan_lapse,
-    pricing, swim, unlock_credit,
+    pricing, season_pass, swim, unlock_credit,
 )
 from app.services.result_gating import ACCESS_FULL, access_for_stored
 from app.services.tier_grants import clear_grant
@@ -267,6 +267,7 @@ def tier_for_plan(plan: str) -> str | None:
         "full_yearly": "full",
         "coach_monthly": "coach",
         "coach_yearly": "coach",
+        season_pass.PLAN: "full",
     }.get(plan)
 
 
@@ -696,12 +697,23 @@ async def start_checkout(
         await _require_review_slot(db)
 
     _require_stripe()
+    # The season pass (services/season_pass) is Full monthly with the season
+    # paid up front. Not in plan_price_map: nobody picks it off the price
+    # list, only an account whose promo code opens it. Someone already paying
+    # falls through to the portal below, like any second subscription.
+    season = body.plan == season_pass.PLAN
+    if season and not has_live_subscription(user) and season_pass.offer(user, False) is None:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "The season pass isn't open on this account. It comes with a team "
+            "or club code, until the date on the offer.",
+        )
     # Two different failures were sharing one 400 and one internal-sounding
     # string, which the client puts straight in front of the customer.
-    if body.plan not in settings.plan_price_map:
+    if body.plan not in settings.plan_price_map and not season:
         # A plan key we do not sell. The caller is wrong; 400 is right.
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Unknown plan.")
-    price_id = settings.plan_price_map[body.plan]
+    price_id = settings.stripe_price_full_m if season else settings.plan_price_map[body.plan]
     # A Full subscriber buys a review at the member price (Artur, 2026-10-26:
     # what makes Full by the month worth more than Enthusiast). Same plan key,
     # same order and fulfilment; only the Stripe price differs.
@@ -756,12 +768,22 @@ async def start_checkout(
         await db.commit()
 
     line_items = [{"price": price_id, "quantity": 1}]
+    # The season itself: a one-time line on the first invoice, charged now,
+    # while the monthly price waits for the season's end (trial_end below).
+    season_data: dict[str, Any] = {}
+    if season:
+        line_items.append({"price": settings.stripe_price_season, "quantity": 1})
+        season_data = {"subscription_data": {
+            "trial_end": season_pass.trial_end(season_pass.season_end()),
+            "metadata": {"plan": season_pass.PLAN},
+        }}
     # A $4 report bought in the last week comes off the plan's first invoice
     # (services/unlock_credit). Stripe takes either a fixed discount or the
     # promotion-code box on a session, never both, so a credited session has
     # no box: the $4 is the larger of the two for anyone it applies to.
     credited = (
-        await unlock_credit.credited_unlock(db, user, _now_ms()) if is_subscription else None
+        await unlock_credit.credited_unlock(db, user, _now_ms())
+        if is_subscription and not season else None
     )
     # The order bump rides on the subscription's first invoice as a one-time
     # line; the webhook turns it into a review credit. Silently dropped when
@@ -777,10 +799,14 @@ async def start_checkout(
     # already promised that one.
     club_promo = (
         await run_in_threadpool(club_discount.promotion_code_id, user.promo_code)
-        if is_subscription and not credited and user.promo_code else None
+        if is_subscription and not season and not credited and user.promo_code else None
     )
-    if credited:
-        discount: dict[str, Any] = {"discounts": [{"coupon": settings.stripe_coupon_unlock_credit}]}
+    if season:
+        # Already the team price; a code on top would discount the months
+        # after the season too. No box.
+        discount: dict[str, Any] = {}
+    elif credited:
+        discount = {"discounts": [{"coupon": settings.stripe_coupon_unlock_credit}]}
     elif club_promo:
         discount = {"discounts": [{"promotion_code": club_promo}]}
     else:
@@ -799,6 +825,7 @@ async def start_checkout(
             cancel_url=(f"{base}{return_to}?order=cancelled" if return_to
                         else f"{base}/app?checkout=cancel"),
             **discount,
+            **season_data,
             metadata={
                 "user_id": str(user.id),
                 "plan": body.plan,

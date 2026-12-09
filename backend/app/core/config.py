@@ -171,6 +171,14 @@ class Settings:
     # products. Unset, nothing is credited and nothing is promised.
     stripe_coupon_unlock_credit: str | None = None
     unlock_credit_window_days: int = 7
+    # The season pass (services/season_pass): a one-time price paid now for
+    # Full until the season ends, then Full monthly by itself. Opened only by
+    # the promo codes listed in SEASON_CODES (a coach's team, his club), sold
+    # until season_sale_until. Unset price, nothing is offered.
+    stripe_price_season: str | None = None
+    season_codes: str = ""
+    season_until: str = "2027-04-30"
+    season_sale_until: str = "2027-02-15"
 
     # Expert Reviews accepted per rolling week. The deliverable is ~40 minutes
     # of one person's attention, so this is the only product here whose supply
@@ -411,6 +419,10 @@ def _load_settings() -> Settings:
         stripe_price_expert_bump=os.environ.get("STRIPE_PRICE_EXPERT_BUMP") or None,
         stripe_price_expert_member=os.environ.get("STRIPE_PRICE_EXPERT_MEMBER") or None,
         stripe_coupon_unlock_credit=os.environ.get("STRIPE_COUPON_UNLOCK_CREDIT") or None,
+        stripe_price_season=os.environ.get("STRIPE_PRICE_SEASON") or None,
+        season_codes=os.environ.get("SEASON_CODES") or "",
+        season_until=os.environ.get("SEASON_UNTIL") or Settings.season_until,
+        season_sale_until=os.environ.get("SEASON_SALE_UNTIL") or Settings.season_sale_until,
         unlock_credit_window_days=_int_env(
             "UNLOCK_CREDIT_WINDOW_DAYS", Settings.unlock_credit_window_days,
         ),

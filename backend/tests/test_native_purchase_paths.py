@@ -42,6 +42,8 @@ PURCHASE_SURFACES = {
     "#whatSwim": 'id="whatSwim"',
     "#dashSwim": 'id="dashSwim"',
     # Anything else wired inline to a purchase function.
+    # The season pass offer (services/season_pass) that a team or club code opens.
+    ".season-offer": "season-offer",
     '[onclick*="startCheckout"]': "startCheckout(",
     '[onclick*="openPricing"]': "openPricing()",
     '[onclick*="openUpgrade"]': "openUpgrade",
@@ -82,7 +84,7 @@ def test_every_checkout_call_site_has_a_known_container(spa):
     attribute is not on the list is a new surface, and the answer is to add
     it, not to loosen this."""
     known = ("tier-cta", "cta-row", "solo-buy", "no-cta", "btn-unlock",
-             "data-notesbuy", "data-recheck", "navPricing", "onclick=\"startCheckout")
+             "data-notesbuy", "data-recheck", "navPricing", "season-offer", "onclick=\"startCheckout")
     for i, line in enumerate(spa.splitlines(), 1):
         if "startCheckout('" not in line or "function startCheckout" in line:
             continue

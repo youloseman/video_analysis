@@ -131,6 +131,8 @@
     // The re-check (the review again at a lower price, offered after delivered
     // notes or a review) -- a purchase, so it goes the way of the card above.
     '.flapp-native .recheck-offer',
+    // The season pass a team or club code opens: one payment, then a plan.
+    '.flapp-native .season-offer',
     // The swim review is the same coach's paid review, so its entry points
     // go: the tile on the analyze form (it printed "from $12" once the API
     // answered the Android origin) and the dashboard announcement. A

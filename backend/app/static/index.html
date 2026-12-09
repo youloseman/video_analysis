@@ -11216,7 +11216,7 @@ async function handleCheckoutReturn(){
     await refreshAuth();
     if(auth && auth.tier && auth.tier!=='starter'){
       toast(`You’re on ${TIER_NAMES[auth.tier]||auth.tier}. Enjoy the full analysis!`);
-      renderPricing(); return;
+      renderPricing(); renderPromoBanner(); return;
     }
     await new Promise(r=>setTimeout(r,1500));
   }
@@ -13943,7 +13943,7 @@ async function submitAuth(e){
       mode==='register' ? {pending_analysis: !!state.pendingAnalyze, marketing_opt_in: marketing}
                         : {pending_analysis: !!state.pendingAnalyze});
     // Login carries no consent flags; ask the server so the Account switch is right.
-    if(mode!=='register') fetch('/auth/me',{headers:authHeaders()}).then(r=>r.ok?r.json():null).then(u=>{ if(u&&auth){ auth.marketing_opt_in=!!u.marketing_opt_in; auth.research_opt_in=!!u.research_opt_in; auth.preview=u.preview||null; syncPreframe(); } }).catch(()=>{});
+    if(mode!=='register') fetch('/auth/me',{headers:authHeaders()}).then(r=>r.ok?r.json():null).then(u=>{ if(u&&auth){ auth.marketing_opt_in=!!u.marketing_opt_in; auth.research_opt_in=!!u.research_opt_in; auth.preview=u.preview||null; syncPreframe(); auth.season_offer=u.season_offer||null; renderPromoBanner(); } }).catch(()=>{});
     renderAuth(); closeAuth(); renderPromoBanner();
     // A coach signing in on the bare Analyze screen goes to the Squad, the
     // same first screen a returning coach gets; anyone with a clip in stays.
@@ -14025,19 +14025,38 @@ async function applyPendingPromo(){
     const j=await r.json().catch(()=>({}));
     promoForget();
     if(!r.ok){ toast(j.detail||'That code could not be used.',{duration:6000}); return; }
-    auth.unlock_credits=j.unlock_credits; renderAuth();
-    track('promo_applied',{code:j.code,added:j.added});
-    toast(`Code ${j.code}: ${j.added} free full reports added. Run an analysis and tap Unlock. It's on us.`,{duration:8000});
+    auth.unlock_credits=j.unlock_credits; auth.season_offer=j.season_offer||null; renderAuth(); renderPromoBanner();
+    track('promo_applied',{code:j.code,added:j.added,season:!!j.season_offer});
+    if(j.added>0) toast(`Code ${j.code}: ${j.added} free full reports added. Run an analysis and tap Unlock. It's on us.`,{duration:8000});
+    else toast(`Code ${j.code} is on your account.`,{duration:5000});
   }catch(e){ /* keep it for the next load */ }
 }
 /* A visitor who came by a promo link sees what it gives before being asked
    for anything: the app stays open to look around, the banner says what the
    code is worth, and one button signs up when they are ready. */
 let promoInfo=null;
+/* The season pass (services/season_pass): a team or club code that opens it
+   says what it is, before sign-up and after. One payment for Full to the
+   season's end, then Full monthly, said in full before Stripe opens. */
+function seasonDay(iso, plusDays){
+  const d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()+(plusDays||0));
+  return d.toLocaleDateString('en-US',{month:'long',day:'numeric'});
+}
+function seasonTerms(s){
+  return `Full through ${esc(seasonDay(s.until))} for ${esc(money(s.price))}, paid once. From ${esc(seasonDay(s.until,1))} it carries on as Full at ${esc(money(s.then))} a month, cancel anytime in Account.`;
+}
 async function renderPromoBanner(){
   const el=$('#promoBanner'); if(!el) return;
   const code=promoPending();
-  if(auth||!code){ el.classList.add('hidden'); el.innerHTML=''; return; }
+  if(auth){
+    const s=auth.season_offer;
+    if(!s||code||document.documentElement.classList.contains('flapp-native')){ el.classList.add('hidden'); el.innerHTML=''; return; }
+    el.innerHTML=`<div class="banner ok season-offer u-mt-0 u-mb-4 u-items-center u-wrap"><svg class="ic u-mt-0" aria-hidden="true"><use href="#i-tag"/></svg>
+      <span class="banner-text"><b>Season pass with ${esc(s.code)}:</b> ${seasonTerms(s)} Open until ${esc(seasonDay(s.sale_until))}.</span>
+      <button class="btn btn-primary btn-sm" type="button" onclick="track('season_pass_clicked',{code:${esc(JSON.stringify(s.code))}});startCheckout('full_season')">Start the season</button></div>`;
+    el.classList.remove('hidden'); return;
+  }
+  if(!code){ el.classList.add('hidden'); el.innerHTML=''; return; }
   if(!promoInfo||promoInfo.code!==code){
     try{
       const r=await fetch('/me/promo/'+encodeURIComponent(code)); const j=await r.json().catch(()=>({}));
@@ -14049,7 +14068,11 @@ async function renderPromoBanner(){
     promoForget();
   }else{
     const until=new Date(promoInfo.until+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric'});
-    el.innerHTML=`<div class="banner ok u-mt-0 u-mb-4 u-items-center u-wrap"><svg class="ic u-mt-0" aria-hidden="true"><use href="#i-tag"/></svg>
+    const s=promoInfo.season;
+    el.innerHTML=s?`<div class="banner ok season-offer u-mt-0 u-mb-4 u-items-center u-wrap"><svg class="ic u-mt-0" aria-hidden="true"><use href="#i-tag"/></svg>
+      <span class="banner-text"><b>Season pass with ${esc(s.code)}:</b> ${seasonTerms(s)}${promoInfo.credits>0?` Plus ${promoInfo.credits} full reports free to start.`:''} Create a free account first, then start the season. Open until ${esc(seasonDay(s.sale_until))}.</span>
+      <button class="btn btn-primary btn-sm" type="button" onclick="openAuth('register')">Create free account</button></div>`
+    :`<div class="banner ok u-mt-0 u-mb-4 u-items-center u-wrap"><svg class="ic u-mt-0" aria-hidden="true"><use href="#i-tag"/></svg>
       <span class="banner-text"><b>Code ${esc(promoInfo.code)}: ${promoInfo.credits} full reports free.</b> Look around first, or <a href="/examples">see real reports</a>. When you're ready, create a free account and they're added to it. Sign up by ${esc(until)}.</span>
       <button class="btn btn-primary btn-sm" type="button" onclick="openAuth('register')">Create free account</button></div>`;
   }
@@ -14078,7 +14101,8 @@ async function checkAuth(){
   // 30-day token means 30 days of events filed under an anonymous visitor.
   trackIdentify();
   renderAuth();
-  if(auth) applyPendingPromo(); else renderPromoBanner();
+  if(auth) applyPendingPromo();
+  renderPromoBanner();
   if(auth){
     // A coach's home draws from linked athletes' histories too (loadSignedIn).
     await loadSignedIn();

@@ -82,7 +82,14 @@ async def promo_info(code: str) -> dict[str, Any]:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(e))
     from app.services.promo import codes
 
-    return {"code": key, "credits": credits, "until": codes()[key]["until"].isoformat()}
+    from app.services import season_pass
+
+    return {
+        "code": key, "credits": credits, "until": codes()[key]["until"].isoformat(),
+        # A team or club code that also opens the season pass says so before
+        # sign-up: it is what the coach's post promised.
+        "season": season_pass.describe(key) if season_pass.on_sale(key) else None,
+    }
 
 
 @router.post("/promo")
@@ -104,7 +111,13 @@ async def redeem_promo(
     await db.commit()
     logger.info("PROMO_REDEEMED", user_id=user.id, code=code, credits=credits)
     analytics.capture_bg(analytics.person_id(user), "promo_redeemed", {"code": code, "credits": credits})
-    return {"code": code, "added": credits, "unlock_credits": user.unlock_credits}
+    from app.api.billing import has_live_subscription
+    from app.services import season_pass
+
+    return {
+        "code": code, "added": credits, "unlock_credits": user.unlock_credits,
+        "season_offer": season_pass.offer(user, has_live_subscription(user)),
+    }
 
 
 def _now_ms() -> int:
