@@ -14,6 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from app.services.video_analysis.biomechanics import run_changes
 from app.services.video_analysis.biomechanics.sport_configs import (
     CADENCE_TYPICAL,
     ELBOW_TYPICAL,
@@ -422,6 +423,11 @@ class RunningDiagnosis:
     weeks_to_improvement: int | None
     linked_to: str | None = None
     academy_slug: str | None = None
+    # From where to where ({metric, from, to, unit}); set by run_changes.rank.
+    size: dict[str, Any] | None = None
+    # The readings behind a grouped change (landing), in words, and their keys.
+    evidence: list[str] = field(default_factory=list)
+    members: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -435,7 +441,12 @@ class RunningActionPlan:
     diagnostics: list[RunningDiagnosis] = field(default_factory=list)
     good_metrics: list[dict[str, Any]] = field(default_factory=list)
     top_priorities: list[RunningDiagnosis] = field(default_factory=list)
+    # Every change with a drill, in the order of importance (run_changes).
+    # top_priorities is its first three.
+    changes: list[RunningDiagnosis] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    # Set when the score was withheld: only these metrics were used.
+    trusted: list[str] | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -444,14 +455,20 @@ class RunningActionPlan:
 def build_running_action_plan(
     analysis_result: dict[str, Any],
     athlete_level: str | None = None,
+    trusted: frozenset[str] | None = None,
 ) -> RunningActionPlan:
     """Build a deterministic running action plan from analyzer output.
 
     ``analysis_result`` should contain:
       - ``score`` (int, 0-100)
       - ``summary`` dict with keys from RunningAnalyzer.compute_summary()
+
+    ``trusted`` limits the plan to those metrics (a withheld score, see
+    run_changes.trusted_for); None uses everything.
     """
     plan = RunningActionPlan()
+    if trusted is not None:
+        plan.trusted = sorted(trusted)
 
     score = analysis_result.get("score", 0) or 0
     plan.overall_score = score
@@ -467,6 +484,8 @@ def build_running_action_plan(
     summary = analysis_result.get("summary", {})
 
     for metric in RUNNING_DIAGNOSIS_ORDER:
+        if trusted is not None and metric not in trusted:
+            continue
         diagnosis = _diagnose_metric(metric, summary, plan.athlete_level)
         if diagnosis is None:
             continue
@@ -498,7 +517,7 @@ def build_running_action_plan(
     # "correct" strike, but heel-first is the one that pairs with overstride
     # and braking, and the one a cue can shift). Missing = not diagnosed.
     foot_strike = summary.get("foot_strike")
-    if foot_strike == "heel":
+    if foot_strike == "heel" and (trusted is None or "foot_strike" in trusted):
         drill = RUNNING_DRILLS["foot_strike_heel"]
         plan.diagnostics.append(RunningDiagnosis(
             metric_name="foot_strike",
@@ -517,16 +536,12 @@ def build_running_action_plan(
     # Apply kinematic chain links
     _apply_kinematic_links(plan)
 
-    # Top 3 priorities -- most severe first, then by diagnosis order. Foot strike
-    # stays a diagnosis but never leads: it is estimated, not graded, and the app
-    # shows it with no verdict. As a priority it told a runner scoring 94 that
-    # the first thing to fix was the way most distance runners land.
-    severity_order = {"critical": 0, "significant": 1, "minor": 2}
-    sorted_issues = sorted(
-        (d for d in plan.diagnostics if d.metric_name != "foot_strike"),
-        key=lambda d: severity_order.get(d.severity, 3),
-    )
-    plan.top_priorities = sorted_issues[:3]
+    # Every change, in the order of importance -- not by how far a reading is
+    # outside its band, which led with heel flicks and the arms (run_changes).
+    # Foot strike never stands alone: it is estimated, not graded, and counts
+    # only inside the landing change.
+    plan.changes = run_changes.rank(plan.diagnostics, summary, trusted)
+    plan.top_priorities = plan.changes[:3]
 
     # Medical warnings. The cadence one takes the same time-base bar as the
     # diagnosis above: an injury-risk claim is the last place for a guessed
@@ -554,6 +569,7 @@ def build_running_action_plan(
 # Metric labels
 # ---------------------------------------------------------------------------
 _METRIC_LABELS: dict[str, str] = {
+    "landing": run_changes.LANDING_LABEL,
     "cadence": "Cadence",
     "overstride": "Overstride",
     "foot_strike": "Foot Strike",
@@ -799,10 +815,35 @@ def running_action_plan_to_json(plan: RunningActionPlan) -> dict[str, Any]:
                 "cue": d.coaching_cue,
                 "weeks": d.weeks_to_improvement,
                 "academy_slug": d.academy_slug,
+                "size": d.size,
+                "evidence": d.evidence,
             }
             for i, d in enumerate(plan.top_priorities)
         ],
+        "changes": [_change_json(i, d) for i, d in enumerate(plan.changes)],
+        "trusted": plan.trusted,
         "warnings": plan.warnings,
+    }
+
+
+def _change_json(i: int, d: RunningDiagnosis) -> dict[str, Any]:
+    """One change, ranked: what and how much (free once gated) first, then the
+    drill and how to check it."""
+    return {
+        "rank": i + 1,
+        "key": d.metric_name,
+        "label": _METRIC_LABELS.get(d.metric_name, d.metric_name),
+        "what": d.problem_description,
+        "size": d.size,
+        "evidence": d.evidence,
+        "members": d.members,
+        "fields": list(run_changes.CHANGE_FIELDS.get(d.metric_name, ())),
+        "severity": d.severity,
+        "drill": d.drill_name,
+        "instruction": d.drill_instruction,
+        "cue": d.coaching_cue,
+        "weeks": d.weeks_to_improvement,
+        "academy_slug": d.academy_slug,
     }
 
 
@@ -829,7 +870,8 @@ def running_action_plan_fallback_report(plan: RunningActionPlan) -> str:
 
     # Areas to Improve
     lines.append("## Areas to Improve")
-    issues = [d for d in plan.diagnostics if d.severity != "optimal"]
+    # The same changes, in the same order, as the plan cards and the coach.
+    issues = plan.changes
     if issues:
         for d in issues[:4]:
             label = _METRIC_LABELS.get(d.metric_name, d.metric_name)

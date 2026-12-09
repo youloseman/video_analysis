@@ -74,7 +74,10 @@ def test_a_real_fault_still_leads_beside_a_heel_strike():
     plan = build_running_action_plan({"score": 60, "summary": {
         "cadence_spm": 150.0, "vertical_oscillation_m": 0.08, "trunk_lean_avg": 6.0,
         "knee_max": 168.0, "knee_min": 90.0, "elbow_angle_avg": 90.0, "foot_strike": "heel"}})
-    assert plan.top_priorities[0].metric_name == "cadence"
+    # The cadence fault leads as the landing change (run_changes), which the
+    # heel strike now backs rather than stands beside.
+    assert plan.top_priorities[0].metric_name == "landing"
+    assert plan.top_priorities[0].members[0] == "cadence"
 
 
 # --- one verdict per row (the app's range table, report_pdf.metrics_table)

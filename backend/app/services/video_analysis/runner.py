@@ -2018,6 +2018,27 @@ def analyze_from_frames(
         sport_type, cycling_position if is_bike else None, summary, scoring, score_withheld,
     )
 
+    # Structured training plan (running only, deterministic -- no LLM): every
+    # change, in the order of importance (run_changes), each with a drill. Built
+    # before the coach writes so the prose follows the same order rather than
+    # picking its own, and limited to the readings a withheld score still
+    # trusts. Wrapped so a builder error never kills the result.
+    training_plan = None
+    if sport_type == "run":
+        try:
+            from app.services.video_analysis.biomechanics.run_changes import trusted_for
+            from app.services.video_analysis.biomechanics.running_action_plan_builder import (
+                build_running_action_plan,
+                running_action_plan_to_json,
+            )
+            plan = build_running_action_plan({
+                "score": scoring.get("overall_score") or 0,
+                "summary": summary,
+            }, trusted=trusted_for(score_withheld))
+            training_plan = running_action_plan_to_json(plan)
+        except Exception as e:  # noqa: BLE001
+            logger.warning("TRAINING_PLAN_FAILED", err=str(e))
+
     ai_recommendations = None
     if recommendations:
         _report(progress, "coach", None)
@@ -2038,27 +2059,8 @@ def analyze_from_frames(
             fit_plan=fit_plan,
             focus=focus,
             next_steps=next_steps,
+            run_plan=training_plan,
         )
-
-    # Step 8: structured training plan (running only, deterministic -- no LLM).
-    # Maps detected issues to concrete corrective drills (with cue, weeks, and
-    # an optional Academy link) so the result carries an actionable "what to do
-    # next" plan, not just prose. Wrapped so a builder error never kills the
-    # result.
-    training_plan = None
-    if sport_type == "run":
-        try:
-            from app.services.video_analysis.biomechanics.running_action_plan_builder import (
-                build_running_action_plan,
-                running_action_plan_to_json,
-            )
-            plan = build_running_action_plan({
-                "score": scoring.get("overall_score") or 0,
-                "summary": summary,
-            })
-            training_plan = running_action_plan_to_json(plan)
-        except Exception as e:  # noqa: BLE001
-            logger.warning("TRAINING_PLAN_FAILED", err=str(e))
 
     overlay_pending = False
     if overlay_render is not None and overlay_done is not None:

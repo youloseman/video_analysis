@@ -834,9 +834,25 @@ def _edge_side(field: str, value: float, lo: float, hi: float,
     return side
 
 
+def _run_changes(run_plan: dict | None) -> list[dict]:
+    """The runner's changes, ranked by importance (run_changes.rank)."""
+    return [c for c in (run_plan or {}).get("changes") or [] if isinstance(c, dict)]
+
+
+def _run_change_line(c: dict, numbered: bool = True) -> str:
+    """One ranked change as the coach is told it: what, how much, the drill."""
+    size = c.get("size") or {}
+    target = (f" Target: {size.get('from')} -> {size.get('to')} {size.get('unit') or ''}".rstrip() + "."
+              if size.get("to") is not None else "")
+    drill = f" Drill: {c['drill']}." if c.get("drill") else ""
+    head = f"{c.get('rank')}. " if numbered else ""
+    return f"{head}{c.get('label')}: {c.get('what') or ''}.{target}{drill}"
+
+
 def _materiality_block(
     sport_type: str, position: str | None, summary: dict,
     next_steps: list[dict] | None = None,
+    run_plan: dict | None = None,
 ) -> str:
     """Which measurements are allowed to become a "Fix first" item.
 
@@ -852,11 +868,18 @@ def _materiality_block(
     is stated, not hoped for.
     """
     statuses = _metric_statuses(sport_type, position, summary)
+    # A runner's changes are already ranked by importance, landing first; the
+    # coach follows that order instead of picking by how red a row is. Rows a
+    # change already stands for are not listed again beside it.
+    changes = _run_changes(run_plan) if sport_type == "run" else []
+    covered = {f for c in changes for f in c.get("fields") or []}
     material, borderline, edges = [], [], []
     for field, (status, value, lo, hi) in statuses.items():
         label = _METRIC_LABELS.get(field, field.replace("_", " "))
         shown = f"{label} ({value:.1f}, band {lo}-{hi})"
         if status == "bad":
+            if field in covered:
+                continue
             material.append(shown)
         elif status == "warn":
             borderline.append(shown)
@@ -885,7 +908,17 @@ def _materiality_block(
             borderline.append(shown)
 
     lines: list[str] = []
-    if material:
+    if changes:
+        lines.append(
+            "MATERIAL PROBLEMS, ranked by importance for running. **Fix first** "
+            "takes them in THIS order, up to three: do not reorder them, do not "
+            "lead with another reading, keep each one's target number and drill, "
+            "and **Nothing to fix** is forbidden:\n"
+            + "\n".join(_run_change_line(c) for c in changes)
+        )
+        if material:
+            lines.append("Also outside its band (after the list above): " + "; ".join(material))
+    elif material:
         lines.append(
             "MATERIAL PROBLEMS (only these, plus any rule-based issue listed "
             "below, may appear in Fix first): " + "; ".join(material)
@@ -1096,7 +1129,8 @@ def split_glued_bullets(text: str) -> str:
 
 
 def _coach(prompt: str, concerns: list[dict[str, Any]], tag: str,
-           gaps: list[dict[str, Any]] = (), road: bool = False) -> dict[str, Any] | None:
+           gaps: list[dict[str, Any]] = (), road: bool = False,
+           must_fix: list[str] = ()) -> dict[str, Any] | None:
     """Write the report, refuse "Nothing to fix" over a red row, add the checklist.
 
     The prompt forbids it; the first paid order showed a prompt is not enough
@@ -1106,6 +1140,9 @@ def _coach(prompt: str, concerns: list[dict[str, Any]], tag: str,
 
     ``road`` holds the report to the same standard on aero kit: a retry, then
     the sentences naming it are cut.
+
+    ``must_fix`` is a runner's ranked changes, one line each: the same refusal
+    holds over them, and the last resort writes them as the section.
     """
     got = _complete(SYSTEM_PROMPT, prompt, 1200, tag=tag)
     if not got:
@@ -1114,10 +1151,10 @@ def _coach(prompt: str, concerns: list[dict[str, Any]], tag: str,
     if road:
         concerns = concern_hints.for_road(concerns)
     material = [c for c in concerns if c["material"]]
-    if material and concern_hints.NOTHING_TO_FIX.search(text):
+    if (material or must_fix) and concern_hints.NOTHING_TO_FIX.search(text):
         logger.warning("coach_nothing_to_fix_over_material", tag=tag, model=model,
-                       material=[c["field"] for c in material])
-        names = "; ".join(c["label"] for c in material)
+                       material=[c["field"] for c in material], changes=len(must_fix))
+        names = "; ".join([c["label"] for c in material] + list(must_fix))
         again = _complete(SYSTEM_PROMPT, (
             f"{prompt}\n\nYOUR PREVIOUS DRAFT WAS REJECTED: it used **Nothing to "
             f"fix** although these measurements are clearly outside their bands: "
@@ -1128,6 +1165,8 @@ def _coach(prompt: str, concerns: list[dict[str, Any]], tag: str,
         ), 1200, tag=tag)
         if again and not concern_hints.NOTHING_TO_FIX.search(again["text"]):
             text, model = split_glued_bullets(again["text"]), again["model"]
+        elif must_fix:
+            text = concern_hints.replace_nothing_to_fix_with(text, must_fix[:3])
         else:
             text = concern_hints.replace_nothing_to_fix(text, concerns)
     if road and _AERO_KIT_RE.search(text):
@@ -1223,6 +1262,7 @@ def _build_prompt(
     issues: list[dict], angle_stats: dict, summary: dict,
     fit_plan: dict | None = None, focus: str | None = None,
     next_steps: list[dict] | None = None,
+    run_plan: dict | None = None,
 ) -> str:
     data = build_metrics_block(
         sport_type, score, grade, position, issues, angle_stats, summary,
@@ -1253,7 +1293,7 @@ def _build_prompt(
         )
     fit = _fit_plan_block(fit_plan)
     asked = _focus_block(focus)
-    material = _materiality_block(sport_type, position, summary, next_steps)
+    material = _materiality_block(sport_type, position, summary, next_steps, run_plan)
     kit = _road_kit_note(position) if sport_type == "bike" else ""
     return (
         f"{data}{caveat}\n\n{material}\n\n{_issues_block(issues)}"
@@ -1275,21 +1315,27 @@ def generate_recommendations(
     fit_plan: dict[str, Any] | None = None,
     focus: str | None = None,
     next_steps: list[dict[str, Any]] | None = None,
+    run_plan: dict[str, Any] | None = None,
 ) -> dict[str, Any] | None:
-    """Return ``{"report": markdown, "model": name}`` or ``None`` (graceful)."""
+    """Return ``{"report": markdown, "model": name}`` or ``None`` (graceful).
+
+    ``run_plan`` is a runner's training plan (running_action_plan_to_json): its
+    ranked changes are the material problems, in their order."""
     from app.services.video_analysis.biomechanics.kona_field import pro_gaps
 
     prompt = _build_prompt(
         sport_type, technique_score, letter_grade, cycling_position,
         detected_issues or [], angle_statistics or {}, sport_specific_metrics or {},
-        fit_plan, focus, next_steps,
+        fit_plan, focus, next_steps, run_plan,
     )
     concerns = _video_concerns(
         sport_type, cycling_position, sport_specific_metrics or {},
     )
     gaps = pro_gaps(cycling_position, sport_specific_metrics or {}) if sport_type == "bike" else []
     road = sport_type == "bike" and bool(_road_kit_note(cycling_position))
-    return _coach(prompt, concerns, tag="video", gaps=gaps, road=road)
+    must_fix = ([_run_change_line(c, numbered=False) for c in _run_changes(run_plan)]
+                if sport_type == "run" else [])
+    return _coach(prompt, concerns, tag="video", gaps=gaps, road=road, must_fix=must_fix)
 
 
 PROGRESS_SYSTEM_PROMPT = (

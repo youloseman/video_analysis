@@ -407,6 +407,13 @@ def replace_nothing_to_fix(report: str, concerns: list[dict[str, Any]]) -> str:
     return _NOTHING_SECTION.sub(lambda _m: fix, report, count=1)
 
 
+def replace_nothing_to_fix_with(report: str, lines: list[str]) -> str:
+    """The same last resort, from lines already written (a runner's ranked
+    changes): the section becomes them, in their order."""
+    fix = "**Fix first**\n" + "\n".join(f"- {line}" for line in lines)
+    return _NOTHING_SECTION.sub(lambda _m: fix, report, count=1)
+
+
 _NEXT_SESSION_SECTION = re.compile(
     r"\n\s*\*\*\s*Next session\s*\*\*:?\s*(?P<body>[\s\S]*?)(?=\n\s*\*\*[^*\n]+\*\*|\Z)", re.I,
 )
