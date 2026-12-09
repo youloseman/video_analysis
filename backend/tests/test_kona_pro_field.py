@@ -57,7 +57,7 @@ def test_the_helmet_reference_is_the_same_field():
     )
     h = KF.KONA_PRO_FIELD["helmet_above_back"]
     assert KONA_PRO_MEDIAN == h["median"]
-    assert KONA_PRO_RANGE == (round(h["lo"]), round(h["hi"]))
+    assert KONA_PRO_RANGE == (int(h["lo"] + 0.5), int(h["hi"] + 0.5))  # half up, as printed
 
 
 # --- served on aero positions only ----------------------------------------
@@ -85,7 +85,7 @@ def test_the_coach_is_told_the_field_and_that_it_is_not_a_band():
     summary = {"trunk_angle_avg": 24.0, "elbow_angle_avg": 90.0, "shoulder_angle_avg": 88.0}
     tri = _build_prompt("bike", 80, "B", "triathlon", [], {}, summary)
     assert "Kona 2026 pro field (n=32" in tri and "not a band" in tri
-    assert "trunk angle 20°" in tri and "forearm tilt 26°" in tri
+    assert "trunk angle 20°" in tri and "forearm tilt 25°" in tri
     road = _build_prompt("bike", 80, "B", "road_hoods", [], {}, summary)
     assert "Kona 2026 pro field" not in road
     res = {"score": {"overall_score": 80, "grade": "B"}, "cycling_position": "tt_aero",

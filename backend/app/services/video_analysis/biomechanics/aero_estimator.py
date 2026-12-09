@@ -269,8 +269,12 @@ def time_saved(drag_reduction: float, speed_kmh: float, distance_km: float) -> d
 # of head heights is what would replace it with a curve. Artur, 2026-10-16:
 # "head +30 %, drop it to +10 % -- how much is that over 90 km?"
 HEAD_PCT_UP_VS_DOWN = (4.6, 6.4)
+# The interpolation's span stays the frame-levelled pro range (2026-10): the
+# axle-levelled one (7.2-32.5, 2026-12-08) is a point narrower, inside what
+# two end points can say, and re-basing it would move the minutes already
+# published (the helmet article) for no gain in what we know.
 HEAD_FIELD = (6.7, 33.0)
-HEAD_TARGET = 18.0  # the Kona pros' median (18.4), in the slider's whole points
+HEAD_TARGET = 18.0  # the Kona pros' median (17.8), in the slider's whole points
 HEAD_PER_POINT = tuple(p / (HEAD_FIELD[1] - HEAD_FIELD[0]) for p in HEAD_PCT_UP_VS_DOWN)
 HEAD_SOURCE = ("Interpolated between two end points -- head up vs tucked: 4.6 % (track test) "
                "and up to 6.4 % (Beaumont 2018, CFD) -- across the Kona 2026 pro range")

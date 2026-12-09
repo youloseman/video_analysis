@@ -80,9 +80,9 @@ def test_the_pinned_card_draws_the_field_the_way_the_landing_page_does(hub, meta
     assert [r[0] for r in m.ranges] == ["Torso", "Shoulder", "Elbow", "Forearm tilt", "Helmet"]
     pin = hub[hub.index('<a class="acard pin"'):hub.index('<div class="grid studies">')]
     assert pin.count('class="kf-row"') == 5
-    # torso: 12-27 in all, 19-22 the middle half, 20 the median
-    assert 'style="--a:46.7%;--b:66.7%;--m:53.3%"' in pin
-    assert '<b class="kf-v">20°</b><span class="kf-lo">12°</span>' in pin and '<span class="kf-hi">27°</span>' in pin
+    # torso: 11-29 in all, 17-23 the middle half, 20 the median (axle-levelled, 2026-12-08)
+    assert 'style="--a:33.3%;--b:66.7%;--m:50.0%"' in pin
+    assert '<b class="kf-v">20°</b><span class="kf-lo">11°</span>' in pin and '<span class="kf-hi">29°</span>' in pin
     assert '<b class="kf-v">18%</b>' in pin
     assert "The median pro" in pin and "band: middle half" in pin
     assert "<b>Not one of the 32 rode flat forearms</b> The flattest was tilted 19° up" in pin

@@ -22,10 +22,12 @@ VIDEO_FRAMES: tuple[int, ...] = ()
 # Article positions on Scott Flathouse's race photographs, shown again since
 # 2026-10-28 (Artur) with his credit on every one: the frame carries it, the
 # caption says it, and the gallery links his Instagram and his events page.
-SCOTT_FRAMES: tuple[int, ...] = (1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19,
-                                 23, 24, 26, 28, 30, 31, 32)
+# Renumbered 2026-12-08: levelled on the wheel axles, the order by forearm
+# tilt shifted (Blummenfelt 1 -> 2, Simmonds 23 -> 21, Iden 14 -> 16).
+SCOTT_FRAMES: tuple[int, ...] = (1, 2, 3, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
+                                 21, 22, 24, 26, 28, 29, 30, 32)
 # Riders A, B and C, shown inline in sections 1 and 3.
-INLINE_FRAMES: tuple[int, ...] = (1, 23, 14)
+INLINE_FRAMES: tuple[int, ...] = (2, 21, 16)
 
 
 class TestTheFigureBlock:
@@ -59,7 +61,7 @@ class TestTheKonaDraft:
         text = DRAFT.read_text(encoding="utf-8")
         srcs = re.findall(r"^!\[[^\]]*\]\((/media/[^)]+)\)$", text, flags=re.M)
         pos = lambda n: f"/media/academy/kona-2026/position-{n:02d}.webp"  # noqa: E731
-        assert srcs == (["/media/academy/kona-2026/field.webp", pos(1), pos(23), pos(14),
+        assert srcs == (["/media/academy/kona-2026/field.webp", pos(2), pos(21), pos(16),
                          "/media/academy/kona-2026/rider-c-table.webp"]
                         + [pos(n) for n in sorted(SCOTT_FRAMES + VIDEO_FRAMES)])
         for src in srcs:
@@ -95,12 +97,12 @@ class TestTheKonaDraft:
         assert [int(n) for n, _ in rows] == list(range(1, 33))
         tilts = [int(t) for _, t in rows]
         assert tilts == sorted(tilts), "ordered from the flattest forearms to the steepest"
-        assert "Position 27 is Trevor Foley, from a photo a reader shared; an earlier Kona, not the 2026 race." in text
+        assert "Position 25 is Trevor Foley, from a photo a reader shared; an earlier Kona, not the 2026 race." in text
         assert "the stills from video and the reader's photo are measured but not reproduced" in text
         # Athletes named where Artur could tell (2026-10-14); the one rider in
         # two frames is kept and said so, not hidden.
-        assert "| 1 | Kristian Blummenfelt | Men |" in text
-        assert "Positions 5 and 18 are the same athlete, Matthew Hanson" in text
+        assert "| 2 | Kristian Blummenfelt | Men |" in text
+        assert "Positions 7 and 13 are the same athlete, Matthew Hanson" in text
         assert "We do not name the 2026 athletes" not in text
         # Nor are the photographs served: a removed figure is a deleted one.
         gone = [f"position-{n:02d}" for n in range(1, 33) if n not in SCOTT_FRAMES + VIDEO_FRAMES]
@@ -113,7 +115,8 @@ class TestTheKonaDraft:
         it was updated, how many points moved and by how much, rings every
         moved point, and gives the before-and-after medians."""
         text = DRAFT.read_text(encoding="utf-8")
-        assert text.split("---", 2)[2].lstrip().startswith("**Updated 12 October 2026.**")
+        assert text.split("---", 2)[2].lstrip().startswith("**Updated 8 December 2026.**")
+        assert "\n\n**Updated 12 October 2026.**" in text
         assert "76 of the 128 joint points moved" in text
         assert "on the original fifteen photos, the medians moved by 2° at most" in text
 
@@ -129,10 +132,10 @@ class TestTheKonaDraft:
 
     def test_the_numbers_in_the_text_match_the_table(self):
         text = DRAFT.read_text(encoding="utf-8")
-        for row in ("| Torso, from horizontal | 20° | 19–22° | 12–27° | 20–30° |",
+        for row in ("| Torso, from horizontal | 20° | 17–23° | 11–29° | 20–30° |",
                     "| Shoulder, torso to upper arm | 88° | 83–92° | 74–100° | 80–105° |",
                     "| Elbow | 84° | 76–88° | 66–102° | 75–110° |",
-                    "| Forearm tilt, above horizontal | 26° | 23–28° | 19–32° | 5–30° |",
+                    "| Forearm tilt, above horizontal | 25° | 22–28° | 19–32° | 5–30° |",
                     "| Helmet above the back, % of torso length | 18% | 14–21% | 7–33% | up to 23% |"):
             assert row in text, row
 
@@ -162,7 +165,9 @@ def test_the_head_section_measures_the_helmet():
     text = DRAFT.read_text(encoding="utf-8")
     assert "100/100" not in text and '"head position"' not in text
     assert "## 4. The head: how far the helmet rises above the back" in text
-    assert "level because the wind is" in text
+    # Levelled on the wheel axles since 2026-12-08 (it was the frame).
+    assert "a line parallel to the wheel axles, the bike's own level" in text
+    assert "level because the wind is" not in text
     assert "on sixteen of the thirty-two positions we moved a helmet point by hand" in text
     assert "up to 6.4%" in text and "Beaumont" in text
     from app.services.video_analysis.biomechanics.head_silhouette import KONA_PRO_RANGE
@@ -257,9 +262,9 @@ class TestReaderReview20261203:
 
     def test_the_middle_half_of_the_torso_reads_the_same_twice(self):
         text = DRAFT.read_text(encoding="utf-8")
-        assert "| Torso, from horizontal | 20° | 19–22° |" in text
-        assert "half the field sat between 19° and 22°" in text
-        assert "q1: 19\n    q3: 22" in text
+        assert "| Torso, from horizontal | 20° | 17–23° |" in text
+        assert "half the field sat between 17° and 23°" in text
+        assert "q1: 17\n    q3: 23" in text
 
     def test_the_table_says_its_counts_come_from_the_unrounded_readings(self):
         assert "the counts in the text are taken from the unrounded readings" in DRAFT.read_text(encoding="utf-8")

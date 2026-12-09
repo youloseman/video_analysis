@@ -187,6 +187,73 @@ def legs(study: dict) -> None:
     save(study)
 
 
+def axles(study: dict) -> None:
+    """Widen every photo's editor crop to the whole photo and add the two
+    wheel axles, RA (rear) and FA (front), for Artur to put on the hubs.
+
+    The trunk, the forearm and the helmet are read against the horizontal,
+    and until 2026-12-08 that was the edge of the picture: a photographer's
+    2 deg is the rider's 2 deg (Corbin, levelling the Kona photos on the
+    axles, read 2-2.7 deg less). The axle line is the bike's own horizontal,
+    the one the app levels on when an athlete marks the axles
+    (biomechanics/axle_level.py).
+
+    Same scale, so every offset already saved in the editor stays valid; the
+    axle points start at a guess off the skeleton and count only once both
+    are moved onto the hubs (``_axle_level``)."""
+    from PIL import Image
+
+    for e in study["entries"]:
+        if "RA" in e["model"] or not (ROOT / e["photo"]).exists():
+            continue
+        img = Image.open(ROOT / e["photo"]).convert("RGB")
+        W, H = img.size
+        scale, (ox, oy) = e.get("scale", 1.0), e["origin"]
+        dx, dy = ox * scale, oy * scale
+        for pts in (e["model"], e["start"]):
+            for k in pts:
+                pts[k] = [round(pts[k][0] + dx, 1), round(pts[k][1] + dy, 1)]
+        if scale < 1.0:
+            img = img.resize((round(W * scale), round(H * scale)), Image.LANCZOS)
+        m = e["model"]
+        fwd = 1.0 if m["W"][0] >= m["H"][0] else -1.0
+        torso = math.dist(m["S"], m["H"])
+        feet = [m[k][1] for k in ("A", "L", "F") if k in m]
+        y = min(img.height - 2, (max(feet) if feet else m["H"][1] + 1.3 * torso) - 0.1 * torso)
+        rx = min(img.width - 2, max(2, m["H"][0] - fwd * 0.6 * torso))
+        fx = min(img.width - 2, max(2, rx + fwd * 1.75 * torso))
+        for k, x in (("RA", rx), ("FA", fx)):
+            e["model"][k] = [round(x, 1), round(y, 1)]
+            e["start"][k] = [round(x, 1), round(y, 1)]
+        img.save(work_dir(study) / "img" / f"p{e['n']:02d}.webp", "WEBP", quality=86, method=6)
+        e["origin"], e["w"], e["h"] = [0, 0], img.width, img.height
+        print(f"#{e['n']}: whole photo {img.width}x{img.height}, axles guessed")
+    save(study)
+
+
+def _axle_level(entry: dict, moved: dict, scale: float):
+    """The axle line in photo pixels, from the hand-placed RA and FA, or None
+    when they were not both put on the hubs (a guess left where it started
+    levels nothing: wheels out of the frame, or not marked yet)."""
+    if "RA" not in entry["model"]:
+        return None
+    if any(math.hypot(*moved.get(k, (0.0, 0.0))) < 0.5 for k in ("RA", "FA")):
+        return None
+    ox, oy = entry["origin"]
+    ra =[(entry["model"]["RA"][i] + moved["RA"][i]) / scale + (ox, oy)[i] for i in (0, 1)]
+    fa = [(entry["model"]["FA"][i] + moved["FA"][i]) / scale + (ox, oy)[i] for i in (0, 1)]
+    ux, uy = fa[0] - ra[0], fa[1] - ra[1]
+    norm = math.hypot(ux, uy)
+    if norm < 1e-6:
+        return None
+    ux, uy = ux / norm, uy / norm
+    nx, ny = uy, -ux                 # perpendicular, turned to point up the picture
+    if ny > 0:
+        nx, ny = -nx, -ny
+    return {"front_up_deg": math.degrees(math.atan2(-(fa[1] - ra[1]), abs(fa[0] - ra[0]))),
+            "u": (ux, uy), "n": (nx, ny), "RA": ra, "FA": fa}
+
+
 def editor(study: dict) -> Path:
     """The point editor page, data embedded; crops already in <work>/img.
 
@@ -327,9 +394,22 @@ def _measure(entry: dict, moved: dict, render: bool, blur_face: bool = False):
         helmet = HS.apply_point_corrections(auto, offsets)
         helmet["moved"] = [pid for pid, key in ((HS.BACK_TOP_POINT, "B"), (HS.HELMET_TOP_POINT, "T"))
                            if math.hypot(*moved.get(key, (0.0, 0.0))) >= 0.5]
+    # The bike's own horizontal, once both axles are on the hubs: trunk and
+    # forearm through the app's own levelling, the helmet re-read as the
+    # height of its top over the back's, measured square to the axle line.
+    level = _axle_level(entry, moved, scale)
+    level_deg = level["front_up_deg"] if level and abs(level["front_up_deg"]) >= 0.05 else None
     r = PA.analyze_from_pose(p["image"], p["world"], nl, side, [], "bike", "triathlon",
                              render_thumbnail=False, silhouette_top=p["silhouette_top"],
-                             helmet_offsets=offsets)
+                             helmet_offsets=offsets, level_deg=level_deg)
+    if helmet is not None and level is not None:
+        torso_px = math.dist((nl[ids["S"]].x * W, nl[ids["S"]].y * H), (nl[ids["H"]].x * W, nl[ids["H"]].y * H))
+        bx, by = helmet["back_point"][0] * W, helmet["back_point"][1] * H
+        tx, ty = helmet["head_point"][0] * W, helmet["head_point"][1] * H
+        nx, ny = level["n"]
+        helmet = dict(helmet, frame_value=helmet["value"],
+                      value=round(((tx - bx) * nx + (ty - by) * ny) / torso_px * 100.0, 1))
+        r["angles"]["helmet_above_back"] = helmet["value"]
     angles = {k: r["angles"].get(k) for k in SHOWN}
     rows = {k: r["angles_with_context"][k]["status"] for k in SHOWN if k in r["angles_with_context"]}
     # A reading the person checking the points judged unrepresentative of the
@@ -347,7 +427,11 @@ def _measure(entry: dict, moved: dict, render: bool, blur_face: bool = False):
            "moved_cm": [round(math.hypot(*moved[k]) / scale / math.dist(
                (nl[ids["S"]].x * W, nl[ids["S"]].y * H), (nl[ids["H"]].x * W, nl[ids["H"]].y * H)) * 50, 2)
                for k in KEYS if k in moved and math.hypot(*moved[k]) >= 0.5],
-           "helmet_moved": bool(helmet and helmet["moved"])}
+           "helmet_moved": bool(helmet and helmet["moved"]),
+           "level": ({"front_up_deg": round(level["front_up_deg"], 2),
+                      "frame": {k: v for k, v in (r.get("level") or {}).get("frame", {}).items()}
+                      | ({"helmet_above_back": helmet["frame_value"]} if helmet else {})}
+                     if level else None)}
     if render:
         if blur_face:
             torso = math.dist((nl[ids["S"]].x * W, nl[ids["S"]].y * H),
@@ -365,7 +449,10 @@ def _measure(entry: dict, moved: dict, render: bool, blur_face: bool = False):
             optimal_ranges=ranges, row_status=rows, show_header=False,
             corrected=sorted(corrected), helmet=helmet)
         full = PA.analyze_from_pose(p["image"], p["world"], nl, side, [], "bike", "triathlon",
-                                    silhouette_top=p["silhouette_top"], helmet_offsets=offsets)
+                                    silhouette_top=p["silhouette_top"], helmet_offsets=offsets,
+                                    level_deg=level_deg)
+        if helmet is not None and "helmet_above_back" in full.get("angles", {}):
+            full["angles"]["helmet_above_back"] = helmet["value"]
         full["pedal_phase"] = "uncertain"
         full["score"] = (full.get("score_by_phase") or {}).get("uncertain") or full["score"]
         for k in ("knee", "hip"):
@@ -665,6 +752,7 @@ def main() -> int:
     a.add_argument("--category", choices=("men", "women"))
     sub.add_parser("editor")
     sub.add_parser("legs")
+    sub.add_parser("axles")
     sub.add_parser("rebuild")
     args = ap.parse_args()
     study = load(args.study)
@@ -675,6 +763,9 @@ def main() -> int:
         editor(study)
     elif args.cmd == "legs":
         legs(study)
+        editor(study)
+    elif args.cmd == "axles":
+        axles(study)
         editor(study)
     else:
         rebuild(study)

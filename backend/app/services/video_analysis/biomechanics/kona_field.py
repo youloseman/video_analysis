@@ -37,13 +37,18 @@ KONA_PRO_SOURCE = (
 # Per summary field: median, middle half (q1-q3) and the full range. Re-read
 # 2026-10-28 from the rebuild with Artur's leg-point corrections (hip moved on
 # two positions): trunk q1, shoulder q3 and helmet q3 shifted by under 0.4.
+# Re-read 2026-12-08 levelled on the wheel axles (Artur marked both hubs on
+# every photo; a reader, Corbin, saw the frame's horizontal was 2-2.7 deg off
+# on one of them): trunk, forearm and helmet are read against the axle line,
+# shoulder and elbow do not depend on it. Medians moved by 0.6 at most; the
+# trunk's middle half widened from 18.7-22.2 to 17.0-22.9.
 KONA_PRO_FIELD: dict[str, dict[str, float]] = {
-    "trunk_angle_avg":    {"median": 20.2, "q1": 18.7, "q3": 22.2, "lo": 12.2, "hi": 27.1},
+    "trunk_angle_avg":    {"median": 20.1, "q1": 17.0, "q3": 22.9, "lo": 10.8, "hi": 28.8},
     "shoulder_angle_avg": {"median": 87.7, "q1": 83.0, "q3": 91.7, "lo": 74.1, "hi": 99.6},
     "elbow_angle_avg":    {"median": 83.7, "q1": 76.4, "q3": 87.7, "lo": 66.4, "hi": 102.3},
-    "forearm_tilt_avg":   {"median": 25.9, "q1": 23.4, "q3": 28.4, "lo": 18.8, "hi": 32.0},
+    "forearm_tilt_avg":   {"median": 25.4, "q1": 21.9, "q3": 27.8, "lo": 18.8, "hi": 31.6},
     # n=31: one rider caught ducking the head is left out of the helmet only.
-    "helmet_above_back":  {"median": 18.4, "q1": 14.0, "q3": 21.4, "lo": 6.7, "hi": 33.0},
+    "helmet_above_back":  {"median": 17.8, "q1": 13.6, "q3": 21.0, "lo": 7.2, "hi": 32.5},
 }
 
 # Units per field, for whoever prints these (the coach prompt, the export).

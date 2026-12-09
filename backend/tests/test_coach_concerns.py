@@ -148,7 +148,7 @@ def test_inside_every_band_but_outside_the_pro_field_is_still_worth_a_look():
     assert gaps[0]["side"] == "low" and gaps[0]["lo"] == 18.8
     section = concern_hints.worth_a_look([], gaps)
     assert section.startswith("**Worth a look**")
-    assert "Forearm tilt**: 17°, inside its band but below every one of the 32 Kona pros (19-32°, median 26°)" in section
+    assert "Forearm tilt**: 17°, inside its band but below every one of the 32 Kona pros (19-32°, median 25°)" in section
     # The flagged helmet (9.6, no edge) is not a gap: it was never read.
     assert "Helmet" not in section
     # A field already on the concern list is not listed twice.

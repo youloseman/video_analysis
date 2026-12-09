@@ -48,8 +48,8 @@ def test_the_next_step_does_not_send_a_low_rider_back_up():
     text = step["text"]
     assert "move toward it" not in text and "next gain" not in text
     assert "not a gain to chase further" in text and "see the road" in text
-    assert "helmet above the back -2.6% against 6.7-33% for all 31 of them" in text
-    assert "trunk angle 8.9° against 12.2-27.1° for all 32 of them" in text
+    assert "helmet above the back -2.6% against 7.2-32.5% for all 31 of them" in text
+    assert "trunk angle 8.9° against 10.8-28.8° for all 32 of them" in text
 
 
 def test_a_rider_short_of_the_field_reads_as_before():

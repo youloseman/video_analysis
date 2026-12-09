@@ -81,15 +81,19 @@ _HELMET_FIELD = KONA_PRO_FIELD["helmet_above_back"]
 
 # The Kona pro field, every top-of-back and top-of-helmet point checked by hand
 # (Artur, n=32 since 2026-10-12; 21 men, 11 women; race photographs plus
-# broadcast stills): 6.7-33.0 %, median 18.4, middle half 14.0-21.6 (n=31: one rider caught ducking
-# the head is left out of the helmet only).
+# broadcast stills): 7.2-32.5 %, median 17.8, middle half 13.6-21.0 (n=31: one rider caught ducking
+# the head is left out of the helmet only). Read square to the wheel-axle line
+# since 2026-12-08 (it was the frame's horizontal: 6.7-33.0, median 18.4).
 # Sixteen needed a helmet point moved, mostly the back point off a flush
 # helmet tail, where the automatic reading runs up to 10 points low.
-KONA_PRO_RANGE = (float(round(_HELMET_FIELD["lo"])), float(round(_HELMET_FIELD["hi"])))
+# Rounded half up, as the article prints it: the highest pro at 32.5 is +33
+# (Python's round() would make it 32 and move the penalty curve by a point).
+KONA_PRO_RANGE = (float(math.floor(_HELMET_FIELD["lo"] + 0.5)), float(math.floor(_HELMET_FIELD["hi"] + 0.5)))
 KONA_PRO_MEDIAN = _HELMET_FIELD["median"]
 # Where the helmet starts to cost points. Not the highest pro: twenty-eight of
 # the thirty-one readings sat at +23 % or lower, and the three above it (up to +33 %)
-# should not widen the free band for everyone. Unchanged from n=21.
+# should not widen the free band for everyone. Unchanged from n=21, and by the
+# axle levelling (2026-12-08: still 28 of 31).
 KONA_PRO_FREE_UP_TO = 23.0
 # Where the report's table turns the row red: the free band plus the table's
 # own 3-point margin (review_pdf._status). Above it the coach's text must treat
