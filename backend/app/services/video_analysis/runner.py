@@ -2007,11 +2007,6 @@ def analyze_from_frames(
     # before the coach writes, so the coach can name the first step.
     from app.services.video_analysis import concern_hints
     from app.services.video_analysis.biomechanics.kona_field import pro_gaps
-    next_steps = concern_hints.video_next_steps(
-        sport_type, cycling_position if is_bike else None, summary,
-        pro_gaps(cycling_position, summary) if is_bike else [],
-        fit_plan=fit_plan, component_scores=scoring.get("component_scores"),
-    )
     # A 90+ clip: the next number that can still move (whats_left.py).
     from app.services.video_analysis import whats_left
     whats_left_block = whats_left.build(
@@ -2038,6 +2033,15 @@ def analyze_from_frames(
             training_plan = running_action_plan_to_json(plan)
         except Exception as e:  # noqa: BLE001
             logger.warning("TRAINING_PLAN_FAILED", err=str(e))
+    # After the plan: a run's last step reads the ranked changes, so a 100
+    # whose landing is still off (overstride is shown, not graded) is not told
+    # "Nothing to change in this stride" under the change that says otherwise.
+    next_steps = concern_hints.video_next_steps(
+        sport_type, cycling_position if is_bike else None, summary,
+        pro_gaps(cycling_position, summary) if is_bike else [],
+        fit_plan=fit_plan, component_scores=scoring.get("component_scores"),
+        run_changes=(training_plan or {}).get("changes"),
+    )
 
     ai_recommendations = None
     if recommendations:

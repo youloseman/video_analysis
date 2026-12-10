@@ -206,6 +206,46 @@ def landing_change(
     return change
 
 
+_UNIT_TEXT = {"deg": "°", "cm": " cm", "spm": " a minute", "": ""}
+
+
+def _fmt(v: Any) -> str:
+    f = float(v)
+    return f"{f:.0f}" if abs(f - round(f)) < 0.05 or abs(f) >= 20 else f"{f:.1f}"
+
+
+def check(d: RunningDiagnosis) -> dict[str, Any]:
+    """How to see the change worked: film again after the drill's weeks, the
+    same way, and look for this reading. Same place and pace, because a clip
+    carries no speed and most of these readings move with it."""
+    weeks = d.weeks_to_improvement or 3
+    size = d.size
+    if d.metric_name == "landing":
+        bits: list[str] = []
+        if size:
+            bits.append(f"cadence near {size['to']}")
+        if "overstride" in d.members or "foot_strike" in d.members:
+            bits.append("the foot landing closer under the hip")
+        if "knee_contact" in d.members:
+            bits.append("a softer knee at contact")
+        if not bits:
+            bits.append("about 5% more steps a minute")
+        expect = " and ".join(bits)
+    elif size:
+        unit = _UNIT_TEXT.get(str(size.get("unit") or ""), "")
+        side = "or less" if float(size["from"]) > float(size["to"]) else "or more"
+        label = d.metric_name.replace("_", " ")
+        label = {"vertical osc": "bounce", "knee swing": "knee fold in swing",
+                 "elbow angle": "elbow"}.get(label, label)
+        expect = f"{label} {_fmt(size['to'])}{unit} {side}"
+    else:
+        expect = "this reading back inside its range"
+    return {
+        "after_weeks": weeks,
+        "expect": f"Film again in {weeks} weeks, same place and pace: {expect}",
+    }
+
+
 def rank(
     diagnostics: list[RunningDiagnosis], summary: dict[str, Any],
     trusted: frozenset[str] | None = None,

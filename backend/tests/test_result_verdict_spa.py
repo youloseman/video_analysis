@@ -53,7 +53,9 @@ ROW = ("const row=(lbl,val,lo,hi,zone,unit)=>({lbl,val:String(val),unit:unit||'�
 
 def run(case: str) -> dict:
     src = (STUBS + const("FIT_ACTION") + "\n"
-           + "\n".join(fn(n) for n in ("measStatus", "measNum", "measUnit", "measSigned", "measRange", "resultVerdict"))
+           + re.search(r"^const RUN_UNIT=.*$", SPA, re.M).group(0) + "\n"
+           + "\n".join(fn(n) for n in ("measStatus", "measNum", "measUnit", "measSigned", "measRange",
+                                       "runChangesOf", "changeTarget", "resultVerdict"))
            + "\n" + ROW + case
            + "\nconsole.log(JSON.stringify({level:v.level,head:v.head,why:v.why,go:v.go,out:v.out.length,near:v.near.length,ok:v.ok.length}));")
     out = subprocess.run([node, "-e", src], capture_output=True, text=True, encoding="utf-8", check=True).stdout
@@ -136,3 +138,24 @@ def test_fix_first_line_is_about_its_own_reading():
     )
     assert v["head"] == "Raise the bars"
     assert v["why"].startswith("Trunk") and "40" in v["why"] and "Elbow" not in v["why"]
+
+
+# --- A run with a ranked plan (run_changes, 2026-12-09) ---------------------
+
+@pytest.mark.skipif(not node, reason="node not installed")
+def test_a_run_leads_with_its_first_ranked_change_not_the_furthest_row():
+    # The knee swing row is far outside its band; the plan still leads with landing.
+    v = run("const v=resultVerdict({training_plan:{changes:[{rank:1,key:'landing',label:'Landing',"
+            "what:'Cadence 160 steps a minute',size:{metric:'cadence',from:160,to:168,unit:'spm'}},"
+            "{rank:2,key:'knee_swing',label:'Knee Flexion in Swing',what:'x'}]}},'run',"
+            "[row('Knee · swing',140,60,100,'poor'),row('Cadence',160,170,225,'poor','spm')]);")
+    assert v["head"] == "Landing"
+    assert "Cadence 160 steps a minute" in v["why"] and "160 spm → 168 spm" in v["why"]
+    assert v["go"] == ["planBlock", "2 changes, ranked"]
+
+
+@pytest.mark.skipif(not node, reason="node not installed")
+def test_a_run_with_nothing_ranked_says_so_with_the_next_check():
+    v = run("const v=resultVerdict({run_changes:[]},'run',[row('Overstride',0.25,0,0.15,'poor','')]);")
+    assert v["head"] == "Nothing to change at this pace"
+    assert v["level"] == "warn" and "race pace" in v["why"]

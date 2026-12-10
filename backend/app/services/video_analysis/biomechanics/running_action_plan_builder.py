@@ -844,6 +844,7 @@ def _change_json(i: int, d: RunningDiagnosis) -> dict[str, Any]:
         "cue": d.coaching_cue,
         "weeks": d.weeks_to_improvement,
         "academy_slug": d.academy_slug,
+        "check": run_changes.check(d),
     }
 
 

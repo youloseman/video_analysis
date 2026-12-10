@@ -729,6 +729,12 @@ _METRIC_LABELS = {
     "trunk_lean_avg": "Trunk lean",
     "vertical_oscillation_cm": "Vertical oscillation",
     "overstride_ratio": "Overstride",
+    # Run rows the coach list and What's left name: "knee max" read as a raw
+    # field on the 100/A run sample (IMG_4258, 2026-12-09).
+    "knee_max": "Knee at contact",
+    "knee_min": "Knee fold in swing",
+    "elbow_mean": "Elbow angle",
+    "ground_contact_ms": "Ground contact",
 }
 
 

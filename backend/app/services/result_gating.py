@@ -248,6 +248,9 @@ def _trim(
     wl = whats_left_public(result.get("whats_left"))
     if wl:
         kept["whats_left"] = wl
+    rc = run_changes_public(result)
+    if rc is not None:
+        kept["run_changes"] = rc
     kept["locked"] = {
         "reason": reason,
         "unlocks": list(unlocks),
@@ -258,6 +261,24 @@ def _trim(
         "lock_summary": lock_summary(result),
     }
     return kept
+
+
+# What a free reader sees of a running plan (Artur 2026-12-09): every change,
+# in order, with what is off and how much to move it. The drill and how to
+# check it are the paid part. Named fields only, so a field added to a change
+# later stays behind the lock.
+_RUN_CHANGE_PUBLIC = ("rank", "key", "label", "what", "size")
+
+
+def run_changes_public(result: dict[str, Any]) -> list[dict[str, Any]] | None:
+    """The ranked running changes without their drills; None when the result
+    has no ranked plan (a ride, a photo, or a report stored before 2026-12-09).
+    An empty list is an answer too: nothing to change at this pace."""
+    plan = result.get("training_plan")
+    if not isinstance(plan, dict) or not isinstance(plan.get("changes"), list):
+        return None
+    return [{k: c.get(k) for k in _RUN_CHANGE_PUBLIC}
+            for c in plan["changes"] if isinstance(c, dict)]
 
 
 # The order a running plan's issues are read in when picking the one to name.
@@ -317,13 +338,19 @@ def lock_summary(result: dict[str, Any]) -> dict[str, Any]:
     issues = result.get("detected_issues") or []
     fit = (result.get("fit_plan") or {}).get("diagnostics") or []
     plan = (result.get("training_plan") or {}).get("top_3_priorities") or []
+    # A ranked running plan is on the free card already, numbers and all: the
+    # drill count is the whole list, and the card names no blurred "worst"
+    # beside a number the reader can see.
+    changes = run_changes_public(result)
+    drills = (len(changes) if changes is not None
+              else sum(1 for p in plan if isinstance(p, dict) and p.get("drill")))
     return {
         "findings": sum(1 for i in issues if isinstance(i, dict)),
-        "drills": sum(1 for p in plan if isinstance(p, dict) and p.get("drill")),
+        "drills": drills,
         "adjustments": sum(1 for d in fit if isinstance(d, dict)),
         "angles": len(result.get("angle_statistics") or {}),
         "kinogram": bool(result.get("kinogram") or result.get("kinogram_base64")),
-        "worst": _worst_finding(result),
+        "worst": None if changes is not None else _worst_finding(result),
     }
 
 
@@ -350,9 +377,8 @@ def gate_preview_result(result: dict[str, Any]) -> dict[str, Any]:
     # Count what is behind the blur, so the upgrade prompt can say "3 drills and
     # 7 measured angles" instead of "more". The reader has just been shown what
     # our writing is worth; a vague promise is a strange thing to follow it with.
-    plan = (result.get("training_plan") or {}).get("top_3_priorities") or []
     kept["locked"]["counts"] = {
-        "plan": sum(1 for p in plan if isinstance(p, dict) and p.get("drill")),
+        "plan": kept["locked"]["lock_summary"]["drills"],
         "angles": len(result.get("angle_statistics") or {}),
     }
     return kept

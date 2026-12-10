@@ -201,6 +201,11 @@ class UserOut(BaseModel):
     height_cm: int | None = None
     marketing_opt_in: bool = False
     research_opt_in: bool = False
+    # A live Stripe subscription, so the billing portal has something to show.
+    # A plan granted by hand (the coach pilot, a tester's Full) has none: the
+    # "manage" button sent John Bye, on a Coach grant and asking to pay, to
+    # "No billing account yet. Subscribe first." (2026-12-09).
+    subscribed: bool = False
     # Only /auth/me fills this (it needs the job store and a query); the
     # sign-in answers leave it None and the SPA asks /auth/me after them.
     preview: PreviewOut | None = None
@@ -430,7 +435,10 @@ def _now() -> datetime:
 
 
 def _user_out(user: User) -> UserOut:
+    from app.api.billing import has_live_subscription
+
     return UserOut(
+        subscribed=has_live_subscription(user),
         email=user.email, tier=user.tier, is_pro=user.is_paid,
         expert_credits=user.expert_credits or 0,
         unlock_credits=user.unlock_credits or 0,

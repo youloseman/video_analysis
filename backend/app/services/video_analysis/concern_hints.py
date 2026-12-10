@@ -315,11 +315,32 @@ def _bike_refilm(fit_plan: dict[str, Any] | None,
                     "see what moved and what is left."}
 
 
-def _run_refilm(component_scores: dict[str, Any] | None) -> dict[str, str] | None:
+def _run_refilm(component_scores: dict[str, Any] | None,
+                run_changes: list[dict[str, Any]] | None = None) -> dict[str, str] | None:
     """A run with every graded reading in its band is not told to change a cue
     (the run sample, 99/A, read "Change one thing" under "Every graded reading
     is in range", Artur 2026-12-02). Stride stability is how alike the strides
-    are, not a cue to change, so it does not count. None: the generic step."""
+    are, not a cue to change, so it does not count. None: the generic step.
+
+    A ranked plan (run_changes) decides instead of the scores when there is
+    one: a 100 can still land 0.39 leg lengths in front with the heel, because
+    overstride is shown and not graded (IMG_4258, 2026-12-09)."""
+    if run_changes is not None:
+        if not run_changes:
+            return {"key": "refilm", "title": "Film again in 4-6 weeks",
+                    "text": "Nothing to change at this pace. Film again in 4-6 weeks, from the "
+                            "same side with the same framing, at race pace or at the end of a long "
+                            "run, or sooner after new shoes or if something starts to hurt: "
+                            "History puts the two clips side by side."}
+        first = run_changes[0]
+        weeks = (first.get("check") or {}).get("after_weeks") or first.get("weeks") or 3
+        return {"key": "refilm", "title": f"Work on the list, film again in {weeks} weeks",
+                "text": (f"Start with {str(first.get('label') or 'the first change').lower()}, "
+                         "the top of the list, and keep the rest going alongside. "
+                         if len(run_changes) > 1 else
+                         f"Work on {str(first.get('label') or 'the change').lower()} with the drill. ")
+                        + "Then film again from the same side with the same framing, at the same "
+                          "pace: History puts the two clips side by side, so you see what moved."}
     if not component_scores:
         return None
     cues = {k: v for k, v in component_scores.items()
@@ -337,6 +358,7 @@ def video_next_steps(
     sport: str, cycling_position: str | None, summary: dict[str, Any],
     gaps: list[dict[str, Any]] = (), fit_plan: dict[str, Any] | None = None,
     component_scores: dict[str, Any] | None = None,
+    run_changes: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, str]]:
     """Where to go from this clip, whatever the score (the photo has its own).
 
@@ -383,7 +405,8 @@ def video_next_steps(
                      "further: check that you can breathe, make race power and see the road "
                      "there for as long as your race lasts.")
         steps.append({"key": "pros", "title": "Where the Kona pros sit", "text": text})
-    own = _bike_refilm(fit_plan, component_scores) if sport == "bike" else _run_refilm(component_scores)
+    own = (_bike_refilm(fit_plan, component_scores) if sport == "bike"
+           else _run_refilm(component_scores, run_changes))
     steps.append(own or {"key": "refilm", "title": "Change one thing, then film again",
                          "text": ("One adjustment at a time, 30 minutes on it, then the same side and the "
                                   "same framing: History puts the two clips side by side."

@@ -1264,10 +1264,10 @@
     <div class="block" id="planBlock">
       <div class="blockhead">
         <div class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg> Training plan</div>
-        <h3>Your drills to fix it</h3>
+        <h3>What to work on</h3>
         <div class="speedline-sm"></div>
       </div>
-      <p class="hint u-m-0 u-mb-4">Do these, then re-film and open <b>Before / after</b> to see the change</p>
+      <p class="hint u-m-0 u-mb-4" id="planLede">Do these, then re-film and open <b>Before / after</b> to see the change</p>
       <div id="planCards"></div>
     </div>
 
@@ -9536,7 +9536,7 @@ function renderAccount(){
   if(keep) keep.textContent=`Clips and overlay videos are kept for 7 days on the free plan and 12 months on a paid plan, then deleted. ${keepYear?'Yours stay 12 months.':'Yours stay 7 days.'} Delete an analysis and its clip goes at once. The numbers and frames of a saved report stay, and every measurement can be copied out as text.`;
   const uc=$('#acctCredit'); if(uc) uc.innerHTML=unlockCreditHtml('account');
   const pill=$('#acctPlanPill'); if(pill) pill.classList.toggle('hidden', !paid);
-  const portal=$('#acctPortal'); if(portal) portal.classList.toggle('hidden', !paid);
+  const portal=$('#acctPortal'); if(portal) portal.classList.toggle('hidden', !(auth&&auth.subscribed));
   const mk=$('#acctMarketing'); if(mk) mk.checked=!!(auth&&auth.marketing_opt_in);
   const rs=$('#acctResearch'); if(rs) rs.checked=!!(auth&&auth.research_opt_in);
   renderCoachCard();
@@ -10088,7 +10088,13 @@ function prCtaHtml(card, cycle){
     if(!auth) return `<button class="pr-btn pr-btn-starter" type="button" onclick="openAuth&&openAuth('register')">${label}</button>`;
     return cur==='starter' ? CURRENT_BADGE : DEAD_BTN+'Free plan</button>';
   }
-  if(cur && cur===card.tier) return CURRENT_BADGE+MANAGE_BTN;
+  // On a plan granted by hand there is no subscription to manage: the badge,
+  // and the button that turns the grant into a paid plan (auth.subscribed).
+  if(cur && cur===card.tier && auth.subscribed) return CURRENT_BADGE+MANAGE_BTN;
+  if(cur && cur===card.tier){
+    const p=prPrice(card, cycle);
+    return CURRENT_BADGE+(p&&p.available&&p.plan?`<button class="pr-btn pr-btn-${esc(card.id)}" type="button" onclick="startCheckout('${esc(p.plan)}')">Keep it: subscribe</button>`:'');
+  }
   // A coach already has everything on these cards.
   if(cur==='coach') return DEAD_BTN+'Included in your Coach plan</button>';
   // Advertised, but this deploy has no Stripe price for it. Say so, rather
@@ -10139,8 +10145,9 @@ function prCoachFill(root){
   const cp=PLANS.coach_plan||{};
   root.querySelectorAll('[data-slot="coachplan-cta"]').forEach(el=>{
     const plan=el.dataset.plan;
-    el.innerHTML = auth&&auth.tier==='coach' ? '<button class="pr-btn-s" type="button" onclick="openPortal()">Your current plan · manage</button>'
-      : cp[plan] ? `<button class="pr-btn-s" type="button" onclick="startCheckout('${esc(plan)}')">Start with your squad</button>`
+    // A Coach plan granted by hand has nothing to manage yet: it buys like anyone's.
+    el.innerHTML = auth&&auth.tier==='coach'&&auth.subscribed ? '<button class="pr-btn-s" type="button" onclick="openPortal()">Your current plan · manage</button>'
+      : cp[plan] ? `<button class="pr-btn-s" type="button" onclick="startCheckout('${esc(plan)}')">${auth&&auth.tier==='coach'?'Keep it: subscribe':'Start with your squad'}</button>`
       : '<a class="pr-btn-s" href="mailto:support@getflapp.com?subject=Flapp%20Coach">Ask for the coach plan</a>';
   });
   // Under the Expert Review price (pricing.SAMPLE_LINK_TEXT, the landing's words).
@@ -11453,8 +11460,65 @@ function renderKinogram(r){
    timeframe, and (when available) a link to the matching Academy article.
    Hides the block when there's no plan or no prioritised drills. */
 const SEV_CLS={critical:'bad',significant:'warn',minor:'low'};
-function renderTrainingPlan(plan){
+/* What to work on, for a run. Every change, ranked by what matters most for
+   running (run_changes.py; Artur 2026-12-09: running is whole-technique work,
+   so all of them, in order, each with its number). What is off and how much
+   to move it are free; the drill and how to check it are the plan's, and a
+   free result carries only the first two (result_gating.run_changes_public).
+   A report stored before that day has no ranked list: null, drawn the old way. */
+const RUN_UNIT={spm:' spm',deg:'°',cm:' cm'};
+function runChangesOf(r){
+  const tp=r&&r.training_plan;
+  if(tp&&Array.isArray(tp.changes)) return tp.changes;
+  return r&&Array.isArray(r.run_changes)?r.run_changes:null;
+}
+function changeTarget(sz){
+  if(!sz||sz.from==null||sz.to==null) return '';
+  const u=esc(RUN_UNIT[sz.unit]??(sz.unit?' '+sz.unit:''));
+  const f=v=>esc(String(Math.round(Number(v)*10)/10));
+  return `${f(sz.from)}${u} → ${f(sz.to)}${u}`;
+}
+function changeCard(c, i, locked){
+  const weeks=!locked&&c.weeks?`<span class="plan-weeks"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg> ~${c.weeks} wk${c.weeks>1?'s':''}</span>`:'';
+  const tgt=changeTarget(c.size);
+  const body=locked?'':(c.instruction?`<div class="plan-how">${dash(esc(c.instruction))}</div>`:'')
+    +(c.cue?`<div class="plan-cue"><span class="plan-cue-lbl">Cue</span> ${dash(esc(c.cue))}</div>`:'')
+    +(c.check&&c.check.expect?`<div class="plan-cue"><span class="plan-cue-lbl">Check</span> ${esc(c.check.expect)}</div>`:'')
+    +(c.academy_slug?`<a class="plan-link" href="/academy/${esc(c.academy_slug)}">Read the science <svg class="ic" aria-hidden="true"><use href="#i-arr-r"/></svg></a>`:'');
+  return `<div class="plan-card">
+    <div class="plan-top"><span class="plan-n">${esc(String(c.rank||i+1))}</span>
+      <div class="plan-titles"><div class="plan-drill">${esc(c.label||'')}</div>
+      ${!locked&&c.drill?`<div class="plan-metric">${esc(c.drill)}</div>`:''}</div>${weeks}</div>
+    ${c.what?`<div class="plan-why">${esc(c.what)}</div>`:''}
+    ${tgt?`<div class="plan-cue"><span class="plan-cue-lbl">Target</span> <b class="num">${tgt}</b></div>`:''}
+    ${body}
+  </div>`;
+}
+function renderRunChanges(r, changes){
+  const block=$('#planBlock'), lede=$('#planLede');
+  // Nothing trustworthy is not "nothing to change": a withheld clip with no
+  // change left says so in its own banner, not here.
+  if(!changes.length&&r.score_withheld){ block.classList.add('hidden'); $('#planCards').innerHTML=''; return; }
+  const locked=!(r.training_plan&&Array.isArray(r.training_plan.changes));
+  $('#planCards').innerHTML=changes.length
+    ? changes.map((c,i)=>changeCard(c,i,locked)).join('')
+    : `<div class="plan-card"><div class="plan-drill">Nothing to change at this pace</div>
+        <div class="plan-why">Next check: film yourself at race pace, or at the end of a long run</div></div>`;
+  if(lede){
+    lede.textContent=!changes.length?''
+      :locked?'Ranked by what matters most for running. The drill for each, and how to check it worked, are in the full report'
+      :'Ranked by what matters most for running. Work on them together, top first, then film again the same way and open Before / after';
+    lede.classList.toggle('hidden', !lede.textContent);
+  }
+  block.classList.remove('hidden');
+  track('run_changes_shown',{keys:changes.map(c=>c.key).join(','), n:changes.length, locked});
+}
+function renderTrainingPlan(plan, r){
   const block=$('#planBlock'); if(!block) return;
+  const changes=r?runChangesOf(r):null;
+  if(changes){ renderRunChanges(r, changes); return; }
+  const lede=$('#planLede');
+  if(lede){ lede.innerHTML='Do these, then re-film and open <b>Before / after</b> to see the change'; lede.classList.remove('hidden'); }
   const pri=(plan&&plan.top_3_priorities)||[];
   const drills=pri.filter(p=>p.drill);
   if(!drills.length){ block.classList.add('hidden'); $('#planCards').innerHTML=''; return; }
@@ -11958,7 +12022,7 @@ function resultVerdict(r, sport, tiles){
   const gradeA=r.letter_grade==='A';
   if(gradeA&&level==='bad') level='warn';
   const unitOf=m=>m.range&&m.range.unit!=null?m.range.unit:m.unit;
-  let head, why='';
+  let head, why='', chip=null;
   if(diag) head=`${FIT_ACTION[diag.action]||fitWords(diag.action)}${diag.amount?' '+diag.amount:''}`;
   else if(lead&&lead.m.range) head=lead.st.cls==='m-out'?`${lead.m.lbl} is ${lead.m.delta>0?'too high':'too low'}`:`${lead.m.lbl} is at the edge of its range`;
   else if(lead) head=`${lead.m.lbl}: ${String(lead.m.val).toLowerCase()}`;
@@ -11980,7 +12044,6 @@ function resultVerdict(r, sport, tiles){
   if(level==='good'&&ok.length&&!lead) why=`All ${ok.length} graded readings are inside their ranges.`;
   const side='';
   // The one change, as the chip Home shows: a picture of the action, not a sentence.
-  let chip=null;
   if(lead&&lead.m.range&&!diag){
     const key=VERDICT_FIX_KEY[lead.m.lbl];
     const x={sport, position:r.cycling_position||null};
@@ -11990,8 +12053,32 @@ function resultVerdict(r, sport, tiles){
     const [key,dir]=ISSUE_FIX[issues[0].type], x={sport, position:r.cycling_position||null};
     const how=fixHow(x,key,dir); chip=how?fixChip(x,how):null;
   }
-  const go=diag?['fitBlock','Fit changes']:drill?['planBlock',`Drill: ${drill.drill}${drill.weeks?`, about ${drill.weeks} ${drill.weeks>1?'weeks':'week'}`:''}`]:(lead||issues.length)?['metricsBlock','The measurements']:null;
-  return {level, head, why, side, go, out, near, ok, issues, diag, drill, chip, gradeA};
+  let go=diag?['fitBlock','Fit changes']:drill?['planBlock',`Drill: ${drill.drill}${drill.weeks?`, about ${drill.weeks} ${drill.weeks>1?'weeks':'week'}`:''}`]:(lead||issues.length)?['metricsBlock','The measurements']:null;
+  /* A run with a ranked plan: the head is the plan's first change, so the
+     card under the score and the list below cannot disagree. The table's
+     furthest-out row is not the lead: a knee swing far outside its band still
+     comes after a runner landing in front of himself (run_changes.IMPORTANCE). */
+  const changes=sport==='run'?runChangesOf(r):null;
+  if(changes&&changes.length){
+    const c=changes[0], n=changes.length, tgt=changeTarget(c.size);
+    head=c.label||head;
+    why=`${esc(c.what||'')}${tgt?`. Target <b class="num">${tgt}</b>`:''}`;
+    if(level==='good') level='warn';
+    const dir=c.size&&Number(c.size.from)<Number(c.size.to)?'low':'high';
+    const fk={landing:c.size?['cadence','low']:['overstride','high'], trunk_lean:['trunk_lean',dir],
+      vertical_osc:['vertical_oscillation','high']}[c.key];
+    const x={sport, position:null}, how=fk?fixHow(x,fk[0],fk[1]):'';
+    chip=how?fixChip(x,how):null;
+    go=['planBlock',`${n} ${n>1?'changes':'change'}, ranked`];
+  } else if(changes&&!r.score_withheld){
+    head='Nothing to change at this pace';
+    why=lead&&lead.m.range
+      ?`${esc(lead.m.lbl)} reads outside its range, but on its own it moves with speed. Next check: film at race pace, or at the end of a long run`
+      :'Next check: film yourself at race pace, or at the end of a long run';
+    if(level==='bad') level='warn';
+    chip=null;
+  }
+  return {level, head, why, side, go, out, near, ok, issues, diag, drill, chip, changes:changes&&changes.length?changes:null, gradeA};
 }
 /* A fit-plan metric -> the name the report uses for it, for Fix first's line. */
 const DIAG_LABEL={trunk_angle:'Trunk',knee_at_bdc:'Knee at the bottom',ankle_at_bdc:'Foot at the bottom',knee_angle_bdc:'Knee at the bottom',knee_at_tdc:'Knee at the top',
@@ -12091,7 +12178,7 @@ function renderFindings(v){
         ${m.range?`<div class="fd-bar">${measBar(m,st)}</div>`:''}
         <div class="fd-st">${st.word}${delta?` <span class="num">${delta}</span>`:''}${band?`<span class="fd-band"> · ${band}</span>`:''}</div></div>`;
     }).join('')
-    +(v.go?`<button type="button" class="fd-act" data-vgo="${v.go[0]}"><span class="fd-act-n" aria-hidden="true">1</span><span><b>${esc(v.diag?v.head:v.go[1])}</b>${v.diag&&v.diag.effort&&FIT_EFFORT[v.diag.effort.level]?`<small>${FIT_EFFORT[v.diag.effort.level]}</small>`:''}${!v.diag&&v.drill&&v.drill.cue?`<small>Cue: ${dash(esc(v.drill.cue))}</small>`:''}<small>${v.diag?esc(v.go[1]):v.drill?'Your drills':'Open'} ↓</small></span></button>`:'');
+    +(v.go?`<button type="button" class="fd-act" data-vgo="${v.go[0]}"><span class="fd-act-n" aria-hidden="true">1</span><span><b>${esc(v.diag?v.head:v.go[1])}</b>${v.diag&&v.diag.effort&&FIT_EFFORT[v.diag.effort.level]?`<small>${FIT_EFFORT[v.diag.effort.level]}</small>`:''}${!v.diag&&v.drill&&v.drill.cue?`<small>Cue: ${dash(esc(v.drill.cue))}</small>`:''}<small>${v.diag?esc(v.go[1]):v.changes?'What to work on':v.drill?'Your drills':'Open'} ↓</small></span></button>`:'');
   } else {
     // No green "No major technique issues detected" box (Artur 2026-12-03): the
     // count above says it; the names of what is in range are the useful part.
@@ -12398,9 +12485,13 @@ function render(job,opts){
     const entryId=saveToHistory('video', r);
     renderWhatsLeft(r);
     renderChat('chatBlock', null);
+    // A run's ranked changes are free (what and how much): the list stays, the
+    // drills in it stay locked.
+    const runFree=runChangesOf(r)!==null;
+    if(runFree) renderTrainingPlan(null, r);
     renderUpsell('upsellHost', r.locked,
       ['coachBlock','planBlock','fitBlock','issuesBlock','metricsBlock','anglesBlock',
-       'biomechBlock','kinogramBlock','exportBlock'],
+       'biomechBlock','kinogramBlock','exportBlock'].filter(id=>!(runFree&&id==='planBlock')),
       entryId, {sport:r.sport_type||state.sport, score:r.technique_score, entryId:entryId});
     renderQuota();
     mountFeedback('fbHost','video',r,entryId,
@@ -12431,7 +12522,7 @@ function render(job,opts){
 
   // What to do next: drills for a runner, bike adjustments for a rider. Both
   // are called unconditionally — each hides its own block when it has nothing.
-  renderTrainingPlan(r.training_plan);
+  renderTrainingPlan(r.training_plan, r);
   renderFitPlan(r.fit_plan);
 
   // The readings, once: the table, the verdict in the score card and Findings
@@ -12494,7 +12585,8 @@ function render(job,opts){
   // explain the score in words -- and blurs the measurement table and the
   // drills, which the $4 opens and the plan keeps opening.
   if(r.locked) renderUpsell('upsellHost', r.locked,
-    ['planBlock','fitBlock','metricsBlock','anglesBlock','biomechBlock','kinogramBlock','exportBlock'],
+    ['planBlock','fitBlock','metricsBlock','anglesBlock','biomechBlock','kinogramBlock','exportBlock']
+      .filter(id=>!(id==='planBlock'&&runChangesOf(r)!==null)),
     state.videoHistId, {sport:r.sport_type||state.sport, score:r.technique_score, entryId:state.videoHistId});
   mountFeedback('fbHost','video',r,state.videoHistId,
     {overlay:!!job.overlay_url, overlay_failed:!!job.overlay_failed});
@@ -12534,7 +12626,7 @@ function render(job,opts){
    every section open: the fold is a phone-width rule in app.css.
    ============================================================ */
 const FOLD_IDS=['fitBlock','planBlock','aeroBlock','kinogramBlock','metricsBlock','anglesBlock','hobBlock','nextBlock','exportBlock'];
-const FOLD_TITLE={fitBlock:'Fit changes',planBlock:'Drills',aeroBlock:'Aero',kinogramBlock:'Kinogram',
+const FOLD_TITLE={fitBlock:'Fit changes',planBlock:'What to work on',aeroBlock:'Aero',kinogramBlock:'Kinogram',
   metricsBlock:'Measurements',anglesBlock:'Joint angles',hobBlock:'Hip over the crank',nextBlock:'Next steps',exportBlock:'Export'};
 /* Open on a phone too, as sections, not rows to tap (Artur 2026-12-03: an
    endless stack of accordions); the rest is one list under #moreHead. */
@@ -12548,6 +12640,8 @@ function foldSummary(id, r, sport, v){
     return `${acts.length} ${acts.length>1?'changes':'change'} · ${lc(v&&v.diag?v.head:(FIT_ACTION[acts[0].action]||fitWords(acts[0].action)))}`;
   }
   if(id==='planBlock'){
+    const ch=runChangesOf(r);
+    if(ch) return ch.length?`${ch.length} ${ch.length>1?'changes':'change'} · ${lc(ch[0].label||'')}`:'nothing to change at this pace';
     const p=(((r.training_plan||{}).top_3_priorities)||[]).filter(x=>x.drill);
     return p.length?`${p.length} ${p.length>1?'drills':'drill'} · ${lc(p[0].drill)}`:'';
   }
@@ -14052,7 +14146,7 @@ async function renderPromoBanner(){
     const s=auth.season_offer;
     if(!s||code||document.documentElement.classList.contains('flapp-native')){ el.classList.add('hidden'); el.innerHTML=''; return; }
     el.innerHTML=`<div class="banner ok season-offer u-mt-0 u-mb-4 u-items-center u-wrap"><svg class="ic u-mt-0" aria-hidden="true"><use href="#i-tag"/></svg>
-      <span class="banner-text"><b>Season pass with ${esc(s.code)}:</b> ${seasonTerms(s)} Open until ${esc(seasonDay(s.sale_until))}.</span>
+      <span class="banner-text"><b>Early Season Pass:</b> ${seasonTerms(s)} Open until ${esc(seasonDay(s.sale_until))}.</span>
       <button class="btn btn-primary btn-sm" type="button" onclick="track('season_pass_clicked',{code:${esc(JSON.stringify(s.code))}});startCheckout('full_season')">Start the season</button></div>`;
     el.classList.remove('hidden'); return;
   }
@@ -14070,7 +14164,7 @@ async function renderPromoBanner(){
     const until=new Date(promoInfo.until+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric'});
     const s=promoInfo.season;
     el.innerHTML=s?`<div class="banner ok season-offer u-mt-0 u-mb-4 u-items-center u-wrap"><svg class="ic u-mt-0" aria-hidden="true"><use href="#i-tag"/></svg>
-      <span class="banner-text"><b>Season pass with ${esc(s.code)}:</b> ${seasonTerms(s)}${promoInfo.credits>0?` Plus ${promoInfo.credits} full reports free to start.`:''} Create a free account first, then start the season. Open until ${esc(seasonDay(s.sale_until))}.</span>
+      <span class="banner-text"><b>Early Season Pass:</b> ${seasonTerms(s)}${promoInfo.credits>0?` Plus ${promoInfo.credits} full reports free to start.`:''} Create a free account first, then start the season. Open until ${esc(seasonDay(s.sale_until))}.</span>
       <button class="btn btn-primary btn-sm" type="button" onclick="openAuth('register')">Create free account</button></div>`
     :`<div class="banner ok u-mt-0 u-mb-4 u-items-center u-wrap"><svg class="ic u-mt-0" aria-hidden="true"><use href="#i-tag"/></svg>
       <span class="banner-text"><b>Code ${esc(promoInfo.code)}: ${promoInfo.credits} full reports free.</b> Look around first, or <a href="/examples">see real reports</a>. When you're ready, create a free account and they're added to it. Sign up by ${esc(until)}.</span>

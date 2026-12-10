@@ -203,3 +203,85 @@ def test_coach_cannot_write_nothing_to_fix_over_a_change(monkeypatch):
     assert len(prompts) == 2 and "REJECTED" in prompts[1]
     assert "**Nothing to fix**" not in out["report"]
     assert "**Fix first**\n- Landing: The foot lands 0.36 leg lengths" in out["report"]
+
+
+# --- What to work on: the check, the free list, the screen ------------------
+
+def test_each_change_says_how_to_check_it():
+    j = running_action_plan_to_json(_plan(ALL_OFF))
+    checks = {c["key"]: c["check"]["expect"] for c in j["changes"]}
+    assert checks["landing"].startswith("Film again in 3 weeks, same place and pace: cadence near 166")
+    # Leaning back (-6) is below the band: the check asks for more, in degrees.
+    assert "trunk lean" in checks["trunk_lean"] and "° or more" in checks["trunk_lean"]
+    assert "bounce" in checks["vertical_osc"] and " cm or less" in checks["vertical_osc"]
+    assert all(c["check"]["after_weeks"] for c in j["changes"])
+
+
+def test_landing_check_without_a_number_names_where_the_foot_lands():
+    s = _golden_summary("run_clean")
+    c = run_changes.check(_plan({**s, "time_base_uncertain": True}).changes[0])
+    assert "closer under the hip" in c["expect"] and "cadence near" not in c["expect"]
+
+
+def _result(summary, sport="run"):
+    tp = running_action_plan_to_json(_plan(summary))
+    return {"sport_type": sport, "technique_score": 80, "training_plan": tp,
+            "angle_statistics": {"knee": {}}}
+
+
+def test_free_result_shows_what_and_how_much_but_not_the_drill():
+    from app.services.result_gating import gate_free_result, gate_preview_result
+    for gate in (gate_free_result, gate_preview_result):
+        out = gate(_result(ALL_OFF))
+        assert "training_plan" not in out
+        rc = out["run_changes"]
+        assert [c["key"] for c in rc] == ["landing", "trunk_lean", "vertical_osc", "knee_swing", "elbow_angle"]
+        assert set(rc[0]) == {"rank", "key", "label", "what", "size"}
+        assert rc[0]["size"] == {"metric": "cadence", "from": 158, "to": 166, "unit": "spm"}
+        ls = out["locked"]["lock_summary"]
+        # The list is on the card: no blurred "worst" beside a visible number.
+        assert ls["drills"] == 5 and ls["worst"] is None
+
+
+def test_nothing_to_change_is_an_answer_on_the_free_result_too():
+    from app.services.result_gating import gate_free_result
+    assert gate_free_result(_result(CLEAN))["run_changes"] == []
+
+
+def test_a_result_without_ranked_changes_keeps_the_old_lock():
+    from app.services.result_gating import gate_free_result
+    r = _result(ALL_OFF)
+    del r["training_plan"]["changes"]  # a report stored before 2026-12-09
+    out = gate_free_result(r)
+    assert "run_changes" not in out
+    assert out["locked"]["lock_summary"]["worst"] is not None
+
+
+def test_screen_draws_the_ranked_list():
+    html = (Path(__file__).parent.parent / "app" / "static" / "index.html").read_text(encoding="utf-8")
+    assert "<h3>What to work on</h3>" in html and "Your drills to fix it</h3>" in html  # history keeps its own
+    assert "function runChangesOf(r)" in html
+    assert "track('run_changes_shown'" in html
+    # The free teaser keeps the list visible while every other paid block hides.
+    assert ".filter(id=>!(runFree&&id==='planBlock'))" in html
+
+
+def test_next_step_follows_the_ranked_list_not_the_score():
+    # IMG_4258, 2026-12-09: 100/A, every graded row in its band, the foot 0.39
+    # leg lengths in front with the heel. "Nothing to change in this stride"
+    # sat under the landing change.
+    from app.services.video_analysis.concern_hints import video_next_steps
+    perfect = {"cadence": 100.0, "trunk_lean": 100.0}
+    landing = [{"key": "landing", "label": "Landing", "check": {"after_weeks": 3}}]
+    step = video_next_steps("run", None, {}, component_scores=perfect, run_changes=landing)[-1]
+    assert step["title"] == "Work on the list, film again in 3 weeks"
+    assert step["text"].startswith("Work on landing with the drill.")
+    assert "Nothing to change" not in step["text"] and "the rest" not in step["text"]
+    two = landing + [{"key": "trunk_lean", "label": "Trunk Lean"}]
+    step = video_next_steps("run", None, {}, component_scores=perfect, run_changes=two)[-1]
+    assert "Start with landing" in step["text"] and "the rest going alongside" in step["text"]
+    none = video_next_steps("run", None, {}, component_scores=perfect, run_changes=[])[-1]
+    assert none["text"].startswith("Nothing to change at this pace")
+    # No ranked plan (a withheld or older result): the score decides, as before.
+    old = video_next_steps("run", None, {}, component_scores=perfect)[-1]
+    assert old["text"].startswith("Nothing to change in this stride")

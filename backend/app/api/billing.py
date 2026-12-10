@@ -705,7 +705,7 @@ async def start_checkout(
     if season and not has_live_subscription(user) and season_pass.offer(user, False) is None:
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST,
-            "The season pass isn't open on this account. It comes with a team "
+            "The Early Season Pass isn't open on this account. It comes with a team "
             "or club code, until the date on the offer.",
         )
     # Two different failures were sharing one 400 and one internal-sounding
