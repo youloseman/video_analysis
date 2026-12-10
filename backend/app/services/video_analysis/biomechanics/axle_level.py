@@ -193,6 +193,14 @@ def _rebuild(out: dict[str, Any], summary: dict[str, Any], frame: dict[str, Any]
     stored = base.get("technique_score")
     overall = now["overall_score"] if stored is None else max(
         0, min(100, int(round(stored + now["overall_score"] - cam["overall_score"]))))
+    # The Borderline hold (technique_scorer.cycling_borderline_components) as
+    # the re-levelled reading has it: a row levelled into range lets the score
+    # go, one levelled out of it holds the score.
+    near = (now.get("coverage") or {}).get("borderline")
+    coverage.pop("borderline", None)
+    if near and overall >= near["max"] and not coverage.get("capped_by"):
+        overall = near["max"]
+        coverage["borderline"] = near
     grade = assign_grade(overall)
     withheld = out.get("score_withheld")
     out["technique_score"] = None if withheld else overall
@@ -214,7 +222,9 @@ def _rebuild(out: dict[str, Any], summary: dict[str, Any], frame: dict[str, Any]
             summary["aero_estimate"] = aero
             _withhold_aero_next_zone(summary, out.get("mobility_fit"))
 
-    if isinstance(base.get("fit_plan"), dict):
+    if withheld and "fit_plan" in base:
+        out["fit_plan"] = None  # no score, no fit plan (runner, IMG_7140)
+    elif isinstance(base.get("fit_plan"), dict):
         out["fit_plan"] = action_plan_to_json(build_action_plan(
             position=position or "road_hoods",
             angle_statistics=stats,
@@ -231,6 +241,8 @@ def _rebuild(out: dict[str, Any], summary: dict[str, Any], frame: dict[str, Any]
         out["next_steps"] = concern_hints.video_next_steps(
             "bike", position, summary, pro_gaps(position, summary),
             fit_plan=out.get("fit_plan"), component_scores=breakdown,
+            withheld=bool(withheld),
+            borderline=((scoring.get("coverage") or {}).get("borderline") or {}).get("because"),
         )
     if "whats_left" in base:
         out["whats_left"] = whats_left.build("bike", position, summary, scoring, withheld)

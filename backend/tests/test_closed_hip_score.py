@@ -50,7 +50,9 @@ def test_an_open_in_band_or_just_short_hip_is_not_in_the_rubric(hip_on, hip):
     assert "hip_tdc" not in out["component_scores"]
     base = ts.score_cycling(dict(FULL), {}, "triathlon")
     assert out["coverage"]["measures_total"] == base["coverage"]["measures_total"]
-    assert out["overall_score"] == 100
+    # Just short of the floor is no component, but it is a Borderline row,
+    # and a 100 is every row in range (test_borderline_score, 2026-12-10).
+    assert out["overall_score"] == (95 if hip < 45 else 100)
     b_rider = dict(FULL, left_knee_at_bdc=150.0)
     with_hip = ts.score_cycling(dict(b_rider, hip_at_tdc=hip), {}, "triathlon")
     without = ts.score_cycling(b_rider, {}, "triathlon")

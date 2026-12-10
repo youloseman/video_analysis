@@ -126,8 +126,11 @@ def _score_notes(result: dict[str, Any], score: Any) -> list[str]:
         worst = min(candidates, key=lambda k: candidates[k])
         pulled = mean - WORST_COMPONENT_PULL * (mean - candidates[worst])
         capped = (result.get("score_coverage") or {}).get("capped_by") or []
+        near = (result.get("score_coverage") or {}).get("borderline") or {}
         if capped:
             notes.append(capped_note(capped, mean))
+        elif near.get("max") is not None and score >= near["max"]:
+            notes.append(borderline_note(near))
         elif mean - score >= 1.5 and abs(pulled - score) <= 1.5:
             notes.append(f"These average {mean:.0f}. The weakest, {_PART_NAMES.get(worst, worst)} at "
                          f"{candidates[worst]:.0f}, pulls the score down to {score:.0f}.")
@@ -149,6 +152,16 @@ def ceiling_note(ceiling: dict[str, Any]) -> str:
     top = "a 100" if ceiling["max"] >= 90 else "an A"
     return (f"The score stops at {ceiling['max']}: {which} {verb} not graded on this clip, "
             f"and {top} is every measure graded and in range.")
+
+
+def borderline_note(near: dict[str, Any]) -> str:
+    """Why a clean-looking bike clip stops at 95 or 92
+    (technique_scorer.cycling_borderline_components)."""
+    names = [_PART_NAMES.get(k, k) for k in near.get("because") or []]
+    which = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    verb = "is" if len(names) == 1 else "are"
+    return (f"The score stops at {near['max']}: {which} {verb} just outside "
+            f"{'its' if len(names) == 1 else 'their'} range, and a 100 is every measure in range.")
 
 
 def capped_note(capped: list[str], mean: float | None = None) -> str:
@@ -1066,7 +1079,10 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
     # Read against the crank here too: a crank marked before this rule existed
     # left a plan saying 5 mm.
     hob = (result.get("sport_specific_metrics") or {}).get("hip_over_bb") or result.get("hip_over_bb")
-    fit = apply_hip_over_bb(result.get("fit_plan") or {}, hob, result.get("cycling_position")) or {}
+    # No score, no fit plan: a saved withheld result still carries one (the
+    # runner stopped writing it 2026-12-10, IMG_7140).
+    fit = ({} if result.get("score_withheld") else
+           apply_hip_over_bb(result.get("fit_plan") or {}, hob, result.get("cycling_position")) or {})
     if sport == "bike" and not prios:
         # A bike's plan is its fit plan: what to adjust, in order, by how much.
         prios = _fit_priorities(fit)

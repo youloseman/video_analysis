@@ -44,6 +44,7 @@ def const(name: str) -> str:
 STUBS = (
     "const esc=x=>String(x), pretty=s=>String(s).replace(/_/g,' '), num=(v,d)=>String(Math.round(v));\n"
     "const fitWords=s=>String(s||'').replace(/_/g,' ');\n"
+    "function fitPlanOf(r){ return r&&!r.score_withheld?(r.fit_plan||null):null; }\n"
     # the verdict's chip reads the fix table (index.html); not under test here
     "const VERDICT_FIX_KEY={}, ISSUE_FIX={}, DIAG_LABEL={trunk_angle:'Trunk'}, fixHow=()=>'', fixChip=()=>null;\n"
 )
@@ -102,7 +103,7 @@ def test_a_server_issue_with_a_clean_table_is_still_said():
 
 def test_the_table_the_card_and_findings_read_one_list():
     render = fn("render")
-    assert "const tiles=sport==='bike'?bikeTiles(s, r.cycling_position||null, r.fit_plan):runTiles(s);" in render
+    assert "const tiles=sport==='bike'?bikeTiles(s, r.cycling_position||null, fitPlanOf(r)):runTiles(s);" in render
     assert "renderTiles(tiles);" in render and "renderFindings(verdict);" in render
     # A withheld score has no verdict to give; every new result starts without one.
     assert "renderVerdict(withheld?null:verdict);" in render and "renderVerdict(null);" in render

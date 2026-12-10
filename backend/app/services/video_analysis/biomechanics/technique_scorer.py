@@ -715,6 +715,18 @@ def score_cycling(
     if reds and overall >= GRADE_A_MIN:
         overall = GRADE_A_MIN - 1
         coverage["capped_by"] = reds
+    # A 100 is every row in its range. A Borderline row (just outside, inside
+    # the warning margin) used to cost nothing up to 2 deg and about a point at
+    # 3: Artur's 160 mm cranks read 100 three times with the knee at the bottom
+    # 0.9-1.9 deg under its band, the table saying "Borderline" beside the 100
+    # (2026-12-10, "давай за это наказывать"). It still costs the A nothing --
+    # that is red's job -- but it costs the top of it.
+    near = [] if reds else cycling_borderline_components(summary, cycling_position, components)
+    if near:
+        top = BORDERLINE_ONE_MAX if len(near) == 1 else BORDERLINE_MORE_MAX
+        if overall > top:
+            overall = top
+            coverage["borderline"] = {"max": top, "because": near}
     return {
         "overall_score": overall,
         "letter_grade": assign_grade(overall),
@@ -724,6 +736,79 @@ def score_cycling(
 
 
 GRADE_A_MIN = 90
+
+# The most a bike clip reads with one Borderline row, and with two or more.
+# Inside the A on purpose: a Borderline row sits within the instrument's own
+# clip-to-clip spread (Artur's crank test: two clips of one setup 0.8 deg apart
+# at the median, up to 7), so it moves the top of the scale, not the grade.
+BORDERLINE_ONE_MAX = 95
+BORDERLINE_MORE_MAX = 92
+
+
+def cycling_borderline_components(
+    summary: dict[str, Any], cycling_position: str | None, components: dict[str, float],
+) -> list[str]:
+    """Graded rows the table calls Borderline: outside the band, not red.
+
+    The table's rule (overlay_style.status_for, the SPA's grZone), plus the
+    rows that are amber however far out they read: an aero or road shoulder
+    closed past its band and the helmet above where the pros sat. Not an aero
+    trunk flatter than its band: Artur's call (2026-10-11) is that it costs no
+    points anywhere. The hip counts on its closed side only, as in the table's
+    grading, whether or not it is far enough down to be a component."""
+    from app.services.video_analysis import overlay_style
+    from app.services.video_analysis.biomechanics.cycling_positions import (
+        SHOULDER_CLOSED_OK_POSITIONS,
+        get_cycling_reference,
+        knee_bdc_band,
+        pose_detector_of,
+        trunk_below_aero_floor,
+    )
+    from app.services.video_analysis.biomechanics.head_silhouette import KONA_PRO_FREE_UP_TO
+
+    ref = get_cycling_reference(cycling_position)
+    near_side = summary.get("near_side", "left")
+
+    def read(*keys: str) -> float | None:
+        for k in keys:
+            v = summary.get(k)
+            if isinstance(v, (int, float)) and v > 0:
+                return float(v)
+        return None
+
+    rows = {
+        "knee_bdc": (read(f"{near_side}_knee_at_bdc", "knee_at_bdc"),
+                     knee_bdc_band(cycling_position, summary.get("camera_side"), pose_detector_of(summary))),
+        "knee_tdc": (read(f"{near_side}_knee_at_tdc", "knee_at_tdc"), ref["knee_at_tdc"]),
+        "trunk_angle": (read("trunk_angle_avg"), ref["trunk_angle"]),
+        "elbow_angle": (read("elbow_angle_avg"), ref.get("elbow_angle")),
+        "shoulder_angle": (read("shoulder_angle_avg"), ref.get("shoulder_angle")),
+        "forearm_tilt": (summary.get("forearm_tilt_avg"), ref.get("forearm_tilt")),
+    }
+    out = []
+    for comp, (value, band) in rows.items():
+        if comp not in components or value is None or not band:
+            continue
+        lo, hi = band
+        value = float(value)
+        if lo <= value <= hi:
+            continue
+        if comp == "trunk_angle" and trunk_below_aero_floor(cycling_position, value):
+            continue
+        if comp == "shoulder_angle" and value < lo and cycling_position in SHOULDER_CLOSED_OK_POSITIONS:
+            out.append(comp)  # never red (cycling_red_components): amber however far
+            continue
+        if overlay_style.status_for(value, lo, hi) == "warn":
+            out.append(comp)
+    hip, hip_band = read("hip_at_tdc"), ref.get("hip_at_tdc")
+    if hip is not None and hip_band and hip < hip_band[0] \
+            and overlay_style.status_for(hip, *hip_band) == "warn":
+        out.append("hip_tdc")
+    helmet = summary.get("helmet_above_back")
+    if "helmet_above_back" in components and isinstance(helmet, (int, float)) \
+            and helmet > KONA_PRO_FREE_UP_TO:
+        out.append("helmet_above_back")
+    return out
 
 
 def cycling_red_components(

@@ -273,8 +273,39 @@ _SMALL_FRAMING = ("small", "tiny")
 _VERB = {"raise_saddle": "Raise", "lower_saddle": "Lower"}
 
 
+_BORDERLINE_ROW = {
+    "knee_bdc": "The knee at the bottom of the stroke", "knee_tdc": "The knee at the top of the stroke",
+    "hip_tdc": "The hip at the top of the stroke", "trunk_angle": "The trunk angle",
+    "elbow_angle": "The elbow angle", "shoulder_angle": "The shoulder angle",
+    "forearm_tilt": "The forearm tilt", "helmet_above_back": "The helmet height",
+}
+
+
+def _bike_borderline_step(rows: list[str], summary: dict[str, Any]) -> dict[str, str]:
+    """A clean plan under a score held at 95 or 92 (technique_scorer
+    .cycling_borderline_components): the row just outside its range, and the
+    move if a second clip reads it there too. Not a change from this clip
+    alone: Artur's crank test put two clips of one setup up to 7 deg apart on
+    the knee at the bottom, 0.8 at the median."""
+    first = rows[0]
+    name = _BORDERLINE_ROW.get(first, first.replace("_", " ").capitalize())
+    also = f" ({len(rows) - 1} more just outside too)" if len(rows) > 1 else ""
+    move = "that is the first thing to change"
+    est = summary.get("saddle_estimate") or {}
+    mm = est.get("to_band_mm")
+    if first == "knee_bdc" and isinstance(mm, (int, float)) and abs(mm) >= 2:
+        step = max(5, int(round(abs(mm) / 5.0)) * 5)
+        move = f"{'raise' if mm > 0 else 'lower'} the saddle about {step} mm, ride on it and film once more"
+    return {"key": "refilm", "title": "Just outside its range: film once more",
+            "text": f"{name} reads just outside its range{also}, by about as much as two clips of "
+                    f"the same setup can differ. Film again the same way: if it reads outside "
+                    f"again, {move}."}
+
+
 def _bike_refilm(fit_plan: dict[str, Any] | None,
-                 component_scores: dict[str, Any] | None = None) -> dict[str, str] | None:
+                 component_scores: dict[str, Any] | None = None,
+                 borderline: list[str] | None = None,
+                 summary: dict[str, Any] | None = None) -> dict[str, str] | None:
     """The bike's last step, from the fit plan beside it (Artur, 2026-12-01).
 
     It was "Change one thing, then film again" on every clip, under a plan
@@ -295,6 +326,8 @@ def _bike_refilm(fit_plan: dict[str, Any] | None,
               for v in (component_scores or {}).values())
     if not diags and off:
         return None
+    if not diags and borderline:
+        return _bike_borderline_step(list(borderline), summary or {})
     if not diags:
         return {"key": "refilm", "title": "Film again in 4-6 weeks",
                 "text": "Nothing to change on the bike now. Film again in 4-6 weeks to check the "
@@ -354,11 +387,37 @@ def _run_refilm(component_scores: dict[str, Any] | None,
                     "side by side."}
 
 
+def _band_of(field: str, cycling_position: str | None) -> tuple[float, float] | None:
+    """The graded band a Kona-field reading sits in, or None when it has none."""
+    if field == "helmet_above_back":
+        from app.services.video_analysis.biomechanics.head_silhouette import KONA_PRO_FREE_UP_TO
+
+        return (-100.0, float(KONA_PRO_FREE_UP_TO))
+    from app.services.video_analysis.biomechanics.cycling_positions import get_cycling_reference
+
+    band = get_cycling_reference(cycling_position).get(field.removesuffix("_avg"))
+    return (float(band[0]), float(band[1])) if band else None
+
+
+def _inside_band(gap: dict[str, Any], cycling_position: str | None) -> bool:
+    band = _band_of(gap["field"], cycling_position)
+    return band is None or band[0] <= gap["value"] <= band[1]
+
+
+BIKE_WITHHELD_REFILM = {
+    "key": "refilm", "title": "Film again",
+    "text": "This clip was not scored, so there is nothing on it to change the bike by. Film "
+            "5-10 seconds of steady pedalling in your riding position, side-on, and upload "
+            "that: the report then says what to change and by how much."}
+
+
 def video_next_steps(
     sport: str, cycling_position: str | None, summary: dict[str, Any],
     gaps: list[dict[str, Any]] = (), fit_plan: dict[str, Any] | None = None,
     component_scores: dict[str, Any] | None = None,
     run_changes: list[dict[str, Any]] | None = None,
+    withheld: bool = False,
+    borderline: list[str] | None = None,
 ) -> list[dict[str, str]]:
     """Where to go from this clip, whatever the score (the photo has its own).
 
@@ -381,6 +440,16 @@ def video_next_steps(
                               "You are small in the picture, and at that size the two legs are a few "
                               "pixels apart. Film closer, or zoom in so you span most of the height: "
                               "it does more for accuracy than any other change."})
+    if withheld and sport == "bike":
+        # A clip the gate refused to score has no fit to compare with the pros
+        # and no change to start with (IMG_7140, 2026-12-10: "Inside the bands,
+        # but outside the whole pro field: trunk angle 41").
+        steps.append(dict(BIKE_WITHHELD_REFILM))
+        return steps
+    # A reading short of the field AND outside its band is a fault, not "where
+    # the next gain is": the band and the fit plan speak for it. Past the field
+    # (flatter or lower than every pro) stays, whatever the band says.
+    gaps = [g for g in gaps if past_the_field(g) or _inside_band(g, cycling_position)]
     if gaps:
         def _part(g: dict[str, Any]) -> str:
             unit = unit_for(g["field"])
@@ -392,8 +461,11 @@ def video_next_steps(
         # mean sitting up).
         short = [g for g in gaps if not past_the_field(g)]
         past = [g for g in gaps if past_the_field(g)]
-        text = ("Inside the bands, but outside the whole pro field: "
-                + "; ".join(map(_part, short or past)) + ".")
+        listed = short or past
+        lead = ("Inside the bands, but outside the whole pro field: "
+                if all(_inside_band(g, cycling_position) for g in listed)
+                else "Outside the whole pro field: ")
+        text = lead + "; ".join(map(_part, listed)) + "."
         if short:
             text += (" Not a fault, and not a target (the pros built up to these over years), "
                      "but it is where your next gain most likely is: move toward it in small "
@@ -405,7 +477,7 @@ def video_next_steps(
                      "further: check that you can breathe, make race power and see the road "
                      "there for as long as your race lasts.")
         steps.append({"key": "pros", "title": "Where the Kona pros sit", "text": text})
-    own = (_bike_refilm(fit_plan, component_scores) if sport == "bike"
+    own = (_bike_refilm(fit_plan, component_scores, borderline, summary) if sport == "bike"
            else _run_refilm(component_scores, run_changes))
     steps.append(own or {"key": "refilm", "title": "Change one thing, then film again",
                          "text": ("One adjustment at a time, 30 minutes on it, then the same side and the "

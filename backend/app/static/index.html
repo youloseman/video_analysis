@@ -4987,7 +4987,7 @@ function rerenderAngleViews(){
   const r=state.lastResult;
   if(r&&r.sport_type&&!$('#results').classList.contains('hidden')&&!(r.locked&&r.locked.reason!=='preview')){
     const s=r.sport_specific_metrics||{}, sport=r.sport_type;
-    renderTiles(sport==='bike'?bikeTiles(s, r.cycling_position||null, r.fit_plan):runTiles(s));
+    renderTiles(sport==='bike'?bikeTiles(s, r.cycling_position||null, fitPlanOf(r)):runTiles(s));
     renderAngleTable(r, sport);
   }
   if(fpMain&&fpMain.tl) fpMain.paint();
@@ -11563,8 +11563,13 @@ function coverageLine(cov){
   /* An A has nothing red (technique_scorer.cycling_red_components): a score
      that averaged into the A range and was held at 89 says which row held it. */
   const capped=(cov.capped_by||[]).map(covName);
+  /* A 100 is every row in its range: a Borderline row holds a bike clip at 95,
+     two or more at 92 (technique_scorer.cycling_borderline_components). */
+  const near=(cov.borderline&&cov.borderline.max!=null)?cov.borderline:null;
+  const nearNames=near?(near.because||[]).map(covName):[];
   const capLine=capped.length
-    ?`<span class="cov-why">Grade held at B: ${esc(capped.join(', '))} ${capped.length>1?'are':'is'} outside ${capped.length>1?'their':'its'} range, and an A has nothing red</span>`:'';
+    ?`<span class="cov-why">Grade held at B: ${esc(capped.join(', '))} ${capped.length>1?'are':'is'} outside ${capped.length>1?'their':'its'} range, and an A has nothing red</span>`
+    :near?`<span class="cov-why">Score stops at <span class="mono">${esc(String(near.max))}</span>: ${esc(nearNames.join(', '))} ${nearNames.length>1?'are':'is'} just outside ${nearNames.length>1?'their':'its'} range, and a 100 is every measure in range</span>`:'';
   if(!missing.length && !Object.keys(excluded).length) return capLine;
   let line=`Scored on <span class="mono">${cov.measures_scored}</span> of `
          + `<span class="mono">${cov.measures_total}</span> measures`;
@@ -11643,6 +11648,11 @@ function fitText(t){
     .replace(/ -- (\w)/g,(m,c)=>'. '+c.toUpperCase()).replace(/ -- /g,'. ')
     .replace(/about ≈/g,'≈');
 }
+/* No score, no fit plan: the plan is advice off the measurements the gate
+   refused to score (IMG_7140, 2026-12-10: "Not scored" over "lower the pad
+   stack" for a trunk of 41 deg). New results carry none (runner); a saved one
+   still does, so the page drops it too. */
+function fitPlanOf(r){ return r&&!r.score_withheld?(r.fit_plan||null):null; }
 function renderFitPlan(plan){
   const block=$('#fitBlock'); if(!block) return;
   const diags=(plan&&plan.diagnostics)||[];
@@ -12012,7 +12022,7 @@ function resultVerdict(r, sport, tiles){
   const ok=rows.filter(x=>x.st.group==='ok');
   const SEV={high:0,medium:1,low:2};
   const issues=(r.detected_issues||[]).slice().sort((a,b)=>(SEV[(a.severity||'').toLowerCase()]??3)-(SEV[(b.severity||'').toLowerCase()]??3));
-  const diag=sport==='bike'?(((r.fit_plan||{}).diagnostics)||[]).find(d=>d.action&&['needs_adjustment','warning','critical','medical_risk'].includes((d.status||'').toLowerCase())):null;
+  const diag=sport==='bike'?(((fitPlanOf(r)||{}).diagnostics)||[]).find(d=>d.action&&['needs_adjustment','warning','critical','medical_risk'].includes((d.status||'').toLowerCase())):null;
   const drill=sport==='run'?((((r.training_plan||{}).top_3_priorities)||[]).find(p=>p.drill)||null):null;
   const lead=out[0]||near[0]||null;
   let level=(out.length||diag)?'bad':(near.length||issues.length)?'warn':'good';
@@ -12523,11 +12533,11 @@ function render(job,opts){
   // What to do next: drills for a runner, bike adjustments for a rider. Both
   // are called unconditionally — each hides its own block when it has nothing.
   renderTrainingPlan(r.training_plan, r);
-  renderFitPlan(r.fit_plan);
+  renderFitPlan(fitPlanOf(r));
 
   // The readings, once: the table, the verdict in the score card and Findings
   // are all drawn from this list, so they cannot disagree.
-  const tiles=sport==='bike'?bikeTiles(s, r.cycling_position||null, r.fit_plan):runTiles(s);
+  const tiles=sport==='bike'?bikeTiles(s, r.cycling_position||null, fitPlanOf(r)):runTiles(s);
   const verdict=resultVerdict(r, sport, tiles);
   state.verdict=verdict;
   renderVerdict(withheld?null:verdict);
@@ -12635,7 +12645,7 @@ function foldSummary(id, r, sport, v){
   const s=r.sport_specific_metrics||{};
   const lc=t=>t?t.charAt(0).toLowerCase()+t.slice(1):'';
   if(id==='fitBlock'){
-    const acts=(((r.fit_plan||{}).diagnostics)||[]).filter(d=>d.action&&['needs_adjustment','warning','critical','medical_risk'].includes((d.status||'').toLowerCase()));
+    const acts=(((fitPlanOf(r)||{}).diagnostics)||[]).filter(d=>d.action&&['needs_adjustment','warning','critical','medical_risk'].includes((d.status||'').toLowerCase()));
     if(!acts.length) return 'nothing to move';
     return `${acts.length} ${acts.length>1?'changes':'change'} · ${lc(v&&v.diag?v.head:(FIT_ACTION[acts[0].action]||fitWords(acts[0].action)))}`;
   }

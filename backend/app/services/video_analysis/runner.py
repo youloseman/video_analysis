@@ -2000,6 +2000,14 @@ def analyze_from_frames(
         except Exception as e:  # noqa: BLE001
             logger.warning("FIT_PLAN_FAILED", err=str(e))
         _hold_torso_for_saddle(summary, fit_plan, cycling_position)
+        # No score, no fit plan. The plan is advice read off the same
+        # measurements the gate just refused to score: Artur's uncut 52 s clip
+        # (IMG_7140, 2026-12-10: sitting up, getting off, a hand over the lens)
+        # was "Not scored" above a card telling him to lower the pad stack for
+        # a trunk of 41 deg. A wrong change is worse than none; the withheld
+        # banner says what to film instead.
+        if score_withheld:
+            fit_plan = None
 
     # Step 7 (Milestone 5): LLM coaching recommendations. Skips gracefully when
     # no API key is configured or the call fails -- never blocks the result.
@@ -2041,6 +2049,8 @@ def analyze_from_frames(
         pro_gaps(cycling_position, summary) if is_bike else [],
         fit_plan=fit_plan, component_scores=scoring.get("component_scores"),
         run_changes=(training_plan or {}).get("changes"),
+        withheld=bool(score_withheld),
+        borderline=((scoring.get("coverage") or {}).get("borderline") or {}).get("because"),
     )
 
     ai_recommendations = None
