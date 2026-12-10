@@ -55,3 +55,36 @@ async def test_a_visitor_can_see_what_a_code_gives_before_signing_up(monkeypatch
         with pytest.raises(HTTPException) as e:
             await promo_info(bad)
         assert e.value.status_code == 404 and words in e.value.detail
+
+
+async def test_a_season_code_opens_the_pass_on_an_account_that_used_another_code(
+        db, make_user, monkeypatch):
+    """A club member (RMTC10, ten reports) or anyone with an older code who
+    opens the team's link gets the season offer, not "already used"; no
+    second batch of reports."""
+    import dataclasses
+
+    from app.api.me import PromoIn, redeem_promo
+    from app.core.config import settings
+    from app.services import season_pass
+
+    s = dataclasses.replace(settings, stripe_price_full_m="price_full_m",
+                            stripe_price_season="price_season", season_codes="BYEBEAST,RMTC10",
+                            season_until="2099-04-30", season_sale_until="2099-02-15")
+    monkeypatch.setattr(season_pass, "settings", s)
+    monkeypatch.setenv("PROMO_CODES", "RIDE10:10:2099-01-01,BYEBEAST:0:2099-02-15")
+    user = await make_user()
+    await redeem_promo(PromoIn(code="RIDE10"), user, db)
+    out = await redeem_promo(PromoIn(code="byebeast"), user, db)
+    assert out["code"] == "BYEBEAST" and out["added"] == 0 and out["unlock_credits"] == 10
+    assert out["season_offer"]["plan"] == "full_season"
+    await db.refresh(user)
+    assert user.promo_code == "BYEBEAST" and user.unlock_credits == 10
+    # The same season code again is no error either, and adds nothing.
+    again = await redeem_promo(PromoIn(code="BYEBEAST"), user, db)
+    assert again["added"] == 0 and again["season_offer"] is not None
+    # A plain code on top is still refused.
+    from fastapi import HTTPException
+
+    with pytest.raises(HTTPException):
+        await redeem_promo(PromoIn(code="RIDE10"), user, db)

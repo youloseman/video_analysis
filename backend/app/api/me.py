@@ -99,8 +99,27 @@ async def redeem_promo(
     db: AsyncSession = Depends(get_session),
 ) -> dict[str, Any]:
     """Redeem a promo code: free full reports, once per account."""
-    from app.services import analytics
+    from app.api.billing import has_live_subscription
+    from app.services import analytics, season_pass
     from app.services.promo import check
+
+    key = (body.code or "").strip().upper()
+    if user.promo_code and season_pass.on_sale(key):
+        # A team or club code opens the Early Season Pass even on an account
+        # that redeemed another code before (2026-12-10: a club member who
+        # opened the team's link would have been told "already used" and
+        # never seen the pass). No reports this time, those stay once per
+        # account; the account now carries the code that opens the pass.
+        was = user.promo_code
+        user.promo_code = key
+        await db.commit()
+        logger.info("PROMO_SEASON_CODE", user_id=user.id, code=key, was=was)
+        analytics.capture_bg(analytics.person_id(user), "promo_redeemed",
+                             {"code": key, "credits": 0, "was": was})
+        return {
+            "code": key, "added": 0, "unlock_credits": user.unlock_credits,
+            "season_offer": season_pass.offer(user, has_live_subscription(user)),
+        }
 
     try:
         credits, code = check(body.code, already=user.promo_code)
@@ -111,9 +130,6 @@ async def redeem_promo(
     await db.commit()
     logger.info("PROMO_REDEEMED", user_id=user.id, code=code, credits=credits)
     analytics.capture_bg(analytics.person_id(user), "promo_redeemed", {"code": code, "credits": credits})
-    from app.api.billing import has_live_subscription
-    from app.services import season_pass
-
     return {
         "code": code, "added": credits, "unlock_credits": user.unlock_credits,
         "season_offer": season_pass.offer(user, has_live_subscription(user)),
