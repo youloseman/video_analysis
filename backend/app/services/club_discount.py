@@ -14,6 +14,7 @@ The name is the link: no mapping to keep. A promo code with no Stripe twin
 """
 from __future__ import annotations
 
+import json
 import time
 from typing import Any
 
@@ -43,14 +44,22 @@ def promotion_code_id(code: str | None, *, now: int | None = None) -> str | None
         return None
     now = int(time.time()) if now is None else now
     try:
-        found = stripe.PromotionCode.list(code=code, active=True, limit=3)
+        found = _plain(stripe.PromotionCode.list(code=code, active=True, limit=3))
+        for pc in found.get("data") or []:
+            if _usable(pc, now):
+                return str(pc.get("id"))
     except Exception as e:  # noqa: BLE001
         logger.warning("CLUB_DISCOUNT_LOOKUP_FAILED", code=code, err=str(e))
-        return None
-    for pc in found.get("data") or []:
-        if _usable(pc, now):
-            return str(pc.get("id"))
     return None
+
+
+def _plain(obj: Any) -> dict[str, Any]:
+    """Stripe's answer as a plain dict. stripe-python 15 (prod) dropped
+    ``.get`` from its objects: ``found.get("data")`` raised AttributeError,
+    which escaped as a 500 and stopped every checkout of an account holding a
+    promo code (John Bye, Coach yearly, 2026-12-10). Same conversion as the
+    webhook and the subscription refresh in api/billing."""
+    return obj if isinstance(obj, dict) else json.loads(str(obj))
 
 
 __all__ = ["promotion_code_id"]

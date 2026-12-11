@@ -154,3 +154,27 @@ async def test_a_code_stripe_refuses_still_sells_the_plan(db, make_user, monkeyp
     assert len(sessions) == 2
     assert sessions[1]["allow_promotion_codes"] is True and "discounts" not in sessions[1]
     assert sessions[1]["metadata"]["club_promo"] == ""
+
+
+# --------------------------------------------------------------------------
+# Stripe's real objects, not dicts (2026-12-10)
+# --------------------------------------------------------------------------
+def test_a_real_stripe_list_object_is_read(monkeypatch):
+    """stripe-python 15 objects have no ``.get``; the fakes above are dicts,
+    so they never showed it. Prod: every checkout of an account holding a
+    promo code answered 500 (John Bye, Coach yearly)."""
+    def fake_list(**kw):
+        return stripe.StripeObject.construct_from(
+            {"object": "list", "data": [dict(_pc(), object="promotion_code")]}, "sk_test")
+
+    monkeypatch.setattr(club_discount.stripe.PromotionCode, "list", fake_list)
+    assert club_discount.promotion_code_id("ESCAPEV", now=NOW_S) == "promo_ESCAPEV"
+
+
+def test_an_unreadable_answer_costs_the_discount_not_the_checkout(monkeypatch):
+    class Odd:
+        def __str__(self):
+            return "not json"
+
+    monkeypatch.setattr(club_discount.stripe.PromotionCode, "list", lambda **kw: Odd())
+    assert club_discount.promotion_code_id("ESCAPEV", now=NOW_S) is None
