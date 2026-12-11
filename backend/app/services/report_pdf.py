@@ -34,6 +34,7 @@ from app.services.video_analysis.biomechanics.action_plan_builder import (
 )
 from app.services.video_analysis.biomechanics.band_evidence import band_evidence
 from app.services.video_analysis.biomechanics.cycling_positions import NON_DRIVE_KNEE_NOTE, is_graded
+from app.services.video_analysis.biomechanics.knee_foot import ankle_of, knee_foot_shift
 from app.services.video_analysis.biomechanics.running_action_plan_builder import (
     _FAULT_DIRECTION,
 )
@@ -629,9 +630,14 @@ def _miss(row: dict[str, Any], v: float) -> float:
     return max(lo - v, v - hi, 0.0)
 
 
-def changes_since(rows: list[dict[str, Any]], before: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def changes_since(rows: list[dict[str, Any]], before: list[dict[str, Any]],
+                  knee_shift: float = 0.0) -> list[dict[str, Any]]:
     """The numbers that moved between two like-for-like clips, by more than two clips
-    of an unchanged position already differ by."""
+    of an unchanged position already differ by.
+
+    ``knee_shift`` (knee_foot.knee_foot_shift) is the part of the knee-at-the-bottom
+    change the foot made by itself: whether that knee moved is read without it,
+    and the two readings are still printed as each clip measured them."""
     then = {r.get("field"): r for r in before if r.get("value") is not None}
     moved = []
     for row in rows:
@@ -639,13 +645,14 @@ def changes_since(rows: list[dict[str, Any]], before: list[dict[str, Any]]) -> l
         if row.get("value") is None or old is None or not row.get("band"):
             continue
         v, was = float(row["value"]), float(old["value"])
+        base = was - knee_shift if row.get("field") == "knee_at_bdc" else was
         better = _RANK.get(row.get("status"), 0) - _RANK.get(old.get("status"), 0)
         if row.get("unit") == "°":
-            if abs(v - was) < _ANGLE_NOISE:
+            if abs(v - base) < _ANGLE_NOISE:
                 continue
         elif not better:
             continue
-        gap = _miss(row, v) - _miss(row, was)
+        gap = _miss(row, v) - _miss(row, base)
         if better:
             word, tone = ("Further out", "bad") if better > 0 else ("Back in range" if row.get("status") == "good" else "Closer", "good")
         elif gap:
@@ -1151,7 +1158,10 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
     # Against the last clip of the same setup, side and position (me._previous_clip).
     # A doubtful clip gets none: what moved is the one thing it can't say.
     previous = meta.get("previous") if not low else None
-    moved = changes_since(rows, _rows_of(previous["result"], sport)) if previous else []
+    moved = changes_since(
+        rows, _rows_of(previous["result"], sport),
+        knee_shift=knee_foot_shift(ankle_of(previous["result"]), ankle_of(result)) if sport == "bike" else 0.0,
+    ) if previous else []
     then_score = (previous or {}).get("result", {}).get("technique_score")
     show_scores = bool(moved) and isinstance(then_score, (int, float)) and isinstance(score, (int, float))
     since_card = (f"<div class='card'><div class='eyebrow'>Since {_e(previous['filmed'])}</div>"

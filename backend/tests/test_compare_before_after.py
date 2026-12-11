@@ -39,6 +39,11 @@ def _const(html: str, name: str) -> str:
     return html[i:html.index("\n};", i) + 3]
 
 
+def _line(html: str, start: str) -> str:
+    i = html.index(start)
+    return html[i:html.index("\n", i)]
+
+
 def _run(expr: str):
     html = SPA.read_text(encoding="utf-8")
     src = "\n".join([
@@ -48,6 +53,7 @@ def _run(expr: str):
         "const track=()=>{};",
         _const(html, "TREND_METRICS"),
         _fn(html, "distOut"), _fn(html, "metricDelta"),
+        _line(html, "const KNEE_PER_ANKLE="), _fn(html, "kneeFootShift"),
         _fn(html, "photoPhase"), _fn(html, "filmedAlike"), _fn(html, "cmpSame"), _fn(html, "cmpPrevious"),
         _fn(html, "cmpCaveats"), _fn(html, "cmpHeadline"),
         f"console.log(JSON.stringify({expr}));",

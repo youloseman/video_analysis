@@ -15749,6 +15749,8 @@ function extractTrends(kind,res,sport){
       put('trunk',s.trunk_angle_avg); put('elbow',s.elbow_angle_avg);
       put('shoulder',s.shoulder_angle_avg); put('pelvic_ratio',s.pelvic_ratio,[2,4]);
       put('hip_over',(res.hip_over_bb||s.hip_over_bb||{}).angle_deg);
+      // Not a row anywhere: kneeFootShift reads it to compare two clips' knees.
+      put('ankle',s.ankle_at_bdc);
       putVel(s);
     } else {
       put('cadence',s.cadence_spm,[170,225]);
@@ -16701,7 +16703,8 @@ function formTiles(sport, entries){
     t.key=m.key; t.raw=v;
     if(single) t.trend='<span class="dform-first">first analysis</span>';
     else {
-      const pv=prev?tv(prev,m.key):null;
+      let pv=prev?tv(prev,m.key):null;
+      if(pv!=null&&m.key==='knee') pv-=kneeFootShift(prev,cur);
       if(pv!=null){ const d=metricDelta(pv,v,band,m.hi);
         t.trend = d.delta===0 ? '<span class="dform-first">no change</span>'
           : `<span class="tdelta ${d.cls}">${d.delta>0?'+':'−'}${Math.round(Math.abs(d.delta)*100)/100}${measUnit(unit)}</span>`; }
@@ -16860,8 +16863,9 @@ function thenChanges(sport, all){
   const pair=thenPair(sport,all); if(!pair) return null;
   const {now,then}=pair, days=Math.max(1,Math.round((now.at-then.at)/864e5));
   const ch=TREND_METRICS[sport].filter(m=>THEN_KEYS[sport].includes(m.key)).map(m=>{
-    const a=tv(then,m.key), b=tv(now,m.key);
+    let a=tv(then,m.key); const b=tv(now,m.key);
     if(a==null||b==null) return null;
+    if(m.key==='knee') a-=kneeFootShift(then,now);
     // An angle that moved more than 35° between two clips filmed the same way
     // was measured differently, not ridden differently: not shown.
     if(String(m.unit||'').trim()==='°'&&Math.abs(b-a)>35) return null;
@@ -18871,6 +18875,28 @@ function tv(e,key){
 }
 /* Filmed the same way: the one rule every comparison reads (Compare,
    Then -> now, Progress, the cards' deltas, History, the Squad). */
+/* The knee at the bottom between two bike clips, with the foot taken out
+   (crank test 2026-12-10, services/.../knee_foot.py): the toe pointing further
+   down at the bottom lifts the ankle and bends the knee by itself, about 0.4°
+   per degree, and that was most of the up-to-7° two clips of one unchanged
+   setup differed by. Degrees to add to (B.knee - A.knee); 0 when either clip
+   has no ankle reading (clips saved before it was kept), when the foot jumped
+   more than a foot does (the model lost it), or under a degree. */
+const KNEE_PER_ANKLE=0.4, KNEE_FOOT_MIN=1, ANKLE_JUMP_MAX=20;
+function kneeFootShift(A,B){
+  const vid=e=>e&&e.sport==='bike'&&(e.kind||'video')==='video';
+  if(!vid(A)||!vid(B)) return 0;
+  const a=(A.trends||{}).ankle, b=(B.trends||{}).ankle;
+  if(typeof a!=='number'||typeof b!=='number'||Math.abs(b-a)>ANKLE_JUMP_MAX) return 0;
+  const sh=Math.round(KNEE_PER_ANKLE*(b-a)*10)/10;
+  return Math.abs(sh)>=KNEE_FOOT_MIN?sh:0;
+}
+/* One line under a comparison that used it: what the foot did and what it was worth. */
+function kneeFootNote(A,B,sh){
+  if(!sh) return '';
+  const da=Math.abs(B.trends.ankle-A.trends.ankle);
+  return `Knee at the bottom: your toe pointed ${num(da,0)}° ${sh>0?'further down':'less far down'} in the After clip, which by itself ${sh>0?'bends':'straightens'} the knee about ${num(Math.abs(sh),1)}°, so the change shown leaves the foot out`;
+}
 /* Two analyses side by side (Compare): the stroke-dependent readings only
    when both were read at the same point of the stroke the same way. */
 function cmpPairTrends(A,B){
@@ -18945,8 +18971,9 @@ function cmpHeadline(A,B,sport,optOf){
     if(m.key==='score') return;
     const a=at[m.key], b=bt[m.key];
     if(typeof a!=='number'||typeof b!=='number') return;
-    if(m.noise && Math.abs(b-a)<m.noise) return;
-    const opt=optOf(m.key), dd=metricDelta(a,b,opt,m.hi);
+    const a0=m.key==='knee'?a-kneeFootShift(A,B):a;
+    if(m.noise && Math.abs(b-a0)<m.noise) return;
+    const opt=optOf(m.key), dd=metricDelta(a0,b,opt,m.hi);
     let tail='';
     if(opt){
       const inA=a>=opt[0]&&a<=opt[1], inB=b>=opt[0]&&b<=opt[1];
@@ -18959,7 +18986,7 @@ function cmpHeadline(A,B,sport,optOf){
     if(!tail && !m.noise) return;
     // The table's precision (FORM_DEC), not a decimal the table does not show.
     const dec=({overstride:2,pelvic_ratio:2,vertical_oscillation:1})[m.key]??(Math.abs(a)<10?2:0), r=v=>Number(v).toFixed(dec);
-    rows.push({w:opt?Math.abs(distOut(a,opt)-distOut(b,opt)):Math.abs(b-a),
+    rows.push({w:opt?Math.abs(distOut(a0,opt)-distOut(b,opt)):Math.abs(b-a0),
       txt:`${m.label} ${r(a)}${m.unit||''} → ${r(b)}${m.unit||''}${tail?': '+tail:''}`,
       head:tail?`${m.label.toLowerCase()} ${tail.replace(/ the \S+ range$/,' its range').replace('closer to the range','closer to its range').replace('further from the range','further from its range')}`:'',
       html:`<b>${esc(m.label)}</b> ${r(a)}${m.unit||''} → ${r(b)}${m.unit||''}${tail?': '+tail:''}`});
@@ -19151,18 +19178,22 @@ function cmpRow(label,unit,a,b,opt,hi,noise){
 }
 /* One reading as a dumbbell on its range (Compare board): before a ring,
    after a solid mark, the band in green behind; the change said in words. */
-function cmpDbRow(label,unit,a,b,opt,hi,noise,dec){
+function cmpDbRow(label,unit,a,b,opt,hi,noise,dec,shift){
   if(a==null&&b==null) return '';   // nothing on either side: no row
   const u=unit||'', dp=dec??(Math.max(Math.abs(a??0),Math.abs(b??0))<10?1:0), f=v=>v==null?'—':num(v,dp)+u;
   if(a==null||b==null) return `<div class="cmp-row cmp-db"><div class="cmp-lbl">${esc(label)}</div><div class="cmp-a">${f(a)}</div><div class="cmp-bar"></div><div class="cmp-b">${f(b)}</div><div class="cmp-d"><span class="tdelta sta">—</span></div></div>`;
-  const dd=metricDelta(a,b,opt,hi), small=noise&&Math.abs(b-a)<noise;
+  // The knee with the foot taken out (kneeFootShift): A as it would have read
+  // at B's foot angle. The change and its words use it; the bar and the two
+  // numbers stay what each clip measured.
+  const a0=a-(shift||0);
+  const dd=metricDelta(a0,b,opt,hi), small=noise&&Math.abs(b-a0)<noise;
   let word='';
   if(small) word='within measurement error';
   else if(opt){ const inA=a>=opt[0]&&a<=opt[1], inB=b>=opt[0]&&b<=opt[1];
     word=!inA&&inB?'now inside the range':inA&&!inB?'now outside the range':dd.cls==='imp'?'closer to the range':dd.cls==='reg'?'further from the range':inB?'in range':'steady'; }
-  else word=Math.abs(b-a)<1e-9?'steady':'';
+  else word=Math.abs(b-a0)<1e-9?'steady':'';
   const cls=small?'sta':opt?dd.cls:'sta';
-  const d=b-a, chip=Math.abs(d)<1e-9||small?word:`${d>0?'+':'−'}${f(Math.abs(d))}${word?', '+word:''}`;
+  const d=b-a0, chip=Math.abs(d)<1e-9||small?word:`${d>0?'+':'−'}${f(Math.abs(d))}${word?', '+word:''}`;
   let lo=Math.min(a,b), hi2=Math.max(a,b); if(opt){ lo=Math.min(lo,opt[0]); hi2=Math.max(hi2,opt[1]); }
   const pad=(hi2-lo)*0.12||1; lo-=pad; hi2+=pad; const P=v=>((v-lo)/(hi2-lo)*100).toFixed(1);
   const bar=`<div class="cmp-track" role="img" aria-label="${esc(`${label}: ${f(a)} to ${f(b)}${opt?`, range ${opt[0]} to ${opt[1]}${u}`:''}`)}">${opt?`<i class="cmp-band" style="--x:${P(opt[0])}%;--w:${(P(opt[1])-P(opt[0])).toFixed(1)}%"></i>`:''}<i class="cmp-link" style="--x:${P(Math.min(a,b))}%;--w:${(Math.abs(P(b)-P(a))).toFixed(1)}%"></i><i class="cmp-was" style="--x:${P(a)}%"></i><i class="cmp-now ${cls}" style="--x:${P(b)}%"></i></div>`;
@@ -19522,10 +19553,11 @@ function renderCompare(){
     </div>`).join('')}
   </div>`;
   const db=!people&&!sidesMode&&!setups;
+  const kneeSh=db&&at.knee!=null&&bt.knee!=null?kneeFootShift(A,B):0;
   const rowFn = people ? (m=>cmpGapRow(m,A,B)) : sidesMode
     ? (m=>cmpSideRow(m.label,m.unit,at[m.key],bt[m.key],m.sideFloor))
     : setups ? (m=>cmpRow(m.label,m.unit,at[m.key],bt[m.key],optOf(m.key),m.hi,m.noise))
-    : (m=>cmpDbRow(m.label,m.unit,at[m.key],bt[m.key],m.key==='score'?null:optOf(m.key),m.hi,m.noise,m.key==='score'?0:FORM_DEC[m.key]));
+    : (m=>cmpDbRow(m.label,m.unit,at[m.key],bt[m.key],m.key==='score'?null:optOf(m.key),m.hi,m.noise,m.key==='score'?0:FORM_DEC[m.key],m.key==='knee'?kneeSh:0));
   const numRows=TREND_METRICS[sport].map(rowFn).join('');
   const catRows=sidesMode?'':(TREND_CATEGORICAL[sport]||[]).map(m=>cmpCatRow(m.label,m.map,m.good,ac[m.key],bc[m.key],people)).join('');
   // Sessions only: a verdict in words first, and the warning if the pair was
@@ -19539,6 +19571,7 @@ function renderCompare(){
   })();
   $('#cmpBody').innerHTML = head + verdict + (db
     ? `<div class="cmp-grid cmp-grid-db"><div class="cmp-gh"><h3>Every measurement</h3><span class="cmp-key"><i class="cmp-k-was"></i>Before <i class="cmp-k-now"></i>After <i class="cmp-k-band"></i>Optimal range</span></div>${numRows}${catRows}</div>`
+      + (kneeSh?`<p class="hint u-m-0 u-mt-4">${esc(kneeFootNote(A,B,kneeSh))}</p>`:'')
     : `<div class="cmp-grid"><div class="cmp-row cmp-row-head">
        <div class="cmp-lbl">Metric</div>
        <div class="cmp-a">${setups?'A':(sidesMode?'Left':people?tagA:'Before')}</div>

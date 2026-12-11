@@ -129,7 +129,7 @@ def test_readings_taken_at_different_points_of_the_stroke_are_never_compared():
     assert "const PHOTO_PHASED=new Set(['knee','hip','pelvic_ratio']);" in SPA
     assert "o?(o[0]>100?'bdc':'tdc'):null" in _fn("photoPhase")
     assert "e.phase=res.pedal_phase" in SPA
-    assert "const v=tv(cur,m.key)" in SPA and "const a=tv(then,m.key), b=tv(now,m.key);" in SPA
+    assert "const v=tv(cur,m.key)" in SPA and "let a=tv(then,m.key); const b=tv(now,m.key);" in SPA
     assert "const [at,bt]=cmpPairTrends(A,B)" in SPA
     assert "photoPhase(e)===photoPhase(last)" in _fn("sportCard")
     assert "photoPhase(e)===photoPhase(ref)" in _fn("renderProgress")

@@ -1385,6 +1385,20 @@ def _progress_data_block(sport: str, before: dict, after: dict) -> str:
     for key, label in labels.items():
         if key in bt and key in at:
             lines.append(f"- {label}: {bt[key]} -> {at[key]}")
+    # The knee at the bottom with the foot taken out, as the app's table shows it
+    # (knee_foot.py): the toe pointing further down bends the knee by itself.
+    if sport == "bike" and isinstance(bt.get("knee"), (int, float)) and isinstance(at.get("knee"), (int, float)):
+        from app.services.video_analysis.biomechanics.knee_foot import knee_foot_shift
+
+        shift = knee_foot_shift(bt.get("ankle"), at.get("ankle"))
+        if shift:
+            change = round(float(at["knee"]) - float(bt["knee"]) + shift, 1)
+            lines.append(
+                f"- Knee angle change with the foot's share taken out: {change:+} deg "
+                f"(the toe pointed {abs(float(at['ankle']) - float(bt['ankle'])):.0f} deg "
+                f"{'further' if shift > 0 else 'less far'} down at the bottom, which moves the knee by itself; "
+                "judge whether the saddle change worked from this number, and a change under 3 deg is "
+                "within measurement error)")
     # Categorical (foot strike): only when present in both.
     bc = before.get("cat") or {}
     ac = after.get("cat") or {}
