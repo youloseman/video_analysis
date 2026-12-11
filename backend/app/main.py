@@ -999,11 +999,12 @@ def with_hip_over_bb(result: dict[str, Any], block: dict[str, Any]) -> dict[str,
 
 
 async def _persist_hob(db: AsyncSession, user: User, job_id: str, block: dict[str, Any],
-                       crank_length_mm: float | None = None) -> None:
+                       crank_length_mm: float | None = None, *, crank_reading: bool = True) -> None:
     """Write a crank reading into the stored analysis, so it survives the
     job store and shows on the saved report -- not only in this tab. With
     both wheel axles marked, the trunk and forearm are levelled on them there
-    too (axle_level.py)."""
+    too (axle_level.py). ``crank_reading`` False (a plan without the crank
+    reading): the levelling only."""
     from sqlalchemy import select
 
     from app.models.analysis import Analysis
@@ -1015,11 +1016,14 @@ async def _persist_hob(db: AsyncSession, user: User, job_id: str, block: dict[st
     for row in rows:
         if not row.result:
             continue
-        res = with_hip_over_bb(level_video_result(dict(row.result), block, crank_length_mm), block)
-        res["bike_points"] = block.get("points")
-        ssm = res.get("sport_specific_metrics")
-        if isinstance(ssm, dict):
-            res["sport_specific_metrics"] = {**ssm, "hip_over_bb": block}
+        res = level_video_result(dict(row.result), block, crank_length_mm)
+        res = {**res, "axles_marked": True}
+        if crank_reading:
+            res = with_hip_over_bb(res, block)
+            res["bike_points"] = block.get("points")
+            ssm = res.get("sport_specific_metrics")
+            if isinstance(ssm, dict):
+                res["sport_specific_metrics"] = {**ssm, "hip_over_bb": block}
         row.result = res
     if rows:
         await db.commit()
@@ -3289,6 +3293,10 @@ _HIP_OVER_BB_402 = (
     "Measuring where you sit over the crank is part of the Full plan. "
     "The automatic measurement is unchanged."
 )
+_LEVEL_402 = (
+    "Marking the wheel axles is part of a paid plan. "
+    "The automatic measurement is unchanged."
+)
 
 
 def _photo_bike_auto(image_bytes: bytes, pose: dict[str, Any]) -> dict[str, Any] | None:
@@ -3361,11 +3369,12 @@ async def job_bike_auto(
     """Where the crank axle is on this clip, found on the median frame.
 
     Asked for when the athlete opens the crank marking; cached on the job.
-    Full only, like the reading it starts.
+    Every paid plan: the wheel axles that level the trunk are marked in the
+    same editor (job_bike_points), and the crank starts the marking there too.
     """
     job = await _owned_job(job_id, t, user, db)
-    if not crank_access(user):
-        raise HTTPException(status_code=402, detail=_HIP_OVER_BB_402)
+    if is_free(user) and not crank_access(user):
+        raise HTTPException(status_code=402, detail=_LEVEL_402)
     if job.get("sport") != "bike" or not job.get("result"):
         raise HTTPException(409, "Nothing to search on this analysis.")
     if job.get("bike_auto") is not None:
@@ -3409,10 +3418,16 @@ async def job_bike_points(
     of every tracked frame (biomechanics/hip_over_bb). Synchronous and cheap:
     no detector, no re-render -- the stored frames and a few points. Full
     only (Artur, 2026-10-26).
+
+    Levelling is not (Artur, 2026-12-10): on every paid plan both wheel axles
+    re-read the trunk and forearm, the score and the plan (axle_level.py) --
+    accuracy, not a feature. Without Full that is all a marking does: the
+    crank reading itself is neither returned nor stored.
     """
     job = await _owned_job(job_id, t, user, db)
-    if not crank_access(user):
-        raise HTTPException(status_code=402, detail=_HIP_OVER_BB_402)
+    full = crank_access(user)
+    if not full and is_free(user):
+        raise HTTPException(status_code=402, detail=_LEVEL_402)
     if job.get("sport") != "bike":
         raise HTTPException(400, "This reading is for cycling clips.")
     if job.get("pair"):
@@ -3436,6 +3451,8 @@ async def job_bike_points(
         points = normalize_bike_points(body.points)
     except ValueError as e:
         raise HTTPException(422, str(e))
+    if not full and not ("FA" in points and "RA" in points):
+        raise HTTPException(status_code=402, detail=_HIP_OVER_BB_402)
     frames, _meta = await run_in_threadpool(load_frames, path)
     side = result.get("camera_side") or "left"
     hip, shoulder, n = median_hip(frames, side, job.get("corrections"))
@@ -3464,20 +3481,23 @@ async def job_bike_points(
 
     plan_crank = (job.get("params") or {}).get("crank_length_mm")
     levelled = level_video_result(result, block, plan_crank)
-    updated = with_hip_over_bb(levelled, block)
+    updated = with_hip_over_bb(levelled, block) if full else dict(levelled)
+    # Marked, whatever it moved: the report stops asking (SPA levelHintShown).
+    updated["axles_marked"] = True
     result.clear()
     result.update(updated)
-    result["bike_points"] = block["points"]
-    summary = result.get("sport_specific_metrics")
-    if isinstance(summary, dict):
-        summary["hip_over_bb"] = block
-    job["bike_points"] = block["points"]
-    await _persist_hob(db, user, job_id, block, plan_crank)
+    if full:
+        result["bike_points"] = block["points"]
+        summary = result.get("sport_specific_metrics")
+        if isinstance(summary, dict):
+            summary["hip_over_bb"] = block
+        job["bike_points"] = block["points"]
+    await _persist_hob(db, user, job_id, block, plan_crank, crank_reading=full)
     logger.info("HIP_OVER_BB", job_id=job_id, user_id=user.id, angle=block["angle_deg"],
                 ref=block["ref"], frames=n, restored=bool(job.get("restored")),
                 levelled=result.get("level"))
     # The client draws the whole report again when the numbers moved.
-    return {"job_id": job_id, "hip_over_bb": block,
+    return {"job_id": job_id, "hip_over_bb": block if full else None,
             "level": result.get("level"), "relevelled": levelled is not result}
 
 

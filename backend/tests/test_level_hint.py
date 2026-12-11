@@ -30,7 +30,7 @@ def _run(expr: str, *, file=True, crank=True):
     src = "\n".join([
         "const HOB_C=200, HOB_P=201, HOB_FA=202, HOB_RA=203, HOB_SN=204, HOB_ST=205;",
         f"const state={{file:{'{}' if file else 'null'}}};",
-        f"const auth={{crank_access:{'true' if crank else 'false'}}};",
+        f"const auth={{tier:{repr('enthusiast') if crank else repr('starter')}}};",
         _fn("levelHintShown"), _fn("hobAxlesStatus"),
         f"console.log(JSON.stringify({expr}));",
     ])
@@ -51,6 +51,7 @@ def test_a_bike_clip_not_yet_levelled_asks_once():
 @pytest.mark.parametrize("res", [
     "{...R,level:{ref:'axles',front_up_deg:2.6}}",          # levelled already
     "{...R,hip_over_bb:{ref:'axles',tilt_deg:0.1}}",         # marked, and it was level
+    "{...R,axles_marked:true}",                              # marked on a plan without the crank reading
     "{...R,sport_type:'run'}",
     "{...R,pair:true}",
     "{...R,score_withheld:{reason:'quality_gate'}}",
@@ -64,7 +65,7 @@ def test_nothing_to_ask(res):
 @pytest.mark.skipif(NODE is None, reason="node runs the SPA's own functions")
 def test_only_where_the_axles_can_be_marked():
     assert _run(f"levelHintShown({RES})", file=False) is False       # the clip is gone from this browser
-    assert _run(f"levelHintShown({RES})", crank=False) is False      # marking is the Full plan's
+    assert _run(f"levelHintShown({RES})", crank=False) is False      # the free plan adjusts no points
 
 
 @pytest.mark.skipif(NODE is None, reason="node runs the SPA's own functions")

@@ -6240,12 +6240,14 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-hob-mark]
    trainer the front is often off the floor's line (2.6 deg nose up on
    Artur's own trainer), so the report asks once, under the table, and the
    editor opens on the two wheel axles. Marking them re-reads the trunk, the
-   forearm, the score and the plan (axle_level.py). Gone once marked. */
+   forearm, the score and the plan (axle_level.py). Gone once marked. Every
+   paid plan: levelling is accuracy (Artur 2026-12-10); the crank reading in
+   the same editor stays Full (main.job_bike_points). */
 function levelHintShown(res){
   const s=(res&&res.sport_specific_metrics)||{}, h=res&&res.hip_over_bb;
   return !!res&&(res.sport_type||res.sport)==='bike'&&!res.pair&&!res.locked&&!res.score_withheld
-    &&!res.level&&!(h&&h.ref==='axles')&&s.trunk_angle_avg!=null
-    &&!!state.file&&!!auth&&!!auth.crank_access;
+    &&!res.level&&!res.axles_marked&&!(h&&h.ref==='axles')&&s.trunk_angle_avg!=null
+    &&!!state.file&&!!auth&&auth.tier!=='starter';
 }
 function renderLevelHint(res){
   const el=$('#levelHint'); if(!el) return;
@@ -7512,7 +7514,16 @@ async function applyBikePoints(){
     const j=await r.json().catch(()=>({}));
     ved.busy=false;
     if(!r.ok){ vedStatus(j.detail||('Measurement failed (HTTP '+r.status+').'),true); return; }
-    const res=ved.res; res.hip_over_bb=j.hip_over_bb; res.bike_points=j.hip_over_bb.points;
+    const res=ved.res; res.axles_marked=true;
+    // Without the Full plan a marking only levels: no crank reading comes back.
+    if(!j.hip_over_bb){
+      track('axles_marked',{mode:ved.where==='history'?'history':'video',levelled:!!j.level,from_level_hint:!!ved.axles});
+      if(j.relevelled){ await hobRelevelled(); return; }
+      vedClose(); renderLevelHint(res);
+      toast('Measured. The bike was level in the picture, so the trunk and forearm stay as read.');
+      return;
+    }
+    res.hip_over_bb=j.hip_over_bb; res.bike_points=j.hip_over_bb.points;
     if(res.sport_specific_metrics) res.sport_specific_metrics.hip_over_bb=j.hip_over_bb;
     track('hip_over_bb_measured',{mode:ved.where==='history'?'history':'video',angle:j.hip_over_bb.angle_deg,ref:j.hip_over_bb.ref,levelled:!!j.level,from_level_hint:!!ved.axles});
     if(j.relevelled){ await hobRelevelled(); return; }

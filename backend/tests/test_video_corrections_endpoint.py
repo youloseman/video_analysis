@@ -268,10 +268,10 @@ async def test_a_free_account_cannot_mark_the_crank(bike_job, db):
         await main.job_bike_points(
             bike_job, main.BikePointsIn(points={"C": [0.5, 0.95]}), "tok", _user(tier="starter"), db,
         )
-    assert e.value.status_code == 402 and "Full" in e.value.detail
+    assert e.value.status_code == 402 and "paid plan" in e.value.detail
 
 
-async def test_enthusiast_cannot_mark_the_crank_either(bike_job, db):
+async def test_enthusiast_cannot_take_the_crank_reading_either(bike_job, db):
     """Full only since 2026-10-26: the reading is what Full sells over Enthusiast."""
     from fastapi import HTTPException
 
@@ -280,9 +280,19 @@ async def test_enthusiast_cannot_mark_the_crank_either(bike_job, db):
             bike_job, main.BikePointsIn(points={"C": [0.5, 0.95]}), "tok", _user(tier="enthusiast"), db,
         )
     assert e.value.status_code == 402 and "Full" in e.value.detail
-    with pytest.raises(HTTPException) as e:
-        await main.job_bike_auto(bike_job, "tok", _user(tier="enthusiast"), db)
-    assert e.value.status_code == 402
+
+
+async def test_enthusiast_levels_the_trunk_on_the_wheel_axles(bike_job, db):
+    """Levelling is accuracy, on every paid plan (Artur 2026-12-10): both wheel
+    axles re-read the trunk, but no crank reading comes back or is kept."""
+    out = await main.job_bike_points(
+        bike_job, main.BikePointsIn(points={"C": [0.5, 0.95], "FA": [0.85, 0.80], "RA": [0.15, 0.84]}),
+        "tok", _user(tier="enthusiast"), db,
+    )
+    assert out["hip_over_bb"] is None
+    job = main.JOBS[bike_job]
+    assert job["result"]["axles_marked"] is True
+    assert "hip_over_bb" not in job["result"] and "bike_points" not in job["result"]
 
 
 async def test_an_enthusiast_who_paid_before_the_move_keeps_the_crank(bike_job, db):
@@ -323,9 +333,10 @@ async def test_the_clip_crank_search_is_paid_and_needs_the_clip(bike_job, db):
     with pytest.raises(HTTPException) as e:
         await main.job_bike_auto(bike_job, "tok", _user(tier="starter"))
     assert e.value.status_code == 402
-    with pytest.raises(HTTPException) as e:
-        await main.job_bike_auto(bike_job, "tok", _user(tier="full"))
-    assert e.value.status_code == 410 and "by hand" in e.value.detail
+    for tier in ("full", "enthusiast"):     # the axles' editor starts from it on every paid plan
+        with pytest.raises(HTTPException) as e:
+            await main.job_bike_auto(bike_job, "tok", _user(tier=tier))
+        assert e.value.status_code == 410 and "by hand" in e.value.detail
 
 
 async def test_where_the_crank_came_from_rides_with_the_reading(bike_job, db):
