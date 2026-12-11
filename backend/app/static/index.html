@@ -4376,6 +4376,10 @@ function analyze(){
   fd.append('overlay',$('#overlay').checked ? 'true':'false');
   if(focusText()) fd.append('focus', focusText());
   if(state.sport==='bike' && crankMm()!=null) fd.append('crank_length_mm', String(crankMm()));
+  // Where this clip will be filed: the server reads the athlete's usual foot
+  // angle from the earlier bike clips filed there (knee_foot.py).
+  if(state.profileId) fd.append('profile_id', String(state.profileId));
+  if(state.athleteId) fd.append('athlete_id', String(state.athleteId));
 
   const sportTxt = state.sport==='bike' ? `Bike · ${POSITION_NAMES[state.position]}` : 'Run';
   jobMeta([sportTxt, state.file.name, state.duration?`${Math.round(state.duration)} s`:null]);
@@ -5311,7 +5315,7 @@ function bikeTiles(s, position, plan){
     if(r&&p) r.pro={median:p.median,q1:p.q1,q3:p.q3,n:state.pro.n};
     return r;
   };
-  if(s.knee_at_bdc!=null) t.push(tileA('Knee · bottom','knee_at_bdc',s.knee_at_bdc,null,rng('knee_at_bdc',s.knee_at_bdc,'knee_at_bdc'),'bike'));
+  if(s.knee_at_bdc!=null) t.push(tileA('Knee · bottom','knee_at_bdc',s.knee_at_bdc,kneeFootRef(s),rng('knee_at_bdc',s.knee_at_bdc,'knee_at_bdc'),'bike'));
   /* Stroke to stroke (SCORE_HEADROOM_PLAN step 2, Artur 2026-12-01): how far
      the knee at the bottom moves from one pedal stroke to the next, the robust
      spread the analyzer already keeps (cycling_positions.knee_bdc_steadiness).
@@ -15752,6 +15756,9 @@ function extractTrends(kind,res,sport){
       put('hip_over',(res.hip_over_bb||s.hip_over_bb||{}).angle_deg);
       // Not a row anywhere: kneeFootShift reads it to compare two clips' knees.
       put('ankle',s.ankle_at_bdc);
+      // The foot shift already inside this clip's knee (its own reference):
+      // kneeFootShift takes it back out before comparing two clips.
+      put('knee_foot',(s.foot_reference||{}).shift);
       putVel(s);
     } else {
       put('cadence',s.cadence_spm,[170,225]);
@@ -18884,16 +18891,33 @@ function tv(e,key){
    has no ankle reading (clips saved before it was kept), when the foot jumped
    more than a foot does (the model lost it), or under a degree. */
 const KNEE_PER_ANKLE=0.4, KNEE_FOOT_MIN=1, ANKLE_JUMP_MAX=20;
-function kneeFootShift(A,B){
-  const vid=e=>e&&e.sport==='bike'&&(e.kind||'video')==='video';
-  if(!vid(A)||!vid(B)) return 0;
+const bikeVid=e=>e&&e.sport==='bike'&&(e.kind||'video')==='video';
+function kneeFootRaw(A,B){
+  if(!bikeVid(A)||!bikeVid(B)) return 0;
   const a=(A.trends||{}).ankle, b=(B.trends||{}).ankle;
   if(typeof a!=='number'||typeof b!=='number'||Math.abs(b-a)>ANKLE_JUMP_MAX) return 0;
   const sh=Math.round(KNEE_PER_ANKLE*(b-a)*10)/10;
   return Math.abs(sh)>=KNEE_FOOT_MIN?sh:0;
 }
+/* A clip read at the athlete's own usual foot (knee_foot.apply_foot_reference)
+   already has its foot shift inside its knee: that part comes back out, so
+   the foot is never taken out twice. */
+function kneeFootShift(A,B){
+  if(!bikeVid(A)||!bikeVid(B)) return 0;
+  const f=e=>{ const v=(e.trends||{}).knee_foot; return typeof v==='number'?v:0; };
+  return Math.round((kneeFootRaw(A,B)-(f(B)-f(A)))*10)/10;
+}
+/* Under the knee tile, when this clip was read at the athlete's usual foot:
+   what the camera measured and what the foot did. */
+function kneeFootRef(s){
+  const fr=s&&s.foot_reference;
+  if(!fr||typeof fr.knee_measured!=='number'||typeof fr.ankle_now!=='number'||typeof fr.ankle_usual!=='number') return null;
+  const d=fr.ankle_now-fr.ankle_usual;
+  return `measured ${num(fr.knee_measured,1)}° · toe ${num(Math.abs(d),0)}° ${d>0?'lower':'higher'} than in your usual clips`;
+}
 /* One line under a comparison that used it: what the foot did and what it was worth. */
-function kneeFootNote(A,B,sh){
+function kneeFootNote(A,B){
+  const sh=kneeFootRaw(A,B);
   if(!sh) return '';
   const da=Math.abs(B.trends.ankle-A.trends.ankle);
   return `Knee at the bottom: your toe pointed ${num(da,0)}° ${sh>0?'further down':'less far down'} in the After clip, which by itself ${sh>0?'bends':'straightens'} the knee about ${num(Math.abs(sh),1)}°, so the change shown leaves the foot out`;
@@ -19572,7 +19596,7 @@ function renderCompare(){
   })();
   $('#cmpBody').innerHTML = head + verdict + (db
     ? `<div class="cmp-grid cmp-grid-db"><div class="cmp-gh"><h3>Every measurement</h3><span class="cmp-key"><i class="cmp-k-was"></i>Before <i class="cmp-k-now"></i>After <i class="cmp-k-band"></i>Optimal range</span></div>${numRows}${catRows}</div>`
-      + (kneeSh?`<p class="hint u-m-0 u-mt-4">${esc(kneeFootNote(A,B,kneeSh))}</p>`:'')
+      + (kneeSh&&kneeFootNote(A,B)?`<p class="hint u-m-0 u-mt-4">${esc(kneeFootNote(A,B))}</p>`:'')
     : `<div class="cmp-grid"><div class="cmp-row cmp-row-head">
        <div class="cmp-lbl">Metric</div>
        <div class="cmp-a">${setups?'A':(sidesMode?'Left':people?tagA:'Before')}</div>

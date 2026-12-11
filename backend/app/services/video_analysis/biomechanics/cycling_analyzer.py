@@ -1186,6 +1186,23 @@ class CyclingAnalyzer(SportAnalyzer):
 
         return summary
 
+    def saddle_issues(self, bdc_val: float) -> list[dict[str, Any]]:
+        """The saddle-height issue for a knee-at-BDC reading, if it is one.
+
+        Its own method so the runner can ask again with the knee read against
+        the athlete's own foot (knee_foot.apply_foot_reference)."""
+        opt_min, opt_max = self.reference["knee_at_bdc"]
+        verdict = self._assess_saddle_height(bdc_val)
+        if verdict not in ("too_low", "too_high"):
+            return []
+        word = "low" if verdict == "too_low" else "high"
+        return [{
+            "type": f"saddle_too_{word}",
+            "severity": "warning",
+            "value": f"Knee at BDC: {bdc_val:.0f} deg",
+            "recommendation": f"Saddle may be too {word}. Knee at BDC is {bdc_val:.0f} deg (optimal: {opt_min}-{opt_max} deg).",
+        }]
+
     def detect_issues(self) -> list[dict[str, Any]]:
         """Detect cycling/bike fit issues using near-side angles only."""
         issues: list[dict[str, Any]] = []
@@ -1198,23 +1215,7 @@ class CyclingAnalyzer(SportAnalyzer):
         # Saddle height issues (near-side only -- far side unreliable)
         bdc_key = f"{near}_knee_at_bdc"
         if bdc_key in bdc_tdc:
-            bdc_val = bdc_tdc[bdc_key]
-            opt_min, opt_max = self.reference["knee_at_bdc"]
-            verdict = self._assess_saddle_height(bdc_val)
-            if verdict == "too_low":
-                issues.append({
-                    "type": "saddle_too_low",
-                    "severity": "warning",
-                    "value": f"Knee at BDC: {bdc_val:.0f} deg",
-                    "recommendation": f"Saddle may be too low. Knee at BDC is {bdc_val:.0f} deg (optimal: {opt_min}-{opt_max} deg).",
-                })
-            elif verdict == "too_high":
-                issues.append({
-                    "type": "saddle_too_high",
-                    "severity": "warning",
-                    "value": f"Knee at BDC: {bdc_val:.0f} deg",
-                    "recommendation": f"Saddle may be too high. Knee at BDC is {bdc_val:.0f} deg (optimal: {opt_min}-{opt_max} deg).",
-                })
+            issues.extend(self.saddle_issues(bdc_tdc[bdc_key]))
 
         # Trunk position (NaN-safe)
         trunk_vals = [v for v in self.trunk_angles if not np.isnan(v)]

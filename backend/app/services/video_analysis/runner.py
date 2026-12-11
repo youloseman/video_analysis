@@ -843,6 +843,7 @@ def run_analysis(
     progress: ProgressFn | None = None,
     overlay_done: Callable[[str | None], None] | None = None,
     trim_long: bool = False,
+    foot_reference: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Reproduce the proven Motus side-view path and return a result dict.
 
@@ -1029,6 +1030,7 @@ def run_analysis(
         crank_length_mm=crank_length_mm,
         progress=progress,
         overlay_done=overlay_done,
+        foot_reference=foot_reference,
     )
 
 
@@ -1053,8 +1055,13 @@ def analyze_from_frames(
     crank_length_mm: float | None = None,
     progress: ProgressFn | None = None,
     overlay_done: Callable[[str | None], None] | None = None,
+    foot_reference: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Everything the report says, from STABILIZED landmark frames.
+
+    ``foot_reference`` (bike only): the athlete's usual ankle at BDC per
+    detector, from their own earlier clips (knee_foot.foot_reference_from).
+    The knee at BDC is read at that foot angle before anything grades it.
 
     ``overlay_done``: return the result WITHOUT waiting for the overlay video
     and call this with its path (None if it failed) when the render ends --
@@ -1562,6 +1569,20 @@ def analyze_from_frames(
             ),
             "yaw_deg": (camera_view_result or {}).get("yaw_deg"),
         }
+
+    # Step 4b: the knee at BDC at this athlete's usual foot angle (Artur
+    # 2026-12-10, knee_foot.apply_foot_reference). Here, after the quality
+    # checks have read what the camera saw and before the score, the fit plan
+    # and the saddle millimetres, so all of them read one number. Not on a
+    # withheld clip: its points are the ones in doubt.
+    if sport_type == "bike" and foot_reference and not score_withheld:
+        from app.services.video_analysis.biomechanics.knee_foot import apply_foot_reference
+
+        applied = apply_foot_reference(summary, foot_reference)
+        if applied:
+            issues = [i for i in issues if i.get("type") not in ("saddle_too_low", "saddle_too_high")]
+            issues.extend(analyzer.saddle_issues(summary["knee_at_bdc"]))
+            logger.info("FOOT_REFERENCE_APPLIED", **applied)
 
     # Step 5: score.
     #

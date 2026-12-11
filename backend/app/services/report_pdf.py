@@ -34,7 +34,7 @@ from app.services.video_analysis.biomechanics.action_plan_builder import (
 )
 from app.services.video_analysis.biomechanics.band_evidence import band_evidence
 from app.services.video_analysis.biomechanics.cycling_positions import NON_DRIVE_KNEE_NOTE, is_graded
-from app.services.video_analysis.biomechanics.knee_foot import ankle_of, knee_foot_shift
+from app.services.video_analysis.biomechanics.knee_foot import ankle_of, applied_of, comparison_shift
 from app.services.video_analysis.biomechanics.running_action_plan_builder import (
     _FAULT_DIRECTION,
 )
@@ -135,11 +135,31 @@ def _score_notes(result: dict[str, Any], score: Any) -> list[str]:
         elif mean - score >= 1.5 and abs(pulled - score) <= 1.5:
             notes.append(f"These average {mean:.0f}. The weakest, {_PART_NAMES.get(worst, worst)} at "
                          f"{candidates[worst]:.0f}, pulls the score down to {score:.0f}.")
+    if sport == "bike":
+        foot = foot_reference_note((result.get("sport_specific_metrics") or {}).get("foot_reference"))
+        if foot:
+            notes.append(foot)
     if sport == "run":
         capped = (result.get("score_coverage") or {}).get("capped_by") or []
         if capped:
             notes.append(capped_note(capped))
     return notes
+
+
+def foot_reference_note(fr: Any) -> str | None:
+    """The knee at the bottom read at the athlete's usual foot angle
+    (knee_foot.apply_foot_reference): what was measured, and why it moved."""
+    if not isinstance(fr, dict):
+        return None
+    try:
+        measured, now, usual = float(fr["knee_measured"]), float(fr["ankle_now"]), float(fr["ankle_usual"])
+        shift = float(fr["shift"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    d = now - usual
+    return (f"Knee at the bottom is read at the foot angle you usually ride with: the camera measured "
+            f"{measured:.1f}°, with your toe {abs(d):.0f}° {'lower' if d > 0 else 'higher'} than in your "
+            f"earlier clips, which by itself {'bends' if d > 0 else 'straightens'} the knee about {abs(shift):.1f}°")
 
 
 def ceiling_note(ceiling: dict[str, Any]) -> str:
@@ -1160,7 +1180,8 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
     previous = meta.get("previous") if not low else None
     moved = changes_since(
         rows, _rows_of(previous["result"], sport),
-        knee_shift=knee_foot_shift(ankle_of(previous["result"]), ankle_of(result)) if sport == "bike" else 0.0,
+        knee_shift=comparison_shift(ankle_of(previous["result"]), ankle_of(result),
+                                    applied_of(previous["result"]), applied_of(result)) if sport == "bike" else 0.0,
     ) if previous else []
     then_score = (previous or {}).get("result", {}).get("technique_score")
     show_scores = bool(moved) and isinstance(then_score, (int, float)) and isinstance(score, (int, float))

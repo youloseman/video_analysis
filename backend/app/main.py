@@ -648,6 +648,75 @@ class JobStatus(BaseModel):
 FOCUS_MAX_CHARS = 200
 
 
+async def _foot_reference(
+    db: AsyncSession, user: User, position: str | None,
+    profile_id: Any, athlete_id: Any,
+) -> dict[str, Any] | None:
+    """The athlete's usual ankle at BDC, from their own earlier bike clips.
+
+    The same narrowing the comparisons use (me._previous_comparable): this
+    owner, this athlete (or the owner's own clips), this setup (or the
+    unfiled ones), on the position the clip is being graded for. Ids the
+    caller does not own count as none, so nothing crosses accounts or
+    rosters. None with no earlier clip: a first clip is read as measured.
+    """
+    from sqlalchemy import select
+
+    from app.api.athletes import owned_athlete_id
+    from app.api.me import _owned_profile_id
+    from app.models.analysis import Analysis
+    from app.services.video_analysis.biomechanics.knee_foot import foot_reference_from
+
+    r = Analysis.result
+    # Only the handful of fields the reference reads, never the results
+    # themselves: one stored result with its timeline and frames runs to
+    # hundreds of KB, and this is on the upload's own request.
+    fields = {
+        "ankle": r[("sport_specific_metrics", "ankle_at_bdc")],
+        "det": r[("sport_specific_metrics", "pose_detector")],
+        "det_old": r[("sport_specific_metrics", "sampling", "pose_detector")],
+        "sm_side": r[("sport_specific_metrics", "camera_side")],
+        "side": r[("camera_side",)],
+        "position": r[("cycling_position",)],
+        "kind": r[("kind",)],
+        "withheld": r[("score_withheld",)],
+    }
+    try:
+        pid = await _owned_profile_id(db, user, profile_id)
+        aid = await owned_athlete_id(db, user, athlete_id)
+        # A savepoint: a query Postgres refuses must not leave the request's
+        # transaction aborted under the quota write that follows.
+        async with db.begin_nested():
+            rows = (await db.execute(
+                select(*(f.as_string().label(k) for k, f in fields.items())).where(
+                    Analysis.user_id == user.id, Analysis.sport == "bike",
+                    Analysis.athlete_id.is_(None) if aid is None else Analysis.athlete_id == aid,
+                    Analysis.profile_id.is_(None) if pid is None else Analysis.profile_id == pid,
+                    Analysis.result.is_not(None),
+                ).order_by(Analysis.created_at_ms.desc()).limit(24)
+            )).mappings().all()
+    except Exception as e:  # noqa: BLE001 -- a reference is a refinement, never a reason to refuse a clip
+        logger.warning("FOOT_REFERENCE_FAILED", user_id=user.id, err=str(e))
+        return None
+
+    def num(v: Any) -> float | None:
+        try:
+            x = float(v)
+        except (TypeError, ValueError):
+            return None
+        return x if x == x else None
+
+    results = [{
+        "kind": m["kind"], "cycling_position": m["position"], "camera_side": m["side"],
+        "score_withheld": m["withheld"] not in (None, "", "null", "0", "false", 0, False),
+        "sport_specific_metrics": {
+            "ankle_at_bdc": num(m["ankle"]), "camera_side": m["sm_side"],
+            "pose_detector": m["det"] or m["det_old"],
+        },
+    } for m in rows]
+    return foot_reference_from(results, position) or None
+
+
 def _clean_focus(raw: str | None) -> str | None:
     if not raw:
         return None
@@ -664,6 +733,7 @@ def _process_job(
     mobility_profile: dict[str, Any] | None = None,
     camera_side_override: str | None = None,
     crank_length_mm: float | None = None,
+    foot_reference: dict[str, Any] | None = None,
 ) -> None:
     """Run the analysis for a job (executed in a threadpool by BackgroundTasks).
 
@@ -750,6 +820,9 @@ def _process_job(
             # directory, same retention: they expire with the footage.
             frames_store=str(Path(input_path).parent / "landmarks.npz"),
             crank_length_mm=crank_length_mm,
+            # The athlete's usual foot angle, from their own earlier clips of
+            # this setup (knee_foot.py): the knee at BDC is read at it.
+            foot_reference=foot_reference,
             progress=job_progress_hook(job, sport),
             overlay_done=_overlay_done if wants_overlay else None,
             # The upload is the job's own file: a long one is cut in place.
@@ -1014,6 +1087,7 @@ def _process_recompute(
             ),
             corrections=corrections or None,
             crank_length_mm=params.get("crank_length_mm"),
+            foot_reference=params.get("foot_reference"),
         )
         if result.get("status") != "completed":
             raise RuntimeError(result.get("error_message") or "re-measurement failed")
@@ -2077,6 +2151,13 @@ async def analyze_endpoint(
         None, description="Bike only, optional: the rider's crank length in mm "
         "(150-185). Scales the saddle-height estimate; 172.5 assumed without it.",
     ),
+    profile_id: int | None = Form(
+        None, description="Optional: the setup (profile) this clip will be filed "
+        "under. Bike: its earlier clips give the athlete's usual foot angle.",
+    ),
+    athlete_id: int | None = Form(
+        None, description="Optional, coach accounts: whose clip this is.",
+    ),
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ) -> JobCreated:
@@ -2121,6 +2202,8 @@ async def analyze_endpoint(
         if not (150.0 <= crank_length_mm <= 185.0):
             raise HTTPException(400, "crank_length_mm must be between 150 and 185")
         crank = float(crank_length_mm)
+    foot_ref = (await _foot_reference(db, user, cycling_position, profile_id, athlete_id)
+                if sport == "bike" else None)
 
     if not settings.model_path.exists():
         raise HTTPException(
@@ -2201,6 +2284,7 @@ async def analyze_endpoint(
             "focus": _clean_focus(focus),
             "camera_side_override": side_override,
             "crank_length_mm": crank,
+            "foot_reference": foot_ref,
         },
         "frames_store": str(job_dir / "landmarks.npz"),
         "input_path": str(input_path),
@@ -2225,7 +2309,7 @@ async def analyze_endpoint(
         _process_job, job_id, str(input_path), sport, cycling_position,
         overlay_path, free, preview, user.height_cm, _clean_focus(focus),
         _stored_mobility(user) if sport == "bike" else None,
-        side_override, crank,
+        side_override, crank, foot_ref,
     )
     await _record_and_headers(response, request, user, db, "video")
     logger.info("JOB_QUEUED", job_id=job_id, sport=sport, bytes=size, ip=ip)

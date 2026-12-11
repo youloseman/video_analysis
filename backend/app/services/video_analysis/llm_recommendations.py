@@ -1388,11 +1388,15 @@ def _progress_data_block(sport: str, before: dict, after: dict) -> str:
     # The knee at the bottom with the foot taken out, as the app's table shows it
     # (knee_foot.py): the toe pointing further down bends the knee by itself.
     if sport == "bike" and isinstance(bt.get("knee"), (int, float)) and isinstance(at.get("knee"), (int, float)):
-        from app.services.video_analysis.biomechanics.knee_foot import knee_foot_shift
+        from app.services.video_analysis.biomechanics.knee_foot import comparison_shift, knee_foot_shift
 
         shift = knee_foot_shift(bt.get("ankle"), at.get("ankle"))
         if shift:
-            change = round(float(at["knee"]) - float(bt["knee"]) + shift, 1)
+            # A knee already read at the athlete's usual foot carries part of
+            # this inside it (trends.knee_foot): comparison_shift takes it out.
+            full = comparison_shift(bt.get("ankle"), at.get("ankle"),
+                                    float(bt.get("knee_foot") or 0), float(at.get("knee_foot") or 0))
+            change = round(float(at["knee"]) - float(bt["knee"]) + full, 1)
             lines.append(
                 f"- Knee angle change with the foot's share taken out: {change:+} deg "
                 f"(the toe pointed {abs(float(at['ankle']) - float(bt['ankle'])):.0f} deg "

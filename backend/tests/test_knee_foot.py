@@ -103,8 +103,8 @@ def _line(start: str) -> str:
 def _run(expr: str):
     src = "\n".join([
         "const esc=s=>String(s);",
-        _line("const num = "), _line("const KNEE_PER_ANKLE="),
-        _fn("kneeFootShift"), _fn("kneeFootNote"), _fn("distOut"), _fn("metricDelta"), _fn("cmpDbRow"),
+        _line("const num = "), _line("const KNEE_PER_ANKLE="), _line("const bikeVid="),
+        _fn("kneeFootRaw"), _fn("kneeFootShift"), _fn("kneeFootNote"), _fn("distOut"), _fn("metricDelta"), _fn("cmpDbRow"),
         "const A={sport:'bike',kind:'video',trends:{knee:142.7,ankle:105.7}};",
         "const B={sport:'bike',kind:'video',trends:{knee:136.2,ankle:117.0}};",
         f"console.log(JSON.stringify({expr}));",
@@ -132,10 +132,10 @@ def test_compare_keeps_both_readings_and_calls_the_change_noise():
 
 @pytest.mark.skipif(NODE is None, reason="node runs the SPA's own functions")
 def test_compare_says_in_one_line_what_the_foot_did():
-    note = _run("kneeFootNote(A,B,kneeFootShift(A,B))")
+    note = _run("kneeFootNote(A,B)")
     assert note.startswith("Knee at the bottom: your toe pointed 11° further down in the After clip")
     assert "bends the knee about 4.5°" in note and "—" not in note and not note.endswith(".")
-    assert "straightens" in _run("kneeFootNote(B,A,kneeFootShift(B,A))")
+    assert "straightens" in _run("kneeFootNote(B,A)")
 
 
 def test_every_comparison_of_the_knee_reads_through_it():
