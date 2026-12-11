@@ -214,7 +214,7 @@ def build_record(result: dict[str, Any]) -> dict[str, Any]:
     approx = record["approx"]
     for key in (
         # bike
-        "knee_at_bdc", "knee_at_tdc", "trunk_angle_avg", "hip_angle_avg",
+        "knee_at_bdc", "knee_at_tdc", "trunk_angle_avg", "hip_angle_avg", "hip_at_tdc",
         "elbow_angle_avg", "shoulder_angle_avg", "head_alignment_avg",
         "helmet_above_back",
         "pelvic_ratio", "forearm_tilt_avg", "ankle_at_bdc",

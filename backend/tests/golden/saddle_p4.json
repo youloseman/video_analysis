@@ -151,6 +151,7 @@
   "summary.head_alignment_avg": 100.0,
   "summary.helmet_above_back": 15.6,
   "summary.hip_angle_avg": 75.38,
+  "summary.hip_at_tdc": 50.28,
   "summary.knee_at_bdc": 166.14,
   "summary.knee_at_tdc": 77.97,
   "summary.knee_extension_velocity_dps": 318.9,

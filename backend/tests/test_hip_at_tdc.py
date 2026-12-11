@@ -57,6 +57,38 @@ class TestTheAnalyzer:
         # and the mean of that same series is nowhere near the closed value
         assert abs(sum(_series(240, 22.0, 60.0, 110.0)) / 240 - 85.0) < 1.0
 
+    def test_the_hip_is_read_where_it_closes_not_where_the_knee_does(self):
+        """The thigh keeps rising after the knee is most bent: the hip's
+        minimum comes ~3 frames (100 ms at 30 fps) after the knee's TDC.
+        Sampled on the knee's frame it read ~3 deg open of the real minimum
+        on 356 production clips (2026-12-10)."""
+        an = _analyzer()
+        lag = 2 * math.pi * 3 / 22.0
+        an.angle_history["right_hip"] = _series(240, 22.0, 60.0, 110.0, phase=-lag)
+        out = an._get_bdc_tdc_angles()
+        assert abs(out["right_hip_at_tdc"] - 60.0) < 0.5, out
+        at_knee = an._series_at("right_hip", an._bdc_tdc_from_peaks(
+            __import__("numpy").array(an.angle_history["right_knee"]))["tdc_indices"], (20.0, 110.0))
+        assert at_knee - out["right_hip_at_tdc"] > 2.0, "the knee's frame reads the hip open"
+        assert an._bdc_tdc_diag["right"]["hip_tdc_method"] == "minimum"
+
+    def test_a_stroke_whose_window_spans_two_tdcs_is_skipped(self):
+        an = _analyzer()
+        hip = an.angle_history["right_hip"]
+        # A dip in the window that runs over a dropped BDC peak (43): counted
+        # twice it would pull the median to 45; skipped, the other strokes
+        # read the hip as it is.
+        hip[40] = 30.0
+        val, method = an._hip_closed("right", [10, 32, 54, 76], [0, 21, 65, 87])
+        assert method == "minimum"
+        assert abs(val - min(hip[0:22])) < 1.0
+
+    def test_under_two_full_strokes_it_falls_back_to_the_knees_frames(self):
+        an = _analyzer()
+        val, method = an._hip_closed("right", [16, 38], [5, 27])
+        assert method == "knee_tdc"
+        assert val == an._series_at("right_hip", [16, 38], (20.0, 110.0))
+
     def test_no_hip_series_means_no_hip_value_not_a_guess(self):
         an = _analyzer()
         del an.angle_history["right_hip"]

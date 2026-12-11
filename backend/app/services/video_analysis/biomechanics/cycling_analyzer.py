@@ -725,10 +725,13 @@ class CyclingAnalyzer(SportAnalyzer):
                 # check could only ever read "open, fine" and the floor was
                 # unreachable. Measured on the 17 Sep pairs: min 61-65 /
                 # mean 87-89 on hoods, min 49-54 / mean 74-82 in drops.
-                hip_tdc = self._series_at(f"{side}_hip", peaks["tdc_indices"], _HIP_TDC_BOUNDS)
+                hip_tdc, hip_method = self._hip_closed(
+                    side, peaks["tdc_indices"], peaks["bdc_indices"],
+                )
                 hip_bdc = self._series_at(f"{side}_hip", peaks["bdc_indices"], _HIP_BDC_BOUNDS)
                 if hip_tdc is not None:
                     result[f"{side}_hip_at_tdc"] = hip_tdc
+                    diag["hip_tdc_method"] = hip_method
                 if hip_bdc is not None:
                     result[f"{side}_hip_at_bdc"] = hip_bdc
                 # The frames themselves, for the player's stroke markers
@@ -738,6 +741,50 @@ class CyclingAnalyzer(SportAnalyzer):
                 diag["tdc_indices"] = list(peaks["tdc_indices"])
             self._bdc_tdc_diag[side] = diag
         return result
+
+    def _hip_closed(
+        self, side: str, tdc_indices: list[int], bdc_indices: list[int],
+    ) -> tuple[float | None, str | None]:
+        """The hip where it closes most: per stroke, the lowest value of the
+        hip series between the two BDCs around a TDC; the median of those.
+
+        The knee bends most a little before the hip closes most: the thigh is
+        still rising toward the torso for another 70-100 ms. Sampled on the
+        knee's TDC frames, the hip read a median 3.2 deg above its real
+        minimum on 356 production clips (p10 1.7, p90 4.9), and on Artur's
+        crank test (2026-12-10) going to a 12.5 mm shorter crank opened the
+        real minimum +2.0 deg but the TDC sample only +1.1. Every closed-hip band
+        (Retul "hip closed", the 45 deg floor) describes the minimum.
+
+        Strokes whose window holds another TDC (a BDC peak was dropped) are
+        skipped. Under two full strokes it falls back to the knee's TDC
+        frames, said in ``hip_tdc_method``.
+        """
+        series = self.angle_history.get(f"{side}_hip")
+        if not series:
+            return None, None
+        lo, hi = _HIP_TDC_BOUNDS
+        bdc = sorted(bdc_indices)
+        tdc = sorted(tdc_indices)
+        lows: list[float] = []
+        for t in tdc:
+            before = [b for b in bdc if b < t]
+            after = [b for b in bdc if b > t]
+            if not before or not after:
+                continue
+            a, b = before[-1], after[0]
+            if any(a < o < b for o in tdc if o != t):
+                continue
+            window = [v for v in series[a:b + 1]
+                      if not math.isnan(v) and lo <= v <= hi]
+            if len(window) >= 3:
+                lows.append(min(window))
+        if len(lows) >= 2:
+            val = float(np.median(lows))
+            if lo <= val <= hi:
+                return val, "minimum"
+        val = self._series_at(f"{side}_hip", tdc_indices, _HIP_TDC_BOUNDS)
+        return (val, "knee_tdc") if val is not None else (None, None)
 
     def _series_at(
         self, key: str, indices: list[int], bounds: tuple[float, float],
@@ -1060,6 +1107,8 @@ class CyclingAnalyzer(SportAnalyzer):
             }
             if near_diag.get("steadiness"):
                 bdc_tdc_diag["steadiness"] = near_diag["steadiness"]
+            if near_diag.get("hip_tdc_method"):
+                bdc_tdc_diag["hip_tdc_method"] = near_diag["hip_tdc_method"]
             # Pedalling cadence, shown and never graded (Artur 2026-12-06: a
             # competitor's report leads with it, riders look for it). Three
             # revolutions at least, and only a cadence a rider pedals: a
