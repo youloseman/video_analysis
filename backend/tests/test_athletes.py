@@ -57,7 +57,7 @@ def test_coach_sits_above_full():
 
 @pytest.mark.parametrize(
     "tier,expected",
-    [(TIER_STARTER, 0), (TIER_ENTHUSIAST, 0), (TIER_FULL, 0), (TIER_COACH, 15)],
+    [(TIER_STARTER, 0), (TIER_ENTHUSIAST, 0), (TIER_FULL, 0), (TIER_COACH, 30)],
 )
 def test_only_the_coach_plan_keeps_a_roster(tier, expected):
     assert athlete_limit(tier) == expected
@@ -89,7 +89,7 @@ async def test_an_athlete_round_trips_with_an_intake_token(make_user, db):
     assert a["note"] == "Worlds qualifier" and a["email"] == "a@example.com"
     assert len(a["upload_token"]) >= 20 and a["analyses"] == 0
     listing = await api.list_athletes(coach, db)
-    assert listing["allowed"] and listing["used"] == 1 and listing["limit"] == 15
+    assert listing["allowed"] and listing["used"] == 1 and listing["limit"] == athlete_limit(TIER_COACH) == 30
     assert listing["athletes"][0]["id"] == a["id"]
 
 
@@ -108,7 +108,7 @@ async def test_an_unknown_sport_is_the_triathlete(make_user, db):
 
 async def test_the_limit_counts_live_athletes_only(make_user, db):
     coach = await make_user(tier=TIER_COACH)
-    rows = [await add(db, coach, name=f"A{i}") for i in range(15)]
+    rows = [await add(db, coach, name=f"A{i}") for i in range(athlete_limit(TIER_COACH))]
     with pytest.raises(HTTPException) as e:
         await add(db, coach, name="One more")
     assert e.value.status_code == 402

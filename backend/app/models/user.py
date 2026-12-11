@@ -119,9 +119,9 @@ PROFILE_LIMITS: dict[str, int] = {
     TIER_ENTHUSIAST: 2,
     TIER_FULL: 10,
     # Setups live inside athletes on a roster (a TT bike and a road bike per
-    # person); fifteen athletes at two or three each is where this lands.
-    TIER_COACH: 50,
-    TIER_ADMIN: 50,
+    # person); thirty athletes at two or three each is where this lands.
+    TIER_COACH: 100,
+    TIER_ADMIN: 100,
 }
 DEFAULT_PROFILE_LIMIT = PROFILE_LIMITS[TIER_STARTER]
 
@@ -132,11 +132,12 @@ def profile_limit(tier: str | None) -> int:
 
 
 # Athletes on a roster (models/athlete.py). Only the coach tier keeps one;
-# everybody else's history is their own. Past fifteen is "write to us" until
-# a real coach gets there -- seats are not sold yet.
+# everybody else's history is their own. Thirty since 2026-12-11 (Artur: a
+# shop logging customer installs outgrows fifteen); the 150 clips a
+# month is the real ceiling. Past thirty is "write to us" -- seats are not sold.
 ATHLETE_LIMITS: dict[str, int] = {
-    TIER_COACH: 15,
-    TIER_ADMIN: 15,
+    TIER_COACH: 30,
+    TIER_ADMIN: 30,
 }
 
 
