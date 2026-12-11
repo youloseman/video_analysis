@@ -4889,8 +4889,8 @@ const RUN_ANGLE_OPT={ trunk:[2,10], elbow:[50,100] };   /* elbow one-sided: back
 const BIKE_POSITION_OPT={
   road_hoods:{trunk_angle:[32,50],elbow_angle:[145,170],shoulder_angle:[70,90],knee_at_bdc:[135,145],knee_at_tdc:[65,75],hip_at_tdc:[55,70],forearm_tilt:[5,20],pelvic_ratio:[1.5,3.5]},
   road_drops:{trunk_angle:[22,38],knee_at_bdc:[135,145],knee_at_tdc:[65,75],hip_at_tdc:[52,68],forearm_tilt:[0,15],pelvic_ratio:[1.8,3.5]},
-  tt_aero:{trunk_angle:[15,25],elbow_angle:[75,110],shoulder_angle:[80,100],knee_at_bdc:[138,145],knee_at_tdc:[60,72],hip_at_tdc:[42,60],forearm_tilt:[5,30],pelvic_ratio:[2.0,4.0]},
-  triathlon:{trunk_angle:[20,25],elbow_angle:[75,110],shoulder_angle:[80,105],knee_at_bdc:[138,145],knee_at_tdc:[60,72],hip_at_tdc:[45,62],forearm_tilt:[5,30],pelvic_ratio:[2.0,4.0]},
+  tt_aero:{trunk_angle:[15,25],elbow_angle:[70,95],shoulder_angle:[80,100],knee_at_bdc:[138,145],knee_at_tdc:[60,72],hip_at_tdc:[42,60],forearm_tilt:[15,30],pelvic_ratio:[2.0,4.0]},
+  triathlon:{trunk_angle:[20,25],elbow_angle:[70,95],shoulder_angle:[80,105],knee_at_bdc:[138,145],knee_at_tdc:[60,72],hip_at_tdc:[45,62],forearm_tilt:[15,30],pelvic_ratio:[2.0,4.0]},
   casual:{trunk_angle:[45,60],elbow_angle:[130,165],shoulder_angle:[100,140],knee_at_bdc:[135,150],knee_at_tdc:[60,80],hip_at_tdc:[68,88],forearm_tilt:[-5,15],pelvic_ratio:[1.5,3.5]},
 };
 const BIKE_ANGLE_OPT_DEFAULT=BIKE_POSITION_OPT.road_hoods;
@@ -13291,6 +13291,343 @@ async function buildShareCard(card){
   // around 300 KB with no visible difference.
   return await canvasJpeg(cv,0.9);
 }
+/* ============================================================
+   Setup change card (Artur 2026-12-11): one picture for "I changed X, here is
+   what moved", made to be posted. Before/after frames, the score, the earlier
+   torso and forearm drawn dashed on the later frame, and every measurement
+   with its range and the Kona pros. Full and Coach only, bike only, 4:5 only.
+
+   The dashed lines are the later frame's own torso (hip to shoulder) and
+   forearm (elbow to wrist) turned by the difference in angle, about the hip
+   and the elbow. Turning the later segment, instead of drawing the earlier
+   angle from the picture's horizontal, keeps the camera's own tilt out of it,
+   so the two clips need not be filmed from exactly the same spot. Needs the
+   later result's keyframe_joints (biomechanics/keyframe_joints.py): older
+   analyses have none, and their card goes without the panel.
+   ============================================================ */
+const CHG=tokSet({paper:'--print-paper', ink:'--print-ink', faint:'--print-faint', line:'--print-line',
+  blue:'--brand-blue', violet:'--brand-violet', coral:'--c-coral',
+  good:'--st-good-fill', warn:'--st-warn-fill', bad:'--st-bad-fill', logo:'--card-logo'});
+const CHG_W=1080, CHG_H=1350, CHG_P=40;
+// Helmet: the free band the app grades it on (graded_helmet), amber above.
+const CHG_HELMET_HI=23;
+const CHG_ROWS=[
+  {k:'forearm',label:'Forearm tilt',vf:'forearm_tilt_avg',pf:'forearm_tilt',aero:true},
+  {k:'trunk',label:'Torso',vf:'trunk_angle_avg',pf:'trunk'},
+  {k:'shoulder',label:'Shoulder',vf:'shoulder_angle_avg',pf:'shoulder'},
+  {k:'elbow',label:'Elbow',vf:'elbow_angle_avg',pf:'elbow'},
+  {k:'helmet',label:'Helmet above back',vf:'helmet_above_back',pf:'helmet_above_back',aero:true,pct:true},
+  {k:'knee',label:'Knee at the bottom',vf:'knee_at_bdc',pf:'knee',phase:'bdc'},
+  {k:'hip',label:'Hip at the top',vf:'hip_at_tdc',pf:'hip',phase:'tdc'},
+];
+function chgAero(pos){ return pos==='tt_aero'||pos==='triathlon'; }
+/* One analysis, as the card reads it: values, bands, the Kona field, the
+   frame and its joints. From the stored result, so an old entry with a thin
+   list row still has every number. */
+function chgRead(e,r){
+  const video=(e.kind||'video')==='video';
+  const s=video?(r.sport_specific_metrics||{}):{}, A=video?{}:(r.angles_with_context||{});
+  const pos=r.cycling_position||e.position||null, bands=r.reference_bands||{};
+  const pro=((r.pro_field||{}).metrics)||{};
+  const v={}, band={}, kona={};
+  for(const m of CHG_ROWS){
+    if(m.aero&&!chgAero(pos)) continue;
+    let val=null, lo=null, hi=null;
+    if(video){
+      val=s[m.vf];
+      // An unverified helmet edge (helmet_check) is not a reading to compare.
+      if(m.k==='helmet'&&s.helmet_check) val=null;
+      const b=bands[m.vf]; if(b){ lo=b.lo; hi=b.hi; }
+    }else{
+      const a=A[m.pf];
+      // A photo's knee and hip are read at one crank position: only the one
+      // this row means.
+      if(a&&typeof a.value==='number'&&(!m.phase||a.phase===m.phase||(m.k==='hip'&&a.status!=='phase_dependent'&&!a.phase))){
+        val=a.value; lo=a.optimal_min; hi=a.optimal_max;
+      }
+    }
+    if(m.k==='helmet'){ lo=null; hi=CHG_HELMET_HI; }
+    if(typeof val!=='number'||!isFinite(val)) continue;
+    v[m.k]=val; band[m.k]=[lo,hi];
+    const p=pro[m.vf]; if(p&&p.median!=null) kona[m.k]=p;
+  }
+  const kj=video?s.keyframe_joints:r.keyframe_joints;
+  return {v,band,kona,pos,
+    score:video?r.technique_score:(r.score||{}).overall_score,
+    grade:video?r.letter_grade:(r.score||{}).grade,
+    kj:(kj&&kj.sh&&kj.el&&kj.wr&&kj.hip)?kj:null,
+    when:e.filmedAt||e.at};
+}
+/* good / warn / bad against a band. Just outside (3 degrees, or a fifth of
+   the band) is amber, as on the report; the helmet is never red. */
+function chgStatus(k,val,b){
+  const [lo,hi]=b||[null,null];
+  if(lo==null&&hi==null) return null;
+  const out=(lo!=null&&val<lo)?lo-val:(hi!=null&&val>hi)?val-hi:0;
+  if(out<=0) return 'good';
+  if(k==='helmet') return 'warn';
+  const w=(lo!=null&&hi!=null)?hi-lo:10;
+  return out<=Math.max(3,w*0.2)?'warn':'bad';
+}
+const CHG_RANK={good:0,warn:1,bad:2};
+function chgRows(B4,AF){
+  return CHG_ROWS.filter(m=>B4.v[m.k]!=null&&AF.v[m.k]!=null).map(m=>{
+    const b=AF.band[m.k]||B4.band[m.k], sb=chgStatus(m.k,B4.v[m.k],b), sa=chgStatus(m.k,AF.v[m.k],b);
+    return {...m, before:B4.v[m.k], after:AF.v[m.k], band:b, sb, sa, kona:AF.kona[m.k]||B4.kona[m.k]||null,
+      better:sb!=null&&sa!=null&&CHG_RANK[sa]<CHG_RANK[sb]};
+  });
+}
+/* The one line under the score: what came into range, what is still out. */
+function chgSummary(rows){
+  const name=r=>r.label.toLowerCase();
+  const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+  const inNow=rows.filter(r=>r.better&&r.sa==='good').map(name);
+  // "Still" only for what was already out: a setup can also make things worse.
+  const left=rows.filter(r=>r.sb==='good'&&r.sa&&r.sa!=='good').map(name);
+  const still=rows.filter(r=>r.sb&&r.sb!=='good'&&r.sa&&r.sa!=='good').map(name);
+  const cap=t=>t.replace(/^./,c=>c.toUpperCase());
+  const out=[];
+  if(inNow.length) out.push(`${cap(join(inNow))} now inside ${inNow.length>1?'their':'its'} range`);
+  if(left.length) out.push(`${cap(join(left))} moved outside`);
+  if(still.length) out.push(`${cap(join(still))} still outside`);
+  if(!out.length) out.push(rows.every(r=>r.sa==='good')?'Every measurement inside its range':'No measurement crossed into its range');
+  return out.join('. ');
+}
+function chgFmt(m,val){ return m.pct?`${val>=0?'+':''}${Math.round(val)}%`:`${Math.round(val)}°`; }
+function chgDelta(m,d){
+  const r=Math.round(d);
+  return `${r>0?'+':r<0?'−':''}${Math.abs(r)}${m.pct?' pts':'°'}`;
+}
+function chgDate(ms){ try{ return new Date(ms).toLocaleDateString(UI_LOCALE,{day:'numeric',month:'short'}); }catch(e){ return ''; } }
+/* Text that must fit: shrink the font down to `min`, then cut with an ellipsis. */
+function chgFit(x,text,max,font,size,min){
+  let s=size; x.font=font(s);
+  while(s>min&&x.measureText(text).width>max){ s-=1; x.font=font(s); }
+  if(x.measureText(text).width<=max) return text;
+  let t=text; while(t.length>1&&x.measureText(t+'…').width>max) t=t.slice(0,-1);
+  return t+'…';
+}
+/* Draw `img` to fill (x0,y0,w,h), cropped around a point of interest
+   (fractions of the image), never past its edges. */
+function chgCover(x,img,x0,y0,w,h,fx,fy){
+  const s=Math.max(w/img.width,h/img.height), sw=w/s, sh=h/s;
+  const sx=Math.max(0,Math.min(img.width-sw,fx*img.width-sw/2));
+  const sy=Math.max(0,Math.min(img.height-sh,fy*img.height-sh/2));
+  x.drawImage(img,sx,sy,sw,sh,x0,y0,w,h);
+}
+function chgFocus(kj){
+  if(!kj) return [0.5,0.45];
+  const xs=[kj.sh[0],kj.el[0],kj.wr[0],kj.hip[0]], ys=[kj.sh[1],kj.el[1],kj.wr[1],kj.hip[1]];
+  return [(Math.min(...xs)+Math.max(...xs))/2, Math.min(0.75,(Math.min(...ys)+Math.max(...ys))/2+0.08)];
+}
+function chgFrame(x,img,X,Y,w,h,tag,date,score,kj){
+  x.save(); rrect(x,X,Y,w,h,14); x.clip();
+  if(img){ const [fx,fy]=chgFocus(kj); chgCover(x,img,X,Y,w,h,fx,fy); }
+  else { x.fillStyle=CHG.line; x.fillRect(X,Y,w,h); }
+  const bh=46; x.globalAlpha=.86; x.fillStyle=CHG.ink; x.fillRect(X,Y+h-bh,w,bh); x.globalAlpha=1;
+  x.fillStyle=CHG.paper; x.textBaseline='middle';
+  x.font=`600 15px ${CARD_MONO}`; x.fillText(tag,X+16,Y+h-bh/2);
+  x.font=`500 17px ${CARD_BODY}`; x.textAlign='center'; x.fillText(date,X+w/2,Y+h-bh/2);
+  x.textAlign='right'; x.font=`900 italic 28px ${CARD_DISPLAY}`;
+  x.fillText(score==null?'—':String(score),X+w-16,Y+h-bh/2+1);
+  x.textAlign='left'; x.textBaseline='alphabetic'; x.restore();
+  x.save(); rrect(x,X,Y,w,h,14); x.lineWidth=1; x.strokeStyle=CHG.line; x.stroke(); x.restore();
+}
+/* The panel: the later frame, faded, the later torso and forearm solid, the
+   earlier ones dashed, each turned about its own joint. */
+function chgProjection(x,img,X,Y,w,h,kj,rows){
+  const iw=img.width, ih=img.height, P=n=>[n[0]*iw,n[1]*ih];
+  const sh=P(kj.sh), el=P(kj.el), wr=P(kj.wr), hip=P(kj.hip);
+  const f=sh[0]>=hip[0]?1:-1;                       // the way the rider faces
+  const turn=(piv,end,deg)=>{ const dx=end[0]-piv[0], dy=end[1]-piv[1], L=Math.hypot(dx,dy);
+    const th=Math.atan2(-dy,f*dx)+deg*Math.PI/180; return [piv[0]+f*L*Math.cos(th), piv[1]-L*Math.sin(th)]; };
+  const row=k=>rows.find(r=>r.k===k);
+  const segs=[];
+  const t=row('trunk'), fa=row('forearm');
+  if(t) segs.push({name:'Torso',piv:hip,end:sh,was:turn(hip,sh,t.before-t.after),b:t.before,a:t.after});
+  if(fa) segs.push({name:'Forearm',piv:el,end:wr,was:turn(el,wr,fa.before-fa.after),b:fa.before,a:fa.after});
+  // Window: every point, then a margin, at the panel's shape.
+  const pts=[sh,el,wr,hip,...segs.map(s=>s.was)];
+  let x0=Math.min(...pts.map(p=>p[0])), x1=Math.max(...pts.map(p=>p[0]));
+  let y0=Math.min(...pts.map(p=>p[1])), y1=Math.max(...pts.map(p=>p[1]));
+  const m=Math.max(x1-x0,y1-y0)*0.28; x0-=m; x1+=m; y0-=m; y1+=m;
+  const asp=w/h; let cw=x1-x0, ch=y1-y0;
+  if(cw/ch<asp){ const nw=ch*asp; x0-=(nw-cw)/2; cw=nw; } else { const nh=cw/asp; y0-=(nh-ch)/2; ch=nh; }
+  // Slide the window back inside the frame: no empty margin beside the photo.
+  if(cw<=iw) x0=Math.max(0,Math.min(iw-cw,x0));
+  if(ch<=ih) y0=Math.max(0,Math.min(ih-ch,y0));
+  const k=w/cw, map=p=>[X+(p[0]-x0)*k, Y+(p[1]-y0)*k];
+  x.save(); rrect(x,X,Y,w,h,14); x.clip();
+  x.fillStyle=CHG.line; x.fillRect(X,Y,w,h);
+  x.drawImage(img,x0,y0,cw,ch,X,Y,w,h);
+  x.globalAlpha=.68; x.fillStyle=CHG.paper; x.fillRect(X,Y,w,h); x.globalAlpha=1;
+  x.lineCap='round'; x.lineJoin='round';
+  for(const s of segs){
+    const p=map(s.piv), a=map(s.end), b=map(s.was);
+    x.setLineDash([14,10]); x.lineWidth=6; x.strokeStyle=CHG.faint;
+    x.beginPath(); x.moveTo(...p); x.lineTo(...b); x.stroke();
+    x.setLineDash([]); x.lineWidth=7; x.strokeStyle=CHG.blue;
+    x.beginPath(); x.moveTo(...p); x.lineTo(...a); x.stroke();
+    x.fillStyle=CHG.blue; x.beginPath(); x.arc(...p,7,0,7); x.fill();
+    // One chip per segment, at the end of the later line: was → now. Two
+    // chips collide whenever the change is small, which is most changes.
+    const parts=[[s.name+' ',CHG.ink,500],[`${Math.round(s.b)}°`,CHG.faint,600],[' → ',CHG.faint,500],[`${Math.round(s.a)}°`,CHG.blue,700]];
+    let tw=14; for(const [t,,wt] of parts){ x.font=`${wt} 19px ${CARD_BODY}`; tw+=x.measureText(t).width; }
+    const q=[Math.min(a[0],b[0]),Math.min(a[1],b[1])];
+    const lx=Math.max(X+6,Math.min(X+w-tw-6,(f>0?Math.max(a[0],b[0])+10:q[0]-tw-10))), ly=Math.max(Y+6,Math.min(Y+h-80,q[1]-38));
+    x.fillStyle=CHG.paper; x.globalAlpha=.94; rrect(x,lx,ly,tw,30,7); x.fill(); x.globalAlpha=1;
+    let cx=lx+7; x.textBaseline='middle';
+    for(const [t,col,wt] of parts){ x.font=`${wt} 19px ${CARD_BODY}`; x.fillStyle=col; x.fillText(t,cx,ly+16); cx+=x.measureText(t).width; }
+    x.textBaseline='alphabetic';
+  }
+  x.restore();
+  // legend
+  x.save(); const lx=X+12, ly=Y+h-40; x.font=`500 15px ${CARD_BODY}`;
+  const items=[['Before',true],['After',false]]; let cx=lx+12, tw=0;
+  for(const [t] of items) tw+=x.measureText(t).width+46;
+  x.fillStyle=CHG.paper; x.globalAlpha=.94; rrect(x,lx,ly,tw+8,30,7); x.fill(); x.globalAlpha=1;
+  for(const [t,dash] of items){
+    x.setLineDash(dash?[7,5]:[]); x.lineWidth=3; x.strokeStyle=dash?CHG.faint:CHG.blue;
+    x.beginPath(); x.moveTo(cx,ly+15); x.lineTo(cx+24,ly+15); x.stroke(); x.setLineDash([]);
+    x.fillStyle=CHG.ink; x.textBaseline='middle'; x.fillText(t,cx+30,ly+16); cx+=x.measureText(t).width+46;
+  }
+  x.textBaseline='alphabetic';
+  x.restore();
+  x.save(); rrect(x,X,Y,w,h,14); x.lineWidth=1; x.strokeStyle=CHG.line; x.stroke(); x.restore();
+}
+async function buildChangeCard(eBefore,eAfter,note){
+  await cardFontsReady();
+  const get=async e=>{ const r=await fetch(meUrl(e,'result'),{headers:authHeaders()}); if(!r.ok) throw new Error('result '+r.status);
+    const j=await r.json(); if(!j||!j.result) throw new Error('no result'); return j.result; };
+  const [rb,ra]=await Promise.all([get(eBefore),get(eAfter)]);
+  const B4=chgRead(eBefore,rb), AF=chgRead(eAfter,ra);
+  const rows=chgRows(B4,AF);
+  const [kb,ka]=await Promise.all([fetchKeyframe(eBefore),fetchKeyframe(eAfter)]);
+  const ib=kb?await loadImg(kb).catch(()=>null):null, ia=ka?await loadImg(ka).catch(()=>null):null;
+  const W=CHG_W, H=CHG_H, P=CHG_P;
+  const cv=document.createElement('canvas'); cv.width=W*2; cv.height=H*2;
+  const x=cv.getContext('2d'); x.scale(2,2);
+  x.fillStyle=CHG.paper; x.fillRect(0,0,W,H);
+  // the speed stripe
+  const g=x.createLinearGradient(0,0,W,0);
+  g.addColorStop(0,CHG.blue); g.addColorStop(.5,CHG.violet); g.addColorStop(1,CHG.coral);
+  x.fillStyle=g; x.fillRect(0,0,W,6);
+  // mast: the mark and, on the Coach plan, whose fit this was
+  drawMarkTile(x,P,24,40);
+  x.fillStyle=CHG.ink; x.font=`900 italic 32px ${CARD_DISPLAY}`; x.textBaseline='middle';
+  x.fillText('Flapp',P+52,45);
+  if(coachOn()&&COACH.name){
+    x.textAlign='right'; x.font=`700 20px ${CARD_BODY}`;
+    const nm=chgFit(x,COACH.name,360,s=>`700 ${s}px ${CARD_BODY}`,20,14);
+    x.fillText(nm,W-P,45);
+    const nw=x.measureText(nm).width; x.font=`500 14px ${CARD_MONO}`; x.fillStyle=CHG.faint;
+    x.fillText('FITTED BY',W-P-nw-12,46); x.textAlign='left';
+  }
+  x.textBaseline='alphabetic';
+  // head
+  x.fillStyle=CHG.blue; x.font=`600 14px ${CARD_MONO}`;
+  x.fillText(`SETUP CHANGE · ${(POSITION_NAMES[AF.pos]||'Bike').toUpperCase()}`,P,118);
+  x.fillStyle=CHG.ink;
+  const title=chgFit(x,note||'Setup change',W-2*P,s=>`700 ${s}px ${CARD_BODY}`,42,28);
+  x.fillText(title,P,166);
+  x.fillStyle=CHG.faint; x.font=`400 18px ${CARD_BODY}`;
+  x.fillText(`Same rider · ${chgDate(B4.when)} → ${chgDate(AF.when)}`,P,198);
+  // the two frames
+  const fw=(W-2*P-14)/2, fh=318, fy=222;
+  chgFrame(x,ib,P,fy,fw,fh,'BEFORE',chgDate(B4.when),B4.score,B4.kj);
+  chgFrame(x,ia,P+fw+14,fy,fw,fh,'AFTER',chgDate(AF.when),AF.score,AF.kj);
+  // projection + score
+  const my=fy+fh+14, mh=262;
+  const proj=!!(ia&&AF.kj&&rows.some(r=>r.k==='trunk'||r.k==='forearm'));
+  const sw=proj?(W-2*P-14)*0.44:W-2*P, sx=W-P-sw;
+  if(proj) chgProjection(x,ia,P,my,W-2*P-14-sw,mh,AF.kj,rows);
+  x.save(); rrect(x,sx,my,sw,mh,14); x.lineWidth=1; x.strokeStyle=CHG.line; x.stroke(); x.restore();
+  const tx=sx+24;
+  x.fillStyle=CHG.faint; x.font=`600 13px ${CARD_MONO}`; x.fillText('FLAPP SCORE',tx,my+40);
+  x.font=`900 italic 50px ${CARD_DISPLAY}`; x.fillStyle=CHG.faint;
+  const sb=B4.score==null?'—':String(B4.score); x.fillText(sb,tx,my+112);
+  let ax=tx+x.measureText(sb).width+14;
+  x.font=`500 30px ${CARD_BODY}`; x.fillText('→',ax,my+108); ax+=x.measureText('→').width+14;
+  x.fillStyle=CHG.ink; x.font=`900 italic 76px ${CARD_DISPLAY}`;
+  x.fillText(AF.score==null?'—':String(AF.score),ax,my+114);
+  const gw=s=>(s&&s!=='—')?String(s):'';
+  x.font=`400 17px ${CARD_BODY}`; x.fillStyle=CHG.ink;
+  if(gw(B4.grade)||gw(AF.grade)) x.fillText(`${gw(B4.grade)} → ${gw(AF.grade)}`,tx,my+142);
+  x.fillStyle=CHG.line; x.fillRect(tx,my+160,sw-48,1);
+  // the sentence, wrapped to the box
+  x.fillStyle=CHG.ink; x.font=`400 16px ${CARD_BODY}`;
+  const words=chgSummary(rows).split(' '); let line='', ly=my+190;
+  for(const wd of words){ const t=line?line+' '+wd:wd;
+    if(x.measureText(t).width>sw-48&&line){ x.fillText(line,tx,ly); ly+=22; line=wd; if(ly>my+mh-12) break; } else line=t; }
+  if(line&&ly<=my+mh-12) x.fillText(line,tx,ly);
+  // the table
+  const ty=my+mh+30, cols=[P, W-P-470, W-P-330, W-P-190, W-P];
+  const showKona=chgAero(AF.pos)&&rows.some(r=>r.kona);
+  x.font=`600 12px ${CARD_MONO}`; x.fillStyle=CHG.faint;
+  x.fillText('MEASUREMENT · RANGE',P,ty);
+  x.textAlign='right';
+  x.fillText('BEFORE',cols[1],ty); x.fillText('AFTER',cols[2],ty); x.fillText('CHANGE',cols[3],ty);
+  if(showKona) x.fillText('KONA 2026 PROS',cols[4],ty);
+  x.textAlign='left';
+  x.fillStyle=CHG.ink; x.fillRect(P,ty+10,W-2*P,1.5);
+  const rh=Math.min(54,(H-90-(ty+12))/Math.max(1,rows.length));
+  const dot=(cx,cy,st)=>{ if(!st) return; x.fillStyle=CHG[st]; x.beginPath(); x.arc(cx,cy,5,0,7); x.fill(); };
+  rows.forEach((r,i)=>{
+    const y=ty+12+i*rh, mid=y+rh/2;
+    x.fillStyle=CHG.ink; x.font=`600 19px ${CARD_BODY}`; x.fillText(r.label,P,mid+1);
+    const [lo,hi]=r.band||[];
+    const rng=lo!=null&&hi!=null?`${lo}-${hi}°`:hi!=null?`up to ${hi}${r.pct?'%':'°'}`:'';
+    if(rng){ x.fillStyle=CHG.faint; x.font=`500 13px ${CARD_MONO}`; x.fillText(rng,P,mid+20); }
+    x.textAlign='right'; x.font=`400 20px ${CARD_BODY}`; x.fillStyle=CHG.ink;
+    const vb=chgFmt(r,r.before), va=chgFmt(r,r.after);
+    // The dot sets the fill: reset to ink before each value.
+    x.fillText(vb,cols[1],mid+7); dot(cols[1]-x.measureText(vb).width-12,mid,r.sb);
+    x.fillStyle=CHG.ink; x.font=`600 20px ${CARD_BODY}`;
+    x.fillText(va,cols[2],mid+7); dot(cols[2]-x.measureText(va).width-12,mid,r.sa);
+    x.font=`${r.better?700:500} 20px ${CARD_BODY}`; x.fillStyle=r.better?CHG.good:CHG.faint;
+    x.fillText(chgDelta(r,r.after-r.before),cols[3],mid+7);
+    if(showKona){
+      x.fillStyle=CHG.blue; x.font=`600 20px ${CARD_BODY}`;
+      x.fillText(r.kona?(r.pct?`+${Math.round(r.kona.median)}%`:`${Math.round(r.kona.median)}°`):'-',cols[4],mid+1);
+      if(r.kona){ x.fillStyle=CHG.faint; x.font=`500 13px ${CARD_MONO}`; x.fillText(`${Math.round(r.kona.q1)}-${Math.round(r.kona.q3)}`,cols[4],mid+20); }
+    }
+    x.textAlign='left';
+    x.fillStyle=CHG.line; x.fillRect(P,y+rh-1,W-2*P,1);
+  });
+  // foot
+  x.fillStyle=CHG.faint; x.font=`400 14px ${CARD_BODY}`;
+  x.fillText(`Measured with Flapp from side-on ${(eBefore.kind||'video')==='photo'&&(eAfter.kind||'video')==='photo'?'photos':'footage'}. 2D angles, not a full bike fit.`,P,H-34);
+  x.textAlign='right'; x.fillStyle=CHG.ink; x.font=`900 italic 22px ${CARD_DISPLAY}`;
+  x.fillText(CARD_HOST,W-P,H-32); x.textAlign='left';
+  return {blob:await canvasJpeg(cv,0.92), score:AF.score};
+}
+/* The control under a before/after comparison of two bike analyses. */
+function chgCtaHtml(){
+  return `<div class="chg-cta" id="chgCta">
+    <div class="chg-cta-txt"><b>Setup change card</b><span>Both frames, the score and every measurement on one picture, ready to post</span></div>
+    <label class="chg-note"><span>What did you change?</span>
+      <input id="chgNote" type="text" maxlength="60" placeholder="e.g. Angled riser, pads 15 mm lower" autocomplete="off"></label>
+    <button class="btn btn-primary" id="chgBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg> <span id="chgBtnTxt">Make the card</span></button>
+  </div>`;
+}
+async function makeChangeCard(){
+  const btn=$('#chgBtn'); if(!btn||btn.getAttribute('aria-disabled')==='true') return;
+  const A=cmpEntry(state.cmp.aId), B=cmpEntry(state.cmp.bId); if(!A||!B) return;
+  // Earlier first, whichever way the pickers were set.
+  const [b4,af]=(A.filmedAt||A.at)<=(B.filmedAt||B.at)?[A,B]:[B,A];
+  const txt=$('#chgBtnTxt'), old=txt.textContent; txt.textContent='Preparing…'; btn.setAttribute('aria-disabled','true');
+  try{
+    const note=(($('#chgNote')||{}).value||'').trim().slice(0,60);
+    const out=await buildChangeCard(b4,af,note);
+    const file=new File([out.blob],`flapp-setup-change-${out.score==null?'card':out.score}.jpg`,{type:'image/jpeg'});
+    track('change_card_built',{position:af.position||null,noted:!!note});
+    openCardModal(out.blob,file,`My setup change, measured with Flapp: ${location.origin}`,'Setup change card');
+  }catch(err){
+    track('share_failed',{stage:'change_card',name:(err&&err.name)||'error'});
+    toast('Could not make the card. Please try again.');
+  }finally{ txt.textContent=old; btn.removeAttribute('aria-disabled'); }
+}
+document.addEventListener('click',e=>{ if(e.target.closest('#chgBtn')) makeChangeCard(); });
 /* toast(msg) — plain message; toast(msg,{action,onAction,duration}) adds an
    inline action button (e.g. Undo). */
 function toast(msg,opts){
@@ -13787,8 +14124,9 @@ async function saveBlob(blob, name, kind){
   setTimeout(()=>URL.revokeObjectURL(url),60000);
   return 'downloaded';
 }
-function openCardModal(blob, file, text){
+function openCardModal(blob, file, text, title){
   if(state.cardUrl){ try{ URL.revokeObjectURL(state.cardUrl); }catch(e){} }
+  $('#cardModalTitle').textContent=title||'Your result card';
   const url=URL.createObjectURL(blob);
   state.cardUrl=url; state.cardFile=file; state.cardText=text;
   $('#cardPreview').src=url;
@@ -19649,6 +19987,8 @@ function renderCompare(){
        <div class="cmp-d">${setups?'Difference':(sidesMode?'Asymmetry':people?'Gap':'Change')}</div>
        <div class="cmp-b">${setups?'B':(sidesMode?'Right':people?tagB:'After')}</div>
      </div>${numRows}${catRows}</div>`)
+    // The setup change card: two bike analyses of one rider, Full and Coach.
+    + (db&&sport==='bike'&&hasFullPlan()?chgCtaHtml():'')
     + (setups?`<p class="hint u-m-0 u-mt-4">Averaged across everything filmed on each setup. A difference here comes from
        the setup: a single clip carries that session's fatigue and camera angle.</p>`:'')
     + (sidesMode?`<p class="hint u-m-0 u-mt-4">Each side-view clip measures the leg nearest the camera, so these two clips

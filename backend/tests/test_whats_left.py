@@ -21,8 +21,8 @@ SPA = (Path(__file__).resolve().parents[1] / "app" / "static" / "index.html").re
 CLEAN = {
     "near_side": "left", "left_knee_at_bdc": 141.0, "knee_at_bdc": 141.0,
     "left_knee_at_tdc": 71.8, "knee_at_tdc": 71.8,
-    "trunk_angle_avg": 22.5, "elbow_angle_avg": 92.0, "shoulder_angle_avg": 92.0,
-    "forearm_tilt_avg": 15.0, "frames_analyzed": 300,
+    "trunk_angle_avg": 22.5, "elbow_angle_avg": 84.0, "shoulder_angle_avg": 92.0,
+    "forearm_tilt_avg": 22.0, "frames_analyzed": 300,
     "aero_estimate": {"course": {"distance_km": 90.0, "speed_kmh": 35.0, "minutes_range": [1.1, 1.6]}},
 }
 

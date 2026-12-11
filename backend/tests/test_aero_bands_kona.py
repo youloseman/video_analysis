@@ -41,7 +41,7 @@ HTML = (Path(__file__).resolve().parents[1] / "app" / "static" / "index.html").r
 class TestForearmTilt:
     @pytest.mark.parametrize("pos", ["tt_aero", "triathlon"])
     def test_the_ceiling_is_the_uci_pad_cap(self, pos):
-        assert CYCLING_POSITIONS[pos]["forearm_tilt"] == (5, 30)
+        assert CYCLING_POSITIONS[pos]["forearm_tilt"] == (15, 30)
         src = get_position_meta(pos, "forearm_tilt")["source"]
         assert "30 deg" in src and "Maddocks" in src
 
@@ -53,7 +53,7 @@ class TestForearmTilt:
         for pos in ("tt_aero", "triathlon"):
             i = HTML.index(f"  {pos}:{{trunk_angle:")
             line = HTML[i:HTML.index("\n", i)]
-            assert "forearm_tilt:[5,30]" in line, line
+            assert "forearm_tilt:[15,30]" in line, line
 
 
 class TestTheClosedShoulder:

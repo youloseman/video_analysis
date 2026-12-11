@@ -219,7 +219,7 @@
   "status": "completed",
   "summary.helmet_check": true,
   "summary.near_side": "left",
-  "summary.position_archetype": null,
+  "summary.position_archetype": "saddle_chaser",
   "summary.saddle_height_assessment": "too_high",
   "warning_count": 0
  }

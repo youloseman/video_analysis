@@ -75,8 +75,9 @@ _HINTS: dict[tuple[str, str], str] = {
         "the reach before anything else."
     ),
     ("elbow_angle_avg", "high"): (
-        "Arms are close to straight: the reach may be long, or you are locking "
-        "out. Soften the elbows; if you cannot, shorten the reach."
+        "The elbow is more open than almost every Kona pro rode it (median 84°). "
+        "It usually opens when the forearms sit flat: tilting the extensions up "
+        "closes it. Check the shoulder angle stays in its band after."
     ),
     ("forearm_tilt_avg", "high"): (
         "The forearms tilt steeply up. Check it is legal under your race's "
@@ -174,6 +175,10 @@ _ROAD_HINTS: dict[tuple[str, str], str] = {
     ("shoulder_angle_avg", "high"): (
         "The arms reach well forward, which loads the neck and shoulders. Try a "
         "stem about 10 mm shorter."
+    ),
+    ("elbow_angle_avg", "high"): (
+        "Arms are close to straight: the reach may be long, or you are locking "
+        "out. Soften the elbows; if you cannot, shorten the reach."
     ),
 }
 

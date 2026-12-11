@@ -1843,6 +1843,11 @@ def analyze_from_frames(
         keyframe_base64 = visualizer.render_keyframe()
         if getattr(visualizer, "keyframe_crop", None):
             summary["keyframe_crop"] = visualizer.keyframe_crop
+        if keyframe_base64 is not None and sport_type == "bike":
+            from app.services.video_analysis.biomechanics.keyframe_joints import keyframe_joints
+            kj = keyframe_joints(getattr(visualizer, "keyframe_landmarks", None), summary.get("near_side"))
+            if kj:
+                summary["keyframe_joints"] = kj
         if keyframe_base64 is None:
             # Loud like overlay_failed: a null image with no flag reads as
             # "there was never supposed to be one".

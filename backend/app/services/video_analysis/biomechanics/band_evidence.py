@@ -163,7 +163,8 @@ _FOREARM_WHY = (
     "The UCI raised the cap on extension tilt from 15° to 30° in 2023, and the "
     "top of the band is that cap. A CFD study found hands higher with narrower "
     "elbows cut drag area by about 11%. Kona pros add 10-20° of bar tilt; the "
-    "2026 field rode a median 25°"
+    "2026 field rode a median 25°, and none of the 32 rode flatter than 19°. "
+    "Below 15° is the flat forearm of a few years ago"
 )
 
 _AERO_SHOULDER_WHY = (
@@ -174,9 +175,11 @@ _AERO_SHOULDER_WHY = (
 )
 
 _AERO_ELBOW_WHY = (
-    "Fitters set the elbow near 90° on the pads, so the upper arm stacks under "
-    "the shoulder and carries the weight. The band is wide because pad setups "
-    "vary. No study sets a best elbow angle on aero bars"
+    "The 32 pros we measured at Kona 2026 rode a median 84°, the middle half "
+    "76-88°, and only two more open than 95°. Fitters set the elbow near 90° "
+    "on the pads, so the upper arm carries the weight. A more open elbow "
+    "usually means pads far back or a rider who has sat up. No study sets a "
+    "best elbow angle on aero bars"
 )
 
 # (sport, position, field) -> entry. ``position`` is None for running. The
@@ -260,7 +263,7 @@ EVIDENCE: dict[tuple[str, str | None, str], dict[str, Any]] = {
         "refs": ["fintelman2014"], "article": "kona",
     },
     ("bike", "tt_aero", "elbow_angle_avg"): {
-        "lo": 75, "hi": 110, "basis": "fitters", "why": _AERO_ELBOW_WHY, "refs": [],
+        "lo": 70, "hi": 95, "basis": "pros", "why": _AERO_ELBOW_WHY, "refs": [], "article": "kona",
     },
     ("bike", "tt_aero", "shoulder_angle_avg"): {
         "lo": 80, "hi": 100, "basis": "fitters", "why": _AERO_SHOULDER_WHY,
@@ -278,7 +281,7 @@ EVIDENCE: dict[tuple[str, str | None, str], dict[str, Any]] = {
         "lo": 42, "hi": 60, "basis": "fitters", "why": _AERO_HIP_WHY, "refs": ["burt2014", "fintelman2015"],
     },
     ("bike", "tt_aero", "forearm_tilt_avg"): {
-        "lo": 5, "hi": 30, "basis": "measured", "why": _FOREARM_WHY,
+        "lo": 15, "hi": 30, "basis": "measured", "why": _FOREARM_WHY,
         "refs": ["uci2023", "maddocks2025", "steinmetz2024"], "article": "kona",
     },
     # ---------------------------------------------------------- triathlon
@@ -293,7 +296,7 @@ EVIDENCE: dict[tuple[str, str | None, str], dict[str, Any]] = {
         "refs": ["fintelman2014"], "article": "kona",
     },
     ("bike", "triathlon", "elbow_angle_avg"): {
-        "lo": 75, "hi": 110, "basis": "fitters", "why": _AERO_ELBOW_WHY, "refs": [],
+        "lo": 70, "hi": 95, "basis": "pros", "why": _AERO_ELBOW_WHY, "refs": [], "article": "kona",
     },
     ("bike", "triathlon", "shoulder_angle_avg"): {
         "lo": 80, "hi": 105, "basis": "fitters", "why": _AERO_SHOULDER_WHY,
@@ -313,7 +316,7 @@ EVIDENCE: dict[tuple[str, str | None, str], dict[str, Any]] = {
         "refs": ["burt2014", "fintelman2015"],
     },
     ("bike", "triathlon", "forearm_tilt_avg"): {
-        "lo": 5, "hi": 30, "basis": "measured", "why": _FOREARM_WHY,
+        "lo": 15, "hi": 30, "basis": "measured", "why": _FOREARM_WHY,
         "refs": ["uci2023", "maddocks2025", "steinmetz2024"], "article": "kona",
     },
     # ------------------------------------------------------------- running

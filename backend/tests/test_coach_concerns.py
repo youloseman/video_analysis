@@ -24,7 +24,8 @@ ORDER_2 = {
 # Clean means inside every band, off its limits (see _edge_side), AND inside
 # the Kona field: either of the others gets a "Worth a look" of its own now.
 CLEAN = {**ORDER_2, "knee_at_bdc": 141.0, "knee_at_tdc": 66.0,
-         "trunk_angle_avg": 22.5, "pelvic_ratio": 3.0, "forearm_tilt_avg": 22.0}
+         "trunk_angle_avg": 22.5, "pelvic_ratio": 3.0, "forearm_tilt_avg": 22.0,
+         "elbow_angle_avg": 84.0}
 
 THE_REPORT_IT_WROTE = (
     "**Overall** — Your 15.4° trunk angle is lower than the band.\n\n"
@@ -142,7 +143,12 @@ MY_CLIP = {
 
 def test_inside_every_band_but_outside_the_pro_field_is_still_worth_a_look():
     from app.services.video_analysis.biomechanics.kona_field import pro_gaps
-    assert llm._video_concerns("bike", "triathlon", MY_CLIP) == [], "every band met"
+    # Every band met. Since the aero bands moved to the Kona field (2026-12-11)
+    # the elbow (92 of 70-95) and the forearm (17 of 15-30) sit near a limit:
+    # listed, never material.
+    concerns = llm._video_concerns("bike", "triathlon", MY_CLIP)
+    assert {c["field"] for c in concerns} == {"elbow_angle_avg", "forearm_tilt_avg"}
+    assert not any(c["material"] for c in concerns)
     gaps = pro_gaps("triathlon", MY_CLIP)
     assert [g["field"] for g in gaps] == ["forearm_tilt_avg"]
     assert gaps[0]["side"] == "low" and gaps[0]["lo"] == 18.8
@@ -182,7 +188,9 @@ def test_the_coach_is_told_about_the_field_and_the_next_step(monkeypatch):
     # And the checklist under the report carries the gap, before Next session.
     r = rec["report"]
     assert "**Worth a look**" in r and r.index("**Worth a look**") < r.index("**Next session**")
-    assert "below every one of the 32 Kona pros" in r
+    look = r.split("**Worth a look**")[1]
+    assert "Forearm tilt" in look and "Elbow angle" in look
+    assert "Arms are close to straight" not in look, "an aero elbow at 92 is not straight"
 
 
 def test_the_clip_report_has_the_block_too():
@@ -207,7 +215,7 @@ def test_a_reading_at_the_limit_is_listed_and_never_called_optimal(monkeypatch):
     assert at == {"knee_at_bdc"}, "a flat torso on aero bars costs nothing: not an edge"
     assert edges["knee_at_bdc"]["side"] == "high" and not edges["knee_at_bdc"]["material"]
     # Within a fifth of the band of a limit: listed as near it, since 2026-11-28.
-    assert set(edges) - at == {"shoulder_angle_avg", "elbow_angle_avg"}
+    assert set(edges) - at == {"shoulder_angle_avg"}
     section = concern_hints.worth_a_look(concerns)
     assert "145° vs 138-145°, inside the band, at its upper limit" in section
     assert "84° vs 80-105°, inside the band, near its lower limit" in section

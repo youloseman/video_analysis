@@ -633,6 +633,10 @@ class VideoVisualizer:
         import cv2
 
         best_idx = self._pick_keyframe_idx()
+        # The landmarks of the frame delivered, for the setup-change card's
+        # projected lines (biomechanics/keyframe_joints.py). Both sides: the
+        # runner keeps the near one.
+        self.keyframe_landmarks = self.frame_data_list[best_idx].get("normalized_landmarks")
 
         try:
             cap = cv2.VideoCapture(self.video_path)
@@ -1200,9 +1204,21 @@ class VideoVisualizer:
     # with the thigh under the body whatever the runner does), and a chip
     # that is green at every stance and meaningless in between says nothing.
     _HEADLINE_KEYS = {"bike": ("knee", "trunk", "hip"), "run": ("knee", "trunk")}
+    # On aero bars the elbow is the cockpit's own number (pads, stack,
+    # extensions all move it), and a rider changing the front end should see
+    # it on the video, not only in the table (Artur, 2026-12-11).
+    _AERO_HEADLINE_EXTRA = ("elbow",)
     # Ceiling on joint callouts per frame. Four labelled joints over a moving
     # body is about what a person can read; past that the frame is decoration.
+    # Aero bars get one more, so the elbow does not take the only free slot.
     _MAX_CALLOUTS = 4
+    _MAX_CALLOUTS_AERO = 5
+
+    def _is_aero(self) -> bool:
+        if self.sport_type != "bike":
+            return False
+        from app.services.video_analysis.biomechanics.cycling_positions import AERO_POSITIONS
+        return getattr(self, "cycling_position", None) in AERO_POSITIONS
 
     def _pick_material_keys(self) -> set[str]:
         """Joints whose readings this clip actually has something to say about.
@@ -1216,6 +1232,10 @@ class VideoVisualizer:
             return keys
 
         headline = self._HEADLINE_KEYS.get(self.sport_type, self._HEADLINE_KEYS["run"])
+        max_callouts = self._MAX_CALLOUTS
+        if self._is_aero():
+            headline = headline + self._AERO_HEADLINE_EXTRA
+            max_callouts = self._MAX_CALLOUTS_AERO
 
         def is_headline(key: str) -> bool:
             # Match on whole words, so "trunk" catches both the bike's
@@ -1249,7 +1269,7 @@ class VideoVisualizer:
         # Worst first, so the cap drops the mildest rather than whichever the
         # config happened to list last.
         for _, _, key in sorted(scored, reverse=True):
-            if len(material) >= self._MAX_CALLOUTS:
+            if len(material) >= max_callouts:
                 break
             material.add(key)
 

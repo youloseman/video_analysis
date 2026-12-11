@@ -13,7 +13,7 @@ from app.services.video_analysis.video_visualizer import VideoVisualizer
 
 
 def _visualizer(label_configs, angle_history, *, level="material",
-                sport="bike", summary=None):
+                sport="bike", summary=None, position="road_hoods"):
     """A visualizer with only the fields the decision reads.
 
     Built without __init__ on purpose: the real one opens a video, builds a
@@ -25,7 +25,7 @@ def _visualizer(label_configs, angle_history, *, level="material",
     vis.annotation_level = level
     vis.sport_type = sport
     vis.summary = summary or {}
-    vis.cycling_position = "road_hoods"
+    vis.cycling_position = position
     # The real __init__ caches this right after building the label configs;
     # _annotates() reads it.
     vis._material_keys = vis._pick_material_keys()
@@ -124,3 +124,28 @@ def test_a_clean_clip_still_shows_the_headline_joints():
                "left_elbow": [90.0] * 20}
     keys = _visualizer(configs, history)._pick_material_keys()
     assert keys == {"left_knee", "trunk_angle"}
+
+
+def test_aero_bars_always_label_the_elbow():
+    """On aero bars the elbow is the cockpit's number: shown even in band."""
+    configs = [_cfg("right_knee", (138, 145)), _cfg("trunk_angle", (20, 25)),
+               _cfg("right_hip", (45, 62)), _cfg("right_elbow", (70, 95))]
+    history = {"right_knee": [140.0] * 20, "trunk_angle": [22.0] * 20,
+               "right_hip": [50.0] * 20, "right_elbow": [84.0] * 20}
+    for pos in ("tt_aero", "triathlon"):
+        assert "right_elbow" in _visualizer(configs, history, position=pos)._pick_material_keys()
+    # Off the aero bars the elbow still has to earn its label.
+    assert "right_elbow" not in _visualizer(configs, history)._pick_material_keys()
+
+
+def test_aero_elbow_does_not_take_the_free_slot():
+    """The elbow is extra on aero bars: a real fault elsewhere still shows."""
+    configs = [_cfg("right_knee", (138, 145)), _cfg("trunk_angle", (20, 25)),
+               _cfg("right_hip", (45, 62)), _cfg("right_elbow", (70, 95)),
+               _cfg("right_forearm_tilt", (15, 30))]
+    history = {"right_knee": [140.0] * 20, "trunk_angle": [22.0] * 20,
+               "right_hip": [50.0] * 20, "right_elbow": [84.0] * 20,
+               "right_forearm_tilt": [4.0] * 20}
+    keys = _visualizer(configs, history, position="triathlon")._pick_material_keys()
+    assert {"right_elbow", "right_forearm_tilt"} <= keys
+    assert len(keys) == VideoVisualizer._MAX_CALLOUTS_AERO

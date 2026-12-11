@@ -40,8 +40,11 @@ def test_the_hoods_are_scored_on_five_measures_and_say_five():
 
 
 def test_aero_bars_still_score_it():
-    out = score_cycling({**SUMMARY, "forearm_tilt_avg": 12.0}, {}, cycling_position="triathlon")
+    out = score_cycling({**SUMMARY, "forearm_tilt_avg": 22.0}, {}, cycling_position="triathlon")
     assert out["component_scores"]["forearm_tilt"] == 100.0
+    # Below the aero floor (15 since 2026-12-11) a flat forearm costs points.
+    flat = score_cycling({**SUMMARY, "forearm_tilt_avg": 5.0}, {}, cycling_position="triathlon")
+    assert flat["component_scores"]["forearm_tilt"] < 100.0
     assert out["coverage"]["measures_total"] == 7
 
 
@@ -53,7 +56,7 @@ def test_the_plan_does_not_praise_a_hoods_forearm():
     assert not any(g.get("metric") == "forearm_tilt" for g in plan.good_metrics)
     aero = build_action_plan(
         position="triathlon", angle_statistics={},
-        sport_specific_metrics={**SUMMARY, "forearm_tilt_avg": 12.0},
+        sport_specific_metrics={**SUMMARY, "forearm_tilt_avg": 22.0},
         technique_score=90, letter_grade="A", detected_issues=[],
     )
     assert any(g.get("metric") == "forearm_tilt" for g in aero.good_metrics)

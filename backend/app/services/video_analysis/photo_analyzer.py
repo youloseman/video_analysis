@@ -3528,6 +3528,12 @@ def analyze_from_pose(
         thumbnail_b64 = (
             f"data:{_THUMB_MIME};base64,{base64.b64encode(thumbnail_bytes).decode()}"
         )
+    keyframe_joints_out = None
+    if thumbnail_b64 and sport == "bike":
+        # The thumbnail is the whole photo, so the points normalized to it are
+        # the ones the setup-change card draws on (keyframe_joints.py).
+        from app.services.video_analysis.biomechanics.keyframe_joints import keyframe_joints
+        keyframe_joints_out = keyframe_joints(nl, camera_side)
 
     processing_time = round(time.time() - start_time, 3)
 
@@ -3546,6 +3552,8 @@ def analyze_from_pose(
         # measurement for an automatic one.
         "corrections": list(corrections) if corrections else None,
     }
+    if keyframe_joints_out:
+        response["keyframe_joints"] = keyframe_joints_out
     if sport == "bike" and level_deg:
         # The camera's own reading beside the levelled one (axle_level.py).
         response["level"] = {"ref": "axles", "front_up_deg": round(float(level_deg), 1),

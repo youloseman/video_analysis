@@ -1328,6 +1328,14 @@ table.data td.dform-tr{font-family:var(--f-body);font-weight:500;white-space:now
 .cardprev-wrap{display:flex;justify-content:center;background:var(--c-media-bg);border-radius:var(--radius-panel);padding:10px}
 #cardPreview{display:block;max-width:100%;max-height:56vh;width:auto;height:auto;border-radius:var(--radius-panel)}
 .cardmodal-actions{display:flex;flex-direction:column;gap:10px;margin-top:2px}
+/* Setup change card control, under a before/after comparison (buildChangeCard) */
+.chg-cta{display:grid;grid-template-columns:1fr auto;gap:12px 16px;align-items:end;border:1px solid var(--c-line);border-radius:var(--radius-panel);padding:16px;margin-top:16px}
+.chg-cta-txt{grid-column:1/-1;display:flex;flex-direction:column;gap:2px}
+.chg-cta-txt b{font-size:16px;color:var(--c-ink)}
+.chg-cta-txt span{font-size:14px;color:var(--c-ink-faint)}
+.chg-note{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--c-ink-faint)}
+.chg-note input{font:inherit;font-size:16px;color:var(--c-ink);background:var(--c-bg);border:1px solid var(--c-line-strong);border-radius:var(--radius-ctl);padding:10px 12px;min-width:0}
+@media (max-width:560px){.chg-cta{grid-template-columns:1fr}.chg-cta .btn{justify-content:center}}
 .modal-close{position:absolute;right:8px;top:8px;width:40px;height:40px;border:none;background:none;
   color:var(--c-ink-faint);cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-ctl)}
 .modal-close svg{width:18px;height:18px}
