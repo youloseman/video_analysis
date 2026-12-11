@@ -69,15 +69,15 @@ def test_no_step_where_the_estimate_backs_no_direction():
 
 def test_a_big_change_names_its_first_move_and_the_clip_after_it():
     d = _saddle(_plan(166.0))
-    assert d["action"] == "lower_saddle" and d["step"] == "20 mm"
-    assert "make the first 20 mm" in d["reason"] and "film again" in d["reason"]
+    assert d["action"] == "lower_saddle" and d["step"] == "15 mm"
+    assert "make the first 15 mm" in d["reason"] and "film again" in d["reason"]
     assert "what is left" in d["reason"] and "5 mm per step" not in d["reason"]
 
 
 def test_a_small_change_is_made_at_once():
-    """The card fires 3 deg past the band and the millimetres run to its
-    middle, so on an adult leg a saddle card is nearly always over 10 mm; a
-    short leg or crank can bring it under."""
+    """The card fires 3 deg past the band and the millimetres run to a degree
+    inside its edge (saddle_estimate.TARGET_INSET_DEG), so a card just past
+    the 3 deg is about 10 mm on an adult leg and is made at once."""
     sm = {"knee_at_bdc": 134.0, "camera_side": "left",
           "saddle_estimate": {"direction": "raise", "delta_mm": 9.0, "ci_mm": 4.0}}
     d = _saddle(action_plan_to_json(build_action_plan("triathlon", {}, sm, 80, "B", [])))
@@ -110,7 +110,7 @@ def test_a_clean_fit_is_told_when_to_look_again_not_to_change_one_thing():
 def test_a_saddle_card_makes_the_next_clip_the_first_move():
     step = _refilm(_plan(166.0))
     assert step["title"] == "Change one thing, then film again"
-    assert step["text"].startswith("Lower the saddle 20 mm to start, ride on it")
+    assert step["text"].startswith("Lower the saddle 15 mm to start, ride on it")
     assert "how far the knee moved and what is left" in step["text"]
 
 
@@ -129,8 +129,9 @@ def test_a_run_is_not_touched():
 
 def test_the_pdf_names_the_first_move_and_drops_the_five_millimetre_steps():
     pr = report_pdf._fit_priorities(_plan(166.0))[0]
-    assert pr["drill"].startswith("Lower saddle ≈42 mm") or "20 mm first" in pr["drill"]
-    assert "20 mm first" in pr["drill"] and "5 mm steps" not in pr["drill"]
+    # 166 deg on this leg: 35 mm to a degree inside the band (42 to its middle).
+    assert pr["drill"].startswith("Lower saddle ≈35 mm") and "15 mm first" in pr["drill"]
+    assert "5 mm steps" not in pr["drill"]
     assert pr["instruction"] and "5 mm steps" not in pr["instruction"]
     assert pr["instruction"].startswith("Lower the saddle")
 

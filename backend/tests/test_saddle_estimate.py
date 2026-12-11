@@ -86,3 +86,26 @@ def test_the_plan_amount_names_the_direction_it_backs():
     assert format_amount(est, "raise").startswith("≈")
     assert format_amount(est, "lower") is None
     assert format_amount(None, "raise") is None
+
+
+# --- the target: a degree inside the nearer edge (Artur 2026-12-10) ---------
+
+def test_the_advice_aims_a_degree_inside_the_nearer_edge_not_the_middle():
+    from app.services.video_analysis.biomechanics.saddle_estimate import TARGET_INSET_DEG
+
+    low = estimate_saddle_change(GEOM, 128.0, BAND)
+    high = estimate_saddle_change(GEOM, 152.0, BAND)
+    assert low["knee_target"] == BAND[0] + TARGET_INSET_DEG == 139.0
+    assert high["knee_target"] == BAND[1] - TARGET_INSET_DEG == 144.0
+    # A degree past the edge: a few millimetres more than just reaching it.
+    assert 0 < low["delta_mm"] - low["to_band_mm"] < 5
+    assert 0 < high["to_band_mm"] - high["delta_mm"] < 5
+
+
+def test_in_band_the_distance_is_still_to_the_middle():
+    assert estimate_saddle_change(GEOM, 141.0, BAND)["knee_target"] == 141.5
+
+
+def test_a_narrow_band_never_aims_past_its_middle():
+    est = estimate_saddle_change(GEOM, 130.0, (140.0, 141.0))
+    assert est["knee_target"] == 140.5

@@ -12,9 +12,9 @@ crank length is named.
 From there the estimate is one triangle. At BDC the hip, knee and ankle form
 a triangle with two known sides (thigh T, shin S) and the knee angle between
 them; the third side is the hip-to-pedal distance d. Moving the knee from
-its measured angle to the middle of the band changes d by the law of
-cosines, and that change -- along the line from hip to pedal, which is near
-enough the seat tube -- is the saddle change::
+its measured angle to the target changes d by the law of cosines, and that
+change -- along the line from hip to pedal, which is near enough the seat
+tube -- is the saddle change::
 
     d(k) = sqrt(T^2 + S^2 - 2 T S cos k)
     delta = (d(target) - d(now)) * crank_mm
@@ -63,6 +63,14 @@ MIN_REVOLUTIONS = 2
 ASSESS_MARGIN_DEG = 3.0
 # Below this the number is inside its own noise and the page says "keep".
 MATERIAL_MM = 2.0
+# Where the advice aims (Artur 2026-12-10): the nearest edge of the band, one
+# degree inside it, not its middle. On his crank test (one rider, 6 saddle
+# and crank setups, the offset from his comfortable saddle known to the cm)
+# the middle overshot every time, +9.7 mm on average, while the edge was off
+# by 3.6 mm either way; the degree inside (~3 mm) keeps the next clip from
+# landing on the line and reading "just outside" again. One move, film again,
+# move again if it still reads out: never a big jump past where the band starts.
+TARGET_INSET_DEG = 1.0
 
 
 def _chord(thigh: float, shin: float, knee_deg: float) -> float:
@@ -80,7 +88,10 @@ def estimate_saddle_change(
     camera_side: str | None = None,
     pose_detector: str | None = None,
 ) -> dict[str, Any] | None:
-    """The saddle change that would put the knee at BDC mid-band, in mm.
+    """The saddle change that would put the knee at BDC just inside its band, in mm.
+
+    Out of band: to ``TARGET_INSET_DEG`` inside the nearer edge. In band (no
+    advice is given): the distance to the middle, for a page that wants it.
 
     ``geometry`` is the result's ``bilateral_geometry``; ``band`` the
     position's ``knee_at_bdc`` reference; ``crank_length_mm`` the rider's, or
@@ -99,7 +110,13 @@ def estimate_saddle_change(
         return None
     crank = float(crank_length_mm) if crank_length_mm else DEFAULT_CRANK_MM
     knee = float(knee_at_bdc)
-    target = (lo + hi) / 2.0
+    mid = (lo + hi) / 2.0
+    if knee < lo:
+        target = min(lo + TARGET_INSET_DEG, mid)
+    elif knee > hi:
+        target = max(hi - TARGET_INSET_DEG, mid)
+    else:
+        target = mid
 
     d_now = _chord(thigh, shin, knee)
     d_target = _chord(thigh, shin, target)
@@ -120,7 +137,8 @@ def estimate_saddle_change(
     graded_hi = hi + margin
     in_band = lo <= knee <= graded_hi
     # The distance to the band's nearer EDGE, the smallest change that puts
-    # the knee in range; ``delta_mm`` is the change to its middle.
+    # the knee in range; ``delta_mm`` is the change to the target, a degree
+    # inside it.
     edge = lo if knee < lo else (graded_hi if knee > graded_hi else knee)
     to_band_mm = (_chord(thigh, shin, edge) - d_now) * crank if not in_band else 0.0
     # A direction only where the action plan's card says the saddle moves
