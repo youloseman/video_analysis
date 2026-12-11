@@ -1315,6 +1315,7 @@
           <tbody id="measRows"></tbody>
         </table>
       </div>
+      <div class="aero-foot hidden" id="levelHint"></div>
     </div>
 
     <!-- 2026-12-03 (Artur's review: "an endless stack of accordions"): on a phone
@@ -6232,7 +6233,33 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-hob-mark]
   track('hip_over_bb_opened',{mode:b.dataset.hobMark});
   if(b.dataset.hobMark==='photo'){ lmedOpen('bike'); $('#pEditor').scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'}); }
   else if(b.dataset.hobMark==='history'){ openHistoryCrank(); }
-  else { vedOpen('bike'); } });
+  else { vedOpen('bike', b.dataset.hobMark==='axles'?{axles:true}:undefined); } });
+/* Level the trunk and forearm (Artur 2026-12-10): they are read against the
+   picture's edge, which is level only if the phone and the bike were. On a
+   trainer the front is often off the floor's line (2.6 deg nose up on
+   Artur's own trainer), so the report asks once, under the table, and the
+   editor opens on the two wheel axles. Marking them re-reads the trunk, the
+   forearm, the score and the plan (axle_level.py). Gone once marked. */
+function levelHintShown(res){
+  const s=(res&&res.sport_specific_metrics)||{}, h=res&&res.hip_over_bb;
+  return !!res&&(res.sport_type||res.sport)==='bike'&&!res.pair&&!res.locked&&!res.score_withheld
+    &&!res.level&&!(h&&h.ref==='axles')&&s.trunk_angle_avg!=null
+    &&!!state.file&&!!auth&&!!auth.crank_access;
+}
+function renderLevelHint(res){
+  const el=$('#levelHint'); if(!el) return;
+  const show=levelHintShown(res);
+  el.classList.toggle('hidden',!show);
+  el.innerHTML=show?`<button class="btn btn-ghost btn-sm" type="button" data-hob-mark="axles"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg> Mark the wheel axles</button>
+    <span class="hint u-ml-3">Trunk and forearm are read against the edge of the picture. On a trainer the bike often sits nose up or down: mark both axles and they are read level</span>`:'';
+}
+/* The editor opened from that hint: the two wheel axles first. */
+function hobAxlesStatus(bike, movedC){
+  const fa=bike[HOB_FA], ra=bike[HOB_RA], c=bike[HOB_C];
+  if(!(fa&&fa.set&&ra&&ra.set)) return 'Drag FRONT onto the front wheel axle and REAR onto the rear one. On a trainer the rear axle is where the frame meets the trainer.';
+  if(!(c&&c.set)) return 'Now drag the CRANK ring onto the crank axle, where the two crank arms meet, then Measure.';
+  return 'Both wheel axles placed'+(c.auto&&!movedC?'. The crank ring was found for you: check it sits on the crank':'')+'. Measure, and the trunk and forearm are read level.';
+}
 
 /* ---- The crank on a saved report ----
    The report on screen right after an analysis was the only place to mark
@@ -7278,6 +7305,8 @@ function vedBikeStart(){
   const start=hobFromAuto(ved.bikeAuto, hobGuess(pts, ved.side, ved.aspect)||{}); const out={};
   HOB_ALL.forEach(L=>{ const k=HOB_KEY[L];
     if(prev&&prev[k]) out[L]={x:prev[k][0],y:prev[k][1],set:true}; else if(start[L]) out[L]={set:false,...start[L]}; });
+  // From the level hint: only the crank and the two wheel axles on the picture.
+  if(ved.axles) [HOB_P,HOB_SN,HOB_ST].forEach(L=>{ if(out[L]&&!out[L].set) delete out[L]; });
   ved.movedC=false;
   return out;
 }
@@ -7312,6 +7341,7 @@ async function vedOpen(mode, ctx){
   if(!r||!jobId||(!src&&!state.file)||ved.busy) return;
   ved.res=r; ved.job=jobId; ved.where=ctx.where||'result'; ved.histId=ctx.histId||null;
   ved.mode=mode==='bike'?'bike':'joints';
+  ved.axles=ved.mode==='bike'&&!!ctx.axles;
   const ed=$('#vEditor');
   if(!ved.home) ved.home={parent:ed.parentNode, next:ed.nextSibling};
   const host=ctx.host?$(ctx.host):null;
@@ -7319,8 +7349,9 @@ async function vedOpen(mode, ctx){
   else if(!host&&ed.parentNode!==ved.home.parent) ved.home.parent.insertBefore(ed, ved.home.next);
   ed.classList.remove('hidden'); ved.open=true;
   $('#vEdApply').textContent=ved.mode==='bike'?'Measure':'Re-measure clip';
-  $('#vEdTitle').textContent=ved.mode==='bike'?'Mark the crank axle':'Pause, then drag a joint';
-  $('#vEdLead').textContent=ved.mode==='bike'?': the orange ring, onto the center of the crank. The bike does not move on a trainer, so one frame is enough; the pedal and wheel axles are optional.':' to where it really is. The move applies to the whole clip. Scrub to check it.';
+  $('#vEdTitle').textContent=ved.axles?'Mark the wheel axles':ved.mode==='bike'?'Mark the crank axle':'Pause, then drag a joint';
+  $('#vEdLead').textContent=ved.axles?': the two rings, onto the centers of the front and rear wheels. The bike does not move on a trainer, so one frame is enough.'
+    :ved.mode==='bike'?': the orange ring, onto the center of the crank. The bike does not move on a trainer, so one frame is enough; the pedal and wheel axles are optional.':' to where it really is. The move applies to the whole clip. Scrub to check it.';
   $('#vEdStatus').textContent='Loading the measured points…'; $('#vEdStatus').classList.remove('warn');
   track('joint_adjust_opened',{sport:'bike',mode:'video',position:r.cycling_position||null});
   try{
@@ -7411,8 +7442,9 @@ function vedLoupe(ev,show){
 function vedCorrections(){ return Object.keys(ved.pending).map(L=>({landmark:+L, dx:Math.round(ved.pending[L].dx*1e6)/1e6, dy:Math.round(ved.pending[L].dy*1e6)/1e6, frame_idx:ved.cur})).filter(c=>c.dx||c.dy); }
 function vedStatus(msg,warn){
   const st=$('#vEdStatus'); st.classList.toggle('warn',!!warn);
-  if(ved.mode==='bike'){ st.textContent=msg||hobStatusText(ved.bike, !!ved.movedC);
-    $('#vEdApply').setAttribute('aria-disabled',String(!(ved.bike[HOB_C]&&ved.bike[HOB_C].set)||ved.busy)); return; }
+  if(ved.mode==='bike'){ st.textContent=msg||(ved.axles?hobAxlesStatus(ved.bike, !!ved.movedC):hobStatusText(ved.bike, !!ved.movedC));
+    const fa=ved.bike[HOB_FA], ra=ved.bike[HOB_RA], wheels=!!(fa&&fa.set&&ra&&ra.set);
+    $('#vEdApply').setAttribute('aria-disabled',String(!(ved.bike[HOB_C]&&ved.bike[HOB_C].set)||(ved.axles&&!wheels)||ved.busy)); return; }
   const n=vedCorrections().length;
   st.textContent=msg||(n?`${n} joint${n>1?'s':''} moved: ${Object.keys(ved.pending).map(L=>LMED_NAMES[L]).join(', ')}. Applies to every frame.`:'Nothing moved yet.');
   $('#vEdApply').setAttribute('aria-disabled',String(!n||ved.busy));
@@ -7420,7 +7452,7 @@ function vedStatus(msg,warn){
 function vedClose(){
   const v=$('#vEdVideo'); try{ v.pause(); }catch(e){}
   if(ved.rvfc&&v.cancelVideoFrameCallback){ v.cancelVideoFrameCallback(ved.rvfc); ved.rvfc=0; }
-  $('#vEditor').classList.add('hidden'); ved.open=false; ved.drag=-1; ved.mode='joints'; ved.bike={}; vedLoupe(null,false);
+  $('#vEditor').classList.add('hidden'); ved.open=false; ved.drag=-1; ved.mode='joints'; ved.axles=false; ved.bike={}; vedLoupe(null,false);
   v.removeAttribute('src'); v.load(); if(ved.url){ URL.revokeObjectURL(ved.url); ved.url=null; }
   const ed=$('#vEditor');
   if(ved.home&&ed.parentNode!==ved.home.parent) ved.home.parent.insertBefore(ed, ved.home.next);
@@ -7481,7 +7513,7 @@ async function applyBikePoints(){
     if(!r.ok){ vedStatus(j.detail||('Measurement failed (HTTP '+r.status+').'),true); return; }
     const res=ved.res; res.hip_over_bb=j.hip_over_bb; res.bike_points=j.hip_over_bb.points;
     if(res.sport_specific_metrics) res.sport_specific_metrics.hip_over_bb=j.hip_over_bb;
-    track('hip_over_bb_measured',{mode:ved.where==='history'?'history':'video',angle:j.hip_over_bb.angle_deg,ref:j.hip_over_bb.ref,levelled:!!j.level});
+    track('hip_over_bb_measured',{mode:ved.where==='history'?'history':'video',angle:j.hip_over_bb.angle_deg,ref:j.hip_over_bb.ref,levelled:!!j.level,from_level_hint:!!ved.axles});
     if(j.relevelled){ await hobRelevelled(); return; }
     if(ved.where==='history'){
       // The server has stored the reading on the analysis; redraw the block.
@@ -7490,9 +7522,10 @@ async function applyBikePoints(){
       const hb=$('#hdHobBlock'); if(hb) hb.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});
       return;
     }
-    vedClose(); renderHob(res,'video');
+    const fromHint=ved.axles;
+    vedClose(); renderHob(res,'video'); renderLevelHint(res);
     state.videoHistId=saveToHistory('video', res, state.videoHistId||null);
-    toast('Measured where you sit over the crank.');
+    toast(fromHint?'Measured. The bike was level in the picture, so the trunk and forearm stay as read.':'Measured where you sit over the crank.');
     const hb=$('#hobBlock'); if(hb) hb.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});
   }catch(e){ ved.busy=false; vedStatus('Network error. Check your connection and try again.',true); }
 }
@@ -12557,6 +12590,7 @@ function render(job,opts){
 
   // The measurements table (built from the tile() calls).
   renderTiles(tiles);
+  renderLevelHint(r);
   // Whose numbers these are. On a two-sided session the readings are either
   // the merge of both clips or, when the merge was refused, one clip's --
   // and a rider who uploaded two clips reads an unlabelled block as both.
