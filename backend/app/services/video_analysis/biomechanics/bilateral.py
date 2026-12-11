@@ -295,6 +295,12 @@ class SideGeometry:
             "chord_sd": round(self.chord_sd, 4),
             "revolutions": self.revolutions,
             "measured_frames": self.measured_frames,
+            # The ruler itself. Every length above is in crank radii; the pair
+            # merge needs the radius in pixels to put two clips on one scale
+            # (both anchors: crank, and torso = torso * radius). Left out from
+            # 2026-08-29 to 2026-12-10, every bike pair read back a radius of 0,
+            # found no shared scale and fell to one clip's knee.
+            "crank_radius_px": round(self.crank_radius_px, 6),
         }
 
 
@@ -371,8 +377,8 @@ def summarize_side(
             groups[-1].append(int(idx))
         else:
             groups.append([int(idx)])
-    per_rev = [float(np.nanmedian(chord[g])) for g in groups
-               if len(g) >= _MIN_BOTTOM_SAMPLES_PER_REV]
+    revs = [g for g in groups if len(g) >= _MIN_BOTTOM_SAMPLES_PER_REV]
+    per_rev = [float(np.nanmedian(chord[g])) for g in revs]
     if len(per_rev) < _MIN_REVOLUTIONS:
         return None
 
@@ -380,7 +386,17 @@ def summarize_side(
         vals = arr[good & np.isfinite(arr)]
         return float(np.median(vals)) if len(vals) else float("nan")
 
-    thigh_m, shin_m, torso_m = _med(thigh), _med(shin), _med(torso)
+    def _at_bottom(arr: np.ndarray) -> float:
+        vals = [float(np.nanmedian(arr[g])) for g in revs if np.isfinite(arr[g]).any()]
+        return float(np.median(vals)) if vals else float("nan")
+
+    # The bones on the same bottom-of-orbit frames as the chord. Over the whole
+    # stroke the image thigh reads 1.8 % shorter and the shin 0.8 % (the knee
+    # leaves the image plane and the model's knee point moves as it bends), and
+    # near full extension the law of cosines turns every 1 % of leg into ~4 deg:
+    # the pooled knee read 3.5 deg above the knee's own peak on Artur's 22
+    # crank-test clips (2026-12-10). Bones and chord from one moment: -0.6.
+    thigh_m, shin_m, torso_m = _at_bottom(thigh), _at_bottom(shin), _med(torso)
     if not (thigh_m > 0 and shin_m > 0):
         return None
 

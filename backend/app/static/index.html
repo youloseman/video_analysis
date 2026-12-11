@@ -4424,6 +4424,7 @@ function analyzePair(){
   fd.append('video_right', state.fileB);
   fd.append('sport', state.sport);
   if(state.sport==='bike') fd.append('position', state.position);
+  if(state.sport==='bike' && crankMm()!=null) fd.append('crank_length_mm', String(crankMm()));
   fd.append('overlay', $('#overlay').checked ? 'true':'false');
   if(focusText()) fd.append('focus', focusText());
   // The same event the single-clip path sends, so the funnel counts a session

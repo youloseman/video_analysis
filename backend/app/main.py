@@ -1069,6 +1069,7 @@ def _process_pair_job(
     focus: str | None = None,
     mobility_profile: dict[str, Any] | None = None,
     sport: str = "bike",
+    crank_length_mm: float | None = None,
 ) -> None:
     """Analyse both side clips of one ride and merge them into one verdict.
 
@@ -1133,6 +1134,7 @@ def _process_pair_job(
                 # unilateral lock there would claim a certainty the sport
                 # does not have. The slots still say which clip is which.
                 camera_side_override=side if sport == "bike" else None,
+                crank_length_mm=crank_length_mm if sport == "bike" else None,
                 progress=hook,
                 trim_long=sport in settings.clip_trim_sports,
             )
@@ -2489,6 +2491,10 @@ async def analyze_pair_endpoint(
     focus: str | None = Form(
         None, description="Optional: what the athlete wants looked at closely.",
     ),
+    crank_length_mm: float | None = Form(
+        None, description="Bike only, optional: the rider's crank length in mm "
+        "(150-185), as on the single-clip form. 172.5 assumed without it.",
+    ),
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ) -> JobCreated:
@@ -2507,6 +2513,13 @@ async def analyze_pair_endpoint(
     checked up front -- discovering the second one is unaffordable after the
     first has run would burn compute and still owe the rider an answer.
     """
+    # The crank the single-clip form takes: until 2026-12-10 a pair never got
+    # it, and the saddle millimetres assumed 172.5 on every pair.
+    crank: float | None = None
+    if sport == "bike" and crank_length_mm is not None:
+        if not (150.0 <= crank_length_mm <= 185.0):
+            raise HTTPException(400, "crank_length_mm must be between 150 and 185")
+        crank = float(crank_length_mm)
     ip = _client_ip(request)
     backlog = len(pending_jobs())
     if backlog >= settings.max_queued_analyses:
@@ -2634,6 +2647,7 @@ async def analyze_pair_endpoint(
         user.height_cm, _clean_focus(focus),
         _stored_mobility(user) if sport == "bike" else None,
         sport,
+        crank,
     )
     # Two analyses, two clips of quota.
     await _record_and_headers(response, request, user, db, "video")
