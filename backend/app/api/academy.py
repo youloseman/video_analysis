@@ -20,7 +20,7 @@ from __future__ import annotations
 import os
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 
 from app.services.academy import get_all_articles, get_article
 from app.services.academy.renderer import (
@@ -66,8 +66,20 @@ def academy_hub(request: Request) -> HTMLResponse:
     return HTMLResponse(html_doc, headers={"Cache-Control": _CACHE})
 
 
+# Removed articles whose URL is indexed or linked: sent on instead of a 404.
+# (target path, status): 301 once the replacing article is live, 302 while
+# the stand-in is temporary.
+# short-cranks (2026-07-14, a review with overstated numbers) was removed on
+# 2026-12-12. Its replacement, the measured crank test (crank-length-test),
+# is not live yet: the hub until then, then 301 to it.
+REDIRECTS = {"short-cranks": ("/academy", 302)}
+
+
 @router.get("/academy/{slug}", response_class=HTMLResponse, include_in_schema=False)
 def academy_article(slug: str, request: Request) -> HTMLResponse:
+    if slug in REDIRECTS:
+        target, status = REDIRECTS[slug]
+        return RedirectResponse(target, status_code=status)
     article = get_article(slug)
     if article is None:
         raise HTTPException(404, "article not found")
