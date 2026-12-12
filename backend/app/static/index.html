@@ -13352,7 +13352,11 @@ function chgRead(e,r){
     const p=pro[m.vf]; if(p&&p.median!=null) kona[m.k]=p;
   }
   const kj=video?s.keyframe_joints:r.keyframe_joints;
-  return {v,band,kona,pos,
+  // The crank only when the rider gave it: an assumed 172.5 is not a fact
+  // the card can print.
+  const se=s.saddle_estimate||{};
+  const crank=se.crank_source==='given'&&se.crank_length_mm?Number(se.crank_length_mm):null;
+  return {v,band,kona,pos,crank,
     kj:(kj&&kj.sh&&kj.el&&kj.wr&&kj.hip)?kj:null,
     when:e.filmedAt||e.at};
 }
@@ -13426,7 +13430,7 @@ function chgFocus(kj){
   const xs=[kj.sh[0],kj.el[0],kj.wr[0],kj.hip[0]], ys=[kj.sh[1],kj.el[1],kj.wr[1],kj.hip[1]];
   return [(Math.min(...xs)+Math.max(...xs))/2, Math.min(0.75,(Math.min(...ys)+Math.max(...ys))/2+0.08)];
 }
-function chgFrame(x,img,X,Y,w,h,tag,date,kj){
+function chgFrame(x,img,X,Y,w,h,tag,date,kj,crank){
   x.save(); rrect(x,X,Y,w,h,14); x.clip();
   if(img){ const [fx,fy]=chgFocus(kj); chgCover(x,img,X,Y,w,h,fx,fy); }
   else { x.fillStyle=CHG.line; x.fillRect(X,Y,w,h); }
@@ -13434,6 +13438,7 @@ function chgFrame(x,img,X,Y,w,h,tag,date,kj){
   x.fillStyle=CHG.paper; x.textBaseline='middle';
   x.font=`600 15px ${CARD_MONO}`; x.fillText(tag,X+16,Y+h-bh/2);
   x.font=`500 17px ${CARD_BODY}`; x.textAlign='right'; x.fillText(date,X+w-16,Y+h-bh/2);
+  if(crank){ x.textAlign='center'; x.font=`700 18px ${CARD_BODY}`; x.fillText(`${crank} mm cranks`,X+w/2,Y+h-bh/2); }
   x.textAlign='left'; x.textBaseline='alphabetic'; x.restore();
   x.save(); rrect(x,X,Y,w,h,14); x.lineWidth=1; x.strokeStyle=CHG.line; x.stroke(); x.restore();
 }
@@ -13555,14 +13560,17 @@ async function buildChangeCard(eBefore,eAfter,note){
   x.fillStyle=CHG.blue; x.font=`600 14px ${CARD_MONO}`;
   x.fillText(`SETUP CHANGE · ${(POSITION_NAMES[AF.pos]||'Bike').toUpperCase()}`,P,118);
   x.fillStyle=CHG.ink;
-  const title=chgFit(x,note||'Setup change',W-2*P,s=>`700 ${s}px ${CARD_BODY}`,42,28);
+  // Different cranks on the two clips: each frame says which, and with no
+  // note of the rider's the title says it too.
+  const cranks=B4.crank&&AF.crank&&B4.crank!==AF.crank;
+  const title=chgFit(x,note||(cranks?`${B4.crank} → ${AF.crank} mm cranks`:'Setup change'),W-2*P,s=>`700 ${s}px ${CARD_BODY}`,42,28);
   x.fillText(title,P,166);
   x.fillStyle=CHG.faint; x.font=`400 18px ${CARD_BODY}`;
   x.fillText(`Same rider · ${chgDate(B4.when)} → ${chgDate(AF.when)}`,P,198);
   // the two frames
   const fw=(W-2*P-14)/2, fh=318, fy=222;
-  chgFrame(x,ib,P,fy,fw,fh,'BEFORE',chgDate(B4.when),B4.kj);
-  chgFrame(x,ia,P+fw+14,fy,fw,fh,'AFTER',chgDate(AF.when),AF.kj);
+  chgFrame(x,ib,P,fy,fw,fh,'BEFORE',chgDate(B4.when),B4.kj,cranks?B4.crank:null);
+  chgFrame(x,ia,P+fw+14,fy,fw,fh,'AFTER',chgDate(AF.when),AF.kj,cranks?AF.crank:null);
   // projection + what changed
   const my=fy+fh+14, mh=262;
   const proj=!!(ia&&AF.kj&&rows.some(r=>r.k==='trunk'||r.k==='forearm'));
