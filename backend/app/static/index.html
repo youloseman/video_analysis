@@ -13353,8 +13353,6 @@ function chgRead(e,r){
   }
   const kj=video?s.keyframe_joints:r.keyframe_joints;
   return {v,band,kona,pos,
-    score:video?r.technique_score:(r.score||{}).overall_score,
-    grade:video?r.letter_grade:(r.score||{}).grade,
     kj:(kj&&kj.sh&&kj.el&&kj.wr&&kj.hip)?kj:null,
     when:e.filmedAt||e.at};
 }
@@ -13393,6 +13391,14 @@ function chgSummary(rows){
   if(!out.length) out.push(rows.every(r=>r.sa==='good')?'Every measurement inside its range':'No measurement crossed into its range');
   return out.join('. ');
 }
+/* The row that moved most, in degrees (helmet points only when nothing else
+   moved). Under half a degree everywhere: no lead. */
+function chgLead(rows){
+  const mv=r=>Math.abs(r.after-r.before);
+  const pick=a=>a.reduce((m,r)=>!m||mv(r)>mv(m)?r:m,null);
+  const best=pick(rows.filter(r=>!r.pct))||pick(rows);
+  return best&&Math.round(mv(best))>=1?best:null;
+}
 function chgFmt(m,val){ return m.pct?`${val>=0?'+':''}${Math.round(val)}%`:`${Math.round(val)}°`; }
 function chgDelta(m,d){
   const r=Math.round(d);
@@ -13420,16 +13426,14 @@ function chgFocus(kj){
   const xs=[kj.sh[0],kj.el[0],kj.wr[0],kj.hip[0]], ys=[kj.sh[1],kj.el[1],kj.wr[1],kj.hip[1]];
   return [(Math.min(...xs)+Math.max(...xs))/2, Math.min(0.75,(Math.min(...ys)+Math.max(...ys))/2+0.08)];
 }
-function chgFrame(x,img,X,Y,w,h,tag,date,score,kj){
+function chgFrame(x,img,X,Y,w,h,tag,date,kj){
   x.save(); rrect(x,X,Y,w,h,14); x.clip();
   if(img){ const [fx,fy]=chgFocus(kj); chgCover(x,img,X,Y,w,h,fx,fy); }
   else { x.fillStyle=CHG.line; x.fillRect(X,Y,w,h); }
   const bh=46; x.globalAlpha=.86; x.fillStyle=CHG.ink; x.fillRect(X,Y+h-bh,w,bh); x.globalAlpha=1;
   x.fillStyle=CHG.paper; x.textBaseline='middle';
   x.font=`600 15px ${CARD_MONO}`; x.fillText(tag,X+16,Y+h-bh/2);
-  x.font=`500 17px ${CARD_BODY}`; x.textAlign='center'; x.fillText(date,X+w/2,Y+h-bh/2);
-  x.textAlign='right'; x.font=`900 italic 28px ${CARD_DISPLAY}`;
-  x.fillText(score==null?'—':String(score),X+w-16,Y+h-bh/2+1);
+  x.font=`500 17px ${CARD_BODY}`; x.textAlign='right'; x.fillText(date,X+w-16,Y+h-bh/2);
   x.textAlign='left'; x.textBaseline='alphabetic'; x.restore();
   x.save(); rrect(x,X,Y,w,h,14); x.lineWidth=1; x.strokeStyle=CHG.line; x.stroke(); x.restore();
 }
@@ -13464,17 +13468,40 @@ function chgProjection(x,img,X,Y,w,h,kj,rows){
   x.lineCap='round'; x.lineJoin='round';
   for(const s of segs){
     const p=map(s.piv), a=map(s.end), b=map(s.was);
-    x.setLineDash([14,10]); x.lineWidth=6; x.strokeStyle=CHG.faint;
+    // Thin lines and the wedge between them: a 2 degree change is a sliver
+    // you can still see, not two thick strokes on top of each other.
+    // A short segment (the forearm) gets a thin guide past its end: the
+    // angle stays the measured one, the longer ray just lets it open up.
+    const R=Math.hypot(a[0]-p[0],a[1]-p[1]), RX=Math.max(R,Math.min(w,h)*0.62);
+    const ta=Math.atan2(a[1]-p[1],a[0]-p[0]), tb=Math.atan2(b[1]-p[1],b[0]-p[0]);
+    const ray=(t,r)=>[p[0]+r*Math.cos(t),p[1]+r*Math.sin(t)];
+    let d=ta-tb; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI;
+    if(Math.abs(d)>0.002){
+      x.fillStyle=CHG.blue; x.globalAlpha=.3;
+      x.beginPath(); x.moveTo(...p); x.arc(...p,RX,tb,tb+d,d<0); x.closePath(); x.fill(); x.globalAlpha=1;
+    }
+    if(RX>R+2){
+      x.lineWidth=1.5; x.globalAlpha=.75;
+      x.setLineDash([5,5]); x.strokeStyle=CHG.ink; x.beginPath(); x.moveTo(...b); x.lineTo(...ray(tb,RX)); x.stroke();
+      x.setLineDash([]); x.strokeStyle=CHG.blue; x.beginPath(); x.moveTo(...a); x.lineTo(...ray(ta,RX)); x.stroke();
+      x.globalAlpha=1;
+    }
+    x.setLineDash([8,6]); x.lineWidth=2.5; x.strokeStyle=CHG.ink;
     x.beginPath(); x.moveTo(...p); x.lineTo(...b); x.stroke();
-    x.setLineDash([]); x.lineWidth=7; x.strokeStyle=CHG.blue;
+    x.setLineDash([]); x.lineWidth=3; x.strokeStyle=CHG.blue;
     x.beginPath(); x.moveTo(...p); x.lineTo(...a); x.stroke();
-    x.fillStyle=CHG.blue; x.beginPath(); x.arc(...p,7,0,7); x.fill();
+    x.fillStyle=CHG.blue; x.beginPath(); x.arc(...p,5,0,7); x.fill();
+    x.lineWidth=2; x.strokeStyle=CHG.ink; x.fillStyle=CHG.paper;
+    x.beginPath(); x.arc(...b,4.5,0,7); x.fill(); x.stroke();
+    x.fillStyle=CHG.blue; x.beginPath(); x.arc(...a,5,0,7); x.fill();
     // One chip per segment, at the end of the later line: was → now. Two
     // chips collide whenever the change is small, which is most changes.
     const parts=[[s.name+' ',CHG.ink,500],[`${Math.round(s.b)}°`,CHG.faint,600],[' → ',CHG.faint,500],[`${Math.round(s.a)}°`,CHG.blue,700]];
     let tw=14; for(const [t,,wt] of parts){ x.font=`${wt} 19px ${CARD_BODY}`; tw+=x.measureText(t).width; }
-    const q=[Math.min(a[0],b[0]),Math.min(a[1],b[1])];
-    const lx=Math.max(X+6,Math.min(X+w-tw-6,(f>0?Math.max(a[0],b[0])+10:q[0]-tw-10))), ly=Math.max(Y+6,Math.min(Y+h-80,q[1]-38));
+    // Anchored past the guide's end, so the chip never sits on the angle.
+    const ea=ray(ta,RX), eb=ray(tb,RX);
+    const q=[Math.min(ea[0],eb[0]),Math.min(ea[1],eb[1])];
+    const lx=Math.max(X+6,Math.min(X+w-tw-6,(f>0?Math.max(ea[0],eb[0])+10:q[0]-tw-10))), ly=Math.max(Y+6,Math.min(Y+h-80,q[1]-38));
     x.fillStyle=CHG.paper; x.globalAlpha=.94; rrect(x,lx,ly,tw,30,7); x.fill(); x.globalAlpha=1;
     let cx=lx+7; x.textBaseline='middle';
     for(const [t,col,wt] of parts){ x.font=`${wt} 19px ${CARD_BODY}`; x.fillStyle=col; x.fillText(t,cx,ly+16); cx+=x.measureText(t).width; }
@@ -13487,7 +13514,7 @@ function chgProjection(x,img,X,Y,w,h,kj,rows){
   for(const [t] of items) tw+=x.measureText(t).width+46;
   x.fillStyle=CHG.paper; x.globalAlpha=.94; rrect(x,lx,ly,tw+8,30,7); x.fill(); x.globalAlpha=1;
   for(const [t,dash] of items){
-    x.setLineDash(dash?[7,5]:[]); x.lineWidth=3; x.strokeStyle=dash?CHG.faint:CHG.blue;
+    x.setLineDash(dash?[6,4]:[]); x.lineWidth=dash?2.5:3; x.strokeStyle=dash?CHG.ink:CHG.blue;
     x.beginPath(); x.moveTo(cx,ly+15); x.lineTo(cx+24,ly+15); x.stroke(); x.setLineDash([]);
     x.fillStyle=CHG.ink; x.textBaseline='middle'; x.fillText(t,cx+30,ly+16); cx+=x.measureText(t).width+46;
   }
@@ -13534,25 +13561,30 @@ async function buildChangeCard(eBefore,eAfter,note){
   x.fillText(`Same rider · ${chgDate(B4.when)} → ${chgDate(AF.when)}`,P,198);
   // the two frames
   const fw=(W-2*P-14)/2, fh=318, fy=222;
-  chgFrame(x,ib,P,fy,fw,fh,'BEFORE',chgDate(B4.when),B4.score,B4.kj);
-  chgFrame(x,ia,P+fw+14,fy,fw,fh,'AFTER',chgDate(AF.when),AF.score,AF.kj);
-  // projection + score
+  chgFrame(x,ib,P,fy,fw,fh,'BEFORE',chgDate(B4.when),B4.kj);
+  chgFrame(x,ia,P+fw+14,fy,fw,fh,'AFTER',chgDate(AF.when),AF.kj);
+  // projection + what changed
   const my=fy+fh+14, mh=262;
   const proj=!!(ia&&AF.kj&&rows.some(r=>r.k==='trunk'||r.k==='forearm'));
   const sw=proj?(W-2*P-14)*0.44:W-2*P, sx=W-P-sw;
   if(proj) chgProjection(x,ia,P,my,W-2*P-14-sw,mh,AF.kj,rows);
   x.save(); rrect(x,sx,my,sw,mh,14); x.lineWidth=1; x.strokeStyle=CHG.line; x.stroke(); x.restore();
+  // No score here: a setup change is about the angles, and a score that stays
+  // at 100 reads as "nothing changed". The biggest move leads instead.
   const tx=sx+24;
-  x.fillStyle=CHG.faint; x.font=`600 13px ${CARD_MONO}`; x.fillText('FLAPP SCORE',tx,my+40);
-  x.font=`900 italic 50px ${CARD_DISPLAY}`; x.fillStyle=CHG.faint;
-  const sb=B4.score==null?'—':String(B4.score); x.fillText(sb,tx,my+112);
-  let ax=tx+x.measureText(sb).width+14;
-  x.font=`500 30px ${CARD_BODY}`; x.fillText('→',ax,my+108); ax+=x.measureText('→').width+14;
-  x.fillStyle=CHG.ink; x.font=`900 italic 76px ${CARD_DISPLAY}`;
-  x.fillText(AF.score==null?'—':String(AF.score),ax,my+114);
-  const gw=s=>(s&&s!=='—')?String(s):'';
-  x.font=`400 17px ${CARD_BODY}`; x.fillStyle=CHG.ink;
-  if(gw(B4.grade)||gw(AF.grade)) x.fillText(`${gw(B4.grade)} → ${gw(AF.grade)}`,tx,my+142);
+  x.fillStyle=CHG.faint; x.font=`600 13px ${CARD_MONO}`; x.fillText('WHAT CHANGED',tx,my+40);
+  const lead=chgLead(rows);
+  if(lead){
+    x.fillStyle=CHG.ink; x.font=`600 19px ${CARD_BODY}`;
+    x.fillText(chgFit(x,lead.label,sw-48,s=>`600 ${s}px ${CARD_BODY}`,19,14),tx,my+74);
+    x.font=`900 italic 64px ${CARD_DISPLAY}`; x.fillStyle=lead.better?CHG.good:CHG.ink;
+    const dl=chgDelta(lead,lead.after-lead.before); x.fillText(dl,tx,my+140);
+    const dx=tx+x.measureText(dl).width+18;
+    x.font=`500 22px ${CARD_BODY}`; x.fillStyle=CHG.faint;
+    x.fillText(`${chgFmt(lead,lead.before)} → ${chgFmt(lead,lead.after)}`,dx,my+136);
+  }else{
+    x.fillStyle=CHG.ink; x.font=`600 22px ${CARD_BODY}`; x.fillText('No measurement moved',tx,my+120);
+  }
   x.fillStyle=CHG.line; x.fillRect(tx,my+160,sw-48,1);
   // the sentence, wrapped to the box
   x.fillStyle=CHG.ink; x.font=`400 16px ${CARD_BODY}`;
@@ -13599,12 +13631,12 @@ async function buildChangeCard(eBefore,eAfter,note){
   x.fillText(`Measured with Flapp from side-on ${(eBefore.kind||'video')==='photo'&&(eAfter.kind||'video')==='photo'?'photos':'footage'}. 2D angles, not a full bike fit.`,P,H-34);
   x.textAlign='right'; x.fillStyle=CHG.ink; x.font=`900 italic 22px ${CARD_DISPLAY}`;
   x.fillText(CARD_HOST,W-P,H-32); x.textAlign='left';
-  return {blob:await canvasJpeg(cv,0.92), score:AF.score};
+  return {blob:await canvasJpeg(cv,0.92)};
 }
 /* The control under a before/after comparison of two bike analyses. */
 function chgCtaHtml(){
   return `<div class="chg-cta" id="chgCta">
-    <div class="chg-cta-txt"><b>Setup change card</b><span>Both frames, the score and every measurement on one picture, ready to post</span></div>
+    <div class="chg-cta-txt"><b>Setup change card</b><span>Both frames and every measurement on one picture, ready to post</span></div>
     <label class="chg-note"><span>What did you change?</span>
       <input id="chgNote" type="text" maxlength="60" placeholder="e.g. Angled riser, pads 15 mm lower" autocomplete="off"></label>
     <button class="btn btn-primary" id="chgBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg> <span id="chgBtnTxt">Make the card</span></button>
@@ -13619,7 +13651,7 @@ async function makeChangeCard(){
   try{
     const note=(($('#chgNote')||{}).value||'').trim().slice(0,60);
     const out=await buildChangeCard(b4,af,note);
-    const file=new File([out.blob],`flapp-setup-change-${out.score==null?'card':out.score}.jpg`,{type:'image/jpeg'});
+    const file=new File([out.blob],'flapp-setup-change.jpg',{type:'image/jpeg'});
     track('change_card_built',{position:af.position||null,noted:!!note});
     openCardModal(out.blob,file,`My setup change, measured with Flapp: ${location.origin}`,'Setup change card');
   }catch(err){
