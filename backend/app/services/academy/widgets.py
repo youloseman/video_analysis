@@ -358,6 +358,140 @@ _CLEAT_SADDLE_JS = """
 """
 
 
+# ---------------------------------------------------------------------------
+# Shorter cranks -> hip calculator (crank-length-test article)
+# ---------------------------------------------------------------------------
+# Coefficients from a 2D side-on leg model (thigh 46, shin 45, ankle 11 cm behind
+# the pedal, seat tube 78°, saddle set to knee 140° at the bottom), solved over the
+# whole pedal circle. Linear to within 0.05°/mm from 7.5 to 30 mm of crank change;
+# trunk, seat-tube angle and leg length move them by about 0.01°/mm. The model
+# matched the article's 23 clips (hip +1.6 vs +1.5 same saddle, +2.4 vs +2.0 with
+# the saddle 1 cm up) and Cal Poly 2018 (hip range 0.2°/mm, model 0.25).
+#   hip at its most closed: +0.125°/mm same saddle, +0.21°/mm saddle raised
+#   knee at the top:        +0.16°/mm same saddle,  +0.32°/mm saddle raised
+#   knee at the bottom:     -0.35°/mm same saddle,   0 saddle raised by the difference
+_CRANK_HIP = """
+<figure class="crank-hip" data-widget-ready="1">
+  <figcaption class="wcap">
+    <span class="weyebrow">Interactive</span>
+    Shorter cranks: how much your hip opens
+  </figcaption>
+  <div class="wgrid">
+    <div class="wcontrols">
+      <label class="wctl">
+        <span class="wlab">Your cranks <b><span id="ch-old">172.5</span> mm</b></span>
+        <input type="range" id="ch-old-r" min="150" max="180" step="2.5" value="172.5" aria-label="Your crank length, mm">
+      </label>
+      <label class="wctl">
+        <span class="wlab">New cranks <b><span id="ch-new">165</span> mm</b></span>
+        <input type="range" id="ch-new-r" min="145" max="180" step="2.5" value="165" aria-label="New crank length, mm">
+      </label>
+      <div class="wtabs" role="tablist" aria-label="Saddle">
+        <button type="button" id="ch-raise" role="tab" aria-selected="true" tabindex="0">Raise the saddle</button>
+        <button type="button" id="ch-keep" role="tab" aria-selected="false" tabindex="-1">Keep the saddle</button>
+      </div>
+      <label class="wctl">
+        <span class="wlab">Your hip at its most closed <b><span id="ch-hip">47</span>°</b></span>
+        <input type="range" id="ch-hip-r" min="35" max="70" step="0.5" value="47" aria-label="Your hip angle at its most closed, degrees">
+        <span class="wscale"><span>35° closed</span><span>70° open</span></span>
+      </label>
+    </div>
+    <div class="wout">
+      <div class="wsmall">Hip at its most closed</div>
+      <div class="wbig"><span id="ch-out">+1.6</span><span class="wunit">°</span></div>
+      <div class="wsub" id="ch-sub">47° to 48.6°</div>
+      <ul class="wlines">
+        <li id="ch-saddle">Raise the saddle 7.5 mm</li>
+        <li id="ch-ktdc">Knee at the top +2.4°</li>
+        <li id="ch-trunk">Room to lower the trunk about 1.6°</li>
+      </ul>
+    </div>
+  </div>
+  <p class="wnote">
+    From a side-on model of the leg that matched our 23 clips within half a degree:
+    about <b>0.13° per mm</b> of shorter crank at the same saddle, <b>0.2° per mm</b>
+    with the saddle raised by the difference. Cal Poly measured the same 0.2° per mm
+    on 18 elite riders. Leg length and trunk angle move it by about 0.1°. One clip
+    varies by about 1.5° on the hip, so film each setup two or three times.
+  </p>
+</figure>
+"""
+
+_CRANK_HIP_CSS = """
+.crank-hip{margin:34px 0;border:1px solid var(--c-line);border-radius:var(--radius);
+  background:var(--c-bg);box-shadow:var(--shadow);overflow:hidden}
+.crank-hip .wcap{padding:18px 22px 0;font-family:var(--f-display);font-weight:800;
+  text-transform:uppercase;font-size:17px;color:var(--c-navy);line-height:1.2}
+.crank-hip .weyebrow{display:block;font-family:var(--f-body);font-size:11px;letter-spacing:.2em;
+  font-weight:800;text-transform:uppercase;color:var(--c-blue);margin-bottom:6px}
+.crank-hip .wgrid{display:grid;grid-template-columns:1fr 260px;gap:22px;padding:20px 22px}
+.crank-hip .wctl{display:block;margin-bottom:20px}
+.crank-hip .wlab{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:13px;font-weight:600;color:var(--c-ink-soft);margin-bottom:8px}
+.crank-hip .wlab b{font-weight:800;color:var(--c-navy);font-family:var(--f-mono);font-size:14px}
+.crank-hip input[type=range]{width:100%;accent-color:var(--c-blue);cursor:pointer;height:22px}
+.crank-hip .wscale{display:flex;justify-content:space-between;font-size:11px;
+  color:var(--c-ink-soft);margin-top:4px;font-weight:600}
+.crank-hip .wtabs{display:flex;gap:4px;padding:4px;background:var(--c-panel);border-radius:10px;margin-bottom:20px}
+.crank-hip .wtabs button{flex:1;font-family:var(--f-body);font-weight:700;font-size:12.5px;min-height:44px;
+  color:var(--c-ink-soft);background:transparent;border:none;border-radius:7px;padding:9px 8px;cursor:pointer;transition:.15s}
+.crank-hip .wtabs button:hover{color:var(--c-ink)}
+.crank-hip .wtabs button:focus-visible{outline:2px solid var(--c-blue);outline-offset:2px}
+.crank-hip .wtabs button[aria-selected=true]{background:var(--c-bg);color:var(--c-blue);box-shadow:var(--shadow)}
+.crank-hip .wout{background:linear-gradient(135deg,#14294B,#2F6DE0);color:#fff;border-radius:var(--radius);
+  padding:22px 20px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.crank-hip .wsmall{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.crank-hip .wbig{font-family:var(--f-display);font-weight:900;font-style:italic;font-size:44px;line-height:1;letter-spacing:-.02em;margin-top:8px}
+.crank-hip .wbig .wunit{font-size:20px;font-style:normal;font-weight:800;margin-left:2px;opacity:.85}
+.crank-hip .wsub{font-family:var(--f-mono);font-size:13px;color:rgba(255,255,255,.88);margin-top:10px;font-weight:600}
+.crank-hip .wlines{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.22);
+  font-size:13px;line-height:1.45;color:rgba(255,255,255,.9);font-weight:600;text-align:left}
+.crank-hip .wlines li{margin:0 0 6px}
+.crank-hip .wnote{font-size:12px;line-height:1.5;color:var(--c-ink-soft);background:var(--c-panel);
+  margin:0;padding:14px 22px;border-top:1px solid var(--c-line)}
+@media(max-width:640px){.crank-hip .wgrid{grid-template-columns:1fr}}
+"""
+
+_CRANK_HIP_JS = """
+(function(){
+  var el=document.querySelector('.crank-hip[data-widget-ready]'); if(!el) return;
+  var q=function(id){return el.querySelector(id);};
+  var oldR=q('#ch-old-r'),newR=q('#ch-new-r'),hipR=q('#ch-hip-r');
+  // degrees per mm of SHORTER crank, from the leg model (see widgets.py)
+  var K={raise:{hip:0.21,ktdc:0.32,kbdc:0},keep:{hip:0.125,ktdc:0.16,kbdc:-0.35}};
+  var mode='raise';
+  function mm(x){return (Math.round(x*10)/10).toFixed(1).replace('.0','');}
+  function deg(x){return (Math.round(x*10)/10).toFixed(1).replace('.0','');}
+  function sgn(x){return (x>0?'+':x<0?'\\u2212':'')+deg(Math.abs(x));}
+  function render(){
+    var o=+oldR.value,n=+newR.value,h=+hipR.value,d=o-n,k=K[mode];
+    q('#ch-old').textContent=mm(o); q('#ch-new').textContent=mm(n); q('#ch-hip').textContent=deg(h);
+    var r1=function(x){return Math.round(x*10)/10;};
+    var dh=r1(k.hip*d), dk=r1(k.ktdc*d), db=r1(k.kbdc*d);
+    q('#ch-out').textContent=sgn(dh);
+    q('#ch-sub').textContent=deg(h)+'\\u00b0 to '+deg(h+dh)+'\\u00b0';
+    var saddle;
+    if(d===0) saddle='Same cranks, nothing changes';
+    else if(mode==='raise') saddle=(d>0?'Raise':'Lower')+' the saddle '+mm(Math.abs(d))+' mm';
+    else saddle='Knee at the bottom '+sgn(db)+'\\u00b0'+(d>0?': more bent, the saddle wants to go up':': straighter, the saddle wants to come down');
+    q('#ch-saddle').textContent=saddle;
+    q('#ch-ktdc').textContent='Knee at the top '+sgn(dk)+'\\u00b0';
+    q('#ch-trunk').textContent= dh>0.05 ? 'Room to lower the trunk about '+deg(dh)+'\\u00b0'
+      : (dh<-0.05 ? 'The hip closes: the trunk would need to come up about '+deg(-dh)+'\\u00b0' : 'No room gained for the trunk');
+  }
+  function setMode(m){mode=m;
+    var r=q('#ch-raise'),kp=q('#ch-keep');
+    r.setAttribute('aria-selected',m==='raise'); r.setAttribute('tabindex',m==='raise'?'0':'-1');
+    kp.setAttribute('aria-selected',m==='keep'); kp.setAttribute('tabindex',m==='keep'?'0':'-1');
+    render();}
+  [oldR,newR,hipR].forEach(function(s){s.addEventListener('input',render);});
+  q('#ch-raise').addEventListener('click',function(){setMode('raise');});
+  q('#ch-keep').addEventListener('click',function(){setMode('keep');});
+  render();
+})();
+"""
+
+
 # name -> {html, css, js}. The renderer inlines css/js once per page if the
 # widget appears in the article body.
 WIDGETS: dict[str, dict[str, str]] = {
@@ -375,6 +509,11 @@ WIDGETS: dict[str, dict[str, str]] = {
         "html": _CLEAT_SADDLE,
         "css": _CLEAT_SADDLE_CSS,
         "js": _CLEAT_SADDLE_JS,
+    },
+    "crank-hip": {
+        "html": _CRANK_HIP,
+        "css": _CRANK_HIP_CSS,
+        "js": _CRANK_HIP_JS,
     },
 }
 

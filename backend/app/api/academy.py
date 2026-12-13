@@ -70,9 +70,8 @@ def academy_hub(request: Request) -> HTMLResponse:
 # (target path, status): 301 once the replacing article is live, 302 while
 # the stand-in is temporary.
 # short-cranks (2026-07-14, a review with overstated numbers) was removed on
-# 2026-12-12. Its replacement, the measured crank test (crank-length-test),
-# is not live yet: the hub until then, then 301 to it.
-REDIRECTS = {"short-cranks": ("/academy", 302)}
+# 2026-12-12 and replaced by the measured crank test.
+REDIRECTS = {"short-cranks": ("/academy/crank-length-test", 301)}
 
 
 @router.get("/academy/{slug}", response_class=HTMLResponse, include_in_schema=False)
