@@ -399,18 +399,23 @@ _CRANK_HIP = """
         <li id="ch-saddle">Raise the saddle 7.5 mm</li>
         <li id="ch-knee">Knee comes up 1.5 cm less toward your chest</li>
         <li id="ch-aero">Use it to lower the front 1.6°: about 1% less drag, 1.5 W, 25 s per 90 km at 35 km/h</li>
-        <li id="ch-lev">4% less leverage: one gear easier gives it back</li>
+        <li id="ch-lev">The cost: 5% more force per stroke in the same gear, or spin 85 → 89 rpm in an easier one</li>
       </ul>
     </div>
   </div>
   <p class="wnote">
-    <b>Is it worth it for you?</b> Film yourself side-on in Flapp: the report shows your hip at the top of
-    the stroke. Under about 50° there's the most to gain, at 55° or more little. The aero numbers count
-    only if you actually lower the front. From a side-on leg model that matched our 23 clips within half a
-    degree: about 0.13° per mm of shorter crank at the same saddle, 0.2° per mm with the saddle raised by
-    the difference (Cal Poly measured 0.2° per mm on 18 elite riders). Our own 172.5 to 160 read 2°, not 2.6°:
-    the saddle went up 1 cm, not 12.5 mm, and the pads stayed. One clip varies by about 1.5°, so film each
-    setup two or three times.
+    <b>Why not the shortest crank?</b> The degrees only pay while your hip is closed at the top. Once it
+    reads about 55° there, more opening buys nothing, but every millimetre shorter still costs leverage:
+    the same power takes more force per stroke or a faster cadence, and a front lowered several degrees
+    still has to suit your neck, breathing and the power you can hold. Pick the crank that opens your hip
+    enough, not the shortest one. Film yourself side-on in Flapp: the report shows your hip at the top of
+    the stroke. Under about 50° there's the most to gain, at 55° or more little.
+  </p>
+  <p class="wnote">
+    From a side-on leg model that matched our 23 clips within half a degree: about 0.13° per mm of shorter
+    crank at the same saddle, 0.2° per mm with the saddle raised by the difference (Cal Poly measured 0.2°
+    per mm on 18 elite riders). Our own 172.5 to 160 read 2°, not 2.6°: the saddle went up 1 cm, not
+    12.5 mm, and the pads stayed. One clip varies by about 1.5°, so film each setup two or three times.
   </p>
 </figure>
 """
@@ -476,6 +481,7 @@ _CRANK_HIP_JS = """
     else if(d<0) sub='Longer cranks close the hip at the top';
     else if(a<1) sub='Small: within clip-to-clip noise, hard to see or feel';
     else if(a<2) sub='Small but real: enough to lower the front about as much';
+    else if(d>=20) sub='Big gain, big cost: worth it only if your hip is closed now';
     else sub='Clear: shows on a side-on clip, room to lower the front';
     q('#ch-sub').textContent=sub;
     var saddle;
@@ -490,7 +496,9 @@ _CRANK_HIP_JS = """
       'Use it to lower the front '+deg(dh)+'\\u00b0: about '+deg(0.65*dh)+'% less drag, '+deg(Math.max(0.5,Math.round(dh*2)/2))+' W, '+Math.max(5,Math.round(3*dh)*5)+' s per 90 km at 35 km/h'
       : (dh<-0.05 ? 'To keep the same hip the front would need to come up about '+deg(-dh)+'\\u00b0' : 'No room gained for the front');
     q('#ch-lev').textContent= d===0 ? 'Same leverage' :
-      (d>0 ? Math.round(100*d/o)+'% less leverage: a slightly easier gear gives it back'
+      // same power: force x crank x cadence, so at the same force the cadence goes up by o/n
+      (d>0 ? 'The cost: '+Math.round(100*(o/n-1))+'% more force per stroke in the same gear, or spin '+
+             '85 \\u2192 '+Math.round(85*o/n)+' rpm in an easier one'
            : Math.round(-100*d/o)+'% more leverage');
   }
   function setMode(m){mode=m;
