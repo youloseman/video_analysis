@@ -390,29 +390,27 @@ _CRANK_HIP = """
         <button type="button" id="ch-raise" role="tab" aria-selected="true" tabindex="0">Raise the saddle</button>
         <button type="button" id="ch-keep" role="tab" aria-selected="false" tabindex="-1">Keep the saddle</button>
       </div>
-      <label class="wctl">
-        <span class="wlab">Your hip at its most closed <b><span id="ch-hip">47</span>°</b></span>
-        <input type="range" id="ch-hip-r" min="35" max="70" step="0.5" value="47" aria-label="Your hip angle at its most closed, degrees">
-        <span class="wscale"><span>35° closed</span><span>70° open</span></span>
-      </label>
     </div>
     <div class="wout">
-      <div class="wsmall">Hip at its most closed</div>
+      <div class="wsmall" id="ch-head">Your hip opens at the top</div>
       <div class="wbig"><span id="ch-out">+1.6</span><span class="wunit">°</span></div>
-      <div class="wsub" id="ch-sub">47° to 48.6°</div>
+      <div class="wsub" id="ch-sub">Small but real: enough to lower the front about as much</div>
       <ul class="wlines">
         <li id="ch-saddle">Raise the saddle 7.5 mm</li>
-        <li id="ch-ktdc">Knee at the top +2.4°</li>
-        <li id="ch-trunk">Room to lower the trunk about 1.6°</li>
+        <li id="ch-knee">Knee comes up 1.5 cm less toward your chest</li>
+        <li id="ch-aero">Use it to lower the front 1.6°: about 1% less drag, 1.5 W, 25 s per 90 km at 35 km/h</li>
+        <li id="ch-lev">4% less leverage: one gear easier gives it back</li>
       </ul>
     </div>
   </div>
   <p class="wnote">
-    From a side-on model of the leg that matched our 23 clips within half a degree:
-    about <b>0.13° per mm</b> of shorter crank at the same saddle, <b>0.2° per mm</b>
-    with the saddle raised by the difference. Cal Poly measured the same 0.2° per mm
-    on 18 elite riders. Leg length and trunk angle move it by about 0.1°. One clip
-    varies by about 1.5° on the hip, so film each setup two or three times.
+    <b>Is it worth it for you?</b> Film yourself side-on in Flapp: the report shows your hip at the top of
+    the stroke. Under about 50° there's the most to gain, at 55° or more little. The aero numbers count
+    only if you actually lower the front. From a side-on leg model that matched our 23 clips within half a
+    degree: about 0.13° per mm of shorter crank at the same saddle, 0.2° per mm with the saddle raised by
+    the difference (Cal Poly measured 0.2° per mm on 18 elite riders). Our own 172.5 to 160 read 2°, not 2.6°:
+    the saddle went up 1 cm, not 12.5 mm, and the pads stayed. One clip varies by about 1.5°, so film each
+    setup two or three times.
   </p>
 </figure>
 """
@@ -443,7 +441,7 @@ _CRANK_HIP_CSS = """
 .crank-hip .wsmall{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.72)}
 .crank-hip .wbig{font-family:var(--f-display);font-weight:900;font-style:italic;font-size:44px;line-height:1;letter-spacing:-.02em;margin-top:8px}
 .crank-hip .wbig .wunit{font-size:20px;font-style:normal;font-weight:800;margin-left:2px;opacity:.85}
-.crank-hip .wsub{font-family:var(--f-mono);font-size:13px;color:rgba(255,255,255,.88);margin-top:10px;font-weight:600}
+.crank-hip .wsub{font-family:var(--f-body);font-size:14px;line-height:1.4;color:rgba(255,255,255,.9);margin-top:10px;font-weight:600}
 .crank-hip .wlines{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.22);
   font-size:13px;line-height:1.45;color:rgba(255,255,255,.9);font-weight:600;text-align:left}
 .crank-hip .wlines li{margin:0 0 6px}
@@ -456,35 +454,51 @@ _CRANK_HIP_JS = """
 (function(){
   var el=document.querySelector('.crank-hip[data-widget-ready]'); if(!el) return;
   var q=function(id){return el.querySelector(id);};
-  var oldR=q('#ch-old-r'),newR=q('#ch-new-r'),hipR=q('#ch-hip-r');
+  var oldR=q('#ch-old-r'),newR=q('#ch-new-r');
   // degrees per mm of SHORTER crank, from the leg model (see widgets.py)
   var K={raise:{hip:0.21,ktdc:0.32,kbdc:0},keep:{hip:0.125,ktdc:0.16,kbdc:-0.35}};
+  // Flapp's aero model, linear over a few degrees of trunk: per degree lower,
+  // 0.65% less drag, about 1 W and 15 s over 90 km at 35 km/h (article: 2° = 1.3%, 2 W, 30 s)
   var mode='raise';
   function mm(x){return (Math.round(x*10)/10).toFixed(1).replace('.0','');}
   function deg(x){return (Math.round(x*10)/10).toFixed(1).replace('.0','');}
   function sgn(x){return (x>0?'+':x<0?'\\u2212':'')+deg(Math.abs(x));}
+  function len(x){return x>=10?mm(x/10)+' cm':mm(x)+' mm';}
   function render(){
-    var o=+oldR.value,n=+newR.value,h=+hipR.value,d=o-n,k=K[mode];
-    q('#ch-old').textContent=mm(o); q('#ch-new').textContent=mm(n); q('#ch-hip').textContent=deg(h);
+    var o=+oldR.value,n=+newR.value,d=o-n,k=K[mode];
+    q('#ch-old').textContent=mm(o); q('#ch-new').textContent=mm(n);
     var r1=function(x){return Math.round(x*10)/10;};
-    var dh=r1(k.hip*d), dk=r1(k.ktdc*d), db=r1(k.kbdc*d);
+    var dh=r1(k.hip*d), db=r1(k.kbdc*d), a=Math.abs(dh);
     q('#ch-out').textContent=sgn(dh);
-    q('#ch-sub').textContent=deg(h)+'\\u00b0 to '+deg(h+dh)+'\\u00b0';
+    q('#ch-head').textContent=d<0?'Your hip closes at the top':'Your hip opens at the top';
+    var sub;
+    if(d===0) sub='Same cranks, nothing changes';
+    else if(d<0) sub='Longer cranks close the hip at the top';
+    else if(a<1) sub='Small: within clip-to-clip noise, hard to see or feel';
+    else if(a<2) sub='Small but real: enough to lower the front about as much';
+    else sub='Clear: shows on a side-on clip, room to lower the front';
+    q('#ch-sub').textContent=sub;
     var saddle;
-    if(d===0) saddle='Same cranks, nothing changes';
+    if(d===0) saddle='Saddle stays where it is';
     else if(mode==='raise') saddle=(d>0?'Raise':'Lower')+' the saddle '+mm(Math.abs(d))+' mm';
     else saddle='Knee at the bottom '+sgn(db)+'\\u00b0'+(d>0?': more bent, the saddle wants to go up':': straighter, the saddle wants to come down');
     q('#ch-saddle').textContent=saddle;
-    q('#ch-ktdc').textContent='Knee at the top '+sgn(dk)+'\\u00b0';
-    q('#ch-trunk').textContent= dh>0.05 ? 'Room to lower the trunk about '+deg(dh)+'\\u00b0'
-      : (dh<-0.05 ? 'The hip closes: the trunk would need to come up about '+deg(-dh)+'\\u00b0' : 'No room gained for the trunk');
+    var up=Math.abs(d)*(mode==='raise'?2:1);
+    q('#ch-knee').textContent= d===0 ? 'Knee moves the same' :
+      'Knee comes up '+len(up)+(d>0?' less':' more')+' toward your chest';
+    q('#ch-aero').textContent= dh>0.05 ?
+      'Use it to lower the front '+deg(dh)+'\\u00b0: about '+deg(0.65*dh)+'% less drag, '+deg(Math.max(0.5,Math.round(dh*2)/2))+' W, '+Math.max(5,Math.round(3*dh)*5)+' s per 90 km at 35 km/h'
+      : (dh<-0.05 ? 'To keep the same hip the front would need to come up about '+deg(-dh)+'\\u00b0' : 'No room gained for the front');
+    q('#ch-lev').textContent= d===0 ? 'Same leverage' :
+      (d>0 ? Math.round(100*d/o)+'% less leverage: a slightly easier gear gives it back'
+           : Math.round(-100*d/o)+'% more leverage');
   }
   function setMode(m){mode=m;
     var r=q('#ch-raise'),kp=q('#ch-keep');
     r.setAttribute('aria-selected',m==='raise'); r.setAttribute('tabindex',m==='raise'?'0':'-1');
     kp.setAttribute('aria-selected',m==='keep'); kp.setAttribute('tabindex',m==='keep'?'0':'-1');
     render();}
-  [oldR,newR,hipR].forEach(function(s){s.addEventListener('input',render);});
+  [oldR,newR].forEach(function(s){s.addEventListener('input',render);});
   q('#ch-raise').addEventListener('click',function(){setMode('raise');});
   q('#ch-keep').addEventListener('click',function(){setMode('keep');});
   render();
