@@ -39,21 +39,35 @@ HTML = (Path(__file__).resolve().parents[1] / "app" / "static" / "index.html").r
 
 
 class TestForearmTilt:
-    @pytest.mark.parametrize("pos", ["tt_aero", "triathlon"])
-    def test_the_ceiling_is_the_uci_pad_cap(self, pos):
-        assert CYCLING_POSITIONS[pos]["forearm_tilt"] == (15, 30)
-        src = get_position_meta(pos, "forearm_tilt")["source"]
-        assert "30 deg" in src and "Maddocks" in src
+    def test_tt_ends_at_the_uci_pad_cap(self):
+        assert CYCLING_POSITIONS["tt_aero"]["forearm_tilt"] == (15, 30)
+        src = get_position_meta("tt_aero", "forearm_tilt")["source"]
+        assert "30 deg" in src and "Maddocks" in src and "35 deg (past the cap)" in src
+
+    def test_triathlon_has_no_cap_so_the_band_runs_past_it(self):
+        # IRONMAN has no tilt rule; the UCI cap is marked inside the band (Artur 2026-12-12).
+        assert CYCLING_POSITIONS["triathlon"]["forearm_tilt"] == (15, 35)
+        src = get_position_meta("triathlon", "forearm_tilt")["source"]
+        assert "IRONMAN" in src and "30 deg" in src
 
     def test_road_positions_are_untouched(self):
         assert CYCLING_POSITIONS["road_hoods"]["forearm_tilt"] == (5, 20)
         assert CYCLING_POSITIONS["road_drops"]["forearm_tilt"] == (0, 15)
 
-    def test_the_client_mirrors_it(self):
-        for pos in ("tt_aero", "triathlon"):
-            i = HTML.index(f"  {pos}:{{trunk_angle:")
-            line = HTML[i:HTML.index("\n", i)]
-            assert "forearm_tilt:[15,30]" in line, line
+    @pytest.mark.parametrize("pos,band", [("tt_aero", "[15,30]"), ("triathlon", "[15,35]")])
+    def test_the_client_mirrors_it(self, pos, band):
+        i = HTML.index(f"  {pos}:{{trunk_angle:")
+        line = HTML[i:HTML.index("\n", i)]
+        assert f"forearm_tilt:{band}" in line, line
+
+    def test_the_client_marks_the_uci_cap_on_the_triathlon_band_only(self):
+        i = HTML.index("function bandRule(")
+        fn = HTML[i:HTML.index("\n}", i)]
+        assert "position==='triathlon'&&base==='forearm_tilt'?{at:30,label:'UCI cap'}" in fn
+        bar = HTML[HTML.index("function measBar("):HTML.index("function measRow(")]
+        assert "mbar-tail" in bar and "mbar-rule" in bar and "mbar-rulecap" in bar
+        assert "r.rule=bandRule(position,field)" in HTML
+        assert "rule:bandRule(res.cycling_position,k)" in HTML
 
 
 class TestTheClosedShoulder:

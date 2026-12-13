@@ -75,6 +75,18 @@ REFS: dict[str, dict[str, str]] = {
     "maddocks2025": {"cite": "Maddocks & Walker 2025", "venue": "Sports Engineering",
         "title": "Effect of arm position on the aerodynamic drag of an individual time trial position",
         "url": "https://doi.org/10.1007/s12283-025-00495-7"},
+    "husband2024": {"cite": "Husband et al. 2024", "venue": "Journal of Sports Sciences",
+        "title": "Cycling position optimisation: a systematic review of the impact of positional changes on biomechanical and physiological factors in cycling",
+        "url": "https://doi.org/10.1080/02640414.2024.2394752"},
+    "millour2019": {"cite": "Millour et al. 2019", "venue": "Acta of Bioengineering and Biomechanics",
+        "title": "Comparison of static and dynamic methods based on knee kinematics to determine optimal saddle height in cycling",
+        "url": "https://doi.org/10.37190/ABB-01428-2019-02"},
+    "faulkner2021": {"cite": "Faulkner & Jobling 2021", "venue": "International Journal of Sports Physiology and Performance",
+        "title": "The effect of upper-body positioning on the aerodynamic-physiological economy of time-trial cycling",
+        "url": "https://doi.org/10.1123/ijspp.2019-0547"},
+    "ironman2026": {"cite": "IRONMAN 2026", "venue": "ironman.com",
+        "title": "2026 IRONMAN Competition Rules",
+        "url": "https://www.ironman.com/sites/default/files/2026-02/2026%20IRONMAN%20Competition%20Rules_Final.pdf"},
     "uci2023": {"cite": "UCI 2023", "venue": "uci.org",
         "title": "UCI Regulations for road cycling: changes for time trials",
         "url": "https://www.uci.org/pressrelease/uci-regulations-for-road-cycling-changes-for-time-trials/1QmN4gRxrsgeQtgahAAfXr"},
@@ -130,10 +142,12 @@ ARTICLES: dict[str, str] = {
 _KNEE_BDC_WHY = (
     "Fit windows put the knee 35-45° short of straight at the bottom of the "
     "stroke. Studies that filmed riders pedalling read 141-148° on average and "
-    "recommend 140-150°. We keep the fit window until we have checked our camera "
-    "reading against fit markers, which read the knee a few degrees differently"
+    "recommend 137-150°; a 2024 review of 47 studies found agreement only on "
+    "saddle height, at 145-155° while pedalling. We keep the fit window until "
+    "we have checked our camera reading against fit markers, which read the "
+    "knee a few degrees differently"
 )
-_KNEE_BDC_REFS = ["ferrerroca2012", "binihume2016", "bini2011"]
+_KNEE_BDC_REFS = ["ferrerroca2012", "binihume2016", "bini2011", "millour2019", "husband2024"]
 
 _KNEE_TDC_WHY = (
     "A fit-window range for the top of the stroke. Fit vendors use about "
@@ -161,10 +175,19 @@ _AERO_HIP_WHY = (
 
 _FOREARM_WHY = (
     "The UCI raised the cap on extension tilt from 15° to 30° in 2023, and the "
-    "top of the band is that cap. A CFD study found hands higher with narrower "
-    "elbows cut drag area by about 11%. Kona pros add 10-20° of bar tilt; the "
-    "2026 field rode a median 25°, and none of the 32 rode flatter than 19°. "
-    "Below 15° is the flat forearm of a few years ago"
+    "top of the band is that cap. In a CFD study of one rider, high hands with "
+    "narrow elbows cut drag area by 7.7%, and by 11% at about 35°, past the cap. "
+    "Kona pros add 10-20° of bar tilt; the 2026 field rode a median 25°, and "
+    "none of the 32 rode flatter than 19°. Below 15° is the flat forearm of a "
+    "few years ago"
+)
+
+_TRI_FOREARM_WHY = (
+    "Triathlon has no rule on extension tilt; the UCI's 30° cap applies to its "
+    "time trials only, so it is marked on the band, not its end. In a CFD study "
+    "of one rider, high hands with narrow elbows cut drag area by 7.7%, and by "
+    "11% at about 35°. The 2026 Kona field rode a median 25°, up to 32°, none "
+    "flatter than 19°. Below 15° is the flat forearm of a few years ago"
 )
 
 _AERO_SHOULDER_WHY = (
@@ -257,10 +280,12 @@ EVIDENCE: dict[tuple[str, str | None, str], dict[str, Any]] = {
         "why": (
             "The 32 pros we measured at Kona 2026 rode a median 20°, the middle "
             "half 18-22°, none above 27°. A model of 19 riders found a fully flat "
-            "torso is not the fastest: power drops faster than drag. Flatter than "
-            "15° costs no points, if you can hold it and still push"
+            "torso is not the fastest: power drops faster than drag. In 11 riders, "
+            "a torso 12° from level cost 16 W at threshold yet was the most "
+            "economical for the drag it saved. Flatter than 15° costs no points, "
+            "if you can hold it and still push"
         ),
-        "refs": ["fintelman2014"], "article": "kona",
+        "refs": ["fintelman2014", "faulkner2021"], "article": "kona",
     },
     ("bike", "tt_aero", "elbow_angle_avg"): {
         "lo": 70, "hi": 95, "basis": "pros", "why": _AERO_ELBOW_WHY, "refs": [], "article": "kona",
@@ -316,8 +341,8 @@ EVIDENCE: dict[tuple[str, str | None, str], dict[str, Any]] = {
         "refs": ["burt2014", "fintelman2015"],
     },
     ("bike", "triathlon", "forearm_tilt_avg"): {
-        "lo": 15, "hi": 30, "basis": "measured", "why": _FOREARM_WHY,
-        "refs": ["uci2023", "maddocks2025", "steinmetz2024"], "article": "kona",
+        "lo": 15, "hi": 35, "basis": "measured", "why": _TRI_FOREARM_WHY,
+        "refs": ["ironman2026", "uci2023", "maddocks2025", "steinmetz2024"], "article": "kona",
     },
     # ------------------------------------------------------------- running
     ("run", None, "cadence_spm"): {

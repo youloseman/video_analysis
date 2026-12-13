@@ -47,7 +47,7 @@ def test_one_borderline_row_stops_at_95():
 
 
 def test_two_borderline_rows_stop_at_92():
-    out = _score(knee_at_bdc=136.5, forearm_tilt_avg=32.0)
+    out = _score(knee_at_bdc=136.5, forearm_tilt_avg=36.0)
     assert out["overall_score"] == BORDERLINE_MORE_MAX == 92
     assert sorted(out["coverage"]["borderline"]["because"]) == ["forearm_tilt", "knee_bdc"]
 
@@ -112,7 +112,7 @@ def test_a_held_clip_is_not_told_nothing_to_change():
 def test_another_row_names_itself_without_a_number():
     from app.services.video_analysis.concern_hints import video_next_steps
 
-    steps = video_next_steps("bike", "triathlon", dict(CLEAN, forearm_tilt_avg=32.0), [],
+    steps = video_next_steps("bike", "triathlon", dict(CLEAN, forearm_tilt_avg=36.0), [],
                              fit_plan={"diagnostics": []}, component_scores={"forearm_tilt": 100.0},
                              borderline=["forearm_tilt"])
     assert steps[-1]["text"].startswith("The forearm tilt reads just outside its range")

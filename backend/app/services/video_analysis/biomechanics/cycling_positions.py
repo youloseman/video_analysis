@@ -209,7 +209,7 @@ CYCLING_POSITIONS: dict[str, dict[str, Any]] = {
         "hip_at_tdc": (45, 62),
         "hip_at_bdc": (88, 112),
         "shoulder_angle": (80, 105),
-        "forearm_tilt": (15, 30),       # same evidence as TT; see META
+        "forearm_tilt": (15, 35),       # no tilt rule in triathlon; 30 = UCI cap, marked; see META
         "head_alignment": (70, 100),
         "pelvic_ratio": (2.0, 4.0),
     },
@@ -394,8 +394,9 @@ CYCLING_POSITIONS_META: dict[str, dict[str, dict[str, Any]]] = {
 "forearm_tilt": {
             "source": (
                 "UCI (in force 1 Jan 2023): forearm-support inclination cap raised "
-                "from 15 to 30 deg; Maddocks & Walker 2025 (Sports Eng 28:11, CFD): "
-                "hands higher with narrower elbows cut drag area ~11%; "
+                "from 15 to 30 deg; Maddocks & Walker 2025 (Sports Eng 28:11, CFD, "
+                "one rider, bike left out): high hands with narrow elbows cut drag "
+                "area 7.7%, at ~35 deg (past the cap) 11.2%; "
                 "Steinmetz 2024 (Slowtwitch): Kona pros add 10-20 deg of bar tilt"
             ),
             "note": (
@@ -417,17 +418,17 @@ CYCLING_POSITIONS_META: dict[str, dict[str, dict[str, Any]]] = {
     "triathlon": {
         "forearm_tilt": {
             "source": (
-                "UCI (in force 1 Jan 2023): forearm-support inclination cap raised "
-                "from 15 to 30 deg; Maddocks & Walker 2025 (Sports Eng 28:11, CFD): "
-                "hands higher with narrower elbows cut drag area ~11%; "
-                "Steinmetz 2024 (Slowtwitch): Kona pros add 10-20 deg of bar tilt"
+                "IRONMAN 2026 Competition Rules: no limit on forearm-support tilt "
+                "(only: extensions not past the front wheel). UCI's 30 deg cap is a "
+                "time-trial rule. Maddocks & Walker 2025 (Sports Eng 28:11, CFD, "
+                "one rider, bike left out): high hands with narrow elbows cut drag "
+                "area 7.7%, at ~35 deg 11.2%; Kona 2026 pros rode up to 32"
             ),
             "note": (
-                "Ceiling 30 = the UCI pad cap. No source we checked shows tilt "
-                "hurting inside the cap; the gain is rider-specific and tied to "
-                "elbow width. Kona 2026 pros: median 25, half above 25, none "
-                "under 19 -- the floor 15 leaves the flat forearm of a few "
-                "years ago just outside."
+                "Ceiling 35 (Artur, 2026-12-12): 30 was the UCI cap and graded a "
+                "legal triathlon setup down. The client marks 30 on the band as "
+                "the UCI cap, so a rider who also races UCI time trials sees it. "
+                "Floor 15 as for TT."
             ),
         },
         "shoulder_angle": {
