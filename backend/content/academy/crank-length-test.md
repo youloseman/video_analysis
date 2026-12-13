@@ -1,8 +1,8 @@
 ---
 slug: "crank-length-test"
-title: "Shorter Cranks, Measured: 172.5 vs 160 mm on One Rider"
+title: "Shorter Cranks, Measured: 172.5 vs 160 mm"
 description: "We filmed one triathlete on 172.5 and 160 mm cranks at three saddle heights, 23 clips. The shorter cranks opened the hip 1.5–2° and the knee at the top about 3°. Saddle height barely moved the hip, and the saddle had to go up 1 cm."
-headline: "12.5 mm shorter cranks opened the hip 1.5–2°"
+headline: "160 mm cranks opened the hip 2°"
 takeaway: "172.5 vs 160 mm on one rider: the hip opened 1.5–2°, saddle height barely moved it, the saddle went up 1 cm"
 sample: "2 crank lengths, 3 saddle heights, 23 clips"
 category: "bike-position"
@@ -41,7 +41,7 @@ Shorter cranks are sold mainly on one promise: a more open hip at the top of the
 ## In short
 
 - **The hip opened 1.5–2°.** 1.5° at the same saddle height, 2° at the two setups that felt right. The geometry of the leg predicts the same
-- **The crank moved the hip, the saddle didn't.** Across 2 cm of saddle the hip moved about 1°, with no clear direction
+- **The crank moved the hip, the saddle barely did.** Across 2 cm of saddle the hip moved about 1°, with no clear direction: the torso tipped lower as the saddle went up and took back what the saddle gave
 - **At the top, the knee bent 3–4° less.** The thigh came up less toward the chest
 - **The saddle had to go up by about the crank difference.** At the same height the knee stayed about 4° more bent at the bottom. With the saddle 1 cm higher it came back almost to where it was: 137° against 139°
 - **One clip is not enough to see it.** Two clips of the same setup read the knee at the bottom up to 7° apart
@@ -75,16 +75,18 @@ That setup read 137.1°, just under Flapp's triathlon range of 138–145°, part
 
 ## The hip opens 1.5–2°
 
-The hip closes most just after the pedal passes the top. At the same saddle height, 160 mm read it 0.5°, 2.5° and 1.6° more open, 1.5° on average. At the two setups that felt right, 49.5° against 47.5°. The saddle didn't do it: across 2 cm of saddle the hip moved about 1° on each crank, up and down, inside the clip-to-clip noise.
+The hip closes most just after the pedal passes the top. At the same saddle height, 160 mm read it 0.5°, 2.5° and 1.6° more open, 1.5° on average. At the two setups that felt right, 49.5° against 47.5°. The saddle barely did it: across 2 cm of saddle the hip moved about 1° on each crank, up and down, inside the clip-to-clip noise. On its own a higher saddle opens the hip too, but the pads stayed where they were, so on 172.5 mm the torso read about 1° lower for every centimetre of saddle, which likely closed it back. On 160 mm the torso barely moved, and the hip moved within the noise. And a higher saddle stretches the knee at the bottom. A shorter crank opens the top without touching the bottom, once the saddle goes up by the difference.
 
-A side-on model of the leg gives the same: 1.6° at the same saddle, 2.4° with the saddle 1 cm higher. So does a lab study. At [Cal Poly](https://kinesiology.calpoly.edu/bicycle-crank-length-%E2%80%94-go-short), 18 elite cyclists rode cranks from 150 to 180 mm. Over a pedal stroke their hip swung through 45° on the shortest cranks and 51° on the longest. A smaller swing means the hip closes less, and in the leg model almost all of the difference is at the top of the stroke. That's about 0.2° per millimetre of crank, close to what we measured.
+A side-on model of the leg gives the same: 1.6° at the same saddle, 2.4° with the saddle 1 cm higher. So does a lab study. At [Cal Poly](https://kinesiology.calpoly.edu/bicycle-crank-length-%E2%80%94-go-short), 18 elite cyclists rode cranks from 150 to 180 mm. Over a pedal stroke their hip swung through 45° on the shortest cranks and 51° on the longest. A smaller swing means the hip closes less, and in the leg model almost all of the difference is at the top of the stroke. That's about 0.2° per millimetre of crank, close to what we measured, though they measured the whole swing and don't say whether the saddles moved.
 
 ## How much your hip will open
 
 - **About 0.13° per millimetre** of shorter crank with the saddle where it is
-- **About 0.2° per millimetre** with the saddle raised by the crank difference
+- **About 0.2° per millimetre** with the saddle raised by the crank difference and the pads raised with it
 
-The most common swap, 172.5 to 165 mm, gives 1–1.5°. Claims of 4° for it are more than the geometry of the leg allows.
+That's for this rider, 172 cm tall. With shorter legs the hip opens a little more per millimetre, with longer legs a little less.
+
+The most common swap, 172.5 to 165 mm, gives 1–1.5°. Claims of 4° for it are unlikely from the crank alone.
 
 [[widget:crank-hip]]
 
@@ -92,7 +94,7 @@ The most common swap, 172.5 to 165 mm, gives 1–1.5°. Claims of 4° for it are
 
 2° more hip lets the trunk come down about 2° with the hip as open as before. Flapp's aero model puts that at about 1.3% less drag, around 2 W, or half a minute over 90 km at 35 km/h. Only if you actually lower the front: this rider didn't.
 
-Shorter cranks are worth a try if your hip at its most closed sits near the bottom of Flapp's triathlon range of 45–62° (this rider: 47.5°), or if you can't lower the front without the hip pinching. At 55° or more there's nothing for them to fix.
+Shorter cranks are worth a try if your hip at its most closed sits near the bottom of Flapp's triathlon range of 45–62° (this rider: 47.5°), or if you can't lower the front without the hip pinching. At 55° or more there's probably little for them to fix.
 
 ## Film each setup twice
 
@@ -120,7 +122,7 @@ The leg model is 2D, side-on: thigh 46 cm, shin 45 cm, ankle 11 cm behind the pe
 
 ### Limits
 
-- **One rider.** Another rider's hip may open a little more or less. The size matches the leg model and the Cal Poly riders, so it should hold within a degree
+- **One rider, 172 cm.** Another rider's hip may open a little more or less. The size matches the leg model and the Cal Poly riders, so it should hold within a degree
 - **"Felt right" is the rider's call.** The rider is Flapp's founder, knew the 12.5 mm rule and wasn't blinded to the setup. Nobody measured power or comfort over an hour. In the lab, peak sprint power changed by under 4% across cranks from 120 to 220 mm (Martin & Spirduso 2001), but a sprint is not a 90 km time trial
 - **1 cm saddle steps.** And +1 cm was the highest step on 160 mm, so the best height there could be anywhere above about 5 mm
 - **A trainer.** The bike sat about 2.6° nose-up. That shifts the trunk reading, not the joint angles
