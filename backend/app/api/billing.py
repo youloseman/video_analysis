@@ -777,6 +777,10 @@ async def start_checkout(
             "trial_end": season_pass.trial_end(season_pass.season_end()),
             "metadata": {"plan": season_pass.PLAN},
         }}
+    if is_subscription:
+        # Named on the subscription and its invoices in the Stripe dashboard.
+        season_data.setdefault("subscription_data", {})["description"] = (
+            "Flapp " + notify.PLAN_NAMES.get(body.plan, body.plan))
     # A $4 report bought in the last week comes off the plan's first invoice
     # (services/unlock_credit). Stripe takes either a fixed discount or the
     # promotion-code box on a session, never both, so a credited session has
@@ -1692,6 +1696,24 @@ async def customer_portal(
     return {"url": url}
 
 
+def _label_payment(invoice_id: str, name: str | None) -> None:
+    """Name a subscription's first payment in the Stripe dashboard.
+
+    Stripe lists it as "Subscription creation" whatever the plan, so a $39
+    payment could be the Season Pass or Coach monthly. Best effort: a label
+    must never fail the sale, so every error is only logged."""
+    if not name:
+        return
+    try:
+        for ip in stripe.InvoicePayment.list(invoice=invoice_id, limit=3).data:
+            pi = getattr(getattr(ip, "payment", None), "payment_intent", None)
+            pi_id = pi if isinstance(pi, str) else getattr(pi, "id", None)
+            if pi_id:
+                stripe.PaymentIntent.modify(pi_id, description=f"Flapp {name}")
+    except Exception as e:  # noqa: BLE001
+        logger.warning("PAYMENT_LABEL_FAILED", invoice=invoice_id, err=str(e))
+
+
 @router.post("/webhook")
 async def webhook(
     request: Request, background: BackgroundTasks,
@@ -1719,6 +1741,9 @@ async def webhook(
         # After the response: Stripe wants its 2xx quickly, and a mail outage
         # must never turn into a webhook failure that Stripe then retries.
         background.add_task(notify.notify_sale, sale, f"{_base_url(request)}/app#reviews")
+        if sale.get("mode") == "subscription" and sale.get("invoice"):
+            background.add_task(_label_payment, sale["invoice"],
+                                notify.PLAN_NAMES.get(sale.get("plan") or ""))
         if sale.get("plan") == "unlock" and sale.get("analysis_client_id"):
             background.add_task(_coach_after_unlock, sale["user_id"], sale["analysis_client_id"])
         if sale.get("guest") and sale.get("plan") in REVIEW_ORDER_PLANS:
@@ -1893,6 +1918,8 @@ async def _on_checkout_completed(db: AsyncSession, obj: Any) -> dict[str, Any] |
         # The $4 report this subscription was credited with, if any: the sale
         # email says so, which is how the credit's take-up is read by hand.
         "unlock_credit_order": str(meta_all.get("unlock_credit_order") or "") or None,
+        # A subscription's first invoice: its payment gets the plan's name.
+        "invoice": str(obj.get("invoice") or "") or None,
         "sport": sport,
         "guest": is_guest(user),
         "paid_ms": _now_ms(),

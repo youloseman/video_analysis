@@ -98,6 +98,8 @@ async def test_checkout_is_full_monthly_with_the_season_paid_up_front(db, make_u
     # Already the team price: no code on top, which would discount May too.
     assert "allow_promotion_codes" not in calls and "discounts" not in calls
     assert calls["metadata"]["plan"] == "full_season" and calls["metadata"]["tier"] == "full"
+    # Named on the Stripe side, not only "Subscription creation"
+    assert calls["subscription_data"]["description"] == "Flapp Early Season Pass"
 
 
 @pytest.mark.asyncio
@@ -150,6 +152,33 @@ async def test_the_paid_checkout_puts_the_account_on_full(db, make_user):
         "metadata": {"plan": "full_season", "tier": "full"},
     })
     assert user.tier == TIER_FULL and (user.expert_credits or 0) == 0
+
+
+def test_the_owner_email_names_the_pass_not_the_tier():
+    from app.services import notify
+    subject, text, _ = notify.sale_email(
+        {"plan": "full_season", "mode": "subscription", "tier": "full", "amount_total": 3900,
+         "currency": "usd", "email": "b@x.com", "paid_ms": 1}, "u")
+    assert subject == "New sale: Early Season Pass · 39.00 USD"
+
+
+def test_the_first_payment_gets_the_plan_name_in_stripe(monkeypatch):
+    from types import SimpleNamespace as NS
+    modified = []
+    payments = NS(data=[NS(payment=NS(type="payment_intent", payment_intent="pi_1"))])
+    monkeypatch.setattr(billing.stripe.InvoicePayment, "list",
+                        lambda **kw: payments if kw["invoice"] == "in_1" else NS(data=[]))
+    monkeypatch.setattr(billing.stripe.PaymentIntent, "modify",
+                        lambda pi, **kw: modified.append((pi, kw["description"])))
+    billing._label_payment("in_1", "Early Season Pass")
+    assert modified == [("pi_1", "Flapp Early Season Pass")]
+
+
+def test_a_failed_label_never_breaks_the_sale(monkeypatch):
+    def boom(**kw):
+        raise RuntimeError("stripe down")
+    monkeypatch.setattr(billing.stripe.InvoicePayment, "list", boom)
+    billing._label_payment("in_1", "Coach monthly")   # no raise
 
 
 # --------------------------------------------------------------------------

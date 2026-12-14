@@ -263,6 +263,15 @@ def analysis_ready_email(
 # --------------------------------------------------------------------------
 REVIEW_PLANS = {"expert": "Expert Review", "notes": "Coach Notes",
                 "expert_recheck": "Expert Review (re-check)"}
+# What a subscription sale is called: in the owner's sale email and on the
+# Stripe side (subscription description, payment description), so a $39 line
+# reads "Early Season Pass", not "Subscription creation" or "full".
+PLAN_NAMES = {
+    "enthusiast_monthly": "Enthusiast monthly", "enthusiast_yearly": "Enthusiast yearly",
+    "full_monthly": "Full monthly", "full_yearly": "Full yearly",
+    "coach_monthly": "Coach monthly", "coach_yearly": "Coach yearly",
+    "full_season": "Early Season Pass",
+}
 NOTES_DUE_HOURS = 72
 
 
@@ -287,7 +296,8 @@ def sale_email(sale: dict, admin_url: str) -> tuple[str, str, str]:
              if isinstance(amount, (int, float)) else "amount unknown")
     review = REVIEW_PLANS.get(plan)
     if sale.get("mode") == "subscription":
-        what = f"Subscription: {sale.get('tier') or 'unknown tier'}"
+        what = (PLAN_NAMES.get(plan)
+                or f"Subscription: {sale.get('tier') or 'unknown tier'}")
     elif review:
         # A swim review is written from the footage alone -- say so where the
         # owner first sees the order, before the queue opens on an empty table.
