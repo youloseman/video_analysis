@@ -1,11 +1,11 @@
 ---
-subject: Your {{sport_word}} scored {{score}}. Here is how to raise it
+subject: Your {{sport_word}} scored {{score}}. {{subject_next}}
 kicker: Your first report
-preheader: Your report is ready, with the one change to make first
+preheader: Your report is ready, {{preheader_next}}
 ---
 # Your report is ready
 
-Your {{sport_word}} scored {{score}} out of 100. The report is waiting for you, with what to fix first and how.
+Your {{sport_word}} scored {{score}} out of 100. {{report_line}}
 
 {{finding_line}}
 
@@ -13,9 +13,7 @@ Your {{sport_word}} scored {{score}} out of 100. The report is waiting for you, 
 
 ## What to do next
 
-1. Read the change the report puts first and make it
-2. Ride or run with it for a week
-3. Film again from the same side and see whether the score moved
+{{steps}}
 
 {{offer_line}}
 

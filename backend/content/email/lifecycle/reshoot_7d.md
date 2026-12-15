@@ -1,15 +1,15 @@
 ---
-subject: A week on: did the change work?
+subject: {{reshoot_subject}}
 kicker: Time to film again
 preheader: Your last {{sport_word}} scored {{score}}. One clip shows whether it moved
 ---
-# Did the change work?
+# {{reshoot_title}}
 
 A week ago your {{sport_word}} scored {{score}}.
 
 {{finding_line}}
 
-If you worked on it, a second clip shows whether it moved: the new score, and which angles changed.
+{{reshoot_line}}
 
 ## Film it the same way
 

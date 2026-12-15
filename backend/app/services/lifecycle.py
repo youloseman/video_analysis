@@ -371,6 +371,55 @@ def sport_word(sport: str | None) -> str:
     return {"bike": "ride", "run": "run"}.get(sport or "", "clip")
 
 
+TOP_SCORE = 100   # nothing left to raise
+GRADE_A = 90      # an A: "Worth a look", never "Fix first" (grade-a rule, 2026-12-03)
+
+
+def band(score) -> str:
+    """Where a score sits for the letters: "top" (100), "a" (90-99) or "fix"."""
+    try:
+        n = int(score)
+    except (TypeError, ValueError):
+        return "fix"
+    return "top" if n >= TOP_SCORE else "a" if n >= GRADE_A else "fix"
+
+
+def score_lines(score) -> dict[str, str]:
+    """The lines of the report letters that depend on the score. A rider at
+    100 was told "here is how to raise it" and "what to fix first" (Nuno,
+    2026-12-14: "If it's 100 out of 100 and don't need to raise nothing")."""
+    b = band(score)
+    if b == "top":
+        return {
+            "subject_next": "Here is how to keep it",
+            "preheader_next": "with what is already right",
+            "report_line": "That is the top of the scale. The report shows what is already right, "
+                           "so you know what to keep.",
+            "steps": "1. Note what the report says is already right\n"
+                     "2. Film again after any change to the bike, the shoes or the fit\n"
+                     "3. Film again when a new training block starts and see whether the score held",
+            "reshoot_subject": "A week on: still at {score}?",
+            "reshoot_title": "Is it still {score}?",
+            "reshoot_line": "A score holds while nothing changes. A new saddle, new shoes, a fit or a hard "
+                            "block of training can move it, and a second clip shows whether it held.",
+        }
+    first = ("1. Read what the report says is left and whether it is worth a change" if b == "a"
+             else "1. Read the change the report puts first and make it")
+    return {
+        "subject_next": "Here is what is left" if b == "a" else "Here is how to raise it",
+        "preheader_next": "with what is left between you and 100" if b == "a"
+                          else "with the one change to make first",
+        "report_line": ("That is an A, close to the top. The report shows what is left between you and 100."
+                        if b == "a" else "The report is waiting for you, with what to fix first and how."),
+        "steps": f"{first}\n2. Ride or run with it for a week\n"
+                 "3. Film again from the same side and see whether the score moved",
+        "reshoot_subject": "A week on: did the change work?",
+        "reshoot_title": "Did the change work?",
+        "reshoot_line": "If you worked on it, a second clip shows whether it moved: the new score, "
+                        "and which angles changed.",
+    }
+
+
 def finding_line(row: Analysis | None) -> str:
     """One sentence naming the finding the report leads with, never its value:
     the number is what a report is for, and for a free reader it is behind the
@@ -472,7 +521,7 @@ TEMPLATES = (
 )
 
 
-def next_report_offer(name: str) -> str:
+def next_report_offer(name: str, *, top: bool = False) -> str:
     """The way on from a first free report, with what it costs and why it is
     worth it (Daria's read, 2026-12-03: the letter that says "film again" must
     say where and for how much). Only for accounts that take offers: with it
@@ -482,8 +531,10 @@ def next_report_offer(name: str) -> str:
     year = next((p.amount for p in card.prices if p.interval == "year"), None)
     year_line = (f" A single session with a bike fitter or a running coach usually costs more "
                  f"than a year of Enthusiast ({pricing.money(year)})." if year else "")
+    lead = ("Your second clip shows whether it holds." if top
+            else "Your second clip is where you see progress.")
     return (
-        f"**Your second clip is where you see progress.** Its score is free, and the full report "
+        f"**{lead}** Its score is free, and the full report "
         f"opens for {pricing.money(pricing.UNLOCK_AMOUNT)}. Enthusiast at "
         f"{pricing.headline_price('enthusiast')} a month opens every report, {tier_limit(TIER_ENTHUSIAST)[0]} "
         f"clips a month, with the overlay video and before and after for every angle."
@@ -501,6 +552,7 @@ def sample_context(name: str) -> dict[str, str]:
         "report_url": url("/app#history=sample", name),
         "what": "Coach Notes", "when": "within 72 hours",
         "offer_line": next_report_offer(name) if name == "welcome_report" else "",
+        **{k: v.format(score=78) for k, v in score_lines(78).items()},
         # the monthly letter, for a rider whose last ride came before a score change
         "subject_line": "Your last ride was scored before these changes", "period": "November and December",
         "rescore_line": ("Your last ride scored **78** on 12 November, before these changes. "
@@ -524,12 +576,16 @@ async def _report_ctx(db: AsyncSession, user: User, name: str) -> dict[str, str]
     row = await _latest_scored(db, user.id)
     if row is None:
         return None
+    lines = {k: v.format(score=row.score) for k, v in score_lines(row.score).items()}
     return {
         "sport_word": sport_word(row.sport),
         "score": str(row.score),
-        "finding_line": finding_line(row),
+        # At 100 there is no finding to lead with: "the first thing it flagged"
+        # would contradict the score.
+        "finding_line": "" if band(row.score) == "top" else finding_line(row),
         "sport_news": SPORT_NEWS.get(row.sport or "", SPORT_NEWS["bike"]),
         "report_url": url(f"/app#history={row.client_id}", name),
+        **lines,
     }
 
 
@@ -556,7 +612,8 @@ async def decide(db: AsyncSession, user: User, row: LifecycleMail) -> tuple[str,
     if kind == "welcome":
         ctx = await _report_ctx(db, user, "welcome_report")
         if ctx:
-            ctx["offer_line"] = next_report_offer("welcome_report") if newsletter.gets_offers(user) else ""
+            ctx["offer_line"] = (next_report_offer("welcome_report", top=band(ctx["score"]) == "top")
+                                 if newsletter.gets_offers(user) else "")
             return SEND, "welcome_report", ctx
         if await _has_row(db, user.id, ("fail_help",)):
             return SEND, "welcome_failed", {}

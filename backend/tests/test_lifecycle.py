@@ -207,6 +207,42 @@ async def test_the_first_report_letter_prices_the_next_step_only_for_offers(db, 
     assert "$" not in text[declined.email] and "Open my report" in text[declined.email]
 
 
+async def test_a_100_is_never_told_to_raise_it(db, person, outbox, monkeypatch):
+    """Nuno, 2026-12-14: "If its 100 out 100 and dont need to raise nothing".
+    At 100 the welcome says how to keep it, names no finding and lists no fix;
+    an A says what is left, never "fix first"."""
+    monkeypatch.setattr(L, "now_ms", lambda: NOW)
+    top, a, mid = await person(), await person(), await person()
+    for u, score in ((top, 100), (a, 94), (mid, 78)):
+        await L.on_signup(db, u)
+        await _analysis(db, u, at=NOW - 5 * 60_000, score=score)
+    await db.commit()
+    await L.tick(db, NOW + 16 * 60_000)
+    got = {m["to"]: m for m in outbox}
+    t = got[top.email]
+    assert t["subject"] == "Your ride scored 100. Here is how to keep it"
+    for bad in ("raise", "fix first", "flagged", "puts first", "progress"):
+        assert bad not in t["text"].lower(), bad
+    assert "top of the scale" in t["text"] and "whether it holds" in t["text"]
+    assert got[a.email]["subject"] == "Your ride scored 94. Here is what is left"
+    assert "fix first" not in got[a.email]["text"].lower()
+    assert "close to the top" in got[a.email]["text"]
+    assert got[mid.email]["subject"] == "Your ride scored 78. Here is how to raise it"
+    assert "what to fix first and how" in got[mid.email]["text"]
+
+
+async def test_the_week_on_letter_at_100_asks_whether_it_held(db, person, outbox):
+    user = await person()
+    await _analysis(db, user, at=NOW - 8 * DAY, score=100)
+    await L.queue(db, user.id, "reshoot_7d", now=NOW - HOUR)
+    await db.commit()
+    await L.tick(db, NOW)
+    assert [m["subject"] for m in outbox] == ["A week on: still at 100?"]
+    text = outbox[0]["text"]
+    assert "Is it still 100?" in text and "whether it held" in text
+    assert "did the change work" not in text.lower() and "If you worked on it" not in text
+
+
 async def test_a_letter_is_never_sent_twice(db, person, outbox):
     user = await person()
     assert await L.queue(db, user.id, "welcome", now=NOW) is True
