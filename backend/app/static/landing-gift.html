@@ -5,38 +5,160 @@
 <!--HEAD-->
 <title>Flapp Season Pass - a gift for a cyclist or a runner</title>
 <meta name="description" content="Four months of every Flapp feature for $39, paid once, starting the day the code is applied. Give it to a friend who rides or runs, or keep it for your own season. Nothing renews.">
+<!-- By direct link only while the design is in review (Artur 2026-12-15): at launch drop
+     this line and make getflapp.com/gift in terms.html a link again. -->
+<meta name="robots" content="noindex">
 <link rel="canonical" href="/gift">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Flapp">
 <meta property="og:title" content="Flapp Season Pass - a gift for a cyclist or a runner">
 <meta property="og:description" content="Four months of every Flapp feature for $39, paid once. Nothing renews.">
-<meta property="og:image" content="/og-image.png">
+<meta property="og:image" content="/media/gift/og.jpg">
 <meta property="og:url" content="/gift">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Flapp Season Pass - a gift for a cyclist or a runner">
 <meta name="twitter:description" content="Four months of every Flapp feature for $39, paid once. Nothing renews.">
-<meta name="twitter:image" content="/og-image.png">
+<meta name="twitter:image" content="/media/gift/og.jpg">
 <!--/HEAD-->
 <!--BODY-->
 <style>
-.gf{padding:120px 0 72px}
-.gf-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;margin-bottom:40px}
-.gf-price{margin-top:22px;font-family:var(--f-mono);font-size:14px;letter-spacing:.06em;color:var(--w2)}
-.gf-price b{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:44px;letter-spacing:-.01em;color:var(--w);margin-right:10px}
-.gf-hero .btn{margin-top:26px}
-.gf-ln{font-size:clamp(17px,1.7vw,22px);line-height:1.4;color:var(--w);max-width:32ch;margin-top:16px}
-.gf-phone{justify-self:center;max-width:320px;width:100%;height:auto;border-radius:28px}
-.gf-sec{padding:56px 0;border-top:1px solid var(--hair)}
-.gf-sec h2{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:clamp(28px,3.6vw,44px);line-height:1.05;margin-bottom:22px}
-.gf-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px}
-.gf-list li{padding-left:22px;position:relative;color:var(--w2)}
-.gf-list li::before{content:"";position:absolute;left:0;top:.62em;width:9px;height:9px;border-radius:50%;background:var(--l-good)}
-.gf-list b{color:var(--w)}
-.gf-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;counter-reset:s}
-.gf-steps li{counter-increment:s;color:var(--w2)}
-.gf-steps li::before{content:counter(s);display:block;font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:40px;color:var(--l-sky);margin-bottom:6px}
-.gf-steps b{display:block;color:var(--w);margin-bottom:4px}
-.gf-form{max-width:620px;background:var(--g2);border:1px solid var(--hair);border-radius:16px;padding:28px}
+/* /gift, 2026-12-14 v3: the landing's language (photo openers, the app's own scan),
+   Christmas on top. Scenes: Artur on his trainer and a runner, both read by
+   analyze_photo (the overlay is its own render of that very picture), and a stock
+   phone (Pexels 32233890) showing the app's real result screen. */
+.gf{position:relative;overflow-x:clip;padding:0 0 40px}
+.gf .x-off{display:none}
+.gf:not(.gf-xmas) .x-on{display:none}
+.gf:not(.gf-xmas) .x-off{display:inline}
+.gf:not(.gf-xmas) .gf-garland,.gf:not(.gf-xmas) .gf-snow{display:none}
+/* garland and snow over the opener */
+.gf-garland{position:absolute;top:84px;left:50%;width:3840px;height:44px;margin-left:-1920px;z-index:3;pointer-events:none;overflow:visible}
+.gf-garland path{stroke:rgba(255,255,255,.28);stroke-width:1.5}
+.gf-garland rect{fill:#5B6470}
+.bulb{animation:tw 2.4s ease-in-out infinite;animation-delay:var(--d,0s)}
+.b-g ellipse{fill:#3DFF6E;filter:drop-shadow(0 0 6px rgba(61,255,110,.8))}
+.b-a ellipse{fill:#FFA82E;filter:drop-shadow(0 0 6px rgba(255,168,46,.8))}
+.b-w ellipse{fill:#FFFFFF;filter:drop-shadow(0 0 6px rgba(255,255,255,.8))}
+.b-s ellipse{fill:#9DB8FF;filter:drop-shadow(0 0 6px rgba(157,184,255,.85))}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.45}}
+.gf-snow{position:absolute;inset:0 0 auto 0;height:100svh;z-index:2;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 90px 120px,#fff 50%,transparent 51%),radial-gradient(2.5px 2.5px at 160px 60px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 60px 170px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 130px 200px,#fff 50%,transparent 51%);
+  background-size:200px 220px;animation:snow 14s linear infinite;
+  -webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
+@keyframes snow{from{background-position:0 0}to{background-position:40px 220px}}
+@media (prefers-reduced-motion:reduce){.bulb,.gf-snow{animation:none}}
+/* The opener and the runner, the landing's way (Artur 2026-12-14: "on the main
+   landing the overlay appears as you scroll, much better than waiting for an
+   animation"): each is a .scene the shared engine pins and writes --p to. The
+   clean photo first, the skeleton draws on the app's refined landmarks, then
+   the app's own render of that very picture (analyze_photo, no score header)
+   comes up over it. Scratchpad xmas/gift_assets.py made the media and the SVG.
+   No .m (reduced motion, no JS): plain blocks, the render shown at rest. */
+.gx-scene{--len:1.8}
+.gx-pin{position:relative;display:grid;align-items:center;gap:clamp(24px,4vw,64px);min-height:100svh;box-sizing:border-box;padding:96px clamp(24px,5vw,80px) 32px}
+.gx-hero .gx-pin{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.gx-run{--len:1.7}
+.gx-run .gx-pin{grid-template-columns:minmax(0,1fr) auto;max-width:1240px;margin:0 auto}
+.gx-fig{position:relative;margin:0;justify-self:end;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl,14%),#000 var(--fr,100%),transparent),linear-gradient(180deg,transparent 0,#000 var(--ft,8%),#000 var(--fb,97%),transparent);
+  mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl,14%),#000 var(--fr,100%),transparent),linear-gradient(180deg,transparent 0,#000 var(--ft,8%),#000 var(--fb,97%),transparent);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+/* the fades stop short of the app's chips: on the runner the knee chip runs to her
+   right edge and the mark sits on the foot of the frame */
+.gx-runner{--fl:10%;--ft:12%;--fb:95.5%}
+.gx-hero .gx-pin{padding-right:0}
+.gx-run .gx-pin{max-width:none;padding-right:0;padding-left:max(clamp(24px,5vw,80px),calc((100vw - 1240px)/2))}
+.gx-bike{width:min(100%,calc((100svh - 110px)*1.255));aspect-ratio:1180/940}
+.gx-runner{width:min(560px,calc((100svh - 110px)*.8));aspect-ratio:4/5}
+.gx-fig>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.gx-fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:calc(1 - clamp(0,(var(--p,0) - .5)/.05,1))}
+html:not(.m) .gx-fig>svg{display:none}
+.gx-fig .hf-ov{opacity:clamp(0,(var(--p,1) - .4)/.1,1)}
+.gx-fig img.hf-ov[data-src]{visibility:hidden}
+.gx-hero .h{font-size:clamp(44px,5.6vw,92px)}
+.gx-run .h{font-size:clamp(38px,4.6vw,72px)}
+.gx-run .ln{color:var(--w2);max-width:34ch;margin-top:18px;font-size:clamp(16px,1.3vw,19px);line-height:1.5}
+/* Why a winter gift: the four months as a road (Artur 2026-12-14: "show it as a
+   process, what they pay for, the pain it solves"). On the landing's navy, the
+   stops in the brand loop's colours; the road draws and the stops arrive as it
+   scrolls in, where the browser can. The readings are one example season, said so. */
+.gx-why{padding:clamp(90px,10vw,150px) 0 clamp(80px,9vw,130px)}
+.gx-why .h{font-size:clamp(36px,4.6vw,72px);max-width:16ch}
+.gx-why .ln{color:var(--w2);max-width:44ch;margin-top:16px;font-size:clamp(16px,1.35vw,20px);line-height:1.5}
+.gx-road{position:relative;list-style:none;margin:clamp(48px,6vw,80px) 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 clamp(12px,2vw,28px)}
+.gx-road::before{content:"";position:absolute;left:0;right:0;top:27px;height:3px;border-radius:2px;
+  background:linear-gradient(90deg,var(--l-blue),#6F80F8 30%,#8B78F0 55%,#C46FA8 78%,var(--l-good));transform-origin:0 50%}
+.gx-road li{position:relative;--c:#3D7BF0}
+.gx-road li:nth-child(2){--c:#6F80F8}.gx-road li:nth-child(3){--c:#8B78F0}.gx-road li:nth-child(4){--c:#C46FA8}.gx-road li:nth-child(5){--c:var(--l-good)}
+.gx-pinr{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#152340;box-shadow:0 0 0 2px var(--c),0 0 24px color-mix(in srgb,var(--c) 45%,transparent);
+  font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:22px;color:#fff}
+.gx-pinr svg{width:24px;height:24px;fill:none;stroke:var(--l-good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gx-road i{display:block;margin-top:18px;font-family:var(--f-mono);font-style:normal;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(242,244,247,.55)}
+.gx-road b{display:block;margin-top:6px;font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:clamp(20px,1.8vw,26px);line-height:1.08;color:#fff}
+.gx-road p{margin-top:8px;font-size:15px;line-height:1.45;color:var(--w2)}
+.gx-road em{display:inline-block;margin-top:12px;padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#0F1B33;
+  font-family:var(--f-mono);font-style:normal;font-size:12px;letter-spacing:.02em;color:var(--l-sky-soft)}
+.gx-road em b{display:inline;margin:0;font-family:inherit;font-style:normal;font-weight:700;font-size:inherit;color:var(--l-good)}
+.gx-road-note{margin-top:28px;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;color:rgba(242,244,247,.5)}
+@supports (animation-timeline:view()){
+  @media(prefers-reduced-motion:no-preference){
+    .gx-road::before{animation:gx-draw linear both;animation-timeline:view();animation-range:entry 20% cover 50%}
+    .gx-road li{animation:gx-pop linear both;animation-timeline:view();animation-range:entry calc(15% + var(--i)*8%) cover calc(30% + var(--i)*8%)}
+  }
+}
+@keyframes gx-draw{from{transform:scaleX(0)}to{transform:none}}
+@keyframes gx-pop{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@media (max-width:860px){
+  .gx-road{grid-template-columns:minmax(0,1fr);gap:28px}
+  .gx-road::before{left:27px;right:auto;top:28px;bottom:40px;width:3px;height:auto;background:linear-gradient(180deg,var(--l-blue),#6F80F8 30%,#8B78F0 55%,#C46FA8 78%,var(--l-good));transform-origin:50% 0}
+  .gx-road li{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:18px}
+  .gx-road li>.gx-pinr{grid-row:1/6}
+  .gx-road i{margin-top:2px}
+  .gx-road em{justify-self:start}
+  .gx-why{padding-bottom:24px}
+  .gx-why.nv{--nb:clamp(120px,22svh,220px)}
+  @keyframes gx-draw{from{transform:scaleY(0)}to{transform:none}}
+}
+/* the price, crossed out what four months cost by the month */
+.gf-price{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin-top:28px}
+.gf-now{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:clamp(52px,5.4vw,76px);line-height:1;letter-spacing:-.02em;color:#fff}
+.gf-was{display:flex;flex-direction:column;line-height:1.15}
+.gf-was s{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:28px;color:var(--w2);text-decoration-thickness:3px;text-decoration-color:var(--l-coral)}
+.gf-was small{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;color:var(--w2)}
+.gf-save{font-family:var(--f-mono);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--l-good);border:1.5px solid var(--l-good);border-radius:999px;padding:6px 12px}
+.gf-terms{margin-top:12px;font-family:var(--f-mono);font-size:12px;letter-spacing:.05em;color:var(--w2)}
+.gf-ctas{display:flex;align-items:center;flex-wrap:wrap;gap:14px 22px;margin-top:28px}
+.gf-self{color:var(--l-sky);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* the phone band: what they open */
+.gf-phone .open-txt{padding:72px 0}
+.gf-num{list-style:none;padding:0;margin:28px 0 0;display:flex;flex-wrap:wrap;gap:18px 32px}
+.gf-num li{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;color:var(--w2)}
+.gf-num b{display:block;font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:clamp(26px,2.6vw,36px);letter-spacing:-.01em;color:#fff;margin-bottom:2px}
+/* the gift card: the opener's scene, wrapped */
+.gc{position:relative;aspect-ratio:3/2;width:100%;max-width:520px;border-radius:18px;overflow:hidden;
+  background:#10151F url(media/gift/card-1120.webp) center/cover no-repeat;
+  box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08) inset}
+.gc::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,14,22,.62) 0,rgba(10,14,22,.4) 42%,rgba(10,14,22,0) 60%)}
+.gc::after{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,#2457C5 0%,#6A5AC8 45%,#F1553F 100%)}
+.gc-top{position:absolute;z-index:2;left:24px;top:16px;display:flex;align-items:center;gap:8px;font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:20px;color:#fff}
+.gc-tile{flex:none;width:26px;height:26px;border-radius:6px;background:var(--l-navy);border:1px solid rgba(255,255,255,.18);box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.gc-tile .mark{width:18px;height:15px;color:#fff}
+.gc-foot{position:absolute;z-index:2;left:24px;right:45%;bottom:20px}
+.gc-kind{font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#F2C14E}
+.gc-big{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:clamp(22px,2.4vw,30px);line-height:1;color:#fff;margin-top:4px}
+.gc-tf{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.gc-tf span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gc-tf b{font-family:var(--f-body);font-size:13px;letter-spacing:0;text-transform:none;color:#fff;margin-left:4px}
+.gc-msg{margin-top:6px;font-size:13px;font-style:italic;color:rgba(255,255,255,.85);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* buy */
+.gf-sec{padding:clamp(48px,7vw,90px) 0;border-top:1px solid var(--hair)}
+.gx-tail #buy{border-top:0;padding-top:clamp(110px,12vw,170px)}
+.gx-tail .gf-form{background:#0F1B33}
+.gf-sec .h{font-size:clamp(34px,4.2vw,60px);margin-bottom:28px}
+.gf-buy{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:48px;align-items:start}
+.gf-preview{position:sticky;top:110px}
+.gf-pv-cap{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--w2);margin-bottom:14px}
+.gf-form{background:var(--g2);border:1px solid var(--hair);border-radius:16px;padding:28px}
 .gf-seg{display:flex;gap:8px;margin-bottom:22px}
 .gf-seg label{flex:1;text-align:center;padding:12px;border:1px solid var(--hair);border-radius:10px;cursor:pointer;font-weight:600;color:var(--w2)}
 .gf-seg input{position:absolute;opacity:0;pointer-events:none}
@@ -57,18 +179,51 @@
 .gf-err{min-height:1.4em;color:var(--l-bad);font-size:14px;margin:0 0 10px}
 .gf-go{width:100%}
 .gf-note{font-size:13px;color:var(--w2);margin-top:12px}
-.gf-done{max-width:620px;border:1px solid var(--l-good);border-radius:16px;padding:24px 28px;margin-bottom:40px}
-.gf-done-h{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:32px;margin-bottom:8px}
-.gf-faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px}
-.gf-faq h3{font-size:17px;color:var(--w);margin-bottom:4px}
-.gf-faq p{color:var(--w2);font-size:15px}
-.gf-faq a,.gf-done a{color:var(--l-sky)}
+.gf-done{border:1px solid var(--l-good);border-radius:16px;padding:20px 24px;margin:0 0 28px;background:rgba(10,12,16,.7)}
+.gf-done-h{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:28px;margin-bottom:6px}
+.gf-done a{color:var(--l-sky)}
+/* three steps */
+.gf-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;counter-reset:s}
+.gf-steps li{counter-increment:s;color:var(--w2)}
+.gf-steps li::before{content:counter(s);display:block;font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:44px;line-height:1;color:var(--l-sky);margin-bottom:10px}
+.gf-steps b{display:block;color:var(--w);font-size:18px;margin-bottom:4px}
+/* questions: closed until asked */
+.gf-faq details{border-top:1px solid var(--hair);padding:16px 0}
+.gf-faq details:last-child{border-bottom:1px solid var(--hair)}
+.gf-faq summary{cursor:pointer;font-weight:600;color:var(--w);list-style:none;display:flex;justify-content:space-between;gap:16px}
+.gf-faq summary::-webkit-details-marker{display:none}
+.gf-faq summary::after{content:"+";font-family:var(--f-mono);color:var(--w2)}
+.gf-faq details[open] summary::after{content:"-"}
+.gf-faq p{color:var(--w2);margin-top:8px;max-width:70ch}
+.gf-faq a{color:var(--l-sky)}
+@media (max-aspect-ratio:13/10){
+  .gx-pin,.gx-hero .gx-pin,.gx-run .gx-pin{grid-template-columns:minmax(0,1fr);align-content:center;gap:18px;padding:80px 16px 16px}
+  .gx-fig{justify-self:center;--fl:9%;--fr:96%}
+  .gx-hero .gx-pin,.gx-run .gx-pin{padding-left:16px;padding-right:16px}
+  .gx-bike{width:calc(100% + 32px)}
+  .gx-runner{width:min(calc(100% + 32px),calc(56svh*.8));order:2;--fl:8%;--fr:98%}
+  .gx-hero .h{font-size:clamp(38px,11vw,56px)}
+  .gx-run .h{font-size:clamp(32px,9vw,48px)}
+  .gx-run .ln{margin-top:10px}
+  .gf-price{margin-top:16px}.gf-ctas{margin-top:18px}
+  .gf-garland{top:64px}
+  .gf-phone .open-txt{padding:8px 0 56px}
+}
+@media (max-aspect-ratio:13/10) and (max-height:700px){
+  .m .gx-scene{height:auto}
+  .m .gx-pin{position:relative;height:auto}
+}
 @media (max-width:760px){
-  .gf{padding:96px 0 48px}
-  .gf-hero,.gf-list,.gf-steps,.gf-faq,.gf-two{grid-template-columns:1fr}
-  .gf-phone{display:none}
-  .gf-price{font-size:12px;letter-spacing:.02em}
+  /* the one sub-line phones do carry: it says why the gift is useful (Artur 2026-12-15) */
+  .gx-why .ln{display:block!important}
+  .gf-buy,.gf-steps,.gf-two{grid-template-columns:1fr}
+  .gf-preview{position:static;order:-1}
+  .gf-buy{gap:24px}
+  .gc-top,.gc-foot{left:18px}
   .gf-form{padding:20px}
+  .gf-num{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:14px 22px}
+  .gf-num li{font-size:11px}
+  .gf-num b{font-size:20px;white-space:nowrap}
 }
 </style>
 
@@ -96,46 +251,94 @@
   </div>
 </nav>
 
-<main id="gift" class="dk gf">
-  <div class="wrap">
-    <div class="gf-done" id="gfDone" hidden>
-      <h2 class="gf-done-h">Thank you. It's paid</h2>
-      <p id="gfDoneTxt">The code is on its way to your inbox. If it isn't there in a few minutes, check spam or write to <a href="mailto:support@getflapp.com">support@getflapp.com</a>.</p>
-    </div>
+<main id="gift" class="dk gf gf-xmas">
 
-    <section class="gf-hero" aria-label="The Season Pass">
-      <div>
-        <p class="kick">Season Pass · for a friend or for yourself</p>
-        <h1 class="h">A season of <span class="accent">better position</span></h1>
-        <p class="gf-ln">Four months of every Flapp feature, from the day the code is applied. Paid once, nothing renews. For anyone who rides or runs and has a phone</p>
-        <p class="gf-price"><b id="gfPrice">$39</b>once · 4 months of Full</p>
-        <a class="btn btn-accent" href="#buy" id="gfTop">Give the pass</a>
+  <!-- ================= OPENER: Artur on his trainer, the app reading him as you scroll ================= -->
+  <div class="scene gx-scene gx-hero" data-scene>
+    <section class="pin gx-pin" aria-label="The Season Pass">
+  <svg class="gf-garland" width="3840" height="44" aria-hidden="true"><path d="M0 14.0 L10 16.1 L20 18.0 L30 19.8 L40 21.4 L50 22.9 L60 24.2 L70 25.4 L80 26.5 L90 27.4 L100 28.2 L110 28.9 L120 29.4 L130 29.7 L140 29.9 L150 30.0 L160 29.9 L170 29.7 L180 29.4 L190 28.9 L200 28.2 L210 27.4 L220 26.5 L230 25.4 L240 24.2 L250 22.9 L260 21.4 L270 19.8 L280 18.0 L290 16.1 L300 14.0 L310 16.1 L320 18.0 L330 19.8 L340 21.4 L350 22.9 L360 24.2 L370 25.4 L380 26.5 L390 27.4 L400 28.2 L410 28.9 L420 29.4 L430 29.7 L440 29.9 L450 30.0 L460 29.9 L470 29.7 L480 29.4 L490 28.9 L500 28.2 L510 27.4 L520 26.5 L530 25.4 L540 24.2 L550 22.9 L560 21.4 L570 19.8 L580 18.0 L590 16.1 L600 14.0 L610 16.1 L620 18.0 L630 19.8 L640 21.4 L650 22.9 L660 24.2 L670 25.4 L680 26.5 L690 27.4 L700 28.2 L710 28.9 L720 29.4 L730 29.7 L740 29.9 L750 30.0 L760 29.9 L770 29.7 L780 29.4 L790 28.9 L800 28.2 L810 27.4 L820 26.5 L830 25.4 L840 24.2 L850 22.9 L860 21.4 L870 19.8 L880 18.0 L890 16.1 L900 14.0 L910 16.1 L920 18.0 L930 19.8 L940 21.4 L950 22.9 L960 24.2 L970 25.4 L980 26.5 L990 27.4 L1000 28.2 L1010 28.9 L1020 29.4 L1030 29.7 L1040 29.9 L1050 30.0 L1060 29.9 L1070 29.7 L1080 29.4 L1090 28.9 L1100 28.2 L1110 27.4 L1120 26.5 L1130 25.4 L1140 24.2 L1150 22.9 L1160 21.4 L1170 19.8 L1180 18.0 L1190 16.1 L1200 14.0 L1210 16.1 L1220 18.0 L1230 19.8 L1240 21.4 L1250 22.9 L1260 24.2 L1270 25.4 L1280 26.5 L1290 27.4 L1300 28.2 L1310 28.9 L1320 29.4 L1330 29.7 L1340 29.9 L1350 30.0 L1360 29.9 L1370 29.7 L1380 29.4 L1390 28.9 L1400 28.2 L1410 27.4 L1420 26.5 L1430 25.4 L1440 24.2 L1450 22.9 L1460 21.4 L1470 19.8 L1480 18.0 L1490 16.1 L1500 14.0 L1510 16.1 L1520 18.0 L1530 19.8 L1540 21.4 L1550 22.9 L1560 24.2 L1570 25.4 L1580 26.5 L1590 27.4 L1600 28.2 L1610 28.9 L1620 29.4 L1630 29.7 L1640 29.9 L1650 30.0 L1660 29.9 L1670 29.7 L1680 29.4 L1690 28.9 L1700 28.2 L1710 27.4 L1720 26.5 L1730 25.4 L1740 24.2 L1750 22.9 L1760 21.4 L1770 19.8 L1780 18.0 L1790 16.1 L1800 14.0 L1810 16.1 L1820 18.0 L1830 19.8 L1840 21.4 L1850 22.9 L1860 24.2 L1870 25.4 L1880 26.5 L1890 27.4 L1900 28.2 L1910 28.9 L1920 29.4 L1930 29.7 L1940 29.9 L1950 30.0 L1960 29.9 L1970 29.7 L1980 29.4 L1990 28.9 L2000 28.2 L2010 27.4 L2020 26.5 L2030 25.4 L2040 24.2 L2050 22.9 L2060 21.4 L2070 19.8 L2080 18.0 L2090 16.1 L2100 14.0 L2110 16.1 L2120 18.0 L2130 19.8 L2140 21.4 L2150 22.9 L2160 24.2 L2170 25.4 L2180 26.5 L2190 27.4 L2200 28.2 L2210 28.9 L2220 29.4 L2230 29.7 L2240 29.9 L2250 30.0 L2260 29.9 L2270 29.7 L2280 29.4 L2290 28.9 L2300 28.2 L2310 27.4 L2320 26.5 L2330 25.4 L2340 24.2 L2350 22.9 L2360 21.4 L2370 19.8 L2380 18.0 L2390 16.1 L2400 14.0 L2410 16.1 L2420 18.0 L2430 19.8 L2440 21.4 L2450 22.9 L2460 24.2 L2470 25.4 L2480 26.5 L2490 27.4 L2500 28.2 L2510 28.9 L2520 29.4 L2530 29.7 L2540 29.9 L2550 30.0 L2560 29.9 L2570 29.7 L2580 29.4 L2590 28.9 L2600 28.2 L2610 27.4 L2620 26.5 L2630 25.4 L2640 24.2 L2650 22.9 L2660 21.4 L2670 19.8 L2680 18.0 L2690 16.1 L2700 14.0 L2710 16.1 L2720 18.0 L2730 19.8 L2740 21.4 L2750 22.9 L2760 24.2 L2770 25.4 L2780 26.5 L2790 27.4 L2800 28.2 L2810 28.9 L2820 29.4 L2830 29.7 L2840 29.9 L2850 30.0 L2860 29.9 L2870 29.7 L2880 29.4 L2890 28.9 L2900 28.2 L2910 27.4 L2920 26.5 L2930 25.4 L2940 24.2 L2950 22.9 L2960 21.4 L2970 19.8 L2980 18.0 L2990 16.1 L3000 14.0 L3010 16.1 L3020 18.0 L3030 19.8 L3040 21.4 L3050 22.9 L3060 24.2 L3070 25.4 L3080 26.5 L3090 27.4 L3100 28.2 L3110 28.9 L3120 29.4 L3130 29.7 L3140 29.9 L3150 30.0 L3160 29.9 L3170 29.7 L3180 29.4 L3190 28.9 L3200 28.2 L3210 27.4 L3220 26.5 L3230 25.4 L3240 24.2 L3250 22.9 L3260 21.4 L3270 19.8 L3280 18.0 L3290 16.1 L3300 14.0 L3310 16.1 L3320 18.0 L3330 19.8 L3340 21.4 L3350 22.9 L3360 24.2 L3370 25.4 L3380 26.5 L3390 27.4 L3400 28.2 L3410 28.9 L3420 29.4 L3430 29.7 L3440 29.9 L3450 30.0 L3460 29.9 L3470 29.7 L3480 29.4 L3490 28.9 L3500 28.2 L3510 27.4 L3520 26.5 L3530 25.4 L3540 24.2 L3550 22.9 L3560 21.4 L3570 19.8 L3580 18.0 L3590 16.1 L3600 14.0 L3610 16.1 L3620 18.0 L3630 19.8 L3640 21.4 L3650 22.9 L3660 24.2 L3670 25.4 L3680 26.5 L3690 27.4 L3700 28.2 L3710 28.9 L3720 29.4 L3730 29.7 L3740 29.9 L3750 30.0 L3760 29.9 L3770 29.7 L3780 29.4 L3790 28.9 L3800 28.2 L3810 27.4 L3820 26.5 L3830 25.4 L3840 24.2" fill="none"/><g class="bulb b-g" style="--d:0.00s" transform="translate(37 22.4)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-a" style="--d:0.37s" transform="translate(112 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-w" style="--d:0.74s" transform="translate(187 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-s" style="--d:1.11s" transform="translate(262 22.6)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-g" style="--d:1.48s" transform="translate(337 22.4)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-a" style="--d:1.85s" transform="translate(412 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-w" style="--d:0.22s" transform="translate(487 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-s" style="--d:0.59s" transform="translate(562 22.6)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-g" style="--d:0.96s" transform="translate(637 22.4)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-a" style="--d:1.33s" transform="translate(712 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-w" style="--d:1.70s" transform="translate(787 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-s" style="--d:0.07s" transform="translate(862 22.6)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-g" style="--d:0.44s" transform="translate(937 22.4)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-a" style="--d:0.81s" transform="translate(1012 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-w" style="--d:1.18s" transform="translate(1087 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-s" style="--d:1.55s" transform="translate(1162 22.6)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-g" style="--d:1.92s" transform="translate(1237 22.4)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-a" style="--d:0.29s" transform="translate(1312 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-w" style="--d:0.66s" transform="translate(1387 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-s" style="--d:1.03s" transform="translate(1462 22.6)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-g" style="--d:1.40s" transform="translate(1537 22.4)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-a" style="--d:1.77s" transform="translate(1612 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-w" style="--d:0.14s" transform="translate(1687 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-s" style="--d:0.51s" transform="translate(1762 22.6)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-g" style="--d:0.88s" transform="translate(1837 22.4)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-a" style="--d:1.25s" transform="translate(1912 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-w" style="--d:1.62s" transform="translate(1987 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-s" style="--d:1.99s" transform="translate(2062 22.6)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-g" style="--d:0.36s" transform="translate(2137 22.4)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-a" style="--d:0.73s" transform="translate(2212 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-w" style="--d:1.10s" transform="translate(2287 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-s" style="--d:1.47s" transform="translate(2362 22.6)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-g" style="--d:1.84s" transform="translate(2437 22.4)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-a" style="--d:0.21s" transform="translate(2512 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-w" style="--d:0.58s" transform="translate(2587 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-s" style="--d:0.95s" transform="translate(2662 22.6)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-g" style="--d:1.32s" transform="translate(2737 22.4)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-a" style="--d:1.69s" transform="translate(2812 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-w" style="--d:0.06s" transform="translate(2887 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-s" style="--d:0.43s" transform="translate(2962 22.6)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-g" style="--d:0.80s" transform="translate(3037 22.4)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-a" style="--d:1.17s" transform="translate(3112 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-w" style="--d:1.54s" transform="translate(3187 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-s" style="--d:1.91s" transform="translate(3262 22.6)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-g" style="--d:0.28s" transform="translate(3337 22.4)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-a" style="--d:0.65s" transform="translate(3412 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-w" style="--d:1.02s" transform="translate(3487 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-s" style="--d:1.39s" transform="translate(3562 22.6)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-g" style="--d:1.76s" transform="translate(3637 22.4)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-a" style="--d:0.13s" transform="translate(3712 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g><g class="bulb b-w" style="--d:0.50s" transform="translate(3787 30.5)"><rect x="-3" y="0" width="6" height="5" rx="1"/><ellipse cx="0" cy="12" rx="5.5" ry="8"/></g></svg>
+  <div class="gf-snow" aria-hidden="true"></div>
+      <div class="gx-txt">
+      <div class="gf-done" id="gfDone" hidden>
+        <p class="gf-done-h">Thank you, it's paid</p>
+        <p id="gfDoneTxt">The code is on its way to your inbox. Nothing there in a few minutes? Check spam or write to <a href="mailto:support@getflapp.com">support@getflapp.com</a></p>
       </div>
-      <img class="gf-phone" src="media/v3/gen-phone.webp" width="900" height="1698" loading="eager"
-           alt="A phone showing a real Flapp report: a rider on a trainer with the skeleton overlay and the score">
+      <p class="kick"><span class="x-on">Christmas gift</span><span class="x-off">Season Pass</span></p>
+      <h1 class="h"><span class="x-on">Give a season of <span class="accent">Flapp</span></span><span class="x-off">A season of <span class="accent">Flapp</span></span></h1>
+      <div class="gf-price">
+        <span class="gf-now">$39</span>
+        <span class="gf-was"><s>$52</s><small>4 months at $13</small></span>
+        <span class="gf-save">Save 25%</span>
+      </div>
+      <p class="gf-terms">4 months of Full · paid once · no sizes</p>
+      <div class="gf-ctas">
+        <a class="btn btn-accent btn-lg" href="#buy" id="gfTop">Give the pass</a>
+        <a class="gf-self" href="#buy" id="gfSelf">or keep it for yourself</a>
+      </div>
+      </div>
+      <figure class="gx-fig gx-bike">
+        <img src="media/gift/bike-raw-1180.webp" srcset="media/gift/bike-raw-720.webp 720w, media/gift/bike-raw-1180.webp 1180w" sizes="(max-aspect-ratio:13/10) 100vw, 58vw" width="1180" height="940" fetchpriority="high"
+             alt="A triathlete on a time-trial bike on an indoor trainer in a living room, a lit Christmas tree behind him">
+        <img class="hf-ov" data-src="media/gift/bike-ov-1180.webp" data-srcset="media/gift/bike-ov-720.webp 720w, media/gift/bike-ov-1180.webp 1180w" sizes="(max-aspect-ratio:13/10) 100vw, 58vw" width="1180" height="940"
+             alt="The same frame with Flapp's overlay: helmet 15 percent above the back, trunk 20 degrees, shoulder 86, hip 94, knee 138, ankle 112">
+        <svg viewBox="0 0 1000 797" aria-hidden="true"><line class="bone gl" pathLength="1" style="--a:0.060" x1="532" y1="231" x2="581" y2="248"/><line class="bone" pathLength="1" style="--a:0.060" x1="532" y1="231" x2="581" y2="248"/><line class="bone gl" pathLength="1" style="--a:0.098" x1="581" y1="248" x2="548" y2="359"/><line class="bone" pathLength="1" style="--a:0.098" x1="581" y1="248" x2="548" y2="359"/><line class="bone gl" pathLength="1" style="--a:0.135" x1="548" y1="359" x2="445" y2="342"/><line class="bone" pathLength="1" style="--a:0.135" x1="548" y1="359" x2="445" y2="342"/><line class="bone gl" pathLength="1" style="--a:0.172" x1="581" y1="248" x2="783" y2="322"/><line class="bone" pathLength="1" style="--a:0.172" x1="581" y1="248" x2="783" y2="322"/><line class="bone gl" pathLength="1" style="--a:0.210" x1="783" y1="322" x2="728" y2="512"/><line class="bone" pathLength="1" style="--a:0.210" x1="783" y1="322" x2="728" y2="512"/><line class="bone gl" pathLength="1" style="--a:0.247" x1="728" y1="512" x2="819" y2="701"/><line class="bone" pathLength="1" style="--a:0.247" x1="728" y1="512" x2="819" y2="701"/><line class="bone gl" pathLength="1" style="--a:0.285" x1="819" y1="701" x2="854" y2="717"/><line class="bone" pathLength="1" style="--a:0.285" x1="819" y1="701" x2="854" y2="717"/><line class="bone gl" pathLength="1" style="--a:0.323" x1="854" y1="717" x2="761" y2="766"/><line class="bone" pathLength="1" style="--a:0.323" x1="854" y1="717" x2="761" y2="766"/><line class="bone gl" pathLength="1" style="--a:0.360" x1="761" y1="766" x2="819" y2="701"/><line class="bone" pathLength="1" style="--a:0.360" x1="761" y1="766" x2="819" y2="701"/><circle class="jt" style="--a:0.060" cx="581" cy="248" r="7"/><circle class="jt" style="--a:0.098" cx="548" cy="359" r="7"/><circle class="jt" style="--a:0.135" cx="445" cy="342" r="7"/><circle class="jt" style="--a:0.172" cx="783" cy="322" r="7"/><circle class="jt" style="--a:0.210" cx="728" cy="512" r="7"/><circle class="jt" style="--a:0.247" cx="819" cy="701" r="7"/><circle class="jt" style="--a:0.285" cx="854" cy="717" r="7"/><circle class="jt" style="--a:0.323" cx="761" cy="766" r="7"/></svg>
+      </figure>
     </section>
+  </div>
 
-    <section class="gf-sec" aria-labelledby="gfWhat">
-      <h2 id="gfWhat">What's in the pass</h2>
-      <ul class="gf-list">
-        <li><b>Every report, every clip.</b> Up to 60 clips a month, bike and run</li>
-        <li><b>What to change first, and by how much.</b> Saddle in millimetres, cadence in steps a minute</li>
-        <li><b>Overlay video and before and after</b> for every angle, so a change shows up on the next clip</li>
-        <li><b>Ask the AI about a report,</b> hip over the crank, two setups side by side, the PDF to hand to a coach or a fitter</li>
-      </ul>
-    </section>
 
-    <section class="gf-sec" aria-labelledby="gfHow">
-      <h2 id="gfHow">How the gift works</h2>
-      <ol class="gf-steps">
-        <li><b>You pay once</b>$39, no account needed. You get the code by email straight away</li>
-        <li><b>They get a letter</b>With your note and the code, now or on Christmas morning in your time zone</li>
-        <li><b>They film one clip</b>From the side, on a trainer or a run. The four months start when they apply the code, then it simply ends</li>
+  <!-- ================= WHY WINTER: the four months as a road, on the landing's navy ================= -->
+  <section class="nv gx-why" aria-labelledby="gxWhy">
+    <div class="wrap">
+      <p class="kick">Why a winter gift</p>
+      <h2 class="h" id="gxWhy">Winter is when a position gets <span class="accent">built</span></h2>
+      <p class="ln">No races to lose and hours on the trainer: time to change one thing, film again and see it in numbers. By spring it is set, not guessed</p>
+      <ol class="gx-road">
+        <li style="--i:0"><span class="gx-pinr">1</span><i>Month 1</i><b>The first clip</b><p>A short clip from the side: the score and the one change to make first</p><em>How much, <b>in mm</b></em></li>
+        <li style="--i:1"><span class="gx-pinr">2</span><i>Month 2</i><b>Change, film again</b><p>Ride a week, film again, compare the two setups side by side</p><em>Knee <b>138°</b> in range</em></li>
+        <li style="--i:2"><span class="gx-pinr">3</span><i>Month 3</i><b>The aero position</b><p>Trunk, forearms, helmet: built on the trainer, where a change costs nothing</p><em>Trunk <b>20°</b></em></li>
+        <li style="--i:3"><span class="gx-pinr">4</span><i>Month 4</i><b>The run</b><p>Cadence, overstride and the shin at touchdown, filmed with a phone from the side</p><em>Trunk lean <b>9°</b></em></li>
+        <li style="--i:4"><span class="gx-pinr"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="5,12.5 10,17.5 19,7"/></svg></span><i>Spring</i><b>Race ready</b><p>The first race on a position that was checked, every change on video</p></li>
       </ol>
-    </section>
+      <p class="gx-road-note">An example season. The readings are from the two clips on this page</p>
+    </div>
+  </section>
 
+  <!-- ================= THE RUNNER, read the same way ================= -->
+  <div class="scene gx-scene gx-run" data-scene>
+    <section class="pin gx-pin" aria-label="For a runner">
+      <div>
+        <p class="kick">Or a runner</p>
+        <h2 class="h">For the runner who has <span class="accent">everything</span></h2>
+        <p class="ln">Cadence, the knee at contact and the shin at touchdown, from one clip filmed from the side</p>
+      </div>
+      <figure class="gx-fig gx-runner">
+        <img src="media/gift/run-raw-1000.webp" srcset="media/gift/run-raw-640.webp 640w, media/gift/run-raw-1000.webp 1000w" sizes="(max-aspect-ratio:13/10) 80vw, 460px" width="1000" height="1250" loading="lazy"
+             alt="A runner mid-stride on a snowy street lit with Christmas lights">
+        <img class="hf-ov" data-src="media/gift/run-ov-1000.webp" data-srcset="media/gift/run-ov-640.webp 640w, media/gift/run-ov-1000.webp 1000w" sizes="(max-aspect-ratio:13/10) 80vw, 460px" width="1000" height="1250"
+             alt="The same frame with Flapp's overlay: trunk lean 9 degrees, elbow 91, hip 133, knee 107, ankle 83">
+        <svg viewBox="0 0 1000 1250" aria-hidden="true"><line class="bone gl" pathLength="1" style="--a:0.060" x1="495" y1="376" x2="349" y2="465"/><line class="bone" pathLength="1" style="--a:0.060" x1="495" y1="376" x2="349" y2="465"/><line class="bone gl" pathLength="1" style="--a:0.103" x1="349" y1="465" x2="458" y2="539"/><line class="bone" pathLength="1" style="--a:0.103" x1="349" y1="465" x2="458" y2="539"/><line class="bone gl" pathLength="1" style="--a:0.146" x1="495" y1="376" x2="490" y2="686"/><line class="bone" pathLength="1" style="--a:0.146" x1="495" y1="376" x2="490" y2="686"/><line class="bone gl" pathLength="1" style="--a:0.189" x1="490" y1="686" x2="677" y2="854"/><line class="bone" pathLength="1" style="--a:0.189" x1="490" y1="686" x2="677" y2="854"/><line class="bone gl" pathLength="1" style="--a:0.231" x1="677" y1="854" x2="564" y2="1068"/><line class="bone" pathLength="1" style="--a:0.231" x1="677" y1="854" x2="564" y2="1068"/><line class="bone gl" pathLength="1" style="--a:0.274" x1="564" y1="1068" x2="512" y2="1097"/><line class="bone" pathLength="1" style="--a:0.274" x1="564" y1="1068" x2="512" y2="1097"/><line class="bone gl" pathLength="1" style="--a:0.317" x1="512" y1="1097" x2="623" y2="1172"/><line class="bone" pathLength="1" style="--a:0.317" x1="512" y1="1097" x2="623" y2="1172"/><line class="bone gl" pathLength="1" style="--a:0.360" x1="623" y1="1172" x2="564" y2="1068"/><line class="bone" pathLength="1" style="--a:0.360" x1="623" y1="1172" x2="564" y2="1068"/><circle class="jt" style="--a:0.060" cx="495" cy="376" r="7"/><circle class="jt" style="--a:0.060" cx="349" cy="465" r="7"/><circle class="jt" style="--a:0.103" cx="458" cy="539" r="7"/><circle class="jt" style="--a:0.146" cx="490" cy="686" r="7"/><circle class="jt" style="--a:0.189" cx="677" cy="854" r="7"/><circle class="jt" style="--a:0.231" cx="564" cy="1068" r="7"/><circle class="jt" style="--a:0.274" cx="512" cy="1097" r="7"/><circle class="jt" style="--a:0.317" cx="623" cy="1172" r="7"/></svg>
+      </figure>
+    </section>
+  </div>
+
+  <!-- ================= WHAT THEY OPEN: the app's real result screen ================= -->
+  <section class="open rev gf-phone" aria-label="What they open">
+    <img src="media/gift/phone-1600.webp" srcset="media/gift/phone-900.webp 900w, media/gift/phone-1600.webp 1600w" sizes="(max-aspect-ratio:13/10) 100vw, 66vw" width="1600" height="1233" loading="lazy" style="object-position:40% 45%"
+         alt="Hands holding a phone by a Christmas tree, the screen showing a Flapp report: score 100, every reading in range">
+    <div class="open-txt">
+      <p class="kick"><span class="x-on">Christmas morning</span><span class="x-off">Day one</span></p>
+      <h2 class="h">The report on <span class="accent">their</span> phone</h2>
+      <p class="ln">What to change first and by how much, on their own clip</p>
+      <ul class="gf-num"><li><b>60</b>clips a month</li><li><b>Bike + run</b>both sports</li><li><b>4 months</b>from the day it starts</li></ul>
+    </div>
+  </section>
+
+  <!-- ================= BUY, on the navy ================= -->
+  <div class="nv nv-b0 gx-tail"><div class="wrap">
     <section class="gf-sec" id="buy" aria-labelledby="gfBuy">
-      <h2 id="gfBuy">Get the pass</h2>
+      <h2 class="h" id="gfBuy">Get the pass</h2>
+      <div class="gf-buy">
       <form class="gf-form" id="gfForm" novalidate>
         <div class="gf-seg" role="radiogroup" aria-label="Who is it for">
           <label><input type="radio" name="for" value="gift" checked>For a friend</label>
@@ -159,18 +362,38 @@
         <button class="btn btn-accent gf-go" type="submit" id="gfGo">Pay $39</button>
         <p class="gf-note">Secure payment by Stripe. Prices in US dollars. The code works on getflapp.com; once applied, the iPhone app opens with Full too</p>
       </form>
-    </section>
-
-    <section class="gf-sec" aria-labelledby="gfFaq">
-      <h2 id="gfFaq">Questions</h2>
-      <div class="gf-faq">
-        <div><h3>When does it start and end?</h3><p>Four months from the day the code is applied. The code doesn't expire, so it can wait for the race season. Nothing is charged afterwards: they choose whether to carry on, at $13 a month</p></div>
-        <div><h3>Bike or run?</h3><p>Both. Road, triathlon and time-trial positions, and running form, from a side-on clip filmed with a phone</p></div>
-        <div><h3>What if they already use Flapp?</h3><p>The code works on a free account. If they already pay for a plan, they can use it after cancelling, or pass it on</p></div>
-        <div><h3>Something went wrong?</h3><p>Write to <a href="mailto:support@getflapp.com">support@getflapp.com</a> and we'll sort it out</p></div>
+      <div class="gf-preview" id="gfPreview" aria-label="What they get"><p class="gf-pv-cap">What they get</p>
+        <div class="gc" data-card role="img" aria-label="A Flapp Season Pass gift card: 4 months of Full">
+          <div class="gc-top"><span class="gc-tile"><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg></span>Flapp</div>
+          <div class="gc-foot">
+            <p class="gc-kind">Season Pass</p>
+            <p class="gc-big">4 months<br>of Full</p>
+            <p class="gc-tf"><span>To <b data-to>a rider you know</b></span><span>From <b data-from>you</b></span></p>
+            <p class="gc-msg" data-msg hidden></p>
+          </div>
+        </div>
+      </div>
       </div>
     </section>
-  </div>
+
+    <section class="gf-sec" aria-labelledby="gfHow">
+      <h2 class="h" id="gfHow">How it works</h2>
+      <ol class="gf-steps">
+        <li><b>You pay once</b>$39, the code comes to your inbox</li>
+        <li><b>They get a letter</b>Your note and the code, now or on Christmas morning</li>
+        <li><b>They start when ready</b>Four months from the day they apply it, then it simply ends</li>
+      </ol>
+    </section>
+
+    <section class="gf-sec gf-faq" aria-labelledby="gfFaq">
+      <h2 class="h" id="gfFaq">Questions</h2>
+      <details><summary>When does it start and end?</summary><p>Four months from the day the code is applied. The code doesn't expire, so it can wait for the race season. Nothing is charged afterwards: they choose whether to carry on, at $13 a month</p></details>
+      <details><summary>Bike or run?</summary><p>Both. Road, triathlon and time-trial positions, and running form, from a side-on clip filmed with a phone</p></details>
+      <details><summary>What if they already use Flapp?</summary><p>The code works on a free account. If they already pay for a plan, they can use it after cancelling, or pass it on</p></details>
+      <details><summary>Can I get a refund?</summary><p>No. The code never expires, so the pass is final once bought. See the <a href="/terms">Terms</a></p></details>
+      <details><summary>Something went wrong?</summary><p>Write to <a href="mailto:support@getflapp.com">support@getflapp.com</a> and we'll sort it out</p></details>
+    </section>
+  </div></div>
 </main>
 
 <script>
@@ -180,6 +403,24 @@
   function $id(id){ return document.getElementById(id); }
   function track(n,p){ try{ if(window.flappAnalytics) window.flappAnalytics.capture(n,p||{}); }catch(e){} }
   function forWho(){ var c=form.querySelector('input[name="for"]:checked'); return c?c.value:'gift'; }
+  // Christmas look until Boxing Day in the visitor's own time, then the season copy.
+  var main=$id('gift'), today=new Date();
+  if(today>=new Date(today.getFullYear(),11,26) || today.getMonth()<10) main.classList.remove('gf-xmas');
+  // The card beside the form fills in as they type.
+  var pv=$id('gfPreview'), card=pv.querySelector('[data-card]');
+  function fill(){
+    var me=forWho()==='me';
+    card.querySelector('[data-to]').textContent=me?'you':($id('gfToName').value.trim()||'a rider you know');
+    card.querySelector('[data-from]').textContent=me?'Flapp':($id('gfFrom').value.trim()||'you');
+    var m=card.querySelector('[data-msg]'), t=me?'':$id('gfMsg').value.trim();
+    m.textContent=t?'“'+t+'”':''; m.hidden=!t;
+    pv.querySelector('.gf-pv-cap').textContent=me?'What you get':'What they get';
+  }
+  ['gfToName','gfFrom','gfMsg'].forEach(function(id){ $id(id).addEventListener('input',fill); });
+  form.addEventListener('change',fill); fill();
+  $id('gfSelf').addEventListener('click',function(){
+    form.querySelector('input[name="for"][value="me"]').checked=true; sync(); fill();
+  });
   // Christmas morning, 8:00 in the buyer's own time zone. Gone once it has passed.
   var now=new Date(), xmas=new Date(now.getFullYear(),11,25,8,0,0);
   if(xmas<=now){ $id('gfXmasRow').hidden=true; form.querySelector('input[name="when"][value="now"]').checked=true; }
