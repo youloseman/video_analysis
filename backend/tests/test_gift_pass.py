@@ -289,3 +289,19 @@ def test_the_app_applies_a_gift_link_on_the_web_only():
     assert "/gift/redeem" in spa and "searchParams.delete('gift')" in spa
     fn = spa[spa.index("async function applyPendingGift"):]
     assert "flapp-native" in fn[:400]
+
+
+def test_a_signed_in_visitor_can_read_the_gift_page():
+    """The landing sends a stored session to /app. /gift sits on the same host
+    document, so it has to be named as an exception: on 2026-12-15 every signed-in
+    phone bounced off it, the return from Stripe included."""
+    host = (STATIC / "landing-v3.html").read_text(encoding="utf-8")
+    rule = next(line for line in host.splitlines() if "localStorage.getItem('flapp_token') &&" in line)
+    assert "location.pathname!=='/gift'" in rule
+
+
+def test_the_gift_page_preview_picture_is_an_absolute_url():
+    from app.main import _render_shell
+
+    page, _, _ = _render_shell("landing-gift.html", "/gift", "https://getflapp.com")
+    assert page.count('content="https://getflapp.com/media/gift/og.jpg"') == 2

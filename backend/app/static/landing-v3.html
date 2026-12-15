@@ -22,7 +22,7 @@
     if(/^#(job=|login|signup|progress|history|home|whatsnew)/.test(h)){
       location.replace('/app'+h); return;
     }
-    if(localStorage.getItem('flapp_token') && location.search.indexOf('stay=1')<0 && location.pathname!=='/v3' && location.pathname!=='/coach'){
+    if(localStorage.getItem('flapp_token') && location.search.indexOf('stay=1')<0 && location.pathname!=='/v3' && location.pathname!=='/coach' && location.pathname!=='/gift'){
       location.replace('/app');
     }
   }catch(e){}

@@ -1663,7 +1663,8 @@ def _render_shell(
         html_doc = html_doc.replace(
             "__BUILD__", hashlib.sha256(html_doc.encode("utf-8")).hexdigest()[:12],
         )
-    html_doc = html_doc.replace('content="/og-image.png"', f'content="{origin}/og-image.png"')
+    for card in ("/og-image.png", "/media/gift/og.jpg"):
+        html_doc = html_doc.replace(f'content="{card}"', f'content="{origin}{card}"')
     html_doc = html_doc.replace(
         f'property="og:url" content="{canonical_path}"',
         f'property="og:url" content="{origin}{canonical_path}"',
