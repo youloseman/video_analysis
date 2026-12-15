@@ -105,19 +105,27 @@ async def grant_tier(
         logger.info("TIER_GRANT_SKIPPED_ADMIN", email=email)
         return user
 
-    # Somebody paying through Stripe goes back to what they pay for. Read only
-    # when no grant is running: a grant over a grant keeps the original answer.
-    if user.tier_until is None:
-        paying = user.subscription_status in ("active", "trialing", "past_due")
-        user.tier_after_grant = user.tier if paying and user.tier != TIER_STARTER else None
-    user.tier = tier
-    user.tier_until = _now() + timedelta(days=days)
+    apply_grant(user, tier, _now() + timedelta(days=days))
     await db.commit()
     logger.info(
         "TIER_GRANTED", user_id=user.id, tier=tier, days=days,
         until=user.tier_until.isoformat(),
     )
     return user
+
+
+def apply_grant(user: User, tier: str, until: datetime) -> None:
+    """Put ``user`` on ``tier`` until ``until``; the caller commits.
+
+    Also the way a Season Pass gift lands (services/gift_pass): Full to a
+    fixed date rather than for a number of days."""
+    # Somebody paying through Stripe goes back to what they pay for. Read only
+    # when no grant is running: a grant over a grant keeps the original answer.
+    if user.tier_until is None:
+        paying = user.subscription_status in ("active", "trialing", "past_due")
+        user.tier_after_grant = user.tier if paying and user.tier != TIER_STARTER else None
+    user.tier = tier
+    user.tier_until = until
 
 
 async def expire_tier_grants(db: AsyncSession, now: datetime | None = None) -> int:
@@ -214,6 +222,17 @@ async def grant_sweeper_loop() -> None:
                         logger.info("LIFECYCLE_SWEEP", **done)
                 except Exception as e:  # noqa: BLE001
                     logger.warning("LIFECYCLE_SWEEP_FAILED", err=str(e))
+            # Gift letters dated for later (services/gift_pass): their own
+            # session and their own failure, like the lifecycle letters.
+            try:
+                from app.services import gift_pass
+
+                async with SessionLocal() as db:
+                    gifts = await gift_pass.send_due(db)
+                if gifts:
+                    logger.info("GIFT_LETTERS_SENT", sent=gifts)
+            except Exception as e:  # noqa: BLE001
+                logger.warning("GIFT_LETTERS_FAILED", err=str(e))
             if n:
                 logger.info("TIER_GRANTS_SWEPT", expired=n)
             if mailed:

@@ -179,6 +179,9 @@ class Settings:
     season_codes: str = ""
     season_until: str = "2027-04-30"
     season_sale_until: str = "2027-02-15"
+    # The Season Pass sold as a gift (services/gift_pass): one payment, four
+    # months of Full from the day the code is applied. On sale until this day.
+    gift_sale_until: str = "2027-02-15"
 
     # Expert Reviews accepted per rolling week. The deliverable is ~40 minutes
     # of one person's attention, so this is the only product here whose supply
@@ -423,6 +426,7 @@ def _load_settings() -> Settings:
         season_codes=os.environ.get("SEASON_CODES") or "",
         season_until=os.environ.get("SEASON_UNTIL") or Settings.season_until,
         season_sale_until=os.environ.get("SEASON_SALE_UNTIL") or Settings.season_sale_until,
+        gift_sale_until=os.environ.get("GIFT_SALE_UNTIL") or Settings.gift_sale_until,
         unlock_credit_window_days=_int_env(
             "UNLOCK_CREDIT_WINDOW_DAYS", Settings.unlock_credit_window_days,
         ),

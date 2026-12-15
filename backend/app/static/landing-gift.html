@@ -1,0 +1,274 @@
+<!-- /gift: the Season Pass, for a friend or for yourself (services/gift_pass.py).
+     Not a whole document: main.py serves it inside landing-v3.html (HEAD and
+     BODY swapped), so styles and scripts stay the landing's. The ad pixel is
+     allowed here: this is the page the ads point at. -->
+<!--HEAD-->
+<title>Flapp Season Pass - a gift for a cyclist or a runner</title>
+<meta name="description" content="Four months of every Flapp feature for $39, paid once, starting the day the code is applied. Give it to a friend who rides or runs, or keep it for your own season. Nothing renews.">
+<link rel="canonical" href="/gift">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Flapp">
+<meta property="og:title" content="Flapp Season Pass - a gift for a cyclist or a runner">
+<meta property="og:description" content="Four months of every Flapp feature for $39, paid once. Nothing renews.">
+<meta property="og:image" content="/og-image.png">
+<meta property="og:url" content="/gift">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Flapp Season Pass - a gift for a cyclist or a runner">
+<meta name="twitter:description" content="Four months of every Flapp feature for $39, paid once. Nothing renews.">
+<meta name="twitter:image" content="/og-image.png">
+<!--/HEAD-->
+<!--BODY-->
+<style>
+.gf{padding:120px 0 72px}
+.gf-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;margin-bottom:40px}
+.gf-price{margin-top:22px;font-family:var(--f-mono);font-size:14px;letter-spacing:.06em;color:var(--w2)}
+.gf-price b{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:44px;letter-spacing:-.01em;color:var(--w);margin-right:10px}
+.gf-hero .btn{margin-top:26px}
+.gf-ln{font-size:clamp(17px,1.7vw,22px);line-height:1.4;color:var(--w);max-width:32ch;margin-top:16px}
+.gf-phone{justify-self:center;max-width:320px;width:100%;height:auto;border-radius:28px}
+.gf-sec{padding:56px 0;border-top:1px solid var(--hair)}
+.gf-sec h2{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:clamp(28px,3.6vw,44px);line-height:1.05;margin-bottom:22px}
+.gf-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px}
+.gf-list li{padding-left:22px;position:relative;color:var(--w2)}
+.gf-list li::before{content:"";position:absolute;left:0;top:.62em;width:9px;height:9px;border-radius:50%;background:var(--l-good)}
+.gf-list b{color:var(--w)}
+.gf-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;counter-reset:s}
+.gf-steps li{counter-increment:s;color:var(--w2)}
+.gf-steps li::before{content:counter(s);display:block;font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:40px;color:var(--l-sky);margin-bottom:6px}
+.gf-steps b{display:block;color:var(--w);margin-bottom:4px}
+.gf-form{max-width:620px;background:var(--g2);border:1px solid var(--hair);border-radius:16px;padding:28px}
+.gf-seg{display:flex;gap:8px;margin-bottom:22px}
+.gf-seg label{flex:1;text-align:center;padding:12px;border:1px solid var(--hair);border-radius:10px;cursor:pointer;font-weight:600;color:var(--w2)}
+.gf-seg input{position:absolute;opacity:0;pointer-events:none}
+.gf-seg label:has(input:checked){border-color:var(--l-sky);color:var(--w);background:rgba(157,184,255,.1)}
+.gf-seg label:has(input:focus-visible){outline:2px solid var(--l-sky);outline-offset:2px}
+.gf-f{display:block;margin-bottom:16px}
+.gf-f span{display:block;font-size:14px;font-weight:600;color:var(--w);margin-bottom:6px}
+.gf-f small{font-weight:400;color:var(--w2)}
+.gf-f input,.gf-f textarea{width:100%;font:inherit;font-size:16px;color:var(--w);background:var(--g);border:1px solid var(--hair);border-radius:8px;padding:11px 12px}
+.gf-f input:focus,.gf-f textarea:focus{outline:2px solid var(--l-sky);outline-offset:1px}
+.gf-f textarea{min-height:92px;resize:vertical}
+.gf-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gf-when{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.gf-when label{display:flex;gap:10px;align-items:center;color:var(--w2);cursor:pointer}
+.gf-check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--w2);margin:6px 0 18px}
+.gf-check input{margin-top:4px}
+.gf-check a{color:var(--l-sky)}
+.gf-err{min-height:1.4em;color:var(--l-bad);font-size:14px;margin:0 0 10px}
+.gf-go{width:100%}
+.gf-note{font-size:13px;color:var(--w2);margin-top:12px}
+.gf-done{max-width:620px;border:1px solid var(--l-good);border-radius:16px;padding:24px 28px;margin-bottom:40px}
+.gf-done-h{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:32px;margin-bottom:8px}
+.gf-faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px}
+.gf-faq h3{font-size:17px;color:var(--w);margin-bottom:4px}
+.gf-faq p{color:var(--w2);font-size:15px}
+.gf-faq a,.gf-done a{color:var(--l-sky)}
+@media (max-width:760px){
+  .gf{padding:96px 0 48px}
+  .gf-hero,.gf-list,.gf-steps,.gf-faq,.gf-two{grid-template-columns:1fr}
+  .gf-phone{display:none}
+  .gf-price{font-size:12px;letter-spacing:.02em}
+  .gf-form{padding:20px}
+}
+</style>
+
+<!-- ================= NAV ================= -->
+<nav class="nav" id="nav" aria-label="Main">
+  <div class="nav-inner">
+    <a class="wordmark" href="/"><span class="wm-tile"><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg></span>Flapp</a>
+    <div class="nav-links">
+      <a href="/run">Running</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/coach" class="nav-coach">For coaches<b class="nav-new">New</b></a>
+      <a href="/academy">Academy</a>
+    </div>
+    <div class="nav-cta">
+      <a class="login" id="navLogin" href="/app#login">Log in</a>
+      <button class="nav-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navMenu">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="b1" d="M3 6h14"/><path class="b2" d="M3 10h14"/><path class="b3" d="M3 14h14"/></svg>
+      </button>
+      <a class="btn btn-accent" id="navGo" href="#buy">Get the pass</a>
+    </div>
+  </div>
+  <div class="nav-menu" id="navMenu" hidden>
+    <a href="/run">Running</a><a href="/how-it-works">How it works</a><a href="/#pricing">Pricing</a><a href="/coach" class="nav-coach">For coaches<b class="nav-new">New</b></a><a href="/academy">Academy</a><a href="/app#login">Log in</a>
+  </div>
+</nav>
+
+<main id="gift" class="dk gf">
+  <div class="wrap">
+    <div class="gf-done" id="gfDone" hidden>
+      <h2 class="gf-done-h">Thank you. It's paid</h2>
+      <p id="gfDoneTxt">The code is on its way to your inbox. If it isn't there in a few minutes, check spam or write to <a href="mailto:support@getflapp.com">support@getflapp.com</a>.</p>
+    </div>
+
+    <section class="gf-hero" aria-label="The Season Pass">
+      <div>
+        <p class="kick">Season Pass · for a friend or for yourself</p>
+        <h1 class="h">A season of <span class="accent">better position</span></h1>
+        <p class="gf-ln">Four months of every Flapp feature, from the day the code is applied. Paid once, nothing renews. For anyone who rides or runs and has a phone</p>
+        <p class="gf-price"><b id="gfPrice">$39</b>once · 4 months of Full</p>
+        <a class="btn btn-accent" href="#buy" id="gfTop">Give the pass</a>
+      </div>
+      <img class="gf-phone" src="media/v3/gen-phone.webp" width="900" height="1698" loading="eager"
+           alt="A phone showing a real Flapp report: a rider on a trainer with the skeleton overlay and the score">
+    </section>
+
+    <section class="gf-sec" aria-labelledby="gfWhat">
+      <h2 id="gfWhat">What's in the pass</h2>
+      <ul class="gf-list">
+        <li><b>Every report, every clip.</b> Up to 60 clips a month, bike and run</li>
+        <li><b>What to change first, and by how much.</b> Saddle in millimetres, cadence in steps a minute</li>
+        <li><b>Overlay video and before and after</b> for every angle, so a change shows up on the next clip</li>
+        <li><b>Ask the AI about a report,</b> hip over the crank, two setups side by side, the PDF to hand to a coach or a fitter</li>
+      </ul>
+    </section>
+
+    <section class="gf-sec" aria-labelledby="gfHow">
+      <h2 id="gfHow">How the gift works</h2>
+      <ol class="gf-steps">
+        <li><b>You pay once</b>$39, no account needed. You get the code by email straight away</li>
+        <li><b>They get a letter</b>With your note and the code, now or on Christmas morning in your time zone</li>
+        <li><b>They film one clip</b>From the side, on a trainer or a run. The four months start when they apply the code, then it simply ends</li>
+      </ol>
+    </section>
+
+    <section class="gf-sec" id="buy" aria-labelledby="gfBuy">
+      <h2 id="gfBuy">Get the pass</h2>
+      <form class="gf-form" id="gfForm" novalidate>
+        <div class="gf-seg" role="radiogroup" aria-label="Who is it for">
+          <label><input type="radio" name="for" value="gift" checked>For a friend</label>
+          <label><input type="radio" name="for" value="me">For me</label>
+        </div>
+        <div data-only="gift">
+          <div class="gf-two">
+            <label class="gf-f"><span>Their email</span><input type="email" id="gfTo" autocomplete="off" maxlength="320"></label>
+            <label class="gf-f"><span>Their name <small>optional</small></span><input type="text" id="gfToName" maxlength="60"></label>
+          </div>
+          <label class="gf-f"><span>From</span><input type="text" id="gfFrom" maxlength="60" placeholder="Your name, as they know you"></label>
+          <label class="gf-f"><span>A note <small>optional, up to 300 characters</small></span><textarea id="gfMsg" maxlength="300" placeholder="Merry Christmas. Let's see that saddle height"></textarea></label>
+          <div class="gf-when" role="radiogroup" aria-label="When it arrives">
+            <label id="gfXmasRow"><input type="radio" name="when" value="xmas" checked>On Christmas morning, 8:00 your time</label>
+            <label><input type="radio" name="when" value="now">Right away</label>
+          </div>
+        </div>
+        <label class="gf-f"><span>Your email <small>the code and the receipt go here</small></span><input type="email" id="gfEmail" autocomplete="email" maxlength="320"></label>
+        <label class="gf-check"><input type="checkbox" id="gfTerms"><span>I agree to the <a href="/terms">Terms</a> and the <a href="/privacy">Privacy Policy</a></span></label>
+        <p class="gf-err" id="gfErr" role="alert"></p>
+        <button class="btn btn-accent gf-go" type="submit" id="gfGo">Pay $39</button>
+        <p class="gf-note">Secure payment by Stripe. Prices in US dollars. The code works on getflapp.com; once applied, the iPhone app opens with Full too</p>
+      </form>
+    </section>
+
+    <section class="gf-sec" aria-labelledby="gfFaq">
+      <h2 id="gfFaq">Questions</h2>
+      <div class="gf-faq">
+        <div><h3>When does it start and end?</h3><p>Four months from the day the code is applied. The code doesn't expire, so it can wait for the race season. Nothing is charged afterwards: they choose whether to carry on, at $13 a month</p></div>
+        <div><h3>Bike or run?</h3><p>Both. Road, triathlon and time-trial positions, and running form, from a side-on clip filmed with a phone</p></div>
+        <div><h3>What if they already use Flapp?</h3><p>The code works on a free account. If they already pay for a plan, they can use it after cancelling, or pass it on</p></div>
+        <div><h3>Something went wrong?</h3><p>Write to <a href="mailto:support@getflapp.com">support@getflapp.com</a> and we'll sort it out</p></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+/* The Season Pass gift form (services/gift_pass.py, api/gift.py). */
+(function(){
+  var form=document.getElementById('gfForm'); if(!form) return;
+  function $id(id){ return document.getElementById(id); }
+  function track(n,p){ try{ if(window.flappAnalytics) window.flappAnalytics.capture(n,p||{}); }catch(e){} }
+  function forWho(){ var c=form.querySelector('input[name="for"]:checked'); return c?c.value:'gift'; }
+  // Christmas morning, 8:00 in the buyer's own time zone. Gone once it has passed.
+  var now=new Date(), xmas=new Date(now.getFullYear(),11,25,8,0,0);
+  if(xmas<=now){ $id('gfXmasRow').hidden=true; form.querySelector('input[name="when"][value="now"]').checked=true; }
+  function sync(){
+    var who=forWho();
+    [].forEach.call(form.querySelectorAll('[data-only]'),function(f){ f.hidden=f.getAttribute('data-only')!==who; });
+    $id('gfGo').textContent=who==='gift'?'Pay $39 and send the gift':'Pay $39';
+  }
+  form.addEventListener('change',sync); sync();
+  fetch('/gift/offer').then(function(r){ return r.json(); }).then(function(o){
+    if(!o.on_sale){ $id('gfGo').disabled=true; $id('gfErr').textContent='The Season Pass is not on sale right now.'; }
+  }).catch(function(){});
+  var q=new URLSearchParams(location.search);
+  if(q.get('paid')){
+    $id('gfDone').hidden=false; track('gift_checkout_returned',{});
+    $id('gfDone').scrollIntoView();
+  }
+  if(q.get('cancelled')) track('gift_checkout_cancelled',{});
+  [].forEach.call(document.querySelectorAll('a[href="#buy"]'),function(a){
+    a.addEventListener('click',function(){ track('gift_cta_clicked',{from:a.id||''}); });
+  });
+  var EMAIL=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var err=$id('gfErr'), go=$id('gfGo'), who=forWho(); err.textContent='';
+    var email=$id('gfEmail').value.trim(), to=$id('gfTo').value.trim();
+    if(who==='gift'&&!EMAIL.test(to)){ err.textContent='Enter their email address.'; return; }
+    if(who==='gift'&&!$id('gfFrom').value.trim()){ err.textContent='Say who it is from, so they know.'; return; }
+    if(!EMAIL.test(email)){ err.textContent='Enter your email address.'; return; }
+    if(!$id('gfTerms').checked){ err.textContent='Please agree to the Terms and the Privacy Policy.'; return; }
+    var when=form.querySelector('input[name="when"]:checked'), ph='';
+    try{ ph=(window.posthog&&window.posthog.get_distinct_id&&window.posthog.get_distinct_id())||''; }catch(x){}
+    var body={buyer_email:email, accept_terms:true, ph:ph};
+    ['utm_source','utm_campaign','utm_content'].forEach(function(k){ var v=q.get(k); if(v) body[k]=v; });
+    if(who==='gift'){
+      body.recipient_email=to; body.recipient_name=$id('gfToName').value.trim();
+      body.from_name=$id('gfFrom').value.trim(); body.message=$id('gfMsg').value.trim();
+      if(when&&when.value==='xmas'&&!$id('gfXmasRow').hidden) body.send_at_ms=xmas.getTime();
+    }
+    go.disabled=true;
+    track('gift_checkout_started',{for:who, when:who==='gift'&&when?when.value:null});
+    fetch('/gift/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
+      .then(function(x){
+        if(x.ok&&x.j.url){ location.href=x.j.url; return; }
+        go.disabled=false;
+        var d=x.j&&x.j.detail; err.textContent=typeof d==='string'?d:(d&&d[0]&&d[0].msg)||'Something went wrong. Please try again in a minute.';
+      })
+      .catch(function(){ go.disabled=false; err.textContent='The connection dropped. Please try again.'; });
+  });
+})();
+</script>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="wordmark" href="/"><span class="wm-tile"><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg></span>Flapp</a>
+        <p class="foot-tag">Side-view running &amp; cycling form analysis. Film it, measure it, fix it</p>
+        <a class="foot-mail" href="mailto:support@getflapp.com">support@getflapp.com</a>
+      </div>
+      <div class="foot-col">
+        <h4>Product</h4>
+        <a href="/examples">Sample reports</a>
+        <a href="/how-it-works">How it works</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/run">Running</a>
+        <a href="/coach">For coaches</a>
+        <a href="/app">Open the app</a>
+      </div>
+      <div class="foot-col">
+        <h4>Learn</h4>
+        <a href="/academy">Academy</a>
+        <a href="/changelog">What's new</a>
+      </div>
+      <div class="foot-col">
+        <h4>Legal</h4>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <!--ADPIXEL:ON--><a href="/privacy#ads" data-ad-settings>Ad settings</a><!--/ADPIXEL:ON-->
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© 2026 Flapp by Clariva. All rights reserved</span>
+      <span class="mono">MADE IN VANCOUVER · TESTED ON REAL LEGS</span>
+    </div>
+  </div>
+  <div class="foot-mega" aria-hidden="true">Flapp</div>
+</footer>
+
+<!--/BODY-->

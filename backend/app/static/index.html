@@ -14501,7 +14501,7 @@ async function submitAuth(e){
     // same first screen a returning coach gets; anyone with a clip in stays.
     loadSignedIn().then(()=>{ if(hasCoachPlan() && document.body.dataset.state==='upload' && !state.file) openDashboard(); });
     if(mode==='register'){ const pc=($('#authPromo').value||'').trim(); if(pc) promoRemember(pc); }
-    applyPendingPromo();
+    applyPendingPromo(); applyPendingGift();
     if(mode==='reset') toast('Password updated. You\'re logged in.');
     // Someone who hit "Analyze" before signing up gets their run started now,
     // with the file they already chose (see the #analyze handler).
@@ -14570,6 +14570,27 @@ function promoPending(){ try{ return localStorage.getItem(PROMO_KEY)||''; }catch
 function promoForget(){ try{ localStorage.removeItem(PROMO_KEY); }catch(e){} }
 (function(){ try{ const q=new URLSearchParams(location.search).get('promo'); if(q){ promoRemember(q);
   const u=new URL(location.href); u.searchParams.delete('promo'); history.replaceState(null,'',u.pathname+u.search+u.hash); } }catch(e){} })();
+/* A Season Pass gift (services/gift_pass.py): /app?gift=CODE is remembered
+   like a promo link and applied once the visitor is signed in. Web only: an
+   iPhone app may not unlock features with a code bought outside the store. */
+const GIFT_KEY='flapp-gift';
+function giftPending(){ try{ return localStorage.getItem(GIFT_KEY)||''; }catch(e){ return ''; } }
+function giftForget(){ try{ localStorage.removeItem(GIFT_KEY); }catch(e){} }
+(function(){ try{ const q=new URLSearchParams(location.search).get('gift'); if(q){ localStorage.setItem(GIFT_KEY, String(q).trim().toUpperCase());
+  const u=new URL(location.href); u.searchParams.delete('gift'); history.replaceState(null,'',u.pathname+u.search+u.hash); track('gift_link_opened',{}); } }catch(e){} })();
+async function applyPendingGift(){
+  const code=giftPending(); if(!code||!auth||document.documentElement.classList.contains('flapp-native')) return;
+  try{
+    const r=await fetch('/gift/redeem',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({code})});
+    const j=await r.json().catch(()=>({}));
+    giftForget(); giftInfo=null; renderPromoBanner();
+    if(!r.ok){ toast(j.detail||'That gift code could not be used.',{duration:8000}); return; }
+    await refreshAuth(); renderPricing();
+    track('gift_applied',{already:!!j.already});
+    toast(`Season Pass on: Full until ${seasonDay(j.until)}, ${new Date(j.until+'T12:00:00').getFullYear()}. Film a clip and see what to change first.`,{duration:8000});
+  }catch(e){ /* keep it for the next load */ }
+}
+let giftInfo=null;
 async function applyPendingPromo(){
   const code=promoPending(); if(!code||!auth) return;
   try{
@@ -14599,6 +14620,18 @@ function seasonTerms(s){
 }
 async function renderPromoBanner(){
   const el=$('#promoBanner'); if(!el) return;
+  const gift=giftPending();
+  if(gift&&!auth&&!document.documentElement.classList.contains('flapp-native')){
+    if(!giftInfo||giftInfo.code!==gift){
+      try{ const r=await fetch('/gift/code/'+encodeURIComponent(gift)); const j=await r.json().catch(()=>({}));
+        giftInfo=r.ok?j:{code:gift,error:j.detail||'That gift code could not be used.'}; }catch(e){ return; }
+    }
+    if(giftInfo.error){ giftForget(); el.innerHTML=`<div class="banner warn u-mt-0 u-mb-4"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>${esc(giftInfo.error)}</span></div>`; }
+    else el.innerHTML=`<div class="banner ok season-offer u-mt-0 u-mb-4 u-items-center u-wrap"><svg class="ic u-mt-0" aria-hidden="true"><use href="#i-tag"/></svg>
+      <span class="banner-text"><b>A Season Pass is waiting${giftInfo.from_name?` from ${esc(giftInfo.from_name)}`:''}:</b> ${esc(String(giftInfo.months||4))} months of Full from the day you start it, paid in full, nothing renews. Create a free account or log in to start it.</span>
+      <button class="btn btn-primary btn-sm" type="button" onclick="openAuth('register')">Create free account</button></div>`;
+    el.classList.remove('hidden'); return;
+  }
   const code=promoPending();
   if(auth){
     const s=auth.season_offer;
@@ -14653,7 +14686,7 @@ async function checkAuth(){
   // 30-day token means 30 days of events filed under an anonymous visitor.
   trackIdentify();
   renderAuth();
-  if(auth) applyPendingPromo();
+  if(auth){ applyPendingPromo(); applyPendingGift(); }
   renderPromoBanner();
   if(auth){
     // A coach's home draws from linked athletes' histories too (loadSignedIn).

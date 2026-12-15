@@ -59,7 +59,8 @@ from app.models.user import (
     has_full,
 )
 from app.services import (
-    analytics, club_discount, coach_brief, expert_review, guest, lifecycle, notify, plan_lapse,
+    analytics, club_discount, coach_brief, expert_review, gift_pass, guest, lifecycle, notify,
+    plan_lapse,
     pricing, season_pass, swim, unlock_credit,
 )
 from app.services.result_gating import ACCESS_FULL, access_for_stored
@@ -1746,6 +1747,10 @@ async def webhook(
                                 notify.PLAN_NAMES.get(sale.get("plan") or ""))
         if sale.get("plan") == "unlock" and sale.get("analysis_client_id"):
             background.add_task(_coach_after_unlock, sale["user_id"], sale["analysis_client_id"])
+        if sale.get("gift_id"):
+            background.add_task(gift_pass.send_buyer_letter, sale["gift_id"])
+            if sale.get("gift_to"):
+                background.add_task(gift_pass.send_due_now)
         if sale.get("guest") and sale.get("plan") in REVIEW_ORDER_PLANS:
             background.add_task(guest.send_welcome, sale["user_id"], sale["plan"], sale.get("sport"))
         # What the buyer hears from us after paying (services/lifecycle.py).
@@ -1869,6 +1874,10 @@ async def _on_checkout_completed(db: AsyncSession, obj: Any) -> dict[str, Any] |
     subscription when the account was not already active on that tier. Stripe
     redelivers until it gets a 2xx, and the owner should hear about a sale once.
     """
+    # A Season Pass bought as a gift has no account behind it: the buyer may
+    # never sign up. Its own row and code (services/gift_pass).
+    if gift_pass.is_gift_session(obj):
+        return await gift_pass.record_paid(db, obj)
     user = await _user_by_id(db, obj.get("client_reference_id"))
     if user is None:
         user = await _user_by_customer(db, obj.get("customer"))

@@ -376,7 +376,7 @@ def _migrate_chat(conn) -> None:
 async def init_db() -> None:
     # Import models so they register on Base.metadata before create_all.
     from app.models import (  # noqa: F401
-        analysis, athlete, cda, chat, coach, coach_link, coach_upload, feedback, lifecycle,
+        analysis, athlete, cda, chat, coach, coach_link, coach_upload, feedback, gift, lifecycle,
         order, part_report, profile, squad, usage, user,
     )
 

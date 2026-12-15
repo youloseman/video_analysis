@@ -55,6 +55,11 @@ PRICE_USD = {
     "unlock": 4, "notes": 12, "expert": 39, "expert_recheck": 27,
     "enthusiast_monthly": 9, "enthusiast_yearly": 69,
     "full_monthly": 13, "full_yearly": 99,
+    # The season pass (club, then Full monthly) and the gift (one payment):
+    # $39 each. Coach: $39 a month, $349 a year. Missing until 2026-12-14, so
+    # these sales read as $0.
+    "full_season": 39, "season_gift": 39,
+    "coach_monthly": 39, "coach_yearly": 349,
 }
 
 PV = "'$pageview'"

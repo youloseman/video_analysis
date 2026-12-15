@@ -308,6 +308,8 @@ def sale_email(sale: dict, admin_url: str) -> tuple[str, str, str]:
             what += " · GUEST"
     elif plan == "unlock":
         what = "Report unlock"
+    elif plan == "season_gift":
+        what = "Season Pass · GIFT" if sale.get("gift_to") else "Season Pass · for themselves"
     else:
         what = plan or "One-time purchase"
 

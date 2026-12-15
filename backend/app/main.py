@@ -589,6 +589,12 @@ from app.api import squad as squad_routes  # noqa: E402
 
 app.include_router(squad_routes.router)
 
+# The Season Pass as a gift: bought without an account, applied with one
+# (services/gift_pass.py).
+from app.api import gift as gift_routes  # noqa: E402
+
+app.include_router(gift_routes.router)
+
 
 # --------------------------------------------------------------------------
 # Schemas
@@ -1556,7 +1562,8 @@ def _static_version(filename: str) -> str:
 COACH_PAGE = "landing-coach.html"
 # Pages built the same way: the blocks cut from the landing on 2026-11-29.
 LANDING_PAGES = {"/coach": COACH_PAGE, "/run": "landing-run.html",
-                 "/how-it-works": "landing-how.html", "/research": "landing-research.html"}
+                 "/how-it-works": "landing-how.html", "/research": "landing-research.html",
+                 "/gift": "landing-gift.html"}
 _COACH_HOST = "landing-v3.html"
 
 
@@ -1764,6 +1771,13 @@ def how_page(request: Request) -> Response:
 def research_page(request: Request) -> Response:
     """Research: the Kona 2026 pro positions and what a degree is worth."""
     return _serve_shell(request, LANDING_PAGES["/research"], "/research")
+
+
+@app.get("/gift", include_in_schema=False)
+def gift_page(request: Request) -> Response:
+    """The Season Pass, for a friend or for yourself (services/gift_pass.py).
+    A landing page, so the ad pixel is allowed here: the ads point at it."""
+    return _serve_shell(request, LANDING_PAGES["/gift"], "/gift")
 
 
 @app.get("/app", include_in_schema=False)
