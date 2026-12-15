@@ -727,6 +727,19 @@ def score_cycling(
         if overall > top:
             overall = top
             coverage["borderline"] = {"max": top, "because": near}
+    # A 100 is the golden position, not merely nothing wrong (Artur,
+    # 2026-12-14; golden_position.py). Off while GOLDEN_TOP is.
+    from app.services.video_analysis.biomechanics import golden_position
+
+    overall, golden = golden_position.apply(overall, cycling_position, {
+        "trunk_angle_avg": summary.get("trunk_angle_avg"),
+        "helmet_above_back": helmet if cycling_position in AERO_POSITIONS else None,
+        "shoulder_angle_avg": summary.get("shoulder_angle_avg"),
+        "elbow_angle_avg": summary.get("elbow_angle_avg"),
+        "forearm_tilt_avg": summary.get("forearm_tilt_avg"),
+    })
+    if golden is not None:
+        coverage["golden"] = golden
     return {
         "overall_score": overall,
         "letter_grade": assign_grade(overall),

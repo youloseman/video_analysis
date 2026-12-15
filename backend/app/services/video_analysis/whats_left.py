@@ -13,6 +13,9 @@ penalty:
 3. aero     -- the minutes the aero levers leave on the rider's course
    (aero_estimator, the same figure as the aero panel).
 
+Before all three, when the golden rule is on: how far the position sits from
+the golden corridor that a 100 asks for (golden_position.py).
+
 At most three lines, in that order, the second edge reading only if there is
 room. Nothing when nothing applies: an empty block is not shown.
 """
@@ -62,6 +65,15 @@ def build(
     if score_withheld or not isinstance(score, (int, float)) or score < WHATS_LEFT_MIN:
         return None
     items: list[dict[str, Any]] = []
+    # The golden position first: what stands between this clip and 100
+    # (golden_position.py). The three-line cap leaves the others less room.
+    from app.services.video_analysis.biomechanics.golden_position import LABELS as GOLDEN_LABELS
+
+    golden = ((scoring or {}).get("coverage") or {}).get("golden") or {}
+    if golden and not golden.get("golden"):
+        items.append({"kind": "golden", "max": golden.get("max"),
+                      "gaps": list(golden.get("gaps") or [])[:2],
+                      "missing": [GOLDEN_LABELS.get(f, f) for f in golden.get("missing") or []]})
     ceiling = ((scoring or {}).get("coverage") or {}).get("ceiling") or {}
     if ceiling.get("because"):
         items.append({"kind": "ceiling", "max": ceiling.get("max"),
@@ -92,4 +104,7 @@ def public(block: dict[str, Any] | None) -> dict[str, Any] | None:
             items.append({k: it.get(k) for k in ("kind", "field", "label", "side")})
         elif kind == "aero":
             items.append({"kind": "aero", "distance_km": it.get("distance_km"), "locked": True})
+        elif kind == "golden":
+            items.append({"kind": "golden", "max": it.get("max"), "missing": list(it.get("missing") or []),
+                          "gaps": [{k: g.get(k) for k in ("field", "label", "side")} for g in it.get("gaps") or []]})
     return {"score": block.get("score"), "items": items, "locked": True} if items else None

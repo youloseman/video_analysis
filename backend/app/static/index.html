@@ -12207,6 +12207,16 @@ function renderWhatsLeft(r){
       return ['ceiling',`<b>${esc(names.join(', '))}</b> ${many?'were':'was'} not graded on this clip`,
         `That held the score at ${esc(String(it.max))}. A clip that measures ${many?'them':'it'} can reach 100`];
     }
+    if(it.kind==='golden'){
+      const gaps=it.gaps||[], miss=it.missing||[];
+      const why=miss.length?`${esc(miss.join(', '))} not read on this clip, and a 100 needs ${miss.length>1?'them':'it'} seen`:'';
+      if(!gaps.length) return ['golden',`<b>Golden position</b>: ${why}`,`That held the score at ${esc(String(it.max))}`];
+      if(wl.locked) return ['golden',`<b>${esc(gaps.map(g=>g.label).join(' and '))}</b> ${gaps.length>1?'sit':'sits'} outside the golden position`,
+        'A 100 asks for the aero end of every range, where the Kona pros sit. Your plan shows how far'];
+      const g1=g=>{const u=g.unit==null?'°':g.unit; return `${esc(g.label)} ${n1(g.value)}${esc(u)}, golden ${g.side==='high'?'up to':'from'} ${n1(g.target)}${esc(u)}`;};
+      return ['golden',`<b>Golden position</b>: ${gaps.map(g1).join('; ')}`,
+        `That held the score at ${esc(String(it.max))}. A 100 asks for the aero end of every range, where the Kona pros sit${why?'. '+why:''}`];
+    }
     if(it.kind==='near_limit'){
       const edge=it.side==='high'?'top':'bottom';
       if(wl.locked) return ['near',`<b>${esc(it.label)}</b> sits near the ${edge} of its range`,'Your plan shows the number and which way to move'];

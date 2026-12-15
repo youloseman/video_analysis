@@ -11,12 +11,24 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from app.services.report_pdf import _score_notes
 from app.services.video_analysis.biomechanics.technique_scorer import (
     BORDERLINE_MORE_MAX,
     BORDERLINE_ONE_MAX,
     score_cycling,
 )
+
+
+@pytest.fixture(autouse=True)
+def _golden_corridor_off(monkeypatch):
+    """This file pins its own rule on positions that are clean but not golden.
+    The golden corridor a 100 asks for (Artur, 2026-12-14) is pinned in
+    test_golden_position.py."""
+    from app.services.video_analysis.biomechanics import golden_position
+
+    monkeypatch.setattr(golden_position, "GOLDEN_TOP", False)
 
 # IMG_7138 (172.5 mm cranks, saddle at Artur's comfortable 13 cm): 100/A, every
 # graded row inside its band.

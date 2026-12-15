@@ -23,6 +23,16 @@ from app.services.video_analysis.biomechanics.cycling_positions import (
     trunk_below_aero_floor,
 )
 
+
+@pytest.fixture(autouse=True)
+def _golden_corridor_off(monkeypatch):
+    """This file pins its own rule on positions that are clean but not golden.
+    The golden corridor a 100 asks for (Artur, 2026-12-14) is pinned in
+    test_golden_position.py."""
+    from app.services.video_analysis.biomechanics import golden_position
+
+    monkeypatch.setattr(golden_position, "GOLDEN_TOP", False)
+
 HTML = (Path(__file__).resolve().parents[1] / "app" / "static" / "index.html").read_text(encoding="utf-8")
 
 

@@ -132,6 +132,8 @@ def _score_notes(result: dict[str, Any], score: Any) -> list[str]:
             notes.append(capped_note(capped, mean))
         elif near.get("max") is not None and score >= near["max"]:
             notes.append(borderline_note(near))
+        elif golden_note(result, score):
+            notes.append(golden_note(result, score))
         elif mean - score >= 1.5 and abs(pulled - score) <= 1.5:
             notes.append(f"These average {mean:.0f}. The weakest, {_PART_NAMES.get(worst, worst)} at "
                          f"{candidates[worst]:.0f}, pulls the score down to {score:.0f}.")
@@ -160,6 +162,22 @@ def foot_reference_note(fr: Any) -> str | None:
     return (f"Knee at the bottom is read at the foot angle you usually ride with: the camera measured "
             f"{measured:.1f}°, with your toe {abs(d):.0f}° {'lower' if d > 0 else 'higher'} than in your "
             f"earlier clips, which by itself {'bends' if d > 0 else 'straightens'} the knee about {abs(shift):.1f}°")
+
+
+def golden_note(result: dict[str, Any], score: Any) -> str | None:
+    """Why an A in range stops short of 100: the golden position
+    (golden_position.py, Artur 2026-12-14)."""
+    g = (result.get("score_coverage") or {}).get("golden") or {}
+    if g.get("golden") or not g.get("held_from") or score != g.get("max"):
+        return None
+    bits = []
+    for gap in (g.get("gaps") or [])[:3]:
+        u = gap.get("unit") or "°"
+        bits.append(f"{gap['label']} {gap['value']:.1f}{u}, golden {'up to' if gap['side'] == 'high' else 'from'} "
+                    f"{gap['target']:.0f}{u}")
+    where = f" {'; '.join(bits)}." if bits else ""
+    return (f"The score stops at {score}: every row is in range, and a 100 asks for the golden position, "
+            f"the aero end of each range where the Kona pros sit.{where}")
 
 
 def ceiling_note(ceiling: dict[str, Any]) -> str:

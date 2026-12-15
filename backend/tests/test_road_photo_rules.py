@@ -22,6 +22,16 @@ from app.services.video_analysis.biomechanics.cycling_positions import (  # noqa
 )
 
 
+@pytest.fixture(autouse=True)
+def _golden_corridor_off(monkeypatch):
+    """This file pins its own rule on positions that are clean but not golden.
+    The golden corridor a 100 asks for (Artur, 2026-12-14) is pinned in
+    test_golden_position.py."""
+    from app.services.video_analysis.biomechanics import golden_position
+
+    monkeypatch.setattr(golden_position, "GOLDEN_TOP", False)
+
+
 def _road_ranges():
     return PA._get_cycling_optimal_ranges("road_hoods", "tdc")
 

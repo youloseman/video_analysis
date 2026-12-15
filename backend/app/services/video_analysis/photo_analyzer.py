@@ -1009,6 +1009,15 @@ def _score_photo_angles(
     if reds and overall >= _PHOTO_EXCELLENT_MIN:
         overall = _PHOTO_EXCELLENT_MIN - 1
 
+    # A 100 is the golden position (golden_position.py, Artur 2026-12-14),
+    # the clip's rule. Off while GOLDEN_TOP is.
+    golden = None
+    if sport == "bike":
+        from app.services.video_analysis.biomechanics import golden_position
+
+        overall, golden = golden_position.apply(
+            overall, cycling_position, golden_position.photo_readings(angles))
+
     result: dict[str, Any] = {
         "overall_score": overall,
         "grade": _assign_photo_grade(overall),
@@ -1018,6 +1027,8 @@ def _score_photo_angles(
         result["capped_by"] = capped_by
     if reds:
         result["red_rows"] = reds
+    if golden is not None:
+        result["golden"] = golden
     return result
 
 

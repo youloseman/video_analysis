@@ -14,6 +14,16 @@ import pytest
 
 from app.services.video_analysis.biomechanics import technique_scorer as ts
 
+
+@pytest.fixture(autouse=True)
+def _golden_corridor_off(monkeypatch):
+    """This file pins its own rule on positions that are clean but not golden.
+    The golden corridor a 100 asks for (Artur, 2026-12-14) is pinned in
+    test_golden_position.py."""
+    from app.services.video_analysis.biomechanics import golden_position
+
+    monkeypatch.setattr(golden_position, "GOLDEN_TOP", False)
+
 # A triathlon position with every graded reading inside its band (hip 45-62).
 FULL = {
     "near_side": "left", "left_knee_at_bdc": 141.0, "left_knee_at_tdc": 66.0,
