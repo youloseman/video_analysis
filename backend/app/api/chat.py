@@ -214,7 +214,8 @@ async def _context(db: AsyncSession, owner: User, row: Analysis, reader: User) -
     parts_md = parts.chat_block((profile or {}).get("bike_generation")) if sport == "bike" else None
     if parts_md:
         athlete_md = athlete_md + "\n\n" + parts_md
-    for extra in (report_chat.fit_block(result), report_chat.directions_block(result)):
+    for extra in (report_chat.fit_block(result), report_chat.directions_block(result),
+                  report_chat.landing_block(result)):
         if extra:
             report_md = f"{report_md}\n\n{extra}"
     return {

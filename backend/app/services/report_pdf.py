@@ -1136,6 +1136,8 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
     issues = result.get("detected_issues") or []
     coach = ((result.get("ai_recommendations") or {}).get("report")
              or (result.get("ai_recommendations") or {}).get("summary") or "")
+    if sport == "bike" and result.get("score_withheld"):
+        coach = ""      # no score, no fit advice (runner, 2026-12-15)
     rows = _rows_of(result, sport)
     sc = result.get("score") if isinstance(result.get("score"), dict) else {}
     score = result.get("technique_score") if result.get("technique_score") is not None else sc.get("overall_score")

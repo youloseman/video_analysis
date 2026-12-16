@@ -193,6 +193,68 @@ def for_road(concerns: list[dict[str, Any]]) -> list[dict[str, Any]]:
             for c in concerns]
 
 
+def for_saddle_card(concerns: list[dict[str, Any]], card: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """The checklist beside a saddle card: the card's move, in the card's size.
+
+    The hints are written without the plan, so "Lower it 3-5 mm" sat under a
+    card asking for 37 mm, 20 of them first, in 9 of 10 reports with a saddle
+    card (2026-12-15)."""
+    if not card:
+        return concerns
+    up = card.get("action") == "raise_saddle"
+    move = re.sub(r"(\d)mm", r"\1 mm", str(card.get("step") or card.get("amount") or "one small step"))
+    hints = {
+        ("knee_at_bdc", "low" if up else "high"): (
+            f"{'Raise' if up else 'Lower'} the saddle {move}{' first' if card.get('step') else ''}, ride on it, "
+            "then film again: the next clip shows how far the knee moved and what is left."),
+        ("knee_at_tdc", "high"): (
+            "The knee does not close much at the top, and a higher saddle opens it a little more. Set the knee at "
+            "the bottom first, then re-check this one. On cranks of 165 mm or shorter it is expected and not a "
+            "fault." if up else
+            "The knee does not close much at the top. The lower saddle brings this down too: re-check it on the "
+            "next clip before changing anything else."),
+        ("knee_at_tdc", "low"): (
+            "The knee closes tightly at the top of the stroke. The higher saddle opens it too: re-check it on the "
+            "next clip." if up else
+            "The knee closes tightly at the top of the stroke, and a lower saddle closes it a little more. Shorter "
+            "cranks open it."),
+    }
+    return [{**c, "hint": hints.get((c["field"], c["side"]), c["hint"])} for c in concerns]
+
+
+_FIX_SECTION = re.compile(r"(?P<head>\*\*\s*Fix first\s*\*\*:?)(?P<body>[\s\S]*?)(?=\n\s*\*\*[^*\n]+\*\*|\Z)", re.I)
+
+
+def with_first_step(report: str, card: dict[str, Any] | None) -> str:
+    """The card's first step, wherever the coach wrote only the whole move.
+
+    "Lower your saddle by approximately 37 mm" is eight rides of change in one
+    sentence; the card makes 20 mm of it first (saddle_estimate.first_step_mm).
+    The prompt asks for the step; this is what holds when the model forgets."""
+    step = re.search(r"\d+", str((card or {}).get("step") or ""))
+    total = re.search(r"\d+", str((card or {}).get("amount") or ""))
+    if not step or not total or step.group() == total.group():
+        return report
+    whole = re.compile(rf"(?<![\d.]){total.group()}\s?mm\b")
+    part = re.compile(rf"(?<![\d.]){step.group()}\s?mm\b")
+
+    def fix(m: re.Match[str]) -> str:
+        body = m.group("body")
+        if part.search(body) or not whole.search(body):
+            return m.group(0)
+        lines = body.split("\n")
+        i = next(k for k, line in enumerate(lines) if whole.search(line))
+        lines[i] = lines[i].rstrip().rstrip(".") + f". Make the first {step.group()} mm, ride on it, then film again before the rest."
+        return m.group("head") + "\n".join(lines)
+
+    report = _FIX_SECTION.sub(fix, report, count=1)
+    m = _NEXT_SESSION_SECTION.search(report)
+    if m and whole.search(m.group("body")) and not part.search(m.group("body")):
+        body = re.sub(rf"(?:(?:about|around|roughly|approximately|≈)\s*)?{whole.pattern}", f"the first {step.group()} mm", m.group("body"))
+        report = report[:m.start("body")] + body + report[m.end("body"):]
+    return report
+
+
 def unit_for(field: str) -> str:
     return _UNITS.get(field, "°")
 
@@ -512,6 +574,41 @@ def replace_nothing_to_fix_with(report: str, lines: list[str]) -> str:
     changes): the section becomes them, in their order."""
     fix = "**Fix first**\n" + "\n".join(f"- {line}" for line in lines)
     return _NOTHING_SECTION.sub(lambda _m: fix, report, count=1)
+
+
+# An instruction to move something on the bike ("raise your saddle by 3 mm"),
+# not a mention of it ("your current saddle height", "a lower saddle would").
+_BIKE_MOVE = re.compile(
+    r"(?<!\ba )(?<!\bthe )(?<!\byour )\b(?:raise|lower|drop|move|slide|tilt|shorten|lengthen|install|fit|swap)\b"
+    r"[^.;:\n]{0,40}\b(?:saddle|seat|bars?|handlebars?|pads?|extensions?|stem|reach|stack|spacers?|cranks?)\b", re.I)
+_NO_MOVE = re.compile(r"\b(?:no|not|never|nothing|without|before|would|if|signs?|signals?)\b|n't\b", re.I)
+
+
+def drop_moves_over_nothing(report: str) -> str:
+    """Under **Nothing to fix** no sentence moves the bike.
+
+    "Change nothing on the bike", then "raise your saddle by 3 mm": one report
+    in three of the same clean clip, with the prompt forbidding it (third live
+    run, 2026-12-15)."""
+    m = _NOTHING_SECTION.search(report)
+    if not m:
+        return report
+    out, cut = [], False
+    for line in m.group(0).split("\n"):
+        parts = re.split(r"(?<=[.!?])\s+", line)
+        kept = [p for p in parts if not any(not _NO_MOVE.search(p[:x.start()]) for x in _BIKE_MOVE.finditer(p))]
+        if len(kept) == len(parts):
+            out.append(line)
+            continue
+        cut = True
+        if kept:
+            out.append(" ".join(kept))
+    if not cut:
+        return report
+    body = "\n".join(out).rstrip()
+    if not re.search(r"\bfilm\b", body, re.I):
+        body += "\n- Film once more the same way before changing anything."
+    return report[:m.start()] + body + report[m.end():]
 
 
 _NEXT_SESSION_SECTION = re.compile(

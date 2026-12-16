@@ -63,6 +63,13 @@ from app.models.chat import MEMORY_KEY, ROLE_ASSISTANT, ROLE_MEMORY, ROLE_USER, 
 from app.models.user import TIER_ADMIN, TIER_COACH, TIER_ENTHUSIAST, TIER_FULL
 from app.services import bike_catalog, cda_math
 from app.services.usage_limits import next_reset, window_start_ms
+from app.services.video_analysis.directions import (
+    DIRECTIONS,
+    GEOMETRY_RULES,
+    OPEN_KNEE_TOP,
+    open_knee_top,
+    saddle_card,
+)
 
 # Questions a month, per plan. Free plans have no chat: a free report is a
 # score with the rest held back, and a chat about held-back numbers would
@@ -481,21 +488,7 @@ SYSTEM = (
     "Name only couplings that follow from the geometry: saddle height moves the "
     "knee and the hip; bar reach and stack move the elbow, the shoulder and the "
     "trunk. Do not claim a saddle change moves the elbow.\n"
-    "- Directions, never reversed (angles are internal, 180 = straight): a LONGER "
-    "reach (longer stem, bars further forward) straightens the elbow, opens the "
-    "shoulder and lowers the trunk; a SHORTER reach bends the elbow more and "
-    "raises the trunk. More stack (spacers, riser) raises the trunk and opens "
-    "the hip; less stack does the opposite. A higher saddle straightens the knee "
-    "at the bottom of the stroke and opens the hip and the knee at the top; a "
-    "lower saddle bends the knee at the bottom and CLOSES the hip and the knee at "
-    "the top. An elbow below its "
-    "band is bent more than the target, so shortening the reach makes it worse.\n"
-    "- Saddle fore-aft: moving the saddle FORWARD rotates the rider forward over "
-    "the cranks. It OPENS the hip angle, shortens the reach to the pads or bars, "
-    "puts more weight on the front, and lowers the saddle a little in effect "
-    "(it comes closer to the crank axle), so the knee bends slightly more at the "
-    "bottom. Moving it back does the opposite. On aero bars forward is the usual "
-    "direction; on a road bike it loads the hands.\n"
+    + GEOMETRY_RULES +
     "- Sizes of change: quote millimetres ONLY from 'Fit adjustments shown in the "
     "report'. Those amounts and first steps win over any other size in the "
     "report's text (a generic '3-5 mm' there is a step size, not the "
@@ -722,29 +715,6 @@ def remember(notes: str | None, question: str, answer: str) -> dict[str, Any] | 
 # in ten, a different one each run). The directions for this report's own
 # flagged readings are now written out in its context, for the model to quote.
 # Bike only: a run's fixes are drills, already in the report's plan.
-_DIRECTIONS: dict[str, tuple[str, str]] = {
-    # field: (below the band, above the band)
-    "knee_at_bdc": ("the knee is more bent than the target at the bottom: raising the saddle straightens it, "
-                    "lowering it bends it more",
-                    "the knee is straighter than the target at the bottom: lowering the saddle bends it, "
-                    "raising it straightens it further"),
-    "knee_at_tdc": ("the knee is more closed than the target at the top: a higher saddle or shorter cranks open it",
-                    "the knee is more open than the target at the top: a lower saddle closes it"),
-    "hip_at_tdc": ("the hip is more closed than the target at the top: more stack, a shorter reach or a "
-                   "higher saddle opens it; less stack or a longer reach closes it further",
-                   "the hip is more open than the target: that is comfort, not a fault"),
-    "trunk_angle_avg": ("the torso is lower than the band: more stack or a shorter reach raises it",
-                        "the torso is more upright than the band: a longer or lower front (longer stem, fewer "
-                        "spacers) lowers it; a shorter or higher front raises it further"),
-    "shoulder_angle_avg": ("the shoulder is more closed than the band: a longer reach opens it; a shorter "
-                           "reach closes it further",
-                           "the shoulder is more open than the band: a shorter reach closes it; a longer reach "
-                           "opens it further"),
-    "elbow_angle_avg": ("the arms are more bent than the target: a LONGER reach straightens them; a SHORTER "
-                        "reach bends them more",
-                        "the arms are nearly straight: a SHORTER reach bends them; a longer reach straightens "
-                        "them further"),
-}
 
 
 _COMPONENT = {
@@ -837,23 +807,61 @@ def tidy_answer(text: str, question: str) -> str:
 
 
 def directions_block(result: dict[str, Any]) -> str | None:
-    """Which change moves each out-of-band bike reading which way, or None."""
+    """Which change moves each out-of-band bike reading which way, or None.
+
+    Also the only place the chat learns that the forearm or the head is out:
+    neither has a band in the report's measurements, so the chat called a 4.5
+    deg forearm unflagged and a head at +35% "no mandatory change" beside a
+    coach leading with them (2026-12-15). Out or within tolerance is the
+    coach's own verdict, so the two cannot disagree.
+    """
     if str(result.get("sport_type") or "") != "bike":
         return None
+    from app.services.video_analysis.llm_recommendations import _video_concerns
+
+    concerns = _video_concerns("bike", result.get("cycling_position"), result.get("sport_specific_metrics") or {})
+    material = {c["field"] for c in concerns if c["material"]}
     lines = []
     for r in _rows_for(result):
         f, v, band = r.get("field"), r.get("value"), r.get("band")
-        if f not in _DIRECTIONS or r.get("status") not in ("bad", "warn") or not band or not isinstance(v, (int, float)):
+        if f not in DIRECTIONS or r.get("status") not in ("bad", "warn") or not band or not isinstance(v, (int, float)):
             continue
         side = 0 if v < band[0] else 1 if v > band[1] else None
         if side is None:
             continue
-        lines.append(f"- {r['label']} {v:.0f}{r.get('unit') or ''} (range {band[0]:g}-{band[1]:g}): {_DIRECTIONS[f][side]}.")
+        mark = "OUT OF RANGE, a finding" if f in material else "just outside, within tolerance, not a finding"
+        lines.append(f"- {r['label']} {v:.0f}{r.get('unit') or ''} (range {band[0]:g}-{band[1]:g}; {mark}): {DIRECTIONS[f][side]}.")
     if not lines:
         return None
     return ("## Which way each flagged reading moves\n\n"
             "Worked out from the bike's geometry. Quote these directions; never reverse them.\n\n"
-            + "\n".join(lines))
+            + "\n".join(lines)
+            + ("\n\n" + OPEN_KNEE_TOP if open_knee_top(concerns, saddle_card(result.get("fit_plan"))) else ""))
+
+
+def landing_block(result: dict[str, Any]) -> str | None:
+    """The overstride the score leaves out and the plan puts first, said once.
+
+    The report shows the overstride ungraded (it grows with speed) and its plan
+    may still open with the landing. Told only the first half, the chat answered
+    "Am I overstriding?" with "No, not an issue" in four reports whose plan
+    started there (2026-12-15).
+    """
+    if str(result.get("sport_type") or "") != "run" or result.get("score_withheld"):
+        return None
+    ratio = (result.get("sport_specific_metrics") or {}).get("overstride_ratio")
+    changes = [c for c in (result.get("training_plan") or {}).get("changes") or [] if isinstance(c, dict)]
+    landing = next((c for c in changes if c.get("key") == "landing"), None)
+    if not landing or not isinstance(ratio, (int, float)):
+        return None
+    first = "puts the landing first" if changes[0] is landing else "lists the landing"
+    return (
+        "## Overstriding on this report\n\n"
+        f"The report's plan {first}: {str(landing.get('what') or '').rstrip('.')}. The overstride figure itself "
+        "takes no points, because it grows with running speed and phone video is too coarse to grade it. Both are "
+        "true. Asked whether they overstride, say so: the foot lands ahead of the hip, the plan works on it, and "
+        "how much of it is speed this clip cannot tell. Never answer that it is not an issue."
+    )
 
 
 # --------------------------------------------------------------------------

@@ -69,9 +69,12 @@ SYSTEM_PROMPT = (
     "IT. The ranking already accounts for what each option disturbs; it is not "
     "a menu to pick from by preference.\n"
     "- State the cost of whatever you prescribe, in the same breath as the "
-    "prescription. \"Raise the stack 10mm; this opens the hip but sits you up "
+    "prescription. \"Raise the stack one spacer; this opens the hip but sits you up "
     "and costs you aerodynamically\" is a coaching instruction. \"Raise the "
-    "stack 10mm\" is half of one.\n"
+    "stack one spacer\" is half of one.\n"
+    "- A size in millimetres comes from the data, never from you. A fit "
+    "adjustment with a FIRST STEP is prescribed as that step now and the rest "
+    "after the next clip, never as the whole move at once.\n"
     "- NEVER suggest buying, wearing or filming in a different helmet: from a "
     "side view we cannot tell which helmet the rider has on.\n"
     "- NEVER praise a metric and then prescribe something that degrades it "
@@ -593,8 +596,9 @@ def _run_data_block(
         overstride_line = (
             f"- Overstride: {overstride:.2f} x leg length ahead of hip at "
             f"contact (shown, NOT graded: it grows with speed and the contact "
-            f"frame on phone video is too coarse to judge it -- do not call it "
-            f"a fault or build advice on it)"
+            f"frame on phone video is too coarse to judge it -- not a fault on its "
+            f"own, and no advice on it beyond a landing change the report's own "
+            f"plan lists)"
         )
     else:
         overstride_line = "- Overstride: n/a"
@@ -780,6 +784,13 @@ def _metric_statuses(
         # athlete is looking at marked in range.
         if field in ("hip_angle_avg", "hip_at_tdc"):
             hi = max(hi, value)
+        # Forearm tilt is an aero-bar measure (2026-09-18): off the bars the
+        # score, the table and the PDF leave it out, and the coach was still
+        # told a hoods forearm of -24 against 5-20 is a material problem.
+        if field == "forearm_tilt_avg" and sport_type == "bike":
+            from app.services.video_analysis.biomechanics.cycling_positions import AERO_POSITIONS
+            if position not in AERO_POSITIONS:
+                continue
         # A ratio lives on a 2-4 scale; the 3.0 degree floor would swallow it
         # whole and call every reading "check".
         margin = 0.3 if field == "pelvic_ratio" else 3.0
@@ -960,6 +971,10 @@ def _materiality_block(
                 f"{names}."
             )
         steps = [s.get("title") for s in (next_steps or []) if s.get("title")]
+        if sport_type == "bike":
+            # "Change one thing" beside "change nothing on the bike" came back
+            # as "raise your saddle by 3 mm" (third live run, 2026-12-15).
+            steps = [s.replace("Change one thing, then film again", "Film once more") for s in steps]
         if steps:
             lines.append(
                 "In **Nothing to fix**, after what to hold on to, name the ONE next step "
@@ -1136,7 +1151,7 @@ def split_glued_bullets(text: str) -> str:
 
 def _coach(prompt: str, concerns: list[dict[str, Any]], tag: str,
            gaps: list[dict[str, Any]] = (), road: bool = False,
-           must_fix: list[str] = ()) -> dict[str, Any] | None:
+           must_fix: list[str] = (), saddle: dict[str, Any] | None = None) -> dict[str, Any] | None:
     """Write the report, refuse "Nothing to fix" over a red row, add the checklist.
 
     The prompt forbids it; the first paid order showed a prompt is not enough
@@ -1149,6 +1164,10 @@ def _coach(prompt: str, concerns: list[dict[str, Any]], tag: str,
 
     ``must_fix`` is a runner's ranked changes, one line each: the same refusal
     holds over them, and the last resort writes them as the section.
+
+    ``saddle`` is the rider's saddle card: its size replaces the checklist's
+    generic step, and its first step is added where the text names only the
+    whole move.
     """
     got = _complete(SYSTEM_PROMPT, prompt, 1200, tag=tag)
     if not got:
@@ -1156,6 +1175,7 @@ def _coach(prompt: str, concerns: list[dict[str, Any]], tag: str,
     text, model = split_glued_bullets(got["text"]), got["model"]
     if road:
         concerns = concern_hints.for_road(concerns)
+    concerns = concern_hints.for_saddle_card(concerns, saddle)
     material = [c for c in concerns if c["material"]]
     if (material or must_fix) and concern_hints.NOTHING_TO_FIX.search(text):
         logger.warning("coach_nothing_to_fix_over_material", tag=tag, model=model,
@@ -1187,6 +1207,8 @@ def _coach(prompt: str, concerns: list[dict[str, Any]], tag: str,
             text, model = split_glued_bullets(again["text"]), again["model"]
         else:
             text = _AERO_KIT_SENTENCE.sub("", text)
+    text = concern_hints.with_first_step(text, saddle)
+    text = concern_hints.drop_moves_over_nothing(text)
     text = concern_hints.drop_idle_next_session(text)
     return {"report": concern_hints.with_worth_a_look(text, concerns, gaps), "model": model}
 
@@ -1239,6 +1261,8 @@ def _fit_plan_block(fit_plan: dict | None) -> str:
             f"- {d.get('component', '?')}: {d.get('metric_name', '?')} is "
             f"{d.get('current_value', '?')} (target {span}) -> "
             f"{d.get('action', '?')} {d.get('amount', '')}".rstrip()
+            + (f" in all; FIRST STEP {d['step']}, then film again. Prescribe the first step as the change to "
+               "make now; the total is only where it may end up" if d.get("step") else "")
         )
     # The rider's own range. A coach who tells somebody to get lower next to a
     # card saying their hips do not go there has made the bike the answer to a
@@ -1301,6 +1325,11 @@ def _build_prompt(
     asked = _focus_block(focus)
     material = _materiality_block(sport_type, position, summary, next_steps, run_plan)
     kit = _road_kit_note(position) if sport_type == "bike" else ""
+    if sport_type == "bike":
+        from app.services.video_analysis import directions
+
+        kit = "\n\n".join(x for x in (kit, directions.coach_block(
+            _video_concerns(sport_type, position, summary), directions.saddle_card(fit_plan))) if x)
     return (
         f"{data}{caveat}\n\n{material}\n\n{_issues_block(issues)}"
         + (f"\n\n{kit}" if kit else "")
@@ -1328,6 +1357,7 @@ def generate_recommendations(
     ``run_plan`` is a runner's training plan (running_action_plan_to_json): its
     ranked changes are the material problems, in their order."""
     from app.services.video_analysis.biomechanics.kona_field import pro_gaps
+    from app.services.video_analysis.directions import saddle_card
 
     prompt = _build_prompt(
         sport_type, technique_score, letter_grade, cycling_position,
@@ -1341,7 +1371,8 @@ def generate_recommendations(
     road = sport_type == "bike" and bool(_road_kit_note(cycling_position))
     must_fix = ([_run_change_line(c, numbered=False) for c in _run_changes(run_plan)]
                 if sport_type == "run" else [])
-    return _coach(prompt, concerns, tag="video", gaps=gaps, road=road, must_fix=must_fix)
+    return _coach(prompt, concerns, tag="video", gaps=gaps, road=road, must_fix=must_fix,
+                  saddle=saddle_card(fit_plan) if sport_type == "bike" else None)
 
 
 PROGRESS_SYSTEM_PROMPT = (
@@ -1682,6 +1713,8 @@ def _build_photo_prompt(sport: str, res: dict[str, Any]) -> str:
         )
         if tradeoffs:
             lines.append(tradeoffs)
+        from app.services.video_analysis.directions import coach_block
+        lines.append(coach_block(_photo_concerns(sport, res)))
         from app.services.video_analysis.biomechanics.kona_field import pro_field_prompt_block
         pro = pro_field_prompt_block(res.get("cycling_position"))
         if pro:

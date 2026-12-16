@@ -464,7 +464,10 @@ def _coach(result: dict[str, Any], cycling_position: str | None) -> Any:
 
     Regenerated rather than inherited: a report written about one leg, printed
     under a merged score, is the same contradiction in words instead of digits.
+    None without a score: no coaching off a clip the gate refused.
     """
+    if result.get("score_withheld"):
+        return None
     try:
         from app.services.video_analysis.llm_recommendations import (
             generate_recommendations,

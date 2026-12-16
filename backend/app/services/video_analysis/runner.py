@@ -2080,7 +2080,11 @@ def analyze_from_frames(
     )
 
     ai_recommendations = None
-    if recommendations:
+    # A bike clip with no score gets no coaching, like a withheld photo: the
+    # plan above is already dropped, and the prose went on telling that rider to
+    # move the pads and take out spacers (IMG_7140 again, 2026-12-15). A run
+    # keeps its coach: its plan holds only the readings the gate still trusts.
+    if recommendations and not (is_bike and score_withheld):
         _report(progress, "coach", None)
         from app.services.video_analysis.llm_recommendations import (
             generate_recommendations,

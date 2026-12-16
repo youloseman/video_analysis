@@ -12604,7 +12604,9 @@ function render(job,opts){
     askedEl.innerHTML = q ? `<span class="asked-lbl">You asked</span> ${esc(q)}` : '';
     askedEl.classList.toggle('hidden', !q);
   }
-  if(rec && rec.report){
+  // A bike clip with no score carries no fit advice; the runner stopped writing
+  // it 2026-12-15, reports saved before still hold some.
+  if(rec && rec.report && !(sport==='bike' && r.score_withheld)){
     $('#coach').innerHTML=mdToHtml(rec.report)+coachDisclaimer(rec);
     cb.classList.remove('hidden');
   } else cb.classList.add('hidden');

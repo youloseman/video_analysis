@@ -1046,6 +1046,8 @@ async def _ensure_coaching(db: AsyncSession, row: Analysis) -> None:
         await db.commit()
         logger.info("LAZY_COACHING_WRITTEN", analysis=row.client_id, kind="photo")
         return
+    if (result.get("sport_type") or result.get("sport")) == "bike" and result.get("score_withheld"):
+        return      # no score, no fit advice (runner.py, 2026-12-15)
     try:
         from app.services.video_analysis.llm_recommendations import (
             generate_recommendations,
