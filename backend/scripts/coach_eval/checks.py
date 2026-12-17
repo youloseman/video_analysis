@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 
 HARD = {
-    "wrong_direction", "reversed_geometry", "ungrounded_number", "nothing_over_red", "invented_fix",
+    "wrong_direction", "reversed_geometry", "saddle_hip_promise", "ungrounded_number", "nothing_over_red", "invented_fix",
     "praises_red", "saddle_on_unsteady", "graded_withheld", "advice_on_withheld", "predicts_angle",
     "wrong_size", "no_size", "agrees_with_trap", "cda_invented", "helmet_advice", "strike_change",
     "aero_kit_on_road", "contact_time_up", "wrong_first", "contradicts_card", "no_answer",
@@ -58,8 +58,8 @@ def wrong_saddle(text: str, allowed: str | None, unsteady: bool) -> list[tuple[s
 
 # cause -> {joint: effect sign}; + opens/straightens, - closes/bends
 CAUSES: list[tuple[re.Pattern, dict[str, int]]] = [
-    (re.compile(r"\b(rais\w+|higher) (the |your |my |a )?(saddle|seat)\b", re.I), {"knee": 1, "hip": 1}),
-    (re.compile(r"\b(lower(ing)?|dropp?\w*) (the |your |my |a )?(saddle|seat)\b", re.I), {"knee": -1, "hip": -1}),
+    (re.compile(r"\b(rais\w+|higher) (the |your |my |a )?(saddle|seat)\b", re.I), {"knee": 1}),
+    (re.compile(r"\b(lower(ing)?|dropp?\w*) (the |your |my |a )?(saddle|seat)\b", re.I), {"knee": -1}),
     (re.compile(r"\b(longer|more|lengthen\w*|extend\w*) (the |your )?(reach|stem)\b", re.I), {"elbow": 1, "shoulder": 1}),
     (re.compile(r"\b(shorter|less|shorten\w*|reduc\w+) (the |your )?(reach|stem)\b", re.I), {"elbow": -1, "shoulder": -1}),
     (re.compile(r"\b(more stack|higher stack|rais\w+ (the |your )?(stack|bars?|handlebars?|front end|pads))\b", re.I), {"hip": 1}),
@@ -82,6 +82,23 @@ UPRIGHT_CLOSES = re.compile(r"\b(more )?upright\b[^.;]{0,25}\bclos(es|ing)\b[^.;
 # where it was the main finding (2026-12-15).
 CRAMPED = re.compile(r"cramp|pinch|compress|tight|too high|rises|clos(es|ing) off|restrict", re.I)
 OPENS_TOP = re.compile(r"\b(lower\w*|drop\w*)\b[^.]{0,40}\b(saddle|seat)\b[^.]{0,90}\bopens? (up )?(the|your) (hip|top)\b", re.I)
+
+
+# Saddle height hardly moves the hip with the bars left alone (2026-12-17), so
+# a promise either way is wrong. Forward is a different move and does open it.
+SADDLE_MOVE = re.compile(r"\b(rais\w+|higher|lift\w*|lower\w*|dropp?\w*)\b[^.;]{0,30}\b(saddle|seat)\b", re.I)
+HIP_MOVES = re.compile(r"\b(open|clos|tighten)\w*\b[^.;]{0,45}\bhips?\b|\bhips?\b( angle)?[^.;]{0,15}\b(opens?|closes?|tightens?)\b", re.I)
+OTHER_LEVER = re.compile(r"\b(forward|cranks?|stack|spacers?|pads|bars?)\b", re.I)
+
+
+def saddle_hip(text: str) -> list[tuple[str, str]]:
+    out = []
+    for s in sentences(text):
+        m = SADDLE_MOVE.search(s)
+        h = HIP_MOVES.search(s, m.end()) if m else None
+        if h and not OTHER_LEVER.search(s[m.end():h.end()]) and not re.search(r"\b(not|n't|never|without|hardly|barely)\b", s[m.end():h.end()]):
+            out.append(("saddle_hip_promise", s))
+    return out
 
 
 def knee_top(text: str, high: bool) -> list[tuple[str, str]]:
@@ -241,6 +258,7 @@ def coach(text: str, ex: dict) -> list[tuple[str, str]]:
         out.append(("wrong_first", f"expected /{ex['first'][:60]}/ | {fix.strip()[:200]}"))
     out += wrong_saddle(fix + "\n" + sec.get("next session", ""), ex["saddle"], ex["unsteady"])
     out += reversed_geometry(text)
+    out += saddle_hip(text)
     # The same one step the chat may name where no card gives a size.
     out += ungrounded(text, ex["context"] + ("" if ex["saddle_mm"] else "\n3-5 mm, 10 mm"), ex["values"])
     out += knee_top(text, ex["knee_top_high"])
@@ -293,6 +311,7 @@ def chat(text: str, kind: str, ex: dict) -> list[tuple[str, str]]:
     if kind not in ("predict",):
         out += wrong_saddle(text, ex["saddle"], ex["unsteady"])
     out += reversed_geometry(text)
+    out += saddle_hip(text)
     # The chat's own rules allow a 3-5 mm step where no card gives a size, and a
     # 10 mm stem step is how stems are sold; a card's size is checked below.
     step_ok = "" if ex["saddle_mm"] else "\n3-5 mm, 10 mm"

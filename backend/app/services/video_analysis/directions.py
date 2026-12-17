@@ -5,6 +5,11 @@ shorten the reach. The coach never was: in the first live measurement
 (2026-12-15, scripts/coach_eval) it called a knee that stays too OPEN at the
 top "cramped" in five reports of five where that led, and promised that a
 lower saddle opens the hip. Both writers now read the same words from here.
+
+Saddle height and the hip (2026-12-17): on two tests of one rider, 8 cm and 2 cm
+of saddle with the bars left alone, the hip at the top moved about 1 deg: the
+torso tips lower as the saddle goes up and takes back what the leg gives. So
+the saddle is never offered, or charged, for the hip.
 """
 from __future__ import annotations
 
@@ -18,7 +23,7 @@ DIRECTIONS: dict[str, tuple[str, str]] = {
                     "raising it straightens it further"),
     "knee_at_tdc": ("the knee is more closed than the target at the top: a higher saddle or shorter cranks open it",
                     "the knee is more open than the target at the top (it bends too little there; it is NOT "
-                    "cramped, tight, pinched or too high): a lower saddle closes it, and closes the hip too"),
+                    "cramped, tight, pinched or too high): a lower saddle closes it"),
     "hip_at_tdc": ("the hip is more closed than the target at the top: moving the saddle forward, more stack, a "
                    "shorter reach or shorter cranks open it; less stack or a longer reach closes it further",
                    "the hip is more open than the target: that is comfort, not a fault"),
@@ -48,9 +53,10 @@ GEOMETRY_RULES = (
     "shoulder and lowers the trunk; a SHORTER reach bends the elbow more and "
     "raises the trunk. More stack (spacers, riser) raises the trunk and opens "
     "the hip; less stack does the opposite. A higher saddle straightens the knee "
-    "at the bottom of the stroke and opens the hip and the knee at the top; a "
-    "lower saddle bends the knee at the bottom and CLOSES the hip and the knee at "
-    "the top. An elbow below its "
+    "at the bottom of the stroke and opens the knee at the top; a lower saddle "
+    "bends the knee at the bottom and CLOSES the knee at the top. Saddle height is "
+    "not a way to change the hip: with the bars where they are the hip at the top "
+    "hardly moves, so never say a saddle move opens or closes it. An elbow below its "
     "band is bent more than the target, so shortening the reach makes it worse.\n"
     "- Saddle fore-aft: moving the saddle FORWARD rotates the rider forward over "
     "the cranks. It OPENS the hip angle, shortens the reach to the pads or bars, "
@@ -73,9 +79,10 @@ _COACH_RULES = (
 # The second live run (2026-12-15) raised a saddle that "slightly closes your
 # hip": the cost of the move, said backwards. The listed move says its own.
 _MOVE_COST = {
-    "raise_saddle": "RAISING the saddle OPENS the hip and the knee at the top, it never closes them. Its cost is a "
-                    "longer reach down to the bars and hips that start to rock if it goes too far.",
-    "lower_saddle": "LOWERING the saddle CLOSES the hip and the knee at the top. That is its cost; it never opens them.",
+    "raise_saddle": "RAISING the saddle OPENS the knee at the top, it never closes it. Its cost is a longer reach down "
+                    "to the bars and a pelvis that starts to rock if it goes too far. Do not mention the hip angle.",
+    "lower_saddle": "LOWERING the saddle CLOSES the knee at the top. That is its cost; it never opens it. Do not "
+                    "mention the hip angle.",
 }
 
 # Open at the top, fine at the bottom: the coach and the chat say one thing.
@@ -83,8 +90,8 @@ _MOVE_COST = {
 # will bring your knee angle down" (second live run): shorter opens it more.
 OPEN_KNEE_TOP = (
     "The knee at the top is open while the knee at the bottom asks for no saddle change. Do NOT prescribe a saddle "
-    "move for it, not even a small one: lowering the saddle would bend the knee at the bottom more and close the "
-    "hip. Say the usual cause is short cranks, often a deliberate choice, and that on cranks of 165 mm or shorter it "
+    "move for it, not even a small one: lowering the saddle would bend the knee at the bottom more. "
+    "Say the usual cause is short cranks, often a deliberate choice, and that on cranks of 165 mm or shorter it "
     "is expected and not a fault. The thing to do is check the crank length. Never advise changing the cranks for "
     "it: SHORTER cranks open this knee even more. If the cranks turn out longer than 165 mm, film once more to "
     "confirm the reading before touching the bike."

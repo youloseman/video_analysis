@@ -51,19 +51,18 @@ ADJUSTMENTS: dict[str, dict[str, Any]] = {
         "note": "opens the top of the pedal stroke without moving the front "
                 "end at all. A workshop change, not a roadside one.",
     },
-    # Saddle height moves hip and knee TOGETHER: raising extends the leg,
-    # which opens the knee AND the hip (same direction as shorter cranks,
-    # which open the top of the stroke the same way). The signs shipped
-    # inverted for months -- a closed hip ranked "lower the saddle", the
-    # exact opposite lever -- and the direction test pinned the bug.
+    # Saddle height is a knee lever only. The leg alone would open the hip
+    # too, but with the bars left where they are the torso tips lower and
+    # takes it back: about 1 deg of hip over 8 cm and over 2 cm of saddle
+    # (2026-11-30, 2026-12-10). See directions.py.
     "lower_saddle": {
         "label": "lower the saddle ~5mm",
-        "moves": {"hip": -1, "knee": -1},
+        "moves": {"knee": -1},
         "aero_cost": None,
     },
     "raise_saddle": {
         "label": "raise the saddle ~5mm",
-        "moves": {"hip": +1, "knee": +1},
+        "moves": {"knee": +1},
         "aero_cost": None,
     },
     "raise_bars": {
@@ -117,10 +116,7 @@ _AERO_ONLY = frozenset({"tilt_extensions_up", "rotate_pelvis_forward"})
 # What a photo at the BOTTOM of the stroke cannot ask for. Shorter cranks open
 # the knee and the hip at the top only: at the bottom, with the saddle where it
 # is, they bend the knee 3-5 deg MORE (172.5 -> 160 mm, 2026-12-10), yet a knee
-# too bent there used to get them ranked above raising the saddle. And at the
-# bottom the knee alone sets the saddle height: with the knee in range, a
-# closed hip is no reason to move it.
-_SADDLE_HEIGHT = frozenset({"raise_saddle", "lower_saddle"})
+# too bent there used to get them ranked above raising the saddle.
 
 
 def _at_bottom(angles: dict[str, dict[str, Any]]) -> bool:
@@ -195,8 +191,7 @@ def rank_adjustments(
     for name, adj in ADJUSTMENTS.items():
         if name in _AERO_ONLY and not aero:
             continue
-        if bottom and (name == "consider_shorter_cranks"
-                       or (name in _SADDLE_HEIGHT and "knee" not in problems)):
+        if bottom and name == "consider_shorter_cranks":
             continue
         moves = adj["moves"]
         fixes = [

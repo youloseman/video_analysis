@@ -796,7 +796,7 @@ def test_an_unmarked_report_says_how_to_get_hip_over_crank():
 
 def test_the_rules_cover_what_the_live_answers_got_wrong():
     s = report_chat.SYSTEM
-    assert "lower saddle bends the knee at the bottom and CLOSES the hip" in s     # answer 3 said "opens"
+    assert "never say a saddle move opens or closes it" in s     # answer 3 said "opens the hip"
     assert "moving the saddle FORWARD" in s and "It OPENS the hip angle" in s       # answer 4 said "closes"
     assert "Never convert degrees into millimetres" in s                           # answer 2
     assert "Flapp DOES measure it when the athlete marks the crank axle" in s      # answers 4 and 5

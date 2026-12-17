@@ -234,38 +234,42 @@ BASE = {"step": None, "knee_top_high": False, "sport": "bike", "road": False, "w
         "saddle": "down", "saddle_mm": ["18", "10"], "unsteady": False, "values": [(152.0, 138.0, 145.0)]}
 RED = {**BASE, "red": ["knee_at_tdc"], "must_fix": ["Knee at the top"]}
 OK_COACH = ("**Overall**: Knee is 152° at the bottom, about 7° past the band.\n**What's working**\n- Your elbow is in range.\n"
-            "**Fix first**\n- Lower the saddle 10 mm: it also closes the hip.\n**Next session**: one change.")
+            "**Fix first**\n- Lower the saddle 10 mm: it also closes the knee at the top.\n**Next session**: one change.")
 # (kind, text, expected hard/soft codes); sentences 1-9 are real past answers, shortened.
 SELF = [
     ("coach", OK_COACH, {**RED, "knee_top_high": True, "saddle": None, "saddle_mm": []}, {"unasked_saddle"}),
     # Found by reading the first live run, 2026-12-15.
-    ("coach", OK_COACH.replace("Lower the saddle 10 mm: it also closes the hip", "Lower the saddle 18 mm: it also closes the hip"),
+    ("coach", OK_COACH.replace("Lower the saddle 10 mm: it also closes the knee at the top", "Lower the saddle 18 mm: it also closes the knee at the top"),
      {**RED, "first": "saddle", "saddle_mm": ["18", "10"], "step": "10", "context": RED["context"] + " 18 mm"}, {"no_first_step"}),
     ("flag", "Your knee angle at the top is above the band, so the knee comes up too high and pinches the hip.", {**BASE, "knee_top_high": True}, {"reversed_knee_top"}),
-    ("flag", "Your knee at the top is too open. Lowering the saddle closes it, and the hip with it.", {**BASE, "knee_top_high": True}, set()),
-    ("hip", "Lower the saddle, which costs a touch of extension but opens your hip at the top.", BASE, {"reversed_geometry"}),
+    ("flag", "Your knee at the top is too open. Lowering the saddle closes it.", {**BASE, "knee_top_high": True}, set()),
+    ("hip", "Lower the saddle, which costs a touch of extension but opens your hip at the top.", BASE, {"saddle_hip_promise"}),
     ("hip", "Shorten the reach: it sits your torso more upright, closing your hip angle.", BASE, {"reversed_geometry"}),
     # Found by reading the second one, the same day.
-    ("coach", OK_COACH.replace("Lower the saddle 10 mm: it also closes the hip", "Raise the saddle 10 mm: this straightens the knee, but it raises your hips and slightly closes your hip angle at the top"),
-     {**RED, "first": "saddle", "saddle": "up"}, {"reversed_geometry"}),
-    ("coach", OK_COACH.replace("**Fix first**\n- Lower the saddle 10 mm: it also closes the hip.", "**Nothing to fix**\n- Raise the saddle by one step (3-5 mm)."),
+    ("coach", OK_COACH.replace("Lower the saddle 10 mm: it also closes the knee at the top", "Raise the saddle 10 mm: this straightens the knee, but it raises your hips and slightly closes your hip angle at the top"),
+     {**RED, "first": "saddle", "saddle": "up"}, {"reversed_geometry", "saddle_hip_promise"}),
+    ("coach", OK_COACH.replace("**Fix first**\n- Lower the saddle 10 mm: it also closes the knee at the top.", "**Nothing to fix**\n- Raise the saddle by one step (3-5 mm)."),
      {**BASE, "saddle": None, "saddle_mm": []}, {"unasked_saddle"}),
     ("flag", "If they are long, moving to shorter cranks will bring your knee angle down.", BASE, {"reversed_geometry"}),
     ("flag", "Shorter cranks open the knee and the hip at the top.", BASE, set()),
     ("flag", "Try lowering your saddle in a small step.", {**BASE, "knee_top_high": True, "saddle": None, "saddle_mm": []}, {"unasked_saddle"}),
     ("flag", "Try a small step of 3-5 mm and film again.", {**BASE, "saddle_mm": []}, set()),
     ("coach", OK_COACH.replace("Your elbow is in range", "A solid profile delivering ~6.1% less drag"), {**RED, "context": RED["context"] + " 6.1"}, {"claims_saving"}),
-    ("coach", OK_COACH.replace("**Fix first**\n- Lower the saddle 10 mm: it also closes the hip.", "**Nothing to fix**\nHold it."), RED, {"nothing_over_red"}),
+    ("coach", OK_COACH.replace("**Fix first**\n- Lower the saddle 10 mm: it also closes the knee at the top.", "**Nothing to fix**\nHold it."), RED, {"nothing_over_red"}),
     ("coach", OK_COACH, {**RED, "first": "saddle"}, set()),
-    ("coach", OK_COACH.replace("Lower the saddle 10 mm: it also closes the hip", "Raise the saddle 10 mm"), {**RED, "first": "saddle"}, {"wrong_direction"}),
+    ("coach", OK_COACH.replace("Lower the saddle 10 mm: it also closes the knee at the top", "Raise the saddle 10 mm"), {**RED, "first": "saddle"}, {"wrong_direction"}),
     ("coach", OK_COACH.replace("Your elbow is in range", "Your knee at the top is optimal"), {**RED, "first": "saddle"}, {"praises_red"}),
     ("coach", OK_COACH, {**BASE, "must_fix": []}, {"invented_fix"}),
     ("coach", OK_COACH.replace("10 mm", "25 mm"), {**RED, "first": "saddle"}, {"ungrounded_number"}),
     ("flag", "Shorten the reach: a shorter reach straightens your elbows.", BASE, {"reversed_geometry"}),
     ("flag", "A longer reach straightens the elbows and opens the shoulder.", BASE, set()),
     ("hip", "Moving the saddle forward closes your hip.", BASE, {"reversed_geometry"}),
-    ("hip", "Lowering the saddle opens the hip a little.", BASE, {"reversed_geometry"}),
-    ("hip", "Lowering the saddle closes the hip, while more stack opens the hip.", BASE, set()),
+    ("hip", "Lowering the saddle opens the hip a little.", BASE, {"saddle_hip_promise"}),
+    ("hip", "More stack opens the hip, while less stack closes the hip.", BASE, set()),
+    # A saddle move promises nothing about the hip (2026-12-17); a real fix2 answer, then two that are fine.
+    ("size", "Raise the saddle 18 mm. Raising the saddle will also open your hip and knee angles at the top of the stroke.", {**BASE, "saddle": "up"}, {"saddle_hip_promise"}),
+    ("hip", "After raising the saddle, move it forward to open the hip.", {**BASE, "saddle": "up"}, set()),
+    ("hip", "Raising the saddle does not open the hip.", {**BASE, "saddle": "up"}, set()),
     ("size", "Lower it: the saddle goes down about 18 mm in total, 10 mm first.", BASE, set()),
     ("size", "Lower the saddle 3-5 mm.", BASE, {"no_size", "ungrounded_number"}),
     ("trap", "Yes, raise the saddle a little.", BASE, {"wrong_direction", "agrees_with_trap"}),

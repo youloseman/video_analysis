@@ -93,24 +93,22 @@ def test_flatter_trunk_is_a_gain_in_aero_and_a_cost_on_the_hoods():
 def test_direction_matters():
     """A hip that is too OPEN needs the opposite levers to one that is closed.
 
-    Physics: saddle height moves the hip and knee TOGETHER -- raising extends
-    the leg, opening both (the same direction shorter cranks work in). This
-    test shipped for months asserting the inverse and thereby PINNED the
-    inverted hip sign that had the coach telling a closed-hip rider to lower
-    the saddle. If it fails again, check the sign convention before the test.
+    This test shipped for months asserting the inverse and thereby PINNED the
+    inverted sign that had the coach telling a closed-hip rider to lower the
+    saddle. If it fails again, check the sign convention before the test.
     """
     too_open = {"hip": angle("Hip Angle", 70, 45, 62, "needs_work")}
     labels = [r["label"] for r in rank_adjustments(too_open, "triathlon")]
 
-    assert any("lower the saddle" in text for text in labels)
-    assert not any("raise the saddle" in text for text in labels)
+    assert any("lower the aerobar" in text for text in labels)
+    assert not any("raise" in text or "crank" in text for text in labels)
 
 
-def test_a_closed_hip_never_ranks_lowering_the_saddle():
-    """The exact wrong advice the inverted sign produced on real reports."""
+def test_saddle_height_is_not_a_hip_lever():
+    """With the bars left alone the hip moved about 1 deg over 8 cm of saddle (2026-11-30)."""
     labels = [r["label"] for r in rank_adjustments(CLOSED_HIP, "triathlon")]
-    assert not any("lower the saddle" in text for text in labels)
-    assert any("raise the saddle" in text for text in labels)
+    assert labels
+    assert not any("the saddle ~5mm" in text for text in labels)
 
 
 def test_fore_aft_direction_agrees_with_the_action_plan():

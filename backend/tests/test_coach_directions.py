@@ -78,7 +78,7 @@ def test_with_no_card_the_checklist_keeps_its_step():
 
 def test_an_open_knee_at_the_top_is_not_a_cramped_one():
     p = _prompt({**TRI, "knee_at_tdc": 79.0})
-    assert "NOT cramped" in p and "closes the hip too" in p
+    assert "NOT cramped" in p and "a lower saddle closes it" in p
     assert "Do NOT prescribe a saddle move for it" in p
     with_card = _prompt({**TRI, "knee_at_tdc": 79.0, "knee_at_bdc": 160.0}, {"diagnostics": [LOWER]})
     assert "Do NOT prescribe a saddle move for it" not in with_card
@@ -102,8 +102,15 @@ def test_the_chat_gives_the_open_knee_the_coachs_answer():
 
 def test_the_listed_saddle_move_states_its_own_cost():
     up = _prompt({**TRI, "knee_at_bdc": 133.0}, {"diagnostics": [RAISE]})
-    assert "RAISING the saddle OPENS the hip" in up and "LOWERING the saddle CLOSES" not in up
+    assert "RAISING the saddle OPENS the knee at the top" in up and "LOWERING the saddle CLOSES" not in up
     assert "LOWERING the saddle CLOSES" in _prompt({**TRI, "knee_at_bdc": 160.0}, {"diagnostics": [LOWER]})
+
+
+def test_saddle_height_promises_nothing_about_the_hip():
+    texts = [D.GEOMETRY_RULES, D.OPEN_KNEE_TOP, *D._MOVE_COST.values(), *D.DIRECTIONS["knee_at_tdc"]]
+    assert "never say a saddle move opens or closes it" in D.GEOMETRY_RULES
+    for t in texts:
+        assert not any(w in t for w in ("OPENS the hip and", "opens the hip and", "CLOSES the hip", "closes the hip too", "close the hip"))
 
 
 def test_nothing_to_fix_moves_nothing():
