@@ -206,6 +206,8 @@ class UserOut(BaseModel):
     # "manage" button sent John Bye, on a Coach grant and asking to pay, to
     # "No billing account yet. Subscribe first." (2026-12-09).
     subscribed: bool = False
+    # Who bills it: "stripe", "app_store", "play_store", or "" for nobody.
+    billed_by: str = ""
     # Only /auth/me fills this (it needs the job store and a query); the
     # sign-in answers leave it None and the SPA asks /auth/me after them.
     preview: PreviewOut | None = None
@@ -435,10 +437,11 @@ def _now() -> datetime:
 
 
 def _user_out(user: User) -> UserOut:
-    from app.api.billing import has_live_subscription
+    from app.api.billing import billed_by
 
+    payer = billed_by(user)
     return UserOut(
-        subscribed=has_live_subscription(user),
+        subscribed=bool(payer), billed_by=payer,
         email=user.email, tier=user.tier, is_pro=user.is_paid,
         expert_credits=user.expert_credits or 0,
         unlock_credits=user.unlock_credits or 0,
@@ -474,10 +477,9 @@ async def me(
 
     _ok, used, limit, window = await check_quota(db, user)
     out.quota = QuotaOut(limit=limit, remaining=max(0, limit - used), window=window)
-    from app.api.billing import has_live_subscription
     from app.services import season_pass
 
-    out.season_offer = season_pass.offer(user, has_live_subscription(user))
+    out.season_offer = season_pass.offer(user, out.subscribed)
     out.token = create_token(user.id, user.password_hash)
     return out
 
@@ -644,6 +646,9 @@ async def delete_account(
         (ChatMessage.user_id == uid) | (ChatMessage.owner_user_id == uid)
     ))
     await db.execute(delete(PartReport).where(PartReport.user_id == uid))
+    from app.models.store import StoreEvent
+
+    await db.execute(delete(StoreEvent).where(StoreEvent.user_id == uid))
     await db.delete(user)
     await db.commit()
     logger.info("ACCOUNT_DELETED", user_id=uid)

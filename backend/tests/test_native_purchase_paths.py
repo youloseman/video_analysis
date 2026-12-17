@@ -1,4 +1,9 @@
-"""The native bundle shows no way to buy (Apple 3.1.1 / Play Billing).
+"""The native bundle shows none of the WEB's ways to buy (Apple 3.1.1 / Play Billing).
+
+The plans are sold there by the store itself (``mobile/bridge/store.js``), once
+the server says so. Two lists follow: what is never shown natively, because it
+prints a web price or sells what the store does not, and the price-free ways to
+the plans, hidden only until the store is on.
 
 ``mobile/bridge/bridge.js`` hides the web app's purchase surfaces by
 selector. That list is only as complete as the last person to add an offer
@@ -19,16 +24,19 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 BRIDGE = ROOT / "mobile" / "bridge" / "bridge.js"
+STORE = ROOT / "mobile" / "bridge" / "store.js"
+SYNC = ROOT / "mobile" / "scripts" / "sync-www.mjs"
 SPA = ROOT / "backend" / "app" / "static" / "index.html"
 
 # selector in the bridge  ->  a string that proves the surface exists in the SPA
 PURCHASE_SURFACES = {
-    "#navPricing": 'id="navPricing"',
     # The pricing screen whole -- a price list with no in-app way to buy is
     # the same rejection as a buy button -- and every link into it.
     "#pricing": 'id="pricing"',
-    'a[href="#pricing"]': 'href="#pricing"',
-    ".plans-link": 'class="plans-link"',
+    # "Open your last report for US$4" on the uploader.
+    ".pf-last": 'class="pf-last"',
+    # The web's price next to the plan's name on Account.
+    "#acctPlanPrice": 'id="acctPlanPrice"',
     # The report's teaser card whole, and the per-report unlock wherever it is.
     ".upsell": 'class="upsell"',
     ".btn-unlock": "btn-unlock",
@@ -45,6 +53,13 @@ PURCHASE_SURFACES = {
     # The season pass offer (services/season_pass) that a team or club code opens.
     ".season-offer": "season-offer",
     '[onclick*="startCheckout"]': "startCheckout(",
+}
+
+# Ways to the plans that carry no price: with the store on they open its sheet.
+UNTIL_STORE = {
+    "#navPricing": 'id="navPricing"',
+    'a[href="#pricing"]': 'href="#pricing"',
+    ".plans-link": 'class="plans-link"',
     '[onclick*="openPricing"]': "openPricing()",
     '[onclick*="openUpgrade"]': "openUpgrade",
 }
@@ -55,8 +70,8 @@ PURCHASE_SURFACES = {
 MUST_STAY_VISIBLE = ("#ordersBox", ".addon-strip", "#history", ".cnote", "#coachNoteBlock")
 
 # The functions every purchase path in the SPA ends in. Natively each is
-# replaced by a no-op that says purchases are not available here -- so a
-# call site the CSS list misses still sells nothing.
+# replaced: by the store's sheet where it sells the same thing, else by a toast
+# -- so a call site the CSS list misses still never reaches Stripe.
 PURCHASE_FUNCTIONS = ("openPricing", "openUpgrade", "startCheckout", "openPortal", "openSwim")
 
 
@@ -76,6 +91,24 @@ def test_every_purchase_surface_is_hidden_natively(bridge, spa, selector, marker
     assert f"'.flapp-native {selector}'" in bridge, (
         f"{selector} is sold in the SPA but not hidden by mobile/bridge/bridge.js"
     )
+
+
+@pytest.mark.parametrize("selector,marker", sorted(UNTIL_STORE.items()))
+def test_ways_to_the_plans_wait_for_the_store(bridge, spa, selector, marker):
+    assert marker in spa
+    assert f"'.flapp-native:not(.flapp-store) {selector}'" in bridge
+
+
+def test_nothing_that_stays_open_with_the_store_prints_a_price(spa):
+    """The second list is shown once the store is on, so no web price may sit
+    in it: the store's own price is the only one on a phone."""
+    import re
+
+    for i, line in enumerate(spa.splitlines(), 1):
+        for tag in re.findall(r'<(?:a|button)\b[^>]*(?:openPricing|openUpgrade)\(?[^>]*>.*?</(?:a|button)>', line):
+            assert "$4" not in tag and "Price" not in re.sub(r"openPricing", "", tag), (
+                f"index.html:{i} prints a web price on a button the store app shows: {tag[:120]}"
+            )
 
 
 def test_every_checkout_call_site_has_a_known_container(spa):
@@ -120,6 +153,8 @@ def test_every_selector_in_the_bridge_is_accounted_for(bridge):
         f"bridge hides {sorted(listed - set(PURCHASE_SURFACES))} which this test "
         f"does not know, or is missing {sorted(set(PURCHASE_SURFACES) - listed)}"
     )
+    waiting = set(re.findall(r"'\.flapp-native:not\(\.flapp-store\) ([^']+)'", block))
+    assert waiting == set(UNTIL_STORE)
 
 
 @pytest.mark.parametrize("name", PURCHASE_FUNCTIONS)
@@ -140,3 +175,42 @@ def test_no_checkout_outside_the_named_functions(spa):
         above = "\n".join(lines[max(0, i - 40):i])
         heads = [k for k in PURCHASE_FUNCTIONS if f"function {k}(" in above]
         assert heads, f"index.html:{i + 1} talks to billing outside every purchase function: {line.strip()[:100]}"
+
+
+def test_the_store_client_prints_no_price_of_ours_and_names_no_website():
+    """3.1.1: the sheet shows what the store charges and nothing else."""
+    import re
+
+    text = STORE.read_text(encoding="utf-8")
+    code = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.S)
+    assert not re.search(r"\$\d|US\$|stripe\.com|getflapp\.com|website", code)
+    assert "priceString" in code
+
+
+def test_the_shipped_key_is_the_app_store_one():
+    """The Test Store's key crashes a release build; it goes in by flag only."""
+    import re
+
+    text = SYNC.read_text(encoding="utf-8")
+    assert re.search(r"\{ ios: 'appl_[A-Za-z]+' \}", text)
+    assert not re.search(r"test_[A-Za-z0-9]{8,}", text)
+
+
+def test_the_store_sells_what_the_server_can_grant():
+    """The sheet's plan keys are tier + period; the server must know each."""
+    from app.services import store_billing
+
+    text = STORE.read_text(encoding="utf-8")
+    assert "var TIERS = ['enthusiast', 'full'];" in text
+    assert set(store_billing.PLANS) == {
+        f"{t}_{p}" for t in ("enthusiast", "full") for p in ("monthly", "yearly")
+    }
+
+
+@pytest.mark.parametrize("hook", ["flappStore.card(id)", "flappStore.account(", "flappStore.authChanged(auth)"])
+def test_the_spa_gives_the_store_its_places(spa, hook):
+    assert hook in spa
+
+
+def test_deleting_an_account_warns_that_a_store_plan_goes_on(spa):
+    assert "deleting the account does not stop it" in spa

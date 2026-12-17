@@ -266,7 +266,7 @@ async def redeem(db: AsyncSession, user: User, code: str,
 
     A second pass on an account that already has Full by a grant starts where
     the first one ends: nobody loses months for applying a code early."""
-    from app.api.billing import has_live_subscription
+    from app.api.billing import pays_for_plan
 
     gift = await lookup(db, code)
     if gift is None or gift.status == GIFT_VOID:
@@ -284,7 +284,7 @@ async def redeem(db: AsyncSession, user: User, code: str,
         raise HTTPException(status.HTTP_409_CONFLICT,
                             "Your Coach plan already includes everything in Full. "
                             "Pass the code on to one of your athletes.")
-    if has_live_subscription(user):
+    if pays_for_plan(user):
         raise HTTPException(status.HTTP_409_CONFLICT,
                             "You already pay for a plan, so the pass would add nothing. "
                             "Pass the code on, or cancel your plan in Account and use it then.")

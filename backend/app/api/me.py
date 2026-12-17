@@ -99,7 +99,7 @@ async def redeem_promo(
     db: AsyncSession = Depends(get_session),
 ) -> dict[str, Any]:
     """Redeem a promo code: free full reports, once per account."""
-    from app.api.billing import has_live_subscription
+    from app.api.billing import pays_for_plan
     from app.services import analytics, season_pass
     from app.services.promo import check
 
@@ -118,7 +118,7 @@ async def redeem_promo(
                              {"code": key, "credits": 0, "was": was})
         return {
             "code": key, "added": 0, "unlock_credits": user.unlock_credits,
-            "season_offer": season_pass.offer(user, has_live_subscription(user)),
+            "season_offer": season_pass.offer(user, pays_for_plan(user)),
         }
 
     try:
@@ -132,7 +132,7 @@ async def redeem_promo(
     analytics.capture_bg(analytics.person_id(user), "promo_redeemed", {"code": code, "credits": credits})
     return {
         "code": code, "added": credits, "unlock_credits": user.unlock_credits,
-        "season_offer": season_pass.offer(user, has_live_subscription(user)),
+        "season_offer": season_pass.offer(user, pays_for_plan(user)),
     }
 
 

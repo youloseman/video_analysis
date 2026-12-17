@@ -5,6 +5,8 @@
 //
 //   node scripts/sync-www.mjs                        -> apiBase https://getflapp.com
 //   node scripts/sync-www.mjs --api-base http://127.0.0.1:8099   (local testing)
+//   node scripts/sync-www.mjs --rc-test-key test_...             (debug builds only:
+//       RevenueCat's Test Store. It crashes a release build by design.)
 import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,8 +16,16 @@ const mobileDir = resolve(here, '..');
 const staticDir = resolve(mobileDir, '..', 'backend', 'app', 'static');
 const wwwDir = join(mobileDir, 'www');
 
-const argIdx = process.argv.indexOf('--api-base');
-const apiBase = argIdx > -1 ? process.argv[argIdx + 1] : 'https://getflapp.com';
+const arg = (name) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : null; };
+const apiBase = arg('--api-base') || 'https://getflapp.com';
+
+// RevenueCat's public SDK keys: they identify the app and read nothing but the
+// signed-in customer's own purchases, so they ship in the bundle. No key for a
+// platform -> that app sells nothing (bridge/store.js). Android gets one when
+// Play sells the plans.
+const testKey = arg('--rc-test-key');
+if (testKey && !testKey.startsWith('test_')) throw new Error('--rc-test-key takes a Test Store key (test_...)');
+const rcKeys = testKey ? { ios: testKey, android: testKey } : { ios: 'appl_dTdYTxmLXGxGWfHLieHyhuOLDGU' };
 
 // On Windows a local preview server (or an editor) can hold a handle on www/,
 // and a plain rm then dies with EPERM mid-build. Retry, then fall back to
@@ -61,10 +71,13 @@ const analytics = await analyticsLoader();
 // 1. index.html with the injected config + bridge (before </head>).
 let html = readFileSync(join(staticDir, 'index.html'), 'utf8');
 const inject = [
-  '<script>window.FLAPP_MOBILE_CONFIG=' + JSON.stringify({ apiBase, webOrigin: 'https://getflapp.com' }) + ';</script>',
+  '<script>window.FLAPP_MOBILE_CONFIG=' + JSON.stringify({ apiBase, webOrigin: 'https://getflapp.com', rcKeys }) + ';</script>',
   // Before the bridge, which registers the platform on window.flappAnalytics.
   ...(analytics ? [analytics.script] : []),
   '<script src="bridge.js"></script>',
+  // After the bridge: the plans, sold by the store.
+  '<link rel="stylesheet" href="store.css">',
+  '<script src="store.js"></script>',
 ].join('\n');
 if (!html.includes('</head>')) throw new Error('index.html has no </head> to inject into');
 html = html.replace('</head>', inject + '\n</head>');
@@ -79,7 +92,7 @@ html = html.replace(viewportRe,
 writeFileSync(join(wwwDir, 'index.html'), html);
 
 // 2. Bridge + static assets the SPA references by absolute path.
-cpSync(join(mobileDir, 'bridge', 'bridge.js'), join(wwwDir, 'bridge.js'));
+for (const f of ['bridge.js', 'store.js', 'store.css']) cpSync(join(mobileDir, 'bridge', f), join(wwwDir, f));
 if (analytics) {
   mkdirSync(join(wwwDir, 'vendor'), { recursive: true });
   writeFileSync(join(wwwDir, VENDOR_JS), analytics.lib);
@@ -94,4 +107,4 @@ if (existsSync(join(staticDir, 'media'))) {
 // Deliberately NOT copied: sw.js + manifest (service workers don't run on the
 // capacitor:// scheme; registration in the SPA fails silently by design).
 
-console.log(`www/ built (apiBase=${apiBase}, analytics ${analytics ? 'on' : 'OFF'})`);
+console.log(`www/ built (apiBase=${apiBase}, analytics ${analytics ? 'on' : 'OFF'}${testKey ? ', TEST STORE' : ''})`);

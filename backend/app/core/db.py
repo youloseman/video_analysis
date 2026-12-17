@@ -81,6 +81,18 @@ def _migrate_users(conn) -> None:
     if "subscription_status" not in cols:
         conn.execute(text("ALTER TABLE users ADD COLUMN subscription_status VARCHAR(32)"))
         logger.info("MIGRATED", change="users.subscription_status added")
+    # A plan bought in the store app (services/store_billing). Nullable, no
+    # backfill: nobody had one before the columns. No index from the ALTER,
+    # as for stripe_customer_id: a lookup per webhook over a few thousand rows.
+    for _col, _ddl in (
+        ("store_customer_id", "ALTER TABLE users ADD COLUMN store_customer_id VARCHAR(64)"),
+        ("store_tier", "ALTER TABLE users ADD COLUMN store_tier VARCHAR(20)"),
+        ("store_until", "ALTER TABLE users ADD COLUMN store_until TIMESTAMP WITH TIME ZONE"),
+        ("store_name", "ALTER TABLE users ADD COLUMN store_name VARCHAR(20)"),
+    ):
+        if _col not in cols:
+            conn.execute(text(_ddl))
+            logger.info("MIGRATED", change=f"users.{_col} added")
     if "expert_credits" not in cols:
         # NOT NULL with a default, unlike the nullable billing columns above:
         # every read of this is arithmetic ("do they have one left?"), and a
@@ -377,7 +389,7 @@ async def init_db() -> None:
     # Import models so they register on Base.metadata before create_all.
     from app.models import (  # noqa: F401
         analysis, athlete, cda, chat, coach, coach_link, coach_upload, feedback, gift, lifecycle,
-        order, part_report, profile, squad, usage, user,
+        order, part_report, profile, squad, store, usage, user,
     )
 
     async with engine.begin() as conn:

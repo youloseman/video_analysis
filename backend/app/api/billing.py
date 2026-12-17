@@ -61,7 +61,7 @@ from app.models.user import (
 from app.services import (
     analytics, club_discount, coach_brief, expert_review, gift_pass, guest, lifecycle, notify,
     plan_lapse,
-    pricing, season_pass, swim, unlock_credit,
+    pricing, season_pass, store_billing, swim, unlock_credit,
 )
 from app.services.result_gating import ACCESS_FULL, access_for_stored
 from app.services.tier_grants import clear_grant
@@ -195,6 +195,39 @@ def has_live_subscription(user: User) -> bool:
         user.stripe_customer_id
         and user.subscription_status in LIVE_SUB_STATUSES
     )
+
+
+def billed_by(user: User) -> str:
+    """Who charges this account for its plan: "stripe", a store, or "" (nobody)."""
+    if has_live_subscription(user):
+        return "stripe"
+    return (user.store_name or "app_store") if store_billing.live_tier(user) else ""
+
+
+def pays_for_plan(user: User) -> bool:
+    """A live subscription on either pipe: the card here, or a store's."""
+    return bool(billed_by(user))
+
+
+async def stripe_tier(user: User) -> str | None:
+    """The tier this account's Stripe subscription pays for, read from Stripe.
+
+    Asked only when a store plan changes on an account that also pays by card,
+    so losing one does not take the other with it."""
+    if not has_live_subscription(user) or not settings.stripe_enabled:
+        return None
+    stripe.api_key = settings.stripe_secret_key
+    try:
+        subs = await run_in_threadpool(
+            stripe.Subscription.list, customer=str(user.stripe_customer_id), status="all", limit=20,
+        )
+    except stripe.StripeError as e:
+        raise store_billing.StoreError(f"stripe unreadable: {e}") from e
+    return store_billing.best(*[
+        tier_for_price(_price_from_subscription(sub))
+        for sub in json.loads(str(subs)).get("data") or []
+        if sub.get("status") in LIVE_SUB_STATUSES
+    ])
 
 
 async def cancel_live_subscriptions(user: User) -> list[str]:
@@ -746,6 +779,10 @@ async def start_checkout(
     # a SECOND subscription and charges for both. Stripe's portal is the only
     # place a plan can actually be switched, so send them there and let the
     # client explain why.
+    if is_subscription and billed_by(user) not in ("", "stripe"):
+        # Paid in the app: the plan is switched where it is billed.
+        logger.info("CHECKOUT_REDIRECTED_TO_STORE", user_id=user.id, plan=body.plan)
+        return {"url": store_billing.manage_url(user), "mode": "portal"}
     if is_subscription and has_live_subscription(user):
         try:
             url = await _portal_url(str(user.stripe_customer_id), f"{base}/")
@@ -1684,6 +1721,8 @@ async def customer_portal(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ) -> dict[str, str]:
+    if billed_by(user) not in ("", "stripe"):
+        return {"url": store_billing.manage_url(user)}
     _require_stripe()
     if not user.stripe_customer_id:
         raise HTTPException(
@@ -1796,6 +1835,8 @@ def _set_tier(user: User, tier: str) -> None:
     """
     if user.tier == TIER_ADMIN:
         return
+    # A plan bought in the store app is paid for whatever Stripe says.
+    tier = store_billing.best(tier, store_billing.live_tier(user))
     if user.tier == TIER_COACH and user.tier_until is not None and tier != TIER_COACH:
         user.tier_after_grant = None if tier == TIER_STARTER else tier
         return

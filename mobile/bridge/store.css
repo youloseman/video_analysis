@@ -1,0 +1,34 @@
+/* The plan sheet and its cards (mobile/bridge/store.js). Native bundle only. */
+.store-card{display:none}
+.flapp-store .store-card{display:block;margin:0 0 16px;padding:20px 18px;background:var(--c-bg);border:2px solid var(--c-brand-line);border-radius:var(--radius-card)}
+.store-card h3{margin:0 0 4px;font:700 18px var(--f-display);color:var(--c-head)}
+.store-card p{margin:0 0 12px;font-size:14px;color:var(--c-ink-soft)}
+.store-card .btn{width:100%;min-height:48px;font:700 16px var(--f-body)}
+.store-links button{border:0;background:none;padding:8px 4px;min-height:44px;font:500 14px var(--f-body);color:var(--c-blue);cursor:pointer}
+
+/* A phone screen of its own rather than a box over the page. */
+.modal.modal-store{align-items:stretch;padding:0}
+.modal-store .modal-card{max-width:560px;border:0;border-radius:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px))}
+.modal-store .modal-close{top:calc(8px + env(safe-area-inset-top,0px))}
+.modal-store .modal-title{font-size:22px;margin:4px 40px 4px 0}
+.store-sub{margin:0 0 12px;font-size:14px;color:var(--c-ink-soft)}
+.store-tog{display:flex;gap:4px;padding:4px;margin:0 0 14px;background:var(--c-panel);border-radius:999px}
+.store-tog button{flex:1;min-height:44px;padding:8px 12px;border:0;border-radius:999px;background:none;font:600 14px var(--f-body);color:var(--c-ink-soft);cursor:pointer}
+.store-tog button[aria-pressed=true]{background:var(--c-brand-navy);color:var(--c-on-dark)}
+.store-plan{margin:0 0 12px;padding:18px 16px;border:1.5px solid var(--c-line-strong);border-radius:var(--radius-card)}
+.store-plan.is-pick{border:2px solid var(--c-brand-line)}
+.store-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.store-h b{font-size:18px;color:var(--c-head)}
+.store-h .store-tag{display:block;margin-top:2px;font:500 12px var(--f-body);color:var(--c-ink-soft)}
+.store-price{text-align:right;font:700 22px var(--f-display);color:var(--c-head);white-space:nowrap}
+.store-price small{display:block;font:400 12px var(--f-body);color:var(--c-ink-soft)}
+.store-plan ul{list-style:none;margin:12px 0 14px;padding:0;display:flex;flex-direction:column;gap:8px}
+.store-plan li{display:grid;grid-template-columns:22px minmax(0,1fr);font-size:14px;line-height:1.4;color:var(--c-ink)}
+.store-plan li::before{content:"✓";font-weight:700;color:var(--st-good-fill)}
+.store-plan .btn{width:100%;min-height:48px;font:700 16px var(--f-body)}
+.store-now{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0;font:600 14px var(--f-body);color:var(--st-good)}
+.store-note{margin:0 0 12px;padding:12px 14px;border-radius:var(--radius-panel);background:var(--c-panel);font-size:14px;color:var(--c-ink-soft)}
+.store-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px}
+.store-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:14px;color:var(--c-blue)}
+.store-fine{margin:4px 0 0;font-size:12px;line-height:1.5;color:var(--c-ink-soft)}

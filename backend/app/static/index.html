@@ -1964,6 +1964,7 @@
           <h3>Plan <b class="ac-plan" id="acctPlanName"></b><span class="ac-price" id="acctPlanPrice"></span><span class="ac-chip hidden" id="acctPlanPill">active</span></h3>
           <div class="ac-meters" id="acctStats"></div>
           <div id="acctCredit"></div>
+          <div id="acctStore"></div>
           <div class="acct-actions">
             <button class="btn btn-ghost hidden" type="button" id="acctPortal">Manage subscription</button>
             <button class="btn btn-ghost btn-sm" type="button" id="acctPlans">Compare plans</button>
@@ -3908,7 +3909,7 @@ function syncPreframe(){
   const last=loadHist().find(e=>e && e.kind!=='photo' && e.locked && e.lockReason && e.lockReason!=='preview');
   const price=unlockPrice()||'US$4';
   el.innerHTML=`Your free full report ${when}. This clip shows the <b>score and the skeleton</b><br>`
-    + (last ? `<a href="#" data-pf="last">Open your last report for ${esc(price)}</a> · ` : '')
+    + (last ? `<span class="pf-last"><a href="#" data-pf="last">Open your last report for ${esc(price)}</a> · </span>` : '')
     + `<a href="#" data-pf="plans">Every report in full with a plan</a>`;
   el.querySelectorAll('[data-pf]').forEach(a=>a.addEventListener('click',ev=>{
     ev.preventDefault();
@@ -9604,6 +9605,7 @@ function renderAccount(){
   const keep=$('#acctKeep');
   if(keep) keep.textContent=`Clips and overlay videos are kept for 7 days on the free plan and 12 months on a paid plan, then deleted. ${keepYear?'Yours stay 12 months.':'Yours stay 7 days.'} Delete an analysis and its clip goes at once. The numbers and frames of a saved report stay, and every measurement can be copied out as text.`;
   const uc=$('#acctCredit'); if(uc) uc.innerHTML=unlockCreditHtml('account');
+  if(window.flappStore) window.flappStore.account($('#acctStore'));
   const pill=$('#acctPlanPill'); if(pill) pill.classList.toggle('hidden', !paid);
   const portal=$('#acctPortal'); if(portal) portal.classList.toggle('hidden', !(auth&&auth.subscribed));
   const mk=$('#acctMarketing'); if(mk) mk.checked=!!(auth&&auth.marketing_opt_in);
@@ -9765,6 +9767,11 @@ function openAccount(){
   $('#cpBack').addEventListener('click',openAccount);
 })();
 
+/* The store app sells the plans itself (mobile/bridge/store.js): its card goes
+   after every .upsell, which the native shell hides for its web prices. `id`
+   is the report to open once the plan is bought. Nothing on the web. */
+function storeCardHtml(id){ return window.flappStore ? window.flappStore.card(id) : ''; }
+
 /* The shared upsell panel. `data-src` tags where the CTA fired for later
    analytics (no tracking wired yet). One of these per screen — never more. */
 function teaserPanelHtml(items, opts){
@@ -9791,7 +9798,7 @@ function teaserPanelHtml(items, opts){
       ${opts.planBuy?'':`<span class="price-tag">${fromPriceLabel()}</span>`}
     </div>
     ${opts.unlockNudge||''}
-  </div>`;
+  </div>${storeCardHtml()}`;
 }
 function renderUpsell(containerId, locked, blockIds, unlockId, ctx){
   (blockIds||[]).forEach(id=>{ const el=$('#'+id); if(el) el.classList.add('hidden'); });
@@ -9826,6 +9833,7 @@ function renderUpsell(containerId, locked, blockIds, unlockId, ctx){
   host.innerHTML = locked.reason==='preview'
     ? previewCardHtml(locked, sellable?unlockId:null, offer, ctx)
     : teaserCardHtml(locked, sellable?unlockId:null, items, offer, delta, ctx);
+  host.insertAdjacentHTML('beforeend', storeCardHtml(unlockId));
   host.classList.remove('hidden');
   if(ctx.rerender) return true;
   // The paywall was actually put in front of someone. Paired with
@@ -10085,7 +10093,7 @@ function renderPhotoUpsell(containerId, locked, blockIds, unlockId){
       ${plan?`<button class="btn btn-primary" type="button" data-src="photo" onclick="startCheckout(${esc(JSON.stringify(plan.plan))})">Start ${esc(plan.name)} · ${esc(plan.display)}/mo</button>`:''}
       <a href="#pricing" class="plans-link" onclick="event.preventDefault();openUpgrade&&openUpgrade()">Compare plans</a>
     </div>
-  </div>`;
+  </div>${storeCardHtml(unlockId)}`;
   host.classList.remove('hidden');
   track('paywall_shown', {
     reason: locked.reason||'locked', where: containerId, sellable: sellable,
@@ -14312,6 +14320,7 @@ let auth=null;                       // {email, tier, is_pro} when signed in
 const getToken=()=>{ try{ return localStorage.getItem(TKEY); }catch(e){ return null; } };
 function authHeaders(h){ h=h||{}; const t=getToken(); return t?Object.assign({},h,{Authorization:'Bearer '+t}):h; }
 function renderAuth(){
+  if(window.flappStore) window.flappStore.authChanged(auth);   // the store app: who may buy what
   syncRunPhotoTile();
   syncSwimTile();
   // The sidebar's plan line, and the phone top bar's compact box. Signed in,
@@ -15003,14 +15012,21 @@ function confirmDialog(opts){
 /* Account deletion. The privacy policy promises it; this is the self-serve
    route. Guarded by the password rather than a bare "are you sure": the session
    token is 30 days old by the time most people click this. */
+/* A plan on the card here ends with the account. One bought in a store app is
+   the store's: only its owner can cancel it, and it would go on billing. */
+function storeBillsPlan(){
+  const by=auth&&auth.billed_by;
+  if(by&&by!=='stripe') return `Your plan is billed by ${by==='play_store'?'Google Play':'Apple'}, and deleting the account does not stop it.
+      Cancel it first in your ${by==='play_store'?'Google Play':'iPhone'} subscription settings.`;
+  return 'An active subscription is canceled at the same time. You won\'t be billed again.';
+}
 function deleteAccount(){
   if(!auth) return;
   confirmDialog({
     title:'Delete your account?',
     body:`<p class="u-m-0 u-mb-3">This permanently removes <b>${esc(auth.email)}</b>, every saved analysis,
       your usage history, any feedback you sent and your order history. It cannot be undone.</p>
-      <p class="hint u-m-0 u-mb-3">An active subscription is canceled at the same
-      time. You won't be billed again.</p>
+      <p class="hint u-m-0 u-mb-3">${storeBillsPlan()}</p>
       <label class="fld"><span>Confirm your password</span>
         <input type="password" id="delPass" autocomplete="current-password"></label>`,
     okLabel:'Delete permanently',

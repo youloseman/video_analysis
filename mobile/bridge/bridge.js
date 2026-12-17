@@ -113,16 +113,23 @@
   // here must still exist in the SPA. It drifted both ways once -- #botPricing
   // and #ctaExpert were gone, and .addon-strip had become the ORDERS box, so
   // the store build hid a subscriber's delivered reviews instead of a price.
+  //
+  // Two lists since the app sells the plans itself (store.js):
+  //   * ALWAYS hidden: anything that prints a web price, or sells what the
+  //     store does not -- the $4 unlock, the coach's reviews, the season pass;
+  //   * hidden UNTIL THE STORE IS ON: bare ways to the plans, with no price on
+  //     them. With .flapp-store on <html> they open the store's own sheet.
   var st = document.createElement('style');
   st.textContent = [
-    '.flapp-native #navPricing',
     // The whole pricing screen, not only its buttons: a price list for
     // digital goods with no way to buy them in-app is the same 3.1.1
-    // rejection as a button. openPricing() is also a no-op natively (below),
-    // so a link the CSS misses still opens nothing.
-    '.flapp-native #pricing', '.flapp-native a[href="#pricing"]', '.flapp-native .plans-link',
-    // The report's teaser card (Upgrade to unlock / $4), whole.
+    // rejection as a button.
+    '.flapp-native #pricing',
+    // The report's teaser card (Upgrade to unlock / $4), whole. The store's
+    // own card stands after it (storeCardHtml in the SPA).
     '.flapp-native .upsell', '.flapp-native .btn-unlock',
+    // "Open your last report for US$4", on the uploader.
+    '.flapp-native .pf-last',
     // The Coach Notes / Expert Review card at the foot of the report, in
     // every state: offer, booked, and delivered (which pitches the Expert
     // Review). Delivered notes themselves render in #coachNoteBlock / .cnote,
@@ -138,24 +145,44 @@
     // answered the Android origin) and the dashboard announcement. A
     // delivered swim review opens from History and stays.
     '.flapp-native #whatSwim', '.flapp-native #dashSwim',
-    // Anything else wired inline to the checkout or pricing functions.
-    '.flapp-native [onclick*="startCheckout"]', '.flapp-native [onclick*="openPricing"]',
-    '.flapp-native [onclick*="openUpgrade"]'
+    // The web's price beside the plan's name on Account: the store bills in
+    // the buyer's own currency.
+    '.flapp-native #acctPlanPrice',
+    // Anything else wired inline to the checkout.
+    '.flapp-native [onclick*="startCheckout"]',
+    // Until the store is on.
+    '.flapp-native:not(.flapp-store) #navPricing',
+    '.flapp-native:not(.flapp-store) a[href="#pricing"]', '.flapp-native:not(.flapp-store) .plans-link',
+    '.flapp-native:not(.flapp-store) [onclick*="openPricing"]',
+    '.flapp-native:not(.flapp-store) [onclick*="openUpgrade"]'
   ].join(',') + '{display:none!important}';
   document.head.appendChild(st);
 
-  // Belt and braces: whatever the CSS misses, the functions themselves do
-  // nothing natively. Function declarations at script scope are writable
-  // window properties and every call site resolves the name at click time
-  // (inline onclick=, closures, the hash router), so reassigning once the SPA
-  // has loaded covers them all. The toast steers nowhere -- it must not.
+  // Belt and braces: whatever the CSS misses, the web's purchase functions
+  // themselves never run natively. Function declarations at script scope are
+  // writable window properties and every call site resolves the name at click
+  // time (inline onclick=, closures, the hash router), so reassigning once the
+  // SPA has loaded covers them all. The ways to a plan go to the store's sheet
+  // when the store is on; everything else, and everything when it is off, is a
+  // toast. The toast steers nowhere -- it must not.
   var NOT_HERE = 'Plans and purchases are not available in this version of the app.';
+  var NOT_SOLD = 'This isn\u2019t available in the app.';
+  var web = {};                          // the originals, for what is already paid for
   window.addEventListener('DOMContentLoaded', function () {
-    ['openPricing', 'openUpgrade', 'startCheckout', 'openPortal', 'openSwim'].forEach(function (name) {
-      window[name] = function () {
-        if (typeof window.toast === 'function') window.toast(NOT_HERE);
-      };
-    });
+    function shop() { return window.flappStore && window.flappStore.on() ? window.flappStore : null; }
+    function refuse() { if (typeof window.toast === 'function') window.toast(shop() ? NOT_SOLD : NOT_HERE); }
+    var native = {
+      'openPricing': function () { var s = shop(); if (s) s.open({ from: 'plans' }); else refuse(); },
+      'openUpgrade': function () { var s = shop(); if (s) s.open({ from: 'upgrade' }); else refuse(); },
+      'startCheckout': function (plan) {
+        var s = shop();
+        if (s && s.sells(plan)) s.open({ from: 'checkout', period: /_yearly$/.test(plan) ? 'yearly' : 'monthly' });
+        else refuse();
+      },
+      'openPortal': function () { var s = shop(); if (!s || !s.manage()) refuse(); },
+      'openSwim': refuse
+    };
+    Object.keys(native).forEach(function (name) { web[name] = window[name]; window[name] = native[name]; });
   });
 
   /* -- 5. Fit the phone: notch, home bar, native feel ---------------------- */
@@ -331,6 +358,7 @@
     native: !!(cap && cap.isNativePlatform && cap.isNativePlatform()) || !!cfg.forceNative,
     base: BASE,
     saveFile: saveFile,
-    shareFile: shareFile
+    shareFile: shareFile,
+    web: web
   };
 })();

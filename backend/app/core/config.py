@@ -143,6 +143,16 @@ class Settings:
     # Stripe ids that actually charge. The two move together -- the comments
     # below are the only place the pairing is written down.
     stripe_secret_key: str | None = None
+    # --- Plans sold in the store app, through RevenueCat (services/store_billing).
+    # The secret v2 key reads a customer's subscriptions; webhook_auth is the
+    # Authorization header their webhook sends. Both unset = the app sells nothing.
+    revenuecat_secret_key: str | None = None
+    revenuecat_webhook_auth: str | None = None
+    revenuecat_project: str = "projbe27ab45"
+    # Who is offered plans in the app: "off", "on", or emails while testing.
+    store_iap: str = "off"
+    # RevenueCat's Test Store (no Apple account needed). Never on in production.
+    store_allow_test: bool = False
     stripe_webhook_secret: str | None = None
     stripe_price_enthusiast_m: str | None = None   # $9 / month
     stripe_price_enthusiast_y: str | None = None   # $69 / year
@@ -412,6 +422,11 @@ def _load_settings() -> Settings:
             "STARTER_TEASER_PHOTOS", Settings.starter_teaser_photos,
         ),
         stripe_secret_key=os.environ.get("STRIPE_SECRET_KEY") or None,
+        revenuecat_secret_key=(os.environ.get("REVENUECAT_SECRET_KEY") or "").strip() or None,
+        revenuecat_webhook_auth=(os.environ.get("REVENUECAT_WEBHOOK_AUTH") or "").strip() or None,
+        revenuecat_project=os.environ.get("REVENUECAT_PROJECT") or Settings.revenuecat_project,
+        store_iap=os.environ.get("STORE_IAP") or Settings.store_iap,
+        store_allow_test=_bool_env("STORE_ALLOW_TEST", Settings.store_allow_test),
         stripe_webhook_secret=os.environ.get("STRIPE_WEBHOOK_SECRET") or None,
         stripe_price_enthusiast_m=os.environ.get("STRIPE_PRICE_ENTHUSIAST_M") or None,
         stripe_price_enthusiast_y=os.environ.get("STRIPE_PRICE_ENTHUSIAST_Y") or None,

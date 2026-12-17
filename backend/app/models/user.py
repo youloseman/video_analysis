@@ -222,6 +222,18 @@ class User(Base):
     # Latest subscription status from Stripe: active | trialing | past_due |
     # canceled | unpaid | incomplete ... (None = no subscription).
     subscription_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    # --- A plan bought in the store app (services/store_billing). ---
+    # The account's id at RevenueCat; made when the app first asks for it.
+    store_customer_id: Mapped[str | None] = mapped_column(
+        String(64), index=True, nullable=True,
+    )
+    # What that subscription gives, until when it is paid, and which store
+    # bills it (app_store | play_store). All NULL = nothing bought there.
+    store_tier: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    store_until: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True,
+    )
+    store_name: Mapped[str | None] = mapped_column(String(20), nullable=True)
     # Unspent Expert Reviews the account is entitled to (the Full tier includes
     # one). A credit is a *paid deliverable we owe*, so it is a balance on the
     # account rather than a flag derived from the tier: it must survive a

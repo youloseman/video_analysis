@@ -122,7 +122,10 @@ def apply_grant(user: User, tier: str, until: datetime) -> None:
     # Somebody paying through Stripe goes back to what they pay for. Read only
     # when no grant is running: a grant over a grant keeps the original answer.
     if user.tier_until is None:
-        paying = user.subscription_status in ("active", "trialing", "past_due")
+        from app.services.store_billing import live_tier
+
+        paying = (user.subscription_status in ("active", "trialing", "past_due")
+                  or live_tier(user) is not None)
         user.tier_after_grant = user.tier if paying and user.tier != TIER_STARTER else None
     user.tier = tier
     user.tier_until = until
@@ -209,6 +212,15 @@ async def grant_sweeper_loop() -> None:
             async with SessionLocal() as db:
                 n = await expire_tier_grants(db)
                 mailed = await send_lapse_emails(db)
+            # Plans bought in the store app whose paid period is over: read
+            # again, so one that was cancelled ends without its webhook.
+            try:
+                from app.services.store_billing import reconcile_due
+
+                async with SessionLocal() as db:
+                    await reconcile_due(db)
+            except Exception as e:  # noqa: BLE001
+                logger.warning("STORE_SWEEP_FAILED", err=str(e))
             # The letters ride this loop at their own, slower pace (every half
             # hour: Artur, 2026-12-03). Their own session and their own
             # failure: a letter that cannot be rendered must not stop grants

@@ -545,6 +545,9 @@ app.include_router(me_routes.router)
 app.include_router(billing_routes.router)
 # Expert Review fulfilment queue: /admin/orders (admin tier only).
 app.include_router(billing_routes.admin_router)
+from app.api import store as store_routes  # noqa: E402
+
+app.include_router(store_routes.router)
 # Result feedback: POST /feedback (anyone) + /admin/feedback* (admin tier only).
 app.include_router(feedback_routes.router)
 # Release notes: /changelog.json (in-app "What's new") + /changelog (public page).

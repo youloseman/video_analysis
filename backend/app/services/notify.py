@@ -321,6 +321,8 @@ def sale_email(sale: dict, admin_url: str) -> tuple[str, str, str]:
         if plan == "notes":
             rows.append(("Due", _local_time(sale["paid_ms"] + NOTES_DUE_HOURS * 3600_000)
                          + f" -- promised within {NOTES_DUE_HOURS} h"))
+    if sale.get("store"):
+        rows.append(("Paid through", f"{sale['store']}, before the store's commission"))
     if sale.get("credit_granted"):
         rows.append(("Note", "Includes an Expert Review credit -- the athlete can now order one."))
 

@@ -57,7 +57,7 @@ from app.core.db import Base  # noqa: E402
 # import order.
 from app.models import (  # noqa: E402,F401
     analysis, athlete, cda, chat, coach, coach_link, coach_upload, feedback, gift, lifecycle,
-    order, part_report, profile, squad, usage, user,
+    order, part_report, profile, squad, store, usage, user,
 )
 from app.models.user import TIER_STARTER, User  # noqa: E402
 
