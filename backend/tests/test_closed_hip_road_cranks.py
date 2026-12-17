@@ -56,6 +56,33 @@ def test_tt_keeps_saddle_forward_and_mentions_cranks_second():
     assert "shorter cranks" in card.reason
 
 
+def test_crank_card_does_not_contradict_itself_on_the_saddle():
+    reason = _hip_card(_plan("road_hoods", crank=172.5, hip_at_tdc=40.0)).reason
+    assert "without moving the saddle" not in reason
+    assert "Raise the saddle up to 5 mm" in reason
+
+
+def test_road_high_saddle_sets_the_height_before_the_cranks():
+    # Lower the saddle and raise it for new cranks: two opposite cards (2026-12-17).
+    plan = _plan("road_hoods", crank=172.5, knee_at_bdc=158.0, hip_at_tdc=40.0, knee_at_tdc=55.0)
+    assert any(d.action == "lower_saddle" for d in plan.diagnostics)
+    card = _hip_card(plan)
+    assert card.action == "reassess_after_saddle_height"
+    assert "raise" not in card.reason.lower()
+    assert not any(d.action == "consider_shorter_cranks" for d in plan.diagnostics)
+
+
+def test_low_saddle_does_not_promise_an_open_hip():
+    card = _hip_card(_plan("triathlon", knee_at_bdc=128.0, hip_at_tdc=38.0))
+    assert card.action == "reassess_after_saddle_height"
+    assert "will also open" not in card.reason
+
+
+def test_tt_says_what_to_do_after_a_crank_swap():
+    reason = _hip_card(_plan("triathlon", hip_at_tdc=30.0)).reason
+    assert "saddle height" in reason and "pads" in reason
+
+
 def test_fitting_order_names_the_crank():
     plan = _plan("road_hoods", hip_at_tdc=40.0)
     assert "crank length" in plan.fitting_sequence_note

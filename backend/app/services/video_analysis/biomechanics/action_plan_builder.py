@@ -494,13 +494,10 @@ def _shorter_cranks_for_hip(
     if crank_mm is not None:
         to = _shorter_crank_size(float(crank_mm))
         amount = f"{float(crank_mm):g} to {to:g} mm"
-        swap = (f"Cranks about 5 mm shorter ({float(crank_mm):g} to {to:g} mm), "
-                f"with the saddle raised up to 5 mm to keep the bottom of the "
-                f"stroke where it is, open the top")
+        swap = f"Cranks about 5 mm shorter ({float(crank_mm):g} to {to:g} mm)"
     else:
         amount = "about 5mm shorter"
-        swap = ("Cranks about 5 mm shorter, with the saddle raised up to 5 mm "
-                "to keep the bottom of the stroke where it is, open the top")
+        swap = "Cranks about 5 mm shorter"
     return Diagnostic(
         component="crank_length",
         status="needs_adjustment",
@@ -510,8 +507,10 @@ def _shorter_cranks_for_hip(
         action="consider_shorter_cranks",
         amount=amount,
         reason=(
-            f"{head}. {swap} without moving the saddle or the bars; in lab "
-            f"tests shorter cranks cost no power. Raising the "
+            f"{head}. {swap} open the top without moving the bars; in lab "
+            f"tests shorter cranks cost no power. Raise the saddle up to 5 mm "
+            f"with them to keep the bottom of the stroke where it is, then film "
+            f"again: the knee at the bottom decides the height. Raising the "
             f"{terminology['bar_height_term']} a little also opens it. {hands}"
         ),
         priority=2,
@@ -724,6 +723,7 @@ def build_action_plan(
     # ------------------------------------------------------------------
     hip_avg = _get_value("hip_angle", sm)
     hip_min, hip_max = ref["hip_at_tdc"]
+    saddle_has_lower = any(d.action == "lower_saddle" for d in diagnostics)
 
     if hip_avg is not None:
         hip_class = _classify(hip_avg, hip_min, hip_max, "hip_angle")
@@ -736,7 +736,10 @@ def build_action_plan(
         elif hip_class == "out_low":
             # Hip too closed -- check kinematic chain
             if saddle_has_raise:
-                # Raising saddle will also open hip angle
+                # The hip may follow the saddle, or not: with the bars left
+                # alone it moved about 1 deg over 2-8 cm of saddle on Artur's
+                # two tests (2026-11-30, 2026-12-10), the torso tipping lower
+                # as the saddle went up. So film again, no promise.
                 diagnostics.append(Diagnostic(
                     component="saddle_fore_aft",
                     status="needs_adjustment",
@@ -748,9 +751,9 @@ def build_action_plan(
                     reason=(
                         f"Hip angle at the top of the stroke is {hip_avg:.0f} deg "
                         f"(optimal {hip_min:.0f}-{hip_max:.0f} deg). "
-                        f"This is linked to saddle height: raising the "
-                        f"saddle will also open the hip angle. Reassess "
-                        f"after saddle height correction."
+                        f"Set the saddle height first: raising it may change "
+                        f"the hip angle too. Film again, then see if the hip "
+                        f"still needs a change."
                     ),
                     priority=2,
                     linked_to="saddle_height",
@@ -775,10 +778,35 @@ def build_action_plan(
                         f"(optimal {hip_min:.0f}-{hip_max:.0f} deg). "
                         f"Hip is too closed: move saddle forward 5mm "
                         f"to open hip angle. If it is still closed after "
-                        f"that, shorter cranks open the top of the stroke "
-                        f"without moving the front end."
+                        f"that, shorter cranks open the top of the stroke. "
+                        f"After a swap check the saddle height first, then "
+                        f"raise the pads as much as the saddle to keep the hip "
+                        f"open. Leave them only once the hip is in range "
+                        f"and you want a lower trunk."
                     ),
                     priority=2,
+                ))
+            elif saddle_has_lower:
+                # Road, saddle too high: a crank card here asked to raise the
+                # saddle under a card that lowers it. And shorter cranks bend
+                # the knee at the bottom, so a high saddle may already suit
+                # them. Height first, cranks on the next clip.
+                diagnostics.append(Diagnostic(
+                    component="crank_length",
+                    status="needs_adjustment",
+                    metric_name="hip_at_tdc",
+                    current_value=round(hip_avg, 1),
+                    target_range=(hip_min, hip_max),
+                    action="reassess_after_saddle_height",
+                    amount="",
+                    reason=(
+                        f"Hip angle at the top of the stroke is {hip_avg:.0f} deg "
+                        f"(optimal {hip_min:.0f}-{hip_max:.0f} deg). Set the "
+                        f"saddle height first and film again. If the hip is "
+                        f"still closed then, look at the cranks next."
+                    ),
+                    priority=2,
+                    linked_to="saddle_height",
                 ))
             else:
                 # Road and casual: cranks first, not the saddle. On the hoods
