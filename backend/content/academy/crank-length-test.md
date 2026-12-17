@@ -9,6 +9,7 @@ category: "bike-position"
 sport: "bike"
 read_time: 5
 published: "2026-12-12"
+updated: "2026-12-17"
 featured: true
 byline: false
 kind: "research"
@@ -71,6 +72,8 @@ At the same saddle height, the 160 mm cranks read the knee at the bottom 3.2–4
 
 That setup read 137.1°, just under Flapp's triathlon range of 138–145°, partly because the rider pointed the toe about 4° more on the higher saddle. Read against the rider's usual foot angle, as Flapp does from your second clip, it comes to 138.5°, inside the range. Give Flapp your crank length and it shows how many millimetres the saddle is off for your cranks.
 
+The rule assumes the saddle was right on the old cranks. If it was already too high, shorter cranks may bring the knee into range with the saddle where it is. The knee at the bottom decides, not the rule.
+
 [[widget:cta]]
 
 ## The hip opens 1.5–2°
@@ -94,7 +97,7 @@ The most common swap, 172.5 to 165 mm, gives 1–1.5°. Claims of 4° for it are
 
 2° more hip lets the trunk come down about 2° with the hip as open as before. Flapp's aero model puts that at about 1.3% less drag, around 2 W, or half a minute over 90 km at 35 km/h. Only if you actually lower the front: this rider didn't.
 
-Shorter cranks are worth a try if your hip at its most closed sits near the bottom of Flapp's triathlon range of 45–62° (this rider: 47.5°), or if you can't lower the front without the hip pinching. At 55° or more there's probably little for them to fix.
+Shorter cranks are worth a try if your hip at its most closed sits near the bottom of Flapp's triathlon range of 45–62° (this rider: 47.5°), or if you can't lower the front without the hip pinching. At 55° or more there's probably little for them to fix. And if your neck, shoulders or back give out first, shorter cranks won't help with that.
 
 ## Film each setup twice
 
@@ -102,9 +105,11 @@ Two clips of the same setup, filmed back to back, read the knee at the bottom 14
 
 ## What to do
 
-1. **Know your hip first.** Film side-on. If the hip at its most closed sits near the bottom of its range, shorter cranks are worth testing
-2. **Raise the saddle by the crank difference and tell Flapp your crank length.** Then refilm, twice
-3. **Lower the front if the hip allows it.** The open hip only turns into speed once the trunk comes down
+1. **Know your hip first.** Film side-on and read the hip at its most closed
+2. **Try the free moves before new cranks.** If the hip is in range, lower the front 5 mm at a time and see if you can hold it and keep your power. If the hip pinches or reads below its range, slide the saddle about 5 mm forward and bring the pads with it
+3. **Still the hip? Then try shorter cranks.** Raise the saddle by the crank difference if its height was right before. If it was already high, leave it where it is for now
+4. **Choose where to spend the room.** Raise the pads with the saddle to keep the hip more open, or leave them and get the trunk lower for aero. The 2 W only come with the lower trunk
+5. **Tell Flapp your crank length and refilm, twice.** Check the knee at the bottom first, then the hip
 
 ## Appendix: how we tested
 
