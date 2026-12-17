@@ -151,3 +151,35 @@ def test_block_names_the_cost_of_every_option():
     options = [line for line in block.splitlines() if line and line[0].isdigit()]
     assert len(options) >= 3
     assert block.count("cost:") == len(options)
+
+
+def _bike_photo(phase, knee, hip, position):
+    from app.services.video_analysis.biomechanics.cycling_positions import get_cycling_reference
+
+    ref = get_cycling_reference(position)
+    out = {}
+    for key, value in (("knee", knee), ("hip", hip)):
+        lo, hi = ref[f"{key}_at_{phase}"]
+        status = "optimal" if lo <= value <= hi else "needs_work"
+        out[key] = {**angle(key.title(), value, lo, hi, status), "phase": phase}
+    return [r["label"] for r in rank_adjustments(out, position)]
+
+
+def test_a_low_knee_at_the_bottom_raises_the_saddle_and_never_shortens_the_cranks():
+    """Shorter cranks bend the knee at the bottom more; they were ranked first (2026-12-17)."""
+    for position, hip in (("triathlon", 100), ("road_hoods", 110)):
+        labels = _bike_photo("bdc", 128, hip, position)
+        assert "raise the saddle" in labels[0]
+        assert not any("crank" in text for text in labels)
+
+
+def test_at_the_bottom_a_closed_hip_alone_does_not_move_the_saddle():
+    for position in ("triathlon", "road_hoods"):
+        labels = _bike_photo("bdc", 141, 60, position)
+        assert labels
+        assert not any("the saddle ~5mm" in text or "crank" in text for text in labels)
+
+
+def test_at_the_top_shorter_cranks_are_still_offered():
+    for position in ("triathlon", "road_hoods"):
+        assert any("crank" in text for text in _bike_photo("tdc", 70, 35, position))

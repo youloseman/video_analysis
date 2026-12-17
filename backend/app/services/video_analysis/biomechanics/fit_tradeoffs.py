@@ -114,6 +114,19 @@ _OFF_AERO_LABELS = {
 # of that -- the road plan opens the hip with shorter cranks instead.
 _AERO_ONLY = frozenset({"tilt_extensions_up", "rotate_pelvis_forward"})
 
+# What a photo at the BOTTOM of the stroke cannot ask for. Shorter cranks open
+# the knee and the hip at the top only: at the bottom, with the saddle where it
+# is, they bend the knee 3-5 deg MORE (172.5 -> 160 mm, 2026-12-10), yet a knee
+# too bent there used to get them ranked above raising the saddle. And at the
+# bottom the knee alone sets the saddle height: with the knee in range, a
+# closed hip is no reason to move it.
+_SADDLE_HEIGHT = frozenset({"raise_saddle", "lower_saddle"})
+
+
+def _at_bottom(angles: dict[str, dict[str, Any]]) -> bool:
+    return any((angles.get(k) or {}).get("phase") == "bdc" for k in ("knee", "hip"))
+
+
 # Below this share of its band remaining in the direction of travel, a metric
 # that is currently in range is treated as about to leave it.
 _HEADROOM_TIGHT = 0.25
@@ -177,9 +190,13 @@ def rank_adjustments(
         return []
 
     aero = cycling_position in AERO_POSITIONS
+    bottom = _at_bottom(angles)
     ranked: list[dict[str, Any]] = []
     for name, adj in ADJUSTMENTS.items():
         if name in _AERO_ONLY and not aero:
+            continue
+        if bottom and (name == "consider_shorter_cranks"
+                       or (name in _SADDLE_HEIGHT and "knee" not in problems)):
             continue
         moves = adj["moves"]
         fixes = [
