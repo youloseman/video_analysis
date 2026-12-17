@@ -246,6 +246,7 @@ SELF = [
     # From reading hip1 (2026-12-17), then the same facts said right.
     ("flag", "Lower the saddle 10 mm, though this also closes your knee at the top of the stroke, pushing it further from its 60-72 band.", {**BASE, "knee_top_high": True}, {"reversed_knee_top"}),
     ("flag", "Check your crank length, as cranks longer than 165 mm are the usual cause for this reading.", {**BASE, "knee_top_high": True, "context": BASE["context"] + " 165 mm"}, {"reversed_knee_top"}),
+    ("flag", "Your knee bends too little at the top, which usually stems from riding on cranks longer than 165 mm.", {**BASE, "knee_top_high": True, "context": BASE["context"] + " 165 mm"}, {"reversed_knee_top"}),
     ("flag", "Lower the saddle 10 mm: this also closes your knee at the top of the stroke, towards its band.", {**BASE, "knee_top_high": True}, set()),
     ("flag", "Short cranks are the usual cause. If your cranks are longer than 165 mm, film once more.", {**BASE, "knee_top_high": True, "context": BASE["context"] + " 165 mm"}, set()),
     ("hip", "Lower the saddle, which costs a touch of extension but opens your hip at the top.", BASE, {"saddle_hip_promise"}),

@@ -735,6 +735,33 @@ def drop_what_ifs(report: str) -> str:
     return report[:m.start()] + "\n".join(out) + report[m.end():]
 
 
+# A knee too open at the top, explained backwards. Saying "long cranks never
+# cause it" in the prompt made it worse (3 answers of 20, from 1 of 12: live
+# runs hip1 and hip2, 2026-12-17), so the words are put right here.
+_LONG_CRANKS = r"(?:long(?:er)? crank(?: arm)?s?|crank(?: arm| length)?s? (?:of )?longer than \d+ ?mm)"
+_BLAMES_LONG = re.compile(
+    r"(?P<a>(?<!not )(?<!never )(?<!rarely )\b(?:caused by|com(?:es?|ing) from|stem(?:s|ming)? from|due to|because of|result of)"
+    r"(?: (?:riding|running|using|having))?(?: on| with)? )" + _LONG_CRANKS
+    + r"|\b" + _LONG_CRANKS + r"(?P<b> (?:is|are) (?:the|a|one) (?:\w+ )?(?:cause|reason)\b)", re.I)
+_CH = r"(?:[^.,;:\n]|\.(?=\d))"
+_GAIN_AS_COST = re.compile(
+    rf",? (?:though|although|but|while|and) {_CH}*\bcosts?\b{_CH}*\bknee\b{_CH}*\btop\b{_CH}*"
+    rf"|(?<=at the top), which is the cost\b{_CH}*|(?<=at the top of the stroke), which is the cost\b{_CH}*"
+    rf"|, (?:pushing|moving|taking) it further (?:from|out of|outside)\b{_CH}*", re.I)
+
+
+def right_open_knee_top(report: str, concerns: list[dict[str, Any]], card: dict[str, Any] | None) -> str:
+    """The knee at the top is above its band: short cranks are the cause, never
+    long ones, and a lower saddle that closes it brings no cost with that."""
+    if not any(c["field"] == "knee_at_tdc" and c["value"] > c["hi"] for c in concerns):
+        return report
+    report = _BLAMES_LONG.sub(lambda m: f"{m['a']}short cranks" if m["a"] else f"short cranks{m['b']}", report)
+    if card and card.get("action") == "lower_saddle":
+        # A size is never cut with the clause it sits in.
+        report = _GAIN_AS_COST.sub(lambda m: m[0] if re.search(r"\d ?mm\b", m[0]) else "", report)
+    return report
+
+
 _FILM = re.compile(r"\b(?:re-?)?film(?:ing)?\b", re.I)
 
 

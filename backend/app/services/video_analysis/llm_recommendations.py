@@ -1245,6 +1245,7 @@ def _coach(prompt: str, concerns: list[dict[str, Any]], tag: str,
             text = _AERO_KIT_SENTENCE.sub("", text)
     text = concern_hints.with_first_step(text, saddle)
     text = concern_hints.drop_moves_over_nothing(text)
+    text = concern_hints.right_open_knee_top(text, concerns, saddle)
     if check:
         if not material and not saddle and "MATERIAL PROBLEMS: NONE" in prompt:
             text = concern_hints.with_nothing_section(text)

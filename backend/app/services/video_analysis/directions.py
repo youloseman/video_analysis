@@ -108,7 +108,7 @@ OPEN_KNEE_TOP = (
     "The knee at the top is open while the knee at the bottom asks for no saddle change. Do NOT prescribe a saddle "
     "move for it, not even a small one: lowering the saddle would bend the knee at the bottom more. "
     "Say the usual cause is short cranks, often a deliberate choice, and that on cranks of 165 mm or shorter it "
-    "is expected and not a fault; LONG cranks never cause it. The thing to do is check the crank length. Never advise changing the cranks for "
+    "is expected and not a fault. The thing to do is check the crank length. Never advise changing the cranks for "
     "it: SHORTER cranks open this knee even more. If the cranks turn out longer than 165 mm, film once more to "
     "confirm the reading before touching the bike."
 )

@@ -85,8 +85,8 @@ OPENS_TOP = re.compile(r"\b(lower\w*|drop\w*)\b[^.]{0,40}\b(saddle|seat)\b[^.]{0
 
 # Two more from reading all of hip1 (2026-12-17): closing a knee that is too
 # open sold as the price of the saddle drop, and the crank sentence reversed.
-GAIN_AS_COST = re.compile(r"\bfurther from\b|\bcosts?\b[^.]{0,60}\bclos\w+\b[^.]{0,20}\bknee|\bclos\w+\b[^.]{0,20}\bknee\b[^.]{0,40}\bis the cost\b", re.I)
-LONG_CRANKS = re.compile(r"\b(long(er)? cranks?|cranks? longer than \d+ mm) (is|are) (the|a|an|one) (\w+ )?(usual|common|likely|typical)?\s*(cause|reason)", re.I)
+GAIN_AS_COST = re.compile(r"\bfurther from\b|\bcosts?\b[^.]{0,60}\b(clos\w+\b[^.]{0,20}\bknee|knee (flexion|extension)\b[^.]{0,10}\btop)|\bclos\w+\b[^.]{0,20}\bknee\b[^.]{0,40}\bis the cost\b", re.I)
+LONG_CRANKS = re.compile(r"(?<!not )(?<!never )\b(caused by|comes? from|stems? from|due to)\b[^.;,]{0,20}\b(long(er)? cranks?|crank( arm)?s? longer than)\b|\b(long(er)? cranks?|cranks? longer than \d+ mm) (is|are) (the|a|an|one) (\w+ )?(usual|common|likely|typical)?\s*(cause|reason)", re.I)
 
 
 # Saddle height hardly moves the hip with the bars left alone (2026-12-17), so

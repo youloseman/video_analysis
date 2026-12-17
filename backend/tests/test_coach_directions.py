@@ -115,8 +115,51 @@ def test_closing_an_open_knee_at_the_top_is_not_a_cost():
     assert "a second gain" not in _prompt({**TRI, "knee_at_bdc": 133.0, "knee_at_tdc": 79.0}, {"diagnostics": [RAISE]})
 
 
-def test_long_cranks_are_not_the_cause_of_an_open_knee():
-    assert "LONG cranks never cause it" in D.OPEN_KNEE_TOP
+OPEN_TOP = [{"field": "knee_at_tdc", "side": "high", "value": 76.1, "lo": 60.0, "hi": 72.0, "material": True}]
+
+
+@pytest.mark.parametrize("said, want", [  # live answers, runs hip1 and hip2
+    ("This is typically caused by crank arms longer than 165 mm, which is expected on shorter cranks.",
+     "This is typically caused by short cranks, which is expected on shorter cranks."),
+    ("This usually comes from long cranks, which is often a deliberate choice.",
+     "This usually comes from short cranks, which is often a deliberate choice."),
+    ("It usually stems from riding on cranks longer than 165 mm. Check your crank length.",
+     "It usually stems from riding on short cranks. Check your crank length."),
+    ("Check your crank length, as cranks longer than 165 mm are the usual cause for this reading, and film once more.",
+     "Check your crank length, as short cranks are the usual cause for this reading, and film once more."),
+    ("Long cranks never cause it. If your cranks are longer than 165 mm, film once more.", None),
+    ("It is not caused by long cranks.", None),
+])
+def test_an_open_knee_is_never_blamed_on_long_cranks(said, want):
+    assert H.right_open_knee_top(said, OPEN_TOP, None) == (want or said)
+    closed = [{**OPEN_TOP[0], "side": "low", "value": 55.0}]
+    assert H.right_open_knee_top(said, closed, None) == said  # there long cranks may well be the cause
+
+
+@pytest.mark.parametrize("said, want", [
+    ("This brings it down from 148.7° toward the 138-145° target, though it costs you a slight closure of the knee at the top.",
+     "This brings it down from 148.7° toward the 138-145° target."),
+    ("Film again, though it costs you by closing your knee angle at the top from its current 78.0° toward the 60° to 72° target.",
+     "Film again."),
+    ("Lowering it also closes your knee at the top of the stroke, pushing it further from its 60-72° band.",
+     "Lowering it also closes your knee at the top of the stroke."),
+    ("Lowering the saddle closes the knee angle at the top, which is the cost of fixing your leg extension.",
+     "Lowering the saddle closes the knee angle at the top."),
+    ("Lowering the saddle bends your knee, but the cost is that it also closes your knee at the top of the stroke: lower it by 20 mm first.",
+     "Lowering the saddle bends your knee: lower it by 20 mm first."),
+    ("Film again, but the cost of going 20 mm lower is a knee that closes at the top.", None),
+    ("It also closes the knee at the top toward its band, but it puts more weight on the front.", None),
+])
+def test_a_lower_saddle_is_not_charged_for_closing_an_open_knee(said, want):
+    assert H.right_open_knee_top(said, OPEN_TOP, LOWER) == (want or said)
+    in_band = [{**OPEN_TOP[0], "value": 70.0}]
+    assert H.right_open_knee_top(said, in_band, LOWER) == said  # there it is a real cost
+
+
+def test_the_coach_runs_the_open_knee_guard():
+    import inspect
+
+    assert "right_open_knee_top(text, concerns, saddle)" in inspect.getsource(L._coach)
 
 
 def test_saddle_height_promises_nothing_about_the_hip():
