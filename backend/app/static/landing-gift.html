@@ -137,20 +137,33 @@ html:not(.m) .gx-fig>svg{display:none}
 .gf-terms{margin-top:12px;font-family:var(--f-mono);font-size:12px;letter-spacing:.05em;color:var(--w2)}
 .gf-ctas{display:flex;align-items:center;flex-wrap:wrap;gap:14px 22px;margin-top:28px}
 .gf-self{color:var(--l-sky);font-weight:600;text-decoration:underline;text-underline-offset:3px}
-/* what is in the gift: the phone on one side, the ticks on the other (Artur
-   2026-12-16: "show what the certificate includes, so the value reads at once") */
+/* the report on the phone, after the values */
 .gf-phone .open-txt{padding:96px 0 72px;width:min(46vw,600px)}
 .gf-phone .h{font-size:clamp(34px,4.4vw,68px)}
 .gf-phone .accent{white-space:nowrap}
 .gx-run .ln,.gx-why .ln,.gf-terms,.gf-in li{text-wrap:pretty}
 @media (min-aspect-ratio:1301/1000){.gf-phone::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(8,9,12,0) 42%,rgba(8,9,12,.82) 56%,var(--g) 68%)}}
-.gf-in{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:16px}
-.gf-in li{position:relative;padding-left:40px;font-size:15px;line-height:1.4;color:var(--w2)}
-.gf-in b{display:block;font-size:18px;line-height:1.25;font-weight:700;color:#fff}
-.gf-in li::before,.gf-mini li::before{content:"";position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;
+.gf-sprite{position:absolute}
+.gf-nb{white-space:nowrap}
+/* six values on the navy, between the two photographs: the bike on the left, the run on the right */
+.gf-get{padding:clamp(84px,9vw,140px) 0 clamp(84px,9vw,140px)}
+.gf-get.nv{--nt:clamp(120px,22svh,220px);--nb:clamp(120px,22svh,220px)}
+.gf-get .h{font-size:clamp(36px,4.6vw,72px)}
+.gf-in{margin-top:clamp(30px,3.4vw,52px);display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(32px,5vw,80px)}
+.gf-in ul{list-style:none;margin:0;padding:0;display:grid;gap:clamp(18px,1.9vw,28px);align-content:start}
+.gf-in li{display:grid;grid-template-columns:60px 1fr;align-items:center;gap:18px;font-size:clamp(20px,1.75vw,26px);line-height:1.25;font-weight:700;color:#fff}
+.gf-in b{white-space:nowrap;font-weight:800;font-size:1.12em;color:var(--l-coral)}
+/* the app's own sport glyphs, thinned: the stroke is the disc's colour, so it eats the line from both sides */
+.gf-ic{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#0E1A30;box-shadow:0 0 0 1.5px currentColor;color:var(--l-sky)}
+.gf-ic svg{width:38px;height:38px;stroke:#0E1A30;stroke-width:13;stroke-linejoin:round}
+.run .gf-ic{color:var(--l-good)}
+.gf-get .gf-sum{margin-top:clamp(32px,3.6vw,52px)}
+@media (max-width:860px){.gf-in{grid-template-columns:1fr;gap:34px}}
+@media (max-width:420px){.gf-in li{grid-template-columns:52px 1fr;gap:14px;font-size:19px}.gf-ic{width:52px;height:52px}.gf-ic svg{width:33px;height:33px}}
+.gf-mini li::before{content:"";position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;
   background:rgba(61,220,132,.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2358E08F' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6,12.5 10.5,17 18,8'/%3E%3C/svg%3E") center/18px no-repeat;
   box-shadow:0 0 0 1.5px var(--l-good)}
-.gf-sum{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:28px}
+.gf-sum{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:34px}
 .gf-sum span{font-family:var(--f-mono);font-size:12px;letter-spacing:.05em;color:var(--w2)}
 .gf-mini{list-style:none;margin:0;padding:0;display:grid;gap:10px;align-content:center}
 .gf-mini li{position:relative;padding-left:30px;font-size:15px;line-height:1.35;color:var(--w)}
@@ -329,22 +342,34 @@ html:not(.m) .gx-fig>svg{display:none}
     </section>
   </div>
 
-  <!-- ================= WHAT IS IN THE GIFT: every line is a feature Full has today (services/pricing.py) ================= -->
-  <section class="open rev gf-phone" aria-labelledby="gfIn">
+  <!-- ================= WHAT CHANGES: three values for the bike, three for the run (Artur 2026-12-17). Load, not pain: a clip cannot promise to end pain or prevent an injury ================= -->
+  <svg class="gf-sprite" width="0" height="0" aria-hidden="true"><symbol id="i-bike" viewBox="0 0 452 452"><path fill="currentColor" fill-rule="evenodd" d="M337 22 316 13 303 11 292 11 270 15 256 21 250 29 249 42 253 54 261 65 260 70 243 66 229 67 219 70 199 81 132 125 120 137 113 149 109 164 109 181 112 193 120 207 126 214 151 228 144 235 128 261 104 255 85 255 63 260 38 273 19 292 10 307 4 323 2 334 2 361 6 378 18 401 24 409 37 422 58 434 75 439 90 441 118 438 139 430 153 421 168 406 181 385 186 364 199 363 205 365 220 365 235 360 241 354 245 347 249 330 254 319 266 314 276 302 269 318 266 332 265 352 267 369 272 384 283 403 298 420 322 434 339 439 353 441 373 440 403 430 418 420 433 404 445 384 450 367 452 352 450 327 444 308 431 288 416 274 403 266 379 257 367 255 345 254 339 232 333 225 331 206 347 206 366 201 372 195 375 189 375 167 367 156 358 152 311 144 302 124 302 122 318 120 329 114 341 99 344 92 344 88 353 85 359 78 360 58 357 47 348 31ZM139 302 150 314 154 322 157 334 120 335 122 330ZM355 284 367 284 377 286 396 296 413 313 418 323 422 341 421 361 416 376 409 387 390 404 372 411 363 412 345 411 330 406 322 401 308 387 303 380 297 367 295 357 295 338 297 328 307 309 325 293 328 297 341 344 346 355 349 359 358 362 363 361 370 356 373 350 373 344 370 338 355 287ZM76 286 86 284 103 284 114 286 92 323 89 331 88 339 85 344 85 350 90 359 102 364 156 364 151 379 147 385 133 399 120 407 108 411 81 411 61 403 51 395 42 384 33 365 31 355 31 340 34 327 41 312 58 295ZM162 262 174 297 184 307 184 323 179 305 166 286 155 276 157 270ZM315 257 317 264 300 275 304 269ZM190 250 194 252 193 258 192 257ZM291 238 288 243 260 275 260 272 265 251 266 238ZM221 175 241 163 245 162 264 190 270 198 279 203 301 206 302 208 259 209 250 197ZM243 95 262 101 269 114 272 130 287 161 292 168 303 172 332 176 290 176 267 140 262 136 249 131 237 133 228 137 196 156 188 165 185 171 185 177 193 191 230 219 238 229 236 245 228 281 227 307 221 320 218 335 214 336 213 305 219 295 223 263 223 242 221 236 216 231 193 219 178 216 172 207 151 196 142 187 139 181 138 170 141 159 152 147 227 98 236 95ZM290 92 290 78 305 80 315 83 314 87 308 93ZM281 42 292 40 309 41 318 45 325 50 328 55 320 55 297 49 284 48Z"/></symbol>
+<symbol id="i-run" viewBox="0 0 426 426"><path fill="currentColor" fill-rule="evenodd" d="M327 8 312 2 293 2 280 7 268 18 260 32 256 47 257 66 262 78 267 85 253 77 227 69 218 68 175 57 164 56 153 58 145 62 134 73 90 130 85 141 85 156 87 162 96 173 109 177 123 176 132 172 173 127 181 128 185 131 148 192 144 203 142 221 134 228 104 296 31 376 28 382 26 391 28 406 31 412 41 422 52 425 61 425 71 423 77 419 166 333 199 278 217 287 218 289 169 345 165 358 165 367 169 379 180 390 191 393 205 392 214 388 302 302 307 295 310 281 310 272 307 258 293 243 250 213 251 210 271 185 292 206 297 209 313 212 329 209 388 162 397 153 400 144 400 129 398 122 386 111 373 108 357 111 319 137 297 107 283 94 304 96 316 93 324 88 337 73 344 54 345 40 341 22ZM155 251 164 260 173 265 174 267 143 318 60 398 55 398 54 396 55 390 130 307ZM372 135 373 138 370 142 318 184 308 184 284 160 271 156 263 157 257 160 244 174 224 201 221 211 222 223 232 235 276 264 280 267 282 272 282 281 279 287 198 366 193 366 193 359 244 300 248 289 248 279 245 272 239 267 210 253 200 251 195 246 177 236 174 229 169 224 172 207 212 138 214 120 212 115 204 108 180 100 171 99 159 103 144 118 116 150 112 149 114 144 160 85 167 83 238 100 258 110 269 118 298 154 305 162 315 165 325 164 333 161 368 136ZM309 29 316 35 316 52 307 67 303 69 291 69 286 64 283 53 285 45 293 31 299 28Z"/></symbol></svg>
+  <section class="nv gf-get" aria-labelledby="gfIn">
+    <div class="wrap">
+      <h2 class="h" id="gfIn">What you get in <span class="accent gf-nb">4 months</span></h2>
+      <div class="gf-in">
+        <ul class="bike">
+          <li><span class="gf-ic"><svg role="img" aria-label="Bike"><use href="#i-bike"/></svg></span><span>Find what <b>overloads</b> the knees, back and neck</span></li>
+          <li><span class="gf-ic"><svg role="img" aria-label="Bike"><use href="#i-bike"/></svg></span><span><b>Free speed</b>, cheaper than carbon wheels</span></li>
+          <li><span class="gf-ic"><svg role="img" aria-label="Bike"><use href="#i-bike"/></svg></span><span>A <b>fit check</b> at home <b>in minutes</b>, after every change</span></li>
+        </ul>
+        <ul class="run">
+          <li><span class="gf-ic"><svg role="img" aria-label="Run"><use href="#i-run"/></svg></span><span>Catch <b>overstriding</b> before the knees do</span></li>
+          <li><span class="gf-ic"><svg role="img" aria-label="Run"><use href="#i-run"/></svg></span><span>A <b>more economical</b> stride, less bounce and braking</span></li>
+          <li><span class="gf-ic"><svg role="img" aria-label="Run"><use href="#i-run"/></svg></span><span><b>Back from injury</b> with the stride checked on video</span></li>
+        </ul>
+      </div>
+      <p class="gf-sum"><a class="btn btn-accent" href="#buy" id="gfInGo">Give the pass</a><span>$39 once, instead of $52 by the month</span></p>
+    </div>
+  </section>
+
+  <!-- ================= THE REPORT ON THE PHONE ================= -->
+  <section class="open rev gf-phone" aria-labelledby="gfPh">
     <img src="media/gift/phone-1600.webp" srcset="media/gift/phone-900.webp 900w, media/gift/phone-1600.webp 1600w" sizes="(max-aspect-ratio:13/10) 100vw, 66vw" width="1600" height="1233" loading="lazy" style="object-position:40% 45%"
          alt="Hands holding a phone by a Christmas tree, the screen showing a Flapp report: score 100, every reading in range">
     <div class="open-txt">
-      <p class="kick">4 months of Full</p>
-      <h2 class="h" id="gfIn">What is in <span class="accent">the gift</span></h2>
-      <ul class="gf-in">
-        <li><b>What to change first</b>One change and how much, from a clip filmed on a phone</li>
-        <li><b>60 clips a month, bike and run</b>Change it, film again, see if it worked</li>
-        <li><b>Every angle, drawn on their video</b>Frame by frame, each against its range</li>
-        <li><b>Two setups side by side</b>The old saddle height against the new one, or the road bike against the TT</li>
-        <li><b>The aero position</b>Trunk, forearms and helmet, plus hip over the crank next to the Kona pros</li>
-        <li><b>Answers about their report</b>They ask, Flapp explains what a number means and what to do next</li>
-      </ul>
-      <p class="gf-sum"><a class="btn btn-accent" href="#buy" id="gfInGo">Give the pass</a><span>$39 once, instead of $52 by the month</span></p>
+      <h2 class="h" id="gfPh">One clip, one clear <span class="accent">answer</span></h2>
     </div>
   </section>
 
@@ -352,12 +377,12 @@ html:not(.m) .gx-fig>svg{display:none}
   <section class="nv gx-why" aria-labelledby="gxWhy">
     <div class="wrap">
       <p class="kick">Why a winter gift</p>
-      <h2 class="h" id="gxWhy">Winter is when a position gets <span class="accent">built</span></h2>
-      <p class="ln">No races to lose and hours on the trainer: time to change one thing, film again and see it in numbers. By spring it is set, not guessed</p>
+      <h2 class="h" id="gxWhy">The season is won <span class="gf-nb">in <span class="accent">winter</span></span></h2>
+      <p class="ln">In summer it is too late to change a position or a stride, the body needs time to get used to it. Now there is time: fix one thing, film again, start spring ready</p>
       <ol class="gx-road">
         <li style="--i:0"><span class="gx-pinr">1</span><i>Month 1</i><b>The first clip</b><p>A short clip from the side: the score and the one change to make first</p><em>How much, <b>in mm</b></em></li>
         <li style="--i:1"><span class="gx-pinr">2</span><i>Month 2</i><b>Change, film again</b><p>Ride a week, film again, compare the two setups side by side</p><em>Knee <b>138°</b> in range</em></li>
-        <li style="--i:2"><span class="gx-pinr">3</span><i>Month 3</i><b>The aero position</b><p>Trunk, forearms, helmet: built on the trainer, where a change costs nothing</p><em>Trunk <b>20°</b></em></li>
+        <li style="--i:2"><span class="gx-pinr">3</span><i>Month 3</i><b>The aero position</b><p>Trunk, forearms and helmet, plus the hip over the crank next to the Kona pros</p><em>Trunk <b>20°</b></em></li>
         <li style="--i:3"><span class="gx-pinr">4</span><i>Month 4</i><b>The run</b><p>Cadence, overstride and the shin at touchdown, filmed with a phone from the side</p><em>Trunk lean <b>9°</b></em></li>
         <li style="--i:4"><span class="gx-pinr"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="5,12.5 10,17.5 19,7"/></svg></span><i>Spring</i><b>Race ready</b><p>The first race on a position that was checked, every change on video</p></li>
       </ol>
@@ -429,11 +454,9 @@ html:not(.m) .gx-fig>svg{display:none}
           </div>
         </div>
         <ul class="gf-mini">
-          <li>What to change first, and how much</li>
-          <li>60 clips a month, bike and run</li>
-          <li>Two setups side by side</li>
-          <li>Answers about every report</li>
-          <li>Nothing renews, the code never expires</li>
+          <li>Every feature, bike and run</li>
+          <li>Paid once, nothing renews</li>
+          <li>Starts any time, the code never expires</li>
         </ul>
       </div>
       </div>
@@ -452,6 +475,7 @@ html:not(.m) .gx-fig>svg{display:none}
       <h2 class="h" id="gfFaq">Questions</h2>
       <details><summary>When does it start and end?</summary><p>Four months from the day the code is applied. The code doesn't expire, so it can wait for the race season. Nothing is charged afterwards: they choose whether to carry on, at $13 a month</p></details>
       <details><summary>Bike or run?</summary><p>Both. Road, triathlon and time-trial positions, and running form, from a side-on clip filmed with a phone</p></details>
+      <details><summary>How many clips can they film?</summary><p>60 a month, bike and run together. That is about two a day</p></details>
       <details><summary>What if they already use Flapp?</summary><p>The code works on a free account. If they already pay for a plan, they can use it after cancelling, or pass it on</p></details>
       <details><summary>Can I get a refund?</summary><p>No. The code never expires, so the pass is final once bought. See the <a href="/terms">Terms</a></p></details>
       <details><summary>Something went wrong?</summary><p>Write to <a href="mailto:support@getflapp.com">support@getflapp.com</a> and we'll sort it out</p></details>
