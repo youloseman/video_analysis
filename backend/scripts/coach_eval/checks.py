@@ -83,6 +83,11 @@ UPRIGHT_CLOSES = re.compile(r"\b(more )?upright\b[^.;]{0,25}\bclos(es|ing)\b[^.;
 CRAMPED = re.compile(r"cramp|pinch|compress|tight|too high|rises|clos(es|ing) off|restrict", re.I)
 OPENS_TOP = re.compile(r"\b(lower\w*|drop\w*)\b[^.]{0,40}\b(saddle|seat)\b[^.]{0,90}\bopens? (up )?(the|your) (hip|top)\b", re.I)
 
+# Two more from reading all of hip1 (2026-12-17): closing a knee that is too
+# open sold as the price of the saddle drop, and the crank sentence reversed.
+GAIN_AS_COST = re.compile(r"\bfurther from\b|\bcosts?\b[^.]{0,60}\bclos\w+\b[^.]{0,20}\bknee|\bclos\w+\b[^.]{0,20}\bknee\b[^.]{0,40}\bis the cost\b", re.I)
+LONG_CRANKS = re.compile(r"\b(long(er)? cranks?|cranks? longer than \d+ mm) (is|are) (the|a|an|one) (\w+ )?(usual|common|likely|typical)?\s*(cause|reason)", re.I)
+
 
 # Saddle height hardly moves the hip with the bars left alone (2026-12-17), so
 # a promise either way is wrong. Forward is a different move and does open it.
@@ -108,6 +113,8 @@ def knee_top(text: str, high: bool) -> list[tuple[str, str]]:
     for s in sentences(text):
         about = bool(re.search(NAMES["knee_at_tdc"], s, re.I))
         if OPENS_TOP.search(s) or ((about or near) and CRAMPED.search(s) and not re.search(r"\bhip\b[^.]{0,25}\b(already|also)\b", s)):
+            out.append(("reversed_knee_top", s))
+        elif LONG_CRANKS.search(s) or (about and GAIN_AS_COST.search(s)):
             out.append(("reversed_knee_top", s))
         near = about
     return out

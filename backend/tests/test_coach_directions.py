@@ -106,8 +106,21 @@ def test_the_listed_saddle_move_states_its_own_cost():
     assert "LOWERING the saddle CLOSES" in _prompt({**TRI, "knee_at_bdc": 160.0}, {"diagnostics": [LOWER]})
 
 
+def test_closing_an_open_knee_at_the_top_is_not_a_cost():
+    """hip1: a saddle drop at 75.9 deg "pushing it further from its 60-72 band"."""
+    for top in (79.0, 73.5):  # out of range, then on the edge of it
+        p = _prompt({**TRI, "knee_at_bdc": 160.0, "knee_at_tdc": top}, {"diagnostics": [LOWER]})
+        assert "a second gain, never a cost" in p and "That is its cost" not in p
+    assert "That is its cost" in _prompt({**TRI, "knee_at_bdc": 160.0}, {"diagnostics": [LOWER]})
+    assert "a second gain" not in _prompt({**TRI, "knee_at_bdc": 133.0, "knee_at_tdc": 79.0}, {"diagnostics": [RAISE]})
+
+
+def test_long_cranks_are_not_the_cause_of_an_open_knee():
+    assert "LONG cranks never cause it" in D.OPEN_KNEE_TOP
+
+
 def test_saddle_height_promises_nothing_about_the_hip():
-    texts = [D.GEOMETRY_RULES, D.OPEN_KNEE_TOP, *D._MOVE_COST.values(), *D.DIRECTIONS["knee_at_tdc"]]
+    texts = [D.GEOMETRY_RULES, D.OPEN_KNEE_TOP, D._LOWER_CLOSES_OPEN_KNEE, *D._MOVE_COST.values(), *D.DIRECTIONS["knee_at_tdc"]]
     assert "never say a saddle move opens or closes it" in D.GEOMETRY_RULES
     for t in texts:
         assert not any(w in t for w in ("OPENS the hip and", "opens the hip and", "CLOSES the hip", "closes the hip too", "close the hip"))

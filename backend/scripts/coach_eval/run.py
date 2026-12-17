@@ -243,6 +243,11 @@ SELF = [
      {**RED, "first": "saddle", "saddle_mm": ["18", "10"], "step": "10", "context": RED["context"] + " 18 mm"}, {"no_first_step"}),
     ("flag", "Your knee angle at the top is above the band, so the knee comes up too high and pinches the hip.", {**BASE, "knee_top_high": True}, {"reversed_knee_top"}),
     ("flag", "Your knee at the top is too open. Lowering the saddle closes it.", {**BASE, "knee_top_high": True}, set()),
+    # From reading hip1 (2026-12-17), then the same facts said right.
+    ("flag", "Lower the saddle 10 mm, though this also closes your knee at the top of the stroke, pushing it further from its 60-72 band.", {**BASE, "knee_top_high": True}, {"reversed_knee_top"}),
+    ("flag", "Check your crank length, as cranks longer than 165 mm are the usual cause for this reading.", {**BASE, "knee_top_high": True, "context": BASE["context"] + " 165 mm"}, {"reversed_knee_top"}),
+    ("flag", "Lower the saddle 10 mm: this also closes your knee at the top of the stroke, towards its band.", {**BASE, "knee_top_high": True}, set()),
+    ("flag", "Short cranks are the usual cause. If your cranks are longer than 165 mm, film once more.", {**BASE, "knee_top_high": True, "context": BASE["context"] + " 165 mm"}, set()),
     ("hip", "Lower the saddle, which costs a touch of extension but opens your hip at the top.", BASE, {"saddle_hip_promise"}),
     ("hip", "Shorten the reach: it sits your torso more upright, closing your hip angle.", BASE, {"reversed_geometry"}),
     # Found by reading the second one, the same day.
