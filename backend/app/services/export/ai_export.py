@@ -439,8 +439,8 @@ _NOT_MEASURED = {
     "bike": [
         "Actual bike measurements: saddle height, setback, stack, reach, crank "
         "length. Every fit conclusion here is inferred from body angles alone. "
-        "The one exception: where the athlete marked the crank axle, a *Hip over "
-        "the crank axle* line above places the hip over it.",
+        "The exceptions: where the athlete marked the crank axle or the saddle, a "
+        "*Hip over the crank axle* or *Saddle tilt* line gives that reading.",
         "Power, cadence, speed and how long the rider can actually hold this "
         "position.",
         "Cleat position, saddle comfort and any pain the rider reports.",

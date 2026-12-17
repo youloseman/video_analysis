@@ -791,7 +791,7 @@ def test_an_unmarked_report_says_how_to_get_hip_over_crank():
     assert "NOT marked on this report" in b and "Mark the crank axle" in b
     assert "No fit card asks for a change" in b
     marked = {**BIKE_RESULT, "hip_over_bb": {"angle_deg": 84.0}}
-    assert "NOT marked" not in report_chat.fit_block(marked)
+    assert "Hip over the crank axle: NOT marked" not in report_chat.fit_block(marked)
 
 
 def test_the_rules_cover_what_the_live_answers_got_wrong():
@@ -894,3 +894,58 @@ def test_other_wordings_of_the_parts_aside_are_cut(answer):
 
 def test_an_own_hip_number_is_placed_against_both_medians():
     assert "3.5 behind the age-groupers, 6.5 behind the pros" in report_chat.fit_block(BIKE_RESULT)
+
+
+# --------------------------------------------------------------------------
+# 2026-12-16: the six answers real readers got since 12-05, read one by one
+# --------------------------------------------------------------------------
+def _old_saddle_card(amount, action="lower_saddle"):
+    card = {**SADDLE_PLAN_BIKE["fit_plan"]["diagnostics"][0], "amount": amount, "action": action}
+    card.pop("step")
+    return {**SADDLE_PLAN_BIKE, "fit_plan": {"diagnostics": [card]}}
+
+
+@pytest.mark.parametrize("amount,action,first", [
+    ("≈25 mm (±14)", "lower_saddle", "first step 10 mm"),     # told "the recommended first action is the 25 mm drop"
+    ("≈37 mm (±8)", "raise_saddle", "first step 20 mm"),
+])
+def test_a_saddle_card_from_before_first_steps_still_gets_one(amount, action, first):
+    b = report_chat.fit_block(_old_saddle_card(amount, action))
+    assert first in b and "never one move" in b
+
+
+@pytest.mark.parametrize("amount", ["≈8 mm (±5)", "5mm", ""])
+def test_a_small_or_unsized_saddle_move_has_no_first_step(amount):
+    assert "first step" not in report_chat.fit_block(_old_saddle_card(amount)).split("- Saddle height", 1)[1]
+
+
+def test_saddle_tilt_is_something_flapp_measures():
+    """"What angle should my saddle have?" got "cannot be measured from a side view"."""
+    b = report_chat.fit_block(BIKE_RESULT)
+    assert "Saddle tilt: NOT marked on this report" in b and "at most 2-3 deg nose down" in b
+    assert "Saddle tilt (the saddle's angle): Flapp DOES measure it" in report_chat.SYSTEM
+
+
+def test_a_marked_crank_and_saddle_reach_the_chat():
+    """The readings were drawn on the report and never given to the chat."""
+    from app.services.video_analysis.biomechanics.hip_over_bb import hip_over_bb
+
+    hob = hip_over_bb(hip=(0.45, 0.40), shoulder=(0.65, 0.30), aspect=1.5, cycling_position="triathlon",
+                      points={"C": (0.50, 0.70), "FA": (0.80, 0.70), "RA": (0.25, 0.70),
+                              "SN": (0.47, 0.452), "ST": (0.37, 0.440)})
+    b = report_chat.fit_block({**BIKE_RESULT, "hip_over_bb": hob})
+    assert f"Hip over the crank axle (marked by the athlete): {hob['angle_deg']} deg" in b
+    assert "to the pros (about 88)" in b and "NOT marked" not in b
+    assert "Saddle tilt (marked by the athlete): nose down 5 deg" in b
+    road = report_chat.fit_block({**BIKE_RESULT, "hip_over_bb": {**hob, "aero": False}})
+    assert "no reference for it" in road and "to the pros" not in road
+
+
+def test_the_chat_knows_how_an_athlete_links_to_a_coach():
+    """It described an invite link; there is only a code, and the card shows
+    only once the coach has the athlete's account email on the roster."""
+    s = report_chat.SYSTEM
+    assert "a code, not a link" in s and "under My coach" in s and "support@getflapp.com" in s
+    from conftest import read_spa
+    spa = read_spa()
+    assert "<h3>My coach" in spa and 'placeholder="Coach code"' in spa

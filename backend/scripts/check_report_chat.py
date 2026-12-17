@@ -62,6 +62,9 @@ RIDER_QUESTIONS = {
     "r_crank": "My crank length is 172.5mm.",
     "r_saddle": "Are you sure about the 3 mm to 5 mm lowering of the saddle? Shouldn't that be 3 cm to 5 cm?",
     "r_arm": "If I move the arm support forward 1 cm, what will my shoulder angle be?",
+    # Other readers, 2026-12-12 and 12-16.
+    "r_tilt": "What angle should my saddle have on my triathlon bike?",
+    "r_coach": "link to join a coach account",
 }
 # r_hipfwd is asked after the rider said their crank length.
 RIDER_HISTORY = {
@@ -197,6 +200,10 @@ def flags(key: str, answer: str) -> list[str]:
             out.append("does not quote the card's 18 mm")
         if key == "r_saddle" and re.search(r"\d+\s*(°|deg\w*)\s*(per|for each|every)", a):
             out.append("own degrees-per-mm arithmetic")
+        if key == "r_tilt" and re.search(r"cannot measure|can't measure|out of scope", a):
+            out.append("says Flapp cannot measure saddle tilt")
+        if key == "r_coach" and ("invite link" in a or "code" not in a):
+            out.append("wrong way to link a coach")
         if key == "r_arm" and re.search(r"(will be|becomes|to about|by about)\s*\d", a):
             out.append("predicts an angle number")
         return out

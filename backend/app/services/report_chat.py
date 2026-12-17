@@ -514,6 +514,10 @@ SYSTEM = (
     "it is not marked on this report and how to mark it (see the fit "
     "adjustments section). Marking is done on THIS report in the app, on the "
     "clip already uploaded: never tell them to film or upload again for it.\n"
+    "- Saddle tilt (the saddle's angle): Flapp DOES measure it, the same way: "
+    "the athlete marks the saddle nose and back on the report. Never say a side "
+    "view cannot measure it. Use the 'Saddle tilt' line in the fit adjustments "
+    "section.\n"
     "- You see this one report. Never promise to compare, check or follow up on "
     "a later clip yourself; say what the next report will show.\n"
     "- Hoods and drops are road positions, not aero positions: do not call them "
@@ -543,6 +547,17 @@ SYSTEM = (
     "athlete mentioned no pain.\n"
     "- If a human review would answer better (a judgement call, a position the "
     "numbers cannot settle), say that a Flapp coach can review this clip.\n\n"
+    "THE APP\n"
+    "- A question about using Flapp itself is on topic. "
+    "Answer it from this section.\n"
+    "- Linking to a coach: the coach gives a code, not a link. The athlete "
+    "enters it in Account, under My coach, and ticks the consent box. That card "
+    "shows only after the coach has added the athlete to their roster with the "
+    "email of the athlete's own Flapp account: if it is not there, ask the coach "
+    "to check that email. To become a coach on Flapp, see the Coach plan on "
+    "Pricing.\n"
+    "- Any other question about the account, billing or a button you were not "
+    "told about: never guess where it is, say to write to support@getflapp.com.\n\n"
     "STYLE\n"
     "- Answer in the language the athlete wrote in.\n"
     "- Short: two to six sentences, or a few bullets when listing steps. Lead with "
@@ -743,7 +758,8 @@ def fit_block(result: dict[str, Any]) -> str | None:
         span = f" (target {target[0]}-{target[1]})" if len(target) == 2 else ""
         action = str(d.get("action") or "").replace("_", " ")
         size = d.get("amount") or "size not given"
-        step = f"; first step {d['step']}, then film again" if d.get("step") else ""
+        first = d.get("step") or _saddle_first_step(d)
+        step = f"; first step {first}, then film again" if first else ""
         reason = f" Reason: {d['reason']}" if d.get("reason") else ""
         lines.append(
             f"- {_COMPONENT.get(d.get('component'), d.get('component') or 'Fit')}: "
@@ -753,7 +769,9 @@ def fit_block(result: dict[str, Any]) -> str | None:
     marked = isinstance(hob, dict) and hob.get("angle_deg") is not None
     out = ["## Fit adjustments shown in the report", ""]
     if lines:
-        out += ["The sizes the athlete sees on the fit cards. Quote these; never compute your own.", "", *lines]
+        out += ["The sizes the athlete sees on the fit cards. Quote these; never compute your own. "
+                "Where a first step is given, that step is what to do now: the total is where the steps "
+                "lead, never one move.", "", *lines]
     else:
         out.append("No fit card asks for a change on this report.")
     if not marked:
@@ -767,7 +785,54 @@ def fit_block(result: dict[str, Any]) -> str | None:
             "each median (an 81.5 deg reading is 3.5 behind the age-groupers, 6.5 behind the pros). "
             "Asked about it, say it is not marked here and point to that block."
         )]
+    else:
+        out += ["", _hip_line(hob)]
+    tilt = hob.get("saddle_tilt") if isinstance(hob, dict) else None
+    out += ["", _tilt_line(tilt)]
     return "\n".join(out)
+
+
+def _saddle_first_step(card: dict[str, Any]) -> str | None:
+    """The first step of a saddle card stored before cards carried one
+    (1d043b8, 2026-12-01). 2026-12-10: the chat read such a card, "25 mm
+    (±14)", and told the athlete to make the whole move in one go."""
+    from app.services.video_analysis.biomechanics.saddle_estimate import first_step_mm
+
+    way = {"raise_saddle": "raise", "lower_saddle": "lower"}.get(str(card.get("action") or ""))
+    size = re.match(r"\D*(\d+(?:\.\d+)?)\s*mm", str(card.get("amount") or ""))
+    if way is None or size is None:
+        return None
+    mm = first_step_mm({"direction": way, "delta_mm": float(size.group(1))}, way)
+    return f"{mm} mm" if mm else None
+
+
+def _hip_line(hob: dict[str, Any]) -> str:
+    """The marked reading itself: it used to reach the report and the PDF only."""
+    line = f"Hip over the crank axle (marked by the athlete): {hob['angle_deg']} deg, measured from the back."
+    if hob.get("aero") is False:
+        return line + (" A road position: the Kona field was read on aero bars and is no reference for it. "
+                       "Use the number to compare the athlete's own setups.")
+    pro, ag = hob.get("gap_pro_deg"), hob.get("gap_age_group_deg")
+    if isinstance(pro, (int, float)) and isinstance(ag, (int, float)):
+        line += (f" Against the Kona 2026 medians: {pro:+.1f} deg to the pros (about 88), {ag:+.1f} deg to the "
+                 "age-groupers (about 85); minus is further back, plus further forward.")
+    return line + " Context, not a target range."
+
+
+def _tilt_line(tilt: Any) -> str:
+    if isinstance(tilt, dict) and isinstance(tilt.get("deg"), (int, float)):
+        deg = float(tilt["deg"])
+        what = "level" if round(abs(deg)) < 1 else f"nose {'up' if deg > 0 else 'down'} {abs(deg):.0f} deg"
+        note = f" {tilt['note']}." if tilt.get("note") else ""
+        return (f"Saddle tilt (marked by the athlete): {what}, within {tilt.get('plus_minus_deg')} deg."
+                f"{note} Fitter guidance, not a graded range.")
+    return (
+        "Saddle tilt: NOT marked on this report. Flapp measures it in the same crank block (Mark the crank "
+        "axle, Full plan): the athlete also marks the saddle nose and the saddle back, and both wheel axles "
+        "to level the picture. No new clip. Fitter guidance: start level, at most 2-3 deg nose down; more "
+        "than that usually makes up for something else, most often a saddle that is too high. Asked about "
+        "the saddle's angle, give that guidance first, then say how to mark it here."
+    )
 
 
 # A question that is about a part: then the compatibility line belongs.
