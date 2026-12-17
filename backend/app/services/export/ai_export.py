@@ -110,6 +110,26 @@ def _num(value: Any, digits: int = 1) -> str:
 # Sections
 # ---------------------------------------------------------------------------
 
+def _detector_name(result: dict[str, Any]) -> str:
+    """What placed the points: RTMPose refines the body joints where it ran."""
+    from app.services.video_analysis.biomechanics.cycling_positions import (
+        measured_by_rtmpose,
+        pose_detector_of,
+    )
+    det = result.get("pose_detector") or pose_detector_of(result.get("sport_specific_metrics"))
+    return "MediaPipe BlazePose" + (" + RTMPose body joints" if measured_by_rtmpose(det) else "")
+
+
+def _level_note(result: dict[str, Any]) -> str:
+    """What the trunk is read against, and what a tilted picture does to it."""
+    if result.get("level"):
+        return ("Trunk and forearm are read against the line through the wheel axles, which the "
+                "athlete marked; the helmet is read against the picture's horizontal.")
+    return ("Trunk, forearm and helmet are read against the picture's horizontal: a camera or a bike "
+            "(a trainer with no block under the front wheel) 1-2 deg off level moves trunk and forearm by the "
+            "same 1-2 deg. The knee, hip, shoulder and elbow angles do not change with it.")
+
+
 def _front_matter(
     result: dict[str, Any], generated: str, job_id: str | None,
 ) -> str:
@@ -163,7 +183,7 @@ def _front_matter(
             fps += f" (analyzed at ~{sampling['effective_fps']} fps effective)"
         lines.append(f"capture: {_yaml_str(fps)}")
     lines += [
-        "method: 'MediaPipe BlazePose (heavy), 2D sagittal plane, single camera'",
+        f"method: '{_detector_name(result)}, 2D sagittal plane, single camera'",
         "angle_convention: 'INTERNAL joint angles -- 180 deg = fully straight limb, "
         "NOT flexion from straight'",
         "---",
@@ -171,7 +191,7 @@ def _front_matter(
     return "\n".join(lines)
 
 
-def _how_to_read(sport: str) -> str:
+def _how_to_read(sport: str, level_note: str = "") -> str:
     trunk = (
         "Trunk lean is measured from VERTICAL: 0 deg = perfectly upright, larger "
         "= leaning further forward."
@@ -180,6 +200,7 @@ def _how_to_read(sport: str) -> str:
         "ground (maximally aero), 90 deg = sitting bolt upright. A SMALLER number "
         "is the flatter, more aggressive position."
     )
+    level = f" {level_note}" if level_note else ""
     return "\n".join([
         "## How to read this file",
         "",
@@ -190,7 +211,7 @@ def _how_to_read(sport: str) -> str:
         "The literature usually reports FLEXION measured from straight, so "
         "`flexion = 180 - value`. A knee of 140 deg here is 40 deg of flexion, "
         "not 140.",
-        f"2. **{trunk}**",
+        f"2. **{trunk}**{level}",
         "3. **Optimal ranges are efficiency targets from the literature, not "
         "diagnoses.** These are 2D estimates from a phone camera; a degree or two "
         "outside a band is inside the method's own error and is not a finding. "
@@ -536,7 +557,7 @@ def build_markdown(
     sections = [
         _front_matter(result, generated, job_id),
         f"# {PRODUCT}: {'cycling' if sport == 'bike' else 'running'} form analysis",
-        _how_to_read(sport),
+        _how_to_read(sport, _level_note(result) if sport == "bike" else ""),
         _metrics_section(result),
         _angle_table(result),
         _issues(result),
@@ -635,9 +656,10 @@ def build_json(
                 "Running trunk lean is measured from VERTICAL (0 = upright)."
             ),
             "measurement": (
-                "2D sagittal-plane pose estimation (MediaPipe BlazePose heavy) "
+                f"2D sagittal-plane pose estimation ({_detector_name(result)}) "
                 "from one side-view camera. Near (camera-facing) side only."
             ),
+            **({"level": _level_note(result)} if sport == "bike" else {}),
             "reference_ranges": (
                 "Efficiency targets from the literature, not diagnoses. A value "
                 "within ~2 degrees of a band is inside the method's own error."
@@ -677,8 +699,10 @@ def _pro_field_for(result: dict[str, Any]) -> dict[str, Any] | None:
     if result.get("sport_type") != "bike":
         return None
     try:
-        from app.services.video_analysis.biomechanics.kona_field import pro_field
-        return pro_field(result.get("cycling_position"))
+        from app.services.video_analysis.biomechanics.kona_field import KONA_PRO_FIELD_N, pro_field
+        field = pro_field(result.get("cycling_position"))
+        # The helmet was read on one position fewer than the rest.
+        return field and {**field, "n_by_metric": dict(KONA_PRO_FIELD_N)}
     except Exception:  # noqa: BLE001 -- context, never a reason to fail
         return None
 

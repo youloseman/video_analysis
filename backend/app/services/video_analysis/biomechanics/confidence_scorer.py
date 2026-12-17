@@ -122,8 +122,15 @@ def compute_analysis_confidence(
     landmark_quality: dict[str, Any] | None = None,
     phase_diagnostics: dict[str, Any] | None = None,
     tracking_stability: dict[str, Any] | None = None,
+    near_side: str | None = None,
 ) -> dict[str, Any]:
     """Compute a single confidence tier from multiple quality signals.
+
+    ``near_side`` ("left" / "right") is passed for a clip measured from one
+    side only (bike): the other side's angles are NaN by design there
+    (cycling_analyzer), so they are absent, not gaps. Counted as gaps, they
+    held every bike clip at "medium" and told the rider to film again
+    (36 of 36 local clips, 2026-12-17).
 
     ``phase_diagnostics`` is the ``diagnostics.phase_thresholds`` dict
     written by the swim pipeline (``None`` for other sports). When it
@@ -155,6 +162,11 @@ def compute_analysis_confidence(
     """
     level = "high"
     reasons: list[str] = []
+    if near_side in ("left", "right"):
+        far = "right_" if near_side == "left" else "left_"
+        angle_statistics = {
+            k: v for k, v in angle_statistics.items() if not k.startswith(far)
+        }
 
     # --- factor: landmark quality (overall detection percentage) ---
     lq_pct: float | None = None

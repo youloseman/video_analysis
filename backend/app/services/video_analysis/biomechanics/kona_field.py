@@ -139,7 +139,8 @@ def pro_field_prompt_block(cycling_position: str | None) -> str:
     for field, v in KONA_PRO_FIELD.items():
         name = field.replace("_avg", "").replace("_", " ")
         unit = "%" if field == "helmet_above_back" else "°"
-        rows.append(f"{name} {v['median']:.0f}{unit} (middle half {v['q1']:.0f}-{v['q3']:.0f}{unit})")
+        rows.append(f"{name} {v['median']:.0f}{unit} (middle half {v['q1']:.0f}-{v['q3']:.0f}{unit}"
+                    + (f", n={field_n(field)})" if field_n(field) != KONA_PRO_N else ")"))
     return (
         f"Kona 2026 pro field (n={KONA_PRO_N}, {KONA_PRO_MEN} men and "
         f"{KONA_PRO_WOMEN} women, aero positions, median and middle half): "

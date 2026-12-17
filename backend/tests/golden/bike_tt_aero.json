@@ -164,7 +164,7 @@
  "exact": {
   "camera_side": "right",
   "capture_verdict": "good",
-  "confidence_level": "medium",
+  "confidence_level": "high",
   "coverage": {
    "excluded": [],
    "measures_scored": 7,

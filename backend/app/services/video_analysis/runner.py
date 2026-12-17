@@ -164,6 +164,7 @@ def _check_run_timing(summary: dict[str, Any], issues: list[dict[str, Any]]) -> 
 UPPER_BODY_INDICES = [11, 12, 13, 14, 15, 16]  # shoulders, elbows, wrists
 CORE_INDICES = [23, 24]                         # hips
 HEAD_INDICES = [0]                              # nose
+UPPER_BODY_NEAR_SIDE = {"left": [11, 13, 15], "right": [12, 14, 16]}
 LOWER_BODY_BILATERAL = [25, 26, 27, 28]         # left+right knees+ankles
 LOWER_BODY_NEAR_SIDE_LEFT = [25, 27]            # left knee + left ankle
 LOWER_BODY_NEAR_SIDE_RIGHT = [26, 28]           # right knee + right ankle
@@ -251,6 +252,8 @@ def _compute_landmark_quality(
     For unilateral side-view sports (bike side-view, run side-view) the
     lower-body region is computed against the camera-side knee + ankle
     only (2 indices). For bilateral sports the 4-index AND-gate is used.
+    On a bike the arms are read on the camera side too: the torso hides the
+    far arm, so asking for both read 0% on clips whose near arm was clear.
     """
     if not raw_frame_data:
         return {
@@ -265,6 +268,7 @@ def _compute_landmark_quality(
 
     is_side_view = camera_view in (None, "side")
     is_unilateral_sport = sport_type in ("bike", "run")
+    upper_body_indices = UPPER_BODY_INDICES
 
     if is_unilateral_sport and is_side_view and camera_side in ("left", "right"):
         if camera_side == "left":
@@ -272,6 +276,8 @@ def _compute_landmark_quality(
         else:
             lower_body_indices = LOWER_BODY_NEAR_SIDE_RIGHT
         measurement_basis = "unilateral"
+        if sport_type == "bike":
+            upper_body_indices = UPPER_BODY_NEAR_SIDE[camera_side]
     else:
         lower_body_indices = LOWER_BODY_BILATERAL
         measurement_basis = "bilateral"
@@ -301,7 +307,7 @@ def _compute_landmark_quality(
         return round(count / total * 100, 1) if total > 0 else 0.0
 
     regions = {
-        "upper_body": region_pct(UPPER_BODY_INDICES),
+        "upper_body": region_pct(upper_body_indices),
         "core": region_pct(CORE_INDICES),
         "lower_body": region_pct(lower_body_indices),
         "head": region_pct(HEAD_INDICES),
@@ -1773,6 +1779,7 @@ def analyze_from_frames(
             analysis_warnings=merged_warnings,
             landmark_quality=landmark_quality,
             tracking_stability=tracking_stability,
+            near_side=analyzer.camera_side if is_bike else None,
         )
     except Exception as e:  # noqa: BLE001 -- confidence must never break the run
         logger.warning("ANALYSIS_CONFIDENCE_FAILED", err=str(e))

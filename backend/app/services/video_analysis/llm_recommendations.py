@@ -500,6 +500,9 @@ def _bike_data_block(
             f"(median ankle {style.get('median_deg')}°, spread "
             f"{style.get('spread_deg')}°; {spent})"
         )
+    ankle = _ankle_bdc_line(summary)
+    if ankle:
+        lines.append(ankle)
 
     # Relative aero read-out (torso-angle CdA zone). Never an absolute
     # CdA -- give the coach the zone + the flatten-delta so its advice
@@ -655,6 +658,24 @@ def _run_data_block(
         _knee_velocity_line(summary),
     ]
     return "\n".join(lines)
+
+
+def _ankle_bdc_line(summary: dict[str, Any]) -> str | None:
+    """The foot at the bottom of the stroke, where a pointed toe can hide a
+    high saddle from the knee angle. Context for the saddle, never a cue."""
+    from app.services.video_analysis.biomechanics.cycling_analyzer import (
+        ANKLE_BDC_PLANTARFLEXION_DEG,
+    )
+
+    v = summary.get("ankle_at_bdc")
+    if not isinstance(v, (int, float)):
+        return None
+    flag = f"{ANKLE_BDC_PLANTARFLEXION_DEG:.0f}°"
+    says = (f"past {flag}: the toe points down, a second sign that the saddle may be too high"
+            if v > ANKLE_BDC_PLANTARFLEXION_DEG else
+            f"the toe is not pointing down (that starts past {flag}), so this is no finding")
+    return (f"- Ankle at the bottom of the stroke: {v:.0f}° [between shin and foot, larger = toe further down]; {says}. "
+            "Not graded. Context for the saddle height only: give no cue for the foot")
 
 
 def _knee_velocity_line(summary: dict) -> str:
@@ -1493,6 +1514,15 @@ _PHOTO_METRIC_UNITS: dict[str, tuple[str, str]] = {
 }
 
 
+# What the helmet number is, for whoever reads the prompt or the export. One
+# text: the note about a bare head used to be spliced into the middle of it.
+_HELMET_READING = (
+    "[how far the top of the outline rises above a level line through the top of the back; NOT degrees. "
+    "That top is the helmet, or the head when the rider has no helmet on (a trainer at home): write \"the "
+    "head\", and never say a helmet is worn]"
+)
+
+
 def _helmet_prompt_line(summary: dict[str, Any]) -> str:
     """The clip's helmet reading for the coach, with how to read it."""
     from app.services.video_analysis.biomechanics.head_silhouette import (
@@ -1512,9 +1542,7 @@ def _helmet_prompt_line(summary: dict[str, Any]) -> str:
                 " -- graded: the outline shows no clear edge between back and helmet, as "
                 "usual for an aero tail lying on the back; the reading may be a little "
                 "low, never high")
-    return (f"- Helmet above the back: {v:+.1f}% of torso length [how far "
-            f"the top of the helmet, or of the head when the rider has no helmet on (a trainer at home): call it the head, and never say a helmet is worn rises above a level line through the top of the back; NOT "
-            f"degrees]. Kona pros {KONA_PRO_RANGE[0]:+.0f}% to {KONA_PRO_RANGE[1]:+.0f}%, "
+    return (f"- Helmet above the back: {v:+.1f}% of torso length {_HELMET_READING}. Kona pros {KONA_PRO_RANGE[0]:+.0f}% to {KONA_PRO_RANGE[1]:+.0f}%, "
             f"median {KONA_PRO_MEDIAN:+.0f}%, free up to +{KONA_PRO_FREE_UP_TO:.0f}%{note}")
 
 
@@ -1571,9 +1599,8 @@ def _build_photo_prompt(sport: str, res: dict[str, Any]) -> str:
                 "point, or the position is not an aero one) -- do NOT judge it"
             )
             lines.append(
-                f"- {v.get('label', k)}: {v.get('value')}% of torso length [how far "
-                f"the top of the helmet, or of the head when the rider has no helmet on (a trainer at home): call it the head, and never say a helmet is worn rises above a level line through the top of the "
-                f"back; NOT degrees]. Kona 2026 pros: {KONA_PRO_RANGE[0]:+.0f}% "
+                f"- {v.get('label', k)}: {v.get('value')}% of torso length {_HELMET_READING}. "
+                f"Kona 2026 pros: {KONA_PRO_RANGE[0]:+.0f}% "
                 f"to {KONA_PRO_RANGE[1]:+.0f}%, median {KONA_PRO_MEDIAN:+.0f}%. "
                 f"Verdict: {verdict}. A head somewhat above the back is normal."
             )
