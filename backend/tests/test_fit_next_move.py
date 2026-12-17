@@ -103,7 +103,7 @@ def test_a_clean_fit_is_told_when_to_look_again_not_to_change_one_thing():
     step = _refilm(plan)
     assert step["title"] == "Film again in 4-6 weeks"
     assert "Change one thing" not in step["title"] + step["text"]
-    for why in ("form changes", "shoes or cleats", "starts to hurt"):
+    for why in ("form changes", "shoes, cleats, saddle", "starts to hurt"):
         assert why in step["text"]
 
 

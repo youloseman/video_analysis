@@ -104,7 +104,10 @@ def test_a_clean_position_keeps_nothing_to_fix_and_gets_no_list(monkeypatch):
     prompts = _scripted(monkeypatch, clean_report)
     rec = _gen(CLEAN)
     assert len(prompts) == 1
-    assert rec["report"] == clean_report
+    # Only the line code writes is added: when to look again (2026-12-16).
+    before, check = rec["report"].split("- **Check again**: ")
+    assert check.startswith(concern_hints.BIKE_CHECK_AGAIN) and "Hold it." in before
+    assert "Worth a look" not in rec["report"]
 
 
 def test_the_prompt_no_longer_says_an_empty_issue_list_means_no_problem():
@@ -184,7 +187,9 @@ def test_the_coach_is_told_about_the_field_and_the_next_step(monkeypatch):
     # The checklist states the numbers; the coach writing them too printed one
     # forearm as 15 and 15.5 (Gona, 2026-11-10).
     assert "do NOT restate them" in p and "(all 32 pros" not in p
-    assert "Film from the non-drive side" in p and "Do not end the report with nothing to do." in p
+    # The next step is code's line now, not the model's (2026-12-16).
+    assert "do not write it yourself" in p and "Film from the non-drive side" not in p
+    assert f"- **Check again**: {concern_hints.BIKE_CHECK_AGAIN}" in rec["report"]
     # And the checklist under the report carries the gap, before Next session.
     r = rec["report"]
     assert "**Worth a look**" in r and r.index("**Worth a look**") < r.index("**Next session**")

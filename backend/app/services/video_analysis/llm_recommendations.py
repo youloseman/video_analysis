@@ -552,11 +552,15 @@ def _bike_data_block(
         if isinstance(course, dict) and course.get("minutes_range"):
             m_lo, m_hi = course["minutes_range"]
             d_lo, d_hi = course.get("drag_reduction_range_pct") or (None, None)
+            # "roughly 1.2 to 1.2 minutes" came back from equal ends (2026-12-16).
+            drag = d_lo if d_lo == d_hi else f"{d_lo}-{d_hi}"
+            mins = m_lo if m_lo == m_hi else f"{m_lo}-{m_hi}"
             lines.append(
-                f"- Aero levers combined (torso + head where measured): ~{d_lo}-{d_hi}% less "
-                f"drag ≈ {m_lo}-{m_hi} min over {course.get('distance_km'):.0f} km at "
-                f"{course.get('speed_kmh'):.0f} km/h (constant power, flat). An estimate, "
-                "not a measurement; quote it as a range."
+                f"- Aero levers combined (torso + head where measured): ~{drag}% less "
+                f"drag ≈ {mins} min over {course.get('distance_km'):.0f} km at "
+                f"{course.get('speed_kmh'):.0f} km/h (constant power, flat). What the change would "
+                "save, not what the rider has now. An estimate, not a measurement"
+                + ("; quote it as a range." if m_lo != m_hi else ".")
             )
     return "\n".join(lines)
 
@@ -972,10 +976,16 @@ def _materiality_block(
             )
         steps = [s.get("title") for s in (next_steps or []) if s.get("title")]
         if sport_type == "bike":
-            # "Change one thing" beside "change nothing on the bike" came back
-            # as "raise your saddle by 3 mm" (third live run, 2026-12-15).
-            steps = [s.replace("Change one thing, then film again", "Film once more") for s in steps]
-        if steps:
+            # Code writes it (concern_hints.with_next_check): given the step's
+            # title, "Change one thing, then film again" came back as "raise
+            # your saddle by 3 mm" (third live run, 2026-12-15).
+            lines.append(
+                "When to film again, and after which changes, is added under **Nothing to fix** "
+                "automatically: do not write it yourself. Write there what to hold on to, in one or "
+                "two bullets. Do not say there what moving anything lower, higher or further would "
+                "do or save: the checklist below covers it."
+            )
+        elif steps:
             lines.append(
                 "In **Nothing to fix**, after what to hold on to, name the ONE next step "
                 "that would tell more -- the first that applies from this list: "
@@ -1151,7 +1161,8 @@ def split_glued_bullets(text: str) -> str:
 
 def _coach(prompt: str, concerns: list[dict[str, Any]], tag: str,
            gaps: list[dict[str, Any]] = (), road: bool = False,
-           must_fix: list[str] = (), saddle: dict[str, Any] | None = None) -> dict[str, Any] | None:
+           must_fix: list[str] = (), saddle: dict[str, Any] | None = None,
+           saddle_mm: int | None = None, check: str = "") -> dict[str, Any] | None:
     """Write the report, refuse "Nothing to fix" over a red row, add the checklist.
 
     The prompt forbids it; the first paid order showed a prompt is not enough
@@ -1168,6 +1179,9 @@ def _coach(prompt: str, concerns: list[dict[str, Any]], tag: str,
     ``saddle`` is the rider's saddle card: its size replaces the checklist's
     generic step, and its first step is added where the text names only the
     whole move.
+
+    ``saddle_mm`` sizes the saddle step for a knee just past its band;
+    ``check`` is when to look again, the last line of **Nothing to fix**.
     """
     got = _complete(SYSTEM_PROMPT, prompt, 1200, tag=tag)
     if not got:
@@ -1175,6 +1189,7 @@ def _coach(prompt: str, concerns: list[dict[str, Any]], tag: str,
     text, model = split_glued_bullets(got["text"]), got["model"]
     if road:
         concerns = concern_hints.for_road(concerns)
+    concerns = concern_hints.for_watching(concerns, road, saddle_mm)
     concerns = concern_hints.for_saddle_card(concerns, saddle)
     material = [c for c in concerns if c["material"]]
     if (material or must_fix) and concern_hints.NOTHING_TO_FIX.search(text):
@@ -1209,6 +1224,11 @@ def _coach(prompt: str, concerns: list[dict[str, Any]], tag: str,
             text = _AERO_KIT_SENTENCE.sub("", text)
     text = concern_hints.with_first_step(text, saddle)
     text = concern_hints.drop_moves_over_nothing(text)
+    if check:
+        if not material and not saddle and "MATERIAL PROBLEMS: NONE" in prompt:
+            text = concern_hints.with_nothing_section(text)
+        text = concern_hints.drop_what_ifs(text)
+    text = concern_hints.with_next_check(text, check)
     text = concern_hints.drop_idle_next_session(text)
     return {"report": concern_hints.with_worth_a_look(text, concerns, gaps), "model": model}
 
@@ -1372,7 +1392,9 @@ def generate_recommendations(
     must_fix = ([_run_change_line(c, numbered=False) for c in _run_changes(run_plan)]
                 if sport_type == "run" else [])
     return _coach(prompt, concerns, tag="video", gaps=gaps, road=road, must_fix=must_fix,
-                  saddle=saddle_card(fit_plan) if sport_type == "bike" else None)
+                  saddle=saddle_card(fit_plan) if sport_type == "bike" else None,
+                  saddle_mm=concern_hints.borderline_saddle_mm(sport_specific_metrics),
+                  check=concern_hints.next_check(next_steps) if sport_type == "bike" else "")
 
 
 PROGRESS_SYSTEM_PROMPT = (

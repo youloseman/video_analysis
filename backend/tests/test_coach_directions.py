@@ -198,7 +198,115 @@ def test_nothing_to_fix_moves_nothing_on_the_bike():
 def test_a_clean_bike_is_not_told_to_change_one_thing():
     steps = [{"title": "Change one thing, then film again"}]
     block = L._materiality_block("bike", "triathlon", TRI, steps)
-    if "MATERIAL PROBLEMS: NONE" in block:
-        assert "Change one thing" not in block and "Film once more" in block
-    else:
-        raise AssertionError("the fixture is no longer clean")
+    assert "MATERIAL PROBLEMS: NONE" in block
+    assert "Change one thing" not in block and "do not write it yourself" in block
+
+
+# --- a clean position still gets something to do (Artur, 2026-12-16) ---------
+
+def test_nothing_to_fix_ends_with_when_to_look_again():
+    from app.services.video_analysis import concern_hints as H
+
+    tail = "\n\n**Worth a look**\n- **Elbow angle**: x"
+    line = f"- **Check again**: {H.BIKE_CHECK_AGAIN}"
+    for section, kept in (
+        ("**Nothing to fix**\n- Hold on to the saddle height.\n- Film once more under fatigue.",
+         "**Nothing to fix**\n- Hold on to the saddle height.\n"),
+        ("**Nothing to fix**: Hold on to your setup. Film again in 4-6 weeks.",
+         "**Nothing to fix**\nHold on to your setup.\n\n"),
+        ("**Nothing to fix**: Film once more.", "**Nothing to fix**\n"),
+    ):
+        got = H.with_next_check("**Overall**\nFine.\n\n" + section + tail, H.BIKE_CHECK_AGAIN)
+        assert got == "**Overall**\nFine.\n\n" + kept + line + tail
+    fix = "**Fix first**\n- Raise the saddle 10 mm, then film again."
+    assert H.with_next_check(fix, H.BIKE_CHECK_AGAIN) == fix
+    for why in ("4-6 weeks", "shoes", "cleats", "saddle", "pedals", "cranks", "stem", "hurt"):
+        assert why in H.BIKE_CHECK_AGAIN
+
+
+def test_the_check_is_the_reports_own_last_step():
+    from app.services.video_analysis import concern_hints as H
+
+    plan = {"diagnostics": []}
+    clean = H.video_next_steps("bike", "triathlon", {}, [], fit_plan=plan)
+    assert H.next_check(clean) == H.BIKE_CHECK_AGAIN == H.next_check(None)
+    edge = H.video_next_steps("bike", "triathlon", {"saddle_estimate": {"to_band_mm": 9.2}}, [], fit_plan=plan,
+                              component_scores={"knee_bdc": 93.0}, borderline=["knee_bdc"])
+    assert edge[-1]["title"] == "Just outside its range: film once more"      # not "Change one thing"
+    assert "raise the saddle about 10 mm" in edge[-1]["text"]
+    assert H.next_check(edge).startswith("film once more on your next ride") and "4-6 weeks" in H.next_check(edge)
+    assert "Stand closer" in H.next_check([{"key": "framing"}, *clean])
+
+
+def test_nothing_to_fix_does_not_guess_where_a_move_leads():
+    from app.services.video_analysis.concern_hints import drop_what_ifs as drop
+
+    head, tail = "**Overall**\nFine.\n\n**Nothing to fix**\n", "\n\n**Worth a look**\n- Going further lower."
+    for bad, left in (     # all from the fourth live run, 2026-12-16
+        ("- Your knee sits at the upper limit of its range, meaning further lowering could push you past optimal limits.",
+         "- Your knee sits at the upper limit of its range."),
+        ("- Your trunk is at the outer limit, so avoid lowering your front end further to maintain your breathing.",
+         "- Your trunk is at the outer limit."),
+        ("- Trunk at the upper limit, meaning any further forward rotation of your torso would push you outside.",
+         "- Trunk at the upper limit."),
+        ("- Maintain this setup, which estimates a drag reduction of 2.5%.", "- Maintain this setup."),
+        ("- Hold on.\n- Flattening your torso further toward 20.0° could yield 2.5% less drag.", "- Hold on."),
+    ):
+        assert drop(head + bad + tail) == head + left + tail
+    fine = head + "- Hold on to your reach, and check the checklist below before going any lower." + tail
+    assert drop(fine) == fine
+    assert drop("**Fix first**\n- Lower the saddle, no further than 10 mm.") == "**Fix first**\n- Lower the saddle, no further than 10 mm."
+
+
+def test_a_clean_bike_gets_the_check_even_when_the_draft_skips_the_section(monkeypatch):
+    draft = "**Overall**\nGood.\n\n**What's working**\n- Your trunk."
+    monkeypatch.setattr(L, "_complete", lambda *a, **k: {"text": draft, "model": "m"})
+
+    def report(**over):
+        return L.generate_recommendations("bike", 94, "A", [], {}, {**TRI, **over}, "triathlon",
+                                          fit_plan={"diagnostics": []})["report"]
+
+    clean = report(knee_at_bdc=141.0, knee_at_tdc=68.0)
+    assert clean.count("**Nothing to fix**") == 1 == clean.count("- **Check again**: ")
+    assert "Nothing to fix" not in report(knee_at_bdc=141.0, knee_at_tdc=85.0)      # a red row: never
+    from app.services.video_analysis.concern_hints import with_nothing_section as add
+    for done in ("**Nothing to fix**\n- x", "**Fix first**\n- x"):
+        assert add(done) == done
+
+
+def test_a_report_saved_before_the_short_form_still_films_once_more():
+    from app.services.video_analysis import concern_hints as H
+
+    got = H.next_check([{"key": "refilm", "title": "Just outside its range: film once more", "text": "x"}])
+    assert got.startswith("film once more on your next ride") and got.endswith(H.BIKE_CHECK_AGAIN)
+
+
+def test_equal_ends_are_one_number():
+    course = {"minutes_range": [1.2, 1.2], "drag_reduction_range_pct": [2.5, 2.5], "distance_km": 90, "speed_kmh": 35}
+    block = L._build_prompt("bike", 91, "A", "triathlon", [], {}, {**TRI, "aero_estimate": {"course": course}}, None, None, [], None)
+    assert "1.2-1.2" not in block and "2.5-2.5" not in block
+
+
+def test_a_reading_within_tolerance_says_what_to_watch_for():
+    from app.services.video_analysis import concern_hints as H
+
+    low = H.concern("knee_at_bdc", "Knee", 135.0, 138.0, 145.0, material=False)
+    watch = H.for_watching([low], saddle_mm=10)[0]["hint"]
+    assert watch.startswith("A saddle on the low side") and "if it aches" in watch and "about 10 mm" in watch
+    assert "3-5 mm" in H.for_watching([low])[0]["hint"]
+    red = {**low, "material": True}
+    assert H.for_watching([red]) == [red]
+    hip = H.concern("hip_at_tdc", "Hip", 54.0, 55.0, 70.0, material=False)
+    assert "spacer" in H.for_watching([hip], road=True)[0]["hint"] and "forward" in H.for_watching([hip])[0]["hint"]
+    for t in (*H._WATCH.values(), *H._ROAD_WATCH.values()):
+        assert "\u2014" not in t
+
+
+def test_the_coach_puts_it_together(monkeypatch):
+    draft = "**Overall**\nGood.\n\n**Nothing to fix**\n- Hold on to your trunk.\n- Film after a key block."
+    monkeypatch.setattr(L, "_complete", lambda *a, **k: {"text": draft, "model": "m"})
+    s = {**TRI, "knee_at_bdc": 135.5, "saddle_estimate": {"to_band_mm": 9.0}}
+    got = L.generate_recommendations("bike", 94, "A", [], {}, s, "triathlon", fit_plan={"diagnostics": []})
+    text = got["report"]
+    assert "key block" not in text and "- **Check again**: every 4-6 weeks" in text
+    assert "if it aches there" in text and "Raise it 3-5 mm" not in text

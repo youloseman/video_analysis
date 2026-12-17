@@ -183,6 +183,84 @@ _ROAD_HINTS: dict[tuple[str, str], str] = {
 }
 
 
+# A bike reading at the edge of its band, or just past it within tolerance: what
+# to watch for, and the change only if it shows. The hints above are written for
+# a reading to fix, so "Raise it 3-5 mm" stood under "change nothing on the
+# bike" on the same page (Artur, 2026-12-16). Not listed: the hint already
+# waits for a sign ("if your neck or shoulders tire").
+_WATCH: dict[tuple[str, str], str] = {
+    ("knee_at_bdc", "low"): (
+        "A saddle on the low side loads the front of the knee: if it aches "
+        "there, or the next clip reads outside the band, raise the saddle {saddle} and film again."
+    ),
+    ("knee_at_bdc", "high"): (
+        "Watch for hips rocking on the saddle or toes pointing down hard at "
+        "the bottom: if you see either, or the next clip reads outside the band, lower the saddle "
+        "{saddle} and film again."
+    ),
+    ("knee_at_tdc", "high"): (
+        "Usually short cranks, often a deliberate choice: on 165 mm or shorter it is expected. On "
+        "longer cranks see what the next clip reads before touching the bike."
+    ),
+    ("knee_at_tdc", "low"): (
+        "Watch for pressure at the front of the knee at the top of the "
+        "stroke: if it shows, check the saddle is not low first. Shorter cranks open it too."
+    ),
+    ("hip_at_tdc", "low"): (
+        "Watch for a pinch at the front of the hip, or power that fades when "
+        "you stay low: if either shows, move the saddle 3-5 mm forward first. Shorter cranks open "
+        "the hip too."
+    ),
+    ("trunk_angle_avg", "high"): (
+        "Comfortable, and a little slower. If you want the speed, lower the front 5 mm at a time "
+        "and check that the hip angle stays in its band."
+    ),
+    ("shoulder_angle_avg", "high"): (
+        "Watch for a tired neck or shoulders: if they tire first, bring the arm support back 1 cm."
+    ),
+    ("elbow_angle_avg", "low"): (
+        "Watch for a cramped upper body or knees close to the elbows: if you feel it, the reach is "
+        "short, and one step longer opens the elbow."
+    ),
+    ("elbow_angle_avg", "high"): (
+        "Watch for sliding forward or reaching for the extensions: if you do, tilt the extensions up "
+        "a little, which closes the elbow."
+    ),
+}
+_ROAD_WATCH: dict[tuple[str, str], str] = {
+    ("hip_at_tdc", "low"): (
+        "Watch for a pinch at the front of the hip, or power that fades in "
+        "the drops: if either shows, add one 5 mm spacer under the stem. Shorter cranks open the "
+        "hip too."
+    ),
+    ("shoulder_angle_avg", "high"): (
+        "Watch for a tired neck or shoulders: if they tire first, try a stem about 10 mm shorter."
+    ),
+    ("elbow_angle_avg", "low"): (
+        "Watch for a cramped upper body: if you feel it, try a stem about 10 mm longer."
+    ),
+    ("elbow_angle_avg", "high"): _ROAD_HINTS[("elbow_angle_avg", "high")],
+}
+
+
+def borderline_saddle_mm(summary: dict[str, Any] | None) -> int | None:
+    """The saddle step for a knee at the bottom just past its band, or None."""
+    mm = ((summary or {}).get("saddle_estimate") or {}).get("to_band_mm")
+    if not isinstance(mm, (int, float)) or abs(mm) < 2:
+        return None
+    return max(5, int(round(abs(mm) / 5.0)) * 5)
+
+
+def for_watching(concerns: list[dict[str, Any]], road: bool = False,
+                 saddle_mm: int | None = None) -> list[dict[str, Any]]:
+    """Readings that are no fault say what to watch for, not what to change."""
+    texts = {**_WATCH, **(_ROAD_WATCH if road else {})}
+    saddle = f"about {saddle_mm} mm" if saddle_mm else "3-5 mm"
+    return [c if c["material"] or (c["field"], c["side"]) not in texts
+            else {**c, "hint": texts[(c["field"], c["side"])].format(saddle=saddle)}
+            for c in concerns]
+
+
 def hint_for(field: str, side: str) -> str:
     return _HINTS.get((field, side), _DEFAULT_HINT)
 
@@ -348,6 +426,13 @@ _BORDERLINE_ROW = {
 }
 
 
+# When a position that needs no change is looked at again (Artur, 2026-12-16).
+_AFTER_A_CHANGE = ("right after a change of shoes, cleats, saddle, pedals, cranks, stem or bars, or if something "
+                   "starts to hurt")
+_JUST_OUTSIDE = "Just outside its range: film once more"
+BIKE_CHECK_AGAIN = f"every 4-6 weeks, and {_AFTER_A_CHANGE}."
+
+
 def _bike_borderline_step(rows: list[str], summary: dict[str, Any]) -> dict[str, str]:
     """A clean plan under a score held at 95 or 92 (technique_scorer
     .cycling_borderline_components): the row just outside its range, and the
@@ -358,15 +443,16 @@ def _bike_borderline_step(rows: list[str], summary: dict[str, Any]) -> dict[str,
     name = _BORDERLINE_ROW.get(first, first.replace("_", " ").capitalize())
     also = f" ({len(rows) - 1} more just outside too)" if len(rows) > 1 else ""
     move = "that is the first thing to change"
-    est = summary.get("saddle_estimate") or {}
-    mm = est.get("to_band_mm")
-    if first == "knee_bdc" and isinstance(mm, (int, float)) and abs(mm) >= 2:
-        step = max(5, int(round(abs(mm) / 5.0)) * 5)
-        move = f"{'raise' if mm > 0 else 'lower'} the saddle about {step} mm, ride on it and film once more"
-    return {"key": "refilm", "title": "Just outside its range: film once more",
+    step = borderline_saddle_mm(summary) if first == "knee_bdc" else None
+    if step:
+        up = summary["saddle_estimate"]["to_band_mm"] > 0
+        move = f"{'raise' if up else 'lower'} the saddle about {step} mm, ride on it and film once more"
+    return {"key": "refilm", "title": _JUST_OUTSIDE,
             "text": f"{name} reads just outside its range{also}, by about as much as two clips of "
                     f"the same setup can differ. Film again the same way: if it reads outside "
-                    f"again, {move}."}
+                    f"again, {move}.",
+            "short": f"film once more on your next ride, the same way: {name[0].lower()}{name[1:]} reads just "
+                     f"outside its range, and one clip cannot settle that. Then {BIKE_CHECK_AGAIN}"}
 
 
 def _bike_refilm(fit_plan: dict[str, Any] | None,
@@ -389,8 +475,10 @@ def _bike_refilm(fit_plan: dict[str, Any] | None,
     # of its band sat under "Nothing to change on the bike now" while the
     # verdict above said "Stem +10 mm" (the road sample, Artur 2026-12-02). A
     # graded component below full marks is a change to make.
+    # A row just outside its range is below full marks too, and is not one:
+    # "Change one thing" stood under a coach saying change nothing (2026-12-16).
     off = any(isinstance(v, (int, float)) and v < 99.5
-              for v in (component_scores or {}).values())
+              for k, v in (component_scores or {}).items() if k not in (borderline or ()))
     if not diags and off:
         return None
     if not diags and borderline:
@@ -398,8 +486,8 @@ def _bike_refilm(fit_plan: dict[str, Any] | None,
     if not diags:
         return {"key": "refilm", "title": "Film again in 4-6 weeks",
                 "text": "Nothing to change on the bike now. Film again in 4-6 weeks to check the "
-                        "position still suits you as your form changes, and straight away after any "
-                        "change to the bike, new shoes or cleats, or if something starts to hurt."}
+                        f"position still suits you as your form changes, and {_AFTER_A_CHANGE}.",
+                "short": BIKE_CHECK_AGAIN}
     first = diags[0]
     verb = _VERB.get(str(first.get("action")))
     if first.get("component") == "saddle_height" and verb:
@@ -609,6 +697,94 @@ def drop_moves_over_nothing(report: str) -> str:
     if not re.search(r"\bfilm\b", body, re.I):
         body += "\n- Film once more the same way before changing anything."
     return report[:m.start()] + body + report[m.end():]
+
+
+# What would happen if a position that needs nothing were moved ("at the upper
+# limit, meaning further lowering could push you past"), or what it would save.
+_WHAT_IF = re.compile(
+    r"\b(?:any )?further\b[^.;\n]{0,30}\b(?:lower|rais|rotat|drop|flatten|clos|open|mov|forward)\w*"
+    r"|\b(?:lower|rais|rotat|drop|flatten|mov)ing\b[^.;\n]{0,40}\bfurther\b"
+    r"|\bpush (?:you|it|this|them) (?:out|past|over|beyond)\b"
+    r"|\bdrag reduction\b|% (?:less )?drag\b|\bmin(?:utes)? over\b", re.I)
+_CLAUSE = re.compile(r",\s+(?:meaning|so|noting|which|but|and)\b", re.I)
+
+
+def drop_what_ifs(report: str) -> str:
+    """Under **Nothing to fix** nobody guesses where a move would lead.
+
+    Asked what to hold on to "and why", the model explained it backwards in 3
+    answers of 39: a knee at the top of its band that "further lowering" of the
+    saddle would push out, a trunk at the top of its band not to be lowered
+    (fourth live run, 2026-12-16). The checklist below says which way to go."""
+    m = _NOTHING_SECTION.search(report)
+    if not m:
+        return report
+    out = []
+    for line in m.group(0).split("\n"):
+        kept = []
+        for p in re.split(r"(?<=[.!?])\s+", line):
+            hit = _WHAT_IF.search(p)
+            if hit:
+                cuts = [c.start() for c in _CLAUSE.finditer(p) if c.start() < hit.start()]
+                if not cuts:
+                    continue
+                p = p[:cuts[0]].rstrip() + "."
+            kept.append(p)
+        if kept or not line.strip():
+            out.append(" ".join(kept))
+    return report[:m.start()] + "\n".join(out) + report[m.end():]
+
+
+_FILM = re.compile(r"\b(?:re-?)?film(?:ing)?\b", re.I)
+
+
+def next_check(next_steps: list[dict[str, Any]] | None) -> str:
+    """When to look again, as the report's own last step says it. A pair and a
+    report saved before 2026-12-16 carry no short form: the step's title, then
+    the general rule."""
+    steps = next_steps or []
+    last = next((s for s in steps if s.get("key") == "refilm"), {})
+    check = str(last.get("short") or (
+        "film once more on your next ride, the same way: one reading sits just outside its range, and one clip "
+        f"cannot settle that. Then {BIKE_CHECK_AGAIN}" if last.get("title") == _JUST_OUTSIDE else BIKE_CHECK_AGAIN))
+    if any(s.get("key") == "framing" for s in steps):
+        check += " Stand closer or zoom in for it: you are small in this clip."
+    return check
+
+
+def with_nothing_section(report: str) -> str:
+    """The **Nothing to fix** heading for a clean bike whose draft stopped at
+    What's working: one in 39 did, and "Check again" had nowhere to stand
+    (fifth live run, 2026-12-16)."""
+    if NOTHING_TO_FIX.search(report) or re.search(r"\*\*\s*Fix first", report, re.I):
+        return report
+    section = "**Nothing to fix**\n- Change nothing on the bike for now."
+    m = _NEXT_SESSION.search(report)
+    if not m:
+        return report.rstrip() + "\n\n" + section
+    return report[:m.start()].rstrip() + "\n\n" + section + "\n\n" + report[m.start():].lstrip("\n")
+
+
+def with_next_check(report: str, check: str) -> str:
+    """**Nothing to fix** ends with when to look again, and after what.
+
+    The model wrote its own ("monitor your position under fatigue", "after
+    your next key block"), another one every time and never after a change of
+    shoes or saddle. Its sentences about filming go, this one stays."""
+    m = _NOTHING_SECTION.search(report)
+    if not m or not check:
+        return report
+    head = re.match(r"\*\*[^*]+\*\*:?[ \t]*", m.group(0)).group(0)
+    out = []
+    for line in m.group(0)[len(head):].strip().split("\n"):
+        kept = [p for p in re.split(r"(?<=[.!?])\s+", line) if not _FILM.search(p)]
+        if kept:
+            out.append(" ".join(kept))
+    body = "\n".join(out).strip()
+    # A paragraph needs a blank line before the bullet, a list does not.
+    gap = "" if not body else "\n" if body.split("\n")[-1].lstrip().startswith(("- ", "* ")) else "\n\n"
+    return (report[:m.start()] + head.rstrip().rstrip(":") + "\n" + body + gap
+            + f"- **Check again**: {check}" + report[m.end():])
 
 
 _NEXT_SESSION_SECTION = re.compile(

@@ -14,7 +14,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from app.services import report_chat  # noqa: E402
 from app.services.export import ai_export  # noqa: E402
+from app.services.video_analysis import concern_hints  # noqa: E402
 from app.services.video_analysis import llm_recommendations as L  # noqa: E402
+from app.services.video_analysis.biomechanics.kona_field import pro_gaps  # noqa: E402
 
 DIR = BACKEND.parent / "upload" / "coach_eval"
 AERO = {"tt_aero", "triathlon"}
@@ -147,12 +149,25 @@ def history() -> list[dict]:
     return out + [rider]
 
 
+def refresh_steps(r: dict) -> None:
+    """The next steps as today's code writes them (runner.py), not as saved
+    with the clip: fix3 tested "Check again" on steps that predate it."""
+    if r["sport_type"] != "bike":
+        return
+    pos, s = r.get("cycling_position"), r.get("sport_specific_metrics") or {}
+    r["next_steps"] = concern_hints.video_next_steps(
+        "bike", pos, s, pro_gaps(pos, s), fit_plan=r.get("fit_plan"), component_scores=r.get("score_breakdown"),
+        withheld=bool(r.get("score_withheld")),
+        borderline=((r.get("score_coverage") or {}).get("borderline") or {}).get("because"))
+
+
 def clips() -> list[dict]:
     out = []
     for f in sorted((DIR / "results").glob("c*.json")):
         r = json.loads(f.read_text(encoding="utf-8"))
         if r.get("sport_type"):
             r["_id"] = f.stem
+            refresh_steps(r)
             out.append(r)
     return out
 
