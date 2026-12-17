@@ -248,6 +248,12 @@ def _trim(
     wl = whats_left_public(result.get("whats_left"))
     if wl:
         kept["whats_left"] = wl
+    # Did the saddle change work: the outcome is free, how far and what next
+    # are the report (since_last.public).
+    from app.services.since_last import public as since_last_public
+    since = since_last_public(result.get("since_last"))
+    if since:
+        kept["since_last"] = since
     rc = run_changes_public(result)
     if rc is not None:
         kept["run_changes"] = rc

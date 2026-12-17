@@ -55,6 +55,7 @@ def _run(expr: str):
         _fn(html, "distOut"), _fn(html, "metricDelta"),
         _line(html, "const KNEE_PER_ANKLE="), _line(html, "const bikeVid="),
         _fn(html, "kneeFootRaw"), _fn(html, "kneeFootShift"),
+        _line(html, "const SADDLE_MOVED_DEG="), _line(html, "function saddleMoved("),
         _fn(html, "photoPhase"), _fn(html, "filmedAlike"), _fn(html, "cmpSame"), _fn(html, "cmpPrevious"),
         _fn(html, "cmpCaveats"), _fn(html, "cmpHeadline"),
         f"console.log(JSON.stringify({expr}));",

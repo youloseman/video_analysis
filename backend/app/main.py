@@ -117,7 +117,7 @@ from app.core.jobs import (
 from app.core.net import client_ip
 from app.core.security import get_current_user, optional_user
 from app.models.user import User, crank_access
-from app.services import ad_pixel, analytics, failure_log, pricing
+from app.services import ad_pixel, analytics, failure_log, pricing, since_last
 from app.services.analytics import log_analytics_configuration
 from app.services.export import ai_export
 from app.services.keyframe_store import backfill_keyframes
@@ -743,6 +743,7 @@ def _process_job(
     camera_side_override: str | None = None,
     crank_length_mm: float | None = None,
     foot_reference: dict[str, Any] | None = None,
+    previous_clips: list[dict[str, Any]] | None = None,
 ) -> None:
     """Run the analysis for a job (executed in a threadpool by BackgroundTasks).
 
@@ -841,6 +842,8 @@ def _process_job(
         # A moment's state, not part of the report: the poll carries it as
         # overlay_rendering, and the stored result must not say it forever.
         safe.pop("overlay_pending", None)
+        # Did the saddle change since the last clip like this one work?
+        since_last.attach(safe, previous_clips)
         # Don't leak the server filesystem path; expose the API URL instead.
         if safe.get("overlay_video_path"):
             safe["overlay_video_path"] = f"/jobs/{job_id}/overlay"
@@ -1105,6 +1108,7 @@ def _process_recompute(
         if result.get("status") != "completed":
             raise RuntimeError(result.get("error_message") or "re-measurement failed")
         safe = _json_safe(result)
+        since_last.attach(safe, params.get("previous_clips"))
         if safe.get("overlay_video_path"):
             safe["overlay_video_path"] = f"/jobs/{job_id}/overlay"
         safe["baseline"] = job.get("baseline") if corrections else None
@@ -2226,6 +2230,8 @@ async def analyze_endpoint(
         crank = float(crank_length_mm)
     foot_ref = (await _foot_reference(db, user, cycling_position, profile_id, athlete_id)
                 if sport == "bike" else None)
+    previous_clips = (await since_last.load_previous(db, user, cycling_position, profile_id, athlete_id)
+                      if sport == "bike" else None)
 
     if not settings.model_path.exists():
         raise HTTPException(
@@ -2307,6 +2313,7 @@ async def analyze_endpoint(
             "camera_side_override": side_override,
             "crank_length_mm": crank,
             "foot_reference": foot_ref,
+            "previous_clips": previous_clips,
         },
         "frames_store": str(job_dir / "landmarks.npz"),
         "input_path": str(input_path),
@@ -2331,7 +2338,7 @@ async def analyze_endpoint(
         _process_job, job_id, str(input_path), sport, cycling_position,
         overlay_path, free, preview, user.height_cm, _clean_focus(focus),
         _stored_mobility(user) if sport == "bike" else None,
-        side_override, crank, foot_ref,
+        side_override, crank, foot_ref, previous_clips,
     )
     await _record_and_headers(response, request, user, db, "video")
     logger.info("JOB_QUEUED", job_id=job_id, sport=sport, bytes=size, ip=ip)

@@ -3603,6 +3603,21 @@ details.raw pre{background:var(--c-media-bg);color:var(--card-soft);font-family:
 .ustep-quiet{padding-top:0;padding-bottom:0;background:none;border:0}
 .filmbox summary b{font-weight:600}
 .cmp-next-1{display:flex;justify-content:flex-start}
+/* Did it work: the last report's saddle move, answered by this clip
+   (renderSince), above the score. */
+.since{border:1px solid var(--c-line);border-radius:var(--radius-panel);background:var(--c-bg);padding:16px;margin:0 0 16px}
+.since p{margin:0;font-size:16px;line-height:1.45;color:var(--c-ink)}
+.since-ask{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}
+.since-btns{display:flex;gap:8px}
+.since-btns .btn{min-width:64px;justify-content:center}
+.since-btns [aria-pressed="true"]{background:var(--c-brand-navy);border-color:var(--c-brand-navy);color:var(--c-on-dark)}
+.since-ans:not(:empty){margin-top:14px;padding-top:14px;border-top:1px solid var(--c-line)}
+.since-ans h3{margin:0 0 6px;font-size:18px;line-height:1.2;color:var(--c-head)}
+.since-ans .since-knee,.since-ans .since-foot{color:var(--c-ink-soft)}
+.since-ans .since-foot{font-size:14px}
+.since-ans .since-next{margin-top:6px;font-weight:600}
+.since-cmp{margin-top:12px}
+@media print{.since-btns,.since-cmp,.since:has(.since-ans:empty){display:none!important}}
 /* The verdict's one change (resultVerdict chip), on the dark score card */
 .v-fix{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 0}
 .v-fix .fx-chip{background:var(--c-bg);color:var(--c-ink)}

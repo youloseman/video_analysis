@@ -1048,6 +1048,11 @@
       <div class="rrail-meta" id="railMeta"></div>
     </div>
 
+    <!-- The second clip answers the first: did the saddle change work
+         (services/since_last.py). Before the score, in place of the Compare
+         button at the foot of the report. -->
+    <div class="since hidden" id="sinceV"></div>
+
     <div class="result-top" id="resultTop">
       <div class="card scorecard sc-main">
         <span class="sporttag" id="sportTag"><svg class="ic" id="sportTagIcon" aria-hidden="true"><use href="#i-bike"/></svg><span id="sportTagText">Bike</span></span>
@@ -1759,6 +1764,7 @@
     <div class="blockhead rs-head u-mt-0">
       <div class="rs-title"><h2 class="sec" id="hdTitle" tabindex="-1">Saved analysis</h2><p class="rs-meta" id="hdHeadMeta"></p></div>
       <div class="rs-acts" id="hdActsTop"></div></div>
+    <div class="since hidden" id="sinceH"></div>
     <div class="result-top">
       <div class="card scorecard sc-photo sc-hd">
         <span class="sporttag" id="hdSportTag"><svg class="ic" id="hdSportTagIcon" aria-hidden="true"><use href="#i-bike"/></svg><span id="hdSportTagText">Bike</span></span>
@@ -8038,10 +8044,81 @@ function renderCompareNext(hostId, entryId, from){
   host.classList.add('hidden'); host.innerHTML='';
   const e=entryId&&loadHist().find(x=>x.id===entryId);
   const prev=e&&e.trends&&cmpPrevious(e);
-  if(!prev) return;
+  // The block at the top of the report carries the button then (renderSince).
+  if(!prev||sinceOf(e)) return;
   host.innerHTML=`<div class="cmp-next cmp-next-1"><button class="btn btn-outline btn-sm" type="button" data-cmpnext><svg class="ic" aria-hidden="true"><use href="#i-compare"/></svg> Compare with ${esc(shortDate(prev.at))}</button></div>`;
   host.classList.remove('hidden');
   host.querySelector('[data-cmpnext]').addEventListener('click',()=>openCompare(prev.id,e.id,from));
+}
+/* Did it work: the saddle move the last report asked for, read off this clip
+   (services/since_last.py). The video cannot say whether the saddle was
+   touched, so the block asks, and the answer picks one of the two outcomes the
+   server worked out. A free report holds the outcome and no number. */
+function sinceOf(e){
+  const s=e&&e.sinceLast;
+  if(!s||!s.changed) return null;
+  // A linked athlete's entry is theirs to answer; the coach reads the answer.
+  return e.linkedAthleteId&&!e.sinceAns?null:s;
+}
+/* Where the athlete said the saddle moved between these two clips, a smaller
+   change of the knee is already that move (since_last.MOVED_MIN_DEG), and the
+   Compare table reads it the same way as the block that opened it. */
+const SADDLE_MOVED_DEG=2;
+function saddleMoved(A,B){ const s=B&&B.sinceLast; return !!(A&&s&&!s.locked&&s.previous_id===A.id&&B.sinceAns==='yes'); }
+function sinceText(s, ans){
+  const mv=m=>m&&m.mm?`${m.direction==='raise'?'Raise':'Lower'} it ${m.mm} mm`:'';
+  const go=mv(s.next), more='How far it is and the next step are in the report';
+  const step=(pre,post)=>s.locked?more:go?`${pre||''}${pre?go.charAt(0).toLowerCase()+go.slice(1):go}${post}`:'The next step is in the fit plan below';
+  if(ans==='no') return s.same==='repeat'
+    ? ['Saddle: both clips read the same', s.locked?'The change is still to make, and the report says which way and how far'
+        : go?`The change is still to make. ${go}, then film again`:'The change is still to make']
+    : ['Saddle: the two clips do not agree','Nothing moved on the bike, so film once more from the same spot before you touch the saddle'];
+  return ({
+    in_range:['Saddle: in range now','Leave the height alone'],
+    near:['Saddle: almost in range','Just outside, by about as much as two clips can differ. Film once more before you move it again'],
+    closer:['Saddle: closer, one more step',step('',', then film again')],
+    past:['Saddle: went past its range',step('',', then film again')],
+    away:['Saddle: further from its range',step('Check which way it went, then ',' and film again')],
+    not_moved:['Saddle: no change to read',s.locked?'The clips differ by less than one reading can tell. '+more
+      :step('Measure the saddle height to be sure it moved, then ',' and film again')],
+  })[s.changed]||null;
+}
+function sinceHtml(e, s, canCompare){
+  const ans=e.sinceAns==='yes'||e.sinceAns==='no'?e.sinceAns:'', at=s.previous_at||0;
+  // Most second clips come within the hour: a date says nothing on the same day.
+  const day=at&&new Date(at).toDateString()!==new Date(e.at||Date.now()).toDateString()?shortDate(at):'', when=day||'your last clip';
+  const q=s.locked?`Saddle height changed since ${esc(when)}?`
+    :`Last time${day?', '+esc(day):''}: ${s.asked.direction==='raise'?'raise':'lower'} the saddle <span class="num">${esc(String(s.asked.mm))} mm</span>. Done?`;
+  const btn=(v,t)=>`<button class="btn btn-ghost btn-sm" type="button" data-since="${v}" aria-pressed="${ans===v}">${t}</button>`;
+  const t=ans?sinceText(s,ans):null, deg=v=>esc(num(v,0))+'°';
+  let knee='';
+  if(t&&!s.locked){
+    knee=`<p class="since-knee">Knee at the bottom <span class="num">${deg(s.knee_then)} → ${deg(s.knee_now)}</span>, range <span class="num">${deg(s.range[0]).slice(0,-1)}–${deg(s.range[1])}</span></p>`;
+    if(Math.abs(s.foot_shift||0)>=1) knee+=`<p class="since-foot">Your toe pointed differently in this clip. With the foot taken out the knee changed ${esc(num(Math.abs(s.delta),1))}°</p>`;
+  }
+  return `<div class="since-ask"><p>${q}</p><div class="since-btns" role="group" aria-label="Was the saddle moved">${btn('yes','Yes')}${btn('no','No')}</div></div>
+    <div class="since-ans" aria-live="polite">${t?`<h3>${esc(t[0])}</h3>${knee}<p class="since-next">${esc(t[1])}</p>`:''}</div>
+    ${canCompare?`<button class="btn btn-ghost btn-sm since-cmp" type="button" data-sincecmp><svg class="ic" aria-hidden="true"><use href="#i-compare"/></svg> Compare with ${esc(when)}</button>`:''}`;
+}
+function renderSince(hostId, entryId, from){
+  const host=$('#'+hostId); if(!host) return;
+  host.classList.add('hidden'); host.innerHTML='';
+  const e=entryId&&findEntry(entryId), s=sinceOf(e);
+  if(!s) return;
+  // The clip the block was worked out against, not merely the one before it.
+  const was=!s.locked&&e.trends&&!e.linkedAthleteId?findEntry(s.previous_id):null, prev=was&&was.trends?was:null;
+  const draw=()=>{ host.innerHTML=sinceHtml(e,s,!!prev); host.classList.remove('hidden'); };
+  draw();
+  if(e.linkedAthleteId) host.querySelectorAll('[data-since]').forEach(b=>{ b.disabled=true; });
+  track('since_shown',{where:from, locked:!!s.locked, changed:s.changed, same:s.same, answered:e.sinceAns||null});
+  host.onclick=ev=>{
+    if(ev.target.closest('[data-sincecmp]')){ openCompare(prev.id,e.id,from); return; }
+    const b=ev.target.closest('[data-since]'); if(!b||b.disabled||e.sinceAns===b.dataset.since) return;
+    e.sinceAns=b.dataset.since; persistEntryPatch(e);
+    track('since_answered',{where:from, locked:!!s.locked, answer:e.sinceAns, outcome:e.sinceAns==='yes'?s.changed:s.same});
+    draw();
+    const again=host.querySelector(`[data-since="${e.sinceAns}"]`); if(again) again.focus({preventScroll:true});
+  };
 }
 async function renderNotesOffer(hostId, entryId){
   const host=$('#'+hostId); if(!host) return;
@@ -9827,7 +9904,10 @@ function renderUpsell(containerId, locked, blockIds, unlockId, ctx){
   // purchases, and this card is 72% of all paywall impressions and had none.
   // Same offer as before, one page fewer: the plan is bought from here.
   const offer = auth ? planOffer() : null;
-  const delta = locked.reason!=='preview' ? teaserDelta(ctx) : null;
+  // The block at the top already says what came of the change (renderSince):
+  // a second headline about the score since the last clip would argue with it.
+  const answered = !!sinceOf(ctx.entryId&&findEntry(ctx.entryId));
+  const delta = locked.reason!=='preview'&&!answered ? teaserDelta(ctx) : null;
   // Remembered so the period toggle can redraw the same card in place.
   state.teaserCard={containerId:containerId, locked:locked, unlockId:unlockId, ctx:ctx};
   host.innerHTML = locked.reason==='preview'
@@ -9855,6 +9935,7 @@ function renderUpsell(containerId, locked, blockIds, unlockId, ctx){
     card: locked.reason==='preview' ? 'a_preview' : (containerId==='hdUpsellHost' ? 'e_history' : 'b_teaser'),
     worst: ls.worst ? ls.worst.metric : null,
     delta: delta ? delta.d : null,
+    since: answered,
     tier: auth ? auth.tier : 'anonymous',
     paywall_version: PAYWALL_VERSION,
   });
@@ -12586,6 +12667,7 @@ function render(job,opts){
     // drills in it stay locked.
     const runFree=runChangesOf(r)!==null;
     if(runFree) renderTrainingPlan(null, r);
+    renderSince('sinceV', entryId, 'result');
     renderUpsell('upsellHost', r.locked,
       ['coachBlock','planBlock','fitBlock','issuesBlock','metricsBlock','anglesBlock',
        'biomechBlock','kinogramBlock','exportBlock'].filter(id=>!(runFree&&id==='planBlock')),
@@ -12693,6 +12775,7 @@ function render(job,opts){
   state.lastResult=r; $('#shareBtn').classList.remove('hidden');
   renderCoachNote('coachNote', state.videoHistId);
   renderResultCoach(state.videoHistId);
+  renderSince('sinceV', state.videoHistId, 'result');
   renderCompareNext('cmpNextV', state.videoHistId, 'result');
   renderNotesOffer('notesOffer', state.videoHistId);
   // The joint editor: bike, paid (the server refuses everything else), the
@@ -15211,7 +15294,8 @@ function entryFromResult(kind,res,base){
       // entry must not lose either, or the server saves over them.
       ...(b.athleteId!=null?{athleteId:b.athleteId}:{}),
       ...(b.linkedAthleteId?{linkedAthleteId:b.linkedAthleteId}:{}),
-      ...Object.fromEntries(['label','coachNote','coachName','coachBio','coachOrderId','intakeConsentAt','filmedAt','fileName','fixDone'].filter(k=>b[k]!=null).map(k=>[k,b[k]])),
+      ...Object.fromEntries(['sinceAns','label','coachNote','coachName','coachBio','coachOrderId','intakeConsentAt','filmedAt','fileName','fixDone'].filter(k=>b[k]!=null).map(k=>[k,b[k]])),
+      ...(res.since_last?{sinceLast:res.since_last}:{}),
       sport:res.sport_type||res.sport,
       position:res.cycling_position||null, cameraSide:res.camera_side||null,
       // The session, compactly: enough for the cabinet to say this was a
@@ -15795,6 +15879,7 @@ function renderHistoryDetail(e){
   renderHistoryBilateral(e);
   const cb=$('#hdCoachBlock'); if(e.report){ $('#hdCoach').innerHTML=mdToHtml(e.report); cb.classList.remove('hidden'); } else cb.classList.add('hidden');
   renderCoachNote('hdCoachNote', e.id);
+  renderSince('sinceH', e.id, 'history');
   renderCompareNext('cmpNextH', e.id, 'history');
   // A coach reading their athlete's clip is not a customer for somebody else's notes.
   renderNotesOffer('hdNotesOffer', !e.linkedAthleteId&&!(hasCoachPlan()&&e.athleteId!=null)&&(e.access==='full'||!e.locked) ? e.id : null);
@@ -19501,7 +19586,8 @@ function cmpHeadline(A,B,sport,optOf){
     const a=at[m.key], b=bt[m.key];
     if(typeof a!=='number'||typeof b!=='number') return;
     const a0=m.key==='knee'?a-kneeFootShift(A,B):a;
-    if(m.noise && Math.abs(b-a0)<m.noise) return;
+    const floor=m.key==='knee'&&saddleMoved(A,B)?SADDLE_MOVED_DEG:m.noise;
+    if(floor && Math.abs(b-a0)<floor) return;
     const opt=optOf(m.key), dd=metricDelta(a0,b,opt,m.hi);
     let tail='';
     if(opt){
@@ -20086,7 +20172,7 @@ function renderCompare(){
   const rowFn = people ? (m=>cmpGapRow(m,A,B)) : sidesMode
     ? (m=>cmpSideRow(m.label,m.unit,at[m.key],bt[m.key],m.sideFloor))
     : setups ? (m=>cmpRow(m.label,m.unit,at[m.key],bt[m.key],optOf(m.key),m.hi,m.noise))
-    : (m=>cmpDbRow(m.label,m.unit,at[m.key],bt[m.key],m.key==='score'?null:optOf(m.key),m.hi,m.noise,m.key==='score'?0:FORM_DEC[m.key],m.key==='knee'?kneeSh:0));
+    : (m=>cmpDbRow(m.label,m.unit,at[m.key],bt[m.key],m.key==='score'?null:optOf(m.key),m.hi,m.key==='knee'&&saddleMoved(A,B)?SADDLE_MOVED_DEG:m.noise,m.key==='score'?0:FORM_DEC[m.key],m.key==='knee'?kneeSh:0));
   const numRows=TREND_METRICS[sport].map(rowFn).join('');
   const catRows=sidesMode?'':(TREND_CATEGORICAL[sport]||[]).map(m=>cmpCatRow(m.label,m.map,m.good,ac[m.key],bc[m.key],people)).join('');
   // Sessions only: a verdict in words first, and the warning if the pair was
