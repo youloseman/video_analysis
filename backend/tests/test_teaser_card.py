@@ -23,7 +23,7 @@ def test_the_locked_video_report_renders_the_teaser_card_not_the_bullet_list():
     assert ": teaserCardHtml(locked, sellable?unlockId:null, items, offer, delta, ctx);" in SPA
     # The preview has its own card (step 5), with the same title as before.
     assert "? previewCardHtml(locked, sellable?unlockId:null, offer, ctx)" in SPA
-    assert "<h3>That was one report. The plan is what changes the next one</h3>" in SPA
+    assert "'That was one report. The plan is what changes the next one'}</h3>" in SPA
 
 
 def test_the_card_names_the_finding_and_blurs_the_number():
@@ -43,7 +43,7 @@ def test_both_offers_sit_on_the_card_with_monthly_pressed_first():
 
 
 def test_the_fresh_report_and_the_cabinet_both_pass_their_context():
-    assert "entryId, {sport:r.sport_type||state.sport, score:r.technique_score, entryId:entryId});" in SPA
+    assert "entryId, {sport:r.sport_type||state.sport, score:r.technique_score, entryId:entryId, upperFree:upperFree});" in SPA
     assert "lock_summary:e.lockSummary||null}" in SPA
     assert "if(res.locked.lock_summary) e.lockSummary=res.locked.lock_summary;" in SPA
 
@@ -83,7 +83,7 @@ def test_the_preview_card_sells_the_rest_of_the_report_for_four_dollars():
     assert "const sellable = unlockId && (unlockPrice() || freeUnlocks()>0);" in SPA
     # The fresh preview is stored before its card is drawn: the id is what the $4 buys.
     pv = SPA.split("state.videoHistId=saveToHistory('video', r, opts.reuseHistId||null);", 1)[1]
-    assert pv.index("state.videoHistId, {sport:r.sport_type||state.sport, score:r.technique_score, entryId:state.videoHistId});") < 600
+    assert pv.index("state.videoHistId, {sport:r.sport_type||state.sport, score:r.technique_score, entryId:state.videoHistId, upperFree:legsUnread(r)});") < 800
     # The cabinet sells a preview entry like a teaser.
     assert "const unlockId = (auth && e.sellable!==false) ? e.id : null;" in SPA
     assert "!preview && e.sellable" not in SPA

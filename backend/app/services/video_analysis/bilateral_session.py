@@ -25,6 +25,8 @@ from app.services.video_analysis.biomechanics.bilateral import (
     merge_summaries_partial,
     midline_agreement,
 )
+from app.services.video_analysis.biomechanics.legs_unread import LEG_FIELDS, legs_unread
+from app.services.video_analysis.biomechanics.legs_unread import REASON as LEGS_UNREAD
 
 logger = structlog.get_logger(__name__)
 
@@ -131,9 +133,15 @@ def build_pair_result(
     # Computed before anything can refuse: it is the evidence a partial merge
     # stands on when the knee cannot be pooled.
     agreement = midline_agreement(
-        left.get("sport_specific_metrics") or {},
-        right.get("sport_specific_metrics") or {},
+        _readable(left), _readable(right),
     )
+    if legs_unread(left) or legs_unread(right):
+        # One clip's knee read differently from stroke to stroke: it is not
+        # averaged into the other's. Both unread: nothing to stand on, and the
+        # refusal shows one clip, unscored, with its torso and arms.
+        return _without_pooled_knee(
+            left, right, LEGS_UNREAD, agreement, cycling_position, recommendations,
+        )
     geom_left = SideGeometry.from_dict(left.get("bilateral_geometry"))
     geom_right = SideGeometry.from_dict(right.get("bilateral_geometry"))
     if geom_left is None or geom_right is None:
@@ -218,7 +226,7 @@ def build_pair_result(
 # partial about.
 _PARTIAL_OK_REASONS = frozenset({
     "geometry_unavailable", "no_shared_scale", "degenerate_geometry",
-    "scale_mismatch",
+    "scale_mismatch", LEGS_UNREAD,
 })
 
 
@@ -253,6 +261,12 @@ def _without_pooled_knee(
                     recommendations, fit=fit)
 
 
+def _readable(result: dict[str, Any]) -> dict[str, Any]:
+    """A clip's summary without what was read off legs that were not read."""
+    s = result.get("sport_specific_metrics") or {}
+    return {k: v for k, v in s.items() if k not in LEG_FIELDS} if legs_unread(result) else s
+
+
 def _knee_clip(
     left: dict[str, Any], right: dict[str, Any],
 ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
@@ -263,7 +277,7 @@ def _knee_clip(
 
     def _has_knee(r: dict[str, Any]) -> bool:
         v = (r.get("sport_specific_metrics") or {}).get("knee_at_bdc")
-        return isinstance(v, (int, float))
+        return isinstance(v, (int, float)) and not legs_unread(r)
 
     ranked = sorted((r for r in (left, right) if _has_knee(r)),
                     key=_revs, reverse=True)
@@ -286,7 +300,7 @@ def _partial(
     knee_side, other_side = _side_of(knee), _side_of(other)
     merged_summary = merge_summaries_partial(
         knee.get("sport_specific_metrics") or {},
-        other.get("sport_specific_metrics") or {},
+        _readable(other),
     )
     result = {k: v for k, v in knee.items() if k not in _PER_SIDE_ONLY}
     result["sport_specific_metrics"] = merged_summary
@@ -313,6 +327,8 @@ def _partial(
             + (" -- it was filmed from the drive side, where the chainring sits "
                "behind the ankle at the bottom of the stroke" if drive else "")
         )
+    elif reason == LEGS_UNREAD:
+        why = f"on the {other_side}-side clip the legs were not read steadily"
     else:
         pct = None if fit is None else fit.as_dict().get("scale_chord_disagreement_pct")
         why = (

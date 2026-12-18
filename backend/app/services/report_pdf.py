@@ -1113,6 +1113,7 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
     when given, gets the plan cards and the coach text as Flapp wrote them, for
     the coach's review screen."""
     from app.services.video_analysis.biomechanics.action_plan_builder import current_road_trunk
+    from app.services.video_analysis.biomechanics.legs_unread import plan_for
 
     result = current_road_trunk(result)
     sport = result.get("sport_type") or result.get("sport") or ""
@@ -1126,8 +1127,9 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
     hob = (result.get("sport_specific_metrics") or {}).get("hip_over_bb") or result.get("hip_over_bb")
     # No score, no fit plan: a saved withheld result still carries one (the
     # runner stopped writing it 2026-12-10, IMG_7140).
-    fit = ({} if result.get("score_withheld") else
-           apply_hip_over_bb(result.get("fit_plan") or {}, hob, result.get("cycling_position")) or {})
+    # A clip that only lost its legs keeps the torso and arm cards.
+    fit = plan_for(result.get("score_withheld"), apply_hip_over_bb(
+        result.get("fit_plan") or {}, hob, result.get("cycling_position"))) or {}
     if sport == "bike" and not prios:
         # A bike's plan is its fit plan: what to adjust, in order, by how much.
         prios = _fit_priorities(fit)

@@ -263,7 +263,7 @@ def test_screen_draws_the_ranked_list():
     assert "function runChangesOf(r)" in html
     assert "track('run_changes_shown'" in html
     # The free teaser keeps the list visible while every other paid block hides.
-    assert ".filter(id=>!(runFree&&id==='planBlock'))" in html
+    assert ".filter(id=>!(runFree&&id==='planBlock')&&" in html
 
 
 def test_next_step_follows_the_ranked_list_not_the_score():

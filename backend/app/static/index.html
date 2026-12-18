@@ -4605,7 +4605,7 @@ async function pollOnce(){
       });
       // The preview is spent the moment it is shown. Written onto auth here so
       // the next upload screen says so without another /auth/me round-trip.
-      if(auth && res.locked && res.locked.reason==='preview') auth.preview={available:false, spent_at_ms:Date.now(), entry_id:null};
+      if(auth && res.locked && res.locked.reason==='preview') auth.preview=res.score_withheld?{available:true}:{available:false, spent_at_ms:Date.now(), entry_id:null};
       // A report restored from #job= (Back from an article, a refresh) is the
       // same analysis: write it over its own history entry, not beside it.
       const prior=loadHist().find(e=>e && e.jobId && e.jobId===state.jobId);
@@ -5238,7 +5238,7 @@ function measRow(m){
   return `<tr class="mrow ${st.cls}">`
     +`<th scope="row">${m.icon?`<div class="m-head"><svg class="pm m-fig" aria-hidden="true"><use href="#pm-${esc(m.icon)}"/></svg><div>`:''}<span class="m-name">${esc(m.lbl)}${what}</span>${sub?`<span class="m-sub">${sub}</span>`:''}${def}${m.icon?'</div></div>':''}</th>`
     +`<td class="m-val num">${valHtml}</td>`
-    +`<td class="m-ref">${m.range?measBar(m,st,evId?evBtn(evId):''):'<span class="m-noref">no published range</span>'}</td>`
+    +`<td class="m-ref">${m.range?measBar(m,st,evId?evBtn(evId):''):`<span class="m-noref">${m.noref?esc(m.noref):'no published range'}</span>`}</td>`
     +`<td class="m-st"><span class="m-pill">${st.word}</span>${delta?`<span class="m-delta">${delta}</span>`:''}${m.trend?`<span class="m-trend">${m.trend}</span>`:''}</td>`
     +`</tr>`
     +(evId?evRow(m.range.ev,evId,4):'');
@@ -5450,6 +5450,15 @@ function bikeTiles(s, position, plan){
     else t.push(tile('Saddle height',pretty(s.saddle_height_assessment),'',ref,s.saddle_height_assessment==='optimal'?'good':'warn',true));
   }
   if(s.position_archetype&&s.position_archetype.label) t.push(tile('Position',s.position_archetype.label,'','','',true));
+  if(state.legsOut){
+    // Readings off the legs lose their range and go under "Not graded"; the
+    // verdicts built on them (the saddle, the foot, the archetype) are not drawn.
+    for(let i=t.length-1;i>=0;i--){
+      const l=String(t[i].lbl);
+      if(/^(Saddle height|Foot through|Position|Pelvic)/.test(l)) t.splice(i,1);
+      else if(/^(Knee|Hip) /.test(l)) Object.assign(t[i],{range:null,zone:null,delta:null,cls:null,ref:null,noref:LEGS_NOTE});
+    }
+  }
   // Aero now has its own headline panel (renderAeroPanel), not a tile.
   // The row's pictogram (scripts/pictograms), the same figure the PDF prints
   // beside the row.
@@ -10026,6 +10035,7 @@ function teaserCardHtml(locked, unlockId, items, offer, delta, ctx){
     ? (delta.d>0 ? `+${delta.d} since your last ${noun}. Something moved. Here is what`
       : delta.d<0 ? `${delta.d} since your last ${noun}. Here is what slipped`
       : `Same score as your last ${noun}. The angles say whether anything moved`)
+    : ctx.upperFree ? 'The torso and arms are yours. The rest of this clip is behind the lock'
     : 'The score is yours. What moved it is behind the lock';
   let goal='';
   if(ls.worst&&ls.worst.metric){
@@ -10036,22 +10046,23 @@ function teaserCardHtml(locked, unlockId, items, offer, delta, ctx){
   }
   const rows=[];
   if(ls.findings>0) rows.push([`${ls.findings} finding${ls.findings>1?'s':''}`,'What is off, and why it matters',false]);
-  else if((locked.unlocks||[]).indexOf('issues')>=0) rows.push(['Every finding','What is off, and why it matters',false]);
+  else if((locked.unlocks||[]).indexOf('issues')>=0&&!ctx.upperFree) rows.push(['Every finding','What is off, and why it matters',false]);
   if(bike&&ls.adjustments>0) rows.push([`${ls.adjustments} fit adjustment${ls.adjustments>1?'s':''}`,'What to move on the bike, and by how much',false]);
   if(!bike&&ls.drills>0) rows.push([`${ls.drills} drill${ls.drills>1?'s':''}, ranked`,'What to do first, starting tomorrow',false]);
   if(ls.angles>0) rows.push([`${ls.angles} joint angles`,'Each against its range, with the source',false]);
   if(ls.kinogram) rows.push(['Kinogram','The five key positions of your stride, side by side',false]);
-  if((locked.unlocks||[]).indexOf('coaching')>=0) rows.push(['Coaching notes','A personal action plan, in words',false]);
+  if((locked.unlocks||[]).indexOf('coaching')>=0&&!ctx.upperFree) rows.push(['Coaching notes','A personal action plan, in words',false]);
   if(delta) rows.push(['Did it work?',`This clip against your last ${noun}, angle by angle`,true]);
   if((locked.unlocks||[]).indexOf('video')>=0) rows.push(['Overlay video',`Every ${bike?'pedal stroke':'stride'}, frame by frame, at ¼ speed`,scope.indexOf('video')<0]);
   const list = rows.length
     ? `<ul class="tc-lock">${rows.map(r=>`<li>${lock}<div><b>${esc(r[0])}${r[2]?withPlan:''}</b><span>${esc(r[1])}</span></div></li>`).join('')}</ul>`
     : `<ul class="tc-lock">${(items||[]).map(it=>`<li>${lock}<div><b>${esc(it.text)}${it.planOnly?withPlan:''}</b></div></li>`).join('')}</ul>`;
   const unlock = unlockId ? unlockOfferHtml(unlockId, 'Open this report',
-    `This clip only: findings, ${bike?'fit adjustments':'drills'} and angles. No subscription`) : '';
+    ctx.upperFree?'This clip only: every joint angle and the kinogram. No subscription'
+      :`This clip only: findings, ${bike?'fit adjustments':'drills'} and angles. No subscription`) : '';
   const plan = offer ? planOfferHtml(offer, !unlockId, 'teaser', planLines(offer)) : '';
   return `<div class="upsell upsell-teaser">
-    <span class="lock-chip"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg> Score only · report locked</span>
+    <span class="lock-chip"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg> ${ctx.upperFree?'Not scored · torso and arms open':'Score only · report locked'}</span>
     <h3>${esc(title)}</h3>
     ${goal}
     <div class="tc-lkh">Already measured, waiting behind the lock</div>
@@ -10114,15 +10125,16 @@ function previewCardHtml(locked, unlockId, offer, ctx){
   const withPlan=unlockId?' <em class="only-plan">with a plan</em>':'';
   const lock='<svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>';
   const rows=[];
-  if(bike&&has('fit')) rows.push([ls.adjustments>0?`${ls.adjustments} fit adjustment${ls.adjustments>1?'s':''}`:'Fit adjustments','What to move on the bike, and by how much',false]);
+  if(bike&&has('fit')&&!ctx.upperFree) rows.push([ls.adjustments>0?`${ls.adjustments} fit adjustment${ls.adjustments>1?'s':''}`:'Fit adjustments','What to move on the bike, and by how much',false]);
   if(!bike&&has('plan')) rows.push([ls.drills>0?`${ls.drills} drill${ls.drills>1?'s':''}, ranked`:'Corrective drills','What to do first, starting tomorrow',false]);
   if(has('angles')) rows.push([ls.angles>0?`${ls.angles} joint angles`:'Every joint angle','Each against its range, with the source',false]);
-  if(has('ranges')) rows.push(['Cadence and benchmark ranges','Where you sit against the field',false]);
+  if(has('ranges')&&!ctx.upperFree) rows.push(['Cadence and benchmark ranges','Where you sit against the field',false]);
   if(ls.kinogram&&has('kinogram')) rows.push(['Kinogram','The five key positions of your stride, side by side',false]);
   if(has('video')) rows.push(['Overlay video',`Every ${bike?'pedal stroke':'stride'}, frame by frame, at ¼ speed`,true]);
   rows.push(['Did it work?','Your next clip against this one, angle by angle',true]);
   const unlock = unlockId ? unlockOfferHtml(unlockId, 'Open the rest',
-    `This clip only: ${bike?'fit adjustments':'drills'}, every angle and the ranges. No subscription`) : '';
+    ctx.upperFree?'This clip only: every joint angle and the kinogram. No subscription'
+      :`This clip only: ${bike?'fit adjustments':'drills'}, every angle and the ranges. No subscription`) : '';
   const plan = offer ? planOfferHtml(offer, !unlockId, 'preview', planLines(offer)) : '';
   const both = !!(unlock&&plan);
   const q = offer&&offer.quota&&offer.quota.limit>0 ? offer.quota : null;
@@ -10131,8 +10143,8 @@ function previewCardHtml(locked, unlockId, offer, ctx){
     : '';
   return `<div class="upsell upsell-teaser upsell-preview">
     <span class="lock-chip"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg> Your free report</span>
-    <h3>That was one report. The plan is what changes the next one</h3>
-    <p>You’ve read the findings and the coaching. The numbers behind them are measured and waiting${lead}</p>
+    <h3>${ctx.upperFree?'Film again first: this clip did not use your free report':'That was one report. The plan is what changes the next one'}</h3>
+    <p>${ctx.upperFree?'The next clip opens with the findings and the coaching. What else this clip measured is here if you want it':`You’ve read the findings and the coaching. The numbers behind them are measured and waiting${lead}`}</p>
     <div class="tc-lkh">Measured, still behind the blur</div>
     <ul class="tc-lock">${rows.map(r=>`<li>${lock}<div><b>${esc(r[0])}${r[2]?withPlan:''}</b><span>${esc(r[1])}</span></div></li>`).join('')}</ul>
     <div class="tc-offers${both?'':' tc-one'}">${unlock}${both?'<div class="tc-or">or every report, every clip</div>':''}${plan||(unlock?'':`<button class="btn btn-primary" type="button" data-src="preview" onclick="openUpgrade&&openUpgrade()">Upgrade to unlock <svg class="ic arr-r" aria-hidden="true"><use href="#i-arr-r"/></svg></button>`)}</div>
@@ -11810,7 +11822,12 @@ function fitText(t){
    refused to score (IMG_7140, 2026-12-10: "Not scored" over "lower the pad
    stack" for a trunk of 41 deg). New results carry none (runner); a saved one
    still does, so the page drops it too. */
-function fitPlanOf(r){ return r&&!r.score_withheld?(r.fit_plan||null):null; }
+/* No score because the legs were not read from stroke to stroke (legs_unread.py).
+   The torso and arms stand, on every tier; what came off the legs is shown
+   without a grade. */
+function legsUnread(r){ return ((r&&r.score_withheld)||{}).reason==='knee_unread'; }
+const LEGS_NOTE='not graded: the legs did not read steadily on this clip';
+function fitPlanOf(r){ return r&&(!r.score_withheld||legsUnread(r))?(r.fit_plan||null):null; }
 function renderFitPlan(plan){
   const block=$('#fitBlock'); if(!block) return;
   const diags=(plan&&plan.diagnostics)||[];
@@ -12000,7 +12017,7 @@ function anglesHaveOpt(A, sport, position){
   const ctx={cycling_position:position};
   return Object.keys(A||{}).some(k=>!!angleOptimal(k,sport,ctx));
 }
-function angleTableRows(A, sport, position, srcByKey, pro){
+function angleTableRows(A, sport, position, srcByKey, pro, legsOut){
   A = A || {};
   // `pro` undefined: no column at all (the cabinet's saved table); null: the
   // column exists but this result has no field (hidden by .no-pro); object:
@@ -12020,7 +12037,8 @@ function angleTableRows(A, sport, position, srcByKey, pro){
     const pct=tot?Math.round(valid/tot*100):0;
     const muted=a.mean==null;
     const cls=muted?'num muted':'num';
-    const opt=angleBandFor(k,sport,ctx,a.mean);
+    const legOut=legsOut&&/(knee|hip|ankle)/.test(k);
+    const opt=legOut?null:angleBandFor(k,sport,ctx,a.mean);
     // "no ref" reads as a deliberate state; a bare em-dash reads as failed data.
     // Printed in the reading convention (see angleDisp); graded below on the
     // measured value.
@@ -12029,7 +12047,9 @@ function angleTableRows(A, sport, position, srcByKey, pro){
     const artPct=a.artefact_pct!=null?a.artefact_pct:(tot?art/tot*100:0);
     const flagged=art>0 && artPct>ARTEFACT_FLAG_PCT;
     let statusCell='<td class="col-status muted"></td>';
-    if(muted && art>0 && !valid){
+    if(legOut && !muted){
+      statusCell=`<td class="col-status"><span class="pill" title="${LEGS_NOTE}">not graded</span></td>`;
+    } else if(muted && art>0 && !valid){
       statusCell=`<td class="col-status"><span class="pill pill-medium" title="Every frame read outside the physiological range for this joint, most likely a tracking error"><span class="dot" aria-hidden="true"></span>outside envelope</span></td>`;
     } else if(flagged){
       // The number is still shown (it was taken from the surviving frames),
@@ -12102,7 +12122,7 @@ function renderAngleTable(r, sport){
     srcMap=angleSourceLabels(liveStats, r.camera_side||null, paired);
   }
   const pro=state.pro||null;
-  $('#angleRows').innerHTML=angleTableRows(merged.stats, sport, r.cycling_position||null, srcMap, pro);
+  $('#angleRows').innerHTML=angleTableRows(merged.stats, sport, r.cycling_position||null, srcMap, pro, legsUnread(r));
   $('#angleTable').classList.toggle('no-pro', !pro);
   const pn=$('#angleProNote');
   if(pn){
@@ -12440,6 +12460,7 @@ function render(job,opts){
   // Bands this result was graded against, straight from the server. Cleared
   // per render so a bike result never grades a run with a rider's ranges.
   state.bands = r.reference_bands || null;
+  state.legsOut = legsUnread(r);
   // Where the Kona pros sat (aero positions only), served with the bands.
   state.pro = r.pro_field || null;
   renderNextSteps('nextBlock','nextList', r.next_steps||(r.quality&&r.quality.next_steps)||[]);
@@ -12457,10 +12478,11 @@ function render(job,opts){
     wh.innerHTML = withheld
       ? `<span class="sn-fig"><img src="/media/empty-withheld.webp" alt="" width="56" height="56"></span>
          <span><b>We didn\u2019t score this clip.</b> ${esc(withheld.detail||'')}
-         Everything we could measure is still below: the angles, the findings and
+         ${legsUnread(r) ? `Your torso and arms did read well: their angles and ranges${((fitPlanOf(r)||{}).diagnostics||[]).length?', and what to change,':''} are below.
+         <span class="wh-next">${esc(withheld.refilm||'To get a score, film it again side-on and closer')}</span>` : `${r.locked ? '' : `Everything we could measure is still below: the angles, the findings and
          how to refilm it. What we\u2019re holding back is the one number that would
-         have summarised them.
-         <span class="wh-next">To get a score, film it again side-on and closer, with you filling most of the picture<span data-wh-adjust-txt class="hidden">, or, if the skeleton landed in the wrong place, move the points by hand and the clip is measured again</span>.</span>
+         have summarised them.`}
+         <span class="wh-next">To get a score, film it again side-on and closer, with you filling most of the picture<span data-wh-adjust-txt class="hidden">, or, if the skeleton landed in the wrong place, move the points by hand and the clip is measured again</span>.</span>`}
          <span class="wh-acts"><button class="btn btn-sm" type="button" data-wh-refilm>Film it again</button><button class="btn btn-sm hidden" type="button" data-wh-adjust>Adjust the joints</button></span></span>`
       : '';
     wh.classList.toggle('hidden', !withheld);
@@ -12578,7 +12600,8 @@ function render(job,opts){
   const rm=$('#resultMeta'); if(rm) rm.innerHTML=what.join(' · ');
   // The card keeps what qualifies the number: how much of it was measured.
   // A held grade is said beside the grade (renderGradeNext); not twice.
-  const cov=coverageLine(withheld?r.score_coverage:Object.assign({},r.score_coverage,{capped_by:[]}));
+  // "Scored on 6 of 7" or "held at B" under "Not scored" would argue with it.
+  const cov=withheld?'':coverageLine(Object.assign({},r.score_coverage,{capped_by:[]}));
   const sm=$('#scoreMeta');
   sm.innerHTML=cov?`<span class="sm-part">${cov}</span>`:'';
   sm.classList.toggle('hidden', !cov);
@@ -12667,11 +12690,20 @@ function render(job,opts){
     // drills in it stay locked.
     const runFree=runChangesOf(r)!==null;
     if(runFree) renderTrainingPlan(null, r);
+    // No score because the legs were not read: the torso and arms are free.
+    const upperFree=legsUnread(r);
+    // "Film it again" was drawn here and did nothing: wired only past this return.
+    whActions('#scoreWithheld', false, '#vAdjust');
+    if(upperFree){
+      renderFitPlan(fitPlanOf(r));
+      renderTiles(bikeTiles(s, r.cycling_position||null, fitPlanOf(r)));
+      $('#metricsBlock').classList.remove('hidden');
+    }
     renderSince('sinceV', entryId, 'result');
     renderUpsell('upsellHost', r.locked,
       ['coachBlock','planBlock','fitBlock','issuesBlock','metricsBlock','anglesBlock',
-       'biomechBlock','kinogramBlock','exportBlock'].filter(id=>!(runFree&&id==='planBlock')),
-      entryId, {sport:r.sport_type||state.sport, score:r.technique_score, entryId:entryId});
+       'biomechBlock','kinogramBlock','exportBlock'].filter(id=>!(runFree&&id==='planBlock')&&!(upperFree&&(id==='metricsBlock'||id==='fitBlock'))),
+      entryId, {sport:r.sport_type||state.sport, score:r.technique_score, entryId:entryId, upperFree:upperFree});
     renderQuota();
     mountFeedback('fbHost','video',r,entryId,
       {overlay:!!job.overlay_url, overlay_failed:!!job.overlay_failed});
@@ -12768,8 +12800,8 @@ function render(job,opts){
   // drills, which the $4 opens and the plan keeps opening.
   if(r.locked) renderUpsell('upsellHost', r.locked,
     ['planBlock','fitBlock','metricsBlock','anglesBlock','biomechBlock','kinogramBlock','exportBlock']
-      .filter(id=>!(id==='planBlock'&&runChangesOf(r)!==null)),
-    state.videoHistId, {sport:r.sport_type||state.sport, score:r.technique_score, entryId:state.videoHistId});
+      .filter(id=>!(id==='planBlock'&&runChangesOf(r)!==null)&&!(legsUnread(r)&&(id==='metricsBlock'||id==='fitBlock'))),
+    state.videoHistId, {sport:r.sport_type||state.sport, score:r.technique_score, entryId:state.videoHistId, upperFree:legsUnread(r)});
   mountFeedback('fbHost','video',r,state.videoHistId,
     {overlay:!!job.overlay_url, overlay_failed:!!job.overlay_failed});
   state.lastResult=r; $('#shareBtn').classList.remove('hidden');
@@ -15348,6 +15380,7 @@ function entryFromResult(kind,res,base){
     // it was analyzed.
     const ssm=res.sport_specific_metrics||{}, qb=res.quality||{};
     e.gated=!!res.quality_gate_triggered;
+    if(isV&&legsUnread(res)) e.legsUnread=true;
     e.confidence=(ssm.analysis_confidence||{}).level || qb.confidence || null;
     e.warnings=(res.warnings || qb.warnings || ssm.quality_warnings || []).slice(0,4);
     const tr=extractTrends(kind,res,e.sport); e.trends=tr.t; e.trendOpt=tr.o; e.trendCat=tr.c;
@@ -15814,7 +15847,7 @@ function openHistory(id, to=null){
    out of range first with their bars, then what is in range by name. */
 function renderHistoryFindings(e){
   const blk=$('#hdFindings'), host=$('#hdFindingsBody'); if(!blk||!host) return;
-  const rows=e.trends&&e.access!=='teaser'?formTiles(e.sport,[e]).map(m=>({m,st:measStatus(m)})).filter(x=>x.st.group!=='info'):[];
+  const rows=e.trends&&(e.access!=='teaser'||e.legsUnread)?formTiles(e.sport,[e]).map(m=>({m,st:measStatus(m)})).filter(x=>x.st.group!=='info'):[];
   if(!rows.length){ blk.classList.add('hidden'); host.innerHTML=''; return; }
   const far=x=>x.m.range?Math.abs(x.m.delta||0)/((x.m.range.hi-x.m.range.lo)||1):0;
   const out=rows.filter(x=>x.st.cls==='m-out').sort((a,b)=>far(b)-far(a)), near=rows.filter(x=>x.st.cls==='m-near').sort((a,b)=>far(b)-far(a)), ok=rows.filter(x=>x.st.group==='ok');
@@ -16022,6 +16055,7 @@ function renderHistoryBilateral(e){
 function renderHistoryUpsell(e){
   const host=$('#hdUpsellHost'); if(!host) return;
   const gated = e && e.access!=='full' && entryLooksGated(e);
+  const upperFree = !!(e&&e.legsUnread);
   // Their plan opens this, not the coach's card: nothing here is for sale to you.
   if(e&&e.linkedAthleteId){
     host.innerHTML=gated?`<p class="hint">${esc(athleteName(e.athleteId)||'Your athlete')} is on the free plan, so you see what they see. The full report opens when they are on a paid plan</p>`:'';
@@ -16045,7 +16079,7 @@ function renderHistoryUpsell(e){
   // and the one-off buyer is promised a replay a stored report cannot make.
   const unlock_scope=['coaching','angles','issues','ranges','kinogram','export','fit'];
   renderUpsell('hdUpsellHost', {reason: preview?'preview':'teaser', unlock_scope, lock_summary:e.lockSummary||null},
-    [], unlockId, {sport:e.sport, score:e.score, entryId:e.id, at:e.at});
+    [], unlockId, {sport:e.sport, score:e.score, entryId:e.id, at:e.at, upperFree});
 }
 /* The AI export of a saved report. Offered only to a reader entitled to it —
    the endpoint answers 402 otherwise, and a button that always says "no" is
@@ -16099,7 +16133,7 @@ function renderHistoryAngles(e){
     // the card -- statuses reading "OPTIMA" and "PHASE DEPEN".
     host.innerHTML=`<div class="tablewrap"><table class="data">
       <thead><tr><th scope="col">Angle</th><th scope="col" class="num">Low <small class="thq">p5</small></th><th scope="col" class="num">Mean</th><th scope="col" class="num">High <small class="thq">p95</small></th><th scope="col" class="num">Optimal <small class="thq">mean</small></th><th scope="col" class="col-status">Status <small class="thq">mean</small></th><th scope="col" class="num">Valid</th></tr></thead>
-      <tbody>${angleTableRows(merged.stats, e.sport, e.position||null, srcMap)}</tbody></table></div>`;
+      <tbody>${angleTableRows(merged.stats, e.sport, e.position||null, srcMap, undefined, e.legsUnread)}</tbody></table></div>`;
     if(note){
       if(paired){ note.innerHTML=`Both sides shown: <b>${esc(e.cameraSide||'this')} side</b> from this analysis, <b>${esc(paired.cameraSide||'other')} side</b> filled from your ${esc(fmtWhen(paired.at))} analysis`; note.classList.remove('hidden'); }
       else { const s=e.cameraSide==='left'?'right':e.cameraSide==='right'?'left':'other'; note.innerHTML=`Near side only. Analyze the <b>${esc(s)} side</b> to complete this table`; note.classList.remove('hidden'); }
@@ -16336,9 +16370,12 @@ function extractTrends(kind,res,sport){
   const putVel=s=>{ put('knee_open_speed',s.knee_extension_velocity_dps,null,0);
                     put('knee_close_speed',s.knee_flexion_velocity_dps,null,0); };
   if(kind==='video'){
-    const s=res.sport_specific_metrics||{};
+    const s=Object.assign({},res.sport_specific_metrics);
     put('score',res.technique_score);
     if(sport==='bike'){
+      // Legs that were not read leave no point on a trend line (legs_unread.py).
+      if(legsUnread(res)) ['knee_at_bdc','hip_at_tdc','hip_angle_avg','pelvic_ratio','ankle_at_bdc','foot_reference',
+        'knee_extension_velocity_dps','knee_flexion_velocity_dps'].forEach(k=>{ delete s[k]; });
       const kb=(res.reference_bands||{}).knee_at_bdc; put('knee',s.knee_at_bdc,kb?[kb.lo,kb.hi]:[138,145]); put('hip',s.hip_at_tdc!=null?s.hip_at_tdc:s.hip_angle_avg);
       put('trunk',s.trunk_angle_avg); put('elbow',s.elbow_angle_avg);
       put('shoulder',s.shoulder_angle_avg); put('pelvic_ratio',s.pelvic_ratio,[2,4]);
@@ -19856,6 +19893,7 @@ const BIL_REASONS={
   same_side:'Both clips were filmed from the same side. A session needs one of each.',
   missing_side:'Only one side came through.',
   degenerate_geometry:'The two clips produced a leg geometry that cannot be solved, usually a tracking failure rather than anything about your fit.',
+  knee_unread:'The legs did not read steadily from one pedal stroke to the next, so there was no knee to merge. Film again with the near leg in full view, steady light and the phone still.',
   not_combinable:'These two clips could not be merged into one verdict.',
   midline_disagree:'The two clips disagree about the rider’s trunk, shoulder or hip by more than the method’s own error allows: they don’t read as two views of the same ride. Re-film both sides in one sitting, same position, same bike.',
 };
@@ -19920,6 +19958,7 @@ function renderBilateral(b){
     const drive=b.reason==='geometry_unavailable' && ks.side==='left';
     const whyKnee=b.reason==='geometry_unavailable'
       ? `the ${esc(ks.side==='left'?'right':'left')}-side clip’s pedal circle couldn’t be measured${drive?' (it was filmed from the drive side, where the chainring sits behind the ankle at the bottom of the stroke)':''}`
+      : b.reason==='knee_unread' ? `on the ${esc(ks.side==='left'?'right':'left')}-side clip the legs did not read steadily from stroke to stroke`
       : `the two clips couldn’t be put on one scale${b.scale_chord_disagreement_pct!=null?` (they disagree by ${b.scale_chord_disagreement_pct}% on a length that cannot change)`:''}`;
     host.innerHTML=`<div class="bil">
       <div class="bil-h"><b>Two-sided session</b>

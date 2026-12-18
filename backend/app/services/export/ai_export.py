@@ -639,6 +639,11 @@ def build_json(
             key = fmap.get(field)
             if key and isinstance(b, dict) and b.get("lo") is not None and b.get("hi") is not None:
                 reference[key] = [b["lo"], b["hi"]]
+    from app.services.video_analysis.biomechanics.legs_unread import legs_unread
+
+    if legs_unread(result):
+        # Not graded on this clip, so no range to call them out against.
+        reference = {k: v for k, v in reference.items() if not k.startswith(("knee", "hip", "pelvic"))}
 
     return {
         "flapp_export_schema": EXPORT_SCHEMA,

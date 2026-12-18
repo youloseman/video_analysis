@@ -1575,6 +1575,22 @@ def analyze_from_frames(
             ),
             "yaw_deg": (camera_view_result or {}).get("yaw_deg"),
         }
+    elif sport_type == "bike":
+        # The knee at the bottom of the stroke is a quarter of the score, and
+        # averaging without it can only flatter the clip that lost it
+        # (legs_unread.py). The torso and arms keep their angles and cards.
+        from app.services.video_analysis.biomechanics.legs_unread import (
+            REASON as LEGS_UNREAD,
+        )
+        from app.services.video_analysis.biomechanics.legs_unread import (
+            upper_issues,
+            withheld_for,
+        )
+
+        score_withheld = withheld_for(summary)
+        if score_withheld:
+            issues = upper_issues(issues)
+            logger.info("SCORE_WITHHELD", reason=LEGS_UNREAD)
 
     # Step 4b: the knee at BDC at this athlete's usual foot angle (Artur
     # 2026-12-10, knee_foot.apply_foot_reference). Here, after the quality
@@ -2038,9 +2054,15 @@ def analyze_from_frames(
         # (IMG_7140, 2026-12-10: sitting up, getting off, a hand over the lens)
         # was "Not scored" above a card telling him to lower the pad stack for
         # a trunk of 41 deg. A wrong change is worse than none; the withheld
-        # banner says what to film instead.
-        if score_withheld:
-            fit_plan = None
+        # banner says what to film instead. A clip that only lost its legs
+        # keeps the cards for the torso and arms (legs_unread.plan_for).
+        from app.services.video_analysis.biomechanics.legs_unread import (
+            hold_torso_for,
+            plan_for,
+        )
+
+        fit_plan = plan_for(score_withheld, fit_plan)
+        hold_torso_for(score_withheld, summary, cycling_position)
 
     # Step 7 (Milestone 5): LLM coaching recommendations. Skips gracefully when
     # no API key is configured or the call fails -- never blocks the result.
@@ -2083,6 +2105,7 @@ def analyze_from_frames(
         fit_plan=fit_plan, component_scores=scoring.get("component_scores"),
         run_changes=(training_plan or {}).get("changes"),
         withheld=bool(score_withheld),
+        withheld_reason=(score_withheld or {}).get("reason"),
         borderline=((scoring.get("coverage") or {}).get("borderline") or {}).get("because"),
     )
 
@@ -2127,6 +2150,8 @@ def analyze_from_frames(
         # Asked for, never started (the visuals failed before the render):
         # the caller is still waiting to be told, so tell it.
         overlay_done(None)
+
+    from app.services.video_analysis.biomechanics.legs_unread import graded_bands
 
     return {
         "status": "completed",
@@ -2192,11 +2217,12 @@ def analyze_from_frames(
         # trace is a target they have to take on faith, and the client's own
         # copy of these ranges is exactly the arrangement that lets two halves
         # of the product disagree about what "good" is.
-        "reference_bands": reference_bands(
+        # Legs that were not read have no band to be read against.
+        "reference_bands": graded_bands(score_withheld, reference_bands(
             sport_type, cycling_position if is_bike else None,
             camera_side=analyzer.camera_side if is_bike else None,
             pose_detector=summary.get("pose_detector") if is_bike else None,
-        ),
+        )),
         # Where the Kona pros sat (kona_field.py): shown beside the bands on
         # aero positions, graded against nowhere. None off the aero bars.
         "pro_field": pro_field(cycling_position) if is_bike else None,

@@ -328,9 +328,23 @@ def message_out(m: ChatMessage) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 def withheld_block(result: dict[str, Any]) -> str | None:
+    from app.services.video_analysis.biomechanics.legs_unread import legs_unread
+
     w = result.get("score_withheld")
     if not isinstance(w, dict) or not w:
         return None
+    if legs_unread(result):
+        return "\n".join([
+            "## SCORE WITHHELD",
+            "",
+            f"This clip was not graded: the legs could not be read steadily. {w.get('detail') or ''}".strip(),
+            "",
+            "Say nothing about the saddle height, the knee, the hip, the cranks or the score from "
+            "this clip, and give no advice about them: explain that it takes a new clip and how to "
+            "film it. The torso, shoulder, elbow, forearm and helmet readings are sound: explain "
+            "them and the fit cards shown for them. Saddle height comes first and moves the torso "
+            "too, so any change at the bars waits for the new clip.",
+        ])
     return "\n".join([
         "## SCORE WITHHELD",
         "",

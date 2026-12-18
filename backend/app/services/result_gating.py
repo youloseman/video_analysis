@@ -17,6 +17,7 @@ from typing import Any
 
 from app.models.user import User, TIER_STARTER
 from app.services.video_analysis.biomechanics.corrections import FREE_DRAGGABLE_LANDMARKS
+from app.services.video_analysis.biomechanics.legs_unread import legs_unread, upper_body_public
 
 # ALLOWLIST (not denylist): only these keys survive for a free caller. An
 # allowlist is the safe default -- a new paid field added later is withheld by
@@ -242,6 +243,13 @@ def _trim(
         kept["keyframe_base64"] = free_frame
     kept.pop("keyframe_free_base64", None)
     kept["quality"] = quality_block(result)
+    # No score because the legs were not read (legs_unread.py): the torso and
+    # arms are all this clip has to give, so they are given. Otherwise "Not
+    # scored" would be the whole of a free report (Artur, 2026-12-17).
+    open_upper = legs_unread(result)
+    if open_upper:
+        kept.update(upper_body_public(result))
+        unlocks = [u for u in unlocks if u != "fit"]
     # What a 90+ clip has left to gain, with every number taken out: the line
     # says where, the plan says how much (whats_left.public).
     from app.services.video_analysis.whats_left import public as whats_left_public
@@ -266,6 +274,9 @@ def _trim(
         "unlock_scope": [u for u in unlocks if u in UNLOCK_SCOPE],
         "lock_summary": lock_summary(result),
     }
+    if open_upper:
+        # Nothing already on the page is counted as waiting behind the lock.
+        kept["locked"]["lock_summary"].update(findings=0, adjustments=0, worst=None)
     return kept
 
 

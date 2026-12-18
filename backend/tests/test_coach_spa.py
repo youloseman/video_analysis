@@ -43,7 +43,7 @@ def test_a_saved_entry_keeps_its_athlete_its_label_and_its_note():
     src = fn("entryFromResult")
     script = (
         "const metricsFromVideo=()=>[],metricsFromPhoto=()=>[],compactAngleStats=()=>({}),"
-        "extractTrends=()=>({t:{},o:{},c:{}});\n" + src + "\n"
+        "extractTrends=()=>({t:{},o:{},c:{}});\n" + fn("legsUnread") + src + "\n"
         "const e=entryFromResult('video',{sport_type:'bike',technique_score:80},"
         "{id:'h1',at:1,athleteId:7,linkedAthleteId:7,label:'May Race',coachNote:'n',coachName:'J',coachOrderId:3});\n"
         "console.log(JSON.stringify(e));"
@@ -215,7 +215,7 @@ def test_a_coachs_own_bars_silence_the_filming_notes():
 def test_a_rebuilt_entry_keeps_its_filming_notes():
     script = (
         "const metricsFromVideo=()=>[],metricsFromPhoto=()=>[],compactAngleStats=()=>({}),"
-        "extractTrends=()=>({t:{},o:{},c:{}});\n" + fn("entryFromResult") + """
+        "extractTrends=()=>({t:{},o:{},c:{}});\n" + fn("legsUnread") + fn("entryFromResult") + """
     const n=[{code:'drive_side',level:'warn',short:'s',text:'t'}];
     const full=entryFromResult('video',{sport_type:'bike',sport_specific_metrics:{capture_report:{notes:n}}},{id:'a',at:1});
     const free=entryFromResult('video',{sport_type:'bike',quality:{capture_report:{notes:n}}},{id:'b',at:1});

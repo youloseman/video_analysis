@@ -564,6 +564,13 @@ BIKE_WITHHELD_REFILM = {
     "text": "This clip was not scored, so there is nothing on it to change the bike by. Film "
             "5-10 seconds of steady pedalling in your riding position, side-on, and upload "
             "that: the report then says what to change and by how much."}
+# The torso and arms were read and their cards stand (legs_unread.py): only the
+# saddle waits for a better clip.
+BIKE_LEGS_REFILM = {
+    "key": "refilm", "title": "Film again for the saddle",
+    "text": "The saddle height needs the near leg in full view through every pedal stroke. Film "
+            "5-10 seconds of steady pedalling, side-on, in steady light, with the phone still "
+            "and you filling most of the picture."}
 
 
 def video_next_steps(
@@ -573,6 +580,7 @@ def video_next_steps(
     run_changes: list[dict[str, Any]] | None = None,
     withheld: bool = False,
     borderline: list[str] | None = None,
+    withheld_reason: str | None = None,
 ) -> list[dict[str, str]]:
     """Where to go from this clip, whatever the score (the photo has its own).
 
@@ -599,7 +607,9 @@ def video_next_steps(
         # A clip the gate refused to score has no fit to compare with the pros
         # and no change to start with (IMG_7140, 2026-12-10: "Inside the bands,
         # but outside the whole pro field: trunk angle 41").
-        steps.append(dict(BIKE_WITHHELD_REFILM))
+        from app.services.video_analysis.biomechanics.legs_unread import REASON
+
+        steps.append(dict(BIKE_LEGS_REFILM if withheld_reason == REASON else BIKE_WITHHELD_REFILM))
         return steps
     # A reading short of the field AND outside its band is a fault, not "where
     # the next gain is": the band and the fit plan speak for it. Past the field

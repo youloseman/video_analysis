@@ -999,11 +999,14 @@ def with_hip_over_bb(result: dict[str, Any], block: dict[str, Any]) -> dict[str,
     ("move the saddle 5 mm" over a card for a new seatpost) and is written again
     the next time the report is opened (api/me._ensure_coaching)."""
     from app.services.video_analysis.biomechanics.action_plan_builder import apply_hip_over_bb
+    from app.services.video_analysis.biomechanics.legs_unread import plan_for
 
     out = {**result, "hip_over_bb": block}
     fit = result.get("fit_plan")
     if isinstance(fit, dict):
         new = apply_hip_over_bb(fit, block, result.get("cycling_position"))
+        if result.get("score_withheld"):
+            new = plan_for(result["score_withheld"], new)   # no saddle card on unread legs
         if (new or {}).get("diagnostics") != fit.get("diagnostics"):
             out["fit_plan"] = new
             out.pop("ai_recommendations", None)

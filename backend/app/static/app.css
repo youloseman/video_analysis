@@ -2509,7 +2509,7 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 .score-none-why .wh-acts .btn{background:var(--c-on-dark);color:var(--c-panel);border-color:var(--c-on-dark)}
 .score-none-why .wh-acts .btn:hover{background:color-mix(in srgb,var(--c-on-dark) 88%,transparent)}
 /* The "athlete too small" figure on a white plate, since the card is navy. */
-.score-none-why .sn-fig{flex:none;width:64px;height:64px;border-radius:50%;background:var(--c-on-dark);display:flex;align-items:center;justify-content:center}
+.score-none-why .sn-fig{flex:none;width:64px;height:64px;border-radius:50%;background:var(--c-on-media);display:flex;align-items:center;justify-content:center}
 .score-none-why .sn-fig img{width:52px;height:52px;display:block}
 .score-meta .cov-why{display:inline-block;margin-top:2px;font-size:12px}
 .confwrap{grid-column:3}

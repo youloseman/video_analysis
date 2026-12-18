@@ -534,7 +534,13 @@ def knee_bdc_high_margin(camera_side: str | None, pose_detector: str | None = No
 #    one or two wild strokes do not inflate;
 #  - off share: the share of strokes more than KNEE_BDC_OFF_DEG from the median.
 # Either past its limit and the reading is unsteady: no saddle verdict, no
-# millimetres, knee-at-bottom out of the score, and "film again".
+# millimetres, no score (legs_unread.py), and "film again".
+# The spread counts only with at least one stroke past KNEE_BDC_OFF_DEG. On nine
+# strokes in two loose groups the median deviation jumps on nothing: one ride
+# (saddle +4 cm, every stroke 162-172 deg) read 1.6, 2.4, 3.8 and 4.6 over four
+# encodes of the same clip, and at 4.6 lost "lower the saddle" (2026-12-17). A
+# swapped leg is some 20 deg away, so a clip with no stroke past 8 has none: all
+# sixteen unsteady clips on production had one.
 # Thresholds from 37 bike clips in upload/ (2026-11-09), see KNEE_BDC_* below.
 KNEE_BDC_OFF_DEG = 8.0
 KNEE_BDC_SPREAD_MAX_DEG = 4.0
@@ -559,7 +565,7 @@ def knee_bdc_steadiness(values: list[float] | None) -> dict[str, Any] | None:
         "off_share": round(off, 2),
         "strokes": len(vals),
         "range_deg": [round(float(arr.min()), 1), round(float(arr.max()), 1)],
-        "unsteady": spread > KNEE_BDC_SPREAD_MAX_DEG or off >= KNEE_BDC_OFF_SHARE_MAX,
+        "unsteady": (spread > KNEE_BDC_SPREAD_MAX_DEG and off > 0) or off >= KNEE_BDC_OFF_SHARE_MAX,
     }
 
 

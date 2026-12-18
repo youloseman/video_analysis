@@ -154,6 +154,7 @@ def _rebuild(out: dict[str, Any], summary: dict[str, Any], frame: dict[str, Any]
     from app.services.video_analysis.biomechanics.cycling_analyzer import trunk_issue
     from app.services.video_analysis.biomechanics.cycling_positions import get_cycling_reference
     from app.services.video_analysis.biomechanics.kona_field import pro_gaps
+    from app.services.video_analysis.biomechanics.legs_unread import hold_torso_for, plan_for
     from app.services.video_analysis.biomechanics.technique_scorer import (
         assign_grade,
         score_cycling,
@@ -222,10 +223,10 @@ def _rebuild(out: dict[str, Any], summary: dict[str, Any], frame: dict[str, Any]
             summary["aero_estimate"] = aero
             _withhold_aero_next_zone(summary, out.get("mobility_fit"))
 
-    if withheld and "fit_plan" in base:
-        out["fit_plan"] = None  # no score, no fit plan (runner, IMG_7140)
-    elif isinstance(base.get("fit_plan"), dict):
-        out["fit_plan"] = action_plan_to_json(build_action_plan(
+    if isinstance(base.get("fit_plan"), dict):
+        # No score, no fit plan (runner, IMG_7140); a clip that only lost its
+        # legs keeps the torso and arm cards.
+        out["fit_plan"] = plan_for(withheld, action_plan_to_json(build_action_plan(
             position=position or "road_hoods",
             angle_statistics=stats,
             sport_specific_metrics=summary,
@@ -234,14 +235,16 @@ def _rebuild(out: dict[str, Any], summary: dict[str, Any], frame: dict[str, Any]
             detected_issues=issues,
             mobility_fit=out.get("mobility_fit"),
             crank_length_mm=crank_length_mm,
-        ))
+        )))
     _hold_torso_for_saddle(summary, out.get("fit_plan"), position)
+    hold_torso_for(withheld, summary, position)
 
     if "next_steps" in base:
         out["next_steps"] = concern_hints.video_next_steps(
             "bike", position, summary, pro_gaps(position, summary),
             fit_plan=out.get("fit_plan"), component_scores=breakdown,
             withheld=bool(withheld),
+            withheld_reason=(withheld or {}).get("reason") if isinstance(withheld, dict) else None,
             borderline=((scoring.get("coverage") or {}).get("borderline") or {}).get("because"),
         )
     if "whats_left" in base:

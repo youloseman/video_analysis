@@ -72,9 +72,9 @@ def test_scored_clip_unchanged_by_withheld_default():
 
 def test_spa_reads_the_fit_plan_only_through_fit_plan_of():
     html = INDEX.read_text(encoding="utf-8")
-    assert "function fitPlanOf(r){ return r&&!r.score_withheld?(r.fit_plan||null):null; }" in html
+    assert "function fitPlanOf(r){ return r&&(!r.score_withheld||legsUnread(r))?(r.fit_plan||null):null; }" in html
     assert "renderFitPlan(fitPlanOf(r))" in html
-    body = html.replace("function fitPlanOf(r){ return r&&!r.score_withheld?(r.fit_plan||null):null; }", "")
+    body = html.replace("function fitPlanOf(r){ return r&&(!r.score_withheld||legsUnread(r))?(r.fit_plan||null):null; }", "")
     assert "r.fit_plan" not in body
 
 

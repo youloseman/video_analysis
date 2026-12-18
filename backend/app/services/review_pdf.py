@@ -22,6 +22,7 @@ import re
 from typing import Any
 
 from app.services.video_analysis.biomechanics.cycling_positions import AERO_POSITIONS, UNGRADED_NOTE, is_graded
+from app.services.video_analysis.biomechanics.legs_unread import LEG_FIELDS, NOT_GRADED, legs_unread
 
 # field, label, unit, scale (lo, hi) for the bar
 _BIKE_ROWS: tuple[tuple[str, str, str, tuple[float, float]], ...] = (
@@ -142,6 +143,7 @@ def metric_rows(result: dict[str, Any]) -> list[dict[str, Any]]:
     s = result.get("sport_specific_metrics") or {}
     bands = result.get("reference_bands") or {}
     pro = ((result.get("pro_field") or {}).get("metrics")) or {}
+    unread = legs_unread(result)
     rows = []
     for field, label, unit, scale in _BIKE_ROWS:
         v = s.get(field)
@@ -162,6 +164,8 @@ def metric_rows(result: dict[str, Any]) -> list[dict[str, Any]]:
             noband = UNGRADED_NOTE      # the drops elbow and shoulder (2026-11-22)
         if field == "cadence_rpm":
             band, noband = None, "not graded: a gear and effort choice, not a fit fault"
+        if unread and field in LEG_FIELDS:
+            band, noband = None, NOT_GRADED
         if field == "helmet_above_back":
             band = (0.0, 23.0)
             if not isinstance(v, (int, float)):

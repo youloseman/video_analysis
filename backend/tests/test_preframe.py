@@ -87,7 +87,7 @@ def test_auth_me_carries_the_preview_and_the_sign_in_answers_leave_it_out():
     "e.lockReason=res.locked.reason||'locked';",
     # Spent in place when the preview is shown; filled from /auth/me at boot
     # and after a login.
-    "if(auth && res.locked && res.locked.reason==='preview') auth.preview={available:false, spent_at_ms:Date.now(), entry_id:null};",
+    "if(auth && res.locked && res.locked.reason==='preview') auth.preview=res.score_withheld?{available:true}:{available:false, spent_at_ms:Date.now(), entry_id:null};",
     "auth.preview=u.preview||null; syncPreframe();",
 ])
 def test_the_uploader_says_it_before_the_button(needle):
