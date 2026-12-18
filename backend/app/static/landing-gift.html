@@ -226,13 +226,19 @@ html:not(.m) .gx-fig>svg{display:none}
 .gf-steps li::before{content:counter(s);display:block;font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:44px;line-height:1;color:var(--l-sky);margin-bottom:10px}
 .gf-steps b{display:block;color:var(--w);font-size:18px;margin-bottom:4px}
 /* questions: closed until asked */
-.gf-faq details{border-top:1px solid var(--hair);padding:16px 0}
-.gf-faq details:last-child{border-bottom:1px solid var(--hair)}
-.gf-faq summary{cursor:pointer;font-weight:600;color:var(--w);list-style:none;display:flex;justify-content:space-between;gap:16px}
+/* questions: each one a card on the form's panel, so the block stands off the navy (Artur 2026-12-17) */
+.gf-faq{display:grid;gap:10px;align-content:start}
+.gf-faq .h{margin-bottom:18px}
+.gf-faq details{background:#0F1B33;border:1px solid rgba(255,255,255,.1);border-radius:14px;transition:border-color .2s,background .2s}
+.gf-faq details:hover{border-color:rgba(157,184,255,.35)}
+.gf-faq details[open]{background:#132444;border-color:rgba(157,184,255,.45)}
+.gf-faq summary{cursor:pointer;font-size:clamp(16px,1.25vw,18px);font-weight:600;color:var(--w);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px}
 .gf-faq summary::-webkit-details-marker{display:none}
-.gf-faq summary::after{content:"+";font-family:var(--f-mono);color:var(--w2)}
-.gf-faq details[open] summary::after{content:"-"}
-.gf-faq p{color:var(--w2);margin-top:8px;max-width:70ch}
+.gf-faq summary::after{content:"";flex:none;width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 1.5px var(--l-sky);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239DB8FF' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M7 12h10M12 7v10'/%3E%3C/svg%3E") center/16px no-repeat;transition:transform .2s}
+.gf-faq details[open] summary::after{transform:rotate(45deg)}
+.gf-faq summary:focus-visible{outline:2px solid var(--l-sky);outline-offset:2px;border-radius:14px}
+.gf-faq p{color:var(--w2);margin:0;padding:0 20px 20px;max-width:70ch;line-height:1.55}
 .gf-faq a{color:var(--l-sky)}
 /* side by side, short: nothing pinned, the picture keeps a workable size */
 @media (max-height:639px){
