@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import dataclasses
 import re
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -195,6 +195,31 @@ async def test_it_puts_full_on_for_four_months_from_that_day(db, make_user, monk
     assert e.value.status_code == 409
 
 
+async def test_account_names_the_pass_and_its_last_day_not_a_price(db, make_user, monkeypatch):
+    """A Season Pass holder pays nothing monthly: Account says "Season Pass,
+    until <day>" (Artur 2026-12-18). A grant by hand gets the day, no label."""
+    from app.api import auth as auth_api
+    from app.services.tier_grants import apply_grant
+
+    _on(monkeypatch)
+    await _gift(db)
+    u = await make_user()
+    out = await gift_pass.redeem(db, u, "ABCD-EFGH")
+    me = await auth_api.me(u, db)
+    assert me.plan_until == out["until"] and me.plan_label == "Season Pass"
+    assert auth_api._user_out(u).plan_label == ""          # sign-in answers: no query
+    tester = await make_user()
+    apply_grant(tester, TIER_FULL, datetime.now(timezone.utc) + timedelta(days=30))
+    await db.commit()
+    me = await auth_api.me(tester, db)
+    assert me.plan_until and me.plan_label == ""
+    paying = await make_user(tier=TIER_FULL)
+    assert (await auth_api.me(paying, db)).plan_until is None
+    spa = (STATIC / "index.html").read_text(encoding="utf-8")
+    acct = spa[spa.index("function renderAccount"):][:1600]
+    assert "auth.plan_label" in acct and "`until ${seasonDay(given)}" in acct
+
+
 async def test_a_code_kept_for_summer_still_works(db, make_user, monkeypatch):
     _on(monkeypatch, gift_sale_until="2027-02-15")
     await _gift(db)
@@ -270,11 +295,26 @@ def test_the_letters_carry_the_code_and_the_house_rules(monkeypatch):
         assert "4 months of every Flapp feature" in text
         assert "April" not in text
         assert "—" not in text + html + subject
-    s, text, _ = gift_pass.recipient_letter(g)
+    from datetime import date
+    s, text, _ = gift_pass.recipient_letter(g, today=date(2027, 2, 1))   # outside the holidays
     assert s == "Alex gave you a season of Flapp" and "Ride well" in text
     g.recipient_email = None
     s, text, _ = gift_pass.buyer_letter(g)
     assert "Start my season" in text
+
+
+def test_every_letter_says_where_to_type_the_code(monkeypatch):
+    """A code with no link (an account that exists, a code on a card) goes in
+    by hand under Account (Artur 2026-12-18)."""
+    _on(monkeypatch)
+    g = Gift(code="ABCD-EFGH", stripe_session_id="s", status=GIFT_PAID, buyer_email="b@x.com",
+             recipient_email="f@x.com", recipient_name="Sam", from_name="Alex",
+             created_at_ms=1, send_at_ms=1)
+    letters = [gift_pass.recipient_letter(g), gift_pass.buyer_letter(g)]
+    g.recipient_email = None
+    letters.append(gift_pass.buyer_letter(g))
+    for _, text, html in letters:
+        assert "Account, Gift code" in text and 'href="https://getflapp.com/app"' in html
 
 
 # --------------------------------------------------------------------------
@@ -302,7 +342,28 @@ def test_the_app_applies_a_gift_link_on_the_web_only():
     spa = (STATIC / "index.html").read_text(encoding="utf-8")
     assert "/gift/redeem" in spa and "searchParams.delete('gift')" in spa
     fn = spa[spa.index("async function applyPendingGift"):]
-    assert "flapp-native" in fn[:400]
+    assert "isNative()" in fn[:200]
+    assert "classList.contains('flapp-native')" in spa[spa.index("function isNative"):][:120]
+
+
+def test_a_gift_code_can_be_typed_in_account_and_at_sign_up():
+    spa = (STATIC / "index.html").read_text(encoding="utf-8")
+    # Account: a field, hidden in the iPhone app and on the Coach plan.
+    assert 'id="acctGiftCode"' in spa and 'id="acctGiftGo"' in spa
+    row = spa[spa.index("function renderGiftRow"):][:200]
+    assert "isNative()" in row and "hasCoachPlan()" in row
+    assert "redeemGift(code,'account')" in spa
+    # Sign-up: the typed code is read before closeAuth() resets the form ...
+    sub = spa[spa.index("await post('/auth/register'"):]
+    assert sub.index("promoRemember(pc)") < sub.index("renderAuth(); closeAuth();")
+    # ... and a code the promo list doesn't know, shaped like a gift, is tried as one.
+    promo = spa[spa.index("async function applyPendingPromo"):][:900]
+    assert "giftShaped(code)" in promo and "applyPendingGift('signup')" in promo
+    shape = re.search(r"function giftShaped\(c\)\{ return /\^\[([^\]]+)\]\{(\d+)\}", spa)
+    assert shape and shape.group(2) == str(gift_pass.CODE_LEN)
+    letters = set(re.sub(r"(.)-(.)", lambda m: "".join(chr(c) for c in range(ord(m[1]), ord(m[2]) + 1)),
+                         shape.group(1)))
+    assert letters == set(gift_pass.ALPHABET)
 
 
 def test_a_signed_in_visitor_can_read_the_gift_page():
@@ -319,3 +380,37 @@ def test_the_gift_page_preview_picture_is_an_absolute_url():
 
     page, _, _ = _render_shell("landing-gift.html", "/gift", "https://getflapp.com")
     assert page.count('content="https://getflapp.com/media/gift/og.jpg"') == 2
+
+
+def test_the_note_in_the_recipient_letter_is_quoted_and_signed():
+    from types import SimpleNamespace
+    g = SimpleNamespace(code="MF2K-X2QJ", from_name="Alex", recipient_name="Sam",
+                        message="Ride well", recipient_email="f@x.com")
+    _subject, text, html = gift_pass.recipient_letter(g)
+    assert "\u201cRide well\u201d" in text and "from Alex" in text
+    assert text.index("Ride well") < text.index("gave you the Flapp Season Pass")
+    _s, text2, _h = gift_pass.recipient_letter(SimpleNamespace(**{**vars(g), "message": None}))
+    assert "\u201c" not in text2
+
+
+def test_the_recipient_letter_greets_by_the_season_it_goes_out_in():
+    from datetime import date
+    from types import SimpleNamespace
+    g = SimpleNamespace(code="MF2K-X2QJ", from_name="Alex", recipient_name="Sam",
+                        message="Ride well", recipient_email="f@x.com")
+    assert gift_pass.letter_season(date(2026, 12, 25)) == "christmas"
+    assert gift_pass.letter_season(date(2026, 12, 26)) == "christmas"
+    assert gift_pass.letter_season(date(2026, 12, 31)) == "new_year"
+    assert gift_pass.letter_season(date(2027, 1, 10)) == "new_year"
+    assert gift_pass.letter_season(date(2027, 1, 11)) == "plain"
+    subject, text, html = gift_pass.recipient_letter(g, today=date(2026, 12, 25))
+    assert "Christmas" in subject and "Merry Christmas, Sam" in text
+    assert gift_pass.GIFT_CARD_IMG in html and "2027 full of new PRs" in text
+    assert "Happy training," in text and "Best regards" not in text
+    _s, text_ny, _h = gift_pass.recipient_letter(g, today=date(2027, 1, 3))
+    assert "Happy New Year, Sam" in text_ny and "2027 full of new PRs" in text_ny
+    s_plain, text_plain, html_plain = gift_pass.recipient_letter(g, today=date(2027, 2, 1))
+    assert "Christmas" not in s_plain + text_plain and "New Year" not in text_plain
+    assert gift_pass.GIFT_CARD_IMG not in html_plain and "Hi Sam," in text_plain
+    for t in (text, text_ny, text_plain):
+        assert "\u2014" not in t and "MF2K-X2QJ" in t

@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import re
 import secrets
+from dataclasses import replace
 from datetime import date, datetime, timezone
 from typing import Any
 
@@ -328,6 +329,11 @@ def _send_words(ms: int | None) -> str:
 
 
 TERM = f"{MONTHS} months of every Flapp feature"
+# The way in for a code with no link: an account that already exists, or a
+# code written on a card. The web app only: the iPhone app may not unlock
+# features with a code bought outside the store.
+BY_HAND = ("Already on Flapp, or typing the code from a card? Sign in at "
+           f"[getflapp.com/app]({email_layout.SITE}/app), then Account, Gift code.")
 FOOTER = ("Flapp is operated by Clariva, {address}. "
           "Questions about this pass: reply to this letter or write to support@getflapp.com.")
 
@@ -350,7 +356,8 @@ def buyer_letter(gift: Gift) -> tuple[str, str, str]:
             f"> Gift code: **{gift.code}**",
             "The code is the whole gift: whoever applies it first gets the pass. "
             "If you'd rather hand it over yourself, forward this letter or write the code on a card. "
-            f"It's applied with [this link]({link}).",
+            f"It's applied with [this link]({link}), or typed in at "
+            f"[getflapp.com/app]({email_layout.SITE}/app) under Account, Gift code.",
         ]
     else:
         subject = "Your Flapp Season Pass: start it with one tap"
@@ -362,7 +369,7 @@ def buyer_letter(gift: Gift) -> tuple[str, str, str]:
             "Nothing renews: when the four months are up, you choose whether to carry on.",
             f"[Start my season]({link})",
             f"> Code: **{gift.code}**",
-            "The button applies the code after you sign in or create a free account. "
+            "The button applies the code after you sign in or create a free account. " + BY_HAND,
             "Changed your mind and want to give it instead? Forward this letter: "
             "whoever applies the code first gets the pass.",
         ]
@@ -376,28 +383,72 @@ def buyer_letter(gift: Gift) -> tuple[str, str, str]:
     return subject, text, html
 
 
-def recipient_letter(gift: Gift) -> tuple[str, str, str]:
-    """(subject, text, html) for the person it is for."""
+GIFT_CARD_IMG = f"{email_layout.SITE}/media/email/gift-card-xmas.jpg"
+
+
+def letter_season(today: date | None = None) -> str:
+    """Which greeting a recipient letter carries on the day it goes out: the pass
+    sells to mid-February, and a "Merry Christmas" in January reads like a
+    mistake. Christmas to Boxing Day, New Year to Jan 10, then none."""
+    today = today or datetime.now(timezone.utc).date()
+    if today.month == 12 and today.day <= 26:
+        return "christmas"
+    if (today.month == 12 and today.day >= 27) or (today.month == 1 and today.day <= 10):
+        return "new_year"
+    return "plain"
+
+
+def recipient_letter(gift: Gift, today: date | None = None) -> tuple[str, str, str]:
+    """(subject, text, html) for the person it is for. At Christmas and New Year
+    it is a greeting card first (Artur 2026-12-18: "no hint of Christmas"): the
+    card the buyer saw on /gift, the greeting, the giver's note, then the pass."""
+    today = today or datetime.now(timezone.utc).date()
+    season = letter_season(today)
+    year = today.year + 1 if today.month == 12 else today.year
     link = redeem_url(gift.code)
     giver = gift.from_name or "A friend"
-    hello = f"Hi {gift.recipient_name}," if gift.recipient_name else "Hi,"
-    subject = f"{giver} gave you a season of Flapp"
-    body = [f"# A season of Flapp, from {giver}", hello]
+    name = gift.recipient_name
+    festive = season != "plain"
+    if season == "christmas":
+        subject = f"A Christmas gift from {giver}: a season of Flapp"
+        kicker, title = "A Christmas gift", f"Merry Christmas{', ' + name if name else ''}"
+    elif season == "new_year":
+        subject = f"A New Year gift from {giver}: a season of Flapp"
+        kicker, title = "A New Year gift", f"Happy New Year{', ' + name if name else ''}"
+    else:
+        subject = f"{giver} gave you a season of Flapp"
+        kicker, title = "A gift for you", f"A season of Flapp, from {giver}"
+    body: list[str] = []
+    if festive:
+        body.append(f"![Flapp Season Pass, a gift card: 4 months of Flapp]({GIFT_CARD_IMG})")
+    body.append(f"# {title}")
+    if not festive:
+        body.append(f"Hi {name}," if name else "Hi,")
     if gift.message:
-        body.append(f"> {gift.message}")
+        # In quotes and signed: alone in the panel, a one-word note read like a
+        # broken heading (Artur's test letter, 2026-12-18)
+        body.append(f"> \u201c{gift.message}\u201d\n> from {giver}")
     body += [
         f"{giver} gave you the Flapp Season Pass: **{TERM}**, paid in full. The four months "
         "start the day you apply the code, so start now or keep it for the race season. "
         "Nothing renews and no card is needed.",
-        "Flapp reads your bike position or your running form from one side-on phone clip, "
-        "then tells you what to change first, by how much, and how to check it.",
+        "- **Your bike position:** what to change first, and by how much\n"
+        "- **Your running form:** overstride, cadence and the shin at touchdown\n"
+        "- **Proof on video:** film again after each change and see if it worked",
         f"[Start my season]({link})",
         f"> Gift code: **{gift.code}**",
-        "The button applies the code after you sign in or create a free account. "
+        "The button applies the code after you sign in or create a free account. " + BY_HAND,
         "Film from the side, at hip height, with your whole body in frame.",
     ]
+    if festive:
+        body.append(f"~ From all of us at Flapp: healthy legs, good miles and a {year} full of new PRs.\n"
+                    "~ We hope Flapp helps you reach the goals you set for the season.")
+    else:
+        body.append("~ We hope Flapp helps you reach the goals you set for the season, "
+                    "with a few new PRs on the way.")
+    signature = replace(email_layout.ARTUR, closing="Happy training,")
     text, html = email_layout.render(
-        "\n\n".join(body), kicker="A gift for you",
+        "\n\n".join(body), kicker=kicker, signature=signature,
         preheader=f"{TERM}: film one clip, see what to change",
         footer=FOOTER.format(address=settings.mail_address),
     )

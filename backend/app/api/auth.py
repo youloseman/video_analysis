@@ -208,6 +208,13 @@ class UserOut(BaseModel):
     subscribed: bool = False
     # Who bills it: "stripe", "app_store", "play_store", or "" for nobody.
     billed_by: str = ""
+    # A plan given rather than billed (a grant, a Season Pass code): its last
+    # day, ISO. Account shows "until <day>" in place of a monthly price that
+    # nobody is paying (Artur 2026-12-18).
+    plan_until: str | None = None
+    # "Season Pass" when that grant came from a gift code (/auth/me only: it
+    # needs a query), else "".
+    plan_label: str = ""
     # Only /auth/me fills this (it needs the job store and a query); the
     # sign-in answers leave it None and the SPA asks /auth/me after them.
     preview: PreviewOut | None = None
@@ -439,9 +446,14 @@ def _now() -> datetime:
 def _user_out(user: User) -> UserOut:
     from app.api.billing import billed_by
 
+    from app.services.tier_grants import as_utc
+
     payer = billed_by(user)
+    until = as_utc(user.tier_until)
+    live = until is not None and until > datetime.now(timezone.utc)
     return UserOut(
         subscribed=bool(payer), billed_by=payer,
+        plan_until=until.date().isoformat() if live else None,
         email=user.email, tier=user.tier, is_pro=user.is_paid,
         expert_credits=user.expert_credits or 0,
         unlock_credits=user.unlock_credits or 0,
@@ -480,6 +492,12 @@ async def me(
     from app.services import season_pass
 
     out.season_offer = season_pass.offer(user, out.subscribed)
+    if out.plan_until:
+        from app.models.gift import Gift
+
+        gifted = (await db.execute(
+            select(Gift.id).where(Gift.redeemed_by == user.id).limit(1))).first()
+        out.plan_label = "Season Pass" if gifted else ""
     out.token = create_token(user.id, user.password_hash)
     return out
 

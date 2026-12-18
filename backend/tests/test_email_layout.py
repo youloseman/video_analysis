@@ -113,3 +113,15 @@ def test_a_markdown_issue_without_a_subject_is_refused(tmp_path, monkeypatch):
     (tmp_path / "x.md").write_text("# Title\n\nHi\n", encoding="utf-8")
     with pytest.raises(ValueError, match="subject"):
         NL.load_issue("x")
+
+
+def test_a_picture_block_is_an_image_in_html_and_its_alt_in_text():
+    text, html = L.render("![A gift card](https://getflapp.com/media/email/x.jpg)\n\nHi,", signature=None)
+    assert '<img src="https://getflapp.com/media/email/x.jpg"' in html and 'alt="A gift card"' in html
+    assert "[A gift card]" in text and "x.jpg" not in text and "![" not in html
+
+
+def test_a_wish_is_serif_italic_in_html_and_plain_in_text():
+    text, html = L.render("Hi,\n\n~ Healthy legs\n~ and new PRs", signature=None)
+    assert "Georgia" in html and "font-style:italic" in html and "Healthy legs<br>and new PRs" in html
+    assert "Healthy legs\nand new PRs" in text and "~" not in text + html

@@ -29,6 +29,9 @@ The marks, one block per blank-line-separated paragraph:
     - item                     a bulleted list (every line of the block)
     1. item                    a numbered list (every line of the block)
     > words                    a panel: tinted, with an accent rule on the left
+    ~ words                    a wish: serif italic, larger (a greeting's warm line)
+    ![alt](https://...)        a picture across the column (alone in its block;
+                               the text part keeps only the alt)
 
 Copy rules from the brandbook apply to what is written in them: no full stop at
 the end of a heading, and no em dash anywhere.
@@ -90,6 +93,7 @@ ARTUR = Signature(name="Artur", title="Flapp team", email="support@getflapp.com"
 _LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
 _BUTTON = re.compile(r"^\[([^\]]+)\]\(([^)\s]+)\)$")
+_IMAGE = re.compile(r"^!\[([^\]]*)\]\((https://[^)\s]+)\)$")
 
 
 def _esc(s: str) -> str:
@@ -197,7 +201,28 @@ def _button(label: str, url: str) -> str:
             f"{_esc(label)}</a></td></tr></table>")
 
 
+def _image(alt: str, url: str) -> str:
+    # The column is 600 with 28 px each side: 544 wide, the file twice that for
+    # sharp screens. A JPEG, not WebP: Outlook draws no WebP.
+    return (f'<img src="{_esc(url)}" width="544" alt="{_esc(alt)}" style="display:block;width:100%;'
+            f'max-width:544px;height:auto;margin:0 0 22px;border:0;border-radius:6px;background:{HEAD}">')
+
+
+def _wish(b: str) -> str:
+    # Georgia, not a web font: Gmail and Outlook drop @font-face, and every
+    # client has Georgia. Italic serif sets the wish apart from the business
+    # text around it (Artur 2026-12-18)
+    body = "<br>".join(_inline(re.sub(r"^~\s?", "", ln)) for ln in _lines(b))
+    return (f'<p style="margin:24px 0 8px;font-family:Georgia,\'Times New Roman\',serif;font-style:italic;'
+            f'font-size:19px;line-height:1.55;color:{HEAD}">{body}</p>')
+
+
 def _block_html(b: str) -> str:
+    if _all(b, r"^~"):
+        return _wish(b)
+    m = _IMAGE.match(b)
+    if m:
+        return _image(m.group(1), m.group(2))
     if b.startswith("# "):
         return _h1(b)
     if b.startswith("## "):
@@ -336,6 +361,11 @@ def render(
             parts.append(_plain_inline(b[3:]).upper())
         elif _all(b, r"^>"):
             parts.append("\n".join(_plain_inline(re.sub(r"^>\s?", "", ln)) for ln in _lines(b)))
+        elif _all(b, r"^~"):
+            parts.append("\n".join(_plain_inline(re.sub(r"^~\s?", "", ln)) for ln in _lines(b)))
+        elif (m := _IMAGE.match(b)):
+            if m.group(1):
+                parts.append(f"[{m.group(1)}]")
         elif (m := _BUTTON.match(b)):
             parts.append(f"{m.group(1)}: {m.group(2)}")
         else:

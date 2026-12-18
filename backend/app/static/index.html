@@ -323,7 +323,7 @@
       <!-- Behind a link: most people have no code (board: Auth). A code that
            came with the link is shown filled in. -->
       <button type="button" class="authlink hidden" id="authPromoOpen" aria-controls="authPromoFld" aria-expanded="false">I have a promo code</button>
-      <label class="fld hidden" id="authPromoFld"><span>Promo code <small class="fld-opt">optional</small></span><input type="text" id="authPromo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32"></label>
+      <label class="fld hidden" id="authPromoFld"><span><span id="authPromoLbl">Promo code</span> <small class="fld-opt">optional</small></span><input type="text" id="authPromo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32"></label>
       <!-- Sign-up only. The box is required: no account without agreeing to
            how its data is handled. Under it, since 2026-12-03, a line and no
            second box: the account gets filming tips, news and offers by
@@ -1974,6 +1974,19 @@
           <div class="acct-actions">
             <button class="btn btn-ghost hidden" type="button" id="acctPortal">Manage subscription</button>
             <button class="btn btn-ghost btn-sm" type="button" id="acctPlans">Compare plans</button>
+          </div>
+          <!-- A Season Pass code typed in by hand: an account that already
+               exists, or a code written on a card, has no link to follow.
+               Web only, like the link. Shown by renderGiftRow(). -->
+          <div class="hidden" id="acctGift">
+            <div class="acct-row"><span class="k">Gift code</span><span class="v">Got a Season Pass code?</span><button class="a" type="button" id="acctGiftOpen" aria-expanded="false" aria-controls="acctGiftForm">Enter</button></div>
+            <div class="acct-body hidden" id="acctGiftForm">
+              <div class="linkform giftform">
+                <input type="text" id="acctGiftCode" maxlength="16" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Gift code">
+                <button class="btn btn-primary btn-sm" type="button" id="acctGiftGo">Apply</button>
+              </div>
+              <p class="acct-p" id="acctGiftMsg" role="status" aria-live="polite"></p>
+            </div>
           </div>
         </div>
         <!-- The athlete's side of the coach link (model A): one coach at a
@@ -9666,8 +9679,12 @@ function renderAccount(){
   const em=$('#acctEmail'); if(em) em.textContent=auth?auth.email:'';
   const card=((PLANS&&PLANS.cards)||[]).find(c=>auth&&c.tier===auth.tier);
   const q=quotaLoad();
-  const planName=card?card.name:tierLabel(auth&&auth.tier);
-  const price=card&&card.prices&&card.prices[0]?`${card.prices[0].display||''}`:(auth&&auth.tier==='starter'?'free':'');
+  // A plan given rather than billed (a Season Pass code, a grant) says when
+  // it ends, not a monthly price nobody is paying (Artur 2026-12-18).
+  const given=auth&&auth.plan_until;
+  const planName=given&&auth.plan_label?auth.plan_label:card?card.name:tierLabel(auth&&auth.tier);
+  const price=given?`until ${seasonDay(given)}, ${new Date(given+'T12:00:00').getFullYear()}`
+    :card&&card.prices&&card.prices[0]?`${card.prices[0].display||''}`:(auth&&auth.tier==='starter'?'free':'');
   const paid=auth&&auth.tier&&auth.tier!=='starter'&&auth.tier!=='admin';
   const nm=$('#acctPlanName'); if(nm) nm.textContent=planName;
   const pr=$('#acctPlanPrice'); if(pr) pr.textContent=price;
@@ -9699,6 +9716,11 @@ function renderAccount(){
   renderCoachCard();
   if(auth&&!COACH.loaded) loadCoach();
   renderCoachLink();
+  renderGiftRow();
+}
+function renderGiftRow(){
+  const el=$('#acctGift'); if(!el) return;
+  el.classList.toggle('hidden', !auth||isNative()||hasCoachPlan());
 }
 /* ---- My coach: the athlete's side of the link (/me/coach-link) ---- */
 let LINK={loaded:false,coach:null,consent_text:''};
@@ -9849,6 +9871,22 @@ function openAccount(){
   $('#acctPortal').addEventListener('click',()=>{ if(typeof openPortal==='function') openPortal(); });
   $('#acctPlans').addEventListener('click',()=>openPricing());
   $('#acctPwChange').addEventListener('click',()=>openAuth('forgot'));
+  $('#acctGiftOpen').addEventListener('click',e=>{ const b=e.currentTarget, f=$('#acctGiftForm'), open=f.classList.contains('hidden');
+    f.classList.toggle('hidden',!open); b.setAttribute('aria-expanded',String(open)); b.textContent=open?'Close':'Enter';
+    if(open){ $('#acctGiftMsg').textContent=''; $('#acctGiftCode').focus(); } });
+  const giftGo=async()=>{
+    const inp=$('#acctGiftCode'), msg=$('#acctGiftMsg'), btn=$('#acctGiftGo'), code=inp.value.trim();
+    if(!code){ inp.focus(); return; }
+    btn.disabled=true; msg.textContent='';
+    try{
+      const {ok,j}=await redeemGift(code,'account');
+      msg.textContent=ok?giftOnText(j):(j.detail||'That gift code could not be used.');
+      if(ok) inp.value='';
+    }catch(_e){ msg.textContent='Could not reach Flapp. Check the connection and try again.'; }
+    btn.disabled=false;
+  };
+  $('#acctGiftGo').addEventListener('click',giftGo);
+  $('#acctGiftCode').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); giftGo(); } });
   $('#acctWhatsNew').addEventListener('click',e=>{ e.preventDefault(); openWhatsNew(); });
   $('#cpBack').addEventListener('click',openAccount);
 })();
@@ -14555,6 +14593,10 @@ function setAuthMode(mode,opts){
   const promoShown=mode==='register'&&!!$('#authPromo').value;
   $('#authPromoFld').classList.toggle('hidden',!promoShown);
   $('#authPromoOpen').classList.toggle('hidden',mode!=='register'||promoShown);
+  // The web form takes a Season Pass gift code too (applyPendingPromo hands
+  // it over); the iPhone app may not unlock with a code bought outside it.
+  $('#authPromoOpen').textContent=isNative()?'I have a promo code':'I have a promo or gift code';
+  $('#authPromoLbl').textContent=isNative()?'Promo code':'Promo or gift code';
   $('#authNote').innerHTML=m.note; $('#authToggleTxt').innerHTML=m.toggle;
   document.querySelectorAll('#authModal [data-authmode]').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); setAuthMode(a.dataset.authmode); $(state.authMode==='reset'?'#authPass':'#authEmail').focus(); }));
   authSay(''); $('#authSent').classList.add('hidden'); $('#authSubmit').classList.remove('hidden');
@@ -14632,11 +14674,14 @@ async function submitAuth(e){
                         : {pending_analysis: !!state.pendingAnalyze});
     // Login carries no consent flags; ask the server so the Account switch is right.
     if(mode!=='register') fetch('/auth/me',{headers:authHeaders()}).then(r=>r.ok?r.json():null).then(u=>{ if(u&&auth){ auth.marketing_opt_in=!!u.marketing_opt_in; auth.research_opt_in=!!u.research_opt_in; auth.preview=u.preview||null; syncPreframe(); auth.season_offer=u.season_offer||null; renderPromoBanner(); } }).catch(()=>{});
+    // Read the typed code before closeAuth(): it resets the form, and until
+    // 2026-12-18 that wiped a code typed at sign-up (only ?promo= links,
+    // kept in localStorage, ever reached the account).
+    if(mode==='register'){ const pc=($('#authPromo').value||'').trim(); if(pc) promoRemember(pc); }
     renderAuth(); closeAuth(); renderPromoBanner();
     // A coach signing in on the bare Analyze screen goes to the Squad, the
     // same first screen a returning coach gets; anyone with a clip in stays.
     loadSignedIn().then(()=>{ if(hasCoachPlan() && document.body.dataset.state==='upload' && !state.file) openDashboard(); });
-    if(mode==='register'){ const pc=($('#authPromo').value||'').trim(); if(pc) promoRemember(pc); }
     applyPendingPromo(); applyPendingGift();
     if(mode==='reset') toast('Password updated. You\'re logged in.');
     // Someone who hit "Analyze" before signing up gets their run started now,
@@ -14714,16 +14759,30 @@ function giftPending(){ try{ return localStorage.getItem(GIFT_KEY)||''; }catch(e
 function giftForget(){ try{ localStorage.removeItem(GIFT_KEY); }catch(e){} }
 (function(){ try{ const q=new URLSearchParams(location.search).get('gift'); if(q){ localStorage.setItem(GIFT_KEY, String(q).trim().toUpperCase());
   const u=new URL(location.href); u.searchParams.delete('gift'); history.replaceState(null,'',u.pathname+u.search+u.hash); track('gift_link_opened',{}); } }catch(e){} })();
-async function applyPendingGift(){
-  const code=giftPending(); if(!code||!auth||document.documentElement.classList.contains('flapp-native')) return;
+function isNative(){ return document.documentElement.classList.contains('flapp-native'); }
+/* Gift codes are 8 characters with no 0/O, 1/I/L (gift_pass.ALPHABET);
+   the dash and spaces are the reader's. */
+function giftShaped(c){ return /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{8}$/.test(String(c||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase()); }
+function giftOnText(j){
+  if(!j.until) return 'The Season Pass is on your account.';
+  const until=`${seasonDay(j.until)}, ${new Date(j.until+'T12:00:00').getFullYear()}`;
+  if(j.already) return `This code is already on your account: Full until ${until}.`;
+  return `Season Pass on: Full until ${until}. Film a clip and see what to change first.`;
+}
+/* One redeem for the link, the Account field and the sign-up field. Throws
+   on a network failure, so a remembered code waits for the next load. */
+async function redeemGift(code, via){
+  const r=await fetch('/gift/redeem',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({code})});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok){ await refreshAuth(); renderPricing(); track('gift_applied',{already:!!j.already,via}); }
+  return {ok:r.ok,j};
+}
+async function applyPendingGift(via){
+  const code=giftPending(); if(!code||!auth||isNative()) return;
   try{
-    const r=await fetch('/gift/redeem',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({code})});
-    const j=await r.json().catch(()=>({}));
+    const {ok,j}=await redeemGift(code, via||'link');
     giftForget(); giftInfo=null; renderPromoBanner();
-    if(!r.ok){ toast(j.detail||'That gift code could not be used.',{duration:8000}); return; }
-    await refreshAuth(); renderPricing();
-    track('gift_applied',{already:!!j.already});
-    toast(`Season Pass on: Full until ${seasonDay(j.until)}, ${new Date(j.until+'T12:00:00').getFullYear()}. Film a clip and see what to change first.`,{duration:8000});
+    toast(ok?giftOnText(j):(j.detail||'That gift code could not be used.'),{duration:8000});
   }catch(e){ /* keep it for the next load */ }
 }
 let giftInfo=null;
@@ -14733,6 +14792,9 @@ async function applyPendingPromo(){
     const r=await fetch('/me/promo',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({code})});
     const j=await r.json().catch(()=>({}));
     promoForget();
+    // Not a promo code but shaped like a gift one (typed into the sign-up
+    // field from a card): try it as the Season Pass gift it probably is.
+    if(!r.ok&&giftShaped(code)&&!isNative()){ try{ localStorage.setItem(GIFT_KEY,code); }catch(e){} applyPendingGift('signup'); return; }
     if(!r.ok){ toast(j.detail||'That code could not be used.',{duration:6000}); return; }
     auth.unlock_credits=j.unlock_credits; auth.season_offer=j.season_offer||null; renderAuth(); renderPromoBanner();
     track('promo_applied',{code:j.code,added:j.added,season:!!j.season_offer});

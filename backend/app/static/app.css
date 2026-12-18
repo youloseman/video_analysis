@@ -4431,6 +4431,11 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 .linkform input{font-family:var(--f-body);font-size:14px;padding:8px 12px;border:1px solid var(--c-line-strong);border-radius:var(--radius-ctl);background:var(--c-bg);color:var(--c-ink);max-width:360px}
 .linkform .linkconsent{align-items:flex-start}
 .linkform .btn{align-self:flex-start}
+.linkform.giftform{flex-direction:row;flex-wrap:wrap;align-items:center}
+.giftform input{flex:1 1 160px;text-transform:uppercase;letter-spacing:.04em}
+#acctGiftMsg{margin:10px 0 0}
+#acctGiftMsg:empty{display:none}
+#acctGift .acct-row{border-top:1px solid var(--c-line)}
 #dashboard.dash-squad > :not(#squadHome):not(.dashhead){display:none}
 #dashboard.dash-squad > #squadHome{display:block}
 /* ---- Squad, as drawn (Squad board, 2026-11-17) ---- */
