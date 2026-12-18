@@ -135,6 +135,9 @@ html:not(.m) .gx-fig>svg{display:none}
 .gf-was small{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;color:var(--w2)}
 .gf-save{font-family:var(--f-mono);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--l-good);border:1.5px solid var(--l-good);border-radius:999px;padding:6px 12px}
 .gf-terms{margin-top:12px;font-family:var(--f-mono);font-size:12px;letter-spacing:.05em;color:var(--w2)}
+.gf-by{display:flex;align-items:center;gap:9px;margin-top:10px;font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.05em;color:var(--l-warn)}
+.gf-by::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px rgba(242,193,78,.18)}
+.gf:not(.gf-xmas) .gf-by{display:none}
 .gf-ctas{display:flex;align-items:center;flex-wrap:wrap;gap:14px 22px;margin-top:28px}
 .gf-self{color:var(--l-sky);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 /* the report on the phone, after the values */
@@ -187,7 +190,8 @@ html:not(.m) .gx-fig>svg{display:none}
 .gc-msg{margin-top:1.2cqw;font-size:2.9cqw;font-style:italic;color:rgba(255,255,255,.85);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* buy */
 .gf-sec{padding:clamp(48px,7vw,90px) 0;border-top:1px solid var(--hair)}
-.gx-tail #buy{border-top:0;padding-top:clamp(110px,12vw,170px)}
+/* the first block on the navy: How it works, so the buyer knows how the gift arrives before the form (Artur 2026-12-17) */
+.gx-tail .gf-sec:first-child{border-top:0;padding-top:clamp(110px,12vw,170px)}
 .gx-tail .gf-form{background:#0F1B33}
 .gf-sec .h{font-size:clamp(34px,4.2vw,60px);margin-bottom:28px}
 .gf-buy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:48px;align-items:start}
@@ -218,7 +222,7 @@ html:not(.m) .gx-fig>svg{display:none}
 .gf-done-h{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:28px;margin-bottom:6px}
 .gf-done a{color:var(--l-sky)}
 /* paid: the thank-you takes the place of the offer */
-.gx-txt:has(.gf-done:not([hidden])) :is(.gf-price,.gf-terms,.gf-ctas){display:none}
+.gx-txt:has(.gf-done:not([hidden])) :is(.gf-price,.gf-terms,.gf-by,.gf-ctas){display:none}
 .gx-txt:has(.gf-done:not([hidden])) .h{font-size:clamp(34px,min(4vw,7svh),60px)}
 /* three steps */
 .gf-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;counter-reset:s}
@@ -333,6 +337,7 @@ html:not(.m) .gx-fig>svg{display:none}
         <span class="gf-save">Save 25%</span>
       </div>
       <p class="gf-terms">4 months of every feature · paid once · nothing renews</p>
+      <p class="gf-by x-on">Order by Dec 24, it arrives on Christmas morning</p>
       <div class="gf-ctas">
         <a class="btn btn-accent btn-lg" href="#buy" id="gfTop">Give the pass</a>
         <a class="gf-self" href="#buy" id="gfSelf">or keep it for yourself</a>
@@ -423,6 +428,15 @@ html:not(.m) .gx-fig>svg{display:none}
 
   <!-- ================= BUY, on the navy ================= -->
   <div class="nv nv-b0 gx-tail"><div class="wrap">
+    <section class="gf-sec" aria-labelledby="gfHow">
+      <h2 class="h" id="gfHow">How it works</h2>
+      <ol class="gf-steps">
+        <li><b>You pay once</b>$39, the code comes to your inbox</li>
+        <li><b>They get a letter</b>Your note and the code, now or on Christmas morning</li>
+        <li><b>They start when ready</b>Four months from the day they apply it, then it simply ends</li>
+      </ol>
+    </section>
+
     <section class="gf-sec" id="buy" aria-labelledby="gfBuy">
       <h2 class="h" id="gfBuy">Get the pass</h2>
       <div class="gf-buy">
@@ -468,17 +482,9 @@ html:not(.m) .gx-fig>svg{display:none}
       </div>
     </section>
 
-    <section class="gf-sec" aria-labelledby="gfHow">
-      <h2 class="h" id="gfHow">How it works</h2>
-      <ol class="gf-steps">
-        <li><b>You pay once</b>$39, the code comes to your inbox</li>
-        <li><b>They get a letter</b>Your note and the code, now or on Christmas morning</li>
-        <li><b>They start when ready</b>Four months from the day they apply it, then it simply ends</li>
-      </ol>
-    </section>
-
     <section class="gf-sec gf-faq" aria-labelledby="gfFaq">
       <h2 class="h" id="gfFaq">Questions</h2>
+      <details><summary>What do they need?</summary><p>Just a phone. They film themselves from the side: on the trainer with the phone on a stand or a chair, or a friend films a run. Nothing to buy, nothing to fit on the bike. It works in the browser and in the iPhone app</p></details>
       <details><summary>When does it start and end?</summary><p>Four months from the day the code is applied. The code doesn't expire, so it can wait for the race season. Nothing is charged afterwards: they choose whether to carry on, at $13 a month</p></details>
       <details><summary>Bike or run?</summary><p>Both. Road, triathlon and time-trial positions, and running form, from a side-on clip filmed with a phone</p></details>
       <details><summary>How many clips can they film?</summary><p>60 a month, bike and run together. That is about two a day</p></details>
