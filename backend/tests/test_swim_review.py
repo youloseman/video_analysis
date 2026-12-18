@@ -202,20 +202,46 @@ async def test_the_owner_can_play_their_swim_clip_without_a_plan(db, make_user, 
     assert out["overlays"] == {}
 
 
-def test_the_price_list_sells_swimming_on_its_own_marked_new():
+def test_the_landing_sells_swimming_on_its_own_marked_new():
     from app.services import pricing
 
-    app_html, landing = pricing.render_pricing("app"), pricing.render_pricing("landing")
-    for html in (app_html, landing):
-        band = html[html.index('<section class="pr-swim"'):]
-        band = band[:band.index("</section>")]
-        assert '<span class="pr-swnew">New</span>' in band
-        assert "Not part of a plan" in band
-        assert "US$12" in band
-        # A subscriber is told why a swim clip is charged, and what Full saves.
-        assert "Full members" in band and "US$29" in band
-    # The app opens the swim screen in place; the landing opens the guest order form.
-    assert 'onclick="openSwim()"' in app_html
+    landing = pricing.render_pricing("landing")
+    band = landing[landing.index('<section class="pr-swim"'):]
+    band = band[:band.index("</section>")]
+    assert '<span class="pr-swnew">New</span>' in band
+    assert "Not part of a plan" in band
+    assert "US$12" in band
+    # A subscriber is told why a swim clip is charged, and what Full saves.
+    assert "Full members" in band and "US$29" in band
+    # The landing opens the guest order form.
     assert 'data-guest-order="notes" data-guest-sport="swim"' in landing
-    # Not repeated in the run/bike rows: the band is where swimming is said.
-    assert "Swimming too" not in app_html and "Run, bike — and swim" not in app_html
+
+
+def test_the_app_says_swimming_once_inside_the_coach_block():
+    """Artur, 2026-12-18: the swim band under the coach block said the same
+    thing twice -- same person, same two products, same prices. In the app it
+    is one row at the foot of that block, with the one button both of the
+    band's buttons already were."""
+    from app.services import pricing
+
+    app_html = pricing.render_pricing("app")
+    assert '<section class="pr-swim"' not in app_html
+    coach = app_html[app_html.index('aria-label="Advice from a person"'):]
+    coach = coach[:coach.index("</section>")]
+    row = coach[coach.index('<div class="pr-swrow" id="pr-swim">'):]
+    assert row.count('onclick="openSwim()"') == 1 and app_html.count('onclick="openSwim()"') == 1
+    # the prices are the two cards above it, said once
+    assert coach.count(">Coach Notes<") == 1 and coach.count(">Expert Review<") == 1
+    assert "same prices" in row and "US$" not in row
+    # what a swimmer has to know before sending: how to film it, that nothing
+    # is charged at upload, that a person watches, that a plan still counts
+    for said in ("underwater, from the side", "nothing is charged at upload",
+                 "No automatic analysis for swimming yet", "yearly Full"):
+        assert said in row
+    # seven weeks after the launch it is no longer new
+    assert "pr-swnew" not in row
+    # copy rules: no closing period, no em dash
+    for line in (pricing.SWIM_ROW_TITLE, pricing.SWIM_ROW_HOW, pricing.SWIM_ROW_HONEST):
+        assert not line.endswith(".") and "\u2014" not in line
+    # Not repeated in the run/bike rows.
+    assert "Swimming too" not in app_html and "Run, bike \u2014 and swim" not in app_html

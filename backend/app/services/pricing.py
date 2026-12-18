@@ -966,7 +966,7 @@ def _coach(mode: str) -> str:
         f'<h3 class="pr-ctitle">{title}</h3></div>'
         '<p class="pr-cby"><span class="pr-bk" aria-hidden="true">BK</span>'
         f'<span><b>{COACH_BY}</b><small>{COACH_BY_LINE}</small></span></p></div>'
-        f'{cards}</section>'
+        f'{cards}{_swim_row() if mode == "app" else ""}</section>'
     )
 
 
@@ -993,9 +993,39 @@ _SWIMMER = (
 )
 
 
+SWIM_ROW_TITLE = "Swim stroke too, at the same prices"
+SWIM_ROW_HOW = f"{SWIM_FILM} · nothing is charged at upload"
+SWIM_ROW_HONEST = ("No automatic analysis for swimming yet, so a person watches every clip · "
+                   "member prices and the review included with yearly Full apply")
+
+
+def _swim_row() -> str:
+    """Swimming in the app's price list: one row at the foot of the coach block.
+
+    Both buttons of the old band opened the same upload (openSwim) and the
+    product is picked after it, so one button says all of it. Keeps the id the
+    band had: links to #pr-swim still land on swimming. Forty-eight days after
+    the launch seven people had opened the swim tile and none had sent a clip
+    (PostHog, 2026-12-18), so it is no longer marked new either."""
+    return (
+        '<div class="pr-swrow" id="pr-swim">'
+        f'<span class="pr-bk pr-swbk" aria-hidden="true">{_SWIMMER}</span>'
+        f'<p class="pr-swtxt"><b>{SWIM_ROW_TITLE}</b><span>{SWIM_ROW_HOW}</span>'
+        f'<small>{SWIM_ROW_HONEST}</small></p>'
+        '<button class="pr-btn-s" type="button" onclick="openSwim()">Send a swim clip</button>'
+        '</div>'
+    )
+
+
 def _swim(mode: str) -> str:
     """The swim band in the coach block's own shape (Artur 2026-11-30): eyebrow,
-    a title with the hand-drawn stroke, Bogdan's plate, the same two cards."""
+    a title with the hand-drawn stroke, Bogdan's plate, the same two cards.
+
+    The landing only. In the app it stood right under the coach block and said
+    the same thing twice -- same person, same two products, same prices (Artur,
+    2026-12-18) -- so there it is one row inside that block (_swim_row)."""
+    if mode == "app":
+        return ""
     notes, expert = CARD_BY_ID["notes"], CARD_BY_ID["expert"]
     n_price = usd(notes.prices[0].amount)
     # The app fills the review's price for whoever is looking (member price,
@@ -1694,6 +1724,17 @@ PRICING_CSS = """
 .pr-swhonest{margin:0;font-size:12.5px;line-height:1.5;color:var(--c-ink-faint)}
 .pr-coach-swim .pr-ccard-main .pr-ccline,.pr-coach-swim .pr-ccard-main .pr-ccsub{max-width:none}/* no PDF page to clear */
 .pr-swnew{font:italic 600 12px var(--f-body);color:var(--c-coral-text)}
+.pr-swrow{scroll-margin-top:100px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px 16px;padding-top:16px;border-top:1px solid var(--c-line)}
+.pr-swrow .pr-swbk{width:44px;height:44px}
+.pr-swrow .pr-swbk svg{width:26px;height:26px}
+.pr-swtxt{margin:0;display:flex;flex-direction:column;gap:2px}
+@media(max-width:640px){
+  .pr-swrow{grid-template-columns:auto minmax(0,1fr);align-items:start}
+  .pr-swrow .pr-btn-s{grid-column:1/-1;justify-self:start}
+}
+.pr-swtxt b{font:700 15.5px/1.3 var(--f-body);color:var(--c-head)}
+.pr-swtxt span{font-size:13.5px;line-height:1.45;color:var(--c-ink-soft)}
+.pr-swtxt small{font-size:12px;line-height:1.45;color:var(--c-ink-faint)}
 /* the coach plan: a pro surface, no frame -- a deeper ground, a hairline of
    light on top, a faint glow from above; four bento cards, one offer bar */
 .pr-cp{position:relative;display:flex;flex-direction:column;gap:14px;padding:30px 28px 24px;margin-top:6px;border-radius:22px;
