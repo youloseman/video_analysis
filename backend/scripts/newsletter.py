@@ -9,6 +9,15 @@
     python scripts/newsletter.py 2026-10-kona-crank --to you@example.com
     # everyone; safe to re-run -- the log skips anyone already sent
     python scripts/newsletter.py 2026-10-kona-crank --send
+    # one day's batch: at most 80, and never more than today's room
+    python scripts/newsletter.py 2026-12-xmas-gift --send --limit 80
+
+Resend sends 100 letters a day, every kind together, so ``--send`` never
+sends more than the day's room: 100, minus 15 kept for receipts and "your
+report is ready", minus the lifecycle letters and issue copies of the last
+24 hours. A big list goes out over several days, one run a day; the log
+resumes where the last run stopped. People who got a lifecycle letter in the
+last three days go last, so nobody gets two letters in one go.
     # only the addresses in a file, when the issue is for some of them
     python scripts/newsletter.py 2026-10-android-test --list --only testers.txt
 
@@ -38,10 +47,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sqlalchemy import select  # noqa: E402
+from sqlalchemy import func, select  # noqa: E402
 
 from app.core.config import settings  # noqa: E402
 from app.core.db import SessionLocal  # noqa: E402
+from app.models.lifecycle import STATE_SENT, LifecycleMail  # noqa: E402
 from app.models.user import User  # noqa: E402
 from app.services import newsletter as NL  # noqa: E402
 from app.services.notify import send_email  # noqa: E402
@@ -78,6 +88,28 @@ async def _recipients(only: set[str] | None = None) -> list[User]:
     return people
 
 
+async def _lifecycle(now_s: float) -> tuple[int, set[int]]:
+    """Lifecycle letters sent in the last day, and who got one in the last three."""
+    now_ms = int(now_s * 1000)
+    async with SessionLocal() as db:
+        day = int(await db.scalar(select(func.count()).select_from(LifecycleMail).where(
+            LifecycleMail.state == STATE_SENT,
+            LifecycleMail.sent_at_ms > now_ms - NL.DAY_S * 1000,
+        )) or 0)
+        recent = set((await db.execute(select(LifecycleMail.user_id).where(
+            LifecycleMail.state == STATE_SENT,
+            LifecycleMail.sent_at_ms > now_ms - 3 * NL.DAY_S * 1000,
+        ))).scalars().all())
+    return day, recent
+
+
+def batch(todo: list, recent: set[int], room: int, limit: int | None) -> list:
+    """Today's share of the list: those without a fresh lifecycle letter first."""
+    n = room if limit is None else min(room, max(0, limit))
+    ordered = [u for u in todo if u.id not in recent] + [u for u in todo if u.id in recent]
+    return ordered[:n]
+
+
 async def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("issue")
@@ -91,6 +123,12 @@ async def main() -> int:
         "--only",
         metavar="FILE",
         help="restrict to the addresses in FILE (one per line); never widens the list",
+    )
+    ap.add_argument(
+        "--limit",
+        type=int,
+        metavar="N",
+        help="with --send: at most N this run (the day's room caps it anyway)",
     )
     a = ap.parse_args()
 
@@ -137,8 +175,15 @@ async def main() -> int:
     todo = [u for u in people if str(u.id) not in sent]
     print(f"{len(people)} recipients, {len(sent)} already sent, {len(todo)} to go")
     NL.render(issue, "x", address)  # refuses up front if the issue cannot go out
+    now = time.time()
+    life_day, recent = await _lifecycle(now)
+    issue_day = NL.sent_in_last_day(now)
+    room = NL.day_room(life_day, issue_day)
+    today = batch(todo, recent, room, a.limit)
+    print(f"last 24 h: {life_day} lifecycle, {issue_day} newsletter; "
+          f"room today {room}, sending {len(today)}, {len(todo) - len(today)} left for later")
     failed = 0
-    for u in todo:
+    for u in today:
         subject, text, html = NL.render(issue, _unsub_url(u.id), address)
         if send_email(u.email, subject, text, html):
             sent[str(u.id)] = time.time()

@@ -170,6 +170,19 @@ async def test_dry_works_it_out_and_marks_nothing(db, person, outbox, monkeypatc
     assert plan["due_now"][0]["template"] == "welcome_no_clip"
 
 
+async def test_a_newsletter_batch_counts_against_the_daily_cap(db, person, outbox, monkeypatch):
+    user = await person()
+    await L.queue(db, user.id, "welcome", now=NOW - HOUR)
+    await db.commit()
+    monkeypatch.setattr(newsletter, "sent_in_last_day", lambda now_s=None, folder=None: L.DAILY_CAP)
+    await L.tick(db, NOW)
+    assert outbox == []
+    assert [r.state for r in await _rows(db, user)] == [STATE_PENDING]
+    monkeypatch.setattr(newsletter, "sent_in_last_day", lambda now_s=None, folder=None: 0)
+    await L.tick(db, NOW + HOUR)
+    assert [m["to"] for m in outbox] == [user.email]
+
+
 # --------------------------------------------------------------------------
 # A new account
 # --------------------------------------------------------------------------

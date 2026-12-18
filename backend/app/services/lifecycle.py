@@ -982,6 +982,8 @@ async def _send_due(db: AsyncSession, now: int, *, dry: bool) -> int:
             LifecycleMail.state == STATE_SENT, LifecycleMail.sent_at_ms > now - DAY_MS,
         )
     ) or 0)
+    # A newsletter going out in daily batches shares the same 100 a day.
+    sent_today += newsletter.sent_in_last_day(now / 1000)
     due = (await db.execute(
         select(LifecycleMail).where(
             LifecycleMail.state == STATE_PENDING, LifecycleMail.due_at_ms <= now,

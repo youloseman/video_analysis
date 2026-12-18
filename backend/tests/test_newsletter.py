@@ -176,3 +176,35 @@ def test_without_only_the_list_is_unchanged():
         "a@gmail.com",
         "b@gmail.com",
     ]
+
+
+# --------------------------------------------------------------------------
+# A big issue goes out in daily batches inside Resend's 100 a day
+# --------------------------------------------------------------------------
+def test_the_day_count_reads_every_issue_log_and_only_the_last_24_hours(tmp_path):
+    import json
+
+    now = 2_000_000_000.0
+    (tmp_path / "newsletter-a.json").write_text(json.dumps({"1": now - 60, "2": now - 2 * NL.DAY_S}))
+    (tmp_path / "newsletter-b.json").write_text(json.dumps({"3": now - 3600, "4": now - 7200}))
+    (tmp_path / "newsletter-broken.json").write_text("{not json")
+    (tmp_path / "other.json").write_text(json.dumps({"5": now}))
+    assert NL.sent_in_last_day(now, tmp_path) == 3
+
+
+def test_the_room_keeps_space_for_receipts_and_never_goes_negative():
+    assert NL.day_room(0, 0) == NL.DAILY_MAIL - NL.RESERVE == 85
+    assert NL.day_room(20, 30) == 35
+    assert NL.day_room(60, 40) == 0
+
+
+def test_a_batch_is_capped_and_puts_fresh_lifecycle_readers_last():
+    from types import SimpleNamespace as S
+
+    from scripts.newsletter import batch
+
+    todo = [S(id=i) for i in range(1, 7)]
+    assert [u.id for u in batch(todo, {1, 2}, room=85, limit=80)] == [3, 4, 5, 6, 1, 2]
+    assert [u.id for u in batch(todo, {1, 2}, room=3, limit=80)] == [3, 4, 5]
+    assert [u.id for u in batch(todo, set(), room=85, limit=2)] == [1, 2]
+    assert batch(todo, set(), room=0, limit=80) == []

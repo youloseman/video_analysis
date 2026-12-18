@@ -14,10 +14,13 @@ never on a schedule. Three rules hold it together:
 """
 from __future__ import annotations
 
+import json
 import re
+import time
 from pathlib import Path
 from typing import Any
 
+from app.core.config import settings
 from app.models.user import TIER_ADMIN
 
 CONTENT_DIR = Path(__file__).resolve().parents[2] / "content" / "newsletters"
@@ -31,6 +34,36 @@ _TEST_EMAIL = re.compile(
     r"^flapp-selftest|^appreview@getflapp\.com$)",
     re.I,
 )
+
+
+# ---- the day's mail budget --------------------------------------------------
+# Resend sends 100 letters in any 24 hours, every kind together: an issue, the
+# lifecycle letters and the mail people wait for (receipts, "your report is
+# ready", password resets, gift codes). A big issue therefore goes out in daily
+# batches that fit the room left, and the lifecycle cap counts the issue's
+# sends too, so neither pushes a receipt over the edge (Artur, 2026-12-18).
+DAILY_MAIL = 100
+RESERVE = 15          # kept free for the mail people wait for
+DAY_S = 24 * 3600
+
+
+def sent_in_last_day(now_s: float | None = None, folder: Path | None = None) -> int:
+    """Issue copies sent in the last 24 hours, every issue's send log together."""
+    now_s = time.time() if now_s is None else now_s
+    folder = Path(settings.uploads_dir) if folder is None else folder
+    n = 0
+    for log in folder.glob("newsletter-*.json"):
+        try:
+            stamps = json.loads(log.read_text()).values()
+        except (OSError, ValueError, AttributeError):
+            continue
+        n += sum(1 for t in stamps if isinstance(t, (int, float)) and t > now_s - DAY_S)
+    return n
+
+
+def day_room(lifecycle_sent: int, issue_sent: int) -> int:
+    """How many issue copies may still go out today."""
+    return max(0, DAILY_MAIL - RESERVE - lifecycle_sent - issue_sent)
 
 
 def is_test_address(email: str | None) -> bool:
