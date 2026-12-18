@@ -83,7 +83,21 @@ def test_the_checkout_is_one_payment_of_the_season_price(monkeypatch):
         recipient_name="Sam", from_name="Alex", message="Hi", send_at_ms=123, distinct_id="ph",
         utm={"utm_content": "xmas_a", "evil": "x"})
     assert p["mode"] == "payment" and "subscription_data" not in p
-    assert p["line_items"] == [{"price": "price_season", "quantity": 1}]
+    assert p["adaptive_pricing"] == {"enabled": False}   # US dollars, as on the page
+    # $39 inline, never the club pass's price: Stripe would show its "then $13 a month"
+    (item,) = p["line_items"]
+    assert "price" not in item and item["quantity"] == 1
+    pd = item["price_data"]
+    assert (pd["currency"], pd["unit_amount"]) == ("usd", 3900)
+    assert pd["product_data"]["name"] == "Flapp Season Pass, a gift"
+    text = pd["product_data"]["description"]
+    assert "4 months" in text and "nothing renews" in text and "they apply" in text
+    assert "monthly" not in text and "April" not in text and "—" not in text
+    me = gift_pass.checkout_params(
+        base="https://getflapp.com", buyer_email="b@x.com", recipient_email=None,
+        recipient_name=None, from_name=None, message=None, send_at_ms=None, distinct_id=None)
+    me_pd = me["line_items"][0]["price_data"]["product_data"]
+    assert me_pd["name"] == "Flapp Season Pass" and "you apply" in me_pd["description"]
     assert p["metadata"]["kind"] == "gift" and p["metadata"]["utm_content"] == "xmas_a"
     assert "evil" not in p["metadata"]
     assert "allow_promotion_codes" not in p and "discounts" not in p

@@ -21,8 +21,11 @@ The flow:
 * ``/gift`` (a public page, the ad pixel allowed) posts the form to
   ``POST /gift/checkout``. No account is needed to pay: a present is often
   bought by somebody who will never film a clip.
-* Stripe Checkout in ``payment`` mode, the same one-time price as the club pass
-  (``STRIPE_PRICE_SEASON``). Everything about the gift rides in the metadata.
+* Stripe Checkout in ``payment`` mode, $39 set inline with its own name and
+  line. Not the club pass's price object: Stripe shows that price's product text
+  ("Full through April 30. Then Full monthly at $13"), which is the club
+  subscription, not a one-time code (Artur 2026-12-17). ``STRIPE_PRICE_SEASON``
+  only opens the sale. Everything about the gift rides in the metadata.
 * The webhook (api/billing) hands a session marked ``kind=gift`` to
   ``record_paid``: one row, one code, the buyer's letter now, the recipient's
   letter at the time the buyer chose (``send_due``, on the grant sweeper).
@@ -169,7 +172,18 @@ def checkout_params(*, base: str, buyer_email: str, recipient_email: str | None,
     return {
         "mode": "payment",
         "customer_email": buyer_email,
-        "line_items": [{"price": settings.stripe_price_season, "quantity": 1}],
+        "line_items": [{"quantity": 1, "price_data": {
+            "currency": "usd", "unit_amount": PRICE_CENTS,
+            "product_data": {
+                "name": "Flapp Season Pass" + (", a gift" if gift else ""),
+                "description": f"{MONTHS} months of Full from the day "
+                               + ("they apply" if gift else "you apply")
+                               + " the code. Paid once, nothing renews",
+            },
+        }}],
+        # US$39 as on the page: Stripe's Adaptive Pricing showed a Canadian buyer
+        # CA$58.47 at checkout, a number the page never gave (Artur 2026-12-17)
+        "adaptive_pricing": {"enabled": False},
         "success_url": f"{base}/gift?paid=1",
         "cancel_url": f"{base}/gift?cancelled=1",
         "payment_intent_data": {
