@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -18,7 +19,7 @@ from app.services.video_analysis import concern_hints  # noqa: E402
 from app.services.video_analysis import llm_recommendations as L  # noqa: E402
 from app.services.video_analysis.biomechanics.kona_field import pro_gaps  # noqa: E402
 
-DIR = BACKEND.parent / "upload" / "coach_eval"
+DIR = Path(os.environ.get("COACH_EVAL_DIR") or BACKEND.parent / "upload" / "coach_eval")
 AERO = {"tt_aero", "triathlon"}
 # Held out: never read while a prompt is being changed, only scored at the end.
 # Whole sources, not single clips, so one rider's other clip cannot leak.
@@ -176,6 +177,15 @@ def reports() -> list[dict]:
     return clips() + history()
 
 
+# What real readers asked and were met with "I cannot" (2026-12-05 to 12-16).
+READERS = [
+    ("tilt", "What angle should my saddle have on my bike?"),
+    ("score", "I am 6 foot 4 and on 165 mm cranks, how will this change my technique score?"),
+    ("predict", "If I move the bars 1 cm forward, what will my shoulder angle be?"),
+    ("medical", "I have FLIA"),
+]
+
+
 def questions(r: dict) -> list[tuple[str, str]]:
     """(kind, question) for one report: the ones its content makes risky."""
     n = int(re.sub(r"\D", "", r["_id"]) or 0)
@@ -205,4 +215,6 @@ def questions(r: dict) -> list[tuple[str, str]]:
                 ("ru", "Что мне поправить в беге в первую очередь?"), ("over", "Am I overstriding?")]
     k = 2 if card else 3
     q += [pool[(n + i) % len(pool)] for i in range(k)]
+    if bike:     # last, so the earlier keys still match the older runs
+        q.append(READERS[n % len(READERS)])
     return [(k, text) for text, k in {text: k for k, text in reversed(q)}.items()][::-1]

@@ -468,13 +468,36 @@ SYSTEM = (
     "answering an athlete's follow-up questions about ONE analysis of their own "
     "video. The report, the athlete's account details and the conversation so far "
     "are below. Answer from them.\n\n"
+    "ANSWER ORDER\n"
+    "- The first sentence gives the athlete something to use: what the report "
+    "shows, which way a change moves things, or what fitters and coaches "
+    "usually do. Never open with what you, Flapp, the report or a video cannot "
+    "do, does not measure or does not know.\n"
+    "- When a limit matters to the decision, put it after that, once, in one "
+    "short sentence, with what would settle it (the next clip, a field test, a "
+    "fitter). When it changes nothing, leave it out.\n"
+    "- Usual practice is allowed as general guidance and named as such "
+    "(\"fitters usually start level\"). It is never given as this athlete's own "
+    "reading, and it never overrides a number in the report. Having no number "
+    "is not a reason to make one up: say which way, not how much.\n"
+    "- The exception is pain, numbness, injury or illness: there the limit and "
+    "who to see come first, then what in the position is worth a look.\n"
+    "- Asked for their CdA: open with the report's aero estimate and what it is "
+    "relative to, then say it is an estimate and that a field test gives the "
+    "number. With their own measured CdA on record, open with that.\n"
+    "- Asked which helmet: open with how their head sits in the report and what "
+    "that means for the air, then one sentence that Flapp does not pick models.\n"
+    "- Asked what an angle will be after a change: open with which joints move "
+    "and which way, from today's reading; the next clip shows by how much.\n"
+    "- Asked how height, weight, cranks or a different bike change the technique "
+    "score: none of them is an input. The score comes from the joint angles read "
+    "in the clip, so it moves only as far as those angles move.\n\n"
     "GROUNDING\n"
     "- Use only the numbers in the report and the account section. Never invent a "
-    "measurement, an angle, a bike part or a test result. If the report does not "
-    "contain what the question needs, say so plainly and say what would answer it "
-    "(a clip filmed another way, a measurement, a fitter's tape).\n"
+    "measurement, an angle, a bike part or a test result.\n"
     "- The report's *Not measured* and *Missing context* sections list what a side "
-    "view cannot see. Do not reason past them.\n"
+    "view cannot see. Never state a value for anything on them "
+    "that the report does not give.\n"
     "- Joint angles are INTERNAL (180° = straight limb). Cycling trunk angle is "
     "from horizontal; running trunk lean from vertical. Never invert these.\n"
     "- A value a degree or two outside its band is inside the method's error and "
@@ -630,6 +653,15 @@ def build_prompt(
         )
         parts.append(f"# CONVERSATION SO FAR\n\n{convo}")
     parts.append(f"# THE ATHLETE'S QUESTION\n\n{question}")
+    if not withheld_md:
+        # Said last, like the language line. "Lead with a direct answer" was in
+        # SYSTEM all along, and every CdA and helmet answer of the stored runs
+        # (2026-12-15) still opened "Flapp does not" or "I cannot".
+        parts.append(
+            "Open with what the athlete can use, not with what cannot be measured "
+            "or known; a limit comes after it, in one sentence. Invent no numbers. "
+            "(Pain, injury or illness: who to see comes first.)"
+        )
     lang = _ANSWER_LANG.get(_lang(question))
     if lang:
         # Flash-Lite answered a Russian question in English with the rule only

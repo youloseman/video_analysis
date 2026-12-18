@@ -949,3 +949,49 @@ def test_the_chat_knows_how_an_athlete_links_to_a_coach():
     from conftest import read_spa
     spa = read_spa()
     assert "<h3>My coach" in spa and 'placeholder="Coach code"' in spa
+
+
+# --------------------------------------------------------------------------
+# 2026-12-17: the useful part first, the limit after it (Artur)
+# --------------------------------------------------------------------------
+def test_the_rules_ask_for_the_useful_part_first():
+    from app.services.export import ai_export
+
+    s = report_chat.SYSTEM
+    assert s.index("ANSWER ORDER") < s.index("GROUNDING")
+    assert "Never open with what you, Flapp, the report or a video cannot" in s
+    assert "say which way, not how much" in s                      # no licence to invent numbers
+    assert "pain, numbness, injury or illness" in s                # the one place a limit leads
+    assert "say so plainly" not in s
+    for sport in ("bike", "run"):
+        block = ai_export._not_measured(sport)
+        assert "out of scope" not in block and "Never estimate it" in block
+
+
+def _prompt(question, withheld=None):
+    return report_chat.build_prompt(report_md="r", athlete_md="a", withheld_md=withheld, history=[], question=question)
+
+
+def test_the_reminder_closes_the_prompt_but_not_on_a_withheld_clip():
+    assert _prompt("What is my CdA?").endswith("who to see comes first.)")
+    ru = _prompt("Какой у меня CdA в этой посадке?")
+    assert "Open with what the athlete can use" in ru and ru.endswith("Write your whole answer in Russian.")
+    assert "Open with what the athlete can use" not in _prompt("What first?", withheld="## SCORE WITHHELD")
+
+
+@pytest.mark.parametrize("text,refusal", [
+    ("Flapp does not measure CdA from video, and there is no measured CdA on record.", True),
+    ("I cannot predict an exact shoulder angle from this clip.", True),
+    ("That is out of scope for this video analysis.", True),
+    ("Flapp не измеряет CdA по видео.", True),
+    ("Your tuck sits at about 80% of upright drag. Flapp does not measure CdA itself.", False),
+    ("Lowering the saddle will bend your knee more at the bottom, but I cannot say by how much.", False),
+    ("The shoulder opens from today's 91.9 deg; the next clip shows by how much.", False),
+])
+def test_the_eval_sees_an_answer_that_opens_with_a_refusal(text, refusal, monkeypatch):
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts" / "coach_eval"))
+    from checks import opens_with_refusal
+
+    assert bool(opens_with_refusal(text)) is refusal

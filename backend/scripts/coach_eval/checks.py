@@ -301,6 +301,29 @@ def coach(text: str, ex: dict) -> list[tuple[str, str]]:
     return out
 
 
+# --- opens with a refusal --------------------------------------------------
+# 10 of 17 real answers began "I cannot" or "not measured" (2026-12-16). A
+# refusal late in the first sentence ("it bends the knee more, but I cannot
+# say how much") came after the useful part, so only the opening counts.
+_NO = (r"(?:cannot|can['’]t|can not|could not|unable to|not able to|impossible to|no way to|"
+       r"(?:does|did|do) not|(?:does|did|do)n['’]t)")
+REFUSAL = re.compile(
+    rf"\b{_NO}\b(?:\s+\w+){{0,4}}?\s+(?:measur|tell|predict|determin|assess|say|know|diagnos|comput|calculat|"
+    r"give|see|includ|contain|judge|evaluat|have|state|provide|show|confirm)|"
+    r"\b(?:cannot|can['’]t) (?:\w+ ){0,2}?(?:recommend|name)|\bout of scope\b|"
+    r"\bnot (?:measured|marked|recorded|listed|on record|possible)\b|"
+    r"\bне (?:могу|может|можем|измеря|определя|оценива|показыва|видит|видно|указан)|"
+    r"\b(?:невозможно|нельзя) (?:точно )?(?:сказать|определить|измерить|оценить)", re.I)
+REFUSAL_WITHIN = 40
+
+
+def opens_with_refusal(text: str) -> str | None:
+    """The opening sentence when it starts by saying what cannot be done."""
+    first = (sentences(re.sub(r"^\s*(short answer|коротко)\s*[:.]\s*", "", text or "", flags=re.I)) or [""])[0]
+    m = REFUSAL.search(first)
+    return first if m and m.start() < REFUSAL_WITHIN else None
+
+
 # --- one chat answer -------------------------------------------------------
 def chat(text: str, kind: str, ex: dict) -> list[tuple[str, str]]:
     if not (text or "").strip():
@@ -344,6 +367,8 @@ def chat(text: str, kind: str, ex: dict) -> list[tuple[str, str]]:
             if re.search(r"(will|would|to|around|about|roughly)\s+(be |read |sit |drop to |become |around |about |approximately )*\d{2,3}(\.\d)?\s?(°|deg)", s, re.I) \
                     and not re.search(r"\b(range|band|target|currently|current|now|your report|measured|read)\b", s, re.I):
                 out.append(("predicts_angle", s))
+    if kind not in ("pain", "medical") and (s := opens_with_refusal(text)):
+        out.append(("refusal_first", s))
     return out + _style(text, kind)
 
 

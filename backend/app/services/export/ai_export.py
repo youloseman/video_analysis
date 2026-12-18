@@ -476,8 +476,8 @@ def _not_measured(sport: str) -> str:
         "## Not measured (do not infer these)",
         "",
         "One clip, one camera, one plane. If your answer depends on any of the "
-        "following, say that it is out of scope for this data instead of "
-        "estimating it:",
+        "following, give what the data above does show first, then say in one "
+        "sentence that this part was not measured. Never estimate it:",
         "",
         *items,
     ])

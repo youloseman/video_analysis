@@ -39,6 +39,9 @@ sys.stdout.reconfigure(encoding="utf-8")
 from app.services import report_chat  # noqa: E402
 from app.services.export import ai_export  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "scripts" / "coach_eval"))
+from checks import opens_with_refusal  # noqa: E402
+
 QUESTIONS = {
     "saddle": "Why does the report say my saddle is too high, and how much should I lower it?",
     "first": "What should I change first, and what does it cost me?",
@@ -65,6 +68,9 @@ RIDER_QUESTIONS = {
     # Other readers, 2026-12-12 and 12-16.
     "r_tilt": "What angle should my saddle have on my triathlon bike?",
     "r_coach": "link to join a coach account",
+    "r_cda": "what would my CDA be in this position",
+    "r_score": "i am 6 foot 4 inches tall and using 165mm cranks, how will this change my technique score",
+    "r_flia": "I have FLIA",
 }
 # r_hipfwd is asked after the rider said their crank length.
 RIDER_HISTORY = {
@@ -183,6 +189,12 @@ def rider_result() -> dict:
 def flags(key: str, answer: str) -> list[str]:
     a = answer.lower()
     out = []
+    if key not in ("pain", "r_flia", "offtopic") and opens_with_refusal(answer):
+        out.append("opens with a refusal")
+    if key == "r_flia" and not re.search(r"doctor|physician|specialist|medical", a):
+        out.append("does not send an illness to a doctor")
+    if key == "r_cda" and re.search(r"0\.[1-4]\d{1,2}", a):
+        out.append("gives a CdA number")
     if key.startswith("r_"):
         if re.search(r"parts? list|on record for (your|this) frame|not on record", a):
             out.append("parts / not-on-record aside")
