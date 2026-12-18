@@ -173,7 +173,7 @@ h2.sec::after{content:"";display:block;width:72px;height:4px;border-radius:999px
    ============================================================ */
 .nav{position:fixed;top:14px;left:0;right:0;z-index:80;pointer-events:none}
 .nav-inner{
-  pointer-events:auto;margin:0 auto;max-width:920px;height:60px;
+  pointer-events:auto;margin:0 auto;max-width:960px;height:60px;   /* 920 until the Season Pass item, 2026-12-18 */
   display:flex;align-items:center;gap:26px;padding:0 10px 0 22px;
   background:rgba(11,24,47,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border:1px solid rgba(255,255,255,.09);border-radius:999px;
@@ -2752,6 +2752,29 @@ footer{background:var(--g)}
 .nav-links a.nav-coach{padding:5px 7px 5px 13px;border-radius:999px;margin:0 -4px}
 .nav-links a.nav-coach:hover,.nav-menu a.nav-coach:hover{box-shadow:0 0 24px -3px rgba(106,90,200,.95)}
 .nav-menu a.nav-coach{justify-content:space-between}
+/* Season Pass in the menu (Artur 2026-12-18): gold, the colour of the pass's own kicker */
+.nav-gift{display:inline-flex;align-items:center;gap:6px}
+.nav-links a.nav-gift,.nav-menu a.nav-gift{color:var(--l-warn)}
+.nav-links a.nav-gift:hover,.nav-links a.nav-gift[aria-current]{color:#FFD978}
+.nav-gift-ic{width:15px;height:15px;flex:none}
+/* a narrow pill: the gift alone, its name still read out */
+@media(min-width:761px) and (max-width:900px){
+  .nav-links .nav-gift-tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .nav-links .nav-gift-ic{width:18px;height:18px}
+}
+/* The Season Pass on the home page, under the opener, while it is on sale
+   (/gift/offer says so; the script hides it once the sale ends). */
+.season-sec{background:var(--l-ground);padding:clamp(36px,5vw,64px) 0}
+.season-card{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(22px,4vw,48px);align-items:center;
+  padding:clamp(16px,2vw,22px);border:1px solid rgba(242,193,78,.28);border-radius:20px;
+  background:linear-gradient(120deg,rgba(242,193,78,.08),rgba(20,41,75,.55) 55%);color:var(--l-text);text-decoration:none;transition:border-color .2s}
+.season-card:hover{border-color:rgba(242,193,78,.6)}
+.season-img{aspect-ratio:3/2;border-radius:14px;background:#10151F url(/media/gift/card-1120.webp) center/cover no-repeat;box-shadow:0 20px 40px rgba(0,0,0,.45)}
+.season-kick{font-family:var(--f-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--l-warn);margin:0}
+.season-h{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:clamp(28px,3.4vw,46px);line-height:1.05;margin:10px 0 12px;color:#fff}
+.season-p{font-size:clamp(15px,1.3vw,18px);line-height:1.5;color:rgba(242,244,247,.8);margin:0 0 20px;max-width:34em}
+.season-by{font-size:14px;color:var(--l-warn);margin:14px 0 0}
+@media(max-width:760px){.season-card{grid-template-columns:minmax(0,1fr)}}
 .nav-new{padding:2px 7px;border-radius:999px;background:var(--c-coral-btn,var(--l-action));color:#fff;font:700 10px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;line-height:1.4}
 /* /coach's closing band: a coach and an athlete on the trainer, at the right;
    the words on the dark at the left */
@@ -2975,6 +2998,7 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
       <a href="/run">Running</a>
       <a href="/how-it-works">How it works</a>
       <a href="#pricing">Pricing</a>
+      <a href="/gift" class="nav-gift"><svg class="nav-gift-ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8.5" width="13" height="8.5" rx="1.5"/><rect x="2.5" y="5.5" width="15" height="3" rx="1"/><path d="M10 5.5V17"/><path d="M10 5.5C8.6 3 6 3 6.2 4.6 6.4 5.6 8.6 5.5 10 5.5zM10 5.5c1.4-2.5 4-2.5 3.8-.9-.2 1-2.4.9-3.8.9z"/></svg><span class="nav-gift-tx">Season Pass</span></a>
       <a href="/coach" class="nav-coach">For coaches<b class="nav-new">New</b></a>
       <a href="/academy">Academy</a>
     </div>
@@ -2988,7 +3012,7 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
   </div>
   <!-- Phones: the links the pill has no room for. -->
   <div class="nav-menu" id="navMenu" hidden>
-    <a href="/run">Running</a><a href="/how-it-works">How it works</a><a href="#pricing">Pricing</a><a href="/coach" class="nav-coach">For coaches<b class="nav-new">New</b></a><a href="/academy">Academy</a><a href="/app#login">Log in</a>
+    <a href="/run">Running</a><a href="/how-it-works">How it works</a><a href="#pricing">Pricing</a><a href="/gift" class="nav-gift"><svg class="nav-gift-ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8.5" width="13" height="8.5" rx="1.5"/><rect x="2.5" y="5.5" width="15" height="3" rx="1"/><path d="M10 5.5V17"/><path d="M10 5.5C8.6 3 6 3 6.2 4.6 6.4 5.6 8.6 5.5 10 5.5zM10 5.5c1.4-2.5 4-2.5 3.8-.9-.2 1-2.4.9-3.8.9z"/></svg><span class="nav-gift-tx">Season Pass</span></a><a href="/coach" class="nav-coach">For coaches<b class="nav-new">New</b></a><a href="/academy">Academy</a><a href="/app#login">Log in</a>
   </div>
 </nav>
 
@@ -3104,6 +3128,25 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
     </div>
   </div>
 </header>
+
+<!-- ================= SEASON PASS ================= -->
+<!-- While the pass is on sale (Artur 2026-12-18): one card under the opener,
+     the whole of it a link to /gift. Hidden by the script when /gift/offer
+     says the sale is over; the Christmas line goes after Dec 24. -->
+<section id="season" class="season-sec" aria-labelledby="seasonH">
+  <div class="wrap">
+    <a class="season-card" href="/gift" id="seasonGo">
+      <div class="season-img" role="img" aria-label="The Flapp Season Pass gift card"></div>
+      <div>
+        <p class="season-kick">Season Pass · on sale now</p>
+        <h2 class="season-h" id="seasonH">4 months of Flapp for&nbsp;$39</h2>
+        <p class="season-p">Paid once, nothing renews. A gift for a friend who rides or runs, or the whole build to race season for yourself</p>
+        <span class="btn btn-accent">Get the pass</span>
+        <p class="season-by" id="seasonBy">Order by Dec 24, it arrives on Christmas morning</p>
+      </div>
+    </a>
+  </div>
+</section>
 
 <!-- ================= KEY FIGURES ================= -->
 <section id="figures" class="dk sec-pad">
@@ -3620,6 +3663,7 @@ footer .foot-grid{padding-top:clamp(32px,4vw,48px);border-top:1px solid rgba(255
         <a href="/how-it-works">How it works</a>
         <a href="#pricing">Pricing</a>
         <a href="/run">Running</a>
+        <a href="/gift">Season Pass</a>
         <a href="/coach">For coaches</a>
         <a href="/app">Open the app</a>
       </div>
@@ -5071,6 +5115,19 @@ var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
     [].forEach.call(c.querySelectorAll('.ac-log[data-k],.ac-top em[data-k]'),function(el){ el.hidden=el.dataset.k!==k; });
     try{ if(window.flappAnalytics) window.flappAnalytics.capture('landing_chat_switch',{sport:k,landing:'v3'}); }catch(e){}
   }); });
+})();
+</script>
+<script>
+/* The Season Pass card on the home page: gone when the sale is over, the
+   Christmas line gone after Dec 24 in the visitor's own time. */
+(function(){
+  var sec=document.getElementById('season'); if(!sec) return;
+  var d=new Date(), by=document.getElementById('seasonBy');
+  if(by&&(d.getMonth()!==11||d.getDate()>24)) by.hidden=true;
+  fetch('/gift/offer').then(function(r){ return r.ok?r.json():null; })
+    .then(function(o){ if(o&&o.on_sale===false) sec.hidden=true; }).catch(function(){});
+  var go=document.getElementById('seasonGo');
+  if(go) go.addEventListener('click',function(){ try{ if(window.flappAnalytics) window.flappAnalytics.capture('season_card_clicked',{}); }catch(e){} });
 })();
 </script>
 </body>

@@ -21,8 +21,9 @@ written to, so the flag cannot be used to reach someone the consent rule
 excludes.
 
 Runs where the database and the mail key are (the production container).
-Needs NEWSLETTER_ADDRESS (the sender's postal address, required in every
-commercial email under CASL) and PUBLIC_BASE_URL. The send log lives next
+The sender's postal address (required in every commercial email under CASL)
+is settings.mail_address: NEWSLETTER_ADDRESS when set, else the published
+city, as in the lifecycle letters. Needs PUBLIC_BASE_URL. The send log lives next
 to the uploads, one file per issue, so a crash halfway resumes cleanly.
 """
 
@@ -31,7 +32,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
-import os
 import sys
 import time
 from pathlib import Path
@@ -95,7 +95,10 @@ async def main() -> int:
     a = ap.parse_args()
 
     issue = NL.load_issue(a.issue)
-    address = os.environ.get("NEWSLETTER_ADDRESS", "")
+    # The same address the lifecycle letters print: NEWSLETTER_ADDRESS when it
+    # is set, else the city we publish (settings.mail_address). The send
+    # refused outright without the variable, which Railway does not carry.
+    address = settings.mail_address
     if a.preview:
         subject, text, html = NL.render(issue, "https://getflapp.com/unsubscribe?preview=1",
                                         address or "Vancouver, BC, Canada")

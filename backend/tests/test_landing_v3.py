@@ -70,6 +70,10 @@ def test_the_whole_product_then_prices_then_the_extras(html):
     ids = re.findall(r'<section id="([a-z]+)"', html)
     # the report chat ("ask") sits just before the Academy (Artur 2026-12-01);
     # one season ("method", its roadmap gone to /run) follows the runner (2026-12-02)
+    # the Season Pass card is seasonal (Artur 2026-12-18): when it is on the
+    # page it comes first, under the opener, and the order after it holds
+    if ids and ids[0] == "season":
+        ids = ids[1:]
     assert ids == ["figures", "report", "outcomes", "method", "proof", "pricing", "swim", "ask", "research", "faq"]
     assert 'class="cs-road"' not in html
 
