@@ -1,0 +1,291 @@
+{
+  "slug": "ventum-one",
+  "family": "Ventum Tempus (current tri/TT model) + Ventum One Disc (predecessor, still listed in 2026)",
+  "brand_url": "https://ventumracing.com/products/tempus/",
+  "collected": "2026-11-11",
+  "generation": {
+    "launched": 2025,
+    "current_in_2026": true,
+    "lineup_2026": "Ventum's triathlon menu lists two models: Tempus (frameset + 4 builds) and One Disc (2 builds, Dura-Ace and Red AXS). The Tempus is the brand's stated flagship ('our fastest and most competitive TT and Triathlon bike yet').",
+    "launch_note": "Tempus prototype raced by Jackson Laundry at Kona 2024; production launch covered by Slowtwitch on 2025-03-27 ('expected to launch in early spring 2025').",
+    "previous_gen_note": "Ventum One (Z-shaped frame, no down tube or seat stays, 1.2/1.4 L integrated top-tube bottle) launched c. 2015 with rim brakes; One Disc (disc brakes, new reversible/telescoping monoriser cockpit with tilt) launched Sept 2021. One Disc still sold new in 2026 at $9,690 for both builds. Ventum's own Tempus copy says the One Disc is the bike the Tempus is benchmarked against (up to 15 W slower).",
+    "company_status": "Active as of Nov 2026. HQ and US assembly in Heber City, Utah (moved from Miami, per Slowtwitch Dec 2021); bikes built to order in Utah and sold direct with 30-day returns, Klarna financing, Pro's Closet trade-ups. Third-generation NS1 road bike launched 2026 (site lists it as 'all-new'). Site shows NS1 builds at ~30-40% off MSRP (e.g. NS1 E1 Force $7,599 -> $5,319.30), i.e. heavy discounting on road models. No reports of insolvency, sale or closure found (search budget ran out before an exhaustive check). One forum poster (Apr 2025) questioned how Ventum stays in business given rarely-paid full prices - opinion only. Slowtwitch (2021) described the company as running on thin margins.",
+    "sources": [
+      "https://ventumracing.com/products/tempus/",
+      "https://ventumracing.com/products/ventum-one/",
+      "https://slowtwitch.com/news/the-tempus/",
+      "https://slowtwitch.com/news/bikes-of-kona-2024-jackson-laundry/",
+      "https://slowtwitch.com/news/ventums-metamorphosis/",
+      "https://ventumracing.com/tempus-rival-axs/",
+      "https://forum.slowtwitch.com/t/the-tempus-is-here/1287370"
+    ]
+  },
+  "category": "both",
+  "uci_legal_versions": "Tempus: Slowtwitch launch article says it was designed within UCI restrictions and calls it a UCI-legal TT bike; UK distributor Merlin calls it 'UCI-approved'. Not verified against the UCI approved-frames list (list not retrieved). One / One Disc: not UCI legal (no down tube / seat stays; tri-only design). Sources: https://slowtwitch.com/news/the-tempus/ , https://www.merlincycles.com/Ventum.html",
+
+  "sizes": [
+    {
+      "model": "Tempus",
+      "size": "S",
+      "rider_height_range_cm": [152, 168],
+      "rider_height_note": "Converted from Ventum chart in inches: height 60-66 in, inseam 27-31 in (chart image 2025-tempus-size-chart-mar25-r2.jpg on the product page).",
+      "frame": {"stack": 466, "reach": 387, "head_tube_angle": 72.6, "seat_tube_angle_range": [82, 82],
+                "wheelbase": 948, "trail": 61, "bb_drop": 76, "chainstay": 410,
+                "head_tube_length": 47, "front_center": 562, "top_tube_horizontal": 452, "standover": 790},
+      "pad_y_range": [582, 652],
+      "pad_x_range": [382, 487],
+      "pad_range_note": "Stock Profile Design 52 ASC / 52 A extensions. With optional ASC Pro extensions: Y 562-632, X 421-473 (brand chart). Ventum's 52/52A chart image differs by a few mm from its own text table (image shows roughly 584-650 Y); text table used here.",
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://ventumracing.com/tempus-rival-axs/"
+    },
+    {
+      "model": "Tempus",
+      "size": "M",
+      "rider_height_range_cm": [165, 178],
+      "rider_height_note": "Chart: height 65-70 in, inseam 29-32 in.",
+      "frame": {"stack": 502, "reach": 417, "head_tube_angle": 72.5, "seat_tube_angle_range": [82, 82],
+                "wheelbase": 991, "trail": 61, "bb_drop": 75, "chainstay": 410,
+                "head_tube_length": 86, "front_center": 603, "top_tube_horizontal": 488, "standover": 826},
+      "pad_y_range": [618, 688],
+      "pad_x_range": [412, 517],
+      "pad_range_note": "ASC Pro option: Y 598-668, X 451-503.",
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://ventumracing.com/tempus-rival-axs/"
+    },
+    {
+      "model": "Tempus",
+      "size": "L",
+      "rider_height_range_cm": [175, 185],
+      "rider_height_note": "Chart: height 69-73 in, inseam 31-35 in.",
+      "frame": {"stack": 521, "reach": 431, "head_tube_angle": 72.5, "seat_tube_angle_range": [82, 82],
+                "wheelbase": 1011, "trail": 61, "bb_drop": 75, "chainstay": 410,
+                "head_tube_length": 106, "front_center": 623, "top_tube_horizontal": 504, "standover": 845},
+      "pad_y_range": [637, 707],
+      "pad_x_range": [426, 531],
+      "pad_range_note": "ASC Pro option: Y 617-687, X 465-517. Ventum rep (BarrettB, Slowtwitch, Apr 2025) said an earlier min pad-stack error on product pages was fixed; L minimum is 637.",
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://ventumracing.com/tempus-rival-axs/"
+    },
+    {
+      "model": "Tempus",
+      "size": "XL",
+      "rider_height_range_cm": [183, 198],
+      "rider_height_note": "Chart: height 72-78 in, inseam 33-37 in.",
+      "frame": {"stack": 539, "reach": 444, "head_tube_angle": 72.5, "seat_tube_angle_range": [82, 82],
+                "wheelbase": 1029, "trail": 61, "bb_drop": 75, "chainstay": 410,
+                "head_tube_length": 125, "front_center": 642, "top_tube_horizontal": 520, "standover": 863},
+      "pad_y_range": [655, 725],
+      "pad_x_range": [439, 544],
+      "pad_range_note": "ASC Pro option: Y 635-705, X 478-530.",
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://ventumracing.com/tempus-rival-axs/"
+    },
+    {
+      "model": "One Disc",
+      "size": "XS",
+      "rider_height_range_cm": [150, 163],
+      "rider_height_note": "Converted from Ventum chart 4'11\"-5'4\" (vod-pdp-size-chart-june-25-1.jpg).",
+      "frame": {"stack": 499, "reach": 380, "head_tube_angle": 72.6, "seat_tube_angle_range": [82, 82],
+                "wheelbase": 951, "trail": null, "bb_drop": 76, "chainstay": 399,
+                "head_tube_length": 82, "front_center": 565, "top_tube_horizontal": 451},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://ventumracing.com/one-disc-red-axs/"
+    },
+    {
+      "model": "One Disc",
+      "size": "S",
+      "rider_height_range_cm": [163, 170],
+      "rider_height_note": "Chart 5'4\"-5'7\".",
+      "frame": {"stack": 505, "reach": 397, "head_tube_angle": 72.5, "seat_tube_angle_range": [82, 82],
+                "wheelbase": 971, "trail": null, "bb_drop": 75, "chainstay": 399,
+                "head_tube_length": 90, "front_center": 582, "top_tube_horizontal": 467},
+      "geometry_note": "Brand table lists S reach (397) longer than M reach (394) and S wheelbase (971) longer than M (970); reproduced as published.",
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://ventumracing.com/one-disc-red-axs/"
+    },
+    {
+      "model": "One Disc",
+      "size": "M",
+      "rider_height_range_cm": [170, 180],
+      "rider_height_note": "Chart 5'7\"-5'11\".",
+      "frame": {"stack": 510, "reach": 394, "head_tube_angle": 72.5, "seat_tube_angle_range": [82, 82],
+                "wheelbase": 970, "trail": null, "bb_drop": 75, "chainstay": 399,
+                "head_tube_length": 95, "front_center": 584, "top_tube_horizontal": 470},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://ventumracing.com/one-disc-red-axs/"
+    },
+    {
+      "model": "One Disc",
+      "size": "M/L",
+      "rider_height_range_cm": [178, 185],
+      "rider_height_note": "Chart 5'10\"-6'1\".",
+      "frame": {"stack": 528, "reach": 409, "head_tube_angle": 72.5, "seat_tube_angle_range": [82, 82],
+                "wheelbase": 990, "trail": null, "bb_drop": 75, "chainstay": 399,
+                "head_tube_length": 114, "front_center": 603, "top_tube_horizontal": 485},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://ventumracing.com/one-disc-red-axs/"
+    },
+    {
+      "model": "One Disc",
+      "size": "L",
+      "rider_height_range_cm": [185, 191],
+      "rider_height_note": "Chart 6'1\"-6'3\".",
+      "frame": {"stack": 545, "reach": 422, "head_tube_angle": 72.5, "seat_tube_angle_range": [82, 82],
+                "wheelbase": 1009, "trail": null, "bb_drop": 75, "chainstay": 399,
+                "head_tube_length": 132, "front_center": 622, "top_tube_horizontal": 500},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://ventumracing.com/one-disc-red-axs/"
+    },
+    {
+      "model": "One Disc",
+      "size": "XL",
+      "rider_height_range_cm": [193, 198],
+      "rider_height_note": "Chart 6'4\"-6'6\" (chart leaves a gap between L and XL).",
+      "frame": {"stack": 564, "reach": 437, "head_tube_angle": 72.5, "seat_tube_angle_range": [82, 82],
+                "wheelbase": 1030, "trail": null, "bb_drop": 75, "chainstay": 399,
+                "head_tube_length": 152, "front_center": 643, "top_tube_horizontal": 518},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://ventumracing.com/one-disc-red-axs/"
+    }
+  ],
+
+  "fit_system": {
+    "cockpit_type": "non_proprietary: Profile Design Wing Ultimate S carbon base bar with integrated stem clamp on a tapered carbon steerer (Tempus). Schema enum does not fit exactly; steerer top diameter not published. One Disc: proprietary 'Ventum One Disc Aerobar System' with monoriser.",
+    "stack_adjust": "Tempus: stock Profile Design A3A risers giving 30 mm of stack; 52 ASC / 52 A extensions give up to 70 mm vertical pad-stack adjustment, up to 15 deg positive tilt and up to 40 mm fore/aft (Ventum manual). Published pad-stack window per size = 70 mm. A PD-affiliated forum poster (July 2026) said the chart figures assume no extension tilt, that 30 deg tilt drops the pad ~40 mm, and that an extra-high (~75 mm) riser kit was 'a couple of months away' - not yet stock. One Disc: telescoping/reversible monoriser with tilt (no numeric range published on the product page).",
+    "reach_adjust": "Tempus: published pad-reach window per size = 105 mm with stock 52 ASC/52A (52 mm with ASC Pro). Forum fitter note: the stock PD bar's effective stem length is ~90 mm; PD's 130 mm bar option adds ~40 mm reach (anecdote). Pros commonly use PD reach extenders / FastTT parts (Laundry's Kona 2024 bike used FastTT extensions and cups).",
+    "seatpost": "Tempus: Ventum carbon post, 0 deg offset; frame STA 82 deg. Stock saddle clamp accepts round alloy rails only; carbon/oval rails need Ritchey 7x10 mm clamp (part 55055467003). Minimum insertion 100 mm; post may need cutting on small frames. Wove's XL build reached 84-85 deg effective STA with saddle mid-rail on a 'new setback seatpost' (Slowtwitch). One Disc: Ventum carbon post 0 deg offset, STA 82.",
+    "fit_calculator_url": null,
+    "fit_charts": "Pad stack/reach envelope charts (52/52A and ASC Pro) and height/inseam size chart are images on each Tempus build page: https://ventumracing.com/tempus-force-axs/ ; Ventum offers sizing help via support@ventumracing.com and a 'Custom Fit' questionnaire page https://ventumracing.com/custom-fit/",
+    "aftermarket_compat": "Tempus: designed around a non-proprietary Profile Design front end (Wing Ultimate S + standard PD riser/extension interfaces); builds shown with FastTT, Evolve Slipstream extensions and Culprit/TriRig accessories; Culprit announced an adjustable riser (vendor pitch, Apr 2025). One Disc: proprietary cockpit.",
+    "notes": "Fitters' recurring Tempus limits on Slowtwitch: short reach / short front-centre for a tri/TT bike (several posters, Apr 2025); geometry steepened without adding reach; standover is high for the size (34 in claimed on one size, borderline for 34.5 in inseam); stack ceiling with stock risers for tall riders needing ~700+ mm with tilt. Ventum rep countered that Tempus reach is not short versus Speed Concept, P-Series, QR PRi, Trinity (L Tempus gave Kanute more reach than his L Speed Concept).",
+    "sources": [
+      "https://ventumracing.com/tempus-rival-axs/",
+      "https://ventumracing.com/tempus-force-axs/",
+      "https://drive.google.com/file/d/1Q7bbrLajL0eyXGevSB-VMVBS_SQ6wYio/view",
+      "https://forum.slowtwitch.com/t/ventum-tempus-and-storage-ideas/1299287",
+      "https://forum.slowtwitch.com/t/the-tempus-is-here/1287370?page=5",
+      "https://forum.slowtwitch.com/t/the-tempus-is-here/1287370?page=7",
+      "https://www.slowtwitch.com/triathlon/woves-tricked-out-ventum-tempus/",
+      "https://slowtwitch.com/news/bikes-of-kona-2024-jackson-laundry/",
+      "https://ventumracing.com/one-disc-red-axs/"
+    ]
+  },
+
+  "builds": [
+    {"name": "Tempus Frameset", "model": "Tempus", "msrp_usd": 4999, "msrp_other": {"CAD": null, "EUR": null, "GBP_retailer": 3500},
+     "groupset": null, "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": false,
+     "includes": "frame, fork, carbon seatpost, PD Wing Ultimate S base bar, PD 52 ASC carbon extensions, A3A 30 mm risers, headset, UDH hanger",
+     "price_note": "GBP 3,500 is a UK retailer (In The Know Cycling) price for XL frameset, not a brand MSRP.",
+     "source": "https://ventumracing.com/tempus-frameset/"},
+    {"name": "Tempus Rival AXS", "model": "Tempus", "msrp_usd": 5799, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "SRAM Rival AXS E1 2x12, 48/35, 10-36", "wheels": "Zipp 404s tubeless, Schwalbe One 28c",
+     "crank_length_by_size": "S 165 / M 165 / L 170 / XL 170 mm (172.5 and 175 available at upcharge per Slowtwitch launch)",
+     "claimed_weight_g": null, "power_meter": false,
+     "price_note": "At launch (Mar 2025) the base build was $4,999 with Vision Team 30 alloy wheels; current $5,799 build has Zipp 404s. Launch article weight for L Rival (Vision wheels): 20 lb 15 oz (~9.50 kg) with cover.",
+     "source": "https://ventumracing.com/tempus-rival-axs/"},
+    {"name": "Tempus Force AXS", "model": "Tempus", "msrp_usd": 8599, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "SRAM Force AXS E1 2x12, 48/35, 10-36, Force power meter", "wheels": "Zipp 808 Firecrest tubeless (hookless, 23 mm ID)",
+     "crank_length_by_size": "S 165 / M 165 / L 170 / XL 170 mm", "claimed_weight_g": null, "power_meter": true,
+     "price_note": "Launch price $6,499 with Zipp 404 Firecrest (Slowtwitch Mar 2025).",
+     "source": "https://ventumracing.com/tempus-force-axs/"},
+    {"name": "Tempus Red AXS", "model": "Tempus", "msrp_usd": 11499, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "SRAM Red AXS E1 2x12, 48/35, 10-36, Red power meter", "wheels": "Zipp 858 NSW tubeless (hookless)",
+     "crank_length_by_size": "S 165 / M 165 / L 170 / XL 170 mm", "claimed_weight_g": null, "power_meter": true,
+     "price_note": "Launch price $9,999 with Zipp 808 Firecrest. Ventum rep posted a stock M with SRAM Red at 19.3 lb (~8.75 kg) without cages/pedals (forum, Apr 2025).",
+     "source": "https://ventumracing.com/tempus-red-axs/"},
+    {"name": "Tempus Dura-Ace Di2", "model": "Tempus", "msrp_usd": 11499, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "Shimano Dura-Ace Di2 2x12, 52/36, 11-30; Tektro TT hydraulic levers", "wheels": "Zipp 808 Firecrest tubeless",
+     "crank_length_by_size": "S 165 / M 165 / L 170 / XL 170 mm", "claimed_weight_g": null, "power_meter": false,
+     "price_note": "Launch price $10,999.",
+     "source": "https://ventumracing.com/tempus-dura-ace-di2/"},
+    {"name": "One Disc Red AXS", "model": "One Disc", "msrp_usd": 9690, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "SRAM Red AXS E1 2x12, 48/35, 10-36", "wheels": "Zipp 808 Firecrest tubeless",
+     "crank_length_by_size": "S 165 / M 165 / L 170 / XL 170 mm (XS and M/L not listed on stock fit table)", "claimed_weight_g": null, "power_meter": false,
+     "source": "https://ventumracing.com/one-disc-red-axs/"},
+    {"name": "One Disc Dura-Ace", "model": "One Disc", "msrp_usd": 9690, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "Shimano Dura-Ace (spec page not fetched)", "wheels": null,
+     "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": null,
+     "source": "https://ventumracing.com/products/ventum-one/"}
+  ],
+
+  "features": {
+    "integrated_hydration": "Tempus: none in-frame; rear bottle mount at saddle (cage not included) plus standard frame mounts. One Disc: 1.4 L removable integrated reservoir (1.2 L option per Slowtwitch 2022 review).",
+    "integrated_storage": "Tempus: none integrated; top-tube accessory mounts for bento; owners use storage bottles / BTA / rear mounts (forum). One Disc: storage compartment under the integrated bottle (Slowtwitch review).",
+    "brakes": "disc (flat mount; SRAM S900 hydraulic or Tektro TT hydraulic on Di2; 160/140 mm rotors)",
+    "max_tire_mm": 30,
+    "max_tire_note": "Tempus 700x30c (all build pages). One Disc: product page says 700x30c but Ventum FAQ says 28c max - conflict.",
+    "bb_standard": "Tempus T47 threaded; One Disc PF30",
+    "travel_packing": "Ships 98% assembled in a custom ride-ready box (US 48); outside continental US the stem must be installed. Tempus uses a conventional stem-on-steerer PD cockpit, so packing follows normal TT-bike practice (no manual guidance beyond stem removal). Slowtwitch's One Disc review said it fit a standard bike box without disconnecting hydraulics.",
+    "frame_weight_claim_g": null,
+    "frame_weight_note": "Ventum calls the Tempus 'very light' and 'ultralight' but publishes no frame weight. Launch article: 'fighting weight' under 20 lb.",
+    "sources": [
+      "https://ventumracing.com/tempus-rival-axs/",
+      "https://slowtwitch.com/news/the-tempus/",
+      "https://ventumracing.com/one-disc-red-axs/",
+      "https://ventumracing.com/custom-fit/",
+      "https://slowtwitch.com/triathlon/the-ventum-one-makes-a-statement/"
+    ]
+  },
+
+  "manufacturer_claims": [
+    {"claim": "Tempus 'tests up to 15 watts faster' than the Ventum One Disc", "conditions": "'in certain conditions and configurations' - no speed, yaw, rider/dummy or wheel set published. Based on CFD and 'iterative wind tunnel testing'.", "source": "https://ventumracing.com/tempus-rival-axs/"},
+    {"claim": "Tempus is lighter, simpler and livelier than its predecessor; 'fighting weight' under 20 lb", "conditions": "No frame weight or test published.", "source": "https://slowtwitch.com/news/bikes-of-kona-2024-jackson-laundry/"},
+    {"claim": "One Disc front end ~15% faster than the original One (Ventum modelling, as relayed by Slowtwitch reviewer who could not verify it)", "conditions": "Unspecified.", "source": "https://slowtwitch.com/triathlon/the-ventum-one-makes-a-statement/"}
+  ],
+
+  "independent_aero_tests": [],
+
+  "reviews": [
+    {"outlet": "Slowtwitch (launch/first look, not a ride review)", "date": "2025-03-27", "url": "https://slowtwitch.com/news/the-tempus/",
+     "verdict": "Launch coverage of the Tempus: traditional double-diamond UCI-compliant frame with wide fork and seat stays, non-proprietary Profile Design front end, priced aggressively at launch.",
+     "pros": ["Non-proprietary Profile Design cockpit", "30 mm tire clearance", "Low launch price for a tri/TT superbike ($4,999 complete)"],
+     "cons": ["No integrated hydration or storage", "Stock cranks only 165/170 mm (others at upcharge)"]},
+    {"outlet": "Slowtwitch (ride review of One Disc)", "date": "2022-08-03", "url": "https://slowtwitch.com/triathlon/the-ventum-one-makes-a-statement/",
+     "verdict": "Very positive: reviewer called the One Disc the most stable-handling tri bike he had ridden; good value as a complete bike for long-course athletes. Reviewed size 56 Force AXS at $7,499; 23 lb 9.5 oz with pedals.",
+     "pros": ["Very stable in crosswinds and passing traffic", "Comfortable seated", "Easy bar adjustment with many pre-drilled positions", "Packs into a bike box without disconnecting hydraulics", "Arrives ~98% assembled; transparent online configurator"],
+     "cons": ["Mixed bolt sizes in the cockpit", "No 167.5 mm crank option", "Sluggish when climbing out of the saddle; rewards steady power over accelerations", "Heavy (23.6 lb as tested)"]}
+  ],
+  "review_consensus": {
+    "pros": [],
+    "cons": [],
+    "note": "No independent hands-on review of the Tempus was found (Triathlete, 220 Triathlon, BikeRadar, Escape Collective, Cycling Weekly, road.cc, DC Rainmaker searched). The One Disc has one accessible ride review (Slowtwitch); 220 Triathlon's Ventum One review exists but was blocked (403) and covers the older rim version. Consensus therefore left empty."
+  },
+  "owner_feedback": [
+    {"source": "https://forum.slowtwitch.com/t/the-tempus-is-here/1287370?page=5", "point": "Several posters (Apr 2025) said reach, top tube and front-centre are short for a tri/TT bike; a 5'7\" rider found the sloped top tube gives high standover with the seatpost almost fully inserted.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/the-tempus-is-here/1287370?page=7", "point": "A 6'1\" builder (Wove) found the XL gave the longer reach he wanted with no standover issue; a user noted the published front-centre does not reconcile with wheelbase/chainstay (unanswered).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/ventum-tempus-and-storage-ideas/1299287", "point": "July 2026: 188 cm rider needing ~702 mm pad stack with tilt found the stock riser range insufficient; extra-high riser kit not yet available; only owner in thread called it 'a very good bike'; storage relies on aftermarket solutions (storage bottle, TriRig, Culprit).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/the-tempus-is-here/1287370", "point": "Launch thread: price seen as very competitive by some; others noted Ventum pricing changes and discounting; a team analyst who ran aero comparisons called it competitive (brand-adjacent, informal).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/the-tempus-is-here/1287370?page=7", "point": "Ventum rep (Aug 2025): bikes built to order in Utah; can substitute non-listed wheels (e.g., Enve) or sell frame+groupset without wheels. Brand statement, not owner.", "kind": "brand_statement"}
+  ],
+
+  "used_market": {
+    "common_generations": "Ventum One rim-brake (c. 2015-2021), Ventum One Disc (2021+), Ventum Z (2017-c.2020 lower-cost tri model), Tempus (2025+). Used Tempus listings appear (e.g., a Large listed ~$2,713 on Slowtwitch classifieds per search snippet - unverified).",
+    "watch_outs": "One/One Disc: proprietary cockpit/monoriser and integrated reservoir parts - availability depends on a small direct-to-consumer brand; non-UCI. One Disc PF30 BB. Tempus: Tempus-specific seatpost (0 deg) and clamp (round alloy rails only); otherwise largely standard (T47, UDH, PD cockpit), which lowers parts risk. Small-brand risk: warranty is limited lifetime to original owner only, so it does not transfer to used buyers. Rim-brake One: older proprietary brake/cockpit hardware."
+  },
+
+  "gaps": [
+    "Tempus saddle height range per size (no min/max published; manual gives only 100 mm min insertion).",
+    "Pad X/Y reference point not stated by Ventum (diagram suggests the pad-reach line ends near the rear of the armrest, but not labelled) - recorded as 'unspecified'.",
+    "Tempus pad X/Y with cockpit tilt not published; chart assumes no tilt (PD-affiliated forum post).",
+    "Tempus UCI approval not verified against the UCI list.",
+    "Tempus frame weight and complete-bike claimed weights for current builds (only launch L Rival weight and a brand-rep M Red weight on a forum).",
+    "Tempus steerer top diameter / headset spec not published.",
+    "One Disc pad stack/reach ranges (only chart images; not retrieved), trail, crank length for XS and M/L, Dura-Ace build spec.",
+    "One Disc max tire conflict: 30c on product page vs 28c in Ventum FAQ.",
+    "Tempus published geometry internally inconsistent: front-centre + rear-centre != wheelbase (e.g., S: 562 + ~403 vs 948).",
+    "CAD and EUR MSRP not found (Ventum sells direct in USD; Merlin is UK distributor - UK prices not fetched).",
+    "No independent ride review of the Tempus found; 220 Triathlon pages blocked (403).",
+    "Ventum financial status: no insolvency news found, but search budget ran out before an exhaustive check; road-bike discounting on site is the only observable signal.",
+    "Brand fit calculator: none exists; only charts."
+  ]
+}

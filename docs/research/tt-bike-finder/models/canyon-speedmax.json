@@ -1,0 +1,324 @@
+{
+  "slug": "canyon-speedmax",
+  "family": "Canyon Speedmax (gen 6 CFR / CF SLX tri, carry-over CF 7, CFR TT UCI)",
+  "brand_url": "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/",
+  "generation": {
+    "launched": 2026,
+    "current_in_2026": true,
+    "launch_note": "Sixth-generation Speedmax (model year 2027) went live on canyon.com on 2026-07-09, just after its race debut at Challenge Roth 2026. CFR (2 builds) and CF SLX (3 builds) are new; the Speedmax CF 7 Di2 continues as the entry bike on the older Speedmax CF frame. Size XS / 650b wheels dropped; four sizes S-XL. Canyon US pages for the new CFR/SLX show 'Coming soon / check back November 2026'; Triathlete quotes US shipping mid-September to early October 2026. The UCI-legal Speedmax CFR TT is a separate model still on Canyon's GB store (members-only product).",
+    "previous_gen_note": "Gen 5 (Speedmax CFR / CF SLX Disc, launched late 2020 / model year 2021, disc-only, XS on 650b, 5 sizes XS-XL) is the common used bike and was still sold as runout in the US store in Nov 2026 (e.g. CFR Di2 Vapor Black, CF SLX 8 Di2 Vanquish). Gen-5 frame stack by size per Slowtwitch's gen-6 delta table: S 469, M 489, L 527, XL 553; reach S 415, M 438, L 459, XL 483 (L/XL match BikeInsights' 2021 CFR Disc entries). Before that: rim-brake Speedmax CF SLX / CF (2014/15-2020) and the Speedmax CF (2017-2024) with V21 aerostem, which is under a steerer-tube recall (see used_market).",
+    "sources": [
+      "https://media-centre.canyon.com/en-INT/267363-pure-personal-pure-cycling-new-canyon-speedmax-enables-every-triathlete-to-achieve-their-full-aerodynamic-potential/",
+      "https://slowtwitch.com/?p=83309",
+      "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/",
+      "https://www.triathlete.com/gear/bike/canyon-speedmax-cfr-review/",
+      "https://bikeinsights.com/bike-geometries/6250a9fdfc92c1001db719d0-2021-canyon-bicycles-speedmax-cfr-disc-l"
+    ]
+  },
+  "category": "both",
+  "uci_legal_versions": "Only the Speedmax CFR TT (separate model, CFR TT Disc frame, 1 1/4in steerer fork, V19 stem + basebar) is described by Canyon as '100% UCI compliant' / 'fully UCI approved' (https://www.canyon.com/en-gb/road-bikes/triathlon-bikes/speedmax/cfr/speedmax-cfr-tt/4254.html). The gen-6 CFR / CF SLX and the CF 7 are triathlon bikes; Canyon only states the AeroFuel parts are World Triathlon / IRONMAN legal. Not checked against the UCI approved-frames list.",
+
+  "sizes": [
+    {
+      "size": "S", "variant": "CFR / CF SLX gen 6 (2026-)",
+      "rider_height_range_cm": [null, 178],
+      "frame": {"stack": 470, "reach": 419, "head_tube_angle": 73, "seat_tube_angle_range": [81, 81],
+                "wheelbase": 989, "trail": null, "bb_drop": 75, "chainstay": 420,
+                "head_tube_length": 62, "top_tube_length": 516, "seat_tube_length": 480, "standover": 759},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": [640, 740],
+      "notes": "Canyon publishes no armpad stack/reach for gen 6; fit comes from the cockpit post (see fit_system). Slowtwitch lists STA 80.5 and seat height 660-740; Canyon's page says 81 and 640-740; Canyon press release says the S fits from 630 mm seat height.",
+      "source": "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/cfr/speedmax-cfr-di2/4525.html"
+    },
+    {
+      "size": "M", "variant": "CFR / CF SLX gen 6 (2026-)",
+      "rider_height_range_cm": [168, 186],
+      "frame": {"stack": 481, "reach": 440, "head_tube_angle": 73, "seat_tube_angle_range": [81, 81],
+                "wheelbase": 1013, "trail": null, "bb_drop": 75, "chainstay": 420,
+                "head_tube_length": 73, "top_tube_length": 537, "seat_tube_length": 513, "standover": 780},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": [708, 838],
+      "source": "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/cfr/speedmax-cfr-di2/4525.html"
+    },
+    {
+      "size": "L", "variant": "CFR / CF SLX gen 6 (2026-)",
+      "rider_height_range_cm": [180, 196],
+      "frame": {"stack": 511, "reach": 463, "head_tube_angle": 73, "seat_tube_angle_range": [81, 81],
+                "wheelbase": 1046, "trail": null, "bb_drop": 75, "chainstay": 420,
+                "head_tube_length": 105, "top_tube_length": 565, "seat_tube_length": 550, "standover": 814},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": [745, 875],
+      "source": "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/cfr/speedmax-cfr-di2/4525.html"
+    },
+    {
+      "size": "XL", "variant": "CFR / CF SLX gen 6 (2026-)",
+      "rider_height_range_cm": [189, null],
+      "frame": {"stack": 542, "reach": 486, "head_tube_angle": 73, "seat_tube_angle_range": [81, 81],
+                "wheelbase": 1078, "trail": null, "bb_drop": 75, "chainstay": 420,
+                "head_tube_length": 137, "top_tube_length": 593, "seat_tube_length": 585, "standover": 846},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": [780, 910],
+      "notes": "BB offset 75 on the CFR page and in Slowtwitch; the CF SLX 8 Di2 page (canyon.com/en-it/.../4520.html) lists 72 for XL.",
+      "source": "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/cfr/speedmax-cfr-di2/4525.html"
+    },
+    {
+      "size": "XS", "variant": "CF 7 Di2 (older Speedmax CF frame, carry-over)",
+      "rider_height_range_cm": [null, 166],
+      "frame": {"stack": 482, "reach": 374, "head_tube_angle": 72, "seat_tube_angle_range": [80.5, 80.5],
+                "wheelbase": 956, "trail": null, "bb_drop": 52, "chainstay": 410,
+                "head_tube_length": 113, "top_tube_length": 454, "seat_tube_length": 480, "standover": 754},
+      "pad_y_range": [568, 662], "pad_x_range": [358, 438], "pad_reference": "unspecified",
+      "saddle_height_range": [613, 733],
+      "notes": "27.5in (650b) wheels on XS. Canyon labels these 'Armpad stack/reach' without defining the point on the pad. A Canyon-endorsed fitter (Slowtwitch fit thread, 2021) said Canyon's older CF charts measured Pad X to the middle of the pad (~45 mm more than rear of pad); not confirmed for the current chart.",
+      "source": "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/cf/speedmax-cf-7-di2/4597.html"
+    },
+    {
+      "size": "S", "variant": "CF 7 Di2 (older Speedmax CF frame, carry-over)",
+      "rider_height_range_cm": [166, 174],
+      "frame": {"stack": 519, "reach": 402, "head_tube_angle": 73, "seat_tube_angle_range": [80.5, 80.5],
+                "wheelbase": 988, "trail": null, "bb_drop": 72, "chainstay": 420,
+                "head_tube_length": 115, "top_tube_length": 489, "seat_tube_length": 518, "standover": 791},
+      "pad_y_range": [604, 698], "pad_x_range": [387, 467], "pad_reference": "unspecified",
+      "saddle_height_range": [651, 771],
+      "source": "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/cf/speedmax-cf-7-di2/4597.html"
+    },
+    {
+      "size": "M", "variant": "CF 7 Di2 (older Speedmax CF frame, carry-over)",
+      "rider_height_range_cm": [174, 186],
+      "frame": {"stack": 544, "reach": 420, "head_tube_angle": 73, "seat_tube_angle_range": [80.5, 80.5],
+                "wheelbase": 1014, "trail": null, "bb_drop": 72, "chainstay": 420,
+                "head_tube_length": 140, "top_tube_length": 511, "seat_tube_length": 543, "standover": 815},
+      "pad_y_range": [629, 723], "pad_x_range": [416, 495], "pad_reference": "unspecified",
+      "saddle_height_range": [696, 846],
+      "source": "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/cf/speedmax-cf-7-di2/4597.html"
+    },
+    {
+      "size": "L", "variant": "CF 7 Di2 (older Speedmax CF frame, carry-over)",
+      "rider_height_range_cm": [186, 196],
+      "frame": {"stack": 578, "reach": 443, "head_tube_angle": 73, "seat_tube_angle_range": [80.5, 80.5],
+                "wheelbase": 1046, "trail": null, "bb_drop": 72, "chainstay": 420,
+                "head_tube_length": 176, "top_tube_length": 540, "seat_tube_length": 577, "standover": 849},
+      "pad_y_range": [663, 757], "pad_x_range": [448, 527], "pad_reference": "unspecified",
+      "saddle_height_range": [730, 880],
+      "source": "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/cf/speedmax-cf-7-di2/4597.html"
+    },
+    {
+      "size": "XL", "variant": "CF 7 Di2 (older Speedmax CF frame, carry-over)",
+      "rider_height_range_cm": [196, null],
+      "frame": {"stack": 608, "reach": 468, "head_tube_angle": 73, "seat_tube_angle_range": [80.5, 80.5],
+                "wheelbase": 1081, "trail": null, "bb_drop": 72, "chainstay": 420,
+                "head_tube_length": 207, "top_tube_length": 570, "seat_tube_length": 607, "standover": 879},
+      "pad_y_range": [693, 787], "pad_x_range": [474, 553], "pad_reference": "unspecified",
+      "saddle_height_range": [760, 910],
+      "source": "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/cf/speedmax-cf-7-di2/4597.html"
+    },
+    {
+      "size": "XS", "variant": "CFR TT (UCI)",
+      "rider_height_range_cm": [null, 165],
+      "frame": {"stack": 466, "reach": 405, "head_tube_angle": 73, "seat_tube_angle_range": [86, 86],
+                "wheelbase": 974, "trail": null, "bb_drop": 75, "chainstay": 420,
+                "head_tube_length": 59, "top_tube_length": 461, "seat_tube_length": 474, "standover": 767},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": [607, 727],
+      "notes": "XS ships on 27.5in wheels. Seat tube angles as published by Canyon (86 to 85.5 deg) are unusually steep for a UCI bike; how Canyon measures them is not stated.",
+      "source": "https://www.canyon.com/en-gb/road-bikes/triathlon-bikes/speedmax/cfr/speedmax-cfr-tt/4254.html"
+    },
+    {
+      "size": "S", "variant": "CFR TT (UCI)",
+      "rider_height_range_cm": [165, 175],
+      "frame": {"stack": 472, "reach": 417, "head_tube_angle": 73, "seat_tube_angle_range": [85.9, 85.9],
+                "wheelbase": 988, "trail": null, "bb_drop": 75, "chainstay": 420,
+                "head_tube_length": 65, "top_tube_length": 473, "seat_tube_length": 518, "standover": 791},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": [651, 771],
+      "source": "https://www.canyon.com/en-gb/road-bikes/triathlon-bikes/speedmax/cfr/speedmax-cfr-tt/4254.html"
+    },
+    {
+      "size": "M", "variant": "CFR TT (UCI)",
+      "rider_height_range_cm": [175, 185],
+      "frame": {"stack": 496, "reach": 435, "head_tube_angle": 73, "seat_tube_angle_range": [85.7, 85.7],
+                "wheelbase": 1014, "trail": null, "bb_drop": 75, "chainstay": 420,
+                "head_tube_length": 91, "top_tube_length": 495, "seat_tube_length": 540, "standover": 815},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": [693, 843],
+      "source": "https://www.canyon.com/en-gb/road-bikes/triathlon-bikes/speedmax/cfr/speedmax-cfr-tt/4254.html"
+    },
+    {
+      "size": "L", "variant": "CFR TT (UCI)",
+      "rider_height_range_cm": [185, null],
+      "frame": {"stack": 530, "reach": 458, "head_tube_angle": 73, "seat_tube_angle_range": [85.5, 85.5],
+                "wheelbase": 1047, "trail": null, "bb_drop": 75, "chainstay": 420,
+                "head_tube_length": 126, "top_tube_length": 523, "seat_tube_length": 570, "standover": 849},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": [723, 873],
+      "source": "https://www.canyon.com/en-gb/road-bikes/triathlon-bikes/speedmax/cfr/speedmax-cfr-tt/4254.html"
+    }
+  ],
+
+  "fit_system": {
+    "cockpit_type": "integrated_proprietary",
+    "stack_adjust": "Gen 6 (CFR / CF SLX): AeroShield cockpit on a 'cockpit post' that slides into the head tube and clamps like a seatpost; stepless stack within three post settings, 105 mm total. Per Slowtwitch: Low 0-35 mm (all sizes); Mid 35-70 (S), 30-70 (M), 25-70 (L), 20-70 (XL); High 70-105 (S), 65-105 (M), 60-105 (L), 55-105 (XL). Canyon gives no absolute pad-height numbers. CF 7: armpad stack ranges published per size (see sizes, ~94 mm span each). CFR TT: V19 stem + flat basebar + Canyon extension system, no published ranges.",
+    "reach_adjust": "Gen 6: Short, Long or X-Long cockpit post, each 50 mm stepless, 150 mm total; 70 mm stepless extension length; pad tilt 0-20 deg stepless on a 10 deg (standard) or 20 deg (Pro) base, giving 10-30 (Short), 10-40 (Long), 20-40 (X-Long, Pro only). Standard AeroShield pad width stepless 200-275 mm (S/M) or 225-300 mm (L/XL). AeroShield Pro: 7 fixed shells (width x length from 183 forearm scans), +EUR 500, not available on CF SLX 7; Medium Pro cockpit length reported as 37 cm by a forum user. Post is pre-set at the factory from Canyon's PPS 2.0 / AeroID inputs; bike ships with a torque wrench, TX25 hardware. CF 7: armpad reach ranges per size (~80 mm span); cockpit length XS-S 80-410 mm, M-XL 95-410 mm; stepless extension tilt. CFR TT: 65 mm V19 stem.",
+    "seatpost": "Gen 6: SP102 standard carbon post (CF SLX) or Splitter Plate Pro (carbon, 210 g, +76 g vs standard; standard on CFR, +EUR 250 option on SLX 8) with 1-2 rear bottles. Lengths S 277 mm, M-XL 342 mm; min insertion 65 mm. Setback range not published. The gen-6 post does not fit the previous Speedmax (forum). CF 7 and CFR TT: SP0048 Aero post, 285 mm (XS-S) / 335 mm (M-XL), min insertion 80 mm.",
+    "fit_calculator_url": "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/",
+    "aftermarket_compat": "Gen 6: proprietary cockpit post + AeroShield; no standard stem or basebar interface. A Slowtwitch poster reported Canyon would tell owners that third-party adapters void the warranty and are untested (anecdote). CF 7: Canyon CP0041 flat carbon basebar with Profile Design extensions. CFR TT: conventional-looking stem/basebar but 1 1/4in steerer and Canyon extension system; aftermarket compatibility not confirmed. Gen 5: proprietary pedestal/stem system; Slowtwitch fitters mention 51 Speedshop extensions plugging in and suggest TriRig for higher stack (anecdote).",
+    "notes": "Gen 6 does not publish Pad X/Y ranges per size: forum users (Jul-Aug 2026) say the Canyon tool outputs a parts list (frame size, post length, stack setting) but not how much adjustment remains. Gen 5 rim-brake SLX: Canyon-endorsed fitter Ian Peace put the Pad Y ceiling at about 650 mm with all available parts (May 2021). Canyon's US and German support gave inconsistent answers on parts in that thread (anecdote).",
+    "sources": [
+      "https://slowtwitch.com/?p=83309",
+      "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/cfr/speedmax-cfr-di2/4525.html",
+      "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/cf/speedmax-cf-7-di2/4597.html",
+      "https://www.canyon.com/en-gb/road-bikes/triathlon-bikes/speedmax/cfr/speedmax-cfr-tt/4254.html",
+      "https://forum.slowtwitch.com/t/its-here-meet-the-all-new-canyon-speedmax/1299051?page=7",
+      "https://forum.slowtwitch.com/t/official-fit-assistance-for-canyon-speedmax-cfr-slx-and-cf/1284017?page=61"
+    ]
+  },
+
+  "builds": [
+    {"name": "Speedmax CFR AXS (gen 6)", "msrp_usd": 12499, "msrp_other": {"EUR": 11000, "AUD": 17500, "CAD": null},
+     "groupset": "SRAM Red AXS (E1), 50/37", "wheels": "DT Swiss ARC 1100 (85 mm front, CSX rear)",
+     "crank_length_by_size": "165 mm listed for M; per-size not listed; crank length can be changed free in MyCanyon (Slowtwitch)",
+     "claimed_weight_g": 9103, "power_meter": true,
+     "notes": "Canyon US: 20.07 lb (M). Dual-sided SRAM power meter. US page: 'check back in November 2026'. Slowtwitch: US stock CFR AXS 9.23 kg; custom versions lighter. EUR/AUD from Slowtwitch.",
+     "source": "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/cfr/speedmax-cfr-axs/4524.html"},
+    {"name": "Speedmax CFR Di2 (gen 6)", "msrp_usd": 12499, "msrp_other": {"EUR": 11000, "AUD": 17500, "CAD": null},
+     "groupset": "Shimano Dura-Ace Di2 R9200, 54/40", "wheels": "DT Swiss ARC 1100 (85 mm front, CSX rear)",
+     "crank_length_by_size": "165 mm listed for M; per-size not listed; free crank-length swap in MyCanyon",
+     "claimed_weight_g": 9303, "power_meter": true,
+     "notes": "Canyon US: 20.51 lb (M). Dura-Ace power meter crank. Slowtwitch lists custom CFR Di2 at 8.65 kg.",
+     "source": "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/cfr/speedmax-cfr-di2/4525.html"},
+    {"name": "Speedmax CF SLX 8 Di2 (gen 6)", "msrp_usd": 8499, "msrp_other": {"EUR": 7999, "AUD": 12499, "CAD": null},
+     "groupset": "Shimano Ultegra Di2, 52/36, Dura-Ace R9160 bar-end shifters", "wheels": "DT Swiss ARC 1600 Spline (65 front / 85 rear)",
+     "crank_length_by_size": "165 mm listed for M; per-size not listed",
+     "claimed_weight_g": 9560, "power_meter": true,
+     "notes": "4iiii Precision 3+ (single-sided). Weight 9.56 kg (M) per Canyon IT; Slowtwitch says 9.02 kg. AeroShield Pro (+EUR 500) and Splitter Plate Pro (+EUR 250) are options.",
+     "source": "https://www.canyon.com/en-it/road-bikes/triathlon-bikes/speedmax/cf-slx/speedmax-cf-slx-8-di2/4520.html"},
+    {"name": "Speedmax CF SLX 8 AXS (gen 6)", "msrp_usd": null, "msrp_other": {"EUR": 7999, "CAD": null},
+     "groupset": "SRAM Force E1 AXS", "wheels": "DT Swiss ARC 1600",
+     "crank_length_by_size": null, "claimed_weight_g": 8880, "power_meter": true,
+     "notes": "Not shown in the Canyon US Speedmax grid (Nov 2026). Weight and price per Slowtwitch.",
+     "source": "https://slowtwitch.com/?p=83309"},
+    {"name": "Speedmax CF SLX 7 Di2 (gen 6)", "msrp_usd": 6999, "msrp_other": {"EUR": 6499, "AUD": 10499, "CAD": null},
+     "groupset": "Shimano 105 Di2, 52/36, Dura-Ace R9160 bar-end shifters", "wheels": "DT Swiss ARC 1600 (65/85)",
+     "crank_length_by_size": "165 mm listed for M; per-size not listed",
+     "claimed_weight_g": 9720, "power_meter": true,
+     "notes": "Canyon US: 21.43 lb (M); Slowtwitch: 9.55 kg. 4iiii Precision 3+. Cannot take AeroShield Pro.",
+     "source": "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/cf-slx/speedmax-cf-slx-7-di2/4518.html"},
+    {"name": "Speedmax CF 7 Di2 (older CF frame, carry-over)", "msrp_usd": 5999, "msrp_other": {"EUR": 4999, "CAD": null},
+     "groupset": "Shimano 105 Di2, 52/36, 11-34", "wheels": "DT Swiss ARC1600 (60 front / 80 rear); 27.5in on XS",
+     "crank_length_by_size": "XS-S 165, M-L 170, XL 172.5 mm",
+     "claimed_weight_g": 9212, "power_meter": true,
+     "notes": "Canyon US: 20.31 lb (M). 4iiii Precision. Cockpit is a Canyon CP0041 one-piece carbon flatbar with Profile Design extensions. 750 ml front hydration and top-tube bento sold separately.",
+     "source": "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/cf/speedmax-cf-7-di2/4597.html"},
+    {"name": "Speedmax CFR TT (UCI)", "msrp_usd": null, "msrp_other": {"GBP": 11149, "CAD": null, "EUR": null},
+     "groupset": "Shimano Dura-Ace Di2, 54/40, 11-30", "wheels": "DT Swiss ARC 1100 (85 mm front); XS on 27.5in ARC 50 mm",
+     "crank_length_by_size": "XS-S 170, M 172.5, L 175 mm",
+     "claimed_weight_g": 8800, "power_meter": true,
+     "notes": "Members-only product on Canyon GB. No US listing found. Other regional prices seen only in search snippets (not verified).",
+     "source": "https://www.canyon.com/en-gb/road-bikes/triathlon-bikes/speedmax/cfr/speedmax-cfr-tt/4254.html"},
+    {"name": "Speedmax CFR Di2 (gen 5 runout, Vapor Black)", "msrp_usd": 11499, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "Shimano Dura-Ace Di2", "wheels": "DT Swiss ARC 1100",
+     "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": true,
+     "notes": "Previous generation, on sale at $9,799 (was $11,499) in Canyon US grid, Nov 2026. Specs not fetched.",
+     "source": "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/cfr/speedmax-cfr-di2/4351.html"},
+    {"name": "Speedmax CF SLX 8 Di2 Vanquish (gen 5 runout)", "msrp_usd": 8999, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "Shimano Ultegra Di2", "wheels": "HED Vanquish V62",
+     "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": null,
+     "notes": "Previous generation, on sale at $7,599 (was $8,999) in Canyon US grid, Nov 2026. Specs not fetched.",
+     "source": "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/cf-slx/speedmax-cf-slx-8-di2-vanquish/4315.html"}
+  ],
+
+  "features": {
+    "integrated_hydration": "Gen 6 'AeroFuel': top-fill, tool-free in-frame bladder 650-850 ml depending on size; AeroModule between the forearms (Load 300 storage box standard; Fuel 650 reservoir with hose standard on CFR, +EUR/$100 on others); Splitter Plate Pro seatpost with 1-2 bottles behind the saddle (standard on CFR). Canyon's 'over 3,500 ml' is the whole system combined, not one tank, and Slowtwitch notes it relies on combining Canyon and third-party parts. Previous gen had ~750 ml down-tube bladder. CF 7: 750 ml front hydration sold separately.",
+    "integrated_storage": "Gen 6: tool pouch at the bottom bracket; top-tube compartment removed (function moved to the AeroModule); BTC Beam rear mount with gel slot (standard on CFR). CF 7: top-tube bento sold separately. Gen 5: internal top-tube bento + BB tool kit (praised by reviewers).",
+    "brakes": "disc (hydraulic, flat mount)",
+    "max_tire_mm": 28,
+    "travel_packing": "Gen 6: closed one-piece AeroShield adds packing bulk and service complexity versus a bolt-on bar (Slowtwitch opinion); a forum reply says cockpit removal is two screws plus a Di2 disconnect. Reviewers built the bike from the box in about 28-30 min. No Canyon travel guidance found.",
+    "frame_weight_claim_g": 1360,
+    "notes": "Tyre clearance is published inconsistently: CFR page says frame 28 mm / fork 30 mm; CF SLX and CF 7 pages say 30 mm; Triathlete says 31 mm. max_tire_mm uses the most conservative brand figure. Frame weights (size M, Canyon): CFR 1360 g, CF SLX 1486 g, CF 1340 g, CFR TT 1030 g (+370 g fork). Gen-6 forks 650 g. Canyon: CFR frameset 250 g lighter than its predecessor, full bike up to ~0.5 kg lighter.",
+    "sources": [
+      "https://media-centre.canyon.com/en-INT/267363-pure-personal-pure-cycling-new-canyon-speedmax-enables-every-triathlete-to-achieve-their-full-aerodynamic-potential/",
+      "https://slowtwitch.com/?p=83309",
+      "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/cfr/speedmax-cfr-di2/4525.html",
+      "https://www.canyon.com/en-it/road-bikes/triathlon-bikes/speedmax/cf-slx/speedmax-cf-slx-8-di2/4520.html",
+      "https://www.canyon.com/en-us/road-bikes/triathlon-bikes/speedmax/cf/speedmax-cf-7-di2/4597.html",
+      "https://www.triathlete.com/gear/bike/canyon-speedmax-cfr-review/"
+    ]
+  },
+
+  "manufacturer_claims": [
+    {"claim": "AeroModule (between-the-arms box/reservoir) reduces drag by up to 7 W", "conditions": "45 km/h; yaw, rider/dummy and method not stated", "source": "https://media-centre.canyon.com/en-INT/267363-pure-personal-pure-cycling-new-canyon-speedmax-enables-every-triathlete-to-achieve-their-full-aerodynamic-potential/"},
+    {"claim": "AeroShield Pro saves an additional ~3 W versus the standard AeroShield and is 300 g lighter", "conditions": "45 km/h; yaw and method not stated", "source": "https://media-centre.canyon.com/en-INT/267363-pure-personal-pure-cycling-new-canyon-speedmax-enables-every-triathlete-to-achieve-their-full-aerodynamic-potential/"},
+    {"claim": "Over 70% of drag comes from the rider (rationale for the fit/cockpit focus)", "conditions": "general statement, no conditions", "source": "https://media-centre.canyon.com/en-INT/267363-pure-personal-pure-cycling-new-canyon-speedmax-enables-every-triathlete-to-achieve-their-full-aerodynamic-potential/"},
+    {"claim": "Canyon does not claim the gen-6 frame is faster than gen 5; it calls gen 5 already the fastest tri bike. Of 12 prototype designs only one was faster (by 0.5-1 W) and it was too heavy.", "conditions": "as reported by Slowtwitch and Triathlete from Canyon briefings", "source": "https://slowtwitch.com/?p=83309"},
+    {"claim": "Gen 5 (2021) CFR / CF SLX test 9-12 W faster than the previous Speedmax", "conditions": "conditions not stated in the review", "source": "https://triathlonmagazine.ca/gear/road-review-speedmax-cfr-disc-di2/"}
+  ],
+
+  "independent_aero_tests": [],
+
+  "reviews": [
+    {"outlet": "Triathlete", "date": "2026-07", "url": "https://www.triathlete.com/gear/bike/canyon-speedmax-cfr-review/",
+     "generation": "gen 6 CFR (hands-on, ridden and raced)",
+     "verdict": "One of the most unusual bikes tested in years; it will not make an age-grouper fast by itself but makes a fast, stable position easier to find and hold. Medium CFR just over 19 lb; $13,100 as tested.",
+     "pros": ["Light, stable and highly integrated", "Quick, tool-light changes to stack, reach and pad angle", "About 30 min build from the box", "Comfortable, secure cockpit for long periods; good base-bar grips and descending position"],
+     "cons": ["Cockpit area runs hot and sweaty with little airflow", "Expensive", "Manuals and spare parts confusing for a first-time buyer; no tool for loose bar-end shifters", "XS / 650b dropped", "Pro-style elbow-stop rests not offered to age-groupers"]},
+    {"outlet": "Slowtwitch", "date": "2026-07-09", "url": "https://slowtwitch.com/?p=83309",
+     "generation": "gen 6 launch / first look (not ridden at time of writing)",
+     "verdict": "Thoughtful fueling and a stepless cockpit-based fit that could beat fixed frame sizes, but adds complexity, and the CFR premium is hard to justify when the SLX 8 gets the same front end.",
+     "pros": ["Fueling reachable without sitting up", "Stepless fit system lets four sizes replace five", "CF SLX 8 offers the same front end and position for ~EUR 3,000 less than CFR", "Easy direct-to-consumer delivery and ~28 min build"],
+     "cons": ["3,500 ml figure needs a mix of Canyon and third-party parts", "Closed cockpit adds packing bulk and service complexity", "AeroShield Pro not available on SLX 7", "If the PPS 2.0 tool misplaces a rider, the system puts extra complexity between rider and position"]},
+    {"outlet": "Triathlon Magazine Canada", "date": "2021-04-21", "url": "https://triathlonmagazine.ca/gear/road-review-speedmax-cfr-disc-di2/",
+     "generation": "gen 5 CFR Disc Di2",
+     "verdict": "Very fast, aggressive and expensive bike for serious racers; hard to blame the bike for a poor split. 9.14 kg.",
+     "pros": ["Very aero; internal routing, fork covers caliper", "Responsive, stiff for climbing, reasonable comfort", "Wide cockpit adjustability (~110 mm height, ~132 mm extension length)", "Well-designed internal bento and BB tool kit"],
+     "cons": ["Not especially light", "Quick handling may feel twitchy", "Stiff wheels harsh on rough roads", "Weak magnet on hydration straw", "Very expensive; online-only purchase; stock shortages"]},
+    {"outlet": "220 Triathlon", "date": null, "url": "https://www.220triathlon.com/gear/bike/bikes/time-trial-triathlon-bikes/canyon-speedmax-cfr-disc-etap-tri-bike-review",
+     "generation": "gen 5 CFR Disc eTap",
+     "verdict": "Scored 93%; described as very fast. (Page returned HTTP 403; verdict/pros/cons taken from the search-result summary only.)",
+     "pros": ["Storage options", "Ride feel"],
+     "cons": ["Narrow bars", "High price"]}
+  ],
+  "review_consensus": {
+    "pros": [
+      "Gen 6: fast, tool-light stepless fit adjustment on the cockpit post (Triathlete, Slowtwitch)",
+      "Gen 6: quick, easy home build from the box, ~30 min (Triathlete, Slowtwitch)",
+      "Gen 5: well-integrated storage (bento / tool kit) (Triathlon Magazine Canada, 220 Triathlon)"
+    ],
+    "cons": [
+      "High price, especially the CFR premium (Triathlete, Slowtwitch; gen 5: Triathlon Magazine Canada, 220 Triathlon)"
+    ]
+  },
+  "owner_feedback": [
+    {"source": "https://forum.slowtwitch.com/t/its-here-meet-the-all-new-canyon-speedmax/1299051?page=7", "point": "Gen 6: Canyon has not published pad stack/reach ranges; the fit tool returns frame size, post length and stack setting but not how much adjustment is left, making Pad X/Y starting points hard to identify (TRIPRO, IamSpartacus, Jul-Aug 2026).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/its-here-meet-the-all-new-canyon-speedmax/1299051?page=7", "point": "Gen 6: user says Canyon will email owners that third-party cockpit adapters void warranty and are untested; another user calls that reasonable (Jul 2026).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/its-here-meet-the-all-new-canyon-speedmax/1299051?page=7", "point": "Gen-6 seatpost does not fit the previous Speedmax; Canyon corrected stand-over figures in its geometry chart after launch (Jul-Aug 2026).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/its-here-meet-the-all-new-canyon-speedmax/1299051?page=7", "point": "A poster cites Sam Laidlow (Canyon athlete) claiming 15 W saved at 50 km/h versus his 2024 Kona bike in a GTN video; the poster attributes most of it to position and cockpit. Sponsored-athlete claim, second-hand.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/official-fit-assistance-for-canyon-speedmax-cfr-slx-and-cf/1284017?page=61", "point": "Rim-brake SLX (2019-20): Canyon-endorsed fitter says the bike is not designed to go above ~650 mm Pad Y even with the high-stack spring, Team Switch Plate and thick pads; parts like the TSP were hard to source (May 2021).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/official-fit-assistance-for-canyon-speedmax-cfr-slx-and-cf/1284017?page=61", "point": "Owners reported Canyon shipping unexpected parts and US vs German support giving different answers on fit parts (May 2021).", "kind": "anecdote"}
+  ],
+
+  "used_market": {
+    "common_generations": "Gen 5 Speedmax CFR / CF SLX Disc (MY2021-2025, 5 sizes XS-XL, XS on 650b, bolt-on basebar + extensions with spacer/'monospacer' system, internal top-tube bento and ~750 ml down-tube bladder). Speedmax CF (2017-2024, cheaper frame, V21 aerostem; from April 2024 a one-piece carbon cockpit). Rim-brake Speedmax CF SLX (2014/15-2020). Gen 6 (2026-) too new for a used market.",
+    "watch_outs": "Recall: Canyon Speedmax CF models R073 and R41 with V21 aerostems, sold May 2017 - July 2024 (~1,400 US + ~380 Canada), fork steerer can crack and the cockpit can detach; remedy is inspection, fork replacement if needed and preventive steerer reinforcement (CPSC 25-156, 2025-02-27; CF bikes with the April-2024 one-piece carbon cockpit not affected). Check the seat-tube sticker and ask for proof the recall work was done. Proprietary cockpit parts (stems, springs, switch plates, spacers) are Canyon-only and were hard to source even when current; gen-6 seatpost and cockpit are not backward compatible. Direct-to-consumer brand: warranty is tied to Canyon, no dealer network.",
+    "sources": [
+      "https://www.cpsc.gov/Recalls/2025/Canyon-Bicycles-USA-Recalls-Speedmax-CF-Triathlon-Bicycles-Due-to-Fall-and-Injury-Hazards",
+      "https://slowtwitch.com/?p=83309",
+      "https://forum.slowtwitch.com/t/official-fit-assistance-for-canyon-speedmax-cfr-slx-and-cf/1284017?page=61"
+    ]
+  },
+
+  "gaps": [
+    "Gen 6 (CFR / CF SLX): no armpad stack/reach (Pad X/Y) ranges per size published by Canyon or found anywhere; only relative cockpit-post adjustment (105 mm stack, 150 mm reach) is known. Pad reference point therefore unknown.",
+    "CF 7 armpad stack/reach: Canyon does not define the measuring point on the pad; older Canyon charts reportedly used pad middle (fitter anecdote) - not confirmed for 2026.",
+    "Trail not published for any Speedmax variant (BikeInsights computes 68.3 mm for CF 7 M; not used because not a brand figure).",
+    "Gen 6 seat tube angle: Canyon page 81 deg vs Slowtwitch 80.5 deg; S seat-height minimum 640 (Canyon page) vs 660 (Slowtwitch) vs 630 (press release); XL BB offset 72 vs 75.",
+    "Gen 6 tyre clearance published as 28 (CFR frame), 30 (SLX/fork) and 31 mm (Triathlete).",
+    "Gen 6 per-size crank lengths not listed (only 165 mm for M; MyCanyon allows free swaps).",
+    "CAD prices not collected for any build (Canyon CA pages not fetched); CF SLX 8 AXS USD price not listed in US store; CFR TT USD/EUR/CAD not verified (only GBP 11,149 on Canyon GB).",
+    "Gen 6 claimed weights differ between Canyon pages and Slowtwitch (e.g., SLX 7: 9.72 vs 9.55 kg; SLX 8 Di2: 9.56 vs 9.02 kg). Canyon page values used.",
+    "CFR TT: armpad ranges, stem options and aftermarket compatibility not published; UCI approved-frame list not checked; whether a US listing exists not confirmed.",
+    "Reviews: 220 Triathlon gen-6 CF SLX 8 first ride (https://www.220triathlon.com/?p=185914) and gen-5 CFR review returned HTTP 403; Cyclingnews CF 8 Disc review truncated. No gen-6 reviews found from BikeRadar, Cycling Weekly, Escape Collective, road.cc or DC Rainmaker as of Nov 2026 (web search budget ran out before a final check).",
+    "Gen 5 full per-size geometry and pad ranges not collected (only stack/reach via Slowtwitch delta table).",
+    "Canyon fit calculator (PPS 2.0 / AeroID) has no standalone public URL found; brand_url used.",
+    "Travel/packing: no Canyon guidance on removing the AeroShield/cockpit post for a bike bag."
+  ]
+}

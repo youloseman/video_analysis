@@ -1,0 +1,258 @@
+{
+  "slug": "bmc-speedmachine",
+  "family": "BMC Speedmachine",
+  "brand_url": "https://bmc-switzerland.com/collections/speedmachine-series",
+  "generation": {
+    "launched": 2023,
+    "current_in_2026": true,
+    "previous_gen_note": "Gen 1 Speedmachine was announced 5 Sep 2023 and shipped from Nov 2023 (MY24 codes 24-10627-xxx). The frame has not changed since. MY26 (26A-xxx) and MY27 (27A-xxx) are new builds and colours on the same Gen 1 frame. The MY27 builds also bring shorter cranks: 160/165/170 instead of 165/170/172.5. The predecessor is the Timemachine 01 / Timemachine 01 Disc (TM01), which was BMC's tri/TT bike before 2023 and is common on the used market. In Feb 2026 BMC launched a separate UCI TT bike, the Timemachine MPC, and BikeRadar reports it 'will sit alongside the Speedmachine 01', so the Speedmachine continues as BMC's triathlon bike. Sources: https://bikeradar.com/news/2024-bmc-speedmachine ; https://www.bikeradar.com/news/2026-bmc-timemachine ; https://revolutionbikeshop.com/content/product_files_2026/2027-bmc-speedmachine-01-three-carbon-chameleon-silver-geometry.pdf",
+    "sources": [
+      "https://bikeradar.com/news/2024-bmc-speedmachine",
+      "https://www.slowtwitch.com/cycling/bmcs-new-speedmachine/",
+      "https://www.bikeradar.com/news/2026-bmc-timemachine"
+    ]
+  },
+  "category": "both",
+  "uci_legal_versions": "The frame can be set up for UCI racing with the A3C High riser (integrated carbon bridge), the 400 ml 'Bottle 400' that BMC says complies with UCI rules, and the optional rearward 'TT' seatpost (25/37.5/50 mm offsets) for setback rules. The FuelTank 1200, the Rear Storage 260 and the A3A High riser bridge are not UCI legal, per the owner's manual and the sizing guide. BMC WorldTour teams raced a UCI-compliant prototype in 2023 (BikeRadar). The bike's entry on the UCI approved frames list was NOT verified. For pro TT, BMC now positions the separate Timemachine MPC (2026). Sources: https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-speedmachine-01-four-white-black-series-gen-1-owners-manual-v1-en.pdf ; https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-speedmachine-01-four-white-black-series-gen-1-sizing-guide-v2-en.pdf ; https://bikeradar.com/news/2024-bmc-speedmachine",
+
+  "sizes": [
+    {
+      "size": "S",
+      "rider_height_range_cm": [null, 174],
+      "frame": {
+        "stack": null,
+        "reach": null,
+        "head_tube_angle": null,
+        "seat_tube_angle_range": [80, 80],
+        "wheelbase": 974,
+        "trail": null,
+        "bb_drop": 62,
+        "chainstay": 405
+      },
+      "other_frame": {"seat_tube_mm": 460, "front_center_mm": 578, "fork_length_mm": 391, "standover_mm": 766, "seatpost_length_mm": 300, "pedal_spindle_to_ground_mm_170_crank": 105},
+      "pad_y_range": [525, 650],
+      "pad_x_range": [348, 502],
+      "pad_reference": "back_of_pad",
+      "pad_notes": "From the BMC Sizing Guide V2 (Oct 2024). Pad X is measured to the rear of the armrest pad. Pad Y includes the pad cushion. Flat base bar: Y 558-650, X 348-467. Low base bar: Y 525-617, X 383-502. These summary minimums only apply with 15 deg armrest tilt. At 0 deg tilt the S range is flat Y 585-650 / X 362-467 and low Y 552-617 / X 397-502. Risers run 0-65 mm in 5 mm steps. Reach has 8 pad positions 15 mm apart. Product-page geometry gives slightly different numbers: Pad Stack 558-651, Pad Reach 348-466.",
+      "saddle_height_range": [610, 740],
+      "saddle_height_notes": "Measured from saddle top to BB axle with the stock uncut seatpost. The minimum falls to 575 with a cut seatpost (Sizing Guide V2).",
+      "source": "https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-speedmachine-01-four-white-black-series-gen-1-sizing-guide-v2-en.pdf"
+    },
+    {
+      "size": "M",
+      "rider_height_range_cm": [172, 185],
+      "frame": {
+        "stack": null,
+        "reach": null,
+        "head_tube_angle": null,
+        "seat_tube_angle_range": [80, 80],
+        "wheelbase": 1000,
+        "trail": null,
+        "bb_drop": 72,
+        "chainstay": 405
+      },
+      "other_frame": {"seat_tube_mm": 525, "front_center_mm": 606, "fork_length_mm": 391, "standover_mm": 806, "seatpost_length_mm": 330, "pedal_spindle_to_ground_mm_170_crank": 95},
+      "pad_y_range": [553, 678],
+      "pad_x_range": [368, 522],
+      "pad_reference": "back_of_pad",
+      "pad_notes": "From the BMC Sizing Guide V2. Pad X is measured to the rear of the pad. Pad Y includes the cushion. Flat base bar: Y 586-678, X 368-487. Low base bar: Y 553-645, X 403-522. These summary minimums assume 15 deg tilt. At 0 deg tilt the M range is flat Y 613-678 / X 382-487 and low Y 580-645 / X 417-522. Product-page geometry gives Pad Stack 588-681, Pad Reach 368-486.",
+      "saddle_height_range": [705, 835],
+      "saddle_height_notes": "Uncut seatpost. The minimum falls to 640 with a cut post.",
+      "source": "https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-speedmachine-01-four-white-black-series-gen-1-sizing-guide-v2-en.pdf"
+    },
+    {
+      "size": "L",
+      "rider_height_range_cm": [180, null],
+      "frame": {
+        "stack": null,
+        "reach": null,
+        "head_tube_angle": null,
+        "seat_tube_angle_range": [82.4, 82.4],
+        "wheelbase": 1040,
+        "trail": null,
+        "bb_drop": 72,
+        "chainstay": 405
+      },
+      "other_frame": {"seat_tube_mm": 551, "front_center_mm": 646, "fork_length_mm": 392, "standover_mm": 837, "seatpost_length_mm": 360, "pedal_spindle_to_ground_mm_170_crank": 95},
+      "pad_y_range": [595, 720],
+      "pad_x_range": [395, 549],
+      "pad_reference": "back_of_pad",
+      "pad_notes": "From the BMC Sizing Guide V2. Pad X is measured to the rear of the pad. Pad Y includes the cushion. Flat base bar: Y 628-720, X 395-514. Low base bar: Y 595-687, X 430-549. These summary minimums assume 15 deg tilt. At 0 deg tilt the L range is flat Y 655-720 / X 409-514 and low Y 622-687 / X 444-549. Product-page geometry gives Pad Stack 628-721, Pad Reach 395-548. The 548 there is really the low-bar maximum, not the flat-bar one.",
+      "saddle_height_range": [761, 891],
+      "saddle_height_notes": "Uncut seatpost per the Sizing Guide V2. Product-page geometry says 760-881 instead. The minimum falls to 666 with a cut post. The MY27 geometry PDF gives fork length 391 for L, while the Sizing Guide gives 392.",
+      "source": "https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-speedmachine-01-four-white-black-series-gen-1-sizing-guide-v2-en.pdf"
+    }
+  ],
+
+  "fit_system": {
+    "cockpit_type": "integrated_proprietary",
+    "cockpit_notes": "The base bar is proprietary and integrated with the stem; BMC calls it the Speedmachine Flat Cockpit (400 mm wide). An optional Low base bar is also 400 mm. Risers, armrests, brackets and extensions use Profile Design parts (Aeria Ultimate / Aeria 3 interface): A2 Standard bracket, Ergo+ armrests, 45/25 SLC carbon extensions on most builds, and 26a aluminium extensions on the 105 Di2 builds.",
+    "stack_adjust": "Profile Design risers stack up to 65 mm in 5 mm steps. The A3A Low covers 5-35 mm with no bridge. The A3A High covers 40-65 mm with a 5 mm bridge that is not UCI legal. The A3C High is the UCI option with an integrated carbon bridge. Swapping the Flat base bar for the Low base bar lowers the armrests 32.8 mm and moves them 35 mm forward; the grips drop 42.5 mm with no change in reach. The A2 Standard bracket tilts the armrests and extensions 0-15 deg, which changes pad stack and reach slightly. The stock pad is 10 mm, and optional 15-10 mm and 10-5 mm pads exist. The steerer comes pre-cut and does not need changing when the cockpit changes.",
+    "reach_adjust": "There are 8 armrest reach positions 15 mm apart (0-105 mm) on the A2 bracket. The Low base bar adds 35 mm of reach. There are no stem-length options because the stem is part of the base bar. Pad width runs 124-253 mm in 8 positions (A-H), and swapping the left and right armrests changes it too. Extensions come in 340/400 mm lengths in several bends (PD 43ASC, 50/43/35/25 SLC, 52a/39a/26a).",
+    "seatpost": "The stock post is the forward 'Tri' post with 0, 12.5 and 25 mm clamp offsets. It is 300/330/360 mm long for S/M/L, with 70 mm minimum and 180/200/200 mm maximum insertion. An optional rearward 'TT' post gives 25, 37.5 and 50 mm offsets, for more setback or UCI setback rules. 400 mm replacement posts can be cut to length. The saddle clamp is vertical, which BMC says makes packing easier. Slowtwitch notes a short fore/aft slider range and a narrow clamp channel, which may limit setback for ISM-style saddles.",
+    "fit_calculator_url": "https://bmc-switzerland.com/cdn/shop/files/bmc-speedmachine-sizing-guide-1.pdf",
+    "fit_calculator_notes": "There is no interactive solver. The Sizing Guide PDF has per-size Pad X/Y lookup tables for each base bar, reach position, stack spacer and tilt (0/5/10/15 deg), plus a saddle-clamp stack and setback chart. A retailer-hosted copy of V2 (Oct 2024) was read: https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-speedmachine-01-four-white-black-series-gen-1-sizing-guide-v2-en.pdf",
+    "aftermarket_compat": "Yes, through the Profile Design Aeria 3 interface on the base bar. BMC says any cockpit that complies with that interface can be fitted, and names custom makers Uniqo, Wattshop, Swiss Side, Aerocoach and Fast TT. PD 43ASC shaped extensions fit directly. Slowtwitch suggests an adapter plate for Drag2Zero or Aerocoach-style systems. The base bar itself is proprietary, so a standard 1-1/8 stem plus basebar cannot replace it.",
+    "notes": "BMC's sizing guide says even this adjustment range may not cover some extreme fit coordinates, and points to aftermarket cockpits for those. The pad window is quite tall: across all three sizes it runs from 525 to 720 mm. The low end needs the Low base bar plus tilt; at 0 deg tilt the lowest pad on a size S is 552 mm. The L frame has a steeper 82.4 deg seat angle against 80 deg on S/M. No fitter reports of published stack/reach being off were found. BMC does not publish frame stack, frame reach, head angle or trail.",
+    "sources": [
+      "https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-speedmachine-01-four-white-black-series-gen-1-sizing-guide-v2-en.pdf",
+      "https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-speedmachine-01-four-white-black-series-gen-1-owners-manual-v1-en.pdf",
+      "https://www.slowtwitch.com/cycling/bmcs-new-speedmachine/",
+      "https://revolutionbikeshop.com/content/product_files_2026/2027-bmc-speedmachine-01-three-carbon-chameleon-silver-geometry.pdf"
+    ]
+  },
+
+  "builds": [
+    {"name": "Speedmachine 01 ONE (MY27, Carbon/Sundowner, SKU 30008053)", "msrp_usd": 12399, "msrp_other": {"CAD": 15399, "EUR": 10999},
+     "groupset": "SRAM Force AXS 2x12, 48-35T, Blip wireless shifters, SRAM S-900 Aero HRD brakes", "wheels": "DT Swiss ARC 1600 Spline 65 mm; Pirelli P Zero Race TLR RS 26 front / 28 rear",
+     "crank_length_by_size": "S 160 / M 165 / L 170", "claimed_weight_g": 9200, "power_meter": true,
+     "notes": "Power meter: SRAM Force AXS single-sided. Weight is without pedals, size M, with all accessories. The USD price comes from retailer RA Cycles (BMC US page returned HTTP 429). EUR and CAD come from BMC regional pages as seen in search snippets. A BMC AU page shows '10,999' labelled USD, which looks like a currency mix-up.",
+     "source": "https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-new-speedmachine-01-one-carbon-sundowner-carbon-specifications.pdf ; https://revolutionbikeshop.com/content/product_files_2026/2027-bmc-speedmachine-01-one-carbon-sundowner-geometry.pdf ; https://racycles.com/products/bmc-speedmachine-01-one-bike-7202 ; https://ca.bmc-switzerland.com/products/speedmachine-01-one-bikes-bmc-27a-000037"},
+    {"name": "Speedmachine 01 TWO (MY27, Carbon/Emperor Iridescent, SKU 30008056)", "msrp_usd": 11199, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "Shimano Ultegra Di2 R8150 derailleurs, Dura-Ace Di2 TT shifters (ST-R9180/SW-R9160), Ultegra FC-R8100 52-36T, Dura-Ace BR-R9270 brakes, 105 11-34T cassette", "wheels": "BMC CR 50 Carbon 50 mm tubeless-ready; Pirelli P Zero Road TLR 28 mm",
+     "crank_length_by_size": "S 160 / M 165 / L 170", "claimed_weight_g": 9500, "power_meter": true,
+     "notes": "Power meter: 4iiii Precision Gen3+ (non-drive side). Weight is without pedals, size M, with accessories. The USD regular price comes from a search snippet of the BMC US page; direct fetch returned HTTP 429.",
+     "source": "https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-new-speedmachine-01-two-carbon-emperor-iridescent-specifications.pdf ; https://revolutionbikeshop.com/content/product_files_2026/2027-bmc-speedmachine-01-two-carbon-emperor-iridescent-geometry.pdf ; https://us.bmc-switzerland.com/products/speedmachine-01-two-bikes-bmc-27a-000039"},
+    {"name": "Speedmachine 01 THREE (MY27, Carbon/Chameleon Silver)", "msrp_usd": 8399, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "Shimano 105 Di2 R7150 2x12, FC-R7100 52-36T, Di2 switch buttons SW-R9160/R9150, 11-34T", "wheels": "BMC AR 27 alloy tubeless-ready; Pirelli P Zero Road TLR 28 mm",
+     "crank_length_by_size": "S 160 / M 165 / L 170", "claimed_weight_g": 10300, "power_meter": false,
+     "notes": "Extensions are 26a aluminium. Weight is without pedals, size M, with all accessories. The price is from the retailer listing and matches a BMC US search snippet.",
+     "source": "https://revolutionbikeshop.com/2027-bmc-speedmachine-01-three-carbon-chameleon-silver/ ; https://revolutionbikeshop.com/content/product_files_2026/2027-bmc-speedmachine-01-three-carbon-chameleon-silver-geometry.pdf ; https://us.bmc-switzerland.com/products/speedmachine-01-three-bikes-bmc-27a-000038"},
+    {"name": "Speedmachine 01 Module (MY26 frameset module, SKU 30006832)", "msrp_usd": 6499, "msrp_other": {"CAD": 9099, "EUR": 6499},
+     "groupset": "n/a (module: frame, fork, headset, Flat cockpit with PD Aeria Ultimate + 45/25 SLC extensions, seatpost, FuelTank 1200, Rear Storage 260, rear light)", "wheels": "n/a",
+     "crank_length_by_size": "n/a", "claimed_weight_g": 3910, "power_meter": false,
+     "notes": "Weight is 3,910 g for size M with all accessories. CAD 9,099 is a retailer (Dunbar Cycles) list price. EUR 6,499 is a retailer-quoted recommended price (LVR Cycles). 99spokes lists the MY27 Module (27A-000036) at CHF 6,499. MY24 launch price was $6,999 / EUR 6,999.",
+     "source": "https://us.bmc-switzerland.com/products/speedmachine-01-mod-frames-bmc-26a-000004 ; https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-new-speedmachine-01-module-carbon-dust-gold-specifications.pdf ; https://dunbarcycles.com/products/2026-bmc-speedmachine-01-module"},
+    {"name": "Speedmachine 01 ONE (MY26, Carbon/Dust Gold, SKU 26A-000030)", "msrp_usd": 15499, "msrp_other": {"CAD": 22399, "EUR": 15999, "GBP": 14499},
+     "groupset": "SRAM RED AXS 2x12, 50-37T, Blip wireless shifters, SRAM S-900 Aero HRD brakes", "wheels": "DT Swiss ARC 1100 DiCut 85 mm; Pirelli P Zero Race TLR RS 26 front / 28 rear",
+     "crank_length_by_size": "S 165 / M 170 / L 172.5", "claimed_weight_g": 9100, "power_meter": true,
+     "notes": "Power meter: SRAM RED AXS. This is the previous model year and is still sold, often discounted (BMC US showed a $12,999 sale price). Weight is without pedals, size M.",
+     "source": "https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-new-speedmachine-01-one-carbon-dust-gold-specifications.pdf ; https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-new-speedmachine-01-one-carbon-dust-gold-geometry.pdf ; https://us.bmc-switzerland.com/products/speedmachine-01-one-bikes-bmc-26a-000030"},
+    {"name": "Speedmachine 01 TWO (MY26, Carbon/Caribic Blue, SKU 30007033)", "msrp_usd": 11499, "msrp_other": {"CAD": 15399, "EUR": null},
+     "groupset": "SRAM Force AXS 2x12, 48-35T, Blip wireless shifters", "wheels": "DT Swiss ARC 1600 Spline 65 mm; Pirelli P Zero Road TLR 26/28 mm",
+     "crank_length_by_size": "S 165 / M 170 / L 172.5", "claimed_weight_g": 9200, "power_meter": true,
+     "notes": "Power meter: SRAM Force AXS single-sided. This is the previous model year, still sold. It is the same spec as the MY27 ONE except for crank lengths.",
+     "source": "https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-new-speedmachine-01-two-carbon-caribic-blue-specifications.pdf ; https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-new-speedmachine-01-two-carbon-caribic-blue-geometry.pdf ; https://us.bmc-switzerland.com/products/speedmachine-01-two-bikes-bmc-26a-000031"},
+    {"name": "Speedmachine 01 THREE (MY26, Carbon/Neon Red, 26A-000003)", "msrp_usd": 9999, "msrp_other": {"CAD": 13999, "EUR": 9999},
+     "groupset": "Shimano Ultegra Di2 R8150 derailleurs, Dura-Ace Di2 TT shifters, Ultegra FC-R8100 52-36T, Dura-Ace BR-R9270 brakes", "wheels": "BMC CR 50 Carbon 50 mm; Pirelli P Zero Road 28 mm",
+     "crank_length_by_size": "S 165 / M 170 / L 172.5", "claimed_weight_g": 9400, "power_meter": true,
+     "notes": "Power meter: 4iiii Precision Gen3+ (non-drive side). This is the previous model year. US retailers listed the MY25 version at $10,499. Its spec matches the MY27 TWO except for crank lengths.",
+     "source": "https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-new-speedmachine-01-three-carbon-neon-red-specifications.pdf ; https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-new-speedmachine-01-three-carbon-neon-red-geometry.pdf ; https://ca.bmc-switzerland.com/products/speedmachine-01-three-bikes-bmc-26a-000003"},
+    {"name": "Speedmachine 01 FOUR (MY26, White/Black, 26A-000005)", "msrp_usd": 7899, "msrp_other": {"CAD": 10499, "EUR": 7499, "GBP": 6799},
+     "groupset": "Shimano 105 Di2 R7150 2x12, FC-R7100 52-36T, Di2 switch buttons, TRP TT Hydro HD-T910 hydraulic brakes", "wheels": "BMC AR 27 alloy tubeless-ready; Pirelli P Zero Road TLR 28 mm or Vittoria Rubino IV 28 mm",
+     "crank_length_by_size": "S 165 / M 170 / L 172.5", "claimed_weight_g": 10100, "power_meter": false,
+     "notes": "Extensions are 26a aluminium. This is the previous model year; the MY27 equivalent is the 01 THREE at $8,399.",
+     "source": "https://www.wheelworks.com/product/bmc-speedmachine-01-four-1238789-1.htm ; https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-new-speedmachine-01-four-white-black-specifications.pdf ; https://ca.bmc-switzerland.com/products/speedmachine-01-four-bikes-bmc-26a-000005"},
+    {"name": "Speedmachine 01 LTD (MY24 launch flagship; not in the MY26/MY27 line-up)", "msrp_usd": 16999, "msrp_other": {"CAD": null, "EUR": 16999},
+     "groupset": "SRAM RED eTap AXS 2x12, 48-35T, Blip wireless, SRAM S-900 Aero HRD", "wheels": "Zipp 858 NSW tubeless disc; Pirelli P Zero Race SL TLR 28 mm",
+     "crank_length_by_size": "S 165 / M 170 / L 172.5", "claimed_weight_g": 8900, "power_meter": true,
+     "notes": "Power meter: SRAM RED AXS. Weight includes FuelTank, storage and light. This model appears only in MY24 launch material and not among the MY26/MY27 builds found, so treat it as discontinued; BMC has not confirmed this.",
+     "source": "https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-new-speedmachine-01-ltd-carbon-black-neon-red-specifications.pdf ; https://bikeradar.com/news/2024-bmc-speedmachine"},
+    {"name": "Speedmachine 01 TWO (MY24 launch build; superseded)", "msrp_usd": 10999, "msrp_other": {"CAD": null, "EUR": 10999},
+     "groupset": "SRAM Force eTap AXS 2x12, 48-35T, Blip wireless, SRAM S-900 Aero HRD", "wheels": "DT Swiss ARC 1650 62 mm; Pirelli P Zero Race 26 mm",
+     "crank_length_by_size": "S 165 / M 170 / L 172.5", "claimed_weight_g": 9100, "power_meter": true,
+     "notes": "Power meter: SRAM Force. Weight includes FuelTank, storage and light.",
+     "source": "https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-new-speedmachine-01-two-neon-red-carbon-black-specifications.pdf ; https://road.cc/content/feature/bmcs-speedmachine-fastest-tt-bike-world-303643"}
+  ],
+
+  "features": {
+    "integrated_hydration": "FuelTank 1200: a 1.2 L reservoir that sits low between the down tube and seat tube. A silicone tube runs inside the frame to a Profile Design FC Bite Valve II at the cockpit, held by a magnet. It is not UCI legal. An optional Bottle 400 (400 ml) is the UCI-legal option.",
+    "integrated_storage": "Rear Storage 260 is a box of about 260 ml behind the seat tube, with straps for a tube, CO2 and levers. It carries an integrated BMC rear light (Rear Light 20 StVZO on early bikes, Rear Light 25 on MY26/27) and is not UCI legal. There are top-tube bolt mounts for a nutrition bag.",
+    "brakes": "disc (flat mount). Front: 160 mm rotor only, via a BMC-specific adapter. Rear: 140 mm, or 160 mm with a 20 mm bracket. Thru-axles are 12x100 front and 12x142 rear.",
+    "max_tire_mm": 30,
+    "max_tire_notes": "Optimised for 700x28c (28 mm measured), maximum 30 mm measured, slick tyres only. The Timemachine Disc took 27 mm.",
+    "travel_packing": "Moderate. The cockpit comes off with four bolts, and the seatpost has a vertical clamp that BMC says makes removal for packing simple. Hydraulic hoses run through the base bar, riser kit and head tube. The manual says to leave at least 30 mm of extra hose so the base bar can be removed for transport. Brake hoses stay connected, so the bar assembly is rotated or bagged rather than detached. Triathlete and Slowtwitch both call the construction simple, with few parts.",
+    "frame_weight_claim_g": null,
+    "frame_weight_notes": "BMC claims the frame is 500 g lighter than the Timemachine Disc at the same stiffness. No absolute frame weight was found. The MY26 Module weighs 3,910 g (size M), including fork, cockpit, seatpost, FuelTank, storage and light.",
+    "other": "T47x68 threaded BB (the Timemachine used pressed PF86). 1x or 2x drivetrains, electronic shifting only. Structural system weight limit 110 kg. ASTM Level 1.",
+    "sources": [
+      "https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-speedmachine-01-four-white-black-series-gen-1-owners-manual-v1-en.pdf",
+      "https://road.cc/content/feature/bmcs-speedmachine-fastest-tt-bike-world-303643",
+      "https://bikeradar.com/news/2024-bmc-speedmachine",
+      "https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-new-speedmachine-01-module-carbon-dust-gold-specifications.pdf",
+      "https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-new-speedmachine-01-three-carbon-neon-red-specifications.pdf"
+    ]
+  },
+
+  "manufacturer_claims": [
+    {"claim": "BMC calls it the 'fastest time trial and triathlon bike in the world'.", "conditions": "BMC published no speed, yaw range, rider/dummy setup or competitor comparison. BikeRadar and Slowtwitch both note that no comparative data backs the claim.", "source": "https://bikeradar.com/news/2024-bmc-speedmachine"},
+    {"claim": "Lower drag than the Timemachine (Disc) across yaw angles, and a 'smoother', more stable drag curve.", "conditions": "Shown as a BMC chart with no drag numbers. The DNA brochure labels the test 'bike only with drinking bottle' (no rider). Speed and venue are not stated; BMC says CFD and wind-tunnel validation were done with Red Bull Advanced Technologies.", "source": "https://revolutionbikeshop.com/content/product_files_2026/2027-bmc-speedmachine-01-one-carbon-sundowner-series-gen-1-dna-final-en.pdf"},
+    {"claim": "The SharkFin fork-crown spoiler guides dirty air away from the down tube, reducing drag. BMC also says the separated airflow adds downforce that improves handling.", "conditions": "Qualitative only; no numbers given.", "source": "https://road.cc/content/feature/bmcs-speedmachine-fastest-tt-bike-world-303643"},
+    {"claim": "Frame is 500 g lighter than the Timemachine Disc with the same stiffness.", "conditions": "Brand claim; no absolute weights published.", "source": "https://revolutionbikeshop.com/content/product_files_2026/2027-bmc-speedmachine-01-one-carbon-sundowner-series-gen-1-dna-final-en.pdf"},
+    {"claim": "A 'revolutionary' steering geometry gives road-bike-like confidence in the aero extensions. BMC also says the geometry is longer, taller and slacker than the Timemachine's.", "conditions": "Head angle, rake and trail are not published, so the claim cannot be checked.", "source": "https://bikeradar.com/news/2024-bmc-speedmachine"},
+    {"claim": "Aero-optimised for speeds closer to 45 km/h.", "conditions": "Reported by BikeRadar in its Feb 2026 Timemachine MPC launch article, contrasting the two bikes. The wording is BikeRadar's characterisation of BMC's design target.", "source": "https://www.bikeradar.com/news/2026-bmc-timemachine"}
+  ],
+
+  "independent_aero_tests": [],
+
+  "reviews": [
+    {"outlet": "Triathlete", "date": "2024-03-26", "url": "https://www.triathlete.com/gear/bike/we-ride-review-the-bmc-speedmachine-01-ltd/",
+     "verdict": "Chris Foster rode the 01 LTD and found it suits short-course racing and pro-style time trials better than Ironman-distance racing: close, but not quite there for the price. Triathlete's later buyer's guide repeats that it is best for short-course or hilly, technical 70.3s. (The full text was paywalled for this fetch; summary from search excerpts.)",
+     "pros": ["Light for a bike with integrated hydration: size M weighed 20 lb 2 oz (about 9.1 kg) with storage fitted", "Simple construction makes assembly and disassembly easy", "Large 1.2 L hydration capacity", "Sharp, precise cornering"],
+     "cons": ["Took a long time to learn to track straight, especially in crosswinds, on descents and on rough roads", "Fairly harsh over road chatter at all frequencies", "Hydration bottle lid is loose and there is no anti-slosh feature; refilling is awkward", "Very expensive (about $17,000 as tested)"]},
+    {"outlet": "Slowtwitch", "date": "2023-09-05", "url": "https://www.slowtwitch.com/cycling/bmcs-new-speedmachine/",
+     "verdict": "Launch analysis by Dan Empfield (Slowman), not a ride test. He likes the handling-first brief, the 80 deg seat angle, the clearance for 28 mm tyres and the simplicity. He criticises how little geometry BMC disclosed, and says the yaw chart does not support BMC's stronger claims.",
+     "pros": ["Handling is prioritised in the design", "80 deg seat angle on S/M", "Optimised for 28 mm tyres with 30 mm clearance", "Simple design with few parts; easy to take apart for travel and service", "Yaw chart shows an improvement over the Timemachine"],
+     "cons": ["Head angle, rake and trail are not published even though steering geometry is central to the marketing; he estimates about 75 deg from photos", "Launch chart had no frame stack/reach and no per-step pad table", "391 mm fork is unusually long for a tri bike", "Short seatpost slider and narrow clamp channel may limit setback for ISM-style saddles", "Round stock extensions; PD 43ASC shaped extensions are not included at these prices", "Marketing claims go beyond what the yaw chart shows"]},
+    {"outlet": "BikeRadar", "date": "2023-09-05", "url": "https://bikeradar.com/news/2024-bmc-speedmachine",
+     "verdict": "Launch news (Jack Evans), not a ride review. It describes the integration and packing features, and states that BMC offered no head-to-head data for its 'world's fastest' claim.",
+     "pros": ["Four-bolt cockpit removal and a vertical-clamp seatpost make travel easier", "Integrated hydration plus a UCI-legal 400 ml bottle option, a rear storage box with light, and top-tube mounts", "Tyre clearance up to 30 mm"],
+     "cons": ["'World's fastest' claim not backed by comparisons with competitors' bikes", "Drag graph is press material", "Handling praise comes from BMC and its riders, not independent testing", "Head angle and trail not given"]},
+    {"outlet": "road.cc", "date": "2023-09-05", "url": "https://road.cc/content/feature/bmcs-speedmachine-fastest-tt-bike-world-303643",
+     "verdict": "Launch feature (Mat Brett) that mostly relays BMC's claims. It notes the head angle, rake and trail are not disclosed, and that no figures support the 'fastest' claim.",
+     "pros": ["Threaded T47 bottom bracket replaces PF86", "Rear storage with integrated light; 1.2 L internal-tube hydration"],
+     "cons": ["Steering geometry numbers withheld", "No aero figures published"]}
+  ],
+
+  "review_consensus": {
+    "pros": [
+      "Simple construction with few parts that is easy to take apart, which helps travel and maintenance (Triathlete, Slowtwitch; BikeRadar relays BMC's four-bolt cockpit claim)",
+      "Large integrated hydration (1.2 L), though Triathlete criticised the lid and the lack of anti-slosh (Triathlete, Slowtwitch, BikeRadar)"
+    ],
+    "cons": [
+      "BMC's 'world's fastest' and stability claims are not backed by published comparative data (BikeRadar, Slowtwitch, road.cc)",
+      "Head angle, rake and trail are not disclosed despite being the centre of the handling story (Slowtwitch, BikeRadar, road.cc)"
+    ],
+    "disputed": "Handling. Slowtwitch (launch analysis, no ride) and BMC present it as the bike's strength. Triathlete's ride test found it nervous in crosswinds, on descents and on rough roads, and better suited to short-course racing. Only Triathlete published an independent ride test, so there is no consensus either way."
+  },
+
+  "owner_feedback": [
+    {"source": "https://forum.slowtwitch.com/t/bmc-speedmachine/825982?page=5", "point": "In post #84 (rademoraes, 5 Aug 2026) an owner reports recurring front-end play, from the headset, fork or both. He says adjustments do not hold and the play has worn the carbon base bar. He asks how BMC resolved it; no reply appeared.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/bmc-speedmachine/825982?page=5", "point": "In post #83 (cyclenutnz, Sept 2023) a forum member explains Di2 wiring: wires run inside through the A3 risers and base bar and out the back of the stem into the frame. This is a reply, not a first-hand ownership report.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/bmc-speedmachine/825982?page=3", "point": "Forum members (not confirmed owners) prefer the refillable FuelTank bottle to a bladder because it is easier to top up mid-ride. One (marcoviappiani, #53) speculates that the low mounting helps handling.", "kind": "anecdote"}
+  ],
+
+  "used_market": {
+    "common_generations": "There are two main generations. (1) Speedmachine Gen 1 (2023 to present, same frame across MY24/MY25/MY26/MY27): LTD, ONE, TWO, THREE, FOUR and MOD/Module. There was also a 50-unit 'Speedmachine 00 LTD' at about $23,000 with an aero sensor (forum reports, unverified). (2) Timemachine 01 / Timemachine 01 Disc (TM01), the predecessor tri/TT bike. Per BMC's comparison table it came in S, M-S, M-L and L for riders <170, 172-180, 178-188 and 186-196 cm. Its flat-cockpit pad stack was 535-610, 555-630, 555-630 and 595-670, and pad reach 388-474, 381-467, 422-508 and 438-524. It has a 71.5-80.8 deg STA range, a 374 mm fork, PF86 BB, 25 mm-optimised tyres (27 mm max), and came in rim-brake and disc versions.",
+    "watch_outs": "Most fit-critical parts are proprietary: the base bar/stem, Low base bar, AS7 seatposts (forward and rearward), headset sleeve with rotation stop, FuelTank parts, Rear Storage, dropouts and front brake adapter. Check that the BMC part numbers are still available. The steerer is pre-cut and fixed. Seatposts may have been cut; minimum insertion is 70 mm. Confirm which base bar (Flat or Low) and which riser kit come with the bike, because they set the pad range. Check whether the bike has the stock forward post or the optional rearward TT post. Watch for front-end play or base-bar wear (one owner report, Aug 2026). The system weight limit is 110 kg. 2024 bikes have 165/170/172.5 cranks; MY27 bikes have 160/165/170. No recall was found.",
+    "sources": [
+      "https://revolutionbikeshop.com/content/product_files_2026/2027-bmc-speedmachine-01-one-carbon-sundowner-series-gen-1-dna-final-en.pdf",
+      "https://revolutionbikeshop.com/content/product_files_2026/2026-bmc-speedmachine-01-four-white-black-series-gen-1-owners-manual-v1-en.pdf",
+      "https://forum.slowtwitch.com/t/bmc-speedmachine/825982?page=3",
+      "https://forum.slowtwitch.com/t/bmc-speedmachine/825982?page=5"
+    ]
+  },
+
+  "discrepancies": [
+    "Pad ranges differ between sources. The product-page geometry and DNA brochure give pad stack S 558-651, M 588-681, L 628-721 and pad reach S 348-466, M 368-486, L 395-548. The Sizing Guide V2 (Oct 2024) gives flat-bar pad stack S 558-650, M 586-678, L 628-720 and pad reach S 348-467, M 368-487, L 395-514. For L, 548/549 is only reachable with the Low base bar. The differences are 1-3 mm except the L reach maximum.",
+    "The Sizing Guide summary says its ranges do not include tilt, but its minimum pad stacks only occur at 15 deg tilt. At 0 deg tilt the lowest pad on each base bar is about 27 mm higher: S flat 585, not 558.",
+    "L saddle height is 761-891 in the Sizing Guide and 760-881 on the product geometry pages.",
+    "L fork length is 392 in the Sizing Guide and 391 in the MY27 geometry PDF.",
+    "BMC publishes no frame stack, frame reach, head angle or trail. Slowtwitch estimated the head angle at about 75 deg from a profile photo (unverified). BMC calls the geometry 'slacker' than the Timemachine; Slowtwitch doubted that. No fitter report of published Speedmachine stack being off was found."
+  ],
+
+  "gaps": [
+    "Frame stack and frame reach (mm) are not published by BMC or found on BikeInsights/GeometryGeeks. Only pad stack/reach exist.",
+    "Head tube angle, fork rake/offset and trail are not published; Slowtwitch reports BMC declined to give them.",
+    "Seat tube angle range: BMC gives one nominal STA (80/80/82.4). The effective range from the 0-50 mm seatpost offsets is not published in degrees, so seat_tube_angle_range repeats the nominal value.",
+    "Minimum rider height for S and maximum for L are not given (BMC lists <174 and >180 cm).",
+    "Absolute frame weight is not published; only the -500 g vs Timemachine claim and the 3,910 g module weight exist.",
+    "UCI approved-list entry for the Speedmachine was not verified on the UCI list itself.",
+    "BMC regional product pages returned HTTP 429 to every direct fetch. Several MSRPs (MY27 TWO $11,199; MY26 ONE/TWO/THREE USD; CAD and EUR figures) come from search-engine snippets of BMC pages or from retailers, not from a direct BMC page read. Prices for MY27 TWO/THREE in CAD/EUR were not found.",
+    "MY27 ONE USD MSRP ($12,399) is from retailer RA Cycles. BMC AU shows 10,999 labelled USD, which looks like a currency mix-up with the EUR price.",
+    "Whether the 01 LTD and the 00 LTD are officially discontinued was not confirmed by BMC; they are inferred from their absence in MY26/MY27 listings.",
+    "Independent ride reviews are scarce. Only Triathlete (Mar 2024) published a ride test. BikeRadar, road.cc, 220 Triathlon and Cycling Weekly coverage is launch news; the 220 Triathlon page returned 403 and Cycling Weekly's was truncated. No DC Rainmaker or Escape Collective review was found.",
+    "No Slowtwitch 'Official FIT ASSISTANCE' thread for the Speedmachine was found; the general 'BMC Speedmachine' thread (84 posts) has almost no owner fit reports.",
+    "No measured (fitter) check of published pad stack/reach vs the real bike was found."
+  ]
+}

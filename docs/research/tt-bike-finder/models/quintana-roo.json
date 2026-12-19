@@ -1,0 +1,351 @@
+{
+  "slug": "quintana-roo",
+  "family": "Quintana Roo V-PRi / V-PR / X-PR (2026 tri line-up)",
+  "brand_url": "https://quintanarootri.com/collections/all-bikes",
+  "generation": {
+    "launched": 2024,
+    "current_in_2026": true,
+    "launch_note": "2026 line-up on quintanarootri.com (snapshots 2026-03-07, 2026-04-23, 2026-06-08): V-PRi (flagship, launched 2024-01-25), Studio NEXT V-PRi (lighter lay-up, product published 2026-02-19), IRONMAN V-PRi (paint edition), V-PR (2021 frame, still sold), X-PR (cheaper lay-up of the V-PR mould, 2022), IRONMAN X-PR, plus the drop-bar Service Course Tri (new for 2026, US$2,999 start; not a tri-bar bike and not covered here). V-PRi added XS and XL sizes in Feb 2026 (5 sizes XS-XL). PRseries (PRsix/PRsix2/PRfive/PRfour) is discontinued and no longer in the bike menu.",
+    "previous_gen_note": "Used market: V-PR (launched 2021, 6 sizes 48-58.5), X-PR (2022, same mould as V-PR, cheaper carbon, a few hundred grams heavier), PRsix / PRsix2 (rim and disc), PRfive / PRfour (same geometry per QR's fitter). QR states the V-PR was 'designed from the ground up to replace' the PRseries.",
+    "sources": [
+      "http://web.archive.org/web/20260307094056/https://quintanarootri.com/collections/all-bikes",
+      "http://web.archive.org/web/20260423201811/https://quintanarootri.com/collections/all-bikes",
+      "http://web.archive.org/web/20260608170658/https://quintanarootri.com/products/v-pr",
+      "https://quintanarootri.com/products/studio-next-v-pri.json",
+      "https://endurance.biz/2026/industry-news/quintana-roo-expands-event-support-and-pro-roster-for-2026-season/",
+      "https://forum.slowtwitch.com/t/quintana-roo-v-pri/828576/45",
+      "https://slowtwitch.com/triathlon/quintana-roos-new-halo-bike-meet-the-v-pri/"
+    ]
+  },
+  "category": "tri",
+  "uci_legal_versions": "None found. QR markets the V-PRi/V-PR/X-PR as triathlon bikes; the UCI-certified QR models are the road bikes (Service Course, Service Route). Not checked against the UCI approved-frames list.",
+
+  "sizes": [
+    {
+      "size": "XS", "variant": "V-PRi (2024-, XS added 2026)",
+      "rider_height_range_cm": [150, 157],
+      "frame": {"stack": 465, "reach": 380, "head_tube_angle": 70, "seat_tube_angle_range": [77, 83],
+                "wheelbase": 962, "trail": null, "bb_drop": 73.5, "chainstay": 395,
+                "head_tube_length": 63, "top_tube_length": 470, "seat_tube_length": 470, "standover": 747,
+                "front_center": 578, "fork_offset": 48, "virtual_stack": 490, "virtual_reach": 371},
+      "pad_y_range": [585, 660], "pad_x_range": [345, 495], "pad_reference": "back_of_pad",
+      "pad_ranges_by_cockpit": {
+        "pd_wing_ultimate_s_52asc": {"pad_y": [585, 660], "pad_x_back": [345, 495], "pad_x_center": [405, 535], "note": "0-75 mm spacers in 5 mm steps; add 5 mm stack if the bridge is used", "source": "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi_Profile_Wing_Ultimate_S_with_Ergo_Fit_Coordinates_52_ASC.pdf"},
+        "qr_iic_fasttt_0_15deg": {"pad_y": [572, 662], "pad_x_back": [324, 480], "pad_x_center": [404, 560], "note": "IIC riser 30-120 mm", "source": "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi_QR_with_FastTT_Extensions_Fit_Coordinates_-_15_deg_pedestal_angle.pdf"}
+      },
+      "saddle_height_range": null,
+      "crank_length_mm": null,
+      "source": "http://web.archive.org/web/20260608170539/https://quintanarootri.com/products/v-pri"
+    },
+    {
+      "size": "S", "variant": "V-PRi (2024-)",
+      "rider_height_range_cm": [155, 168],
+      "frame": {"stack": 475, "reach": 395, "head_tube_angle": 72, "seat_tube_angle_range": [77, 83],
+                "wheelbase": 964, "trail": null, "bb_drop": 73.5, "chainstay": 395,
+                "head_tube_length": 65, "top_tube_length": 487, "seat_tube_length": 505, "standover": 763,
+                "front_center": 581, "fork_offset": 48, "virtual_stack": 500, "virtual_reach": 387},
+      "pad_y_range": [595, 670], "pad_x_range": [360, 510], "pad_reference": "back_of_pad",
+      "pad_ranges_by_cockpit": {
+        "pd_wing_ultimate_s_52asc": {"pad_y": [595, 670], "pad_x_back": [360, 510], "pad_x_center": [420, 550], "source": "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi_Profile_Wing_Ultimate_S_with_Ergo_Fit_Coordinates_52_ASC.pdf"},
+        "qr_iic_fasttt_0_15deg": {"pad_y": [582, 672], "pad_x_back": [339, 495], "source": "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi_QR_with_FastTT_Extensions_Fit_Coordinates_-_15_deg_pedestal_angle.pdf"},
+        "qr_iic_vision_tfe_pro": {"pad_y": [555, 650], "pad_x_back": [378, 483], "note": "pedestal 30-125 mm", "source": "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi_Fit_Chart_-_Vision_TFE_PRO.pdf"},
+        "qr_iic_vision_tfa_pro_2024_chart": {"pad_y": [553, 623], "pad_x_back": [407, 482], "pad_x_middle": [462, 537], "note": "older 2024 chart, spacer 0-70 mm", "source": "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi_Vision_TFA_with_Pro_extension_-_all_sizes.pdf?v=1723839197"}
+      },
+      "saddle_height_range": null,
+      "crank_length_mm": 165,
+      "source": "http://web.archive.org/web/20260608170539/https://quintanarootri.com/products/v-pri"
+    },
+    {
+      "size": "M", "variant": "V-PRi (2024-)",
+      "rider_height_range_cm": [165, 178],
+      "frame": {"stack": 495, "reach": 420, "head_tube_angle": 72, "seat_tube_angle_range": [77, 83],
+                "wheelbase": 994, "trail": null, "bb_drop": 73.5, "chainstay": 395,
+                "head_tube_length": 83, "top_tube_length": 515, "seat_tube_length": 540, "standover": 791,
+                "front_center": 610, "fork_offset": 48, "virtual_stack": 520, "virtual_reach": 410},
+      "pad_y_range": [615, 690], "pad_x_range": [385, 535], "pad_reference": "back_of_pad",
+      "pad_ranges_by_cockpit": {
+        "pd_wing_ultimate_s_52asc": {"pad_y": [615, 690], "pad_x_back": [385, 535], "pad_x_center": [445, 575], "source": "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi_Profile_Wing_Ultimate_S_with_Ergo_Fit_Coordinates_52_ASC.pdf"},
+        "qr_iic_fasttt_0_15deg": {"pad_y": [602, 692], "pad_x_back": [364, 520], "source": "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi_QR_with_FastTT_Extensions_Fit_Coordinates_-_15_deg_pedestal_angle.pdf"},
+        "qr_iic_vision_tfe_pro": {"pad_y": [575, 670], "pad_x_back": null, "source": "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi_Fit_Chart_-_Vision_TFE_PRO.pdf"},
+        "qr_iic_vision_tfa_pro_2024_chart": {"pad_y": [573, 643], "pad_x_back": [432, 507], "pad_x_middle": [487, 562], "source": "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi_Vision_TFA_with_Pro_extension_-_all_sizes.pdf?v=1723839197"}
+      },
+      "saddle_height_range": null,
+      "crank_length_mm": 165,
+      "source": "http://web.archive.org/web/20260608170539/https://quintanarootri.com/products/v-pri"
+    },
+    {
+      "size": "L", "variant": "V-PRi (2024-)",
+      "rider_height_range_cm": [175, 188],
+      "frame": {"stack": 535, "reach": 443, "head_tube_angle": 72, "seat_tube_angle_range": [77, 83],
+                "wheelbase": 1031, "trail": null, "bb_drop": 73.5, "chainstay": 395,
+                "head_tube_length": 126, "top_tube_length": 550, "seat_tube_length": 585, "standover": 833,
+                "front_center": 648, "fork_offset": 48, "virtual_stack": 560, "virtual_reach": 435},
+      "pad_y_range": [655, 730], "pad_x_range": [408, 558], "pad_reference": "back_of_pad",
+      "pad_ranges_by_cockpit": {
+        "pd_wing_ultimate_s_52asc": {"pad_y": [655, 730], "pad_x_back": [408, 558], "pad_x_center": [468, 598], "source": "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi_Profile_Wing_Ultimate_S_with_Ergo_Fit_Coordinates_52_ASC.pdf"},
+        "qr_iic_fasttt_0_15deg": {"pad_y": [642, 732], "pad_x_back": [387, 543], "source": "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi_QR_with_FastTT_Extensions_Fit_Coordinates_-_15_deg_pedestal_angle.pdf"},
+        "qr_iic_vision_tfe_pro": {"pad_y": [615, 710], "pad_x_back": null, "source": "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi_Fit_Chart_-_Vision_TFE_PRO.pdf"},
+        "qr_iic_vision_tfa_pro_2024_chart": {"pad_y": [613, 683], "pad_x_back": [455, 530], "pad_x_middle": [510, 585], "source": "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi_Vision_TFA_with_Pro_extension_-_all_sizes.pdf?v=1723839197"}
+      },
+      "saddle_height_range": null,
+      "crank_length_mm": 170,
+      "source": "http://web.archive.org/web/20260608170539/https://quintanarootri.com/products/v-pri"
+    },
+    {
+      "size": "XL", "variant": "V-PRi (XL added 2026)",
+      "rider_height_range_cm": [185, 198],
+      "frame": {"stack": 555, "reach": 485, "head_tube_angle": 72, "seat_tube_angle_range": [77, 83],
+                "wheelbase": 1080, "trail": null, "bb_drop": 73.5, "chainstay": 395,
+                "head_tube_length": 150, "top_tube_length": 595, "seat_tube_length": 590, "standover": 859,
+                "front_center": 695, "fork_offset": 48, "virtual_stack": 600, "virtual_reach": 470},
+      "pad_y_range": [675, 750], "pad_x_range": [450, 600], "pad_reference": "back_of_pad",
+      "pad_ranges_by_cockpit": {
+        "pd_wing_ultimate_s_52asc": {"pad_y": [675, 750], "pad_x_back": [450, 600], "pad_x_center": [510, 640], "source": "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi_Profile_Wing_Ultimate_S_with_Ergo_Fit_Coordinates_52_ASC.pdf"},
+        "qr_iic_fasttt_0_15deg": {"pad_y": [662, 752], "pad_x_back": [429, 585], "source": "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi_QR_with_FastTT_Extensions_Fit_Coordinates_-_15_deg_pedestal_angle.pdf"}
+      },
+      "saddle_height_range": null,
+      "crank_length_mm": null,
+      "source": "http://web.archive.org/web/20260608170539/https://quintanarootri.com/products/v-pri"
+    },
+
+    {
+      "size": "48", "variant": "V-PR / X-PR (same mould, same geometry)",
+      "rider_height_range_cm": [150, 163],
+      "frame": {"stack": 475, "reach": 382, "head_tube_angle": 72, "seat_tube_angle_range": [77, 83],
+                "wheelbase": 953, "trail": null, "bb_drop": 73.5, "chainstay": 395,
+                "head_tube_length": 58, "top_tube_length": 470, "seat_tube_length": 480, "standover": 730,
+                "front_center": 569, "fork_offset": 48},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "crank_length_mm": 165,
+      "notes": "Front-end-specific fit-coordinate PDFs exist (X-PR: QR Aero Stem or Profile Design 1/Seventeen stem with Wing 10a / 20C / Aeria Ultimate) but returned 404 when fetched; per-size pad ranges not extracted.",
+      "source": "http://web.archive.org/web/20260608170658/https://quintanarootri.com/products/v-pr"
+    },
+    {
+      "size": "50", "variant": "V-PR / X-PR",
+      "rider_height_range_cm": [160, 178],
+      "frame": {"stack": 495, "reach": 392, "head_tube_angle": 72, "seat_tube_angle_range": [77, 83],
+                "wheelbase": 967, "trail": null, "bb_drop": 73.5, "chainstay": 395,
+                "head_tube_length": 80, "top_tube_length": 490, "seat_tube_length": 500, "standover": 750,
+                "front_center": 584, "fork_offset": 48},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "crank_length_mm": 165,
+      "notes": "QR's chart prints '160cm 5'3\" - 178cm 5'8\"' for size 50: the cm and inch values disagree (5'8\" = 173 cm). Range kept as printed in cm.",
+      "source": "http://web.archive.org/web/20260608170658/https://quintanarootri.com/products/v-pr"
+    },
+    {
+      "size": "52", "variant": "V-PR / X-PR",
+      "rider_height_range_cm": [170, 178],
+      "frame": {"stack": 515, "reach": 412, "head_tube_angle": 72, "seat_tube_angle_range": [77, 83],
+                "wheelbase": 994, "trail": null, "bb_drop": 73.5, "chainstay": 395,
+                "head_tube_length": 100, "top_tube_length": 510, "seat_tube_length": 520, "standover": 770,
+                "front_center": 610, "fork_offset": 48},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "crank_length_mm": 165,
+      "source": "http://web.archive.org/web/20260608170658/https://quintanarootri.com/products/v-pr"
+    },
+    {
+      "size": "54", "variant": "V-PR / X-PR",
+      "rider_height_range_cm": [175, 185],
+      "frame": {"stack": 535, "reach": 427, "head_tube_angle": 72, "seat_tube_angle_range": [77, 83],
+                "wheelbase": 1015, "trail": null, "bb_drop": 73.5, "chainstay": 395,
+                "head_tube_length": 122, "top_tube_length": 530, "seat_tube_length": 540, "standover": 790,
+                "front_center": 631, "fork_offset": 48},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "crank_length_mm": 170,
+      "source": "http://web.archive.org/web/20260608170658/https://quintanarootri.com/products/v-pr"
+    },
+    {
+      "size": "56", "variant": "V-PR / X-PR",
+      "rider_height_range_cm": [180, 191],
+      "frame": {"stack": 555, "reach": 437, "head_tube_angle": 72, "seat_tube_angle_range": [77, 83],
+                "wheelbase": 1031, "trail": null, "bb_drop": 73.5, "chainstay": 395,
+                "head_tube_length": 143, "top_tube_length": 545, "seat_tube_length": 560, "standover": 815,
+                "front_center": 648, "fork_offset": 48},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "back_of_pad",
+      "saddle_height_range": null,
+      "crank_length_mm": 170,
+      "notes": "QR's fitter (Slowtwitch 'Official FIT ASSISTANCE', post #447, 2023-11-20): X-PR 56 max Pad Y is 697 mm with the QR Aero Stem (20 mm spacer + 40 mm pedestal) and 709 mm with the Profile Design 1/Seventeen stem at -17 deg (30 mm spacer + 40 mm pedestal); flipping that stem to +17 deg goes much higher. Pad X there is to the back of the pad.",
+      "source": "http://web.archive.org/web/20260608170658/https://quintanarootri.com/products/v-pr"
+    },
+    {
+      "size": "58.5", "variant": "V-PR / X-PR",
+      "rider_height_range_cm": [188, 201],
+      "frame": {"stack": 580, "reach": 447, "head_tube_angle": 72, "seat_tube_angle_range": [77, 83],
+                "wheelbase": 1048, "trail": null, "bb_drop": 73.5, "chainstay": 395,
+                "head_tube_length": 170, "top_tube_length": 560, "seat_tube_length": 585, "standover": 840,
+                "front_center": 665, "fork_offset": 48},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "back_of_pad",
+      "saddle_height_range": null,
+      "crank_length_mm": 172.5,
+      "notes": "QR's fitter (post #444, 2023-11-20): the lowest Pad Y on the X-PR 58.5 is 665 mm.",
+      "source": "http://web.archive.org/web/20260608170658/https://quintanarootri.com/products/v-pr"
+    }
+  ],
+
+  "fit_system": {
+    "cockpit_type": "V-PRi: integrated_proprietary (QR Intelligent Integration Cockpit, IIC) or proprietary_stem_standard_bars (Profile Design Wing Ultimate S option). V-PR / X-PR: standard 1 1/8 steerer with Profile Design 1/Seventeen stem or QR Aero Stem plus Profile Design base bars.",
+    "stack_adjust": "V-PRi IIC: 11 risers from 30 to 125 mm in 5 mm steps plus 2.5, 5 and 10 deg angle blocks (combinable up to 15 deg; the 5 mm riser and angle blocks cannot be combined). A separate FastTT chart covers 30 deg pedestal tilt. V-PRi with Wing Ultimate S: 0-75 mm spacers in 5 mm steps (+5 mm with bridge). Riser kits are included with every new V-PR and V-PRi. X-PR with QR Aero Stem: clam-shell stem spacers (half above, half below the base bar) plus aerobar pedestal; with PD 1/Seventeen: steerer spacers (up to ~30 mm) and pedestal up to 40 mm, stem flippable +/-17 deg.",
+    "reach_adjust": "V-PRi: about 150 mm of back-of-pad Pad X range per size on the Wing Ultimate chart (e.g. M 385-535), about 156 mm on the IIC/FastTT chart; pads move by bracket position (long/short) and bolt rows. X-PR/V-PR: stems of 75, 90 or 110 mm (PD 1/Seventeen; QR Aero Stem 75/90/110), pads offset in holes; V-PR stock stem 90 mm on all sizes.",
+    "seatpost": "QR.SP short aero carbon post (V-PRi, V-PR, X-PR); effective seat angle 77 or 83 deg depending on post/saddle setting per geometry tables. Saddle-height range per size not published.",
+    "fit_calculator_url": "Fit-coordinate PDFs per cockpit on the product/geometry pages (e.g. https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi_Profile_Wing_Ultimate_S_with_Ergo_Fit_Coordinates_52_ASC.pdf); Slowtwitch-hosted QR sizing page https://slowtwitch.com/?p=78373; QR 'Fit-Ready' paid service sets the bike to supplied coordinates.",
+    "aftermarket_compat": "V-PRi IIC: QR says it is designed only for factory extensions from Profile Design, Vision, Zipp or FastTT; Vision Metron TFE EVO and FastTT 2.0 only fit the IIC. An owner fitted TriRig extensions on the IIC plate (anecdote; a builder questioned the bolt support). V-PR/X-PR: standard steerer and Profile Design bars, so most aftermarket stems/bars fit; QR's BTA system works with Vision TFA, TFE Pro and other bridged bar systems.",
+    "notes": "QR sizes by frame stack (V-PR/X-PR size number = stack in cm), which confuses buyers used to seat-tube sizing (fitter Ian Peace, posts #185, #457). The V-PRi launched with only S/M/L (Triathlete flagged this as a con); XS/XL were added in Feb 2026. Launch-thread readers noted max back-of-pad reach of 566 mm on L with standard pads (2024 chart). QR's fit thread puts the convention as Pad X = BB to back of pad, Pad Y = BB to top of pad.",
+    "sources": [
+      "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi_Angle_Block_Options.pdf",
+      "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi-Cockpit-Tech-Doc-print.pdf",
+      "http://web.archive.org/web/20260608170539/https://quintanarootri.com/products/v-pri",
+      "http://web.archive.org/web/20260608170658/https://quintanarootri.com/products/v-pr",
+      "http://web.archive.org/web/20260307093123/https://quintanarootri.com/pages/x-pr-geometry",
+      "https://forum.slowtwitch.com/t/official-fit-assistance-for-quintana-roo-tri-bikes/781575",
+      "https://forum.slowtwitch.com/t/canyon-cf-slx-8-vs-qr-v-pri/1282030",
+      "https://forum.slowtwitch.com/t/quintana-roo-v-pri/828576"
+    ]
+  },
+
+  "builds": [
+    {"name": "V-PRi Shimano Ultegra Di2", "msrp_usd": 9499, "msrp_other": {"CAD": null, "EUR": 10297},
+     "price_note": "Lowest V-PRi starting price: US$9,499 regular / $9,309 sale (US store, 2026-03-07); EUR 10,297 regular / 10,091 sale (DE store, 2026-04-23). A search-indexed QR page later showed 'starts at $9,995, MSRP $10,199'. Launch price in Jan 2024 was US$13,699 (Dura-Ace / Red only). Build prices are configured in JavaScript and were not readable per build.",
+     "groupset": "Ultegra Di2 R8150 12s, Dura-Ace 9160 TT shifters, Dura-Ace 9180 hydraulic brakes, 52/36, 11-30",
+     "wheels": "Choice: DT Swiss ARC 1600 Dicut, HED Vanquish Pro V62/V84, DT Swiss ARC 1100 62/80 or 62/Disc, Zipp NSW 454/Super-9 or 454/858",
+     "crank_length_by_size": "S 165, M 165, L 170 (XS/XL not listed)", "claimed_weight_g": null,
+     "power_meter": true, "power_meter_note": "4iiii Precision 3+ single-sided",
+     "source": "http://web.archive.org/web/20260608170539/https://quintanarootri.com/products/v-pri"},
+    {"name": "V-PRi Shimano Dura-Ace Di2", "msrp_usd": null, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "Dura-Ace Di2 R9250 12s, 52-36, 11-30, Dura-Ace 9180 brakes",
+     "wheels": "Same wheel menu as above", "crank_length_by_size": "S 165, M 165, L 170", "claimed_weight_g": null,
+     "power_meter": true, "power_meter_note": "4iiii Precision 3+ Pro dual-sided",
+     "source": "http://web.archive.org/web/20260608170539/https://quintanarootri.com/products/v-pri"},
+    {"name": "V-PRi SRAM Force AXS E1 (1x)", "msrp_usd": null, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "SRAM Force AXS E1 12s 1x, 48T (spec text says 48/35), 10-33, wireless blips",
+     "wheels": "Same wheel menu as above", "crank_length_by_size": "S 165, M 165, L 170", "claimed_weight_g": null,
+     "power_meter": true, "source": "http://web.archive.org/web/20260608170539/https://quintanarootri.com/products/v-pri"},
+    {"name": "V-PRi SRAM RED AXS E1 (1x)", "msrp_usd": null, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "SRAM RED AXS E1 12s, 48T, 10-33",
+     "wheels": "Same wheel menu as above", "crank_length_by_size": "S 165, M 165, L 170", "claimed_weight_g": null,
+     "power_meter": true, "power_meter_note": "Quarq RED AXS",
+     "source": "http://web.archive.org/web/20260608170539/https://quintanarootri.com/products/v-pri"},
+    {"name": "Studio NEXT V-PRi", "msrp_usd": null, "msrp_other": {"CAD": null, "EUR": 11745},
+     "price_note": "EUR 11,745 regular / 11,510 sale (DE store, 2026-04-23). US price on the snapshot was a placeholder and not usable.",
+     "groupset": "Configurable; CeramicSpeed BB, OSPW and hub bearings standard; lighter lay-up", "wheels": "Configurable",
+     "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": true,
+     "source": "https://quintanarootri.com/products/studio-next-v-pri.json"},
+    {"name": "IRONMAN V-PRi", "msrp_usd": null, "msrp_other": {"CAD": null, "EUR": 10883},
+     "price_note": "EUR 10,883 (DE store, 2026-04-23); a search snippet of the US store gave 'from $10,999'.",
+     "groupset": "Configurable", "wheels": "Configurable", "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": true,
+     "source": "http://web.archive.org/web/20260423201811/https://quintanarootri.com/collections/all-bikes"},
+    {"name": "V-PRi frameset", "msrp_usd": 5495, "msrp_other": {"CAD": null, "EUR": null},
+     "price_note": "Search-indexed QR page: $5,385 sale, $5,495 MSRP (date not shown).",
+     "groupset": null, "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": false,
+     "source": "https://quintanarootri.com/products/prsix"},
+    {"name": "V-PR (Ultegra Di2 / Dura-Ace Di2 / SRAM Force AXS E1 2x)", "msrp_usd": 7599, "msrp_other": {"CAD": null, "EUR": 8403},
+     "price_note": "Search-indexed US store listing: 'Starting at $6,839, $7,599 MSRP' (undated). EUR 8,403 regular / 7,562 sale (DE store, 2026-04-23). 2021 launch: US$8,840 complete, $5,340 frameset.",
+     "groupset": "Ultegra Di2 8150 (DA 9160 TT shifters, DA 9180 brakes) or Dura-Ace Di2 9250 or SRAM Force AXS E1 2x 48/35",
+     "wheels": "Choice: Shimano RS171, HED Ardennes RA Performance, DT Swiss ARC 1600, HED Vanquish V62 or Pro V62/V84, Zipp 454 NSW",
+     "crank_length_by_size": "48-52: 165, 54-56: 170, 58.5: 172.5", "claimed_weight_g": null,
+     "power_meter": false, "power_meter_note": "No power meter in the listed V-PR crank specs",
+     "source": "http://web.archive.org/web/20260608170658/https://quintanarootri.com/products/v-pr"},
+    {"name": "X-PR (complete, configurable)", "msrp_usd": 4599, "msrp_other": {"CAD": null, "EUR": 4934},
+     "price_note": "Conflicting QR figures (search-indexed, undated): collection page $4,599; product page $3,989 sale vs $4,199 MSRP; a promo page 'starting at $4,399 MSRP'. EUR 4,934 regular / 4,440 sale (DE store, 2026-04-23). IRONMAN X-PR: EUR 5,286; US 'from $4,999'. Triathlete's 2022 review price for the base mechanical Ultegra build: $4,900.",
+     "groupset": "Not read per build in 2026 (QR's fitter said in 2023 that QR builds the X-PR and V-PR with Di2 only going forward)",
+     "wheels": null, "crank_length_by_size": "Same as V-PR: 48-52 165, 54-56 170, 58.5 172.5 (V-PR table; X-PR not verified separately)",
+     "claimed_weight_g": null, "power_meter": false,
+     "front_end_options": "QR Aero Stem + PD Wing 10a/Sonic 35a; QR Aero Stem + PD Aeria Ultimate/Ergo 35c; PD 1/Seventeen stem + Wing 10a/Sonic 35a; PD 1/Seventeen + Wing 20C+",
+     "source": "http://web.archive.org/web/20260307093123/https://quintanarootri.com/pages/x-pr-geometry"},
+    {"name": "X-PR frameset", "msrp_usd": 3499, "msrp_other": {"CAD": null, "EUR": null},
+     "price_note": "Search-indexed QR collection page (undated).",
+     "groupset": null, "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": false,
+     "source": "https://quintanarootri.com/collections/x-pr"}
+  ],
+
+  "features": {
+    "integrated_hydration": "V-PRi: FuelBay frame-integrated bottle (solid reservoir, not a bladder) at the head/top-tube junction, refillable on the fly, 22 oz in S and 25.5 oz in M/L; QR's FuelBay product page says it does not fit other QR models or sizes 48/50. V-PR/X-PR: no in-frame hydration; BTA options (Profile Design Aeria, QR BTA system with Arundel Mandible cages).",
+    "integrated_storage": "V-PRi: FuelBay top-tube nutrition bay (about six gels). V-PR: aero top-tube storage plus removable QBox; X-PR: top-tube nutrition box with zipper plus QBox.",
+    "brakes": "disc (hydraulic; early X-PR base builds were mechanical disc)",
+    "max_tire_mm": null,
+    "max_tire_note": "Not published. An owner reports QR told him 30 mm for the V-PRi (forum, 2026-02); a V-PR owner says the frame takes 28 mm. Stock tire 28 mm.",
+    "travel_packing": "V-PRi monopost/extensions detach easily (Triathlete); an L owner removes the aero bar by two bolts and one Di2 plug while the base bar stays on (forum). Triathlete found V-PRi unboxing harder than earlier QR bikes. V-PR: bars come off if brake lines have slack (owner).",
+    "frame_weight_claim_g": null,
+    "weight_notes": "Triathlete measured the V-PRi at 20 lb 12 oz (about 9.4 kg) loaded with hydration and nutrition, about 10 oz lighter than a V-PR. Slowtwitch: lightest config (stealth paint, Red 1x, Zipp) a little over 19 lb. A QR Europe rep quoted 8.77 kg for an M with Dura-Ace and DT Swiss (forum, anecdote). Triathlete X-PR base build (2022): 21 lb 8 oz.",
+    "other": "UDH rear hanger, T47 BB, 12x142 rear thru-axle (M12x1.5), QR lifetime warranty, 30-day ride-and-return policy mentioned by a fitter (2022).",
+    "sources": [
+      "https://quintanarootri.com/products/v-pri.json",
+      "https://quintanarootri.com/products/x-pr.json",
+      "https://www.triathlete.com/gear/bike/quintana-roo-v-pri-review/",
+      "https://slowtwitch.com/triathlon/quintana-roos-new-halo-bike-meet-the-v-pri/",
+      "https://forum.slowtwitch.com/t/quintana-roo-v-pri/828576/47",
+      "https://forum.slowtwitch.com/t/new-bike-vpri-vs-new-canyon-speedmax/1300027/10",
+      "https://forum.slowtwitch.com/t/experience-with-quintana-roo-vpr/818851",
+      "https://quintanarootri.com/products/fuelbay%e2%84%a2-v-pri"
+    ]
+  },
+
+  "manufacturer_claims": [
+    {"claim": "V-PRi saves an average of 6.2 W vs the V-PR", "conditions": "QR wind tunnel, 24 mph, yaw sweep -15 to +15 deg; rider/mannequin and accessory setup not stated (forum users asked and got no answer)", "source": "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/V-PRi_vs_V-PR_Charted_Data.pdf"},
+    {"claim": "V-PR with all accessories is 13.1 W faster than a Cervelo P5 with a BTA bottle; 15.3 W faster with only a base bar vs a P5 with no hydration", "conditions": "QR chart, 'aero watts @ 30 mph rider + wind speed', yaw -15 to +15 deg; rider/dummy not stated; QR-run test", "source": "https://cdn.shopify.com/s/files/1/0006/1649/7267/files/QR_V-PR_vs_Cervelo_P5_1_1.pdf"},
+    {"claim": "X-PR has the same aerodynamics as the V-PR (same mould), a few hundred grams heavier", "conditions": "Qualitative QR statement", "source": "http://web.archive.org/web/20260608170658/https://quintanarootri.com/products/v-pr"},
+    {"claim": "V-PRi prototype / ultralight version about 350 g lighter than the regular frame", "conditions": "Reported for a pro bike at the 2025 IRONMAN World Championship; productised as Studio NEXT V-PRi in 2026", "source": "https://www.slowtwitch.com/triathlon/quintana-roo-v-pri-prototype-kristian-hogenhaugs-secret-weapon-at-the-ironman-world-championship/"}
+  ],
+
+  "independent_aero_tests": [],
+
+  "reviews": [
+    {"outlet": "Triathlete", "date": "2024-05", "url": "https://www.triathlete.com/gear/bike/quintana-roo-v-pri-review/",
+     "verdict": "Five stars; one of the best all-round tri-specific bikes, but expensive. Chris Foster, high-end build, $13,700 as tested.",
+     "pros": ["Well executed hydration and nutrition integration", "Very stable in the aerobars", "Clean front end, detachable monopost", "Smooth ride"],
+     "cons": ["Only a high-end build at launch, so very expensive", "Only three sizes at launch (since expanded to five)", "Harder to unbox than earlier QR bikes"]},
+    {"outlet": "Slowtwitch", "date": "2024-01-25", "url": "https://slowtwitch.com/triathlon/quintana-roos-new-halo-bike-meet-the-v-pri/",
+     "verdict": "Launch first look (not a ride review), Ryan Heisler: a halo bike at top-of-market price; Fit-Ready upgrade considered worth it.",
+     "pros": ["Integrated FuelBay hydration and gel storage", "Wide IIC stack range (30-120 mm, 5 mm steps)", "Reach close to equivalent V-PR sizes"],
+     "cons": ["Top-of-market pricing; a Dura-Ace V-PR with power and similar wheels came within about $1,000", "Only S/M/L at launch"]},
+    {"outlet": "Triathlete", "date": "2022-07-27", "url": "https://www.triathlete.com/gear/bike/quintana-roos-latest-midrange-revision-the-x-pr-reviewed/",
+     "verdict": "X-PR: five stars for long-course racers on fit and customisation; reviewer felt it should cost nearer $4,000.",
+     "pros": ["Six sizes and many component options", "Comfortable, predictable handling", "Good customer service and delivery options"],
+     "cons": ["No built-in hydration", "Price still high for direct-to-consumer", "Few concrete advantages over similar-priced bikes"]}
+  ],
+  "review_consensus": {
+    "pros": [],
+    "cons": ["V-PRi launch price was very high (Triathlete review and Slowtwitch launch piece). Note: 2026 starting price fell to about US$9,500-10,200 with an Ultegra Di2 build."]
+  },
+  "owner_feedback": [
+    {"source": "https://forum.slowtwitch.com/t/new-bike-vpri-vs-new-canyon-speedmax/1300027/7", "point": "PRsix2-to-V-PRi owner likes ride and travel, recommends FastTT bars; FuelBay lid can pop open on rough roads when full and the straw magnet lets go, fixed with tape.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/new-bike-vpri-vs-new-canyon-speedmax/1300027/2", "point": "Buyer cancelled a 2026 V-PRi order after weeks of slow responses from QR, then QR offered to finish it within a week.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/canyon-cf-slx-8-vs-qr-v-pri/1282030/21", "point": "Owners prefer QR's solid FuelBay bottle to bladder systems on other brands.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/canyon-cf-slx-8-vs-qr-v-pri/1282030/13", "point": "Fit comparison: about 531 mm max Pad X on a V-PRi vs about 484 mm on a Canyon Speedmax L (gen 5) with stock parts.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/quintana-roo-v-pri/828576/39", "point": "58-year-old 6'1\" rider on an L with 90 mm riser: fits, standover close, only about 4.5 in of seatpost showing; ride better than his previous Felt IA.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/quintana-roo-v-pri/828576/24", "point": "V-PRi fork is not backward compatible with the V-PR (QR told an owner).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/experience-with-quintana-roo-vpr/818851/3", "point": "Fitter who put 3-4 riders on V-PRs in 2022: mixed experiences, small parts came loose, QR very responsive with parts.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/experience-with-quintana-roo-vpr/818851/6", "point": "V-PR owner: bento too small for a flat kit; bolts holding the front hydration mount work loose on rough roads; rear brake pads cannot come out without unbolting the caliper.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/quintana-roo-v-pri/828576/12", "point": "PRsix2 owner had the rear box/sail adapter break several times; an X-PR owner reports no box issues after a year.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/cervelo-p3x-vs-qr-vpr-i/1284643/18", "point": "V-PRi IIC has many pad bolt-hole options but only 15 deg of tilt; owner would like 25 deg. (FastTT 30 deg chart now exists.)", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/quintana-roo-v-pri/828576/16", "point": "Several posters say QR list prices are inflated because the brand almost always discounts or runs club deals.", "kind": "anecdote"}
+  ],
+
+  "used_market": {
+    "common_generations": "V-PR (2021+), X-PR (2022+), PRsix/PRsix2 (rim and disc), PRfive/PRfour; V-PRi (2024+) appears used in small numbers.",
+    "watch_outs": "V-PRi IIC cockpit, FuelBay and fork are proprietary (FuelBay does not fit other QR models; V-PRi fork does not fit V-PR). Check the IIC riser/angle-block kit and bolt set is complete. On V-PR/X-PR check which front end is fitted (QR Aero Stem vs PD 1/Seventeen) because it sets the pad range. QR sizes by stack, so a used '54' is not a seat-tube 54. PRsix/PRsix2 storage boxes had breakage reports. Some X-PR base builds were mechanical disc and rim-brake PR models need period wheels. Transferability of QR's lifetime warranty to second owners not verified.",
+    "sources": [
+      "https://quintanarootri.com/products/fuelbay%e2%84%a2-v-pri",
+      "https://forum.slowtwitch.com/t/quintana-roo-v-pri/828576/24",
+      "https://forum.slowtwitch.com/t/official-fit-assistance-for-quintana-roo-tri-bikes/781575"
+    ]
+  },
+
+  "gaps": [
+    "quintanarootri.com rate-limited (HTTP 429) most direct requests; live 2026 build prices per groupset could not be read (prices are JavaScript-configured). Prices come from Wayback snapshots (Mar/Apr/Jun 2026), search-indexed QR pages (undated) and launch articles.",
+    "No CAD prices found.",
+    "No per-size saddle-height ranges published.",
+    "Trail not published for any QR model (only HTA 70/72 and 48 mm offset).",
+    "V-PRi crank length for XS and XL not listed.",
+    "V-PRi frame/fork weight not published by QR.",
+    "Max tire clearance not published (30 mm V-PRi only via an owner's email from QR).",
+    "X-PR fit-coordinate PDFs returned 404; V-PR/X-PR per-size pad ranges only as isolated fitter limits (56 max Pad Y 697/709, 58.5 min Pad Y 665).",
+    "X-PR 2026 groupset options and per-build prices not verified.",
+    "UCI status of V-PRi/V-PR/X-PR not verified.",
+    "No independent outlet besides Triathlete found with a hands-on V-PRi or V-PR review (BikeRadar, Tri220, Cycling Weekly, Escape, road.cc, DC Rainmaker not located before the web-search budget ran out). Challenge Family 'Pro Test' pieces exist but Challenge is a QR partner, so they were not used.",
+    "The V-PR size-50 rider height in QR's chart has a cm/inch mismatch (160-178 cm vs 5'3\"-5'8\")."
+  ]
+}

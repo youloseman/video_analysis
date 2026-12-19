@@ -1,0 +1,262 @@
+{
+  "slug": "cube-aerium",
+  "family": "Cube Aerium C:68X (triathlon) and Aerium C:68X TT (UCI time-trial frameset)",
+  "brand_url": "https://www.cube.eu/de-de/cube-aerium-c-68x-race-carbon-n-chrome/1138300",
+  "generation": {
+    "launched": 2023,
+    "current_in_2026": true,
+    "launch_note": "Current Aerium C:68X tri frame: prototype raced by Lucy Charles-Barclay at Kona 2022, won IMWC 2023, retail from early 2024. cube.eu (Nov 2026) lists complete bikes Aerium C:68X Pro, Race, SLX, SLT, SLT Aero plus a C:68X frameset and a separate Aerium C:68X TT frameset (UCI approved). Retailers label the current colourways 2026 and 2027 model year; the spec of the 2026 SLX/SLT/SLT Aero matches the current pages. Sizes XS-L (four). Cube sells road bikes mainly in Europe/UK/Australia; Triathlete called it hard to find in the US.",
+    "previous_gen_note": "Aerium C:68 (non-UCI tri frame, hydraulic rim brakes, with hydration/bento) and Aerium C:68 TT (UCI-legal disc TT bike launched June 2018, ridden by Wanty). Cube claims the C:68X is 3.63 W faster than the C:68; its main change is in-frame hydration.",
+    "sources": [
+      "https://www.triathlete.com/gear/bike/a-hands-on-review-of-the-2023-imwc-winning-cube-aerium-c68x/",
+      "https://forum.slowtwitch.com/t/cube-aerium-c68x-reviews-thoughts/826796",
+      "https://cyclingweekly.com/news/product-news/cube-aerium-tt-c68-bike-launched-383789",
+      "https://www.cube.eu/de-de/cube-aerium-c-68x-tt-frameset-carbon-n-prism/131110",
+      "https://forum.slowtwitch.com/t/cube-aerium-c68-tt/812758"
+    ]
+  },
+  "category": "both",
+  "uci_legal_versions": "Aerium C:68X TT frameset: Cube calls it 'UCI approved' and its fastest UCI-compliant TT bike (https://www.cube.eu/de-de/cube-aerium-c-68x-tt-frameset-carbon-n-prism/131110). Older Aerium C:68 TT (2018) was UCI approved (Cycling Weekly). The tri Aerium C:68X with hydration/storage is not described as UCI legal. Not checked against the UCI approved-frames list.",
+
+  "sizes": [
+    {
+      "size": "XS", "variant": "Aerium C:68X tri (current)",
+      "rider_height_range_cm": null,
+      "frame": {"stack": 487, "reach": 395, "head_tube_angle": 72, "seat_tube_angle_range": [78, 78],
+                "wheelbase": 979, "trail": null, "bb_drop": 78, "chainstay": 410,
+                "head_tube_length": 74, "top_tube_length": 499, "seat_tube_length": 535, "standover": 790},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "cockpit_as_built": "LOW base bar, stem 81 mm / -18 deg, bar 400 mm",
+      "crank_length_mm": 160,
+      "source": "https://www.cube.eu/de-de/cube-aerium-c-68x-race-carbon-n-chrome/1138300"
+    },
+    {
+      "size": "S", "variant": "Aerium C:68X tri (current)",
+      "rider_height_range_cm": null,
+      "frame": {"stack": 497, "reach": 405, "head_tube_angle": 72, "seat_tube_angle_range": [78, 78],
+                "wheelbase": 992, "trail": null, "bb_drop": 78, "chainstay": 410,
+                "head_tube_length": 85, "top_tube_length": 511, "seat_tube_length": 545, "standover": 801},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "cockpit_as_built": "LOW base bar",
+      "crank_length_mm": 165,
+      "notes": "Forum owner quotes about 630 mm max armpad stack on size S (high bar) - anecdote, not a Cube figure.",
+      "source": "https://www.cube.eu/de-de/cube-aerium-c-68x-race-carbon-n-chrome/1138300"
+    },
+    {
+      "size": "M", "variant": "Aerium C:68X tri (current)",
+      "rider_height_range_cm": null,
+      "frame": {"stack": 517, "reach": 421, "head_tube_angle": 72, "seat_tube_angle_range": [78, 78],
+                "wheelbase": 1015, "trail": null, "bb_drop": 78, "chainstay": 410,
+                "head_tube_length": 106, "top_tube_length": 531, "seat_tube_length": 566, "standover": 821},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "cockpit_as_built": "HIGH base bar",
+      "crank_length_mm": 165,
+      "notes": "Owners at 175 and 178 cm ride M; one says Cube's site put 175 cm at the very bottom of M, another needed extra reach (aftermarket reach extender) on M.",
+      "source": "https://www.cube.eu/de-de/cube-aerium-c-68x-race-carbon-n-chrome/1138300"
+    },
+    {
+      "size": "L", "variant": "Aerium C:68X tri (current)",
+      "rider_height_range_cm": null,
+      "frame": {"stack": 539, "reach": 442, "head_tube_angle": 72, "seat_tube_angle_range": [78, 78],
+                "wheelbase": 1043, "trail": null, "bb_drop": 78, "chainstay": 410,
+                "head_tube_length": 129, "top_tube_length": 557, "seat_tube_length": 588, "standover": 824},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "cockpit_as_built": "HIGH base bar",
+      "crank_length_mm": 170,
+      "notes": "Standover for L printed as 824 (only 3 mm above M) on cube.eu; looks like a typo but kept as published.",
+      "source": "https://www.cube.eu/de-de/cube-aerium-c-68x-race-carbon-n-chrome/1138300"
+    },
+    {
+      "size": "XS", "variant": "Aerium C:68X TT frameset (UCI)",
+      "rider_height_range_cm": [151, 164],
+      "frame": {"stack": 487, "reach": 396, "head_tube_angle": 72, "seat_tube_angle_range": [78, 78],
+                "wheelbase": 977, "trail": 62, "bb_drop": 78, "chainstay": 408,
+                "head_tube_length": 74, "top_tube_length": 499, "seat_tube_length": 535, "standover": 782},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "notes": "Rider height and trail from bikes.fan (third party, 2025 'Aerium C:68 TT frame set'); geometry from cube.eu.",
+      "source": "https://www.cube.eu/de-de/cube-aerium-c-68x-tt-frameset-carbon-n-prism/131110"
+    },
+    {
+      "size": "S", "variant": "Aerium C:68X TT frameset (UCI)",
+      "rider_height_range_cm": [159, 170],
+      "frame": {"stack": 498, "reach": 405, "head_tube_angle": 72, "seat_tube_angle_range": [78, 78],
+                "wheelbase": 990, "trail": 61, "bb_drop": 78, "chainstay": 408,
+                "head_tube_length": 85, "top_tube_length": 511, "seat_tube_length": 545, "standover": 798},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://www.cube.eu/de-de/cube-aerium-c-68x-tt-frameset-carbon-n-prism/131110"
+    },
+    {
+      "size": "M", "variant": "Aerium C:68X TT frameset (UCI)",
+      "rider_height_range_cm": [165, 177],
+      "frame": {"stack": 518, "reach": 421, "head_tube_angle": 72, "seat_tube_angle_range": [78, 78],
+                "wheelbase": 1013, "trail": 61, "bb_drop": 78, "chainstay": 408,
+                "head_tube_length": 106, "top_tube_length": 531, "seat_tube_length": 566, "standover": 818},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://www.cube.eu/de-de/cube-aerium-c-68x-tt-frameset-carbon-n-prism/131110"
+    },
+    {
+      "size": "L", "variant": "Aerium C:68X TT frameset (UCI)",
+      "rider_height_range_cm": [171, 184],
+      "frame": {"stack": 540, "reach": 442, "head_tube_angle": 72, "seat_tube_angle_range": [78, 78],
+                "wheelbase": 1041, "trail": 61, "bb_drop": 78, "chainstay": 408,
+                "head_tube_length": 129, "top_tube_length": 557, "seat_tube_length": 588, "standover": 840},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://www.cube.eu/de-de/cube-aerium-c-68x-tt-frameset-carbon-n-prism/131110"
+    }
+  ],
+
+  "fit_system": {
+    "cockpit_type": "integrated_proprietary (CUBE Aerium C:68X Cockpit System: one-piece base bar/stem, LOW or HIGH version; Profile Design armrest brackets and extensions). TT frameset: CUBE Aerium C:68X TT Cockpit System, 400 mm, no riser.",
+    "stack_adjust": "LOW or HIGH base bar (current builds ship XS-S LOW, M-L HIGH; a 2024 Cube page described the High version as a 40 mm rise bar). Armrest stack via Profile Design spacer stacks; Cube says pad width and stack adjust over a wide range but publishes no step size or maximum. The Cube BTA Hydration Set cannot be used with 40 mm or more of spacers; per the manual (as quoted by a builder) taller stacks need the Profile Design bridge, which blocks the front bottle.",
+    "reach_adjust": "Stem length 81 mm at -18 deg on all sizes (fixed integrated part); pad fore-aft via bracket/extension holes; no published Pad X range. Owners report having to add aftermarket reach extenders on size M.",
+    "seatpost": "CUBE Aerium C:68 Aero carbon post, 350 mm on all sizes; Cube says saddle stack and reach are adjustable. TT frameset: Aerium C:68 TT Aero post. Di2 battery can sit behind the BB or in the seatpost (newer manual).",
+    "fit_calculator_url": null,
+    "aftermarket_compat": "Profile Design A2-style armrest brackets; Profile Design sells a tilt booster for them (0-15 deg stock to 18-30 deg). Extensions are swappable (stock Profile Design 43 ASC or ASC Pro). The base bar is proprietary; owners use FastTT angled spacers, Aerocoach/print4watt parts and third-party BTA mounts. Down tube is about 14 mm wide where the cage sits, so most aero bottles are too wide.",
+    "notes": "Fitters/builders on Slowtwitch call stack and reach the bike's weak points ('lack of reach and stack'); stock tilt only 0-15 deg. One owner says Cube measures pad reach to the middle of the pad (anecdote). Advice from an owner: fit on the LOW bar with pad-stack numbers because the HIGH bar is hard to get.",
+    "sources": [
+      "https://www.cube.eu/de-de/cube-aerium-c-68x-race-carbon-n-chrome/1138300",
+      "https://www.cube.eu/at-en/cube-aerium-c-68x-slt-liquidbluegrid-n-chrome/1138700",
+      "https://archiv.cube.eu/en/2024/786430",
+      "https://forum.slowtwitch.com/t/cube-aerium-c68x-reviews-thoughts/826796/20",
+      "https://forum.slowtwitch.com/t/cube-aerium-c68x-reviews-thoughts/826796/35",
+      "https://forum.slowtwitch.com/t/to-cube-aerium-c-68-tri-owners/1297093",
+      "https://forum.slowtwitch.com/t/cube-aerium-c-68x-slx-size-recommendation-road-bike-clip-ons-vs-tt-stack-reach-confusion/831581"
+    ]
+  },
+
+  "builds": [
+    {"name": "Aerium C:68X Pro", "msrp_usd": null, "msrp_other": {"CAD": null, "EUR": 4999},
+     "groupset": "SRAM Rival AXS E1 2x12 (Rival FD), 48x35T, 10-36, wireless blips, Rival Aero hydraulic brakes",
+     "wheels": "Newmen Advanced A.50 SJ Carbon; Schwalbe Pro One Aero 28 mm",
+     "crank_length_by_size": "XS 160, S 165, M 165, L 170", "claimed_weight_g": 10400,
+     "power_meter": true, "power_meter_note": "Rival AXS E1 power-meter spindle",
+     "equipment": "CUBE Concept Front Hydration / Concept Gear Unit",
+     "source": "https://www.cube.eu/de-de/cube-aerium-c-68x-pro-greenfusion-n-black/1138200"},
+    {"name": "Aerium C:68X Race", "msrp_usd": null, "msrp_other": {"CAD": null, "EUR": 6299, "GBP": 6299},
+     "groupset": "Shimano Ultegra Di2 R8150 2x12, Dura-Ace R9180 levers / SW-R9160 TT shifters / R9270 brakes, 52x36, 11-34",
+     "wheels": "Newmen Streem S.60/TT.80 Carbon; Continental GP5000 TT TR 28 mm",
+     "crank_length_by_size": "XS 160, S 165, M 165, L 170", "claimed_weight_g": 10100,
+     "power_meter": true, "power_meter_note": "4iiii Precision 3+ dual",
+     "equipment": "CUBE Hydration Set Aerium (not with 40 mm+ spacers) / Storage Box Set Aerium",
+     "source": "https://www.cube.eu/de-de/cube-aerium-c-68x-race-carbon-n-chrome/1138300"},
+    {"name": "Aerium C:68X SLX", "msrp_usd": null, "msrp_other": {"CAD": null, "EUR": 7899, "GBP": 7999},
+     "groupset": "SRAM Force AXS E1 12s 2x, 50x37T, 10-33, wireless blips, Force Aero brakes",
+     "wheels": "Newmen Streem S.60/TT.80 VONOA Carbon; Continental GP5000 TT TR 28 mm",
+     "crank_length_by_size": "XS 160, S 165, M 165, L 170", "claimed_weight_g": 10200,
+     "power_meter": true, "power_meter_note": "Force E1 power-meter spider",
+     "equipment": "CUBE Concept Front Hydration / Concept Gear Unit (current colourway); 2026 SLX listed at EUR 7,899 by Tour; GBP 7,999 at a UK dealer",
+     "source": "https://www.cube.eu/de-de/cube-aerium-c-68x-slx-spaceship-n-cmyk/1138600"},
+    {"name": "Aerium C:68X SLT", "msrp_usd": null, "msrp_other": {"CAD": null, "EUR": 8999, "GBP": 8999},
+     "price_note": "Triathlete tested the SLT (Dura-Ace Di2) at US$9,500 in 2024; Cube has no official US road distribution.",
+     "groupset": "Shimano Dura-Ace Di2 R9250 2x12, SW-R9160 TT shifters, 54x40T, 11-30, R9270 brakes (1x possible with included FD cover)",
+     "wheels": "Newmen Streem TT.80 VONOA Carbon (front and rear); Continental GP5000 TT TR 28 mm",
+     "crank_length_by_size": "XS 160, S 165, M 165, L 170", "claimed_weight_g": 10100,
+     "power_meter": true, "power_meter_note": "4iiii Precision 3+ dual",
+     "equipment": "Hydration System 2.0 + storage box; extra compartment above BB",
+     "source": "https://www.cube.eu/at-en/cube-aerium-c-68x-slt-liquidbluegrid-n-chrome/1138700"},
+    {"name": "Aerium C:68X SLT Aero", "msrp_usd": null, "msrp_other": {"CAD": null, "EUR": 9999, "GBP": 9999},
+     "groupset": "SRAM Red AXS E1 1x12, 50T aero chainring, 10-33, Red eTap Clics/Blips, Red Aero brakes",
+     "wheels": "Newmen Streem TT.80 front / Infinite VONOA disc rear; Schwalbe Pro One Aero TLR 28 mm",
+     "crank_length_by_size": "XS 165, S 165, M 165, L 170", "claimed_weight_g": 10300,
+     "power_meter": true, "power_meter_note": "Red E1 power-meter spider",
+     "equipment": "CUBE Hydration Set Aerium (not with 40 mm+ spacers) / Storage Box Set Aerium",
+     "source": "https://www.cube.eu/de-de/cube-aerium-c-68x-slt-aero-genesisgrid-n-black/1138800"},
+    {"name": "Aerium C:68X frameset", "msrp_usd": null, "msrp_other": {"CAD": null, "EUR": 3499},
+     "groupset": null,
+     "wheels": "Cube's frameset spec lists Newmen Streem S.60/TT.80 Carbon wheels - not confirmed whether wheels are actually included",
+     "crank_length_by_size": null, "claimed_weight_g": 5100, "power_meter": false,
+     "equipment": "Frame, fork, cockpit system, PD 43 ASC extensions, seatpost, Hydration Set + Storage Box",
+     "source": "https://www.cube.eu/de-de/cube-aerium-c-68x-frameset-spaceship-n-cmyk/1138900"},
+    {"name": "Aerium C:68X TT frameset (UCI)", "msrp_usd": null, "msrp_other": {"CAD": null, "EUR": 3499},
+     "groupset": null, "wheels": null, "crank_length_by_size": null, "claimed_weight_g": 4300, "power_meter": false,
+     "equipment": "Frame, fork, Aerium C:68X TT Cockpit System 400 mm, PD 43 ASC Carbon extensions, Aerium C:68 TT Aero post, CUBE Concept Front Hydration / Concept Gear Unit. Spec text names the frame 'Aerium C:68 Monocoque' although the model is called C:68X TT.",
+     "source": "https://www.cube.eu/de-de/cube-aerium-c-68x-tt-frameset-carbon-n-prism/131110"}
+  ],
+
+  "features": {
+    "integrated_hydration": "Hydration System 2.0: BTA bottle on the base bar (about 750 ml per Triathlete), refillable from aero, plus an in-frame bladder above the BB (about 750 ml in larger sizes); up to two systems for long races. Pro and SLX builds ship with 'Concept Front Hydration / Concept Gear Unit' instead.",
+    "integrated_storage": "Top-tube storage box for gels/bars; enclosed compartment above the BB holds either the extra bladder or spares (CO2, tool, tube), not both.",
+    "brakes": "disc (hydraulic, flat mount, 140 or 160 mm)",
+    "max_tire_mm": 30,
+    "max_tire_note": "cube.eu: tyre clearance '28mm / 30mm' and max width 30 for the tri C:68X (an owner runs 30 mm rear); TT frameset max width 27 mm.",
+    "travel_packing": "Integrated cockpit with fully internal routing through the fork; a builder says the brake/Di2 routing through the fork is the trickiest part and manuals are incomplete. No published packing guidance found.",
+    "frame_weight_claim_g": null,
+    "weight_notes": "Cube lists complete bikes at 10.1-10.4 kg and the framesets at 5.1 kg (tri, with cockpit/post/hydration) and 4.3 kg (TT). Triathlete measured an M SLT at 22 lb 4 oz (about 10.1 kg) with hydration and storage fitted, unfilled. Forum: about 0.7 kg of that is the hydration system (anecdote). Max rider weight 100 kg (Cube), lower than many tri bikes.",
+    "other": "Twin head tube, BB86 press-fit, 12x142/12x100 thru-axles, FD cover for 1x, Centerlock rotors.",
+    "sources": [
+      "https://www.cube.eu/at-en/cube-aerium-c-68x-slt-liquidbluegrid-n-chrome/1138700",
+      "https://www.cube.eu/de-de/cube-aerium-c-68x-tt-frameset-carbon-n-prism/131110",
+      "https://www.triathlete.com/gear/bike/a-hands-on-review-of-the-2023-imwc-winning-cube-aerium-c68x/",
+      "https://forum.slowtwitch.com/t/cube-aerium-c68x-reviews-thoughts/826796/63",
+      "https://forum.slowtwitch.com/t/to-cube-aerium-c-68-tri-owners/1297093"
+    ]
+  },
+
+  "manufacturer_claims": [
+    {"claim": "Aerium C:68X is 3.63 W faster than the Aerium C:68", "conditions": "Cube figure as reported by Triathlete; speed, yaw and rider/dummy not stated", "source": "https://www.triathlete.com/gear/bike/a-hands-on-review-of-the-2023-imwc-winning-cube-aerium-c68x/"},
+    {"claim": "Twin head tube reduces straight-line drag and crosswind buffeting and improves steering stability", "conditions": "Qualitative; Cube says frame and fork were wind-tunnel tested and CFD-developed with Lucy Charles-Barclay", "source": "https://www.cube.eu/at-en/cube-aerium-c-68x-slt-liquidbluegrid-n-chrome/1138700"},
+    {"claim": "Aerium C:68X TT is Cube's fastest UCI-compliant TT bike", "conditions": "Qualitative; CFD and wind tunnel, no numbers", "source": "https://www.cube.eu/de-de/cube-aerium-c-68x-tt-frameset-carbon-n-prism/131110"}
+  ],
+
+  "independent_aero_tests": [],
+
+  "reviews": [
+    {"outlet": "Triathlete", "date": "2024-02-15", "url": "https://www.triathlete.com/gear/bike/a-hands-on-review-of-the-2023-imwc-winning-cube-aerium-c68x/",
+     "verdict": "Five stars; a great all-rounder with one caveat (the in-frame bladder). SLT, size M, $9,500.",
+     "pros": ["Very smooth ride", "Predictable handling, stable in crosswinds and windy descents", "Strong in a straight line", "Good value for the spec"],
+     "cons": ["In-frame bladder fiddly to fill and route", "In-frame storage or in-frame hydration, not both", "Hard to find in the US"]},
+    {"outlet": "220 Triathlon", "date": null, "url": "https://www.220triathlon.com/gear/bike/bikes/time-trial-triathlon-bikes/cube-aerium-c68x-slt-review",
+     "verdict": "SLT review: tester found it highly impressive. Page returned HTTP 403; paraphrase taken from the search-engine summary only, date not verified.",
+     "pros": ["Very fast in a straight line", "Predictable handling", "Versatile"],
+     "cons": ["Storage box hard to open; Cube could refine the details further"]}
+  ],
+  "review_consensus": {
+    "pros": ["Predictable, stable handling and strong straight-line speed (Triathlete, 220 Triathlon)"],
+    "cons": ["Integrated storage/hydration parts are fiddly to use (Triathlete: bladder; 220 Triathlon: storage box)"]
+  },
+  "owner_feedback": [
+    {"source": "https://forum.slowtwitch.com/t/to-cube-aerium-c-68-tri-owners/1297093/2", "point": "Owner: very stable, takes 30 mm rear tyre, good build quality and paint, easy to fit; front hydration works.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/to-cube-aerium-c-68-tri-owners/1297093/3", "point": "Builder (Jeroen): with taller spacer stacks the Profile Design bridge is required and the front bottle can no longer be used; some customers were disappointed. Also says the bike lacks reach and stack by current standards.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/to-cube-aerium-c-68-tri-owners/1297093/6", "point": "Di2 cables through the Profile Design bars can pinch; many bolts but a full spacer stack and bolt-length cheat sheet are supplied; fit on the LOW bar because the HIGH bar is scarce.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/cube-aerium-c68x-reviews-thoughts/826796/43", "point": "Front hydration sprays sticky drink over the frame; owner replaced it with a bottle. A second owner says the same splashing happens.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/cube-aerium-c68x-reviews-thoughts/826796/6", "point": "Feels fast, stiff and stable in corners; cockpit tilt limited to 15 deg.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/cube-aerium-c68x-reviews-thoughts/826796/54", "point": "Compared with a P3: more comfortable on 28 mm tyres, stiffer BB, a bit sluggish in corners but very stable at speed.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/cube-aerium-c68x-reviews-thoughts/826796/63", "point": "Both the online and printed manuals are incomplete or wrong in places (battery location, fork brake/Di2 routing).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/cube-aerium-c68x-reviews-thoughts/826796/84", "point": "Rider on size M needed an aftermarket reach extender to get stretched out.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/cube-aerium-hydration-bottle-lid-very-hard-to-snap-closed-like-impossible/1298511", "point": "Hydration bottle lid very hard to snap shut; bottle release button not shown in the manual.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/cube-aerium-c68-tt/812758/15", "point": "2023 Aerium C:68 TT order slipped from May to October; frameset arrived missing the seatpost.", "kind": "anecdote"}
+  ],
+
+  "used_market": {
+    "common_generations": "Aerium C:68 tri (rim brake, Magura hydraulic rim brakes), Aerium C:68 TT (disc, UCI, 2018-), Aerium C:68X tri (2024-).",
+    "watch_outs": "Proprietary integrated cockpit (LOW vs HIGH bar matters for fit; HIGH reportedly hard to source), hydration parts (bladder valves, magnetic stem cap, bottle) - check all are present. Max rider weight 100 kg. Older C:68 uses hydraulic rim brakes. Supply/spares outside Europe were patchy (forum reports of long delays and missing parts in 2023). No recall found for the Aerium.",
+    "sources": [
+      "https://forum.slowtwitch.com/t/to-cube-aerium-c-68-tri-owners/1297093/6",
+      "https://forum.slowtwitch.com/t/cube-aerium-c68x-reviews-thoughts/826796/74",
+      "https://forum.slowtwitch.com/t/cube-aerium-c68-tt/812758"
+    ]
+  },
+
+  "gaps": [
+    "No Cube armpad stack/reach (Pad X/Y) chart found for the C:68X or C:68X TT; pad ranges are null for every size.",
+    "Pad reference point unknown (one owner says Cube measures pad reach to the pad middle - unverified).",
+    "Rider height ranges for the tri C:68X not published on the fetched pages; TT ranges come from bikes.fan (third party).",
+    "Trail published only by bikes.fan for the TT frame; not by Cube.",
+    "Spacer step size and maximum armrest stack not published by Cube.",
+    "Saddle height range per size not published.",
+    "Bare frame weight not published (only frameset bundles: 5.1 kg tri, 4.3 kg TT).",
+    "No US or CAD MSRP (Cube has no official US road-bike distribution); only Triathlete's $9,500 test price.",
+    "Not confirmed whether the TT frameset is a new C:68X frame or the 2018 C:68 TT carried over (spec text says 'Aerium C:68 Monocoque'; geometry is nearly identical to the tri C:68X).",
+    "Not confirmed whether the C:68X frameset really includes the listed Newmen wheels.",
+    "220 Triathlon review page blocked (403); its date and details not verified. BikeRadar, Cycling Weekly, road.cc, Escape Collective, DC Rainmaker reviews of the C:68X not located before the web-search budget ran out. A thetriathlete.co.uk 'review' (2026) was excluded as unverified/promotional with affiliate links.",
+    "No travel/packing guidance from Cube found."
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "slug": "orbea-ordu",
+  "family": "Orbea Ordu (OMX carbon, disc, launched Oct 2020 / MY2021) incl. MyO custom",
+  "brand_url": "https://www.orbea.com/us-en/bicycles/triathlon/ordu/",
+  "generation": {
+    "launched": 2020,
+    "current_in_2026": true,
+    "launch_note": "Current-generation Ordu announced and shipping October 2020 (Slowtwitch). Orbea's Ordu pages are still live in 2026 (orbea.com blocks automated fetches with a Cloudflare challenge, so 2026 model-year content could not be read directly). Latest builds verified by name: ORDU M10iLTD, M20iLTD, M30iLTD (MY2025, per bikes.fan) plus the OMX frameset; a pro (Julia Skala) raced an M10iLTD in 2025. No evidence found of a newer generation as of Nov 2026.",
+    "previous_gen_note": "Previous Ordu (2016-2020, rim brake, e.g. M10/M20/M30, Ordu LTD with Vision TriMax cockpit; Orbea published a Pad X/Y chart for that Ordu LTD in 2016). Older Ordu SDR / 2011-2015 frames also circulate; seatposts for 2013-2015 frames are hard to find.",
+    "sources": [
+      "https://www.slowtwitch.com/cycling/orbeas-all-new-ordu/",
+      "https://www.slowtwitch.com/industry/the-ordu-gets-a-pad-xy-chart/",
+      "https://www.slowtwitch.com/triathlon/julia-skalas-norseman-ready-orbea-ordu-m10iltd/",
+      "https://bikes.fan/orbea-ordu-m10iltd-2025",
+      "https://forum.slowtwitch.com/t/in-search-of-orbea-ordu-2013-2015-seatpost-and-or-seat-raising-hacks/1298907"
+    ]
+  },
+  "category": "both",
+  "uci_legal_versions": "Not verified. The Ordu has no top-tube storage or integrated BTA hydration and is used in TT, but no Orbea statement or UCI-list entry was found in the sources reached.",
+
+  "sizes": [
+    {
+      "size": "XS",
+      "rider_height_range_cm": null,
+      "frame": {"stack": null, "reach": null, "head_tube_angle": null, "seat_tube_angle_range": null,
+                "wheelbase": 971, "trail": null, "bb_drop": 75, "chainstay": 405,
+                "head_tube_length": 59, "standover": 746, "front_center": 578},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "notes": "Front post 150 mm with 90 mm stack range for XS and SM (Orbea page, seen only via search snippet). XS has its own frame (SM and ML share one frame).",
+      "source": "https://bikeinsights.com/bikes/681d826d90ab66001b984d4d-orbea-ordu?version=2021-omx"
+    },
+    {
+      "size": "SM",
+      "rider_height_range_cm": [170, 180],
+      "frame": {"stack": null, "reach": null, "head_tube_angle": null, "seat_tube_angle_range": null,
+                "wheelbase": 1007, "trail": null, "bb_drop": 75, "chainstay": 405,
+                "head_tube_length": 96, "standover": 781, "front_center": 613},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "notes": "SM and ML are the same frame; they differ only by seatpost length (about 40 mm, owner) and front post length/height. Rider height converted from BikeInsights' 5 ft 6.9 in - 5 ft 10.9 in. Orbea's size chart lists a max saddle height ('15 - HEIGHT MAX') of about 81 cm for SM per a forum reader; an owner measured about 80 cm BB-to-saddle with the post at max. Owner with Pad X/Y 470/640 says his pad stack is at the SM limit.",
+      "source": "https://bikeinsights.com/bikes/681d826d90ab66001b984d4d-orbea-ordu?version=2021-omx"
+    },
+    {
+      "size": "ML",
+      "rider_height_range_cm": [175, 185],
+      "frame": {"stack": null, "reach": null, "head_tube_angle": null, "seat_tube_angle_range": null,
+                "wheelbase": 1007, "trail": null, "bb_drop": 75, "chainstay": 405,
+                "head_tube_length": 96, "standover": 781, "front_center": 613},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "notes": "Front post 200 mm with 140 mm stack range for ML and XL (Orbea page via search snippet; an owner instead describes 150 vs 170 mm masts). Orbea chart max saddle height about 85 cm per a forum reader. Rider height converted from 5 ft 8.9 in - 6 ft 0.8 in. Slowtwitch's reviewer (who rides about 654 mm front-center) found the ML equivalent to a Cervelo P3X L by front-center.",
+      "source": "https://bikeinsights.com/bikes/681d826d90ab66001b984d4d-orbea-ordu?version=2021-omx"
+    },
+    {
+      "size": "XL",
+      "rider_height_range_cm": null,
+      "frame": {"stack": null, "reach": null, "head_tube_angle": null, "seat_tube_angle_range": null,
+                "wheelbase": 1048, "trail": null, "bb_drop": 75, "chainstay": 405,
+                "head_tube_length": 149, "standover": 831, "front_center": 654},
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://bikeinsights.com/bikes/681d826d90ab66001b984d4d-orbea-ordu?version=2021-omx"
+    }
+  ],
+
+  "fit_system": {
+    "cockpit_type": "integrated_proprietary (Orbea Ordu OMX base bar on a carbon front post / monoriser, Orbea brackets and pads, Vision Metron wrist-relief extensions)",
+    "stack_adjust": "Front post: XS/SM 150 mm post with about 90 mm stack range; ML/XL 200 mm post with about 140 mm range (Orbea, via search snippet). Slowtwitch measured roughly 100 mm of armrest height adjustment overall. The base bar flips for about 30 mm of height (high/low); flipping means re-routing Di2 and re-bleeding brakes (owner).",
+    "reach_adjust": "About 120 mm between closest and furthest armrest positions (Slowtwitch launch piece). No published per-size Pad X range.",
+    "seatpost": "Orbea Ordu OMX post with micro-tilt; multiple rail-clamp positions (owner moved from rearward to middle clamp for tri). Seatpost lengths differ between SM and ML (about 40 mm, owner). Slowtwitch calls the seat cluster industry-leading.",
+    "fit_calculator_url": null,
+    "aftermarket_compat": "Base bar and front post are proprietary; Orbea plate accepts Aerocoach and AbsoluteSpeed adapter plates, and owners have fitted Aerocoach cockpits and custom print4watt MonoGrip set-ups. Standard Profile Design arm cups bolt to some plates (owner question, unconfirmed). Pad width maxes at about 19-20 cm centre-to-centre; pursuit bar is 38 cm.",
+    "notes": "Fitters/reviewers: Orbea publishes very little frame geometry and stack/reach not in standard terms (Slowtwitch called this misleading). Narrow pad width (max ~20 cm c-c) and a low base bar even in the high position; the bike suits low, narrow, pro-style positions and is not forgiving for entry-level riders. Owners report the monoriser slipping and grub-screw heads rounding; a fix is a plastic wedge correctly seated, carbon paste, re-torque, or an aftermarket stop block. The brief's report that Orbea's pad chart is off by about 2 cm could not be located in the sources reached; the only chart discrepancy found is readers saying Orbea's size chart has errors and an owner measuring about 1 cm less maximum saddle height on SM than the chart's about 81 cm.",
+    "sources": [
+      "https://www.slowtwitch.com/cycling/orbeas-all-new-ordu/",
+      "https://www.slowtwitch.com/cycling/over-the-winter-with-orbeas-new-ordu/",
+      "https://www.orbea.com/en-us/m/ordu",
+      "https://forum.slowtwitch.com/t/orbea-ordu-any-experience/822039",
+      "https://forum.slowtwitch.com/t/orbea-ordu-bike-pick-size/827388",
+      "https://forum.slowtwitch.com/t/orbea-ordu-m30iltd/1284003",
+      "https://forum.slowtwitch.com/t/orbea-ordu-owners/826867"
+    ]
+  },
+
+  "builds": [
+    {"name": "ORDU M10iLTD (MY2025)", "msrp_usd": null, "msrp_other": {"CAD": null, "EUR": null},
+     "price_note": "bikes.fan estimate US$12,271 (not MSRP).",
+     "groupset": "Shimano Dura-Ace Di2 R9250 / R9180 levers, R9270 brakes, 52/36, 11-30", "wheels": "Oquo Road Performance RP57LTD; Vittoria Corsa Pro G2.0 TLR 28 mm",
+     "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": null,
+     "source": "https://bikes.fan/orbea-ordu-m10iltd-2025"},
+    {"name": "ORDU M20iLTD (MY2025)", "msrp_usd": null, "msrp_other": {"CAD": null, "EUR": null},
+     "price_note": "bikes.fan estimate US$8,924 (not MSRP).",
+     "groupset": "Shimano Ultegra Di2 with Dura-Ace levers and brakes, Ultegra R8100 52/36", "wheels": "Oquo Road Performance RP57LTD; Vittoria Corsa N.Ext 28 mm",
+     "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": false, "power_meter_note": "listed as power-meter compatible only",
+     "source": "https://bikes.fan/orbea-ordu-m20iltd-2025"},
+    {"name": "ORDU M30iLTD (MY2025)", "msrp_usd": null, "msrp_other": {"CAD": null, "EUR": null},
+     "price_note": "bikes.fan estimate US$7,808 (not MSRP). An owner bought a 2023 M30iLTD on sale for $6,500 (forum).",
+     "groupset": "Shimano 105 Di2 R7150 with Dura-Ace R9180 levers and R9270 brakes, 105 R7100 52/36, 11-34", "wheels": "Oquo Road Performance RP45TEAM; Vittoria Corsa N.Ext 28 mm",
+     "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": false,
+     "source": "https://bikes.fan/orbea-ordu-m30iltd-2025"},
+    {"name": "ORDU OMX frameset", "msrp_usd": null, "msrp_other": {"CAD": null, "EUR": null},
+     "price_note": "A European buyer quoted EUR 2,900 for a new frameset in 2021 (forum). Launch builds in 2020 were priced at US$9,000 / $7,000 / $5,000 (Dura-Ace / Ultegra Di2 / Ultegra mechanical, per Slowtwitch).",
+     "groupset": null, "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": false,
+     "source": "https://www.slowtwitch.com/cycling/orbeas-all-new-ordu/"},
+    {"name": "MyO custom programme", "msrp_usd": null, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "Orbea's online configurator lets buyers customise paint and some components (semi-custom; Slowtwitch compares it with QR's configurator). An owner reports Orbea custom-painted an Ordu free of charge (2023); another waited almost 4 months instead of the promised 4-6 weeks on a 2018 MyO order.",
+     "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": null,
+     "source": "https://www.slowtwitch.com/cycling/over-the-winter-with-orbeas-new-ordu/"}
+  ],
+
+  "features": {
+    "integrated_hydration": "None in the cockpit or top tube; proprietary down-tube aero bottle and cage (hard to swap per Slowtwitch). One down-tube bottle position; no seat-tube bosses.",
+    "integrated_storage": "Seat-tube / BB 'nacelle' (belly pan) storage that fits a multi-tool, TPU tube, CO2 and lever (owner). No top-tube bento bosses; owners use taped or 3D-printed top-tube boxes.",
+    "brakes": "disc (hydraulic)",
+    "max_tire_mm": 28,
+    "max_tire_note": "Slowtwitch: frame takes 28 mm, optimised for 25-28 mm, 30 mm maybe. An owner fitted 30 mm rear and thinks 32 mm would fit (anecdote).",
+    "travel_packing": "Base bar flip needs Di2 re-routing and brake bleeding (owner), suggesting the cockpit is not a quick removal; no packing guidance found.",
+    "frame_weight_claim_g": null,
+    "other": "BB 386EVO 86 mm press-fit (bikes.fan). Steering limiter block can rub through the protective sticker/paint (owners).",
+    "sources": [
+      "https://www.slowtwitch.com/cycling/orbeas-all-new-ordu/",
+      "https://www.slowtwitch.com/cycling/over-the-winter-with-orbeas-new-ordu/",
+      "https://forum.slowtwitch.com/t/orbea-ordu-any-experience/822039/49",
+      "https://forum.slowtwitch.com/t/orbea-ordu-m30iltd/1284003/4",
+      "https://bikes.fan/orbea-ordu-m10iltd-2025"
+    ]
+  },
+
+  "manufacturer_claims": [
+    {"claim": "Reach lengthened to increase stability; 72 deg head angle", "conditions": "Orbea page text seen only via search snippet (Swedish site); no aero numbers found", "source": "https://www.orbea.com/en-se/m/ordu"}
+  ],
+
+  "independent_aero_tests": [],
+
+  "reviews": [
+    {"outlet": "Slowtwitch", "date": "2021-05-04", "url": "https://www.slowtwitch.com/cycling/over-the-winter-with-orbeas-new-ordu/",
+     "verdict": "Slowman: a 'complicated relationship' that grew on him; astoundingly well made, built for riders who can ride like pros, demands careful sizing.",
+     "pros": ["Very well made", "Excellent seat cluster", "Sizing via shared middle frame with different post lengths"],
+     "cons": ["Narrow 38 cm base bar and max ~20 cm pad width", "No aerobar hydration and no top-tube storage mounts", "Down-tube aero bottle hard to swap", "Little published geometry", "Narrow tyre range", "Not forgiving for entry-level riders"]},
+    {"outlet": "Slowtwitch", "date": "2020-10-02", "url": "https://www.slowtwitch.com/cycling/orbeas-all-new-ordu/",
+     "verdict": "Launch first look (not a ride review).",
+     "pros": ["About 120 mm fore-aft and 100 mm height armrest adjustment", "Front-end adjustment included even on the $5,000 build"],
+     "cons": ["Proprietary down-tube bottle", "Stack/reach not published in standard terms"]}
+  ],
+  "review_consensus": {"pros": [], "cons": []},
+  "owner_feedback": [
+    {"source": "https://forum.slowtwitch.com/t/orbea-ordu-any-experience/822039/21", "point": "Owner needed three front monoposts in two years; height-adjust screws loosen on bumpy roads.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/orbea-ordu-any-experience/822039/22", "point": "Monopost slipping and grub-screw heads rounding even with a torque wrench; owner moved to a Speed Concept.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/orbea-ordu-any-experience/822039/50", "point": "Visible monoriser wobble on the trainer (2025); others call it a known issue fixed with an aftermarket stop piece between fork and post.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/orbea-ordu-m30iltd/1284003/2", "point": "Builder: no top-tube storage, max pad width 19 cm c-c, several monopost riser slip/stripped-bolt cases.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/orbea-ordu-m30iltd/1284003/4", "point": "Two years without monoriser problems; aggressive narrow position; very adjustable; 105 Di2 build came with Dura-Ace levers and brakes.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/orbea-ordu-any-experience/822039/29", "point": "Very low base bar even in the high position; feels twitchy compared with a Speedmax; limited storage.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/orbea-ordu-owners/826867/2", "point": "Easy to handle, feels fast, corners better than a BMC Timemachine; steering-limiter rubs the protective sticker.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/orbea-ordu-any-experience/822039/39", "point": "Owner with 150 mm mast says a 170 mm mast would give 40 mm more height; one down-tube bottle mount only.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/orbea-ordu-bike-pick-size/827388/2", "point": "Readers think Orbea's geometry charts contain errors; SM vs ML differ only in seat height and stack.", "kind": "anecdote"}
+  ],
+
+  "used_market": {
+    "common_generations": "2021+ OMX disc Ordu (XS/SM/ML/XL); 2016-2020 rim-brake Ordu (incl. LTD); older 2011-2015 frames.",
+    "watch_outs": "Check the monoriser for slipping, cracks and rounded grub screws, and that the plastic wedge is present. Confirm SM vs ML by seatpost and front-post length since they share a frame; a cut seatpost may lack minimum insertion and replacement posts can be hard to find. Proprietary down-tube bottle and base bar. Older Ordus with 3T Brezza II bars: riser spacers out of stock.",
+    "sources": [
+      "https://forum.slowtwitch.com/t/orbea-ordu-any-experience/822039",
+      "https://forum.slowtwitch.com/t/orbea-ordu-seatpost-and-breeza-ii-spacers/824028",
+      "https://forum.slowtwitch.com/t/in-search-of-orbea-ordu-2013-2015-seatpost-and-or-seat-raising-hacks/1298907"
+    ]
+  },
+
+  "gaps": [
+    "orbea.com returns a Cloudflare challenge (HTTP 403) to automated fetches; no official geometry, size chart, Pad X/Y chart, MSRP or 2026 build list could be read directly.",
+    "Frame stack and reach left null because third-party values conflict and look non-standard: BikeInsights (from Orbea's manual portal) gives stack 481/516/516/566 and reach 481/505/505/529; bikes.fan gives stack 451/486/486/536 and reach 641/665/665/689; a forum post cites Slowtwitch's database as stack 580 / reach 443 (size unknown). Slowtwitch said Orbea measures stack/reach from a different reference point.",
+    "HTA conflicts: bikes.fan 71 deg vs Orbea text (via snippet) 72 deg. STA: bikes.fan lists 74 deg (likely actual seat-tube angle, not effective); left null.",
+    "Trail 60 mm only from bikes.fan; left null pending an Orbea source.",
+    "No Pad X/Y range per size; no pad reference point.",
+    "The reported ~2 cm error in Orbea's pad chart was not found in the sources reached; only readers' comments about chart errors and a ~1 cm saddle-height discrepancy.",
+    "No MSRP in USD/CAD/EUR for current builds (only bikes.fan estimates and 2020 launch prices).",
+    "Crank length by size, claimed bike/frame weight and 2026 model-year build changes unknown.",
+    "MyO options and upcharges for the Ordu not documented from Orbea.",
+    "UCI legality not verified.",
+    "Reviews from BikeRadar, Triathlete, 220 Triathlon, Cycling Weekly, Escape Collective, road.cc and DC Rainmaker not located before the web-search budget ran out; only Slowtwitch (one outlet), so review_consensus is empty.",
+    "No manufacturer aero claims with numbers found."
+  ]
+}

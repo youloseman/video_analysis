@@ -1,0 +1,330 @@
+{
+  "slug": "felt-ia",
+  "family": "Felt IA (current: IA 2.0)",
+  "brand_url": "https://feltbicycles.com/collections/ia-2-0",
+  "generation": {
+    "launched": 2022,
+    "current_in_2026": true,
+    "launch_source": "https://triathlonmagazine.ca/?p=71966",
+    "launch_note": "IA 2.0 announced 2022-04-28, first production bikes expected fall 2022 (Triathlon Magazine Canada). Felt's 2026 US store lists only the IA 2.0 in its triathlon category: FRD Dura-Ace Di2, Pro Ultegra Di2, Expert Ultegra Di2, Race 105 Di2 and FRD framekit (products published 2026-02/03). Felt says 2026 is its 35th anniversary and that bikes are designed at its HQ in Barcelona; 2026 marketing cites Solveig Lovseth (2025 IRONMAN World Champion) riding the IA 2.0.",
+    "previous_gen_note": "Older generations on the used market: (1) IA rim-brake, 2013/14-2019: 'single-digit' IA FRD/1/2/3/4 with integrated stem and 15/30 mm pedestals, and 'double-digit' IA 10/14/16 with a ~100 mm 31.8 stem (Slowtwitch 'Finding your Felt', 2016). (2) IA Disc (FRD/2/3 etc.), ~2019-2022, Bayonet front end with aero nose cone. (3) IAx Advanced, introduced 2023-11-30 as a cheaper IA with a conventional fork and standard 31.8 stem (US$3,699-6,999 at launch); the IAx is NOT listed on feltbicycles.com's triathlon collection in Nov 2026, while some retailers still list '2026 IAx Advanced' builds, so its 2026 status is unclear. Triathlete (2023) states the IA 2.0 geometry is unchanged from the previous IA (Disc); Felt's 2026 chart matches BikeInsights' 2021 IA FRD Disc numbers except chainstay (405 vs 408.5 mm). Ownership: Rossignol Group bought Felt in 2017, Pierer Mobility (KTM) took control in 2021, and in Nov 2025 Pierer agreed to sell Felt to its Spain-based managing directors Florian Burguet and Cesar Rojo (global trademarks + North American and Spanish operations); new owners promised refreshed products from 2026.",
+    "sources": [
+      "https://feltbicycles.com/",
+      "https://feltbicycles.com/collections/triathlon/products.json",
+      "https://slowtwitch.com/industry/finding-your-felt/",
+      "https://triathlonmagazine.ca/gear/felt-introduces-new-iax-high-performance-riding-at-a-more-affordable-price/",
+      "https://www.triathlete.com/gear/bike/what-do-you-get-for-17000-our-hands-on-review-of-the-new-felt-ia-2-0/",
+      "https://bikeinsights.com/bikes/6211a535f4317d001cfee467-felt-bicycles-ia?version=2021",
+      "https://escapecollective.com/felt-bicycles-changes-owners-again/",
+      "https://bicycleretailer.com/industry-news/2025/11/20/spain-based-management-team-acquires-felt-bicycle"
+    ]
+  },
+  "category": "tri",
+  "uci_legal_versions": null,
+
+  "sizes": [
+    {
+      "size": "48",
+      "rider_height_range_cm": [152.4, 167.6],
+      "rider_inseam_range_cm": [70.8, 74.4],
+      "frame": {
+        "stack": 478, "reach": 379, "head_tube_angle": 71.5,
+        "seat_tube_angle_range": null, "seat_tube_angle_nominal": 79.5,
+        "wheelbase": 970, "trail": 59.7, "bb_drop": 72, "chainstay": 405,
+        "head_tube_length": 67.5, "top_tube_length": 468, "seat_tube_length": 496,
+        "standover": 735, "fork_offset": 50, "stock_crank_length": 165
+      },
+      "pad_y_range": null,
+      "pad_x_range": null,
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://feltbicycles.com/cdn/shop/files/ia_2.0_geometry_chart_vdef_98d00219-3308-4514-bdce-705eab089b69.png (geometry, linked from https://feltbicycles.com/products/ia-2-0-race-shimano-105-di2); rider height/inseam: https://feltbicycles.com/cdn/shop/files/IA_2.0_SIZE_GUIDE.png; trail: BikeInsights computed value for the 2021 IA FRD Disc (same HTA and fork offset) https://bikeinsights.com/bikes/6211a535f4317d001cfee467-felt-bicycles-ia?version=2021"
+    },
+    {
+      "size": "51",
+      "rider_height_range_cm": [167.6, 172.7],
+      "rider_inseam_range_cm": [74.4, 77.9],
+      "frame": {
+        "stack": 505, "reach": 387, "head_tube_angle": 71.5,
+        "seat_tube_angle_range": null, "seat_tube_angle_nominal": 79,
+        "wheelbase": 987, "trail": 59.7, "bb_drop": 72, "chainstay": 405,
+        "head_tube_length": 96, "top_tube_length": 486, "seat_tube_length": 525,
+        "standover": 749, "fork_offset": 50, "stock_crank_length": 165
+      },
+      "pad_y_range": null,
+      "pad_x_range": null,
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://feltbicycles.com/cdn/shop/files/ia_2.0_geometry_chart_vdef_98d00219-3308-4514-bdce-705eab089b69.png; https://feltbicycles.com/cdn/shop/files/IA_2.0_SIZE_GUIDE.png; trail: https://bikeinsights.com/bikes/6211a535f4317d001cfee467-felt-bicycles-ia?version=2021"
+    },
+    {
+      "size": "54",
+      "rider_height_range_cm": [172.7, 180.3],
+      "rider_inseam_range_cm": [77.9, 83.0],
+      "frame": {
+        "stack": 522, "reach": 404, "head_tube_angle": 72,
+        "seat_tube_angle_range": null, "seat_tube_angle_nominal": 78.5,
+        "wheelbase": 1000, "trail": 61.9, "bb_drop": 72, "chainstay": 405,
+        "head_tube_length": 111, "top_tube_length": 510, "seat_tube_length": 546,
+        "standover": 765, "fork_offset": 45, "stock_crank_length": 170
+      },
+      "pad_y_range": null,
+      "pad_x_range": null,
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://feltbicycles.com/cdn/shop/files/ia_2.0_geometry_chart_vdef_98d00219-3308-4514-bdce-705eab089b69.png; https://feltbicycles.com/cdn/shop/files/IA_2.0_SIZE_GUIDE.png; trail: https://bikeinsights.com/bikes/6211a535f4317d001cfee467-felt-bicycles-ia?version=2021"
+    },
+    {
+      "size": "56",
+      "rider_height_range_cm": [180.3, 187.9],
+      "rider_inseam_range_cm": [83.0, 85.8],
+      "frame": {
+        "stack": 546, "reach": 425, "head_tube_angle": 72,
+        "seat_tube_angle_range": null, "seat_tube_angle_nominal": 78,
+        "wheelbase": 1029, "trail": 61.9, "bb_drop": 72, "chainstay": 405,
+        "head_tube_length": 136, "top_tube_length": 541, "seat_tube_length": 571,
+        "standover": 779, "fork_offset": 45, "stock_crank_length": 170
+      },
+      "pad_y_range": null,
+      "pad_x_range": null,
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://feltbicycles.com/cdn/shop/files/ia_2.0_geometry_chart_vdef_98d00219-3308-4514-bdce-705eab089b69.png; https://feltbicycles.com/cdn/shop/files/IA_2.0_SIZE_GUIDE.png; trail: https://bikeinsights.com/bikes/6211a535f4317d001cfee467-felt-bicycles-ia?version=2021"
+    },
+    {
+      "size": "58",
+      "rider_height_range_cm": [187.9, 195.5],
+      "rider_inseam_range_cm": [85.8, 88.9],
+      "frame": {
+        "stack": 572, "reach": 445, "head_tube_angle": 72,
+        "seat_tube_angle_range": null, "seat_tube_angle_nominal": 77.5,
+        "wheelbase": 1058, "trail": 61.9, "bb_drop": 72, "chainstay": 405,
+        "head_tube_length": 163, "top_tube_length": 573, "seat_tube_length": 598,
+        "standover": 793, "fork_offset": 45, "stock_crank_length": 172.5
+      },
+      "pad_y_range": null,
+      "pad_x_range": null,
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://feltbicycles.com/cdn/shop/files/ia_2.0_geometry_chart_vdef_98d00219-3308-4514-bdce-705eab089b69.png; https://feltbicycles.com/cdn/shop/files/IA_2.0_SIZE_GUIDE.png; trail: https://bikeinsights.com/bikes/6211a535f4317d001cfee467-felt-bicycles-ia?version=2021"
+    }
+  ],
+  "sizes_note": "Felt's 2026 IA 2.0 size guide also prints a size '47' with the same rider range as the 48 (152.4-167.6 cm), but no size 47 appears in the geometry chart or in any 2026 build's size options (48/51/54/56/58); treated as a size-guide artefact. Felt gives a single nominal seat-tube angle per size, not an effective-STA range, so seat_tube_angle_range is null. Rider heights are Felt's own chart, not a fit recommendation; Slowtwitch's 2016 Felt sizing guide stresses choosing by pad stack/reach, not height.",
+
+  "fit_system": {
+    "cockpit_type": "integrated_proprietary",
+    "stack_adjust": "Felt IA 2.0 carbon base bar on an integrated front end (bolt-on aero nose cover hiding the Di2 junction / SRAM BlipBox). Risers are included for both base bar and extensions (Triathlete); riser bar is adjustable for height and angle and base-bar grips are height adjustable (road.cc launch feature). Extension angle is set by a pivot clamped with one bolt instead of angled shims (Zelpio review; forum owner also praised bolt-set infinite angle). Riser step sizes and min/max pad stack per size are NOT published in any source found.",
+    "reach_adjust": "Extensions adjust in length and width; armrests adjust fore-aft and width (road.cc, Triathlon Magazine Canada). An owner moving from the original IA reported only two aerobar width settings on the IA 2.0 versus four on the old model (Slowtwitch forum, anecdote). No published pad reach range per size.",
+    "seatpost": "Felt IA 2.0 dedicated carbon seatpost with InternaLoc 2.0 dual-bolt clamp and co-moulded sleeve (road.cc). Setback/forward options and saddle-height range not published. Replacement post sold by retailers at US$275 (Pulse Endurance listing).",
+    "fit_calculator_url": null,
+    "fit_calculator_note": "No IA 2.0 pad X/Y calculator or fit chart found on feltbicycles.com (Nov 2026; site heavily rate-limited). For the earlier IA generations Felt offered a downloadable Excel 'IA Fit Calculator' taking pad Y/X (Slowtwitch 2016) and the IA Series owner's manual printed per-size stack/reach envelopes; the manual PDF now 404s at feltbicycles.com/documents/manuals/tt-triathlon/IA-Series.pdf.",
+    "aftermarket_compat": "Partial. road.cc's launch piece says the front end can take aftermarket cockpits. TriRig's Super-X Adaptor Plate is made for the IA 2.0 base bar (mount alternative extensions on the stock bar). Jamie Riddle's 2026 Kona IA 2.0 ran the Felt base bar with Tetsuo extensions and TriRig armrest pads (Slowtwitch). No source confirms a full stem/basebar swap (e.g. TriRig Alpha, Wattshop) on the IA 2.0. The IAx (different fork) uses a standard 31.8 mm stem, so any 31.8 cockpit fits (Slowtwitch forum, 2024).",
+    "notes": "Known limits reported: Cycle News' tester (56 cm, 185 cm rider) found elbow rests and extensions set too close together, causing shoulder/wrist strain, and wanted more adjustment options. A Slowtwitch poster reported Felt published no IA 2.0 cockpit manual or torque specs (anecdote, via search snippet of https://forum.slowtwitch.com/t/new-bike-what-to-get/1293056?page=3). On the previous IA Disc, all cables including the front hydraulic brake run through the stack spacer, so changing stack means disconnecting and re-bleeding (owner thread, 2019); IA Disc 3 owners report the Felt basebar flare only works with Dura-Ace levers (2024). STACK DISCREPANCY: the brief mentions fitters reporting Felt IA published stack off by ~15 mm; no source documenting this was found (searched Slowtwitch forum incl. fitters sub-forum, Felt IA owners' threads, IA16 'stack height issue' thread - which concerns max cockpit stack of 90 mm on the Bayonet 3, not frame stack - and geometry databases). What WAS found: (a) Felt's 2026 IA 2.0 chart chainstay 405 mm vs 408.5 mm in Felt-sourced 2021 IA Disc geometry on BikeInsights, all other values identical; (b) 2015-16 Slowtwitch IA FRD thread: a RETUL fit (pad stack 749) did not map to any size in Felt's IA Fit Calculator, whose stack input capped at 680 mm, and users were unsure whether manual chart numbers were to armrest top/centre; (c) a Slowtwitch poster (2020) argued Felt's AR road-aero bike had an effective stack ~2 cm lower than listed - that is the AR, not the IA; (d) a poster states the 2017 Cervelo P5 48 frame stack is ~2 cm higher than a Felt (IAx/IA) 48. Treat the 15 mm claim as unverified.",
+    "sources": [
+      "https://www.triathlete.com/gear/bike/what-do-you-get-for-17000-our-hands-on-review-of-the-new-felt-ia-2-0/",
+      "https://road.cc/content/feature/take-look-striking-silhouette-felts-ia-20-292529",
+      "https://triathlonmagazine.ca/?p=71966",
+      "https://www.zelpio.com/blog/felt-ia-2-0-review/",
+      "https://tririg.com/products/super-extension-plate",
+      "https://tririg.com/pages/felt-ia-2-0-super-x-plate-installation-guide",
+      "https://www.slowtwitch.com/triathlon/jamie-riddle-explains-his-felt-ia-2-0-set-up-for-kona/",
+      "https://forum.slowtwitch.com/t/aftermarket-aerobar-options/830898",
+      "https://www.cyclenews.com/2023/09/article/felt-ia-frd-2-0-ultimate-force-etap-axs-triathlon-bicycle-review",
+      "https://slowtwitch.com/industry/finding-your-felt/",
+      "https://forum.slowtwitch.com/t/2014-felt-ia-frd/635893?page=42",
+      "https://forum.slowtwitch.com/forum/Slowtwitch_Forums_C1/Triathlon_Forum_F1/2018_Felt_IA16_Stack_Height_Issue_P6658573/",
+      "https://forum.slowtwitch.com/t/felt-ia-disc-owners-thread/773555",
+      "https://forum.slowtwitch.com/t/felt-ia-cockpit-upgrade/829195",
+      "https://forum.slowtwitch.com/forum/Slowtwitch_Forums_C1/Triathlon_Forum_F1/The_New_Felt_AR_Disc_P7140419",
+      "https://forum.slowtwitch.com/t/help-to-choose-size-of-new-felt-ia-advanced/827050",
+      "https://forum.slowtwitch.com/forum/Slowtwitch_Forums_C1/Triathlon_Forum_F1/Felt_IA_2.0_in_the_Wild_P7958833/",
+      "https://bikeinsights.com/bikes/6211a535f4317d001cfee467-felt-bicycles-ia?version=2021"
+    ]
+  },
+
+  "builds": [
+    {
+      "name": "IA 2.0 FRD Shimano Dura-Ace Di2",
+      "msrp_usd": 13999,
+      "msrp_other": {"CAD": null, "EUR": null},
+      "groupset": "Shimano Dura-Ace Di2 (from build name; spec page could not be loaded)",
+      "wheels": null,
+      "crank_length_by_size": "48/51: 165, 54/56: 170, 58: 172.5 (Felt IA 2.0 geometry chart, row O)",
+      "claimed_weight_g": null,
+      "power_meter": null,
+      "frame_tier": "FRD 12K carbon",
+      "source": "https://feltbicycles.com/products/ia-2-0-frd-shimano-dura-ace-di2 (price via https://feltbicycles.com/collections/triathlon/products.json; store currency USD per /cart.js)"
+    },
+    {
+      "name": "IA 2.0 Pro Shimano Ultegra Di2",
+      "msrp_usd": 9999,
+      "msrp_other": {"CAD": null, "EUR": null},
+      "groupset": "Shimano Ultegra Di2 2x12, 52/36, 11-30; Shimano BR-R9180 TT hydraulic disc, 140 mm rotors",
+      "wheels": "Vision Metron SC 60 i23 carbon, Continental Grand Prix TR 700x25",
+      "crank_length_by_size": "48/51: 165, 54/56: 170, 58: 172.5",
+      "claimed_weight_g": 9500,
+      "claimed_weight_note": "size M, Felt spec 'Bike Weight (Size M) 9.5kg'",
+      "power_meter": true,
+      "power_meter_model": "4iiii dual-side",
+      "frame_tier": "FRD 12K carbon light frame and fork",
+      "source": "https://feltbicycles.com/products/ia-2-0-pro-shimano-ultegra-di2"
+    },
+    {
+      "name": "IA 2.0 Expert Shimano Ultegra Di2",
+      "msrp_usd": 7799,
+      "msrp_other": {"CAD": null, "EUR": null},
+      "groupset": "Shimano Ultegra Di2 2x12, 52/36, 11-30; TRP HD-T910D TT hydraulic disc, 140 mm rotors",
+      "wheels": "Vision Metron SC 60 i23 carbon, Continental Grand Prix TR 700x25",
+      "crank_length_by_size": "48/51: 165, 54/56: 170, 58: 172.5",
+      "claimed_weight_g": 10300,
+      "claimed_weight_note": "size M",
+      "power_meter": false,
+      "frame_tier": "UD carbon STD frame and fork",
+      "source": "https://feltbicycles.com/products/ia-2-0-expert-shimano-ultegra-di2"
+    },
+    {
+      "name": "IA 2.0 Race Shimano 105 Di2",
+      "msrp_usd": 6899,
+      "msrp_other": {"CAD": null, "EUR": null},
+      "groupset": "Shimano 105 Di2 2x12, 52/36, 11-34; TRP HD-T910D TT hydraulic disc, 140 mm rotors",
+      "wheels": "Vision SC 60 i23 carbon, Continental Grand Prix TR 700x25",
+      "crank_length_by_size": "48/51: 165, 54/56: 170, 58: 172.5",
+      "claimed_weight_g": 10440,
+      "claimed_weight_note": "size M",
+      "power_meter": false,
+      "frame_tier": "UD carbon STD frame and fork",
+      "source": "https://feltbicycles.com/products/ia-2-0-race-shimano-105-di2"
+    },
+    {
+      "name": "IA 2.0 FRD Framekit",
+      "msrp_usd": 6299,
+      "msrp_other": {"CAD": null, "EUR": null},
+      "groupset": null,
+      "wheels": null,
+      "crank_length_by_size": null,
+      "claimed_weight_g": null,
+      "power_meter": false,
+      "frame_tier": "FRD 12K carbon",
+      "contents_note": "At launch the frameset included frame, fork, seatpost, base bar, extensions and integrated hydration/nutrition (Triathlon Magazine Canada 2022); 2026 kit contents not verified.",
+      "source": "https://feltbicycles.com/products/ia-2-0-frd-framekit (price via https://feltbicycles.com/collections/triathlon/products.json)"
+    }
+  ],
+  "builds_note": "Prices are Felt's US web store (USD) as of 2026-11; the same USD prices appear at US retailer Pulse Endurance. Retailer search snippets also mention 2026 SRAM builds (IA 2.0 FRD Red AXS, IA 2.0 Pro Force AXS) not listed on Felt's own store - unverified, so not recorded. Launch pricing (2022, historical): CAD 21,399 (FRD Red eTap AXS), 17,999 (FRD Dura-Ace Di2), 15,099 (FRD Force AXS), 13,029 (FRD Ultegra Di2), 7,499 (FRD frameset) per Triathlon Magazine Canada; GBP 8,999-13,499 per road.cc; Triathlete's tested FRD Red AXS 1x was US$17,000 and Cycle News' FRD Force AXS US$13,999.",
+
+  "features": {
+    "integrated_hydration": "THIRSTpac top-tube reservoir 0.9 L (same across sizes), removable, refillable on the move with straw; plus two bottle mounts in the front triangle",
+    "integrated_storage": "CALpac top-tube nutrition box 0.2 L (Triathlete: about 3-4 gels, shallow); ITSpac seat-tube compartment for tube, levers, CO2, tools; custom Silca soft bag included at launch",
+    "brakes": "disc (hydraulic, 140 mm centre-lock rotors front and rear; TRP HD-T910D or Shimano BR-R9180 depending on build)",
+    "max_tire_mm": null,
+    "stock_tire_mm": 25,
+    "chainring_limits": "1x up to 52T; 2x inner ring up to 42T (Felt via road.cc; Triathlete notes max 52T for 1x). Note: Jamie Riddle's 2026 Kona bike ran a 58T 1x ring (Slowtwitch), i.e. beyond the stated limit.",
+    "travel_packing": "No review measured packing effort. Triathlon Magazine Canada notes the IAx's conventional fork makes packing and reassembly easier than the IA/IA 2.0's bolt-on aero nose-cone front end, implying the IA 2.0 is the harder one to pack. On the previous IA Disc, hydraulic and electronic lines pass through the stack spacer (changing stack requires a brake bleed).",
+    "frame_weight_claim_g": null,
+    "measured_bike_weight": "Triathlete: 21 lb 11 oz (~9.84 kg) for FRD Red AXS 1x with hydration and flat kit installed",
+    "sources": [
+      "https://road.cc/content/feature/take-look-striking-silhouette-felts-ia-20-292529",
+      "https://triathlonmagazine.ca/?p=71966",
+      "https://www.triathlete.com/gear/bike/what-do-you-get-for-17000-our-hands-on-review-of-the-new-felt-ia-2-0/",
+      "https://triathlonmagazine.ca/gear/felt-introduces-new-iax-high-performance-riding-at-a-more-affordable-price/",
+      "https://feltbicycles.com/products/ia-2-0-race-shimano-105-di2",
+      "https://www.slowtwitch.com/triathlon/jamie-riddle-explains-his-felt-ia-2-0-set-up-for-kona/",
+      "https://forum.slowtwitch.com/t/felt-ia-disc-owners-thread/773555"
+    ]
+  },
+
+  "manufacturer_claims": [
+    {"claim": "IA 2.0 is 1.9% faster than the previous IA, averaged across -20 to +20 deg yaw", "conditions": "Felt wind-tunnel data, unweighted average; speed, rider/dummy and builds not disclosed", "source": "https://road.cc/content/feature/take-look-striking-silhouette-felts-ia-20-292529"},
+    {"claim": "IA 2.0 is 4% faster than the previous IA across -12.5 to +12.5 deg yaw", "conditions": "Felt wind-tunnel data; Felt says riders spend ~90% of time inside +/-12.5 deg; speed and rider/dummy not disclosed. Triathlete could not verify.", "source": "https://road.cc/content/feature/take-look-striking-silhouette-felts-ia-20-292529"},
+    {"claim": "'The fastest bike we've ever created'", "conditions": "marketing statement, no test conditions", "source": "https://road.cc/content/feature/take-look-striking-silhouette-felts-ia-20-292529"},
+    {"claim": "Co-moulded seatpost sleeve gives the smoothest ride of any Felt tri bike", "conditions": "no test data published", "source": "https://road.cc/content/feature/take-look-striking-silhouette-felts-ia-20-292529"},
+    {"claim": "FRD 12K carbon is Felt's lightest construction with the best stiffness-to-weight", "conditions": "marketing copy, no figures", "source": "https://feltbicycles.com/products/ia-2-0-pro-shimano-ultegra-di2"}
+  ],
+
+  "independent_aero_tests": [],
+
+  "reviews": [
+    {
+      "outlet": "Triathlete",
+      "date": "2023-05",
+      "url": "https://www.triathlete.com/gear/bike/what-do-you-get-for-17000-our-hands-on-review-of-the-new-felt-ia-2-0/",
+      "verdict": "Five stars; a complete, classic superbike with a very high price. Tested FRD Red AXS 1x, 54 cm.",
+      "pros": ["Slippery aero shape", "Very smooth ride", "Handles well on straights and in corners", "Light for a fully integrated bike (21 lb 11 oz with hydration and kit)", "Built-in hydration, nutrition and tool storage"],
+      "cons": ["Less snappy under power than expected", "Price", "Pulled in crosswinds (predictable, not twitchy)", "Top-tube gel box is shallow"]
+    },
+    {
+      "outlet": "Cycle News",
+      "date": "2023-09",
+      "url": "https://www.cyclenews.com/2023/09/article/felt-ia-frd-2-0-ultimate-force-etap-axs-triathlon-bicycle-review",
+      "verdict": "Fast, stable and comfortable; tester rode a full Ironman (Coeur d'Alene) on it largely pain-free. 56 cm fit a 6'1\" rider out of the box.",
+      "pros": ["More stable than expected in moderate crosswinds", "Comfortable over 112 miles", "Hydration easy to refill at aid stations", "1x drivetrain simple and reliable", "Shifter buttons easy to reach"],
+      "cons": ["Disc brakes strong but grabby", "Elbow rests and extensions too close together, causing shoulder/wrist strain; wanted more cockpit adjustment", "Gel storage holds only a few gels", "No quick-release axles"]
+    },
+    {
+      "outlet": "road.cc",
+      "date": "2022-04",
+      "url": "https://road.cc/content/feature/take-look-striking-silhouette-felts-ia-20-292529",
+      "verdict": "Launch feature, not a ride review: describes the humpback shape as bold and divisive and reports Felt's aero, storage and fit-adjustment claims.",
+      "pros": [],
+      "cons": []
+    },
+    {
+      "outlet": "Zelpio (affiliate review site)",
+      "date": "2026-09",
+      "url": "https://www.zelpio.com/blog/felt-ia-2-0-review/",
+      "verdict": "Unsigned review, discloses affiliate links, partly relies on Felt statements; hands-on status unclear. Low weight of evidence.",
+      "pros": ["Clean front end with hidden Di2 junction", "Pivot extension angle adjustment", "Refillable integrated top-tube bottle"],
+      "cons": ["More integrated parts to clean/check, less room for improvised changes", "Shims, armrests and custom extensions are extra purchases", "Better suited to 70.3/Ironman than to frequent travellers"]
+    }
+  ],
+  "review_consensus": {
+    "pros": [
+      "Comfortable / smooth ride for a tri superbike (Triathlete, Cycle News)",
+      "Integrated hydration and storage are useful in long-course racing (Triathlete, Cycle News)"
+    ],
+    "cons": [
+      "Top-tube nutrition storage is small - a few gels only (Triathlete, Cycle News)"
+    ],
+    "consensus_note": "Crosswind behaviour is contested: Triathlete reported pulling, Cycle News found it more stable than expected. No BikeRadar, 220 Triathlon, Slowtwitch editorial, Cycling Weekly (ride review), Escape Collective or DC Rainmaker review of the IA 2.0 was found."
+  },
+  "owner_feedback": [
+    {"source": "https://forum.slowtwitch.com/forum/Slowtwitch_Forums_C1/Triathlon_Forum_F1/Felt_IA_2.0_in_the_Wild_P7958833/", "point": "Rider moving from the original IA: smoother ride, but aero setup took work; only two aerobar width settings vs four before; bull horns now configurable with spacers; bolt-set infinite extension angle is an improvement. (Thread returned HTTP 500 when fetched; content taken from search-result excerpt.)", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/forum/Slowtwitch_Forums_C1/Triathlon_Forum_F1/Felt_IA_2.0_vs_Canyon_Speedmax_CFR_(help_me_choose)_P7961971/", "point": "2023 buyers' thread: IA 2.0 seen as having a more adjustable cockpit out of the box than the Speedmax CFR; one owner calls Felt support 'pretty decent'; another heard replacement parts for older IA10 were hard to get.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/felt-ia-disc-owners-thread/773555", "point": "IA Disc (previous gen) owners, 2019: changing the stack spacer means disconnecting cables and re-bleeding the front brake; 70 mm of spacers under the extensions was called a sign of wrong size; extensions need at least a 5 mm spacer; rear felt a bit heavy.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/felt-ia-cockpit-upgrade/829195", "point": "IA 3 Disc owner (2024): Felt basebar flare works only with Dura-Ace levers; AeroCoach clamp-on kit slipped with long bolts; Felt spacer stacks range 5-40 mm.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/help-to-choose-size-of-new-felt-ia-advanced/827050", "point": "IAx Advanced sizing (2023): poster with a 54 runs ~640 mm pad stack; doubts a 624 mm pad stack is reachable on a 48; says a 2017 P5 48 has ~2 cm more frame stack than a Felt 48; dealer suggested a Profile Design riser kit. Pad reference not stated.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/2014-felt-ia-frd/635893?page=42", "point": "Rim-brake IA FRD (2015-16): Felt's IA Fit Calculator capped pad stack input at 680 mm; a 749 mm RETUL pad stack mapped to no size; confusion over whether manual chart values refer to armrest top/centre.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/forum/Slowtwitch_Forums_C1/Triathlon_Forum_F1/2018_Felt_IA16_Stack_Height_Issue_P6658573/", "point": "IA16 (2018): Bayonet 3 cockpit max stack 90 mm (bar centre to bar centre per manual p.8); two threaded spacers can't be combined on one side.", "kind": "anecdote"}
+  ],
+
+  "used_market": {
+    "common_generations": "IA rim brake 2013/14-2019 (IA FRD/1/2/3/4 integrated stem with 15/30 mm pedestals; IA 10/14/16 with 31.8 stem - easier aftermarket cockpit swaps); IA Disc ~2019-2022 (Bayonet cockpit, aero nose cone; TriRig Alpha One reported to fit disc IA with tricky hydraulic routing); IA 2.0 2022-present (humpback top tube, integrated hydration/storage); IAx Advanced 2023/24 (conventional fork, 31.8 stem, US$3,699-6,999 at launch; 2026 status unclear). Frame stack/reach of IA Disc and IA 2.0 are the same per Felt/Triathlete, so fit data transfers between them.",
+    "watch_outs": "Proprietary front ends (basebar, nose cone, risers, hydration bladder, CALpac/ITSpac covers) - check all parts are present, since Felt changed owners three times (Rossignol 2017, Pierer Mobility 2021, management buyout Nov 2025 after Pierer insolvency) and owners already report hard-to-find spares for older IAs. IA 2.0 cockpit manual/torque specs reportedly not published. IA Disc: stack changes need brake bleed; basebar flare limits lever choice. No IA-specific recall found on CPSC (Felt's 2010 steerer recalls covered S22/S32/B12/B14/B16, not the IA).",
+    "sources": [
+      "https://slowtwitch.com/industry/finding-your-felt/",
+      "https://tririg.com/pages/frequently-asked-questions",
+      "https://www.tour-magazin.de/en/latest-news/after-insolvency-pierer-mobility-sells-felt-bicycles/",
+      "https://escapecollective.com/felt-bicycles-changes-owners-again/",
+      "https://www.bikeradar.com/news/felt-recalls-five-triathlon-bike-models",
+      "https://www.cpsc.gov/Recalls/2011/felt-bicycles-recalls-bicycles-due-to-fall-hazard"
+    ]
+  },
+
+  "gaps": [
+    "Pad Y / Pad X achievable ranges per size: not published for the IA 2.0 in any source found; pad_reference therefore 'unspecified'. Felt's site rate-limited (HTTP 429) most fetches; Felt's media hub is on SharePoint (not reachable).",
+    "Riser/spacer step sizes and max stack for the IA 2.0 cockpit: not found.",
+    "Saddle height range and seatpost setback/forward options: not found.",
+    "Effective seat-tube angle range (only nominal STA per size published).",
+    "Trail: not on Felt's chart; values are BikeInsights' computation for the 2021 IA FRD Disc (identical HTA and fork offset), not a Felt figure.",
+    "Chainstay discrepancy: Felt 2026 IA 2.0 chart says 405 mm; BikeInsights (Felt-sourced) 2021 IA FRD Disc says 408.5 mm.",
+    "Reported ~15 mm published-vs-actual stack error on the Felt IA: no documenting source found (see fit_system.notes for what was found). Unverified.",
+    "UCI legality: no source found; the IA 2.0 is marketed purely as a triathlon bike.",
+    "Max tyre clearance: not published (stock 25 mm).",
+    "Frame weight claim: not published; only complete-bike weights (size M) on Felt build pages.",
+    "FRD Dura-Ace Di2 build spec (wheels, power meter, weight) and FRD framekit contents: product pages returned HTTP 429 repeatedly.",
+    "2026 CAD/EUR pricing: not retrieved (Felt store returns USD; Element Sport Canada page title says 'from $8,999', currency not confirmed). Only 2022 launch CAD/GBP prices known.",
+    "IAx Advanced: 2026 availability and geometry not verified; absent from Felt's US store.",
+    "Brand fit calculator for IA 2.0: none found; legacy Excel IA Fit Calculator and IA Series manual (with stack/reach envelopes) are no longer online (404).",
+    "Reviews from BikeRadar, 220 Triathlon, Slowtwitch (editorial), Cycling Weekly (ride review), Escape Collective, DC Rainmaker: none found for the IA 2.0. Cycling Weekly launch article returned only its headline.",
+    "Felt's road.cc-reported 'broadest fit of any Felt' claim appeared only in a search snippet, not in the fetched article; not recorded as a claim."
+  ]
+}

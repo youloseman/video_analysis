@@ -1,0 +1,257 @@
+{
+  "slug": "trek-speed-concept",
+  "family": "Trek Speed Concept SLR (3rd generation, 2022+) and Speed Concept TT",
+  "brand_url": "https://www.trekbikes.com/us/en_US/bikes/road-bikes/triathlon-bikes/speed-concept/c/B231/",
+  "generation": {
+    "launched": 2021,
+    "current_in_2026": true,
+    "launch_note": "Announced 18 Nov 2021 as model year 2022 (BikeRadar launch article). Same frame still sold in 2026: Trek US lists SLR 9 AXS, SLR 9, SLR 7 AXS, SLR 7, SLR frameset and TT frameset (checked 2026-11-11). SLR 6 eTap (2022 launch spec) and SLR 8 AXS (2025) are no longer listed; Trek's own SLR 8 AXS page is marked ARCHIVED.",
+    "previous_gen_note": "Gen 2 Speed Concept (c. 2014-2021) is rim-brake, no IsoSpeed, different proprietary cockpit (pedestals/stems Low-Near etc.). Trek's community manager said SC parts are interchangeable across 2014-2020 frames. Gen 1 (2010-2013) had a seatpost wedge that owners report cracking posts. Both are common used; their fit tables do NOT apply to the 2022+ SLR.",
+    "sources": [
+      "https://www.bikeradar.com/news/trek-speed-concept",
+      "https://www.trekbikes.com/us/en_US/bikes/road-bikes/triathlon-bikes/speed-concept/c/B231/",
+      "https://forum.slowtwitch.com/t/hey-slowtwitch-trek-community-manager-here/774506?page=14",
+      "https://forum.slowtwitch.com/t/where-is-the-fit-table-for-speed-concept/781544"
+    ]
+  },
+  "category": "both",
+  "uci_legal_versions": "Speed Concept TT frameset is the UCI-oriented version (76 deg STA, no IsoSpeed, no integrated storage, TT low-rise basebar 380 mm). Per Trek (reported by BikeRadar, 2021-11-18) both SLR and TT frames can be used in UCI events, but the SLR's tri basebar must be swapped for a UCI-legal bar, and the SLR's 78 deg STA makes the UCI 5 cm saddle setback rule harder to meet without a morphological exemption. Not verified against the UCI approved-frames list. Source: https://www.bikeradar.com/news/trek-speed-concept",
+
+  "sizes": [
+    {
+      "size": "S (SLR)",
+      "rider_height_range_cm": [154, 168],
+      "frame": {"stack": 492, "reach": 390, "head_tube_angle": 72.2, "seat_tube_angle_range": [78, 78],
+                "wheelbase": 967, "trail": 61, "bb_drop": 80, "chainstay": 410},
+      "pad_y_range": [537.9, 674.3],
+      "pad_x_range": [310.5, 477.5],
+      "pad_reference": "back_of_pad",
+      "saddle_height_range": [554, 761],
+      "notes": "Pad Y/X from Trek 2022 Fit Assistance Charts (Nov 2021): 'Stack at Back of Pad' / 'Back of Pad Reach' over all Near/Mid/Far toppers x Low/Mid/High rise basebars, 0-85 mm tower base+spacer, at the standard 7 deg extension angle (Trek: changing reach subtly changes stack at 7/14 deg). Trek warns some Low/Near combos let the pads hit the top tube. Saddle height = Trek chart, 'measured to saddle rails' (short post 554-666, tall post 649-761). Geometry: Trek table as mirrored by bikes.fan (2026) and bikeinsights (2024, cites trekbikes.com); 2022 launch data on bikes.fan shows stack/reach/chainstay 3 mm lower (489/387/407). Rider height from bikes.fan (aggregator), not verified on trekbikes.com.",
+      "source": "https://retailerassetsprd.blob.core.windows.net/techassets/SCFitData_nov21.pdf?sv=2018-03-28&ss=bfqt&srt=sco&sp=r&se=2062-03-20T02:32:45Z&st=2019-03-19T18:32:45Z&spr=https&sig=UogJIteiFltPX66np2M0a3esSu1uZzABYHTFInUlT/o%3D ; https://bikes.fan/trek-speed-concept-slr-9-axs-2026 ; https://bikeinsights.com/bikes/663916704bf758001a2874c8-trek-bikes-speed-concept?version=2024"
+    },
+    {
+      "size": "M (SLR)",
+      "rider_height_range_cm": [166, 176],
+      "frame": {"stack": 517, "reach": 416, "head_tube_angle": 72.5, "seat_tube_angle_range": [78, 78],
+                "wheelbase": 995, "trail": 60, "bb_drop": 80, "chainstay": 410},
+      "pad_y_range": [562.8, 698.3],
+      "pad_x_range": [326, 493],
+      "pad_reference": "back_of_pad",
+      "saddle_height_range": [575, 787],
+      "notes": "Same method as S. Short post 575-692, tall post 670-787 (to saddle rails).",
+      "source": "https://retailerassetsprd.blob.core.windows.net/techassets/SCFitData_nov21.pdf?sv=2018-03-28&ss=bfqt&srt=sco&sp=r&se=2062-03-20T02:32:45Z&st=2019-03-19T18:32:45Z&spr=https&sig=UogJIteiFltPX66np2M0a3esSu1uZzABYHTFInUlT/o%3D ; https://bikes.fan/trek-speed-concept-slr-9-axs-2026 ; https://bikeinsights.com/bikes/663916704bf758001a2874c8-trek-bikes-speed-concept?version=2024"
+    },
+    {
+      "size": "L (SLR)",
+      "rider_height_range_cm": [174, 187],
+      "frame": {"stack": 541, "reach": 426, "head_tube_angle": 72.5, "seat_tube_angle_range": [78, 78],
+                "wheelbase": 1020, "trail": 60, "bb_drop": 80, "chainstay": 410},
+      "pad_y_range": [586.6, 722.1],
+      "pad_x_range": [344, 511],
+      "pad_reference": "back_of_pad",
+      "saddle_height_range": [599, 810],
+      "notes": "Same method as S. Short post 599-715, tall post 694-810 (to saddle rails).",
+      "source": "https://retailerassetsprd.blob.core.windows.net/techassets/SCFitData_nov21.pdf?sv=2018-03-28&ss=bfqt&srt=sco&sp=r&se=2062-03-20T02:32:45Z&st=2019-03-19T18:32:45Z&spr=https&sig=UogJIteiFltPX66np2M0a3esSu1uZzABYHTFInUlT/o%3D ; https://bikes.fan/trek-speed-concept-slr-9-axs-2026 ; https://bikeinsights.com/bikes/663916704bf758001a2874c8-trek-bikes-speed-concept?version=2024"
+    },
+    {
+      "size": "XL (SLR)",
+      "rider_height_range_cm": [185, 198],
+      "frame": {"stack": 565, "reach": 445, "head_tube_angle": 72.5, "seat_tube_angle_range": [78, 78],
+                "wheelbase": 1047, "trail": 60, "bb_drop": 80, "chainstay": 410},
+      "pad_y_range": [610.5, 746.0],
+      "pad_x_range": [363.1, 530.1],
+      "pad_reference": "back_of_pad",
+      "saddle_height_range": [623, 835],
+      "notes": "Same method as S. Short post 623-740, tall post 718-835 (to saddle rails).",
+      "source": "https://retailerassetsprd.blob.core.windows.net/techassets/SCFitData_nov21.pdf?sv=2018-03-28&ss=bfqt&srt=sco&sp=r&se=2062-03-20T02:32:45Z&st=2019-03-19T18:32:45Z&spr=https&sig=UogJIteiFltPX66np2M0a3esSu1uZzABYHTFInUlT/o%3D ; https://bikes.fan/trek-speed-concept-slr-9-axs-2026 ; https://bikeinsights.com/bikes/663916704bf758001a2874c8-trek-bikes-speed-concept?version=2024"
+    },
+    {
+      "size": "S (TT frameset)",
+      "rider_height_range_cm": null,
+      "frame": {"stack": 484, "reach": 398, "head_tube_angle": 72, "seat_tube_angle_range": [76, 76],
+                "wheelbase": 982, "trail": 62.7, "bb_drop": 72, "chainstay": 410},
+      "pad_y_range": null,
+      "pad_x_range": null,
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "notes": "TT frameset geometry from bikeinsights (cites trekbikes.com). STA 76, HTA 72, BB drop 72 confirmed by BikeRadar launch. TT uses the 380 mm low-rise TT basebar (Trek fit chart, basebar grip stack 495 mm on S). No per-size pad chart for the TT found.",
+      "source": "https://bikeinsights.com/bikes/691cd61499ef8f001bd6443f-trek-bikes-speed-concept-tt?version=2024"
+    },
+    {
+      "size": "M (TT frameset)",
+      "rider_height_range_cm": null,
+      "frame": {"stack": 509, "reach": 417, "head_tube_angle": 72, "seat_tube_angle_range": [76, 76],
+                "wheelbase": 1010, "trail": 61.8, "bb_drop": 72, "chainstay": 410},
+      "pad_y_range": null,
+      "pad_x_range": null,
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://bikeinsights.com/bikes/691cd61499ef8f001bd6443f-trek-bikes-speed-concept-tt?version=2024"
+    },
+    {
+      "size": "L (TT frameset)",
+      "rider_height_range_cm": null,
+      "frame": {"stack": 533, "reach": 434, "head_tube_angle": 72, "seat_tube_angle_range": [76, 76],
+                "wheelbase": 1034, "trail": 62.6, "bb_drop": 72, "chainstay": 410},
+      "pad_y_range": null,
+      "pad_x_range": null,
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://bikeinsights.com/bikes/691cd61499ef8f001bd6443f-trek-bikes-speed-concept-tt?version=2024"
+    }
+  ],
+
+  "fit_system": {
+    "cockpit_type": "integrated_proprietary",
+    "stack_adjust": "One-piece basebar/stem in Low, Mid, High rise (SLR, 15 mm apart in pad stack) plus Low TT. Tower bases 0/15/30/45/60/75 mm plus 0/5/10 mm fit spacers = 0-85 mm above minimum on any one basebar; 115 mm total stack range across basebars (Trek). Angled spacers -7/+7 deg give 0/7/14 deg extension tilt (owners report 21/28 deg possible with some aftermarket adapters).",
+    "reach_adjust": "Tower toppers Near/Middle/Far (about 59-60 mm of pad reach each, overlapping) = about 167 mm back-of-pad reach span per size on the chart; Trek states 160 mm reach adjustment, 120 mm pad width adjustment, 100 mm extension length adjustment. No separate stem lengths: reach is set by toppers.",
+    "seatpost": "Speed Concept SLR post, reversible head 11.5 mm or -20 mm offset; short and tall lengths (retail specs: short for S, tall for M-XL). Saddle height to rails per size in sizes[]. Fixed 78 deg STA on SLR, 76 deg on TT.",
+    "fit_calculator_url": "https://retailerassetsprd.blob.core.windows.net/techassets/SCFitData_nov21.pdf?sv=2018-03-28&ss=bfqt&srt=sco&sp=r&se=2062-03-20T02:32:45Z&st=2019-03-19T18:32:45Z&spr=https&sig=UogJIteiFltPX66np2M0a3esSu1uZzABYHTFInUlT/o%3D",
+    "fit_calculator_note": "Trek 2022 Speed Concept Fit Assistance Charts (PDF, Nov 2021): pick topper + basebar from a target back-of-pad stack/reach. Trek's fit page (https://www.trekbikes.com/us/en_US/speed-concept-fit-travel/) shows the adjustment summary only. Triathlon Magazine Canada mentions a Trek fit calculator; no interactive URL was found.",
+    "aftermarket_compat": "Steerer is round 1-1/8 in (28.6 mm upper OD per service manual) and the basebar/stem is a separate part, but no source confirms a standard stem + basebar fits cleanly. Owners commonly keep the Trek basebar and fit aftermarket extensions/armrests on it: Aerocoach Ascalon (SLR-specific adapter), Sync Aerobar 2, TriRig Ultimate scoops, Drag2Zero extensions, Evolve armrests (Slowtwitch owners, 2024-2025).",
+    "notes": "Fitter/owner limits: stock extension spacing cannot go very narrow (owners swap to aftermarket scoops); changing tilt range can require new basebar/towers/toppers, which owners call expensive; Triathlete said the STA cannot get as steep as some triathletes want and extensions cannot be swapped without changing the whole bar system (stock system). Project One lets the buyer pick basebar rise and towers at order time.",
+    "sources": [
+      "https://retailerassetsprd.blob.core.windows.net/techassets/SCFitData_nov21.pdf?sv=2018-03-28&ss=bfqt&srt=sco&sp=r&se=2062-03-20T02:32:45Z&st=2019-03-19T18:32:45Z&spr=https&sig=UogJIteiFltPX66np2M0a3esSu1uZzABYHTFInUlT/o%3D",
+      "https://media.trekbikes.com/image/upload/TK_SpeedConcept_MY22_ServiceManual_2-2023.pdf",
+      "https://www.trekbikes.com/us/en_US/speed-concept-fit-travel/",
+      "https://www.triathlete.com/gear/bike/trek-speed-concept-slr-7-extended-review?scope=anon",
+      "https://triathlonmagazine.ca/gear/bike-review-trek-speed-concept-slr7/",
+      "https://forum.slowtwitch.com/t/new-trek-speed-concept/806439?page=72",
+      "https://forum.slowtwitch.com/t/new-trek-speed-concept/806439?page=77"
+    ]
+  },
+
+  "builds": [
+    {"name": "Speed Concept SLR 9 AXS", "msrp_usd": 14499.99, "msrp_other": {"CAD": 18749.99, "EUR": 11999, "GBP": 10750},
+     "groupset": "SRAM RED AXS E1 2x12 (48/35, 10-33), S-900 Aero brakes", "wheels": "Bontrager Aeolus RSL 51, tyres Bontrager R4 320 700x25",
+     "crank_length_by_size": "S 165 / M 170 / L 170 / XL 172.5 (bikes.fan aggregator; UK retailer lists 172.5 for XL)",
+     "claimed_weight_g": 8800, "weight_note": "8.8 kg as listed by retailers/aggregators copying Trek; size not stated",
+     "power_meter": true,
+     "source": "https://www.trekbikes.com/us/en_US/bikes/road-bikes/triathlon-bikes/speed-concept/c/B231/ ; https://www.trekbikes.com/ca/en_CA/bikes/road-bikes/triathlon-bikes/speed-concept/c/B231/ ; https://www.tour-magazin.de/en/brands/trek/model/speed-concept-slr-9-axs-69c2841414a2690c039bc66c/ ; https://www.johnatkinscycles.co.uk/product/212859/trek-2026-speed-concept-slr-9-axs/ ; https://bikes.fan/trek-speed-concept-slr-9-axs-2026"},
+    {"name": "Speed Concept SLR 9", "msrp_usd": 13999.99, "msrp_other": {"CAD": 17999.99},
+     "groupset": "Shimano Dura-Ace Di2 R9200 (2021 launch spec; 2026 spec not verified)", "wheels": "Bontrager Aeolus RSL 51 (2021 launch spec)",
+     "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": false,
+     "source": "https://www.trekbikes.com/us/en_US/bikes/road-bikes/triathlon-bikes/speed-concept/c/B231/ ; https://www.bikeradar.com/news/trek-speed-concept"},
+    {"name": "Speed Concept SLR 7 AXS", "msrp_usd": 9999.99, "msrp_other": {"CAD": 13759.99, "GBP": 8250},
+     "groupset": "SRAM Force AXS 2x12 with power meter (48/35, 10-33), S-900 Aero brakes", "wheels": "Bontrager Aeolus Pro 51, R4 320 700x25",
+     "crank_length_by_size": "172.5 listed for XL only (UK retailer)", "claimed_weight_g": 9020, "weight_note": "9.02 kg on UK retailer page with XL selected; size of weight not stated",
+     "power_meter": true,
+     "source": "https://www.trekbikes.com/us/en_US/bikes/road-bikes/triathlon-bikes/speed-concept/c/B231/ ; https://www.trekbikes.com/ca/en_CA/bikes/road-bikes/triathlon-bikes/speed-concept/c/B231/ ; https://www.johnatkinscycles.co.uk/product/240613/trek-2026-speed-concept-slr-7-axs/"},
+    {"name": "Speed Concept SLR 7", "msrp_usd": 9499.99, "msrp_other": {"CAD": 12599.99, "EUR": 8499},
+     "groupset": "Shimano Ultegra Di2 R8150 2x12 (52/36, 11-30)", "wheels": "Bontrager Aeolus Pro 51",
+     "crank_length_by_size": null, "claimed_weight_g": null, "weight_note": "Triathlete measured 19 lb 12 oz (about 8.96 kg) on a 2022 size M SLR 7; TOUR lists 8 kg (size not stated) - unverified",
+     "power_meter": false,
+     "source": "https://www.trekbikes.com/us/en_US/bikes/road-bikes/triathlon-bikes/speed-concept/c/B231/ ; https://www.tour-magazin.de/en/brands/trek/model/speed-concept-slr-7-69c2840314a2690c039bc45d/ ; https://www.triathlete.com/gear/bike/trek-speed-concept-slr-7-extended-review?scope=anon"},
+    {"name": "Speed Concept SLR Frameset", "msrp_usd": 5499.99, "msrp_other": {"CAD": 6399.99},
+     "groupset": "n/a (frameset)", "wheels": "n/a", "crank_length_by_size": "n/a", "claimed_weight_g": null, "power_meter": false,
+     "source": "https://www.trekbikes.com/us/en_US/bikes/road-bikes/triathlon-bikes/speed-concept/c/B231/"},
+    {"name": "Speed Concept TT Frameset (UCI-oriented)", "msrp_usd": 5499.99, "msrp_other": {"CAD": 6399.99},
+     "groupset": "n/a (frameset)", "wheels": "n/a", "crank_length_by_size": "n/a", "claimed_weight_g": null, "power_meter": false,
+     "source": "https://www.trekbikes.com/us/en_US/bikes/road-bikes/triathlon-bikes/speed-concept/c/B231/"},
+    {"name": "Speed Concept SLR 6 eTap (DISCONTINUED, 2022 launch build)", "msrp_usd": 8799.99, "msrp_other": {},
+     "groupset": "SRAM Rival eTap AXS with power meter", "wheels": "Bontrager Aeolus Pro 51", "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": true,
+     "source": "https://www.bikeradar.com/news/trek-speed-concept"},
+    {"name": "Speed Concept SLR 8 AXS (DISCONTINUED, 2025 model, Trek page archived)", "msrp_usd": null, "msrp_other": {"EUR": 9499, "GBP": 8900},
+     "groupset": "SRAM RED AXS (per retailer listings)", "wheels": "Bontrager OCLV carbon", "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": null,
+     "source": "https://trekbikes.com/pl/pl_PL/rowery/rowery-szosowe/rowery-triathlonowe/speed-concept/speed-concept-slr-8-axs/p/49162"}
+  ],
+  "builds_note": "Launch (Nov 2021) USD prices were SLR 9 / SLR 9 eTap 13,499.99, SLR 7 eTap 9,999.99, SLR 7 9,499.99, SLR 6 eTap 8,799.99, frameset 4,999.99, sold through Project One (BikeRadar). 2026 USD/CAD prices are from Trek's US/CA category pages read 2026-11-11.",
+
+  "features": {
+    "integrated_hydration": "Aero down-tube bottle 700 ml per BikeRadar launch (Triathlon Magazine Canada says 750 ml); optional between-the-arms bottle 700 ml with refill port and straw (Trek BTA). The down-tube bottle is meant for drink-mix concentrate (Trek).",
+    "integrated_storage": "Top-tube bento with removable dividers, up to 8 gels (BikeRadar); hidden down-tube compartment for tube, CO2, Bontrager BITS tool. Not on the TT frameset.",
+    "brakes": "disc (flat mount, 140/160 mm rotors)",
+    "max_tire_mm": 25,
+    "max_tire_note": "Trek service manual: max tyre front 25 mm (SLR and TT), rear 28 mm (SLR) / 25 mm (TT). Owners report 28 mm front and 30 mm rear fitting (anecdote, Slowtwitch 2025-2026).",
+    "travel_packing": "Easy by tri-bike standards: base bars come off with 3 bolts; 4 more bolts remove the towers for tight cases; fit is preserved (Trek). Triathlete called disassembly and packing easy. Conventional round-steerer fork helps.",
+    "frame_weight_claim_g": null,
+    "frame_weight_note": "Trek claims 180 g lighter than the previous chassis and only 170 g added by disc brakes; no absolute frame weight from Trek found.",
+    "comfort": "IsoSpeed decoupler at seat/top tube junction (SLR only). Trek's page claims 30% more compliance; BikeRadar reported Trek's claim as 40% more comfortable than the outgoing bike.",
+    "sources": [
+      "https://www.bikeradar.com/news/trek-speed-concept",
+      "https://www.trekbikes.com/gb/en_GB/speed-concept/",
+      "https://media.trekbikes.com/image/upload/TK_SpeedConcept_MY22_ServiceManual_2-2023.pdf",
+      "https://www.trekbikes.com/us/en_US/speed-concept-fit-travel/",
+      "https://triathlonmagazine.ca/gear/bike-review-trek-speed-concept-slr7/",
+      "https://forum.slowtwitch.com/t/speed-concept-clearance/1297958"
+    ]
+  },
+
+  "manufacturer_claims": [
+    {"claim": "16 W saved versus the outgoing Speed Concept", "conditions": "Trek claim at 26 mph / 41.84 km/h; yaw range, rider/dummy and test set-up not published in the launch coverage. (Some outlets reported the speed as 45 km/h.)", "source": "https://www.bikeradar.com/news/trek-speed-concept"},
+    {"claim": "About 6 minutes faster over the 180 km Kona bike course than the previous model; about 2 of those minutes come from Aeolus RSL 75 wheels", "conditions": "Trek modelled Kona course; comparison includes wheel change, so not frame-only", "source": "https://www.bikeradar.com/news/trek-speed-concept"},
+    {"claim": "Down-tube aero bottle is drag neutral; BTA and down-tube bottles improve aerodynamics", "conditions": "Trek claim, no data published", "source": "https://www.trekbikes.com/gb/en_GB/speed-concept/"},
+    {"claim": "Frame 180 g lighter than previous chassis; disc brake system adds only 170 g (vs a claimed 450 g for most disc designs)", "conditions": "Trek claim", "source": "https://www.trekbikes.com/gb/en_GB/speed-concept/"},
+    {"claim": "IsoSpeed: 30% more compliant (Trek page) / 40% more comfortable than outgoing model (as reported by BikeRadar)", "conditions": "Trek lab claim; baseline not specified", "source": "https://www.trekbikes.com/gb/en_GB/speed-concept/ ; https://www.bikeradar.com/news/trek-speed-concept"}
+  ],
+
+  "independent_aero_tests": [],
+
+  "reviews": [
+    {"outlet": "Triathlete", "date": "2021-12-20", "url": "https://www.triathlete.com/gear/bike/trek-speed-concept-slr-7-extended-review?scope=anon",
+     "verdict": "Five-star extended review of a size M SLR 7 (Ultegra, $9,500); sees it as a possible new benchmark, especially for handling and acceleration.",
+     "pros": ["Lively, responsive handling and acceleration", "Light for a tri bike (just under 20 lb, M)", "Well-designed storage", "Easy to pack for travel", "Four sizes with easy fit adjustment", "Disc brakes widen wheel choice"],
+     "cons": ["Stock saddle hard and wide", "STA not as steep as some triathletes want", "Extensions not swappable without changing the bar system", "Mid-range 51 mm wheels at this price", "Rougher than expected over low/mid-frequency bumps"]},
+    {"outlet": "Triathlon Magazine Canada", "date": "2022-05-26", "url": "https://triathlonmagazine.ca/gear/bike-review-trek-speed-concept-slr7/",
+     "verdict": "SLR 7 redesign judged worth the long wait; fast and race-ready for the money.",
+     "pros": ["Aggressive yet comfortable aero position", "Very stiff under power", "Disc braking", "IsoSpeed makes it one of the most comfortable tri bikes the reviewer rode", "Project One customisation (3 basebars, 3 tower options)"],
+     "cons": ["Front end pushed in strong crosswinds (lighter riders may want a shallower front wheel)", "Not built for big climbs", "High price"]},
+    {"outlet": "Bicycling Australia", "date": "2022-06-22", "url": "https://bicyclingaustralia.com.au/bikes/road-tested-trek-speed-concept-slr9/",
+     "verdict": "SLR 9 (Dura-Ace Di2) called a no-compromise TT/tri bike after a month of riding.",
+     "pros": ["IsoSpeed comfort unusual for a TT bike", "Highly adjustable cockpit", "Stable, confident handling", "Good braking"],
+     "cons": ["Aero bottle valve did not work on test bike", "Bottle fiddly to reinsert", "Very high price (about AUD 18,000)"]},
+    {"outlet": "220 Triathlon", "date": null, "url": "https://www.220triathlon.com/gear/bike/bikes/time-trial-triathlon-bikes/trek-speed-concept-slr-9-review/",
+     "verdict": "Jack Sexty's SLR 9 review (score shown as 90% in search snippets) says comfort, storage and adjustability make it worth the wait over the old model. Page blocked our fetch; content taken from search snippets only.",
+     "pros": ["Handling", "Speed", "Light for a tri bike", "Comfort, storage and adjustability improved"],
+     "cons": ["Price", "Flat-kit storage not the best solution the reviewer has seen"]},
+    {"outlet": "BikeRadar (launch news, not a ride review)", "date": "2021-11-18", "url": "https://www.bikeradar.com/news/trek-speed-concept",
+     "verdict": "Launch report relaying Trek's claims (16 W, ~6 min at Kona, storage, IsoSpeed, SLR vs TT).",
+     "pros": [], "cons": []}
+  ],
+  "review_consensus": {
+    "pros": [
+      "Integrated storage is well designed (Triathlete, Triathlon Magazine Canada, 220 Triathlon)",
+      "Comfortable for a tri bike thanks to IsoSpeed (Triathlon Magazine Canada, Bicycling Australia, 220 Triathlon)",
+      "Wide, easy cockpit adjustability (Triathlete, Bicycling Australia, 220 Triathlon)",
+      "Confident/lively handling (Triathlete, Bicycling Australia, 220 Triathlon)"
+    ],
+    "cons": [
+      "High price (Triathlon Magazine Canada, Bicycling Australia, 220 Triathlon)"
+    ]
+  },
+  "owner_feedback": [
+    {"source": "https://forum.slowtwitch.com/t/new-trek-speed-concept/806439?page=72", "point": "IsoSpeed pivot creaked under seated load on several bikes (one at 300 miles); fixed by DIY service per manual (threadlock, careful torque); one Trek shop declined to service it (2024).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/new-trek-speed-concept/806439?page=72", "point": "One rider reported high-speed front-end wobble at 75-80 km/h in crosswind at Mont-Tremblant; another on deeper RSL 75 wheels had none up to ~90 km/h (2024).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/new-trek-speed-concept/806439?page=72", "point": "BTA bottle straw is long (one cut it after it could reach the spokes) and the soft straw can pull out on long rides (2024).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/new-trek-speed-concept/806439?page=72", "point": "A 178 cm rider runs 480 mm pad reach on a size M with ~15 mm left via far toppers (2024).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/new-trek-speed-concept/806439?page=77", "point": "Most owners' main complaint is the stock cockpit: extensions cannot go narrow; common swaps are TriRig scoops, Sync Aerobar 2, Aerocoach Ascalon (2025).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/new-trek-speed-concept/806439?page=77", "point": "Down-tube bottle bite valve hard to use; it has two opening clicks; one factory-defective nozzle replaced under warranty (2025).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/new-trek-speed-concept/806439?page=77", "point": "Tool storage fits a TPU tube kit but the matching multitool must be special-ordered; one owner reports no durability issues after three seasons and easy spare parts (2025).", "kind": "anecdote"}
+  ],
+
+  "used_market": {
+    "common_generations": "2022+ SLR/TT (disc, IsoSpeed on SLR) - current; Gen 2 (c. 2014-2021, rim brake, 7/9-series) - common and cheap; Gen 1 (2010-2013) - old. Fit tables differ by generation.",
+    "watch_outs": "Check which basebar rise (Low/Mid/High), tower bases, toppers and spacers come with the bike: they set the achievable pad stack/reach and are proprietary and costly to replace. Steerer must sit 0-6 mm below the top of the basebar/stem (cut to the installed bar). Listen for IsoSpeed creak (serviceable). Bottle valve wear. SLR 6 eTap and SLR 8 AXS are discontinued builds still seen used. Gen 1/2 seatpost wedge history (cracked posts on Gen 1).",
+    "sources": [
+      "https://media.trekbikes.com/image/upload/TK_SpeedConcept_MY22_ServiceManual_2-2023.pdf",
+      "https://forum.slowtwitch.com/t/new-trek-speed-concept/806439?page=72",
+      "https://forum.slowtwitch.com/t/hey-slowtwitch-trek-community-manager-here/774506?page=14"
+    ]
+  },
+
+  "gaps": [
+    "No Slowtwitch 'Official FIT ASSISTANCE' thread found for the Speed Concept (only Canyon and Cervelo have one in the forum index).",
+    "Trek geometry pages are JS-rendered; geometry taken from bikes.fan (2026, aggregator) and bikeinsights (2024, cites trekbikes.com). Trail differs between them (bikes.fan 61/60/60/60 vs bikeinsights 62.9/61/61/61 mid); bikes.fan used. 2022 launch figures 3 mm lower in stack/reach/chainstay.",
+    "Rider height ranges come from bikes.fan, not verified on trekbikes.com.",
+    "Saddle height range: Trek chart says 'measured to saddle rails'; start point assumed to be BB centre (not stated).",
+    "No per-size pad stack/reach chart for the TT frameset with the TT basebar.",
+    "Crank length by size only from bikes.fan for SLR 9 AXS; not found for other builds.",
+    "Claimed bike weights: size not stated by sources; no Trek-claimed frame weight (aggregator lists 1.82 kg for 2022 frameset, unverified).",
+    "2026 component specs for SLR 9 (Di2) not verified (launch spec used).",
+    "No hands-on review found from BikeRadar, Cycling Weekly, Escape Collective, road.cc or DC Rainmaker; 220 Triathlon review text only via search snippets (site blocked fetch), date unknown.",
+    "No interactive Trek Pad X/Y calculator URL found (PDF chart only).",
+    "Whether a standard 1-1/8 stem + aftermarket basebar can replace the integrated basebar/stem is not documented.",
+    "UCI approved-frames list not checked directly."
+  ]
+}

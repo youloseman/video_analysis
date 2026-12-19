@@ -1,0 +1,217 @@
+{
+  "slug": "scott-plasma",
+  "family": "Scott Plasma RC (Plasma 6 frame, tri) and Plasma RC TT (UCI)",
+  "brand_url": "https://www.scott-sports.com/us/en/product/scott-plasma-rc-pro-bike",
+  "generation": {
+    "launched": 2020,
+    "current_in_2026": true,
+    "launch_note": "Tri frame announced as the Plasma 6 on 9 Oct 2020 (Slowtwitch thread start; Triathlete review Dec 2021). Sold since as 'Plasma RC' builds whose spec still reads 'Plasma 6 Disc / HMX frame, TRI geometry'. 2026 lineup: Plasma RC Ultimate, Plasma RC Pro, Plasma RC LTD HMX (frame module). Separate UCI bike, the Plasma RC TT (frameset + Syncros Creston iC TT cockpit), announced 4-5 May 2023, replacing the Plasma 5 TT; Bike-room (Sept 2026) still finds it listed by Scott in S/M/L. Retail listings for a '2027 Plasma RC Pro' exist, i.e. same platform continues.",
+    "previous_gen_note": "Plasma 5 (c. 2015-2020, rim brake, tri and TT versions) is the common used predecessor; earlier Plasma 3/4 older still. Plasma 6 launch builds were sold at roughly EUR 9k and EUR 15k (Premium) with a EUR 7k frame per forum, $9-10k (RC) / $15k (Premium) per Triathlete.",
+    "sources": [
+      "https://forum.slowtwitch.com/t/the-new-scott-plasma-6-is-here/798448",
+      "https://www.triathlete.com/gear/bike/deep-dive-scott-plasma-rc-6-triathlon-bike/?scope=anon",
+      "https://www.balfesbikes.co.uk/bikes/road-bikes/sco-bike-plasma-rc-pro-2026-in-white__74420",
+      "https://www.bikeradar.com/news/scott-plasma-rc-tt",
+      "https://slowtwitch.com/cycling/theres-a-new-scott-plasma/",
+      "https://bike-room.com/blogs/size-guides/scott-tt-bike-size-guide"
+    ]
+  },
+  "category": "both",
+  "uci_legal_versions": "Plasma RC TT is the time-trial version; BikeRadar reports its cockpit lets riders set positions within the latest UCI technical regulations, but no UCI approved-frames listing was verified. The Plasma 6 / Plasma RC tri frame's UCI status is not confirmed by Scott in sources found (a minor UK site calls it UCI-compliant in dimensions - unverified, not used). Sources: https://www.bikeradar.com/news/scott-plasma-rc-tt",
+
+  "sizes": [
+    {
+      "size": "XS/49 (Plasma RC tri)",
+      "rider_height_range_cm": [null, 172],
+      "frame": {"stack": 520, "reach": 372.5, "head_tube_angle": 72.5, "seat_tube_angle_range": [75.2, 75.2],
+                "wheelbase": 962, "trail": 59.8, "bb_drop": 75, "chainstay": 410},
+      "pad_y_range": [540, 660],
+      "pad_x_range": [362.2, 500],
+      "pad_reference": "unspecified",
+      "pad_reference_note": "Scott's table gives 'Pads stack LOW/HIGH' and 'Pads reach HIGH/SHORT' / 'LOW/LONG' without naming the pad point. The short reach pairs with the high stack and the long reach with the low stack (the pad mast is angled), so the X and Y ranges are not independent. Bike-room's measuring guide uses top of pad / centre of pad, but that is the retailer's method, not Scott's definition.",
+      "saddle_height_range": null,
+      "notes": "Chainstay adjustable 403-413 mm (rear wheel has six positions; nominal 410). Rider height is Bike-room's estimate (Scott publishes none; points to its Smartfit tool). Trail from bikeinsights (sourced from scott-sports.com).",
+      "source": "https://www.balfesbikes.co.uk/bikes/road-bikes/sco-bike-plasma-rc-pro-2026-in-white__74420 ; https://bikeinsights.com/bikes/60889748728705001c60025a-scott-sports-plasma ; https://bike-room.com/blogs/size-guides/scott-tt-bike-size-guide"
+    },
+    {
+      "size": "S/52 (Plasma RC tri)",
+      "rider_height_range_cm": [172, 177],
+      "frame": {"stack": 520, "reach": 392.5, "head_tube_angle": 72.5, "seat_tube_angle_range": [75.2, 75.2],
+                "wheelbase": 982, "trail": 59.8, "bb_drop": 75, "chainstay": 410},
+      "pad_y_range": [540, 660],
+      "pad_x_range": [382.2, 520],
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://www.balfesbikes.co.uk/bikes/road-bikes/sco-bike-plasma-rc-pro-2026-in-white__74420 ; https://bikeinsights.com/bikes/60889748728705001c60025a-scott-sports-plasma ; https://bike-room.com/blogs/size-guides/scott-tt-bike-size-guide"
+    },
+    {
+      "size": "M/54 (Plasma RC tri)",
+      "rider_height_range_cm": [177, 182],
+      "frame": {"stack": 535, "reach": 417.5, "head_tube_angle": 72.5, "seat_tube_angle_range": [75.2, 75.2],
+                "wheelbase": 1011.7, "trail": 59.9, "bb_drop": 75, "chainstay": 410},
+      "pad_y_range": [555, 675],
+      "pad_x_range": [407.2, 545],
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://www.balfesbikes.co.uk/bikes/road-bikes/sco-bike-plasma-rc-pro-2026-in-white__74420 ; https://bikeinsights.com/bikes/60889748728705001c60025a-scott-sports-plasma ; https://bike-room.com/blogs/size-guides/scott-tt-bike-size-guide"
+    },
+    {
+      "size": "L/56 (Plasma RC tri)",
+      "rider_height_range_cm": [182, 193],
+      "frame": {"stack": 555, "reach": 442.5, "head_tube_angle": 72.5, "seat_tube_angle_range": [75.2, 75.2],
+                "wheelbase": 1043, "trail": 59.9, "bb_drop": 75, "chainstay": 410},
+      "pad_y_range": [575, 695],
+      "pad_x_range": [432.2, 570],
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://www.balfesbikes.co.uk/bikes/road-bikes/sco-bike-plasma-rc-pro-2026-in-white__74420 ; https://bikeinsights.com/bikes/60889748728705001c60025a-scott-sports-plasma ; https://bike-room.com/blogs/size-guides/scott-tt-bike-size-guide"
+    },
+    {
+      "size": "XL/58 (Plasma RC tri)",
+      "rider_height_range_cm": [193, null],
+      "frame": {"stack": 570, "reach": 467.5, "head_tube_angle": 72.5, "seat_tube_angle_range": [75.2, 75.2],
+                "wheelbase": 1072.8, "trail": 59.8, "bb_drop": 75, "chainstay": 410},
+      "pad_y_range": [590, 710],
+      "pad_x_range": [457.2, 595],
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "notes": "XL/58 is listed on Scott-derived tables (Balfes, Revolution Bike Shop PDF title, John Atkins sizes) but one US dealer page lists only XS-L for the 2026 RC Pro.",
+      "source": "https://www.balfesbikes.co.uk/bikes/road-bikes/sco-bike-plasma-rc-pro-2026-in-white__74420 ; https://bikeinsights.com/bikes/60889748728705001c60025a-scott-sports-plasma ; https://bike-room.com/blogs/size-guides/scott-tt-bike-size-guide"
+    },
+    {
+      "size": "S, M, L (Plasma RC TT, 49/54/58 cm)",
+      "rider_height_range_cm": null,
+      "frame": {"stack": null, "reach": null, "head_tube_angle": null, "seat_tube_angle_range": null,
+                "wheelbase": null, "trail": null, "bb_drop": null, "chainstay": null},
+      "pad_y_range": null,
+      "pad_x_range": null,
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "notes": "Scott has not published geometry for the RC TT; its frameset page repeats the five-size tri table and the HMX listing shows 'Geometry not available' (Bike-room, Sept 2026). Slowtwitch notes a very low stack; Scott says trail grew by about 5 mm (5.2 mm per BikeRadar) via shorter fork offset.",
+      "source": "https://bike-room.com/blogs/size-guides/scott-tt-bike-size-guide ; https://www.bikeradar.com/news/scott-plasma-rc-tt ; https://slowtwitch.com/cycling/theres-a-new-scott-plasma/"
+    }
+  ],
+
+  "fit_system": {
+    "cockpit_type": "integrated_proprietary",
+    "stack_adjust": "Tri (Creston iC TRI): about 120 mm pad stack range per size (Scott table; Bike-room). Step size of the mast/spacers not found. TT (Creston iC TT): armrest stack raisable by up to 145 mm.",
+    "reach_adjust": "Tri: about 138 mm pad reach range per size (Scott table), coupled to stack (high = short, low = long). TT: basebar/stem lengths 85/105/125 mm, extensions +/-30 mm length, 0-15 deg extension tilt, 13-53 deg grip angle, up to 5 deg lateral extension angle. Triathlete: tri aerobars tilt up to 15 deg.",
+    "seatpost": "Tri: Syncros Plasma 6 HMX aero post with Ritchey WCS clamp, adjustable head; Triathlete reports substantial saddle fore-aft range. Fixed 75.2 deg STA. Setback/offset options and saddle height range not published.",
+    "fit_calculator_url": null,
+    "fit_calculator_note": "Scott publishes no Pad X/Y solver found; Bike-room says Scott points buyers to its 'Smartfit' sizing tool (URL not found). Older Slowtwitch article 'The Plasma Gets a Prescriber' concerns the Plasma 5-era fit prescriber.",
+    "aftermarket_compat": "Not documented. Fork steerer is a 1-1/4 to 1-1/2 in integrated design with the proprietary Creston iC cockpit; no source found for fitting standard basebars or aftermarket extensions on the tri cockpit.",
+    "notes": "Owners report sizing is better judged on pad stack/reach than height (Slowtwitch, 2021). Scott's frame stack for XS and S is identical (520 mm), so the smallest riders get no extra drop from the XS. The RC TT has a very low stack that Slowtwitch considered unsuitable for most Ironman triathletes.",
+    "sources": [
+      "https://www.balfesbikes.co.uk/bikes/road-bikes/sco-bike-plasma-rc-pro-2026-in-white__74420",
+      "https://bike-room.com/blogs/size-guides/scott-tt-bike-size-guide",
+      "https://www.bikeradar.com/news/scott-plasma-rc-tt",
+      "https://slowtwitch.com/cycling/theres-a-new-scott-plasma/",
+      "https://www.triathlete.com/gear/bike/deep-dive-scott-plasma-rc-6-triathlon-bike/?scope=anon",
+      "https://www.slowtwitch.com/Bike_Fit/General_Fit_Articles/The_Plasma_Gets_a_Prescriber_6269.html",
+      "https://forum.slowtwitch.com/t/the-new-scott-plasma-6-is-here/798448?page=7"
+    ]
+  },
+
+  "builds": [
+    {"name": "Plasma RC Ultimate (2026)", "msrp_usd": null, "msrp_other": {"EUR": 12999, "GBP": 12799},
+     "groupset": "SRAM RED AXS 2x12 with power meter (50/37, 10-33), S-900 flat-mount brakes", "wheels": "Syncros Capital SL Aero 80 mm; Schwalbe Pro One Aero 700x28",
+     "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": true,
+     "source": "https://www.tour-magazin.de/en/brands/scott/model/plasma-rc-ultimate-696f79e19ab328263badc473/ ; https://www.johnatkinscycles.co.uk/product/244285/scott-plasma-rc-ultimate/option/"},
+    {"name": "Plasma RC Pro (2026)", "msrp_usd": 9999.99, "msrp_other": {"EUR": 9499, "GBP": 9399},
+     "groupset": "Shimano Ultegra Di2 R8150 2x12 (52/36, 11-30), BR-R9170 brakes", "wheels": "Zipp 404 Firecrest tubeless; Schwalbe Pro One Aero 700x28",
+     "crank_length_by_size": null, "claimed_weight_g": 9900, "weight_note": "approx. 9.9 kg, size not stated (retailer copy of Scott spec)",
+     "power_meter": false,
+     "price_note": "USD from a US Scott dealer (Revolution Bike Shop); Backcountry showed $10,499.99 list for an earlier Ultegra Di2 year. GBP RRP varies by colour/year listing: GBP 9,399 (Wheelbase) vs GBP 9,799 (Balfes, white).",
+     "source": "https://revolutionbikeshop.com/2026-scott-plasma-rc-pro-bike ; https://www.tour-magazin.de/en/brands/scott/model/plasma-rc-pro-696f79e79ab328263badc4cd/ ; https://www.wheelbase.co.uk/product/bikes/scott-plasma-rc-pro-2026/ ; https://www.balfesbikes.co.uk/bikes/road-bikes/sco-bike-plasma-rc-pro-2026-in-white__74420"},
+    {"name": "Plasma RC LTD HMX (2026, frame module)", "msrp_usd": null, "msrp_other": {"EUR": 6999},
+     "groupset": "n/a (HMX disc mainframe + HMX fork; electronic shifting only)", "wheels": "n/a", "crank_length_by_size": "n/a", "claimed_weight_g": null, "power_meter": false,
+     "source": "https://www.tour-magazin.de/en/brands/scott/model/plasma-rc-ltd-hmx-69de0f5d280d7175e926ea4a/"},
+    {"name": "Plasma RC TT frameset + Creston iC TT cockpit (UCI)", "msrp_usd": null, "msrp_other": {"EUR": 7999},
+     "groupset": "n/a (frameset)", "wheels": "n/a", "crank_length_by_size": "n/a", "claimed_weight_g": null, "power_meter": false,
+     "price_note": "EUR 7,999 at 2023 launch (BikeRadar); Slowtwitch saw about $8,000 for frameset. 2026 price not verified.",
+     "source": "https://www.bikeradar.com/news/scott-plasma-rc-tt ; https://slowtwitch.com/cycling/theres-a-new-scott-plasma/"}
+  ],
+  "builds_note": "Crank lengths per size are not listed by any retailer copy of Scott's spec; one owner reports 170 mm stock on size L and a shop swap to 165 mm (anecdote).",
+
+  "features": {
+    "integrated_hydration": "Moulded frame bottle between top and down tube, 575 ml (XS/S) or 620 ml (M and up), top-tube fill hatch, magnetic hose connection to the aerobars; behind-saddle cages included (Triathlete). Forum owners found total integrated volume small for the price.",
+    "integrated_storage": "Nutrition 'garage' between the aerobars; 400 ml gel bottle above the bottom bracket; repair compartment behind the seat tube (Triathlete).",
+    "brakes": "disc (flat mount, 160 mm rotors)",
+    "max_tire_mm": null,
+    "max_tire_note": "Tri builds ship with 700x28 tyres, so 28 mm fits; official maximum not found. Rear wheel can be mounted in six positions to suit tyre width/wheel depth. Plasma RC TT: maximum 30 mm (BikeRadar).",
+    "travel_packing": null,
+    "frame_weight_claim_g": null,
+    "frame_weight_note": "No absolute claim found. Plasma RC TT frameset claimed 12% lighter than the previous TT. Triathlete weighed a Plasma 6 RC (M, with hydration and storage) at 21 lb 12 oz (about 9.87 kg).",
+    "sources": [
+      "https://www.triathlete.com/gear/bike/deep-dive-scott-plasma-rc-6-triathlon-bike/?scope=anon",
+      "https://www.balfesbikes.co.uk/bikes/road-bikes/sco-bike-plasma-rc-pro-2026-in-white__74420",
+      "https://revolutionbikeshop.com/2026-scott-plasma-rc-pro-bike",
+      "https://www.bikeradar.com/news/scott-plasma-rc-tt",
+      "https://forum.slowtwitch.com/t/the-new-scott-plasma-6-is-here/798448"
+    ]
+  },
+
+  "manufacturer_claims": [
+    {"claim": "Plasma RC TT: 33 s faster over 40 km than the previous Plasma TT at the same power; 'the fastest bike Scott has made'", "conditions": "Scott says real-world testing, not only simulation; Slowtwitch reports the comparison at 50 km/h, bike designed around 55 km/h; yaw not stated; CFD with Drag2Zero", "source": "https://www.bikeradar.com/news/scott-plasma-rc-tt ; https://slowtwitch.com/cycling/theres-a-new-scott-plasma/"},
+    {"claim": "Plasma RC TT: shorter seat tube saved 2 W", "conditions": "Wind tunnel, modular bike with rider; speed/yaw not stated", "source": "https://www.bikeradar.com/news/scott-plasma-rc-tt"},
+    {"claim": "Plasma RC TT frameset 12% lighter than predecessor; trail increased 5.2 mm for stability at speed", "conditions": "Scott claim", "source": "https://www.bikeradar.com/news/scott-plasma-rc-tt"}
+  ],
+
+  "independent_aero_tests": [],
+
+  "reviews": [
+    {"outlet": "Triathlete", "date": "2021-12-07", "url": "https://www.triathlete.com/gear/bike/deep-dive-scott-plasma-rc-6-triathlon-bike/?scope=anon",
+     "verdict": "Five stars for the Plasma 6 RC (size M, about $9-10k): called near-perfect for a high-end tri bike.",
+     "pros": ["Built-in hydration and nutrition", "Well placed storage", "Flexible cockpit; best arm-pad options of the test group", "Five sizes, suits larger riders", "Balanced handling, lively acceleration", "Smoothest ride of the bikes tested"],
+     "cons": ["High price", "No cheaper version of the new frame", "Crosswind handling adequate, not best in class (partly wheel choice)", "Cornering stable rather than quick"]},
+    {"outlet": "Slowtwitch (first look, Plasma RC TT, not ridden)", "date": "2023-05-05", "url": "https://slowtwitch.com/cycling/theres-a-new-scott-plasma/",
+     "verdict": "Sees the RC TT as a pro TT bike first; would need a different edition (higher front, hydration) for Ironman use.",
+     "pros": ["Much improved cockpit adjustability over earlier Plasmas", "Articulating wrist-angle extensions"],
+     "cons": ["Very low stack for triathletes", "No front hydration solution", "High price (about $8,000 frameset)", "Slower steering from added trail (reserved judgement)"]},
+    {"outlet": "BikeRadar (launch news, Plasma RC TT)", "date": "2023-05-04", "url": "https://www.bikeradar.com/news/scott-plasma-rc-tt",
+     "verdict": "Launch report relaying Scott's claims and listing cockpit adjustment ranges.",
+     "pros": [], "cons": []}
+  ],
+  "review_consensus": {
+    "pros": [
+      "Cockpit adjustability is a strength (Triathlete on the tri Plasma 6; Slowtwitch on the RC TT cockpit) - note: different bikes, same Creston iC cockpit concept"
+    ],
+    "cons": [
+      "High price (Triathlete, Slowtwitch)"
+    ]
+  },
+  "owner_feedback": [
+    {"source": "https://forum.slowtwitch.com/t/the-new-scott-plasma-6-is-here/798448", "point": "Price was the dominant complaint at launch; one poster felt hydration volume was small for the price compared with the Shiv's 1.5 L (Oct 2020).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/the-new-scott-plasma-6-is-here/798448", "point": "Design gripes: the plastic link from head tube to bars, large fork, large gap between front wheel and down tube, junction box sitting in the bento (Oct 2020).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/the-new-scott-plasma-6-is-here/798448?page=7", "point": "Size by pad stack/reach and Scott's table, not by height; a 185 cm rider with 86 cm inseam fit an L/56 (Oct 2021).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/the-new-scott-plasma-6-is-here/798448?page=7", "point": "Stock crank on L reportedly 170 mm; shop swapped to 165 mm free (Feb 2021).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/the-new-scott-plasma-6-is-here/798448?page=7", "point": "Owners like the rear seatpost bottle with straw and the aerobar bento with integrated computer mount; one asked how to fit bento, hydration and spare tube together (2021-2022).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/the-new-scott-plasma-6-is-here/798448?page=7", "point": "One rider found a Plasma 6 test ride uncomfortable versus a Felt IA FRD and bought a different bike (Dec 2021).", "kind": "anecdote"}
+  ],
+
+  "used_market": {
+    "common_generations": "Plasma 6 / Plasma RC tri (2021-2026, disc); Plasma 5 (c. 2015-2020, rim brake, tri + TT) common and cheaper; Plasma RC TT (2023+) mostly frameset-built.",
+    "watch_outs": "Proprietary Creston iC cockpit and Plasma 6 HMX seatpost: check all cockpit parts, extensions and pads are present. Integrated bottle size depends on frame size (575 ml XS/S, 620 ml M+). Note the rear-wheel position used (six positions). Launch-era 'Plasma 6' naming vs later 'Plasma RC' naming is the same tri frame; 'Plasma RC TT' is a different, UCI-oriented frame with unpublished geometry.",
+    "sources": [
+      "https://www.triathlete.com/gear/bike/deep-dive-scott-plasma-rc-6-triathlon-bike/?scope=anon",
+      "https://bike-room.com/blogs/size-guides/scott-tt-bike-size-guide",
+      "https://www.balfesbikes.co.uk/bikes/road-bikes/sco-bike-plasma-rc-pro-2026-in-white__74420"
+    ]
+  },
+
+  "gaps": [
+    "scott-sports.com is bot-protected (Incapsula) for our tools; geometry taken from a UK retailer's copy of Scott's table (Balfes) cross-checked with bikeinsights (cites scott-sports.com) and Bike-room. The dealer geometry PDF (Revolution Bike Shop) is an image only.",
+    "Pad X/Y reference point not stated by Scott -> 'unspecified'. Pad X and Y are coupled (short reach at high stack).",
+    "Rider height ranges are Bike-room's estimates; Scott publishes none.",
+    "Saddle height range, seatpost offset options, spacer step size and stem options for the tri cockpit not found.",
+    "Plasma RC TT geometry and pad envelope unpublished.",
+    "Official max tyre width for the tri frame not found (28 mm ships).",
+    "No travel/packing description found for the Plasma 6/RC.",
+    "No US MSRP for Plasma RC Ultimate; Plasma RC Pro USD from a dealer, not Scott.",
+    "Crank lengths by size not found.",
+    "No Scott aero claim for the Plasma 6 / RC tri frame retrieved (launch claims not found before search budget ran out).",
+    "No Slowtwitch 'Official FIT ASSISTANCE' thread for Scott; no hands-on reviews found from BikeRadar, 220 Triathlon, Cycling Weekly, Escape Collective, road.cc or DC Rainmaker. A thetriathlete.co.uk review exists but was not used (unclear provenance).",
+    "Smartfit tool URL not found; UCI approved-frames list not checked.",
+    "Web search budget ran out before a final sweep (launch aero claims, Scott US prices)."
+  ]
+}

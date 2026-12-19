@@ -1,0 +1,333 @@
+{
+  "slug": "giant-trinity",
+  "family": "Giant Trinity Advanced SL (disc, 2025+) — successor to Trinity Advanced Pro; Liv Avow Advanced SL is the women's equivalent",
+  "brand_url": "https://www.giant-bicycles.com/us/showcase/trinity-advanced-sl",
+  "generation": {
+    "launched": 2025,
+    "launch_note": "Unveiled 16-17 Jan 2025 (MY25) with Liv Avow Advanced SL and CADEX wheels; prototypes raced in the WorldTour/Kona from 2024. MY27 pages (giant-bicycles.com gb/de/ca/ee) carry the same frame with new builds (SRAM E1 groups, 28c tyres) and add an XXS size to the geometry table. US site still sells MY25 stock in Nov 2026.",
+    "current_in_2026": true,
+    "previous_gen_note": "The 'Trinity Advanced Pro' (rim brakes, AeroVault hydration/bento, proprietary stem; released ~late 2015 as MY16 and sold until the SL replaced it) is the common used-market bike; the cheaper 'Trinity Advanced' (non-Pro) of the same era used a standard stem/basebar clamp. The current SL is NOT the 2011-2015 'Trinity Advanced SL' (rim-brake, same name) — beware the name collision when buying used. The 2025 SL is described by a dealer as the '4th gen' Trinity.",
+    "sources": [
+      "https://www.bikeradar.com/news/giant-trinity-advanced-sl-liv-avow-advanced-sl",
+      "https://slowtwitch.com/news/giant-and-liv-launch-together/",
+      "https://www.giant-bicycles.com/ee/trinity-advanced-sl-0-2027",
+      "https://www.giant-bicycles.com/us/trinity-advanced-sl-0-2025",
+      "https://forum.slowtwitch.com/t/official-giant-trinity-advanced-owners-thread/738652",
+      "https://www.220triathlon.com/gear/bike/bikes/time-trial-triathlon-bikes/giant-trinity-advanced-tri-bike-review",
+      "https://www.bikeradar.com/reviews/bikes/time-trial-and-triathlon-bikes/giant-trinity-advanced-sl2-first-ride-review",
+      "https://www.tayjunction.com.sg/products/giant-trinity-advanced-sl-frameset-tri-4th-gen"
+    ]
+  },
+  "category": "both",
+  "uci_legal_versions": "Same frame sold as a Triathlon frameset (long fork, high position, bento + hydration) and a Time Trial frameset (short fork, low position, down-tube bottle). Giant's FAQ says the frameset is compliant for TT events; no UCI claim is made for the tri kit. Raced in the WorldTour (e.g. Luke Plapp, Australian TT title Jan 2025). Not verified against the UCI approved-frames list itself. Sources: https://www.giant-bicycles.com/us/trinity-advanced-sl-time-trial-frameset-2025 ; https://www.bikeradar.com/news/giant-trinity-advanced-sl-liv-avow-advanced-sl",
+
+  "sizes": [
+    {
+      "size": "XS",
+      "rider_height_range_cm": [159, 169],
+      "frame": {"stack": 490, "reach": 397, "head_tube_angle": 72.0, "seat_tube_angle_range": [77.0, 77.0],
+                "wheelbase": 974, "trail": 69, "bb_drop": 70, "chainstay": 405},
+      "frame_extra": {"head_tube": 85, "top_tube_product_page": 510, "top_tube_fitting_guide": 522, "seat_tube_product_page": 477, "seat_tube_c_t_fitting_guide": 482, "fork_rake": 40, "standover": 758},
+      "pad_y_range": [582, 709],
+      "pad_x_range": [323, 414],
+      "pad_reference": "back_of_pad",
+      "pad_detail": {
+        "tri_high_position_0deg": {"pad_y": [629, 709], "pad_x": [323, 398]},
+        "tt_low_position_0deg": {"pad_y": [582, 662], "pad_x": [339, 414]},
+        "tri_10deg": {"pad_y": [619, 713], "pad_x": [320, 393]},
+        "tri_15deg": {"pad_y": [612, 713], "pad_x": [318, 390]},
+        "tt_10deg": {"pad_y": [571, 666], "pad_x": [335, 409]},
+        "tt_15deg": {"pad_y": [564, 665], "pad_x": [333, 405]},
+        "pad_center_tri_0deg": {"pad_y": [630, 711], "pad_x": [386, 461]},
+        "pad_center_tt_0deg": {"pad_y": [582, 663], "pad_x": [401, 477]}
+      },
+      "saddle_height_range": null,
+      "seatpost_insert_range_mm": [70, 137],
+      "crank_length_mm_my25_all_builds": 160,
+      "source": "https://static.giant-bicycles.com/Manuals/TrinityFittingGuide-20260618_1783588764.pdf (fitting guide, dated 2026-06); frame + rider height also https://www.giant-bicycles.com/us/trinity-advanced-sl-time-trial-frameset-2025"
+    },
+    {
+      "size": "S",
+      "rider_height_range_cm": [166, 176],
+      "frame": {"stack": 513, "reach": 412, "head_tube_angle": 73.0, "seat_tube_angle_range": [77.0, 77.0],
+                "wheelbase": 988, "trail": 63, "bb_drop": 70, "chainstay": 405},
+      "frame_extra": {"head_tube": 105, "top_tube_product_page": 530, "top_tube_fitting_guide": 542, "seat_tube_product_page": 508, "seat_tube_c_t_fitting_guide": 512, "fork_rake": 40, "standover": 786},
+      "pad_y_range": [605, 733],
+      "pad_x_range": [340, 430],
+      "pad_reference": "back_of_pad",
+      "pad_detail": {
+        "tri_high_position_0deg": {"pad_y": [653, 733], "pad_x": [340, 415]},
+        "tt_low_position_0deg": {"pad_y": [605, 685], "pad_x": [355, 430]},
+        "tri_10deg": {"pad_y": [641, 734], "pad_x": [336, 412]},
+        "tri_15deg": {"pad_y": [635, 735], "pad_x": [335, 409]},
+        "tt_10deg": {"pad_y": [593, 686], "pad_x": [351, 426]},
+        "tt_15deg": {"pad_y": [587, 687], "pad_x": [350, 424]},
+        "pad_center_tri_0deg": {"pad_y": [653, 733], "pad_x": [403, 479]},
+        "pad_center_tt_0deg": {"pad_y": [605, 685], "pad_x": [418, 494]}
+      },
+      "saddle_height_range": null,
+      "seatpost_insert_range_mm": [70, 162],
+      "crank_length_mm_my25_all_builds": 165,
+      "source": "https://static.giant-bicycles.com/Manuals/TrinityFittingGuide-20260618_1783588764.pdf ; https://www.giant-bicycles.com/us/trinity-advanced-sl-time-trial-frameset-2025"
+    },
+    {
+      "size": "M",
+      "rider_height_range_cm": [173, 182],
+      "frame": {"stack": 532, "reach": 432, "head_tube_angle": 73.0, "seat_tube_angle_range": [77.0, 77.0],
+                "wheelbase": 1013, "trail": 63, "bb_drop": 70, "chainstay": 405},
+      "frame_extra": {"head_tube": 125, "top_tube_product_page": 554, "top_tube_fitting_guide": 566, "seat_tube_product_page": 539, "seat_tube_c_t_fitting_guide": 542, "fork_rake": 40, "standover": 814},
+      "pad_y_range": [624, 752],
+      "pad_x_range": [360, 450],
+      "pad_reference": "back_of_pad",
+      "pad_detail": {
+        "tri_high_position_0deg": {"pad_y": [672, 752], "pad_x": [360, 435]},
+        "tt_low_position_0deg": {"pad_y": [624, 704], "pad_x": [375, 450]},
+        "tri_10deg": {"pad_y": [661, 754], "pad_x": [356, 432]},
+        "tri_15deg": {"pad_y": [654, 754], "pad_x": [355, 429]},
+        "tt_10deg": {"pad_y": [613, 706], "pad_x": [371, 446]},
+        "tt_15deg": {"pad_y": [606, 706], "pad_x": [370, 444]},
+        "pad_center_tri_0deg": {"pad_y": [672, 752], "pad_x": [423, 499]},
+        "pad_center_tt_0deg": {"pad_y": [624, 704], "pad_x": [437, 514]}
+      },
+      "saddle_height_range": null,
+      "seatpost_insert_range_mm": [70, 187],
+      "crank_length_mm_my25_all_builds": 170,
+      "source": "https://static.giant-bicycles.com/Manuals/TrinityFittingGuide-20260618_1783588764.pdf ; https://www.giant-bicycles.com/us/trinity-advanced-sl-time-trial-frameset-2025"
+    },
+    {
+      "size": "L",
+      "rider_height_range_cm": [181, 191],
+      "frame": {"stack": 551, "reach": 452, "head_tube_angle": 73.0, "seat_tube_angle_range": [77.0, 77.0],
+                "wheelbase": 1039, "trail": 63, "bb_drop": 70, "chainstay": 405},
+      "frame_extra": {"head_tube": 145, "top_tube_product_page": 579, "top_tube_fitting_guide": 596, "seat_tube_product_page": 565, "seat_tube_c_t_fitting_guide": 569, "fork_rake": 40, "standover": 838, "bb_height_bikeinsights": 271},
+      "pad_y_range": [643, 771],
+      "pad_x_range": [380, 470],
+      "pad_reference": "back_of_pad",
+      "pad_detail": {
+        "tri_high_position_0deg": {"pad_y": [691, 771], "pad_x": [380, 455]},
+        "tt_low_position_0deg": {"pad_y": [643, 723], "pad_x": [395, 470]},
+        "tri_10deg": {"pad_y": [680, 773], "pad_x": [376, 452]},
+        "tri_15deg": {"pad_y": [674, 774], "pad_x": [375, 449]},
+        "tt_10deg": {"pad_y": [632, 725], "pad_x": [391, 466]},
+        "tt_15deg": {"pad_y": [626, 726], "pad_x": [390, 464]},
+        "pad_center_tri_0deg": {"pad_y": [691, 771], "pad_x": [443, 519]},
+        "pad_center_tt_0deg": {"pad_y": [643, 723], "pad_x": [457, 534]}
+      },
+      "saddle_height_range": null,
+      "seatpost_insert_range_mm": [70, 207],
+      "crank_length_mm_my25_all_builds": 172.5,
+      "source": "https://static.giant-bicycles.com/Manuals/TrinityFittingGuide-20260618_1783588764.pdf ; https://www.giant-bicycles.com/us/trinity-advanced-sl-time-trial-frameset-2025 ; https://bikeinsights.com/bike-geometries/68a2faae565144001cf5b6ea-2025-giant-bicycles-trinity-advanced-sl-large"
+    }
+  ],
+  "sizes_note": "Pad X/Y here = Giant 'armrest stack/reach' (R/S). Ranges combine the Tri (long fork, 'High') and TT (short fork, 'Low') configurations at 0° — going Tri→TT means cutting the fork steerer, which Giant calls irreversible; a bike bought as TT cannot reach the Tri pad-stack range. Pad reference: Giant's fitting guide prints two tables, 'armrest back to back range' and 'armrest middle to middle range'; the product-page numbers equal the first table, and the second is ~62 mm longer in reach (= half the 125 mm armrest length), so the product-page figures are read as back-of-pad and the pad-centre figures are given separately in pad_detail. (In Jan 2025, before the guide, a Slowtwitch forum poster guessed Giant measured to pad centre; the 2026 guide settles it.) Seat tube angle: frame nominal 77.0° for all sizes; effective STA range from the 4 seatpost clamp positions + extender is not published as an angle (see fit_system.seatpost). Saddle height range not published for Trinity (the Avow guide does publish it).",
+  "xxs_note": "MY27 Giant pages add an XXS column (stack 467, reach 387, HTA 71°, trail 79, WB 969, rider 151-161 cm), identical to the Liv Avow XXS; GB MY27 Trinity builds are still sold in XS-L (SL 0: S-L) only. Source: https://www.giant-bicycles.com/ee/trinity-advanced-sl-0-2027 ; https://www.giant-bicycles.com/gb/trinity-advanced-sl-0-2027",
+
+  "liv_equivalent": {
+    "name": "Liv Avow Advanced SL",
+    "note": "Same frame platform and fit system with 'female-specific tuning and geometry'; sizes XXS, XS, S, M. XS/S/M frame numbers equal Trinity XS/S/M; the XXS is the only additional frame size. Launched frameset-only (tri or TT) in Jan 2025; MY27 complete builds exist (Avow Advanced SL 1, SL 2). Liv claims the frameset is 433 g lighter than the previous Avow.",
+    "sizes": [
+      {"size": "XXS", "rider_height_range_cm": [151, 161],
+       "frame": {"stack": 467, "reach": 387, "head_tube_angle": 71.0, "seat_tube_angle_range": [77.0, 77.0], "wheelbase": 969, "trail": 79, "bb_drop": 70, "chainstay": 405},
+       "pad_y_range": [556, 686], "pad_x_range": [309, 400], "pad_reference": "back_of_pad",
+       "pad_detail": {"tri_high_position_0deg": {"pad_y": [604, 686], "pad_x": [309, 383]}, "tt_low_position_0deg": {"pad_y": [556, 640], "pad_x": [326, 400]}},
+       "saddle_height_range": [562, 710], "saddle_height_note": "Avow guide 'seat clamp height' — measurement point not defined in the extracted text",
+       "source": "https://static.giant-bicycles.com/Manuals/AVOWFittingGuide-20260617_1783588849.pdf ; https://www.liv-cycling.com/gb/avow-advanced-sl-2-2027"},
+      {"size": "XS", "rider_height_range_cm": [159, 169],
+       "frame": {"stack": 490, "reach": 397, "head_tube_angle": 72.0, "seat_tube_angle_range": [77.0, 77.0], "wheelbase": 974, "trail": 69, "bb_drop": 70, "chainstay": 405},
+       "pad_y_range": [582, 709], "pad_x_range": [323, 414], "pad_reference": "back_of_pad",
+       "saddle_height_range": [587, 734],
+       "source": "https://static.giant-bicycles.com/Manuals/AVOWFittingGuide-20260617_1783588849.pdf ; https://www.liv-cycling.com/gb/avow-advanced-sl-2-2027"},
+      {"size": "S", "rider_height_range_cm": [166, 176],
+       "frame": {"stack": 513, "reach": 412, "head_tube_angle": 73.0, "seat_tube_angle_range": [77.0, 77.0], "wheelbase": 988, "trail": 63, "bb_drop": 70, "chainstay": 405},
+       "pad_y_range": [605, 733], "pad_x_range": [340, 430], "pad_reference": "back_of_pad",
+       "saddle_height_range": [617, 765],
+       "source": "https://static.giant-bicycles.com/Manuals/AVOWFittingGuide-20260617_1783588849.pdf ; https://www.liv-cycling.com/gb/avow-advanced-sl-2-2027"},
+      {"size": "M", "rider_height_range_cm": [173, 182],
+       "frame": {"stack": 532, "reach": 432, "head_tube_angle": 73.0, "seat_tube_angle_range": [77.0, 77.0], "wheelbase": 1013, "trail": 63, "bb_drop": 70, "chainstay": 405},
+       "pad_y_range": [624, 752], "pad_x_range": [360, 450], "pad_reference": "back_of_pad",
+       "saddle_height_range": [648, 795],
+       "source": "https://static.giant-bicycles.com/Manuals/AVOWFittingGuide-20260617_1783588849.pdf ; https://www.liv-cycling.com/gb/avow-advanced-sl-2-2027"}
+    ],
+    "builds": [
+      {"name": "Avow Advanced SL 2 (MY27)", "msrp_usd": null, "msrp_other": {"GBP": 5999, "EUR": 7500, "CAD": 9999},
+       "groupset": "SRAM Rival E1 AXS (Clics extension / Blips basebar), Rival Aero hydraulic", "wheels": "Giant SLR 2 50 WheelSystem (50/50 mm)",
+       "crank_length_by_size": "XXS 160, XS 160, S 160, M 165 mm (Rival E1 AXS 35/48 with SRAM power meter)", "claimed_weight_g": null, "power_meter": true,
+       "source": "https://www.liv-cycling.com/gb/avow-advanced-sl-2-2027 ; https://www.liv-cycling.com/de/avow-advanced-sl-2-2027 ; https://www.liv-cycling.com/ca/avow-advanced-sl-2-2027"},
+      {"name": "Avow Advanced SL 1 (MY27)", "msrp_usd": null, "msrp_other": {"EUR": 9500},
+       "groupset": null, "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": null,
+       "source": "https://www.liv-cycling.com/de/avow-advanced-sl-1-2027"},
+      {"name": "Avow Advanced SL Tri frameset (MY25 launch price)", "msrp_usd": null, "msrp_other": {"GBP": 3749, "EUR": 4199},
+       "groupset": "frameset", "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": false,
+       "source": "https://www.bikeradar.com/news/giant-trinity-advanced-sl-liv-avow-advanced-sl"}
+    ]
+  },
+
+  "fit_system": {
+    "cockpit_type": "integrated_proprietary",
+    "cockpit_detail": "AeroDrive base bar with integrated stem (no stem length options) + single central mono-riser carrying the SYNC armrest/extension bridge. Tri kit uses SYNC EVO Pro extensions; TT kit a SYNC rest set. Extension wedges 10° and 15° (plus flat).",
+    "stack_adjust": "Armrest stack 0-80 mm via 8 x 10 mm riser spacers (9 positions). Separately, Tri frameset ships with a longer fork ('High'), TT frameset with a shorter fork ('Low'): ~47-48 mm lower pad stack in TT; converting Tri→TT requires cutting the fork steerer (irreversible). Launch coverage: stack range 80 mm vs 60 mm on the previous gen.",
+    "reach_adjust": "Armrests: flip (long side front/back) x 5 hole pairs x 2 clamp positions = 20 combinations giving 11 reach results over 75 mm in 7.5 mm steps. Extensions slide 0-93 mm. Armrest width 8 positions 192-244 mm; extension width 82/102/146/166 mm. Armrest length 125 mm. No alternative stem lengths (integrated).",
+    "seatpost": "Trinity composite post, 310 mm long, min insertion 70 mm; max insertion XS 137 / S 162 / M 187 / L 207 mm. 4 saddle clamp positions (front/back, reversible) = 51 mm fore-aft range (previous gen 40 mm, 2 positions); optional extender adds 30 mm. Published saddle clamp offsets (relative to BB centreline): XS 119-140 (extender 149-170), S 124-145 (154-175), M 129-150 (159-180), L 139-160 (169-190); seat tube offset XS 125, S 130, M 135, L 145. Saddle clamp angle 76-81° (XS), 77-81° (S, M), 76-80° (L); with extender 74-81°/74-80°.",
+    "fit_calculator_url": "No Pad X/Y solver found. Brand fitting guide PDF with full armrest stack/reach tables per spacer, angle and hole setting: https://static.giant-bicycles.com/Manuals/TrinityFittingGuide-20260618_1783588764.pdf (Liv: https://static.giant-bicycles.com/Manuals/AVOWFittingGuide-20260617_1783588849.pdf). Giant's site links out to dynamiccyclingfit.com for fitting.",
+    "aftermarket_compat": "Base bar/stem are integrated and proprietary — a standard stem + basebar cannot be fitted per available sources. Above the mono-riser: FastTT sells an adapter plate for the new Trinity riser that (per FastTT via a forum user) adds ~35 mm forward reach; TriRig BTS adapter and TriRig hydration mounts are used by pros (e.g. Gustav Iden at 2025 Nice, with Ride Sync Aerobar 3 extensions). Previous-gen owners swapped extensions (Zipp Vuka, Profile Design T1+/T4, ski-bends) and some pads (armrest bolt spacing 15/30 mm; PD F40/Boom reported to fit). No official compatibility list found.",
+    "notes": "Fitter/forum-reported limits: (1) tall riders — no XL; L tops out at pad X 455 mm (Tri) / 470 mm (TT) to back of pad at 0° (Slowtwitch forum: 'maxes at ~455 pad X'), and a forum fitter says the L front-centre is ~10 mm short of what UCI/World Triathlon would allow; (2) mono-riser stacks the pads high with no forward-offset option, so long-and-low positions run out first; (3) a tall forum poster wanted 570-590 mm frame stack. Positives: much wider pad-stack range (80 mm + Tri/TT fork choice) and fine 7.5 mm reach steps than the old Trinity. Launch coverage: reach range 75 mm vs 60 mm previously; '24x more armrest positions'.",
+    "sources": [
+      "https://static.giant-bicycles.com/Manuals/TrinityFittingGuide-20260618_1783588764.pdf",
+      "https://www.giant-bicycles.com/us/trinity-advanced-sl-time-trial-frameset-2025",
+      "https://www.giant-bicycles.com/us/showcase/trinity-advanced-sl",
+      "https://www.bikeradar.com/news/giant-trinity-advanced-sl-liv-avow-advanced-sl",
+      "https://forum.slowtwitch.com/t/giant-and-liv-launch-together/1285140",
+      "https://forum.slowtwitch.com/t/giant-and-liv-launch-together/1285140?page=2",
+      "https://forum.slowtwitch.com/t/have-a-look-at-gustav-idens-giant-trinity-can-it-lift-him-to-another-world-title-in-nice/1292650",
+      "https://forum.slowtwitch.com/t/official-giant-trinity-advanced-owners-thread/738652"
+    ]
+  },
+
+  "builds": [
+    {"name": "Trinity Advanced SL 0 (MY27)", "msrp_usd": null, "msrp_other": {"GBP": 9999, "EUR": 12000, "CAD": 15999},
+     "groupset": "SRAM RED AXS E1 1x (48t, 10-33), Wire Blips extension + basebar, RED Aero hydraulic", "wheels": "CADEX Aero 4-Spoke Disc WheelSystem, CADEX Aero 700x28c tubeless",
+     "crank_length_by_size": "XS 160, S 165, M 170, L 172.5 mm (GB page sizes S, M, L)", "claimed_weight_g": null, "power_meter": true,
+     "source": "https://www.giant-bicycles.com/gb/trinity-advanced-sl-0-2027 ; https://www.giant-bicycles.com/de/trinity-advanced-sl-0-2027 ; https://www.giant-bicycles.com/ca/trinity-advanced-sl-0-2027"},
+    {"name": "Trinity Advanced SL 1 (MY27)", "msrp_usd": null, "msrp_other": {"GBP": 7999, "EUR": 9500},
+     "groupset": "SRAM Force E1 AXS 2x (37/50, 10-33), Clics extension / Blips basebar, Force Aero hydraulic", "wheels": "Giant SLR 1 50 WheelSystem (50/50 mm), CADEX Aero 700x28c tubeless",
+     "crank_length_by_size": "XS 165, S 170, M 170, L 172.5 mm", "claimed_weight_g": null, "power_meter": true,
+     "source": "https://www.giant-bicycles.com/gb/trinity-advanced-sl-1-2027 ; https://www.giant-bicycles.com/de/trinity-advanced-sl-1-2027"},
+    {"name": "Trinity Advanced SL 2 (MY27)", "msrp_usd": null, "msrp_other": {"GBP": 5999, "EUR": 7500, "CAD": 9999},
+     "groupset": "SRAM Rival E1 AXS 2x (35/48, 10-36), Clics extension / Blips basebar, Rival Aero hydraulic", "wheels": "Giant SLR 2 50 WheelSystem (50/50 mm), CADEX Aero 700x28c tubeless",
+     "crank_length_by_size": "XS 165, S 170, M 170, L 172.5 mm", "claimed_weight_g": null, "power_meter": true,
+     "source": "https://www.giant-bicycles.com/gb/trinity-advanced-sl-2-2027 ; https://www.giant-bicycles.com/de/trinity-advanced-sl-2-2027 ; https://www.giant-bicycles.com/ca/trinity-advanced-sl-2-2027"},
+    {"name": "Trinity Advanced SL 0 (MY25, still listed in US 2026)", "msrp_usd": 12000, "msrp_other": {"GBP": 10499, "EUR": 11999, "AUD": 15999},
+     "groupset": "SRAM RED AXS E1 1x (48t, 10-33), WireBlips, S-900 Aero hydraulic", "wheels": "CADEX Aero 4-Spoke Disc WheelSystem, CADEX Aero 700x25c",
+     "crank_length_by_size": "XS 160, S 165, M 170, L 172.5 mm", "claimed_weight_g": null, "power_meter": true,
+     "source": "https://www.giant-bicycles.com/us/trinity-advanced-sl-0-2025 ; launch non-USD prices: https://slowtwitch.com/news/giant-and-liv-launch-together/"},
+    {"name": "Trinity Advanced SL 1 (MY25, not sold in US)", "msrp_usd": null, "msrp_other": {"GBP": 8249, "EUR": 8999, "AUD": 10999},
+     "groupset": "SRAM Force AXS 2x (37/50, 10-33), Clics/Blips, S-900 Aero hydraulic", "wheels": "Giant SLR 1 50 WheelSystem, CADEX Aero 700x25c",
+     "crank_length_by_size": "XS 160, S 165, M 170, L 172.5 mm (sizes S-L sold in GB)", "claimed_weight_g": null, "power_meter": true,
+     "source": "https://www.giant-bicycles.com/gb/trinity-advanced-sl-1-2025 ; https://slowtwitch.com/news/giant-and-liv-launch-together/"},
+    {"name": "Trinity Advanced SL 2 (MY25)", "msrp_usd": 9900, "msrp_other": {"GBP": 6499, "EUR": 7199, "CAD": 9999, "AUD": 8999},
+     "groupset": "SRAM Rival AXS 2x (35/48, 10-36), Clics/Blips, S-900 Aero hydraulic", "wheels": "Giant SLR 2 50 WheelSystem, CADEX Aero 700x25c",
+     "crank_length_by_size": "XS 160, S 165, M 170, L 172.5 mm", "claimed_weight_g": null, "power_meter": true,
+     "price_note": "US page Nov 2026: MSRP $9,900, sale $7,000",
+     "source": "https://www.giant-bicycles.com/us/trinity-advanced-sl-2-2025 ; https://slowtwitch.com/news/giant-and-liv-launch-together/"},
+    {"name": "Trinity Advanced SL Triathlon frameset", "msrp_usd": 6000, "msrp_other": {"GBP": 3749, "EUR": 4199, "AUD": 6999},
+     "groupset": "frameset: frame, long fork, AeroDrive basebar/integrated stem, SYNC armrests + extensions, seatpost, bento, hydration kit, computer mount", "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": false,
+     "price_note": "Launch Jan 2025: US$4,400; Giant US page Nov 2026: $6,000. Giant GB page currently £2,799 (launch £3,749).",
+     "source": "https://www.giant-bicycles.com/us/trinity-advanced-sl-triathlon-frameset-2025 ; https://slowtwitch.com/news/giant-and-liv-launch-together/ ; https://www.giant-bicycles.com/gb/trinity-advanced-sl-triathlon-frameset-2025"},
+    {"name": "Trinity Advanced SL Time Trial frameset", "msrp_usd": 6000, "msrp_other": {"GBP": 3749, "EUR": 4300, "CAD": 6999, "AUD": 6999},
+     "groupset": "frameset: frame, short fork, cockpit, seatpost, down-tube bottle + cage, computer mount", "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": false,
+     "price_note": "Launch Jan 2025: US$4,300; Giant US page Nov 2026: $6,000. EUR 4,300 is the France launch price (BikeRadar/Slowtwitch). Giant GB page currently £2,799.",
+     "source": "https://www.giant-bicycles.com/us/trinity-advanced-sl-time-trial-frameset-2025 ; https://www.giant-bicycles.com/ca/trinity-advanced-sl-time-trial-frameset-2025 ; https://slowtwitch.com/news/giant-and-liv-launch-together/"}
+  ],
+  "builds_note": "Prices read from Giant regional pages in Nov 2026 may already include promotions (e.g. GB MY25 SL 0 listed at £8,399 vs £10,499 launch). US frameset MSRP rose from $4,300-4,400 at launch to $6,000. MY27 SL 1/SL 2 move XS and S cranks UP (165/170) vs MY25 (160/165) — as listed on Giant GB pages.",
+
+  "features": {
+    "integrated_hydration": "Tri kit: reservoir between down tube and seat tube with straw to the cockpit, 700 ml (XS/S) or 850 ml (M/L). TT kit: down-tube bottle and cage.",
+    "integrated_storage": "Tri kit: top-tube bento box (holds six 32 g gels, up from four). Mounts for computer.",
+    "brakes": "disc (flat mount; max rotors 160 front / 140 rear without adapter)",
+    "max_tire_mm": 30,
+    "travel_packing": "Not documented for the current SL. Integrated stem/basebar with hydraulic hoses routed through the front end implies cockpit removal is not a quick unbolt; no source quantifies it. Previous-gen owners: one packs a Trinity Advanced Pro in a Scicon tri bag in <5 min with only wheels off; another says removing covers/basebar is quick but not a good way to travel.",
+    "frame_weight_claim_g": 1340,
+    "frame_weight_note": "Giant 'technology' page: painted frame 1340 g (prev Advanced Pro 1460), fork 535 g (665), seatpost/clamp 256 g (365), aero bars/extensions 1202 g (1228), AeroVault parts 814 g (1023); full frameset incl. cockpit, hydration and storage 4355 g vs 4913 g = the headline '558 g lighter'. Size not stated. Bare frame saving is only 120 g.",
+    "other": "BB: press-fit, 86 mm PowerCore; 12x142 / 12x100 thru-axles; full-composite steerer; tubeless-ready builds; Advanced SL-grade composite (previous gen Advanced grade).",
+    "sources": [
+      "https://www.giant-bicycles.com/us/showcase/trinity-advanced-sl",
+      "https://www.giant-bicycles.com/us/trinity-testing",
+      "https://www.giant-bicycles.com/us/trinity-advanced-sl-time-trial-frameset-2025",
+      "https://www.bikeradar.com/news/giant-trinity-advanced-sl-liv-avow-advanced-sl",
+      "https://forum.slowtwitch.com/t/official-giant-trinity-advanced-owners-thread/738652/112",
+      "https://forum.slowtwitch.com/t/official-giant-trinity-advanced-owners-thread/738652/5"
+    ]
+  },
+
+  "manufacturer_claims": [
+    {"claim": "5.9 W average aero gain vs previous Trinity Advanced Pro (264.4 W vs 270.3 W)",
+     "conditions": "Giant test at GST wind tunnel, Immenstaad (DE); 45 km/h; yaw sweep -20° to +20°; both bikes with all triathlon accessories; rider vs mannequin not stated. Confounded: new bike on CADEX 4-Spoke Disc wheels, old bike on CADEX 65 wheels.",
+     "source": "https://www.giant-bicycles.com/us/trinity-testing"},
+    {"claim": "Frameset (incl. cockpit, hydration, storage) 558 g lighter: 4.36 kg vs 4.91 kg; frame 1340 g painted",
+     "conditions": "Giant component-by-component weight table; size not stated. Liv claims 433 g saving for Avow.",
+     "source": "https://www.giant-bicycles.com/us/trinity-testing"},
+    {"claim": "Stiffness unchanged (fork lateral 49 N/mm, frame pedalling 65 N/mm, transmission 114 N/mm) => 12.6% better stiffness-to-weight (23.21 → 26.14)",
+     "conditions": "Giant internal test; method not described",
+     "source": "https://www.giant-bicycles.com/us/trinity-testing"},
+    {"claim": "Armrest front end 28% more compliant; seatpost '100% greater compliance' than previous model",
+     "conditions": "No method given; reported at launch",
+     "source": "https://road.cc/content/tech-news/all-aero-giant-launches-new-lighter-faster-tt-bike-312169"},
+    {"claim": "CADEX 4-Spoke front + Max Aero Disc rear lower drag than Roval and Zipp wheel combos (Aero Number 252.43 W vs 255.89 / 258.11 W)",
+     "conditions": "CADEX-run wind tunnel test in the CADEX Tri bike, not the Trinity; wheel claim only",
+     "source": "https://www.bikeradar.com/news/giant-trinity-advanced-sl-liv-avow-advanced-sl"}
+  ],
+
+  "independent_aero_tests": [],
+
+  "reviews": [
+    {"outlet": "Slowtwitch", "date": "2025-01-17", "url": "https://slowtwitch.com/news/giant-and-liv-launch-together/",
+     "verdict": "Launch feature (Eric Wynn), not a ride test: thinks Giant got the brief right with a UCI-legal frame that covers short and long course for men and women; expects the front end to fit the large majority of riders.",
+     "pros": ["One UCI-legal frame serves TT and long-course tri", "Front end expected to fit ~90-95% of riders", "Liv sizing approach incl. an XXS", "Stable CADEX wheel package"],
+     "cons": ["Front end is still integrated/proprietary", "Limited options for tall riders"]},
+    {"outlet": "Escape Collective", "date": "2024-04-26", "url": "https://escapecollective.com/finally-a-new-giant-trinity-tt-bike-and-helmet/",
+     "verdict": "Spy-shot first look (Ronan Mc Laughlin) at the prototype: refined mono-riser and deeper fork, but impossible to say yet whether it is faster.",
+     "pros": ["Mono-riser among the most refined seen; near-vertical riser means stack changes do not shorten reach", "Deep, wide-stance fork legs and disc brakes"],
+     "cons": ["Mono-risers often give less adjustment than they appear; mount plates add stack, weight and frontal area", "Smaller tubes may trade aero for weight (speculative)"]},
+    {"outlet": "BikeRadar", "date": "2025-01-16", "url": "https://www.bikeradar.com/news/giant-trinity-advanced-sl-liv-avow-advanced-sl",
+     "verdict": "Launch news (Simon von Bromley), no ride verdict; reports wider stack (80 mm) and reach (75 mm) adjustment and four seatpost offsets as the main fit upgrades.",
+     "pros": ["Larger stack/reach adjustment than predecessor (as reported from Giant)"],
+     "cons": ["No complete-bike weights published"]},
+    {"outlet": "220 Triathlon", "date": null, "url": "https://www.220triathlon.com/gear/bike/bikes/time-trial-triathlon-bikes/giant-trinity-advanced-tri-bike-review",
+     "verdict": "PREVIOUS GEN (rim-brake Trinity Advanced, non-Pro): fast frame shared with the Advanced Pro, but the budget spec makes the complete bike underwhelming at its price.",
+     "pros": ["Fast, stiff frame essentially the same as the Advanced Pro", "Easy to live with; good first tri bike"],
+     "cons": ["Training-grade wheels and budget front end", "Heavy (~9.5 kg)", "Slimmer fork, exposed front brake cable vs Advanced Pro"]}
+  ],
+  "review_consensus": {
+    "pros": [],
+    "cons": ["The proprietary integrated/mono-riser front end limits fit and component freedom (Slowtwitch 2025-01; Escape Collective 2024-04)"],
+    "note": "No independent ride-tested review of the 2025+ Trinity Advanced SL was found from BikeRadar, Triathlete, 220 Triathlon, Cycling Weekly, Escape Collective, road.cc or DC Rainmaker as of Nov 2026; available coverage is launch news. Consensus is therefore thin."
+  },
+  "owner_feedback": [
+    {"source": "https://forum.slowtwitch.com/t/giant-and-liv-launch-together/1285140", "point": "Fitter-type poster (cyclenutnz, Jan 2025): size L in Tri setup tops out around 455 mm pad X; mono-riser puts pads high with no forward option; L front-centre ~10 mm short of the UCI/World Triathlon allowance; bars, not frame, are the fit limiter.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/giant-and-liv-launch-together/1285140", "point": "RichardA (Jan 2025) asked whether Giant measures pad reach to pad centre rather than back of pad (a several-cm difference); later said Giant updated its diagrams. Giant's 2026 fitting guide now publishes both back-of-pad and pad-centre tables.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/giant-and-liv-launch-together/1285140?page=2", "point": "Tall rider (Greg17815) finds frame stack too low and wants a non-proprietary front-end option; notes no XL.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/giant-and-liv-launch-together/1285140?page=2", "point": "DaeTT (Feb 2025), relaying FastTT: FastTT's plate for the new Trinity mono-riser adds about 35 mm forward reach; another user dislikes that Di2 wires then run externally over the plate.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/have-a-look-at-gustav-idens-giant-trinity-can-it-lift-him-to-another-world-title-in-nice/1292650", "point": "A forum user sat on one and found it fit perfectly; another found the TriRig BTS adapter expensive (>$300).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/giant-trinity-sl-disc/1300891", "point": "Oct 2026: the old rim-brake Trinity is popular for local TTs and seen as good performance per dollar; poster asking for disc-version owner experience got no replies.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/official-giant-trinity-advanced-owners-thread/738652", "point": "PREVIOUS GEN owners thread (2017-2024): fiddly build and rear-brake adjustment; early front bottle could eject (redesigned 2017); wires kinking through the steerer; basebar broke after a small road step (one report) and cracked in a crash (one report); TT-version owners add stack with longer aftermarket bolts; arm-cup bolt spacing 15/30 mm limits pad swaps.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/official-giant-trinity-advanced-owners-thread/738652", "point": "PREVIOUS GEN: the non-Pro Trinity Advanced has a normal stem/basebar clamp, so owners can swap in a Profile Design cockpit; the Pro cannot.", "kind": "anecdote"}
+  ],
+
+  "used_market": {
+    "common_generations": "Mostly the rim-brake Trinity Advanced Pro 0/1/2 and Pro TT (MY16-MY24, AeroVault) and the cheaper Trinity Advanced (standard stem). Disc Trinity Advanced SL (2025+) is still scarce used. Older 2011-2015 'Trinity Advanced SL 0/1/2' (rim) shares the current name. Previous-gen L for reference: stack 568, reach 423 (2020 Advanced Pro/Pro TT) vs current L 551/452, so the new bike is lower and longer in the frame.",
+    "watch_outs": "Name collision (2011-15 'Advanced SL' vs 2025+ 'Advanced SL'). Rim-brake gen: proprietary basebar/stem/hydration parts (spares via Giant dealers / third-party sellers), integrated rear brake hard to adjust when swapping wheels, basebar crack reports, check internal wires through the steerer; TT vs tri stems differ (~25 mm, forum estimate). Disc SL: a Tri frameset whose fork has been cut to the TT (Low) length cannot go back to Tri pad stack — check the steerer; proprietary cockpit means fit changes are limited to Giant spacers/armrests or adapter plates (FastTT, TriRig). No recall found.",
+    "sources": [
+      "https://bikeinsights.com/bike-geometries/5d55cac340b4ff00175d3f06-2020-giant-bicycles-trinity-advanced-pro-pro-tt-l",
+      "https://forum.slowtwitch.com/t/official-giant-trinity-advanced-owners-thread/738652",
+      "https://static.giant-bicycles.com/Manuals/TrinityFittingGuide-20260618_1783588764.pdf",
+      "https://www.bikeradar.com/reviews/bikes/time-trial-and-triathlon-bikes/giant-trinity-advanced-sl2-first-ride-review"
+    ]
+  },
+
+  "geometry_discrepancies": [
+    "Top tube: Giant product pages 510/530/554/579 mm (XS-L) vs Giant fitting guide 522/542/566/596 mm (+12 to +17 mm). Stack/reach agree everywhere.",
+    "Seat tube: product pages 477/508/539/565 vs fitting guide C-T 482/512/542/569 and A' 465/495/525/550 (the A' set is what Slowtwitch published).",
+    "Seat tube offset: Slowtwitch launch table 103.5/108/113.2/123 mm vs Giant fitting guide 125/130/135/145 mm.",
+    "Pad reach 'min/max' row on Giant US SL 2 page: 323/338/358/378 min and 398/413/433/453 max, 2 mm off the guide's Tri table for S/M/L (340/360/380 - 415/435/455).",
+    "MY27 Giant (ee) SL 0 tri build page shows only the TT/Low-position pad ranges (556-640 ... 643-723), not the Tri/High ranges its fork actually gives.",
+    "Retailer Tay Junction (search snippet, page not loadable) lists stack 482/510/539/568, which does not match Giant's 490/513/532/551 (568 equals the previous-gen L stack).",
+    "Giant's '558 g lighter frameset' covers cockpit + hydration + storage; the bare frame is only 120 g lighter (1460 → 1340 g). Giant's FAQ also calls it a 558 g 'bike' saving.",
+    "The Triathlete (thetriathlete.co.uk) 2026 piece, seen only as a search snippet, says SL 2 has Shimano 105 Di2; Giant specs show SRAM Rival — treated as an error.",
+    "No reported mismatch between published and measured stack (like the Felt IA case) was found for the Trinity."
+  ],
+
+  "gaps": [
+    "Saddle height range per size not published for the Trinity (Avow guide gives seat clamp height 562-795 mm; Trinity guide gives only seatpost insertion 70-137/162/187/207 mm).",
+    "Effective seat tube angle range from the 4 clamp positions + extender not published as angles; only clamp offsets relative to BB are given.",
+    "Pad reference read as back-of-pad by matching the product-page numbers to the fitting guide's 'back to back' table (the second table is ~62 mm longer in reach = half of the 125 mm armrest); Giant's text does not tie each table to its label explicitly.",
+    "No claimed complete-bike weights for any build; frame weight size not stated.",
+    "US MSRP for MY27 builds not found (US site still lists MY25); SL 1 not sold in US; CAD price for SL 1 and Tri frameset not found; current non-promo GBP framesets unclear (£2,799 now vs £3,749 launch).",
+    "Avow SL 1 (MY27) groupset/wheels/cranks not extracted; Avow USD prices not found.",
+    "No independent ride-tested review of the 2025+ bike found from BikeRadar, Triathlete, 220 Triathlon, Cycling Weekly, Escape Collective, road.cc or DC Rainmaker; 220 Triathlon pages (best tri bikes roundup) returned 403. Only launch coverage exists.",
+    "No Slowtwitch 'Official FIT ASSISTANCE' thread exists for Giant; owner feedback for the disc SL is sparse.",
+    "Travel/packing effort for the disc SL (cockpit removal with internal hydraulic hoses) undocumented.",
+    "UCI approved-frames list not checked directly; legality based on Giant's FAQ and WorldTour use.",
+    "Previous-gen Trinity Advanced Pro pad stack/reach ranges and per-size geometry beyond the L not collected; 220 Triathlon previous-gen review date unknown.",
+    "Armrest width measurement point (centre-to-centre vs inner edge) not stated in the guide text."
+  ]
+}

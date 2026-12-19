@@ -1,0 +1,222 @@
+{
+  "slug": "argon18-e119",
+  "family": "Argon 18 E-119 Tri+ Disc (current flagship); E117 Tri Disc (current entry model); E-118 Tri+ (legacy)",
+  "brand_url": "https://www.argon18.com/en-ca/bikes/triathlon/e-119-tri-disc",
+  "collected": "2026-11-11",
+  "generation": {
+    "launched": 2020,
+    "current_in_2026": true,
+    "launch_note": "E-119 Tri+ Disc teased Oct 2020 (Slowtwitch forum thread 2020-10-11; Argon cockpit deep-dive dated 2020-11-05); first full review July 2021 (Triathlon Magazine Canada). Brand tech card is filed under 2021 and a 2026 US dealer spec PDF for the 'E119 SRAM Force AXS E1' reproduces the same geometry/fit table, so frame geometry is unchanged 2021-2026; 2026 updates are component specs (SRAM E1, Scope wheels, CeramicSpeed BB).",
+    "lineup_2026": "Argon 18's Triathlon menu (en-ca) lists only E119 (E-119 Tri+ Disc) and E117 (E-117 Tri Disc). E-118 Tri+ page is tagged 'Legacy Product' with only a frameset and no price. No product called 'E-118 Next' was found on the brand site.",
+    "previous_gen_note": "Rim-brake E-119 Tri+ (integrated rim calipers; previous flagship, launch year not verified) and E-118 Tri+ (rim, later disc, mid-range). Argon's white paper tested E-119 Tri+ rim, E-118 Tri+ and E-117 Tri Disc against the new E-119 Tri+ Disc.",
+    "company_status": "Active (Montreal-based). Launched Anti Matter gravel (May 2026) and Nitrogen Pro road (2026); renewed Cycling Canada partnership to LA 2028 (announced 2025-10-31); extended Team Novo Nordisk partnership (Aug 2026). Leadership change: Martin Le Sauteur appointed President/CEO, founder Gervais Rioux moved to Chief Innovation Officer, followed by restructuring of product, sales and marketing (CyclingIndustry.News; exact date not verified). New US sales director hired (Aug 2026). No insolvency/CCAA reports found. Observation: on 2026-11-11 the TLS certificate of argon18.com (bare domain) was reported expired by our tools while www.argon18.com worked.",
+    "sources": [
+      "https://www.argon18.com/en-ca/bikes/triathlon/e-119-tri-disc",
+      "https://www.argon18.com/fr-ca/velos/triathlon/e-118-tri-plus",
+      "https://www.argon18.com/en-ca/bikes/triathlon/e117",
+      "https://forum.slowtwitch.com/t/new-argon-18-e-119-tri-disc-worstkeptsecret/798508",
+      "https://storage.googleapis.com/argon18craft/files/Tech-Cards/2021/TechCard_E-119_Tri_Disc_SRAM_EN.pdf",
+      "https://revolutionbikeshop.com/content/product_files_2026/2026-argon18-e119-sram-force-axs-e1-document1.pdf",
+      "https://cyclingindustry.news/argon-18-undergoes-organisational-restructuring-following-recent-ceo-appointment/",
+      "https://cyclingcanada.ca/?p=74690"
+    ]
+  },
+  "category": "tri",
+  "uci_legal_versions": "E-119 Tri+ Disc is not UCI-legal: Argon's tech card says the design took learnings from the Electron Pro track bike and 'stripped away the UCI limits'. E117 / E-118 UCI status not stated on brand pages. Source: https://storage.googleapis.com/argon18craft/files/Tech-Cards/2021/TechCard_E-119_Tri_Disc_SRAM_EN.pdf",
+
+  "sizes": [
+    {
+      "size": "XS (47-50)",
+      "rider_height_range_cm": [149, 164],
+      "rider_height_note": "BikeInsights, citing brand sizing. Argon assembly guide alternatively maps saddle height 58-68 cm to XS.",
+      "frame": {"stack": null, "reach": null, "head_tube_angle": 72.0, "seat_tube_angle_range": [78, 78],
+                "wheelbase": 974, "trail": null, "bb_drop": 73, "chainstay": 413,
+                "head_tube_length": 60, "seat_tube_height": 455, "top_tube_horizontal": 491, "standover": 726},
+      "pad_y_range": [573, 663],
+      "pad_x_range": [414, 501],
+      "pad_reference": "pad_center",
+      "pad_reference_note": "Argon: 'Stack and Reach measured at center of elbow pad'.",
+      "saddle_height_range": [580, 775],
+      "saddle_height_note": "Measured from BB centre to top of saddle along seat tube (Argon tech card).",
+      "source": "https://storage.googleapis.com/argon18craft/files/Tech-Cards/2021/TechCard_E-119_Tri_Disc_SRAM_EN.pdf"
+    },
+    {
+      "size": "S (51-53)",
+      "rider_height_range_cm": [164, 176],
+      "rider_height_note": "BikeInsights (brand sizing). Assembly guide: saddle 71-73 cm -> S (69-70 XS/S, 74 S/M).",
+      "frame": {"stack": null, "reach": null, "head_tube_angle": 72.0, "seat_tube_angle_range": [78, 78],
+                "wheelbase": 988, "trail": null, "bb_drop": 73, "chainstay": 413,
+                "head_tube_length": 70, "seat_tube_height": 502, "top_tube_horizontal": 505, "standover": 765},
+      "pad_y_range": [583, 673],
+      "pad_x_range": [424, 511],
+      "pad_reference": "pad_center",
+      "saddle_height_range": [627, 822],
+      "source": "https://storage.googleapis.com/argon18craft/files/Tech-Cards/2021/TechCard_E-119_Tri_Disc_SRAM_EN.pdf"
+    },
+    {
+      "size": "M (54-56)",
+      "rider_height_range_cm": [176, 180],
+      "rider_height_note": "BikeInsights (brand sizing) - unusually narrow band, reproduced as listed. Assembly guide: saddle 75-78 cm -> M.",
+      "frame": {"stack": null, "reach": null, "head_tube_angle": 72.0, "seat_tube_angle_range": [78, 78],
+                "wheelbase": 1003, "trail": null, "bb_drop": 73, "chainstay": 413,
+                "head_tube_length": 86, "seat_tube_height": 517, "top_tube_horizontal": 518, "standover": 780},
+      "pad_y_range": [598, 688],
+      "pad_x_range": [434, 521],
+      "pad_reference": "pad_center",
+      "saddle_height_range": [642, 837],
+      "source": "https://storage.googleapis.com/argon18craft/files/Tech-Cards/2021/TechCard_E-119_Tri_Disc_SRAM_EN.pdf"
+    },
+    {
+      "size": "L (57-59)",
+      "rider_height_range_cm": [180, 195],
+      "rider_height_note": "BikeInsights (brand sizing). Assembly guide: saddle 80-82 cm -> L.",
+      "frame": {"stack": null, "reach": null, "head_tube_angle": 72.0, "seat_tube_angle_range": [78, 78],
+                "wheelbase": 1021, "trail": null, "bb_drop": 73, "chainstay": 413,
+                "head_tube_length": 113, "seat_tube_height": 542, "top_tube_horizontal": 533, "standover": 805},
+      "pad_y_range": [623, 713],
+      "pad_x_range": [444, 531],
+      "pad_reference": "pad_center",
+      "saddle_height_range": [667, 862],
+      "source": "https://storage.googleapis.com/argon18craft/files/Tech-Cards/2021/TechCard_E-119_Tri_Disc_SRAM_EN.pdf"
+    },
+    {
+      "size": "XL (60-62)",
+      "rider_height_range_cm": [190, 200],
+      "rider_height_note": "BikeInsights (brand sizing). Assembly guide: saddle 85-89 cm -> XL.",
+      "frame": {"stack": null, "reach": null, "head_tube_angle": 72.0, "seat_tube_angle_range": [78, 78],
+                "wheelbase": 1041, "trail": null, "bb_drop": 73, "chainstay": 413,
+                "head_tube_length": 144, "seat_tube_height": 573, "top_tube_horizontal": 549, "standover": 832},
+      "pad_y_range": [653, 743],
+      "pad_x_range": [454, 541],
+      "pad_reference": "pad_center",
+      "saddle_height_range": [698, 893],
+      "source": "https://storage.googleapis.com/argon18craft/files/Tech-Cards/2021/TechCard_E-119_Tri_Disc_SRAM_EN.pdf"
+    },
+    {
+      "size": "XXS (44-46)",
+      "rider_height_range_cm": null,
+      "frame": null,
+      "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "note": "The 2026 en-ca configuration pages list an XXS (44-46) column, but it carries no geometry values and the crank table shows '-' for XXS; the tech card and assembly guide have no XXS. Treat XXS as unconfirmed.",
+      "source": "https://www.argon18.com/en-ca/bikes/triathlon/e-119-tri-disc/frameset-2"
+    }
+  ],
+  "sizes_note": "Frame stack/reach are not published by Argon for this model - only pad (elbow-pad centre) stack/reach. BikeInsights' 'stack/reach' for this bike equal Argon's minimum pad values (e.g., L 623/444) and should not be read as frame stack/reach. BikeInsights also lists chainstay 405 mm (brand tech card: 41.3 cm) and computes trail ~108-109 mm flagged 'very high' - both treated as unreliable. STA 78 is the nominal frame value; no effective STA range is published.",
+
+  "fit_system": {
+    "cockpit_type": "integrated_proprietary",
+    "cockpit_note": "Argon 18 integrated cockpit (base bar + stem) on a bayonet-style fork with the 3D headset system; extensions are 51 Speedshop custom bars of standard 22.2 mm round diameter.",
+    "stack_adjust": "Proprietary clip-on spacers on a 'first spacer': 5, 10, 20, 40, 70 mm pieces; stack 0-90 mm in 5 mm steps (90 mm maximum). Base bar is flippable: tech card says 0 or +5 cm; assembly guide says flipping raises hand position by 58 mm (flipping after assembly requires disconnecting the hydraulic brake hose). Bridge (extension) tilt 0-20 deg via swivel spacer. Published pad-stack window per size = 90 mm.",
+    "reach_adjust": "Published pad-reach window per size = 87 mm (e.g., M 434-521 mm, elbow-pad centre). Argon says lowest position is up to 9 mm lower than the rim-brake E-119.",
+    "seatpost": "Proprietary E-119 Tri+ Disc aero seatpost (shape shared with other E-119/E-117 posts, but disc-version clamp is unique). Saddle clamp for round 7 mm rails; Ritchey clamps for 7x7, 8x8.5, 7x9.6 mm rails. Min insertion 80 mm, max cut 180 mm. No setback/forward range published; nominal STA 78 deg. Per-size saddle height min/max published (see sizes).",
+    "fit_calculator_url": null,
+    "fit_charts": "Tech card (geometry + pad stack/reach + saddle height): https://storage.googleapis.com/argon18craft/files/Tech-Cards/2021/TechCard_E-119_Tri_Disc_SRAM_EN.pdf ; saddle-height-to-size chart in assembly guide p.3: https://storage.googleapis.com/argon18craft/files/Assembly-Guides/2022/E-119TriDisc-Assembly-Guide-2022-EN-Version4.1_2022-10-04.pdf",
+    "aftermarket_compat": "Extensions are 22.2 mm round, so aftermarket extensions/shifters can be swapped (Argon deep-dive; 220 Triathlon also notes standard round bars). Base bar, stem and spacer stack are proprietary; no standard steerer clamp for an aftermarket base bar/stem is documented.",
+    "notes": "Cockpit co-developed with Mat Steinmetz (51 Speedshop); angle changes need two screws on top of the cockpit. Spacer screws come in 10 lengths (30-120 mm) matched to stack height - a fitter needs the right screw set. Brakes are proprietary integrated TRP-built calipers (140 mm rotors only).",
+    "sources": [
+      "https://storage.googleapis.com/argon18craft/files/Tech-Cards/2021/TechCard_E-119_Tri_Disc_SRAM_EN.pdf",
+      "https://storage.googleapis.com/argon18craft/files/Assembly-Guides/2022/E-119TriDisc-Assembly-Guide-2022-EN-Version4.1_2022-10-04.pdf",
+      "https://www.argon18.com/en/stories/rd-deep-dive-fit-meets-function-cockpit-design",
+      "https://bikeinsights.com/bikes/608a760cf471ac001ebe7d33-argon-18-e-119-tri-plus-disc"
+    ]
+  },
+
+  "builds": [
+    {"name": "E119 Tri+ Disc Frameset", "msrp_usd": null, "msrp_other": {"CAD": 7800, "EUR": null},
+     "groupset": null, "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": false,
+     "includes": "frame, fork, headset, seatpost, integrated cockpit, integrated brake system, 51 Speedshop extensions, toolkit, storage system",
+     "price_note": "CAD from argon18.com en-ca (no currency code shown on page; Canadian site). USD MSRP not retrievable (en-us redirects to en-ca). US retailers show $5,500 regular price for 2024 MY frameset (Playtri, RA Cycles; seen in search results, pages rate-limited). UK retailer: from GBP 3,500 (thetriathlete.co.uk, affiliate page).",
+     "source": "https://www.argon18.com/en-ca/bikes/triathlon/e-119-tri-disc/frameset-2"},
+    {"name": "E119 SRAM Red AXS", "msrp_usd": null, "msrp_other": {"CAD": 18995, "EUR": null},
+     "groupset": "SRAM Red AXS E1, 50/37 Red power meter, 10-33", "wheels": "Scope Artech 8.T (85 mm; 1,464 g claimed wheelset)",
+     "crank_length_by_size": "XS 165 / S 165 / M 170 / L 170 / XL 172.5 mm", "claimed_weight_g": null, "power_meter": true,
+     "price_note": "A US retailer listed a 2026 Red AXS build at $14,000 (search result; page rate-limited, unverified).",
+     "source": "https://www.argon18.com/en-ca/bikes/triathlon/e-119-tri-disc/sram-red-axs-2"},
+    {"name": "E119 Shimano Dura-Ace Di2", "msrp_usd": null, "msrp_other": {"CAD": 18995, "EUR": null},
+     "groupset": "Shimano Dura-Ace Di2 (detail page not fetched)", "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": null,
+     "source": "https://www.argon18.com/en-ca/bikes/triathlon/e-119-tri-disc/-2"},
+    {"name": "E119 SRAM Force AXS Classified Powershift", "msrp_usd": null, "msrp_other": {"CAD": 14995, "EUR": null},
+     "groupset": "SRAM Force AXS with Classified Powershift hub (detail page not fetched)", "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": null,
+     "source": "https://www.argon18.com/en-ca/bikes/triathlon/e-119-tri-disc/sram-force-axs-classified-powershift"},
+    {"name": "E119 SRAM Force AXS E1", "msrp_usd": null, "msrp_other": {"CAD": 13995, "EUR": null},
+     "groupset": "SRAM Force AXS E1, 50/37 Force power meter, 10-33; CeramicSpeed BB86", "wheels": "Scope R8.T (85 mm)",
+     "crank_length_by_size": "XS 165 / S 165 / M 170 / L 170 / XL 172.5 mm", "claimed_weight_g": null, "power_meter": true,
+     "source": "https://www.argon18.com/en-ca/bikes/triathlon/e-119-tri-disc/sram-force-axs-e1"},
+    {"name": "E119 Shimano Ultegra Di2", "msrp_usd": null, "msrp_other": {"CAD": 12995, "EUR": null},
+     "groupset": "Shimano Ultegra Di2 (detail page not fetched)", "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": null,
+     "source": "https://www.argon18.com/en-ca/bikes/triathlon/e-119-tri-disc/shimano-ultegra-di2"},
+    {"name": "E117 Tri Disc (entry model, different frame) - SRAM Force AXS / Ultegra Di2 / Rival AXS / 105 Di2 / 105", "msrp_usd": null,
+     "msrp_other": {"CAD_Force_AXS": 11295, "CAD_Ultegra_Di2": 10295, "CAD_Rival_AXS": 9095, "CAD_105_Di2": 8495, "CAD_105": 5595, "EUR": null},
+     "groupset": "per build name", "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": null,
+     "note": "Not E-119 geometry; included so the survey knows Argon's cheaper current tri option. Argon's white paper measured the E-117 Disc 0.003-0.004 m2 CdA slower than the E-119/E-118 (no cockpit integration).",
+     "source": "https://www.argon18.com/en-ca/bikes/triathlon/e117"}
+  ],
+  "builds_weight_note": "220 Triathlon / UK retailer listing: 9.11 kg, size M, SRAM Force eTap AXS (2021-era build), without pedals or flat kit (from search snippets of https://www.220triathlon.com/gear/bike/bikes/time-trial-triathlon-bikes/argon-18-e119-tri-disc-review ; page itself blocked).",
+
+  "features": {
+    "integrated_hydration": "None in-frame. Mounts for cockpit (BTA), behind-saddle and down-tube bottles (Triathlon Magazine Canada). 220 Triathlon lists lack of integrated hydration as a con.",
+    "integrated_storage": "Top-tube bento box 405 ml (up from 288 ml on rim E-119; Triathlon Magazine Canada); toolkit pouch behind a trap door low in the frame at the BB.",
+    "brakes": "disc - proprietary integrated calipers (TRP-built internals) and hidden hydraulic reservoir in the levers; 140 mm rotors front and rear only; Tektro F10RS pads (Shimano K02S/K04S compatible).",
+    "max_tire_mm": 28,
+    "max_tire_note": "Assembly guide: largest tire 700x28c, no wider than 30 mm actual width; brand page lists '28c / 30mm'.",
+    "bb_standard": "BB86 press-fit",
+    "travel_packing": "Argon travel guide: remove wheels, seatpost, bento, stem cap, bottle mount, bridge (extensions) and handlebar; bar is secured on the non-drive side of the frame. Hydraulic hoses are cut long enough to allow the bar to be positioned for a travel box (no hose disconnection step listed). Flipping the base bar orientation does require disconnecting the hydraulic hose.",
+    "frame_weight_claim_g": null,
+    "sources": [
+      "https://triathlonmagazine.ca/?p=70151",
+      "https://storage.googleapis.com/argon18craft/files/Assembly-Guides/2022/E-119TriDisc-Assembly-Guide-2022-EN-Version4.1_2022-10-04.pdf",
+      "https://storage.googleapis.com/argon18craft/files/Others/08-E-119TriDisc-Travel-Guide-ENG-V6.pdf",
+      "https://www.argon18.com/en-ca/bikes/triathlon/e-119-tri-disc/sram-red-axs-2"
+    ]
+  },
+
+  "manufacturer_claims": [
+    {"claim": "Up to 10 W advantage over the previous-generation (rim) E-119 Tri+", "conditions": "Argon white paper: Notio on-bike CdA, velodrome track test, one rider, ~260-270 W (~41 km/h); 10 W figure expressed at 300 W / 44.1 km/h. The 10 W combines frame/integration with long-course setup (bento/tools/water: -0.002 m2) and newer disc-only aero wheels (wheelset swap -2% CdA). For the naked frames alone, Argon states it found NO statistically resolvable difference between E-119 Tri+ Disc, E-119 Tri+ rim and E-118 (difference below ~0.001 m2 / ~1 W). No yaw in track test; CFD over +/-15 deg yaw showed no difference between rim and disc E-119 frames.", "source": "https://storage.googleapis.com/argon18craft/files/Tech-Cards/Others/WP_119TRI_EN_Final.pdf"},
+    {"claim": "Up to 17 W total aero advantage including improved rider position enabled by the new cockpit (-0.007 m2 from a 5-minute extension-angle/pad change)", "conditions": "Same Notio track protocol, one rider, 300 W reference; position gain is rider-specific, not a bike property.", "source": "https://storage.googleapis.com/argon18craft/files/Tech-Cards/Others/WP_119TRI_EN_Final.pdf"},
+    {"claim": "First tri bike with fully concealed disc calipers and hydraulic reservoir; 'zero drag increase' over the hidden rim calipers of the E-119 Tri+", "conditions": "CFD, bike-only CdA weighted over +/-15 deg yaw using SwissSide weighting, rider not pedalling.", "source": "https://storage.googleapis.com/argon18craft/files/Tech-Cards/2021/TechCard_E-119_Tri_Disc_SRAM_EN.pdf"}
+  ],
+
+  "independent_aero_tests": [],
+
+  "reviews": [
+    {"outlet": "Triathlon Magazine Canada", "date": "2021-07-13", "url": "https://triathlonmagazine.ca/?p=70151",
+     "verdict": "Kevin Mackinnon found it an all-rounder for flat, hilly, technical and windy courses and struggled to find faults; tested a Red eTap AXS build (CAD 14,500 at the time). Note: Argon is a Canadian brand and the magazine is Canadian.",
+     "pros": ["Comfortable, adjustable 51 Speedshop extensions; flippable base bar; no exposed cables", "Nimble cornering, good power transfer, feels light", "Bento grew to 405 ml; well-designed toolkit trap door", "Multiple hydration mount options"],
+     "cons": ["High price (no specific drawbacks listed)"]},
+    {"outlet": "220 Triathlon", "date": null, "url": "https://www.220triathlon.com/gear/bike/bikes/time-trial-triathlon-bikes/argon-18-e119-tri-disc-review",
+     "verdict": "Scored 81%: fast, aggressive superbike with notable innovation; reviewer warmed to it after front-end adjustments and liked it hard on flat smooth roads but did not find it the smoothest or most comfortable tri bike. (Content from search-result excerpts; page returned 403 to our tools, date not verified.)",
+     "pros": ["Handy integrated flat-kit storage", "Easy cockpit adjustment", "Extensions are standard round bars, swappable"],
+     "cons": ["Heavy (9.11 kg, M, no pedals)", "No integrated hydration", "Not the most comfortable ride"]}
+  ],
+  "review_consensus": {
+    "pros": ["Easy, wide cockpit adjustability (Triathlon Magazine Canada, 220 Triathlon)", "Useful integrated storage / toolkit (Triathlon Magazine Canada, 220 Triathlon)"],
+    "cons": [],
+    "note": "Only two hands-on reviews were reachable (220 Triathlon via excerpts only). Weight and lack of integrated hydration are raised by 220 only; price by TMC only."
+  },
+  "owner_feedback": [
+    {"source": "https://forum.slowtwitch.com/t/new-argon-18-e-119-tri-disc-worstkeptsecret/798508", "point": "Launch-thread posters (Oct 2020, not owners) questioned whether ~1 W from integrated calipers justifies proprietary, harder-to-service brakes; others valued quick roadside cockpit adjustment.", "kind": "anecdote (pre-purchase opinion, not owner)"}
+  ],
+  "owner_feedback_note": "No Slowtwitch 'Official FIT ASSISTANCE' thread for Argon 18 and no substantive owner threads were found before the search budget ran out.",
+
+  "used_market": {
+    "common_generations": "E-119 Tri+ rim (integrated rim brakes), E-119 Tri+ Disc (2021+, geometry unchanged through 2026 so used 2021-2025 frames match current fit data), E-118 Tri+ (rim and disc; now legacy), E-117 Tri / Tri Disc.",
+    "watch_outs": "Proprietary integrated brake calipers (140 mm rotors only, Tektro F10RS-type pads), disc-specific seatpost clamp (not interchangeable with Nitrogen/E-117/rim E-119), proprietary spacer stack and 10 screw lengths, integrated cockpit and bayonet fork - check that the full spacer/screw kit, bento and toolkit door come with the bike. BB86 press-fit. Spare parts depend on Argon dealer network; ask for hanger (part 80802) and seatpost clamp (81504) availability."
+  },
+
+  "gaps": [
+    "Frame stack and reach (frame-only) not published for any size.",
+    "Trail not published (BikeInsights value ~108 mm judged unreliable).",
+    "Effective STA range / seatpost setback range not published (nominal 78 deg only).",
+    "USD and EUR MSRPs: brand site serves CAD only to our tools; US retailer prices ($5,500 frameset 2024 MY; $14,000 Red AXS 2026) seen only in search snippets.",
+    "XXS size: listed on 2026 config pages without any geometry - unconfirmed.",
+    "Chainstay conflict: brand tech card 413 mm vs BikeInsights 405 mm (brand value used).",
+    "Base bar flip height: tech card +50 mm vs assembly guide 58 mm.",
+    "Spec details (wheels, cranks) for Dura-Ace Di2, Ultegra Di2 and Classified builds not fetched.",
+    "Claimed complete-bike and frame weights not published by Argon; only review/retailer 9.11 kg (M).",
+    "220 Triathlon review date and full text (blocked 403).",
+    "No reviews found from Slowtwitch (ride review), BikeRadar (ride review), Cycling Weekly, Escape Collective, road.cc, DC Rainmaker for the Disc version.",
+    "Owner feedback essentially absent; no FIT ASSISTANCE thread located.",
+    "'E-118 Next' could not be identified as a real product; E-118 Tri+ is legacy."
+  ]
+}

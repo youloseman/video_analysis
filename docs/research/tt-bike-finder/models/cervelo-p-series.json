@@ -1,0 +1,203 @@
+{
+  "slug": "cervelo-p-series",
+  "family": "Cervélo P-Series (2nd gen, 2024-)",
+  "brand_url": "https://www.cervelo.com/en-US/bikes/p-series",
+  "generation": {
+    "launched": 2024,
+    "current_in_2026": true,
+    "launch_note": "Second-generation P-Series reviewed from mid-2024 (Triathlete, Triathlon Magazine Canada 2024-09-06). Borrows the P5 platform but uses a fork with a D-shaped steerer and round stem interface so any stem/basebar/extensions fit; maximum stack 53 mm with included spacers; Cervélo's first in-frame storage; more tyre clearance (29 mm tyres stock, 34 mm max). Sold in 2026 as MY2026/2027 builds: 105 (mechanical), 105 Race, 105 Di2, Rival AXS 1, Force AXS 1, Ultegra Di2 (US dealer listings, Nov 2026). No P-Series frameset found in 2026 listings.",
+    "previous_gen_note": "1st-gen P-Series launched Sept 2019 as the P2/P3 replacement (disc only, 6 sizes, P2/P3-like geometry - 56: stack 540 / reach 424 vs 549 / 422 now), $3,200 (105, mechanical TRP Spyre brakes) to $7,000 (Force eTap AXS 1x), frameset $2,500. Had a down-tube bottle carrier and top-tube storage. Common on the used market.",
+    "sources": [
+      "https://triathlonmagazine.ca/gear/all-the-bike-most-triathletes-will-need-cervelo-improves-on-the-p-series/",
+      "https://www.triathlete.com/gear/bike/we-review-the-new-2024-version-of-cervelos-p-series/",
+      "https://www.slowtwitch.com/triathlon/cervelos-workhorse-tri-bike-gets-an-update/",
+      "https://revolutionbikeshop.com/2026-cervelo-new-p-series-105-race/"
+    ]
+  },
+  "category": "both",
+  "uci_legal_versions": "Frame is designed to UCI rules (Triathlete lists 'UCI rule adherence' as an unnecessary constraint for triathletes); marketed and specced as a triathlon bike. Stock cockpits/legality of any build for UCI events not confirmed; UCI approved-frames list not checked.",
+
+  "sizes": [
+    {"size": "48", "rider_height_range_cm": null,
+     "frame": {"stack": 494, "reach": 378, "head_tube_angle": 71, "seat_tube_angle_range": [75, 79],
+               "wheelbase": 973, "trail": 62.1, "bb_drop": 80, "chainstay": 405,
+               "head_tube_length": 87.8, "front_center": 581, "fork_offset": 52, "standover": 734, "effective_top_tube_at_75": 510, "effective_top_tube_at_79": 474},
+     "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified", "saddle_height_range": null,
+     "notes": "Sheet lists trail 62.1 mm for every size although the 48 has a different HTA and fork offset; reproduced as published.",
+     "source": "https://revolutionbikeshop.com/product_images/uploaded_images/2026-cervelo-p-series-new-geometrical-chart.pdf"},
+    {"size": "51", "rider_height_range_cm": null,
+     "frame": {"stack": 515, "reach": 395, "head_tube_angle": 72.5, "seat_tube_angle_range": [75, 79],
+               "wheelbase": 974, "trail": 62.1, "bb_drop": 80, "chainstay": 405,
+               "head_tube_length": 101.7, "front_center": 583, "fork_offset": 43, "standover": 755, "effective_top_tube_at_75": 533, "effective_top_tube_at_79": 495},
+     "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified", "saddle_height_range": null,
+     "source": "https://revolutionbikeshop.com/product_images/uploaded_images/2026-cervelo-p-series-new-geometrical-chart.pdf"},
+    {"size": "54", "rider_height_range_cm": null,
+     "frame": {"stack": 531, "reach": 409, "head_tube_angle": 72.5, "seat_tube_angle_range": [75, 79],
+               "wheelbase": 993, "trail": 62.1, "bb_drop": 80, "chainstay": 405,
+               "head_tube_length": 118.4, "front_center": 602, "fork_offset": 43, "standover": 770, "effective_top_tube_at_75": 551, "effective_top_tube_at_79": 512},
+     "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified", "saddle_height_range": null,
+     "source": "https://revolutionbikeshop.com/product_images/uploaded_images/2026-cervelo-p-series-new-geometrical-chart.pdf"},
+    {"size": "56", "rider_height_range_cm": null,
+     "frame": {"stack": 549, "reach": 422, "head_tube_angle": 72.5, "seat_tube_angle_range": [75, 79],
+               "wheelbase": 1012, "trail": 62.1, "bb_drop": 80, "chainstay": 405,
+               "head_tube_length": 137.3, "front_center": 620, "fork_offset": 43, "standover": 787, "effective_top_tube_at_75": 569, "effective_top_tube_at_79": 529},
+     "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified", "saddle_height_range": null,
+     "source": "https://revolutionbikeshop.com/product_images/uploaded_images/2026-cervelo-p-series-new-geometrical-chart.pdf"},
+    {"size": "58", "rider_height_range_cm": null,
+     "frame": {"stack": 569, "reach": 434, "head_tube_angle": 72.5, "seat_tube_angle_range": [75, 79],
+               "wheelbase": 1030, "trail": 62.1, "bb_drop": 80, "chainstay": 405,
+               "head_tube_length": 158.3, "front_center": 638, "fork_offset": 43, "standover": 806, "effective_top_tube_at_75": 587, "effective_top_tube_at_79": 545},
+     "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified", "saddle_height_range": null,
+     "source": "https://revolutionbikeshop.com/product_images/uploaded_images/2026-cervelo-p-series-new-geometrical-chart.pdf"},
+    {"size": "61", "rider_height_range_cm": null,
+     "frame": {"stack": 587, "reach": 443, "head_tube_angle": 72.5, "seat_tube_angle_range": [75, 79],
+               "wheelbase": 1045, "trail": 62.1, "bb_drop": 80, "chainstay": 405,
+               "head_tube_length": 177.2, "front_center": 653, "fork_offset": 43, "standover": 823, "effective_top_tube_at_75": 600, "effective_top_tube_at_79": 557},
+     "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified", "saddle_height_range": null,
+     "source": "https://revolutionbikeshop.com/product_images/uploaded_images/2026-cervelo-p-series-new-geometrical-chart.pdf"}
+  ],
+  "sizes_note": "Cervélo's 2026 P-Series geometry chart (identical to the 2027 Rival AXS 1 sheet), hosted by a US Cervélo dealer because cervelo.com returned HTTP 429. Stack/reach match BikeInsights' 2024 and 2025 P-Series entries (56: 549/422; 61: 587/443; 48: 494/378). Seat tube angle is 75 or 79 deg effective (two rows on the chart).",
+
+  "fit_system": {
+    "cockpit_type": "standard_1_1_8",
+    "cockpit_type_note": "Standard stem front end, but on a D-shaped steerer with a round stem interface (headset FSA IS2 1-1/4in top / 1-3/8in bottom). Stem clamp diameter not confirmed as 1-1/8in in any source reached.",
+    "stack_adjust": "Maximum basebar stack 53 mm using spacers included with the bike. Stock riser kits differ by build: Ultegra Di2 has a Profile Design A3A low-riser kit with 5/10/20 mm risers; 105, 105 Di2 and Rival AXS have a Profile Design 30 mm bracket riser kit. Stem can be flipped/swapped (standard stem).",
+    "reach_adjust": "Cervélo ST36 alloy stem: 70 mm (48/51), 80 mm (54/56), 90 mm (58/61); any aftermarket stem can be fitted. Stock Profile Design Wing-family cockpits (Wing 10A / 20C / Wing Evo) with 52A/52ASA extensions; 38 cm basebar all sizes. Pad rail range not published.",
+    "seatpost": "Cervélo SP23 carbon aero post; 75 or 79 deg effective seat angle per geometry chart. Saddle setback and height limits not published in sources reached.",
+    "fit_calculator_url": "https://www.cervelo.com/en-US/bikes/p-series",
+    "fit_calculator_note": "Cervélo's P-Series page has a size finder that takes arm-pad stack and reach measured from the BB to the BACK of the pad plus saddle height (search-result text of cervelo.com; page blocked with HTTP 429).",
+    "aftermarket_compat": "High: any basebar and extensions per Cervélo/Triathlete; owners run TriRig Alpha One / Alpha Prime, BMC Speedmachine FLAT-400 basebar, Culprit, FSA and Deda stems, AeroCoach extensions (Slowtwitch threads). Some aftermarket stems interfere with the plastic top cover/bento (trimmed to fit).",
+    "notes": "Triathlete: simple standard-stem front end, easy to service and source parts; six sizes with wide fit range. Stock cable routing from basebar past the stem is untidy (owner complaints).",
+    "sources": [
+      "https://revolutionbikeshop.com/2027-cervelo-p-ultegra-di2/",
+      "https://revolutionbikeshop.com/2027-cervelo-p-105-di2/",
+      "https://revolutionbikeshop.com/product_images/uploaded_images/2026-cervelo-p-series-105-race-new-specifications.pdf.pdf",
+      "https://www.triathlete.com/gear/bike/we-review-the-new-2024-version-of-cervelos-p-series/",
+      "https://forum.slowtwitch.com/t/2026-cervelo-p-ultegra-di2-front-end-clean-up-help/1295374",
+      "https://forum.slowtwitch.com/t/cervelo-p-series-setups/812463?page=5"
+    ]
+  },
+
+  "builds": [
+    {"name": "P-Series 105 (MY2027, mechanical)", "msrp_usd": 5300, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "Shimano 105 R7100 mechanical 12s, 52/36 (per spec table), 11-34; microSHIFT BS-A12 bar-end shifters", "wheels": "Vision TC60 i23; Vittoria Corsa N.EXT 29c",
+     "crank_length_by_size": "48: 160; 51: 160; 54: 165; 56: 165; 58: 170; 61: 172.5 mm",
+     "claimed_weight_g": 9700, "power_meter": true,
+     "notes": "4iiii Precision Gen3+ single-sided. US dealer list price. Launch 2024 base 105: US$3,950 / CA$5,350 (Triathlon Magazine Canada); Triathlete quoted $4,000 with Vision training wheels.",
+     "source": "https://revolutionbikeshop.com/2027-cervelo-p-105/"},
+    {"name": "P-Series 105 Race (MY2026, mechanical)", "msrp_usd": 5300, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "Shimano 105 R7100 mechanical 12s, 52/36, 11-34; Riderever Triva levers, microSHIFT bar-end", "wheels": "Reserve 40 / 44 (spec PDF); Vittoria Corsa N.EXT 29c",
+     "crank_length_by_size": "48: 160; 51: 165; 54: 165; 56: 170; 58: 170; 61: 172.5 mm",
+     "claimed_weight_g": null, "power_meter": true,
+     "notes": "4iiii Precision Gen3+ single-sided. Dealer description and spec list disagree on wheels/gearing; spec PDF used. Launch 2024 105 Race: US$4,850 / CA$6,600.",
+     "source": "https://revolutionbikeshop.com/product_images/uploaded_images/2026-cervelo-p-series-105-race-new-specifications.pdf.pdf"},
+    {"name": "P-Series 105 Di2 (MY2027)", "msrp_usd": 6700, "msrp_other": {"GBP": 5500, "CAD": null, "EUR": null},
+     "groupset": "Shimano 105 Di2 R7150, 52/36, 11-34", "wheels": "Vision TC60 i23 (spec table) or Reserve 40/44 (other field) - dealer page conflicts",
+     "crank_length_by_size": "Dealer page conflicts: 48:160, 51:160 or 165, 54:165, 56:165 or 170, 58:170, 61:172.5 mm",
+     "claimed_weight_g": 9520, "power_meter": true,
+     "notes": "4iiii Precision Gen3+ single-sided. Launch 2024 105 Di2: US$5,700 / CA$7,750. GBP from Wheelbase (UK dealer).",
+     "source": "https://revolutionbikeshop.com/2027-cervelo-p-105-di2/"},
+    {"name": "P-Series Rival AXS 1 (MY2027)", "msrp_usd": 6950, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "SRAM Rival AXS E1, 1x 48T aero, 10-36 or 10-30 (page conflicts)", "wheels": "Vision TC60 i23 or Reserve 40/44 (page conflicts); Vittoria 29c",
+     "crank_length_by_size": "48: 160; 51: 160/165; 54: 165; 56: 165/170; 58: 170; 61: 172.5 mm (page conflicts)",
+     "claimed_weight_g": 9280, "power_meter": true,
+     "notes": "SRAM crank power meter. Launch 2024 Rival AXS: US$5,700 / CA$7,750.",
+     "source": "https://revolutionbikeshop.com/2027-cervelo-p-rival-axs-1-haleakala/"},
+    {"name": "P-Series Force AXS 1 (MY2026 / MY2027)", "msrp_usd": 8750, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "SRAM Force AXS 1x", "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": null,
+     "notes": "Dealer listing grid only: MY2026 $8,750, MY2027 $8,900. Spec page not fetched.",
+     "source": "https://revolutionbikeshop.com/brands/Cervelo.html?page=3"},
+    {"name": "P-Series Ultegra Di2 (MY2027)", "msrp_usd": null, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "Shimano Ultegra Di2 R8150, 52/36, 11-30; Dura-Ace R9180 levers + SW-R9160", "wheels": "Vision TC60 i23; Vittoria Corsa N.EXT 29c",
+     "crank_length_by_size": "48: 160; 51: 160; 54: 165; 56: 165; 58: 170; 61: 172.5 mm",
+     "claimed_weight_g": 9360, "power_meter": true,
+     "notes": "4iiii Precision Pro Gen3+ dual-sided. Dealer lists a $8,800-12,000 range without explaining it, so no single price recorded. Launch 2024 Ultegra Di2 (Reserve 52/63): US$7,300 / CA$10,000.",
+     "source": "https://revolutionbikeshop.com/2027-cervelo-p-ultegra-di2/"}
+  ],
+  "builds_note": "cervelo.com could not be read (HTTP 429). Search-result text of Cervélo's Canadian page showed Ultegra Di2 7,300 / 105 Di2 5,700 / Rival AXS 5,700 (5,250 sale) with no currency shown - not used. UK dealer (Wheelbase) prices in search snippets: 2026 105 Di2 £5,800, Rival AXS £5,800, Force AXS 1x £7,500 - only the fetched 2027 105 Di2 £5,500 is recorded.",
+
+  "features": {
+    "integrated_hydration": "None built in. Rear (behind-saddle) hydration mount included; standard down-tube cage. The 1st-gen aero down-tube bottle and the P5 bottle do not fit (Triathlete). Between-the-arms bottle recommended for aero.",
+    "integrated_storage": "In-frame storage under the down-tube bottle bosses (removable hatch; tube, small multi-tool, CO2; storage rolls supplied) - Cervélo's first; SmartPak 400 top-tube bag on every build.",
+    "brakes": "disc (hydraulic on Di2/AXS builds; mechanical 105 builds use Riderever Triva levers - brake type not specified)",
+    "max_tire_mm": 34,
+    "travel_packing": "Standard stem makes the bike easy to take apart and rebuild for travel (Triathlete).",
+    "frame_weight_claim_g": null,
+    "notes": "Triathlete weighed the Ultegra Di2 test bike at 20 lb 12 oz (~9.41 kg). 34 mm is the 'max tire width (actual)' on Cervélo's spec sheets via the dealer.",
+    "sources": [
+      "https://www.triathlete.com/gear/bike/we-review-the-new-2024-version-of-cervelos-p-series/",
+      "https://triathlonmagazine.ca/gear/all-the-bike-most-triathletes-will-need-cervelo-improves-on-the-p-series/",
+      "https://revolutionbikeshop.com/2026-cervelo-new-p-series-105-race/"
+    ]
+  },
+
+  "manufacturer_claims": [
+    {"claim": "Frameset 5.9 g (drag) better than the previous P-Series", "conditions": "units as reported (grams of drag); speed/yaw/method not stated; one dealer page misreads it as '5.9 g lighter'", "source": "https://www.triathlete.com/gear/bike/we-review-the-new-2024-version-of-cervelos-p-series/"},
+    {"claim": "About 30 g of drag / 3.5 W saved with Reserve 52/63 wheels and 29 mm Vittoria tyres versus Reserve 50 + 28 mm", "conditions": "wheel/tyre system claim; speed and yaw not stated", "source": "https://revolutionbikeshop.com/2026-cervelo-new-p-series-105-race/"},
+    {"claim": "2019 P-Series: aero shape derived from the 2019 P5", "conditions": "qualitative (used-market context)", "source": "https://www.slowtwitch.com/triathlon/cervelos-workhorse-tri-bike-gets-an-update/"}
+  ],
+
+  "independent_aero_tests": [],
+
+  "reviews": [
+    {"outlet": "Triathlete", "date": "2024-07", "url": "https://www.triathlete.com/gear/bike/we-review-the-new-2024-version-of-cervelos-p-series/",
+     "verdict": "Five stars; a great bike for the price with rare fit flexibility, but not a must-upgrade for 2020 P-Series owners. Ultegra Di2 tested at $7,300, 20 lb 12 oz. (Page shows 'updated 2025-07-10'.)",
+     "pros": ["Strong value", "Wide fit range, six sizes, up to 53 mm stack", "Simple standard-stem front end, easy to service and pack", "In-frame 'trap door' storage", "29 mm tyres soften high-frequency buzz"],
+     "cons": ["Twitchier in a straight line than e.g. Felt and Quintana Roo - less 'autopilot' for long course", "Awkward hydration - no built-in system, old bottles don't fit", "UCI-driven design constraints unnecessary for triathletes", "Claimed aero gain is modest and unverifiable"]},
+    {"outlet": "Triathlon Magazine Canada", "date": "2024-09-06", "url": "https://triathlonmagazine.ca/gear/all-the-bike-most-triathletes-will-need-cervelo-improves-on-the-p-series/",
+     "verdict": "All the bike most triathletes would ever need; rides close to the P5.",
+     "pros": ["Shares much of the P5's aero platform", "Easy to set up a fast position; higher max stack", "Climbs about as well as the P5", "First Cervélo in-frame storage; bento and rear hydration mount standard"],
+     "cons": ["No explicit cons; cheaper builds would benefit from deeper wheels", "Only a tiny aero improvement over the previous P-Series (per search-result summary of the article)"]},
+    {"outlet": "Triathlete", "date": "2020-08-06", "url": "https://www.triathlete.com/gear/bike/cervelo-p-series-triathlon-bike-review/",
+     "generation": "1st gen (2019-2023), Ultegra mechanical",
+     "verdict": "Crazy-good value for intermediate to advanced triathletes; worthy P2 successor. $3,200, 20 lb 12 oz.",
+     "pros": ["Value", "Aero beyond its class", "Six sizes", "Integrated storage and hydration"],
+     "cons": ["No build under $3,000", "Alloy front end, Microshift shifters", "Slightly flexy under hard efforts"]},
+    {"outlet": "Slowtwitch", "date": "2019-09-05", "url": "https://www.slowtwitch.com/triathlon/cervelos-workhorse-tri-bike-gets-an-update/",
+     "generation": "1st gen launch",
+     "verdict": "Launch article: P5-like shape and stiffness with consensus P2/P3 geometry; probably the state of the entry-level market.",
+     "pros": ["Stiffness placed where it matters", "Consensus fit geometry", "Good-value $2,500 frameset", "Mechanical brakes on 105 avoid bleeding"],
+     "cons": ["Down-tube bottle hard to swap in its carrier", "Placeholder saddle and wheels", "Price up $400 over the old P2"]}
+  ],
+  "review_consensus": {
+    "pros": [
+      "Gen 2: wide, easy fit adjustment with higher (53 mm) max stack and standard components (Triathlete, Triathlon Magazine Canada)",
+      "Gen 2: useful new in-frame storage (Triathlete, Triathlon Magazine Canada)",
+      "Strong value for money (Triathlete 2024, Triathlete 2020, Slowtwitch 2019 - across generations)"
+    ],
+    "cons": [
+      "Gen 2: aero gain over the previous P-Series is small (Triathlete, Triathlon Magazine Canada)"
+    ]
+  },
+  "owner_feedback": [
+    {"source": "https://forum.slowtwitch.com/t/2026-cervelo-p-ultegra-di2-front-end-clean-up-help/1295374", "point": "Owner of a 2026 Ultegra Di2 found the stock cable routing from basebar past the stem untidy; suggestions included routing Di2 inside the risers, a PD tri stem, Culprit hidden-cable stem, or BMC Speedmachine FLAT-400 basebar (fits the Cervélo steerer with BMC's sleeve) (Dec 2025 - Oct 2026).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/2026-cervelo-p-ultegra-di2-front-end-clean-up-help/1295374", "point": "One owner tore carbon at the lower aerobar bolt when a washer slipped during tightening, and needed a shim to remove fork play (Oct 2026).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/cervelo-p-series-setups/812463?page=5", "point": "TriRig Alpha One stem is too big for the stock plastic top cover - owners trim it; bento placed far forward rubs the bars when steering (May 2025).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/cervelo-p-series-setups/812463?page=5", "point": "Press-fit BBright BB creaked under load for one owner until replaced with a thread-together unit; another says Cervélo press-fit BBs have a weak reputation (Jan 2025).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/new-cervelo-p5-2024-2025/828719?page=2", "point": "1st-gen owner: easy to customise with little to no proprietary parts (Feb 2024).", "kind": "anecdote"}
+  ],
+
+  "used_market": {
+    "common_generations": "1st gen P-Series (2019/2020-2023): P2/P3 geometry (taller than P5), 105 with mechanical TRP Spyre disc brakes, alloy or Vision front ends, down-tube bottle carrier. 2nd gen (2024-): 53 mm max stack, in-frame storage, 34 mm clearance. Older P2/P3 (rim brake) predate both.",
+    "watch_outs": "Mostly standard parts (stem, basebar, extensions), so cockpit swaps are easy. Check BBright bottom bracket for creaks (owner anecdote). 1st-gen aero bottle/carrier does not fit gen 2. Mechanical-disc 105 builds of gen 1 are a different braking class from hydraulic builds. No recall found in the sources reached.",
+    "sources": [
+      "https://www.slowtwitch.com/triathlon/cervelos-workhorse-tri-bike-gets-an-update/",
+      "https://www.triathlete.com/gear/bike/we-review-the-new-2024-version-of-cervelos-p-series/",
+      "https://forum.slowtwitch.com/t/cervelo-p-series-setups/812463?page=5"
+    ]
+  },
+
+  "gaps": [
+    "cervelo.com returned HTTP 429 on every request, so no official page was read: official MY2026/2027 MSRP, CAD/EUR prices, rider-height guidance and the size-finder output are missing. Prices are US dealer list prices (Revolution Bike Shop) plus 2024 launch prices from Triathlon Magazine Canada.",
+    "Per-size Pad X / Pad Y ranges not found (size finder uses back of pad per search-result text).",
+    "Rider height and saddle height ranges per size: not published in sources reached.",
+    "Ultegra Di2 MY2027 single price unknown (dealer shows $8,800-12,000 range); Force AXS 1 spec not fetched.",
+    "Dealer spec pages conflict on wheels, crank lengths, cassette and saddle for 105 Di2 and Rival AXS builds.",
+    "Brake type on mechanical 105 builds (Riderever Triva levers) not confirmed as hydraulic or mechanical.",
+    "Exact launch date of the 2nd-gen P-Series not found (reviews from July-Sept 2024).",
+    "Frame weight claim not found.",
+    "Stem clamp diameter on the D-shaped steerer not confirmed.",
+    "No 2nd-gen reviews found from BikeRadar, Cycling Weekly, 220 Triathlon, Escape Collective, road.cc or DC Rainmaker (220 Triathlon P-Series Ultegra Disc review exists for gen 1 but was not fetched); web search budget ran out before a further check.",
+    "UCI approved-frames list not checked."
+  ]
+}

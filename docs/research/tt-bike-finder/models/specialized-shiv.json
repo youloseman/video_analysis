@@ -1,0 +1,249 @@
+{
+  "slug": "specialized-shiv",
+  "family": "Specialized S-Works Shiv (tri, 'Shiv Disc') and S-Works Shiv TT Disc (UCI)",
+  "brand_url": "https://www.specialized.com/us/en/c/shiv",
+  "generation": {
+    "launched": 2018,
+    "current_in_2026": true,
+    "launch_note": "Tri S-Works Shiv Disc announced Oct 2018 (MY2019; first run of 500 numbered bikes with travel case). Shiv TT Disc announced 3 Jul 2019 (UCI). Both are still the current production frames in Nov 2026, but the 2026 offer has shrunk to framesets/modules: Specialized US, CA and UK sites list only the S-Works Shiv TT Disc Module; the tri frame survives as the 'S-Works Shiv LTD Frameset' on EU sites (DE/BE, EUR 5,999). No complete Shiv builds are listed in US/CA/UK/DE (checked 2026-11-11). A new Shiv TT prototype was ridden by Remco Evenepoel at the July 2026 Tour de France but has not been launched.",
+    "previous_gen_note": "Pre-2019 Shiv (2011-2018, rim brake: Shiv Pro/Expert/Elite, S-Works Shiv Module, tri version with the original Fuelcell) and the rim-brake Shiv TT are common used. Non-S-Works 'Shiv Expert Disc' complete bikes (2020-2022, about $8,800-9,000) use the same Shiv Disc layout.",
+    "sources": [
+      "https://www.bikeradar.com/news/the-new-specialized-s-works-shiv-disc-is-wow",
+      "https://www.bikeradar.com/news/specialized-sworks-shiv-tt-disc",
+      "https://www.specialized.com/us/en/c/shiv",
+      "https://www.specialized.com/be/fr/kit-cadre-s-works-shiv-ltd/p/274934",
+      "https://www.bikeradar.com/news/spotted-remco-evenepoel-prototype-specialized-shiv-tt",
+      "https://www.theproscloset.com/products/7505130258624-specialized-shiv-expert-disc-triathlon-bike-2021-small"
+    ]
+  },
+  "category": "both",
+  "uci_legal_versions": "S-Works Shiv TT Disc frame and fork are listed by Specialized as 'UCI Legal'. The tri Shiv (Disc / LTD) is described by Specialized as non-UCI-legal. Not checked against the UCI approved-frames list. Sources: https://www.specialized.com/us/en/s-works-shiv-tt-disc-module-fact-11r-carbon/p/4263273 ; https://www.specialized.com/be/fr/kit-cadre-s-works-shiv-ltd/p/274934",
+
+  "sizes": [
+    {
+      "size": "XS (tri Shiv / LTD)",
+      "rider_height_range_cm": [151, 164],
+      "frame": {"stack": 484, "reach": 372, "head_tube_angle": 70.25, "seat_tube_angle_range": [77, 77],
+                "wheelbase": 982, "trail": 68, "bb_drop": 72, "chainstay": 415},
+      "pad_y_range": [556, 671],
+      "pad_x_range": [308, 525],
+      "pad_reference": "pad_center",
+      "pad_reference_note": "Specialized: X = 'effective reach to center of pad' (rearward to forward position); Y = 'effective stack to pad holder' (lowest to highest), i.e. to the pad holder, not the pad top.",
+      "saddle_height_range": null,
+      "notes": "Stock spec in table: 410 mm basebar, 58 mm 'stem', 350 mm seatpost. Rider height from bikes.fan (aggregator), not verified on specialized.com.",
+      "source": "https://www.specialized.com/be/fr/kit-cadre-s-works-shiv-ltd/p/274934 ; https://bikes.fan/?p=208035"
+    },
+    {
+      "size": "S (tri Shiv / LTD)",
+      "rider_height_range_cm": [159, 170],
+      "frame": {"stack": 490, "reach": 386, "head_tube_angle": 72, "seat_tube_angle_range": [77, 77],
+                "wheelbase": 983, "trail": 57, "bb_drop": 72, "chainstay": 415},
+      "pad_y_range": [561, 676],
+      "pad_x_range": [321, 541],
+      "pad_reference": "pad_center",
+      "saddle_height_range": null,
+      "source": "https://www.specialized.com/be/fr/kit-cadre-s-works-shiv-ltd/p/274934 ; https://bikes.fan/?p=208035"
+    },
+    {
+      "size": "M (tri Shiv / LTD)",
+      "rider_height_range_cm": [165, 177],
+      "frame": {"stack": 514, "reach": 401, "head_tube_angle": 72, "seat_tube_angle_range": [77, 77],
+                "wheelbase": 1001, "trail": 62, "bb_drop": 72, "chainstay": 415},
+      "pad_y_range": [585, 700],
+      "pad_x_range": [341, 556],
+      "pad_reference": "pad_center",
+      "saddle_height_range": null,
+      "source": "https://www.specialized.com/be/fr/kit-cadre-s-works-shiv-ltd/p/274934 ; https://bikes.fan/?p=208035"
+    },
+    {
+      "size": "L (tri Shiv / LTD)",
+      "rider_height_range_cm": [171, 184],
+      "frame": {"stack": 546, "reach": 421, "head_tube_angle": 72, "seat_tube_angle_range": [77, 77],
+                "wheelbase": 1031, "trail": 62, "bb_drop": 72, "chainstay": 415},
+      "pad_y_range": [617, 732],
+      "pad_x_range": [361, 576],
+      "pad_reference": "pad_center",
+      "saddle_height_range": null,
+      "notes": "No XL. Slowtwitch (2018) judged the L short in front-centre for riders over about 6'3\" and the XS trail (68 mm) too high.",
+      "source": "https://www.specialized.com/be/fr/kit-cadre-s-works-shiv-ltd/p/274934 ; https://bikes.fan/?p=208035 ; https://slowtwitch.com/cycling/s-works-shiv-disc/"
+    },
+    {
+      "size": "XS (Shiv TT Disc)",
+      "rider_height_range_cm": null,
+      "frame": {"stack": 485, "reach": 378, "head_tube_angle": 71, "seat_tube_angle_range": [74.5, 74.5],
+                "wheelbase": 972, "trail": 70, "bb_drop": 70, "chainstay": 410},
+      "pad_y_range": [535, 680],
+      "pad_x_range": [436, 464],
+      "pad_reference": "pad_center",
+      "pad_reference_note": "Specialized: X = 'effective reach to center of pad' rearward/forward; Y = 'effective stack to pad holder' lowest/highest.",
+      "saddle_height_range": null,
+      "notes": "Stock table: 75 mm stem, 390 mm seatpost, basebar 340 mm on current colourway (p/4263273) vs 400 mm on the other listing (p/4221549).",
+      "source": "https://www.specialized.com/us/en/s-works-shiv-tt-disc-module-fact-11r-carbon/p/4263273"
+    },
+    {
+      "size": "S (Shiv TT Disc)",
+      "rider_height_range_cm": null,
+      "frame": {"stack": 495, "reach": 390, "head_tube_angle": 72, "seat_tube_angle_range": [74.5, 74.5],
+                "wheelbase": 978, "trail": 63, "bb_drop": 72, "chainstay": 410},
+      "pad_y_range": [545, 690],
+      "pad_x_range": [448, 476],
+      "pad_reference": "pad_center",
+      "saddle_height_range": null,
+      "source": "https://www.specialized.com/us/en/s-works-shiv-tt-disc-module-fact-11r-carbon/p/4263273"
+    },
+    {
+      "size": "M (Shiv TT Disc)",
+      "rider_height_range_cm": null,
+      "frame": {"stack": 495, "reach": 405, "head_tube_angle": 72, "seat_tube_angle_range": [75, 75],
+                "wheelbase": 993, "trail": 63, "bb_drop": 72, "chainstay": 410},
+      "pad_y_range": [545, 690],
+      "pad_x_range": [463, 491],
+      "pad_reference": "pad_center",
+      "saddle_height_range": null,
+      "source": "https://www.specialized.com/us/en/s-works-shiv-tt-disc-module-fact-11r-carbon/p/4263273"
+    },
+    {
+      "size": "L (Shiv TT Disc)",
+      "rider_height_range_cm": null,
+      "frame": {"stack": 495, "reach": 420, "head_tube_angle": 72, "seat_tube_angle_range": [75.75, 75.75],
+                "wheelbase": 1008, "trail": 63, "bb_drop": 72, "chainstay": 410},
+      "pad_y_range": [545, 690],
+      "pad_x_range": [478, 506],
+      "pad_reference": "pad_center",
+      "saddle_height_range": null,
+      "notes": "S, M and L share 495 mm stack and 545-690 mm pad stack; the TT only grows in reach.",
+      "source": "https://www.specialized.com/us/en/s-works-shiv-tt-disc-module-fact-11r-carbon/p/4263273"
+    }
+  ],
+
+  "fit_system": {
+    "cockpit_type": "integrated_proprietary",
+    "stack_adjust": "Tri Shiv: keyed spacer stack 0-115 mm in 5 mm steps on fork-mounted tower studs (30-150 mm studs marked in 10 mm); basebars pivot on spindles for -20/0/+20 deg angle; Specialized quotes 115 mm of pad stack range and three basebar positions. Shiv TT: spacers 5/10/20/40/80/120 mm give 0-145 mm stack (bridge used above 50 mm); 6 or 10 deg shims or 12/14/16 deg angled socket spacers for extension tilt; 14/18 deg arm-cup angled spacers.",
+    "reach_adjust": "Tri Shiv: extensions slide in the extension socket and arm cups mount inboard/outboard; pad reach range per size about 215 mm (rearward to forward, centre of pad). Shiv TT: one-piece bar/stem (75 mm), pad reach range only 28 mm per size in Specialized's table.",
+    "seatpost": "Tri Shiv: Shiv Disc Carbon post, 350 mm, supplied in 25 mm forward offset and 0 mm offset; 75 mm min insertion, 200 mm max insertion; the rear hydration reservoir can limit insertion and owners have cut the reservoir to drop the post. Fixed 77 deg STA. Shiv TT: 2019 S-Works Venge aero post, 390 mm, internal wedge; STA 74.5-75.75 deg by size.",
+    "fit_calculator_url": null,
+    "fit_calculator_note": "No Specialized Pad X/Y solver found; per-size pad envelopes are only in the product-page geometry tables. Slowtwitch (2018) said Specialized needed a pad stack/reach prescriber. support.specialized.com fit pages returned 403.",
+    "aftermarket_compat": "Tri Shiv uses standard 22.2 mm extensions in its socket (BikeRadar); owners run e.g. Zipp Vuka AXS 90 extensions. The basebars/fork-mounted towers are proprietary; no source found for fitting a standard stem/basebar. Shiv TT: integrated bar/stem; compatibility with aftermarket TT cockpits not documented.",
+    "notes": "Tri Shiv runs fairly short and low per size (no XL; Specialized height chart via bikes.fan tops out at 184 cm on L) but with a large pad stack and reach window. The TT is the opposite: very narrow reach window per size and a flat 495 mm frame stack on S-L, i.e. it suits a narrow band of UCI positions. Cockpit removal for travel: two tower nuts plus one Di2 wire; basebars fold down.",
+    "sources": [
+      "https://media.specialized.com/support/collateral/0000139205.pdf",
+      "https://media.specialized.com/support/collateral/0000143663.pdf",
+      "https://www.specialized.com/be/fr/kit-cadre-s-works-shiv-ltd/p/274934",
+      "https://www.specialized.com/us/en/s-works-shiv-tt-disc-module-fact-11r-carbon/p/4263273",
+      "https://www.bikeradar.com/news/the-new-specialized-s-works-shiv-disc-is-wow",
+      "https://slowtwitch.com/cycling/s-works-shiv-disc/",
+      "https://forum.slowtwitch.com/t/official-s-works-shiv-disc-owners-thread/778296?page=2"
+    ]
+  },
+
+  "builds": [
+    {"name": "S-Works Shiv TT Disc Module (frame, fork, bar/stem, seatpost)", "msrp_usd": 6149.99, "msrp_other": {"CAD": 8199.99, "GBP": 5999, "EUR": 5999},
+     "groupset": "n/a (module; electronic-only routing, BSA threaded BB)", "wheels": "n/a", "crank_length_by_size": "n/a",
+     "claimed_weight_g": 2690, "weight_note": "2.69 kg for the module, size MD, painted",
+     "power_meter": false,
+     "price_note": "US site lists two colourways: $6,149.99 (Gloss Ruby Metallic, p/4263273) and $5,999.99 (another colourway). GBP/EUR/CAD from Specialized GB/DE/CA category pages.",
+     "source": "https://www.specialized.com/us/en/c/shiv ; https://www.specialized.com/us/en/s-works-shiv-tt-disc-module-fact-11r-carbon/p/4263273"},
+    {"name": "S-Works Shiv LTD Frameset (tri; EU only in 2026)", "msrp_usd": null, "msrp_other": {"EUR": 5999, "DKK": 48000},
+     "groupset": "n/a (frameset incl. Shiv aerobar, 25 mm and 0 mm posts, Fuelcells)", "wheels": "n/a", "crank_length_by_size": "n/a",
+     "claimed_weight_g": 4500, "weight_note": "4.50 kg, size MD, for the frameset as supplied (includes cockpit and storage parts)",
+     "power_meter": false,
+     "source": "https://www.specialized.com/be/fr/kit-cadre-s-works-shiv-ltd/p/274934"},
+    {"name": "S-Works Shiv Disc complete (DISCONTINUED; 2019 launch)", "msrp_usd": 14000, "msrp_other": {"GBP": 10999},
+     "groupset": "Shimano Dura-Ace Di2 (launch)", "wheels": null, "crank_length_by_size": "172.5 implied on L (Slowtwitch remark)", "claimed_weight_g": null, "power_meter": null,
+     "source": "https://www.bikeradar.com/news/the-new-specialized-s-works-shiv-disc-is-wow ; https://slowtwitch.com/cycling/s-works-shiv-disc/"},
+    {"name": "Shiv Expert Disc complete (DISCONTINUED; 2020-2022)", "msrp_usd": 8800, "msrp_other": {"EUR": 9000},
+     "groupset": null, "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": null,
+     "price_note": "USD = original MSRP quoted by a certified pre-owned seller for the 2021 model; EUR from 99spokes for 2022.",
+     "source": "https://www.theproscloset.com/products/7505130258624-specialized-shiv-expert-disc-triathlon-bike-2021-small ; https://99spokes.com/bikes/specialized/2022/shiv-expert-disc"},
+    {"name": "S-Works Shiv TT Disc complete (DISCONTINUED; 2019 launch)", "msrp_usd": null, "msrp_other": {"GBP": 11999},
+     "groupset": "SRAM Red eTap AXS 1x", "wheels": "Roval CLX 64 front, Roval 321 Disc rear", "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": null,
+     "source": "https://www.bikeradar.com/news/specialized-sworks-shiv-tt-disc"}
+  ],
+
+  "features": {
+    "integrated_hydration": "Tri Shiv: rear Hydration Fuelcell reservoir behind the seat tube, up to 50 oz / about 1.5 L, hose routed internally to the cockpit (refill by removing/topping the reservoir). Shiv TT: none (standard bottle bosses).",
+    "integrated_storage": "Tri Shiv: down-tube Nutrition Fuelcell, 10-12 gels or 4-5 bars or 5-6 chews; removing it exposes Di2 junction / flat-kit space. Extra bottle bosses on seat and top tube.",
+    "brakes": "disc (flat mount, 12 mm thru-axles)",
+    "max_tire_mm": null,
+    "max_tire_note": "Shiv TT Disc: up to 28 mm (BikeRadar launch). Tri Shiv: no official figure found; owners report 28 mm rear tyres rubbing the reservoir wing under load and moving to 25 mm (anecdote).",
+    "travel_packing": "Tri Shiv designed for travel: remove two tower nuts and unplug one Di2 wire to lift the extension socket off; basebars fold down beside the fork (launch: five bolts, 5 mm key). Launch LTD came with a dedicated travel case. Shiv TT: one-piece bar/stem, standard-style removal (no special travel feature documented).",
+    "frame_weight_claim_g": null,
+    "frame_weight_note": "No bare-frame claim. Specialized lists 2.69 kg for the TT module (MD) and 4.50 kg for the tri LTD frameset (MD) as supplied. Shiv TT claimed about 500 g lighter than its predecessor, with ~200 g from the one-piece bar/stem.",
+    "rider_weight_limit": "Tri Shiv manual: cockpit components rated to 109 kg / 240 lb rider weight.",
+    "sources": [
+      "https://road.cc/index.php/tech_news/249716-specialized-launch-brand-new-s-works-shiv-disc-tri-bike-huge-15-litre/",
+      "https://www.bikeradar.com/news/the-new-specialized-s-works-shiv-disc-is-wow",
+      "https://www.bikeradar.com/news/specialized-sworks-shiv-tt-disc",
+      "https://www.specialized.com/be/fr/kit-cadre-s-works-shiv-ltd/p/274934",
+      "https://www.specialized.com/us/en/s-works-shiv-tt-disc-module-fact-11r-carbon/p/4263273",
+      "https://media.specialized.com/support/collateral/0000139205.pdf",
+      "https://forum.slowtwitch.com/t/official-s-works-shiv-disc-owners-thread/778296?page=2"
+    ]
+  },
+
+  "manufacturer_claims": [
+    {"claim": "Tri Shiv Disc nearly a minute faster over the Kona (180 km) course than the fastest 2011 Shiv set-up (Fuelcell, slammed bars, clean routing, BTA bottle); 'minutes' faster versus a typical 2011 set-up", "conditions": "Specialized Win Tunnel/Kona modelling; speed, yaw weighting and rider not published", "source": "https://www.specialized.com/be/fr/kit-cadre-s-works-shiv-ltd/p/274934"},
+    {"claim": "Tri Shiv frame and fork 'crosswind-optimized'; internal hydration routing helps aerodynamics", "conditions": "Specialized claim, no data", "source": "https://www.bikeradar.com/news/the-new-specialized-s-works-shiv-disc-is-wow"},
+    {"claim": "Shiv TT Disc as fast in the wind tunnel as the rim-brake bike it replaced, about 500 g lighter, one-piece bar/stem saves ~200 g, build time one-third", "conditions": "Specialized claim; no drag numbers published", "source": "https://www.bikeradar.com/news/specialized-sworks-shiv-tt-disc"},
+    {"claim": "Disc brakes on the Shiv TT add no drag", "conditions": "Specialized product copy, no data", "source": "https://www.specialized.com/us/en/s-works-shiv-tt-disc-module-fact-11r-carbon/p/4263273"}
+  ],
+
+  "independent_aero_tests": [],
+
+  "reviews": [
+    {"outlet": "Slowtwitch (first look, not ridden)", "date": "2018-10-16", "url": "https://slowtwitch.com/cycling/s-works-shiv-disc/",
+     "verdict": "Calls the tri Shiv Disc groundbreaking, but criticises parts of the size run.",
+     "pros": ["Fork design (expected aero benefit in crosswind)", "Mono-pedestal with 115 mm rise and folding pursuit bar", "Carry-on/travel solutions", "Down-tube food storage"],
+     "cons": ["XS trail too high and front-centre short", "No XL; L short in front-centre for riders over ~6'3\"", "No pad stack/reach prescriber", "High price ($14,000)"]},
+    {"outlet": "BikeRadar (launch news)", "date": "2018-10-11", "url": "https://www.bikeradar.com/news/the-new-specialized-s-works-shiv-disc-is-wow",
+     "verdict": "Launch report; describes the design as outlandish, relays claims (1.5 L tank, 115 mm height adjust, travel fold).",
+     "pros": [], "cons": []},
+    {"outlet": "road.cc (launch news)", "date": "2018-10-09", "url": "https://road.cc/index.php/tech_news/249716-specialized-launch-brand-new-s-works-shiv-disc-tri-bike-huge-15-litre/",
+     "verdict": "Launch report relaying Specialized's claims; notes claims not independently verified.",
+     "pros": [], "cons": []},
+    {"outlet": "BikeRadar (launch news, Shiv TT Disc)", "date": "2019-07-03", "url": "https://www.bikeradar.com/news/specialized-sworks-shiv-tt-disc",
+     "verdict": "Launch report; seatstays described as right at the limit of UCI rules; 28 mm tyre clearance.",
+     "pros": [], "cons": []},
+    {"outlet": "BikeRadar (news, prototype)", "date": "2026-07-02", "url": "https://www.bikeradar.com/news/spotted-remco-evenepoel-prototype-specialized-shiv-tt",
+     "verdict": "New Shiv TT prototype seen at the Tour; current Shiv TT Disc dates from July 2019. Not launched.",
+     "pros": [], "cons": []}
+  ],
+  "review_consensus": {
+    "pros": [],
+    "cons": [],
+    "note": "No two independent hands-on ride reviews of the current Shiv Disc or Shiv TT Disc were found, so no consensus is stated. Available outlet coverage is launch/first-look material."
+  },
+  "owner_feedback": [
+    {"source": "https://forum.slowtwitch.com/t/official-s-works-shiv-disc-owners-thread/778296?page=2", "point": "28 mm GP5000 rear tyre on Roval 64 rubbed the underside of the reservoir wing over bumps when seated; fixes tried: trimming the wing, forward-offset post, longer-nose saddle, or going back to 25 mm (Feb 2022).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/official-s-works-shiv-disc-owners-thread/778296?page=2", "point": "Cutting the reservoir to drop the seatpost reduces fluid capacity (Feb 2022).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/official-s-works-shiv-disc-owners-thread/778296?page=2", "point": "Complete bike estimated over 20 lb; noticeably heavier than a road race bike (Feb 2022).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/official-s-works-shiv-disc-owners-thread/778296", "point": "Full reservoir judged enough for a 70.3 but awkward for Ironman because it cannot be refilled while riding (Oct 2020).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/official-s-works-shiv-disc-owners-thread/778296", "point": "Bladder cleaning takes practice but is simple; flat kits can drop into the BB area from the nutrition bay unless tethered (2019-2020).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/official-s-works-shiv-disc-owners-thread/778296", "point": "Dedicated travel case came only with the launch limited edition and is probably no longer sold (Jul 2020).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/official-s-works-shiv-disc-owners-thread/778296", "point": "Early owner found it easy to handle in wind and very fast (May 2019).", "kind": "anecdote"}
+  ],
+
+  "used_market": {
+    "common_generations": "S-Works Shiv Disc LTD (2019, 500 numbered, with case), S-Works Shiv Disc (2020-21), Shiv Expert Disc (2020-22), S-Works Shiv TT Disc (2019-2026, module/complete); older rim-brake Shiv/Shiv TT (2011-2018).",
+    "watch_outs": "Proprietary cockpit: check that the spacer stack, tower studs of matching length (stud length must match spacer stack), basebar spindles (0 or +/-20 deg), extension socket, arm cups and both seatposts are present. Check whether the hydration reservoir was cut. Tyres above 25 mm may rub the reservoir wing on the tri frame. Max rider weight 109 kg on tri cockpit components. A replacement Shiv TT is in prototype (July 2026), so the 2019 TT frame is near end of life.",
+    "sources": [
+      "https://media.specialized.com/support/collateral/0000139205.pdf",
+      "https://forum.slowtwitch.com/t/official-s-works-shiv-disc-owners-thread/778296?page=2",
+      "https://www.bikeradar.com/news/spotted-remco-evenepoel-prototype-specialized-shiv-tt"
+    ]
+  },
+
+  "gaps": [
+    "No current complete builds anywhere checked; tri Shiv sold only as EU 'S-Works Shiv LTD Frameset'. USD price for the tri frameset in 2026: none (not sold in US).",
+    "Rider height ranges for the tri Shiv come from bikes.fan (aggregator); none found for the Shiv TT. support.specialized.com fit pages blocked (403).",
+    "Saddle height ranges not published; only seatpost length and insertion limits.",
+    "Tri Shiv official max tyre width not found.",
+    "No Specialized Pad X/Y fit calculator found; no Slowtwitch 'Official FIT ASSISTANCE' thread for the Shiv.",
+    "No hands-on ride reviews found from Triathlete, 220 Triathlon (page blocked), Cycling Weekly, Escape Collective, road.cc or DC Rainmaker for the current Shiv Disc or Shiv TT Disc; review_consensus left empty.",
+    "Crank lengths by size for historical builds not found.",
+    "Bare frame weights not published (only module/frameset weights).",
+    "Aftermarket cockpit/basebar compatibility for both frames undocumented beyond 22.2 mm extensions on the tri bike.",
+    "UCI approved-frames list not checked directly.",
+    "Web search budget ran out before a final sweep for Shiv long-term reviews."
+  ]
+}

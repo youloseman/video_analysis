@@ -1,0 +1,199 @@
+{
+  "slug": "cadex-tri",
+  "family": "CADEX Tri (frameset)",
+  "brand_url": "https://www.cadex-cycling.com/us/tri",
+  "collected": "2026-11-11",
+  "generation": {
+    "launched": 2022,
+    "current_in_2026": true,
+    "launch_note": "Prototype ridden by Kristian Blummenfelt to the Ironman World Championship win in St George (May 2022) and in the Sub7 project; production frameset announced 2022-06-29 (BikeRadar) with deliveries from October 2022. Still sold in 2026: CADEX US page live (c) 2026 with an MY25 'Cement Gray' colour; Sync extension grips listed as MY2026 parts by a retailer. Sold as a frameset only; complete bikes are dealer builds.",
+    "previous_gen_note": "Single generation to date. In-life update: CADEX/Sync Aero Extension kit for the Tri (separate purchase, US$1,500 per Bikerumor via search excerpt) and a newer Cadex/Sync bar that owners describe as easier to pack than the original aerobars.",
+    "company_status": "CADEX is Giant Manufacturing's premium component/frame brand; no distress signals.",
+    "sources": [
+      "https://www.bikeradar.com/news/cadex-tri-bike",
+      "https://www.cadex-cycling.com/us/tri",
+      "https://www.cadex-cycling.com/us/showcase/cadex-tri",
+      "https://cdn.shopify.com/s/files/1/0592/5778/2446/files/CADEX_Tri_Frameset_LaunchBook_Web.pdf",
+      "https://forum.slowtwitch.com/t/cadex-owners-do-you-love-it/1299144"
+    ]
+  },
+  "category": "tri",
+  "uci_legal_versions": "None. No top tube and aerofoil down tube make it non-UCI-compliant (BikeRadar; CADEX itself benchmarks it against 'non-UCI regulated' tri bikes). Source: https://www.bikeradar.com/news/cadex-tri-bike",
+
+  "sizes": [
+    {
+      "size": "XXS",
+      "rider_height_range_cm": [150, 162],
+      "inseam_range_cm": [62, 76],
+      "frame": {"stack": 483, "reach": 390, "head_tube_angle": 71.0, "seat_tube_angle_range": [76, 80],
+                "wheelbase": 968, "trail": 76, "bb_drop": 80, "chainstay": 405,
+                "head_tube_length": 70, "seat_tube_length": 440, "top_tube_length": 475, "fork_rake": 40},
+      "pad_y_range": [545, 615],
+      "pad_x_range": [340, 430],
+      "pad_reference": "unspecified",
+      "pad_reference_note": "CADEX labels these 'Armrest Stack/Reach (15D / mm)' - apparently with the 15-degree armrest wedge; the point on the armrest is not stated.",
+      "base_bar_height_range": [530, 570],
+      "saddle_height_range": [540, 710],
+      "source": "https://cdn.shopify.com/s/files/1/0592/5778/2446/files/CADEX_Tri_Frameset_LaunchBook_Web.pdf"
+    },
+    {
+      "size": "XS",
+      "rider_height_range_cm": [156, 168],
+      "inseam_range_cm": [65, 80],
+      "frame": {"stack": 513, "reach": 405, "head_tube_angle": 73.0, "seat_tube_angle_range": [76, 80],
+                "wheelbase": 976, "trail": 63, "bb_drop": 80, "chainstay": 405,
+                "head_tube_length": 95, "seat_tube_length": 475, "top_tube_length": 495, "fork_rake": 40},
+      "pad_y_range": [575, 645],
+      "pad_x_range": [355, 445],
+      "pad_reference": "unspecified",
+      "base_bar_height_range": [560, 600],
+      "saddle_height_range": [580, 750],
+      "source": "https://cdn.shopify.com/s/files/1/0592/5778/2446/files/CADEX_Tri_Frameset_LaunchBook_Web.pdf"
+    },
+    {
+      "size": "S",
+      "rider_height_range_cm": [164, 176],
+      "inseam_range_cm": [70, 85],
+      "frame": {"stack": 534, "reach": 426, "head_tube_angle": 73.0, "seat_tube_angle_range": [76, 80],
+                "wheelbase": 1005, "trail": 63, "bb_drop": 77, "chainstay": 405,
+                "head_tube_length": 120, "seat_tube_length": 510, "top_tube_length": 520, "fork_rake": 40},
+      "pad_y_range": [595, 665],
+      "pad_x_range": [375, 465],
+      "pad_reference": "unspecified",
+      "base_bar_height_range": [580, 620],
+      "saddle_height_range": [620, 790],
+      "source": "https://cdn.shopify.com/s/files/1/0592/5778/2446/files/CADEX_Tri_Frameset_LaunchBook_Web.pdf"
+    },
+    {
+      "size": "M",
+      "rider_height_range_cm": [172, 186],
+      "inseam_range_cm": [75, 90],
+      "frame": {"stack": 555, "reach": 452, "head_tube_angle": 73.0, "seat_tube_angle_range": [76, 80],
+                "wheelbase": 1039, "trail": 63, "bb_drop": 74, "chainstay": 405,
+                "head_tube_length": 145, "seat_tube_length": 545, "top_tube_length": 550, "fork_rake": 40},
+      "pad_y_range": [615, 685],
+      "pad_x_range": [400, 490],
+      "pad_reference": "unspecified",
+      "base_bar_height_range": [600, 640],
+      "saddle_height_range": [660, 830],
+      "source": "https://cdn.shopify.com/s/files/1/0592/5778/2446/files/CADEX_Tri_Frameset_LaunchBook_Web.pdf"
+    },
+    {
+      "size": "L",
+      "rider_height_range_cm": [180, 195],
+      "inseam_range_cm": [80, 98],
+      "frame": {"stack": 579, "reach": 478, "head_tube_angle": 73.0, "seat_tube_angle_range": [76, 80],
+                "wheelbase": 1072, "trail": 63, "bb_drop": 74, "chainstay": 405,
+                "head_tube_length": 170, "seat_tube_length": 580, "top_tube_length": 580, "fork_rake": 40},
+      "pad_y_range": [640, 710],
+      "pad_x_range": [425, 515],
+      "pad_reference": "unspecified",
+      "base_bar_height_range": [625, 665],
+      "saddle_height_range": [700, 870],
+      "source": "https://cdn.shopify.com/s/files/1/0592/5778/2446/files/CADEX_Tri_Frameset_LaunchBook_Web.pdf"
+    }
+  ],
+  "sizes_note": "All values from the CADEX launch book geometry table (p.25). Published armrest window per size: 70 mm stack x 90 mm reach (at the '15D' setting). Note the launch book text separately claims 80 mm total stack adjustment in 8 positions; the 70 mm table window and the 80 mm text figure are not reconciled by CADEX. Pad reach tops out at 515 mm on size L, short relative to many tri bikes - consistent with fitter comments below.",
+
+  "fit_system": {
+    "cockpit_type": "integrated_proprietary",
+    "cockpit_note": "Dual-crown fork whose bladed legs extend up into the cockpit; integrated base bar/armrest structure with independent spacer stack; arm rests and extensions by Sync Ergonomics.",
+    "stack_adjust": "80 mm total stack adjustment in 8 positions (step size not stated); spacers can sit above or below the base bar, giving 40 mm base-bar height adjustment independent of armrest height; quick-release spacers keep cable routing in place. Armrest angle wedges 0/5/10/15 deg.",
+    "reach_adjust": "Armrests move fore/aft 90 mm in 15 mm increments; extensions have 90 mm stepless fore/aft. Armrest width 190-310 mm (CADEX says 15 mm increments / seven positions; 120 mm range); extension width 110 or 190 mm. CADEX claims more than 1,000 fit configurations.",
+    "seatpost": "CADEX Tri Aero Post with rear clamp giving 70 mm independent fore/aft saddle travel: effective STA 76 deg (rearmost) to 80 deg (most forward). Owners/fitters report some saddles do not work in either clamp position.",
+    "fit_calculator_url": null,
+    "fit_charts": "Launch book geometry and fit charts: https://cdn.shopify.com/s/files/1/0592/5778/2446/files/CADEX_Tri_Frameset_LaunchBook_Web.pdf ; brand page shows 0-deg and 15-deg fit-range charts: https://www.cadex-cycling.com/us/tri",
+    "aftermarket_compat": "Proprietary base bar/fork interface; aftermarket extensions possible via adapters: FastTT makes a Cadex Tri extension adapter plate (retailer listing), and the CADEX/Sync Aero Extension kit uses Tri-specific aluminium adapter plates (Bikerumor, via search excerpt). Sync carbon extensions are 22.2 mm standard diameter (retailer listing, via search excerpt). No standard steerer/stem option.",
+    "notes": "Fitter TRIPRO (Slowtwitch, July 2026; he later started his own brand - potential bias) says the bike does not suit riders who need longer reach even with the FastTT reach plate, and that pushing reach to the maximum on tall riders can make the front end wobbly, occasionally to speed-wobble. A 5'10\" M owner wanted more reach. Triathlete's review noted a large range of fit coordinates via 0 and 15 deg configurations.",
+    "sources": [
+      "https://cdn.shopify.com/s/files/1/0592/5778/2446/files/CADEX_Tri_Frameset_LaunchBook_Web.pdf",
+      "https://www.cadex-cycling.com/us/tri",
+      "https://forum.slowtwitch.com/t/cadex-owners-do-you-love-it/1299144",
+      "https://www.materiel-velo.com/gb/1891765-fasttt-triathlon-extension-adapter-plate-for-cadex-tri.html",
+      "https://bikerumor.com/cadex-sync-aero-extensions-bring-worldtour-level-adjustability-to-tt-and-tri-cockpits/"
+    ]
+  },
+
+  "builds": [
+    {"name": "CADEX Tri Frameset", "msrp_usd": 7000,
+     "msrp_other": {"GBP": 6499, "EUR": 6999, "AUD": 8999, "CAD": null},
+     "groupset": null, "wheels": null, "crank_length_by_size": null,
+     "claimed_weight_g": 4576, "claimed_weight_note": "Size M: frame, fork, cockpit, seatpost and storage system.",
+     "power_meter": false,
+     "includes": "frame, dual-crown fork, integrated cockpit with Sync armrests/extensions, aero seatpost, bento, hydration bladder, toolbox, CADEX x Topeak PakGo travel case",
+     "price_note": "GBP/EUR/AUD are launch prices (BikeRadar, 2022-06-29); GBP 6,499.99 still listed by a UK retailer for MY2025. USD $7,000 is the price in Triathlete's review and Playtri's 'original price' (search excerpts); Bikerumor reported US$7,340 at launch (search excerpt, page 403). Brand US page price is JS-rendered and was not readable.",
+     "source": "https://www.bikeradar.com/news/cadex-tri-bike"},
+    {"name": "Dealer complete builds (not CADEX SKUs)", "msrp_usd": null, "msrp_other": {},
+     "groupset": "e.g. SRAM Force AXS + Zipp 404/808 Firecrest; SRAM Red AXS + Zipp 404 Firecrest (Playtri, 2024)", "wheels": null,
+     "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": null,
+     "price_note": "Playtri listings seen in search excerpts at $10,999.99 (Force) and $12,999.99 (Red); retailer prices, not brand MSRP; pages not fetched.",
+     "source": "https://reach.dog/shop/playtri-colleyville/products/cadex-tri-bike-sram-force-etap-axs-w-zipp-404-808-firecrest-wheels-silver-rush-2024"}
+  ],
+
+  "features": {
+    "integrated_hydration": "Removable bladder inside the down tube, 600 ml (XXS) to 1,000 ml (L), drink straw exits at the head-tube cover between the armrests; refillable on the move via a top-of-down-tube port. Launch book key-features list says 'up to 1100ml' - conflicts with the 600-1000 ml body text. Bottle mounts on front of seat tube for training.",
+    "integrated_storage": "Removable bento at top of down tube (up to ten 32 ml gels in size L); toolbox above the BB accessed from the non-drive side (multi-tool, tyre lever, CO2 inflator included; tube/cartridge not).",
+    "brakes": "disc (flat mount, 12 mm thru-axles)",
+    "max_tire_mm": 28,
+    "max_chainring": "55T",
+    "travel_packing": "Includes CADEX x Topeak PakGo hard case (Makrolon polycarbonate, wheels, internal aluminium mount that doubles as a work stand). Base bar and extensions fold down without disassembly (brand). One owner reports 40-45 min to pack/unpack; original aerobars were fiddly, newer Cadex/Sync bar easier (anecdote).",
+    "frame_weight_claim_g": 4576,
+    "frame_weight_note": "4,576 g is frameset incl. cockpit, seatpost and storage (size M), not a bare frame.",
+    "sources": [
+      "https://cdn.shopify.com/s/files/1/0592/5778/2446/files/CADEX_Tri_Frameset_LaunchBook_Web.pdf",
+      "https://www.bikeradar.com/news/cadex-tri-bike",
+      "https://forum.slowtwitch.com/t/cadex-owners-do-you-love-it/1299144"
+    ]
+  },
+
+  "manufacturer_claims": [
+    {"claim": "Aero parity with the fastest non-UCI tri bikes: yaw-averaged 258.1 W (CADEX Tri) vs 258.1 W (Cervelo P5X) vs 258.5 W (Canyon Speedmax)", "conditions": "CADEX-run wind tunnel tests, size M, dynamic pedalling dummy (plus Blummenfelt at TU Eindhoven), 47 km/h wind and wheel speed, yaw -20 to +20 deg, same position on all three bikes. Speedmax variant not specified in the launch book (BikeRadar says Speedmax CFR). Brand-run test; i.e., claim is 'as fast as', not faster.", "source": "https://cdn.shopify.com/s/files/1/0592/5778/2446/files/CADEX_Tri_Frameset_LaunchBook_Web.pdf"},
+    {"claim": "Fit optimisation for Blummenfelt (armrest 0 -> 15 deg high-hands, saddle further forward) saved 7 W at 47 km/h", "conditions": "Single elite rider, wind tunnel; a rider-position effect, not a frame property.", "source": "https://cdn.shopify.com/s/files/1/0592/5778/2446/files/CADEX_Tri_Frameset_LaunchBook_Web.pdf"},
+    {"claim": "Class-leading pedalling and torsional stiffness; 'more than 500 g lighter than competitor framesets'", "conditions": "CADEX comparison chart lists system weights CADEX Tri 4,576.9 g, P5X 5,283.4 g, Speedmax 4,101.2 g - so the 500 g claim holds only vs the P5X; the chart itself shows the Speedmax lighter.", "source": "https://cdn.shopify.com/s/files/1/0592/5778/2446/files/CADEX_Tri_Frameset_LaunchBook_Web.pdf"},
+    {"claim": "CADEX Aero disc wheel saves 7 W vs other popular Ironman wheel/tyre systems (with unreleased CADEX Aero tyre) and 4 W vs the 65 mm 4-spoke", "conditions": "Wheel claims, +/-20 deg yaw; not a frame claim.", "source": "https://www.bikeradar.com/news/cadex-tri-bike"}
+  ],
+
+  "independent_aero_tests": [],
+
+  "reviews": [
+    {"outlet": "Triathlete", "date": null, "url": "https://www.triathlete.com/gear/bike/an-exclusive-hands-on-review-of-the-cadex-tri-superbike/",
+     "verdict": "Hands-on review of a complete build (frameset $7,000): very fast in a straight line with excellent integrated storage, but ride and handling need adaptation. (Content from search excerpts; page is behind an account redirect, date not verified.)",
+     "pros": ["Very fast in straight lines", "Excellent hydration/nutrition/tool storage", "Easy, flexible fit adjustment; five sizes", "Lighter than its looks suggest"],
+     "cons": ["Slightly harsh ride", "Handling takes getting used to; accelerations not very snappy", "Price"]},
+    {"outlet": "Cycling Weekly (commentary/first look, not a full ride test)", "date": null, "url": "https://www.cyclingweekly.com/products/is-it-a-shame-youll-never-see-this-radical-new-cadex-tri-bike-in-the-tour-de-france",
+     "verdict": "Discusses the radical non-UCI design; relays that riders who tried it rated it highly and that a full vs empty bladder made no noticeable handling difference; writer sees the looks and GBP 6,499 price as the hurdles. (Search excerpts; body not retrievable.)",
+     "pros": ["Testers report no handling change with full vs empty bladder"],
+     "cons": ["Not UCI legal", "Price"]},
+    {"outlet": "BikeRadar (launch news, not a review)", "date": "2022-06-29", "url": "https://www.bikeradar.com/news/cadex-tri-bike",
+     "verdict": "Launch report: prices, storage, fit adjustability and CADEX's parity claim vs P5X/Speedmax CFR; notes it is far from UCI-compliant.",
+     "pros": [], "cons": []}
+  ],
+  "review_consensus": {
+    "pros": [],
+    "cons": ["High price (Triathlete con; Cycling Weekly flags GBP 6,499 as a hurdle)"],
+    "note": "Only one true hands-on review (Triathlete) was found; Cycling Weekly is commentary. No ride reviews located from Slowtwitch, 220 Triathlon (only a '9 things' explainer), BikeRadar, Escape Collective, road.cc or DC Rainmaker."
+  },
+  "owner_feedback": [
+    {"source": "https://forum.slowtwitch.com/t/cadex-owners-do-you-love-it/1299144", "point": "Internal bladder criticised as hard to drink from and awkward to refill (bladder collapses unless some air left in); one owner removed it, another cut the front nozzle and still uses it.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/cadex-owners-do-you-love-it/1299144", "point": "Reach is the main fit limit: a 5'10\" M rider wanted more front reach; a fitter (TRIPRO) sold his because it lacked reach/adjustability and reported front-end wobble at maximum reach on tall riders.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/cadex-owners-do-you-love-it/1299144", "point": "Owners like the disc brakes, wider tyres and comfortable aero position; in-frame flat kit barely fits a tube and CO2; travel case is easy and safe (40-45 min pack), airline weight limits restrict extras.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/cadex-owners-do-you-love-it/1299144", "point": "Early US owner (2023) calls it a great bike; aerobars swapped to FastTT by one owner.", "kind": "anecdote"}
+  ],
+
+  "used_market": {
+    "common_generations": "Single generation (2022-present), Silver Rush / Aurora Hologram launch colours, later Cement Gray (MY25). Used framesets appear at e.g. The Pro's Closet (XXS 2024, M 2024, L 2025 listings).",
+    "watch_outs": "Highly proprietary: dual-crown fork/cockpit, armrests, spacers, aero seatpost and clamp, bladder/bento/toolbox parts - confirm all are present (including the Topeak case, which is part of the frameset value). Early units shipped with the original aerobars that owners found fiddly; the later CADEX/Sync extension kit is a separate ~US$1,500 purchase. Non-UCI (no draft-legal/UCI TT use). 28c tyre limit. Check bladder condition/hygiene."
+  },
+
+  "gaps": [
+    "Pad X/Y reference point on the armrest not stated ('15D' setting only) - recorded as 'unspecified'.",
+    "Stack-adjust step size; and the 70 mm table window vs 80 mm text claim are unreconciled.",
+    "Current official USD MSRP (brand page JS-rendered); USD from review/retailer excerpts only. CAD price not found.",
+    "Triathlete and Cycling Weekly review dates and full texts not retrievable (account redirect / truncated).",
+    "No ride reviews from Slowtwitch, 220 Triathlon, BikeRadar, Escape Collective, road.cc, DC Rainmaker.",
+    "BB standard not found.",
+    "Bare frame weight not published (only 4,576 g system weight incl. cockpit, post, storage).",
+    "Hydration capacity conflict: 600-1,000 ml by size vs 'up to 1,100 ml' in the same launch book.",
+    "No Slowtwitch 'Official FIT ASSISTANCE' thread for CADEX located (search budget exhausted)."
+  ]
+}

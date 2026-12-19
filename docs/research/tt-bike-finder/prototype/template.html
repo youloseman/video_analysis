@@ -1,0 +1,765 @@
+<title>Tri Bike Finder</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: one question per card, progress drawn as a 180 km bike leg; results as rack tags,
+   each with a small fit box (this size's pad range against the typical one at the rider's height).
+   Tokens follow Flapp's tokens.css (warm ground, navy heads, coral action, Plex). */
+:root{
+  --ground:#F6F5F2; --card:#FFFFFF; --panel:#EFEDE8; --panel-blue:#EDF2FD; --line:#DEDBD4; --line-strong:#B9B5AC;
+  --ink:#14181F; --head:#14294B; --ink-2:#3C424C; --ink-3:#5B6470;
+  --blue:#2457C5; --action:#CE3F2B; --action-dk:#B8341F; --action-ink:#FFFFFF; --dot:#F1553F;
+  --good:#1F7A45; --good-bg:#E6F4EC; --warn:#6B4E06; --warn-bg:#FBF1DC; --bad:#B8371F; --bad-bg:#FDECE8;
+  --f-brand:'Archivo','Arial Black',sans-serif; --f-body:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --r-card:16px; --r-btn:8px; --ring:0 0 0 2px var(--card),0 0 0 4px var(--blue);
+  --cta-bg:#14294B; --cta-line:#14294B; --cta-head:#FFFFFF; --cta-ink:#C6CCD6;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ground:#0E1116; --card:#161A21; --panel:#1F242C; --panel-blue:#12203C; --line:#272D36; --line-strong:#3A424E;
+  --ink:#F2F4F7; --head:#F2F4F7; --ink-2:#C6CCD6; --ink-3:#98A2B3; --blue:#5B8DF0; --action:#F1553F; --action-dk:#F79189; --action-ink:#0E1116;
+  --good:#7AD39B; --good-bg:#14301F; --warn:#F3C969; --warn-bg:#33280F; --bad:#F79189; --bad-bg:#3A1A15;
+  --cta-bg:#12203C; --cta-line:#2A3E66; --cta-head:#F2F4F7; --cta-ink:#C6CCD6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ground:#0E1116; --card:#161A21; --panel:#1F242C; --panel-blue:#12203C; --line:#272D36; --line-strong:#3A424E;
+  --ink:#F2F4F7; --head:#F2F4F7; --ink-2:#C6CCD6; --ink-3:#98A2B3; --blue:#5B8DF0; --action:#F1553F; --action-dk:#F79189; --action-ink:#0E1116;
+  --good:#7AD39B; --good-bg:#14301F; --warn:#F3C969; --warn-bg:#33280F; --bad:#F79189; --bad-bg:#3A1A15;
+  --cta-bg:#12203C; --cta-line:#2A3E66; --cta-head:#F2F4F7; --cta-ink:#C6CCD6; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;margin:0}
+.wrap{max-width:720px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+h1,h2,h3{color:var(--head);text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.1;font-weight:600;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.25;font-weight:600}
+h3{font-size:18px;font-weight:600}
+p{margin:0}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.wordmark{font-family:var(--f-brand);font-weight:900;font-size:20px;color:var(--head);letter-spacing:-.01em;text-decoration:none}
+.wordmark i{font-style:normal;color:var(--dot)}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:24px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.muted{color:var(--ink-3)}
+.small{font-size:14px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:none;box-shadow:var(--ring)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r-btn);padding:12px 22px;font-weight:600;font-size:15px;border:1px solid transparent;text-decoration:none}
+.btn-primary{background:var(--action);color:var(--action-ink)}
+.btn-primary:hover{background:var(--action-dk)}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed}
+.btn-ghost{background:transparent;color:var(--ink-2);border-color:var(--line-strong)}
+.btn-ghost:hover{border-color:var(--ink-3)}
+.btn-link{background:none;border:0;color:var(--blue);padding:8px 0;font-weight:500}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}
+
+.leg{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.leg-bar{position:relative;height:6px;border-radius:3px;background:var(--panel)}
+.leg-fill{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--head);transition:width .25s ease}
+.leg-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3)}
+@media (prefers-reduced-motion:reduce){.leg-fill{transition:none}}
+
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.opt{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line-strong);border-radius:12px;padding:14px 16px;color:var(--ink)}
+.opt:hover{border-color:var(--ink-3)}
+.opt[aria-pressed="true"]{border-color:var(--blue);background:var(--panel-blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.opt b{font-weight:600}
+.opt span{font-size:14px;color:var(--ink-3)}
+.numrow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.numrow output{font-family:var(--f-mono);font-size:40px;font-weight:500;color:var(--head)}
+.numrow .unit{color:var(--ink-3)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.inrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink-2);min-width:0}
+input[type=number],select{font:inherit;font-family:var(--f-mono);padding:10px 12px;border-radius:8px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);width:100%}
+.toggle{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink-2)}
+.toggle input{margin-top:4px;accent-color:var(--blue)}
+.grp{display:flex;flex-direction:column;gap:8px}
+.grp > span{font-size:14px;color:var(--ink-2);font-weight:500}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{background:var(--card);border:1px solid var(--line-strong);border-radius:8px;padding:9px 6px;font-size:14px;color:var(--ink)}
+.seg button[aria-pressed="true"]{border-color:var(--blue);background:var(--panel-blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.sub{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:12px}
+
+.profile{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;border:1px solid var(--line-strong);border-radius:999px;padding:3px 10px;color:var(--ink-2)}
+.chip.key{border-color:var(--head);color:var(--head);font-weight:600}
+.tag{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:22px 22px 20px;display:flex;flex-direction:column;gap:14px}
+.tag.top{border-color:var(--head);box-shadow:0 0 0 1px var(--head)}
+.tag-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.rack{font-family:var(--f-mono);font-size:12px;color:var(--ink-3);letter-spacing:.06em}
+.score{font-family:var(--f-mono);font-size:28px;color:var(--head);line-height:1;text-align:right;white-space:nowrap}
+.score small{display:block;font-family:var(--f-body);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-top:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0;padding:14px;background:var(--panel);border-radius:10px}
+.facts div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.facts dt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.facts dd{margin:0;font-family:var(--f-mono);font-size:15px;color:var(--ink)}
+.fitrow{display:grid;grid-template-columns:1fr 200px;gap:16px;align-items:start}
+@media (max-width:560px){.fitrow{grid-template-columns:1fr}}
+.fitrow p{font-size:14px;color:var(--ink-2)}
+.fitbox{display:flex;flex-direction:column;gap:4px}
+.fitbox svg{width:100%;height:auto;display:block;background:var(--panel);border-radius:8px}
+.fitbox figcaption{font-size:11px;color:var(--ink-3);line-height:1.35}
+figure{margin:0}
+.fb-typ{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:4 3}
+.fb-size{fill:var(--panel-blue);stroke:var(--blue);stroke-width:1.5}
+.fb-you{fill:var(--dot);stroke:var(--card);stroke-width:1.5}
+.fb-txt{fill:var(--ink-3);font-family:var(--f-mono);font-size:9px}
+.builds{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.builds div{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;font-size:14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.builds div:first-child{border-top:0}
+.builds b{font-weight:500}
+.builds span{color:var(--ink-3)}
+.builds .p{font-family:var(--f-mono);color:var(--ink)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:560px){.cols{grid-template-columns:1fr}}
+.cols ul,.plain{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink-2)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px}
+.pill.good{background:var(--good-bg);color:var(--good)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.note{background:var(--panel-blue);border-radius:12px;padding:16px 18px;font-size:14px;color:var(--ink-2)}
+.note b{color:var(--head)}
+.excl{font-size:14px;color:var(--ink-3)}
+.excl summary{cursor:pointer;color:var(--ink-2);font-weight:500}
+.excl ul{padding-left:18px;margin:8px 0 0;display:flex;flex-direction:column;gap:3px}
+.cta{display:flex;flex-direction:column;gap:12px;background:var(--cta-bg);border:1px solid var(--cta-line);border-radius:var(--r-card);padding:22px}
+.cta h3{color:var(--cta-head)}
+.cta p{color:var(--cta-ink);font-size:15px}
+.example{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);font-weight:600}
+.foot{margin-top:28px;font-size:13px;color:var(--ink-3);display:flex;flex-direction:column;gap:6px}
+.sizes{display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+.sz{font-family:var(--f-mono);font-size:15px;border:1px solid var(--line-strong);border-radius:6px;padding:1px 8px}
+.sz.main{border-color:var(--head);color:var(--head);font-weight:500}
+</style>
+
+<div class="wrap">
+  <div class="brand">
+    <a class="wordmark" href="https://getflapp.com" target="_blank" rel="noopener">flapp<i>.</i></a>
+    <span class="eyebrow">Tri bike finder · prototype 2</span>
+  </div>
+  <main id="app" aria-live="polite"></main>
+  <div class="foot">
+    <span>Data checked 12 Nov 2026: geometry and prices from brand pages, about 1,200 owner and reviewer opinions with links. No affiliate links, no paid placement.</span>
+    <span>Helmets: 30 TT and aero road models from 2024 to 2026, specs as published. Aero figures are brand claims except where marked independent.</span>
+    <span>"Typical" pad range is a trend across the 47 sizes whose brands publish both a height band and a pad range. Brands measure pads from different points, so reach comparisons carry about ±20 mm.</span>
+  </div>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const BIKES = DATA.bikes, T = DATA.trend;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp = (v, a = -1, b = 1) => Math.max(a, Math.min(b, v));
+const lin = (c, H) => c[0] + c[1] * H;
+const sg = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(Math.round(v));
+
+/* ---------- Money ---------- */
+const CUR = {
+  US: { c: "USD", sym: "$", min: 3000, max: 16000, def: 9000 },
+  CA: { c: "CAD", sym: "CA$", min: 4000, max: 22000, def: 12000 },
+  EU: { c: "EUR", sym: "€", min: 3000, max: 15000, def: 8000 },
+  UK: { c: "GBP", sym: "£", min: 2500, max: 13000, def: 7000 },
+};
+const TO_USD = { USD: 1, CAD: .72, EUR: 1.08, GBP: 1.27 };
+const cur = a => CUR[a.region] || CUR.US;
+const money = (v, a) => cur(a).sym + Math.round(v).toLocaleString("en-US");
+function priceIn(build, c) {
+  if (build.p[c]) return { v: build.p[c], approx: false };
+  for (const k of ["USD", "EUR", "GBP", "CAD"]) if (build.p[k]) return { v: Math.round(build.p[k] * TO_USD[k] / TO_USD[c] / 10) * 10, approx: true };
+  return null;
+}
+
+/* ---------- Questions ---------- */
+const STEPS = [
+  { id: "region", kind: "one", title: "Where will you buy?", hint: "Sets the currency and flags bikes that are hard to get there.",
+    opts: [["US", "United States", ""], ["CA", "Canada", ""], ["EU", "Europe", ""], ["UK", "United Kingdom", ""]] },
+  { id: "height", kind: "range", title: "How tall are you?", hint: "Brands size tri bikes by rider height first.", min: 148, max: 205, def: 178, unit: "cm",
+    extra: v => { const i = v / 2.54; return `${Math.floor(i / 12)}′${Math.round(i % 12)}″`; } },
+  { id: "inseam", kind: "num", optional: true, title: "Your inseam, if you know it", unit: "cm", min: 60, max: 105,
+    hint: "Barefoot, a book snug between your legs, floor to the top of the book. It shows whether you are long in the leg or long in the body, and that changes which size we put first." },
+  { id: "weight", kind: "range", title: "And your weight?", hint: "Only one bike in the list has a rider limit (Cube, 100 kg), so this mostly rules things out.", min: 45, max: 130, def: 75, unit: "kg",
+    extra: v => `${Math.round(v * 2.2046)} lb` },
+  { id: "flex", kind: "one", title: "Standing, legs straight, how far down can you reach?", hint: "A quick proxy for how low a front end you can hold for hours.",
+    opts: [["floor", "Palms or fingers on the floor", "Flexible"], ["shins", "Mid-shin to ankles", "Average"], ["knees", "About the knees", "Tight hamstrings or lower back"]] },
+  { id: "exp", kind: "one", title: "What do you ride now?", hint: "A first tri bike should start higher at the front than one for a rider who already holds an aero position.",
+    opts: [["first", "No tri bike yet", "A road bike, or nothing"], ["road", "A road bike with clip-on bars", ""], ["have", "A tri or TT bike", "I want to replace it or compare"]] },
+  { id: "cur", kind: "cur", optional: true, when: a => a.exp === "have", title: "Your current tri bike",
+    hint: "The strongest input we can get. Tell us its frame numbers and how it feels, and each new size is compared with it." },
+  { id: "distance", kind: "one", title: "What do you mostly race?", hint: "Long races make built-in water and food storage matter more.",
+    opts: [["short", "Sprint / Olympic", "Up to about 2 hours"], ["half", "70.3", "Half distance"], ["full", "Full Ironman", "180 km on the bike"], ["tt", "Bike time trials", "Mostly racing against the clock"]] },
+  { id: "uci", kind: "one", title: "Will you race UCI-sanctioned time trials?", hint: "Triathlon has no UCI frame rules. Bike TTs do, and many tri frames are not legal there.",
+    opts: [["no", "No", "Triathlon only"], ["yes", "Yes", "I need a UCI-legal version"]] },
+  { id: "travel", kind: "one", title: "How often do you fly to races?", hint: "Integrated cockpits and internal hoses make some bikes slow to pack.",
+    opts: [["often", "Several times a year", ""], ["some", "Once in a while", ""], ["never", "I drive to races", ""]] },
+  { id: "wrench", kind: "one", title: "Who works on your bike?", hint: "Proprietary small parts and internal routing cost more time at home than at a shop.",
+    opts: [["me", "Mostly me", "I do my own servicing"], ["shop", "A shop", "I hand it over"]] },
+  { id: "bars", kind: "one", title: "Do you want to fit your own aerobars or extensions?", hint: "Some bikes accept any basebar; others lock you into the brand's cockpit.",
+    opts: [["yes", "Yes", "I want to choose my cockpit"], ["no", "Stock is fine", ""]] },
+  { id: "cond", kind: "one", title: "New or used?", hint: "Used adds what to check on older generations of each bike.",
+    opts: [["new", "New", ""], ["either", "Either", "Show me both"], ["used", "Used", "Skip prices, show what to check"]] },
+  { id: "budget", kind: "budget", when: a => a.cond !== "used", title: "The most you'd spend on a complete bike?",
+    hint: "List prices. Where a brand lists none in your currency we convert and mark it ≈." },
+  { id: "groupset", kind: "one", when: a => a.cond !== "used", title: "SRAM or Shimano?", hint: "We show the builds with your groupset first.",
+    opts: [["any", "No preference", ""], ["sram", "SRAM AXS", "Wireless"], ["shimano", "Shimano Di2", ""]] },
+  { id: "buy", kind: "one", title: "How do you want to buy it?", hint: "Some brands sell only online and ship to your door. Others go through local shops that handle warranty.",
+    opts: [["any", "Either is fine", ""], ["dealer", "Through a local shop", "Someone nearby handles problems"], ["direct", "Online, direct from the brand", "Usually cheaper"]] },
+  { id: "maturity", kind: "one", title: "Proven or newest?", hint: "Older platforms have many owner reports and known faults. New ones have newer design and few reports.",
+    opts: [["any", "No preference", ""], ["proven", "Proven", "Years on the road"], ["newest", "Newest generation", "I accept less owner data"]] },
+  { id: "prio", kind: "many", max: 3, title: "Pick up to three things that matter most", hint: "These count double in the ranking.",
+    opts: [["comfort", "Comfort over long hours", ""], ["handling", "Stable handling and crosswinds", ""], ["fit", "Room to adjust my position", ""], ["reliability", "Reliability and brand support", ""], ["value", "Price for what I get", ""], ["aero", "Aerodynamics", "Read the note on the results page"]] },
+  { id: "wantHelmet", kind: "one", title: "Pick a race helmet too?", hint: "30 TT and aero road helmets from 2024 to 2026. One more screen.",
+    opts: [["yes", "Yes, a helmet too", ""], ["no", "Just the bike", ""]] },
+  { id: "helmet", kind: "helmet", when: a => a.wantHelmet === "yes", title: "Your head, and how you race in it",
+    hint: "Measure around your head just above the eyebrows and ears, where the helmet sits." },
+];
+
+let state = { step: -1, a: { height: 178, weight: 75, frames: false, prio: [], cur: {} } };
+try { const s = JSON.parse(localStorage.getItem("tbf2_answers") || "null"); if (s) state.a = Object.assign(state.a, s); } catch (e) {}
+const save = () => { try { localStorage.setItem("tbf2_answers", JSON.stringify(state.a)); } catch (e) {} };
+const visible = () => STEPS.filter(s => !s.when || s.when(state.a));
+
+function render() {
+  const app = $("#app"), vis = visible();
+  if (state.step < 0) return app.innerHTML = intro();
+  if (state.step >= vis.length) { app.innerHTML = results(state.a); return bindResults(); }
+  const st = vis[state.step];
+  app.innerHTML = question(st, vis.length);
+  bindQuestion(st);
+}
+const go = d => { save(); state.step += d; render(); window.scrollTo(0, 0); };
+
+function legBar(n) {
+  const km = Math.round(180 * state.step / n);
+  return `<div class="leg" aria-label="Question ${state.step + 1} of ${n}">
+    <div class="leg-bar"><div class="leg-fill" style="width:${100 * state.step / n}%"></div></div>
+    <div class="leg-meta mono"><span>Q${state.step + 1} / ${n}</span><span>km ${km} of 180</span></div></div>`;
+}
+
+function intro() {
+  const ex = BIKES.find(b => b.slug === "trek-speed-concept"), s = ex.sizes[2];
+  return `<div class="stack">
+    <h1>Which tri bike fits you?</h1>
+    <p class="muted">About three minutes. We size you by height, body proportions and flexibility, compare each bike's pad range with what is typical at your height, and pick three of 19 current tri and TT bikes with the build that fits your budget.</p>
+    <div><button class="btn btn-primary" id="go">Start the questions</button></div>
+    <div class="tag" aria-label="Example result">
+      <div class="example">Example result</div>
+      <div class="tag-head"><div><div class="rack">RACK 01</div><h3>${esc(ex.name)}</h3><div class="muted small">${esc(ex.gen)}</div></div>
+      <div class="score">84%<small>match</small></div></div>
+      <dl class="facts"><div><dt>Your size</dt><dd>L or M</dd></div><div><dt>In budget</dt><dd>SLR 7 · $9,500</dd></div><div><dt>Owner opinions</dt><dd>${ex.n_reviews}</dd></div></dl>
+      <div class="fitrow"><p>You need a higher front end. Size L's pads go up to ${Math.round(s.padY[1])} mm: ${typical(s.padY[1] - lin(T.pad.ymax, 182), "higher", "lower", 182)}.</p>${fitBox(s, 182, null)}</div>
+    </div>
+  </div>`;
+}
+
+function question(st, n) {
+  const a = state.a; let body = "";
+  if (st.kind === "range") {
+    const v = a[st.id] ?? st.def;
+    body = `<div class="numrow"><output id="val">${v}</output><span class="unit">${st.unit}</span><span class="muted mono" id="ex">${st.extra(v)}</span></div>
+      <input type="range" id="rng-${st.id}" min="${st.min}" max="${st.max}" value="${v}" aria-label="${esc(st.title)}">`;
+  } else if (st.kind === "num") {
+    body = `<label class="f" style="max-width:220px">Inseam, ${st.unit}<input type="number" id="num-${st.id}" inputmode="decimal" placeholder="e.g. 84" value="${a[st.id] ?? ""}"></label>`;
+  } else if (st.kind === "budget") {
+    const c = cur(a), v = Math.min(c.max, Math.max(c.min, a.budget || c.def));
+    body = `<div class="numrow"><output id="val">${v >= c.max ? "No limit" : money(v, a)}</output></div>
+      <input type="range" id="rng-budget" min="${c.min}" max="${c.max}" step="500" value="${v}" aria-label="Budget">
+      <label class="toggle"><input type="checkbox" id="tg-frames" ${a.frames ? "checked" : ""}> I'd also buy a frameset and build it up</label>`;
+  } else if (st.kind === "one" || st.kind === "many") {
+    const sel = st.kind === "many" ? (a[st.id] || []) : [a[st.id]];
+    body = `<div class="opts ${st.opts.length > 3 ? "two" : ""}">${st.opts.map(([k, t, s]) =>
+      `<button class="opt" data-k="${k}" aria-pressed="${sel.includes(k)}"><b>${esc(t)}</b>${s ? `<span>${esc(s)}</span>` : ""}</button>`).join("")}</div>`;
+    if (st.kind === "many") body += `<p class="small muted" id="cnt">${sel.length} of ${st.max} picked</p>`;
+  } else if (st.kind === "cur") {
+    const c = a.cur || {};
+    const seg = (g, opts) => `<div class="seg" data-g="${g}">${opts.map(([k, t]) => `<button data-k="${k}" aria-pressed="${(c[g] || "ok") === k}">${t}</button>`).join("")}</div>`;
+    const withGeo = BIKES.filter(b => b.sizes.some(s => s.stack && s.reach));
+    body = `<div class="inrow">
+        <label class="f">Pick it from the list<select id="curModel"><option value="">Not listed / older model</option>${withGeo.map(b => `<option value="${b.slug}" ${c.model === b.slug ? "selected" : ""}>${esc(b.name)}</option>`).join("")}</select></label>
+        <label class="f">Size<select id="curSize"><option value="">—</option></select></label></div>
+      <p class="small muted">The list holds current-generation geometry. For an older generation, type the frame stack and reach from its geometry chart.</p>
+      <div class="inrow">
+        <label class="f">Frame stack, mm<input type="number" id="curStack" inputmode="numeric" placeholder="e.g. 520" value="${c.stack ?? ""}"></label>
+        <label class="f">Frame reach, mm<input type="number" id="curReach" inputmode="numeric" placeholder="e.g. 415" value="${c.reach ?? ""}"></label></div>
+      <div class="grp"><span>Reach to the pads feels</span>${seg("feelReach", [["short", "Cramped"], ["ok", "About right"], ["long", "Stretched"]])}</div>
+      <div class="grp"><span>The front end feels</span>${seg("feelFront", [["low", "Too low"], ["ok", "About right"], ["high", "Too high"]])}</div>
+      <div class="sub"><p class="small muted">If you know your pad position (bottom-bracket centre to the armrest pad), add it. It beats every estimate.</p>
+      <div class="inrow">
+        <label class="f">Pad stack (Pad Y), mm<input type="number" id="padY" inputmode="numeric" placeholder="e.g. 640" value="${c.padY ?? ""}"></label>
+        <label class="f">Pad reach (Pad X), mm<input type="number" id="padX" inputmode="numeric" placeholder="e.g. 430" value="${c.padX ?? ""}"></label>
+        <label class="f">Measured to<select id="padRef"><option value="back_of_pad">Back of the pad</option><option value="pad_center">Centre of the pad</option><option value="unspecified">Not sure</option></select></label></div></div>`;
+  }
+  if (st.kind === "helmet") {
+    const h = a.hel || {}, hc = h.head || 57;
+    const seg = (g, opts, def) => `<div class="seg" data-g="${g}">${opts.map(([k, t]) => `<button data-k="${k}" aria-pressed="${(h[g] || def) === k}">${t}</button>`).join("")}</div>`;
+    body = `<div class="grp"><span>Head circumference</span><div class="numrow"><output id="val">${hc}</output><span class="unit">cm</span></div>
+        <input type="range" id="rng-head" min="50" max="64" value="${hc}" aria-label="Head circumference, cm"></div>
+      <div class="grp"><span>In the aero position, your head</span>${seg("pos", [["still", "Stays still"], ["down", "Drops at times"], ["moves", "Moves a lot"]], "down")}</div>
+      <div class="grp"><span>Your races are usually</span>${seg("heat", [["cool", "Cool"], ["mixed", "Mixed"], ["hot", "Hot, 28°C+"]], "mixed")}</div>
+      <div class="grp"><span>Helmet budget</span>${seg("budget", [["300", "Up to " + money(300, a)], ["550", "Up to " + money(550, a)], ["any", "No limit"]], "any")}</div>
+      <label class="f" style="max-width:260px">Shoulder width in aero, cm (optional)<input type="number" id="shoulders" inputmode="decimal" placeholder="outer points, e.g. 38" value="${h.shoulders ?? ""}"></label>
+      <p class="small muted">Only POC sizes by shoulders: under 37 cm takes its Narrow shell.</p>`;
+  }
+  const canNext = st.kind === "one" ? !!a[st.id] : true;
+  const last = state.step === n - 1;
+  return `${legBar(n)}<section class="card stack"><div class="stack" style="gap:6px"><h2>${esc(st.title)}</h2><p class="muted small">${esc(st.hint)}</p></div>${body}
+    <div class="nav"><button class="btn-link" id="back">← Back</button>
+    <div style="display:flex;gap:10px">${st.optional ? `<button class="btn btn-ghost" id="skip">Skip</button>` : ""}
+    <button class="btn btn-primary" id="next" ${canNext ? "" : "disabled"}>${last ? "See my results" : "Next"}</button></div></div></section>`;
+}
+
+function bindQuestion(st) {
+  const a = state.a;
+  $("#back").onclick = () => go(-1);
+  $("#next").onclick = () => { if (st.kind === "cur") readCur(); if (st.kind === "num") readNum(st); if (st.kind === "helmet") readHelmet(); go(1); };
+  if (st.kind === "helmet") {
+    const r = $("#rng-head"); r.oninput = () => { $("#val").textContent = r.value; };
+    $$(".seg").forEach(g => $$("button", g).forEach(b => b.onclick = () => $$("button", g).forEach(x => x.setAttribute("aria-pressed", x === b))));
+  }
+  if ($("#skip")) $("#skip").onclick = () => { if (st.kind === "num") a[st.id] = null; if (st.kind === "cur") a.cur = {}; go(1); };
+  if (st.kind === "range") {
+    const r = $(`#rng-${st.id}`); a[st.id] = +r.value;
+    r.oninput = () => { a[st.id] = +r.value; $("#val").textContent = r.value; $("#ex").textContent = st.extra(+r.value); };
+  }
+  if (st.kind === "budget") {
+    const r = $("#rng-budget"), c = cur(a); a.budget = +r.value;
+    r.oninput = () => { a.budget = +r.value; $("#val").textContent = a.budget >= c.max ? "No limit" : money(a.budget, a); };
+    $("#tg-frames").onchange = e => { a.frames = e.target.checked; };
+  }
+  if (st.kind === "one") $$(".opt").forEach(b => b.onclick = () => {
+    a[st.id] = b.dataset.k; $$(".opt").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#next").disabled = false; });
+  if (st.kind === "many") $$(".opt").forEach(b => b.onclick = () => {
+    const now = a[st.id] || [], k = b.dataset.k;
+    if (now.includes(k)) a[st.id] = now.filter(x => x !== k); else if (now.length < st.max) a[st.id] = [...now, k];
+    $$(".opt").forEach(x => x.setAttribute("aria-pressed", a[st.id].includes(x.dataset.k)));
+    $("#cnt").textContent = `${a[st.id].length} of ${st.max} picked`; });
+  if (st.kind === "cur") {
+    const c = a.cur || {}, mSel = $("#curModel"), sSel = $("#curSize");
+    const fillSizes = () => {
+      const b = BIKES.find(x => x.slug === mSel.value);
+      sSel.innerHTML = `<option value="">—</option>` + (b ? b.sizes.filter(s => s.stack && s.reach).map(s => `<option value="${esc(s.size)}">${esc(s.size)}</option>`).join("") : "");
+    };
+    fillSizes(); if (c.size) sSel.value = c.size;
+    mSel.onchange = fillSizes;
+    sSel.onchange = () => { const b = BIKES.find(x => x.slug === mSel.value), s = b && b.sizes.find(x => x.size === sSel.value);
+      if (s) { $("#curStack").value = s.stack; $("#curReach").value = s.reach; } };
+    if (c.padRef) $("#padRef").value = c.padRef;
+    $$(".seg").forEach(g => $$("button", g).forEach(b => b.onclick = () => $$("button", g).forEach(x => x.setAttribute("aria-pressed", x === b))));
+  }
+}
+function readNum(st) {
+  const v = +$(`#num-${st.id}`).value, H = state.a.height;
+  state.a[st.id] = (v >= st.min && v <= st.max && v / H > .40 && v / H < .53) ? v : null;
+}
+function readHelmet() {
+  const seg = g => ($(`.seg[data-g="${g}"] button[aria-pressed="true"]`) || {}).dataset?.k, sh = +$("#shoulders").value;
+  state.a.hel = { head: +$("#rng-head").value, pos: seg("pos") || "down", heat: seg("heat") || "mixed", budget: seg("budget") || "any",
+    shoulders: sh >= 28 && sh <= 55 ? sh : null };
+}
+function readCur() {
+  const n = id => +$(id).value || null, seg = g => ($(`.seg[data-g="${g}"] button[aria-pressed="true"]`) || {}).dataset?.k || "ok";
+  const st = n("#curStack"), re = n("#curReach"), y = n("#padY"), x = n("#padX");
+  state.a.cur = { model: $("#curModel").value, size: $("#curSize").value,
+    stack: st > 420 && st < 660 ? st : null, reach: re > 330 && re < 530 ? re : null,
+    padY: y > 400 && y < 900 ? y : null, padX: x > 200 && x < 700 ? x : null, padRef: $("#padRef").value,
+    feelReach: seg("feelReach"), feelFront: seg("feelFront") };
+}
+
+/* ---------- The rider ---------- */
+function profile(a) {
+  const ratio = a.inseam ? a.inseam / a.height : null;
+  // cycling inseam runs about 47% of height; a point and a half either way is long or short
+  const legs = ratio == null ? "unknown" : ratio >= .485 ? "long" : ratio <= .455 ? "short" : "avg";
+  const novice = a.exp !== "have", c = a.cur || {};
+  let front = "mid", reach = legs === "short" ? "long" : legs === "long" ? "short" : "mid";
+  if (a.flex === "knees") front = "high"; else if (novice && a.flex === "shins") front = "high"; else if (!novice && a.flex === "floor") front = "low";
+  if (!novice) {
+    if (c.feelFront === "low") front = "high"; if (c.feelFront === "high") front = "low";
+    if (c.feelReach === "short") reach = "long"; if (c.feelReach === "long") reach = "short";
+  }
+  return { ratio, legs, front, reach, novice };
+}
+function userPad(a) {
+  const c = a.cur || {}; if (a.exp !== "have" || !c.padY || !c.padX) return null;
+  const dx = c.feelReach === "short" ? 15 : c.feelReach === "long" ? -15 : 0, dy = c.feelFront === "low" ? 15 : c.feelFront === "high" ? -15 : 0;
+  return { x: c.padX + dx, y: c.padY + dy, ref: c.padRef || "unspecified", moved: !!(dx || dy) };
+}
+function curTarget(a) {
+  const c = a.cur || {}; if (a.exp !== "have" || !c.stack || !c.reach) return null;
+  return { raw: c, stack: c.stack + (c.feelFront === "low" ? 15 : c.feelFront === "high" ? -15 : 0), reach: c.reach + (c.feelReach === "short" ? 15 : c.feelReach === "long" ? -15 : 0) };
+}
+
+/* ---------- Geometry against the rider ---------- */
+function geo(sz, H, P) {
+  const out = { score: 0, basis: null, d: {} }, n = (P.front !== "mid") + (P.reach !== "mid");
+  if (sz.padY && sz.padXn) {
+    const conf = sz.ref === "unspecified" ? .5 : 1;
+    const d = out.d = { dYmax: sz.padY[1] - lin(T.pad.ymax, H), dYmin: sz.padY[0] - lin(T.pad.ymin, H), dXmax: sz.padXn[1] - lin(T.pad.xmax, H), dXmin: sz.padXn[0] - lin(T.pad.xmin, H) };
+    out.basis = "pad";
+    if (P.front === "high") out.score += clamp(d.dYmax / 40);
+    if (P.front === "low") out.score += clamp(-d.dYmin / 40);
+    if (P.reach === "long") out.score += conf * clamp(d.dXmax / 50);
+    if (P.reach === "short") out.score += conf * clamp(-d.dXmin / 50);
+  } else if (sz.stack && sz.reach && !sz.est) {
+    const d = out.d = { dS: sz.stack - lin(T.frame.stack, H), dR: sz.reach - lin(T.frame.reach, H) };
+    out.basis = "frame";
+    if (P.front === "high") out.score += clamp(d.dS / 30);
+    if (P.front === "low") out.score += clamp(-d.dS / 30);
+    if (P.reach === "long") out.score += clamp(d.dR / 20);
+    if (P.reach === "short") out.score += clamp(-d.dR / 20);
+  }
+  if (n) out.score /= n;
+  return out;
+}
+function padCheck(sz, pad) {
+  if (!pad || !sz.padY || !sz.padX) return null;
+  let y = pad.y, x = pad.x, tol = 10;
+  const same = pad.ref === sz.ref && pad.ref !== "unspecified";
+  if (!same) {
+    if (pad.ref === "pad_center" && sz.ref === "back_of_pad") x -= 45;
+    if (pad.ref === "back_of_pad" && sz.ref === "pad_center") x += 45;
+    tol = (pad.ref === "unspecified" || sz.ref === "unspecified") ? 40 : 20;
+  }
+  const near = y >= sz.padY[0] - tol && y <= sz.padY[1] + tol && x >= sz.padX[0] - tol && x <= sz.padX[1] + tol;
+  const core = y >= sz.padY[0] && y <= sz.padY[1] && x >= sz.padX[0] && x <= sz.padX[1];
+  return core && same ? "inside" : near ? "edge" : "outside";
+}
+function pickSize(b, a, P) {
+  const H = a.height, lo = s => s.h[0] ?? -Infinity, hi = s => s.h[1] ?? Infinity;
+  const pad = userPad(a), tgt = curTarget(a), cand = [];
+  for (const s of b.sizes) {
+    if (s.h[0] == null && s.h[1] == null) continue;
+    const d = H < lo(s) ? lo(s) - H : H > hi(s) ? H - hi(s) : 0;
+    if (d > 3) continue;
+    const g = geo(s, H, P), pc = padCheck(s, pad), needs = P.front !== "mid" || P.reach !== "mid";
+    // Evidence, strongest first: the rider's own pads against the published range (1.5), the pad range against
+    // their build (1), frame numbers (0.5: a frame number says little once the cockpit differs). A bike that
+    // publishes nothing to check is not neutral: it scores slightly below it.
+    let num = 0, parts = 0, cd = null;
+    if (pc) { num += 1.5 * (pc === "inside" ? 1 : pc === "edge" ? .3 : -1); parts += 1.5; }
+    if (needs) { const w = g.basis === "pad" ? 1 : .5; num += w * (g.basis ? g.score : -.3); parts += w; }
+    if (tgt && s.stack && s.reach) {
+      cd = { ds: s.stack - tgt.raw.stack, dr: s.reach - tgt.raw.reach };
+      num += .5 * (1 - clamp((Math.abs(s.reach - tgt.reach) + .5 * Math.abs(s.stack - tgt.stack)) / 20, 0, 2)); parts += .5;
+    }
+    const personal = parts ? clamp(num / parts) : 0;
+    cand.push({ s, d, g, pc, cd, personal, parts, t: personal + (d === 0 ? .15 : -.1 * d) });
+  }
+  if (!cand.length) return null;
+  // best personal fit first; when nothing separates them, the smaller frame (it can be raised, a big one can't shrink)
+  cand.sort((p, q) => Math.abs(q.t - p.t) > .05 ? q.t - p.t : (p.s.stack ?? lo(p.s)) - (q.s.stack ?? lo(q.s)));
+  return { m: cand[0], al: cand[1] || null, main: cand[0].s, alt: cand[1] ? cand[1].s : null, edge: cand[0].d > 0, est: cand[0].s.est };
+}
+
+/* ---------- Scoring ---------- */
+function offers(b, a) {
+  const c = cur(a), unlimited = a.cond === "used" || !a.budget || a.budget >= c.max;
+  const all = b.builds.map(x => ({ ...x, pr: priceIn(x, c.c) })).filter(x => x.pr);
+  const native = all.filter(x => !x.pr.approx), pool = native.length ? native : all;
+  const fits = pool.filter(x => (unlimited || x.pr.v <= a.budget * 1.03) && (!x.frameset || a.frames || a.cond === "used"));
+  const pref = a.groupset && a.groupset !== "any" ? a.groupset : null;
+  fits.sort((p, q) => (p.frameset - q.frameset) || ((q.fam === pref) - (p.fam === pref)) || p.pr.v - q.pr.v);
+  const complete = pool.filter(x => !x.frameset).sort((p, q) => p.pr.v - q.pr.v);
+  return { pool, fits, complete, cheapest: complete[0] || pool.slice().sort((p, q) => p.pr.v - q.pr.v)[0] || null, pref };
+}
+function dims(b, a, sz, of) {
+  const r = b.reviews || {}, R = k => clamp(2 * (r[k] || 0));
+  const prices = BIKES.map(x => x.price_from).filter(Boolean).sort((p, q) => p - q), med = prices[Math.floor(prices.length / 2)];
+  const p = b.price_from ?? b.frameset_from;
+  const d = {
+    personal: sz.m.personal,
+    hydration: .6 * (b.hyd - 1) + .4 * R("hydration_storage"),
+    travel: .6 * (b.travel - 1) + .4 * R("travel_packing"),
+    cockpit: .7 * (b.cockpit - 1) + .3 * R("cockpit_usability"),
+    maint: .6 * (b.maint - 1) + .4 * R("maintenance"),
+    reliability: clamp(.6 * R("reliability_quality") + .4 * R("brand_support")),
+    comfort: R("comfort"), handling: R("handling"), fit: R("fit_adjustability"),
+    value: p ? clamp(.7 * clamp((med - p) / med * 2) + .3 * R("value")) : -.2,
+    channel: 0, maturity: 0, groupset: 0,
+  };
+  if (a.buy === "dealer") d.channel = b.channel === "dealer" ? 1 : b.channel === "both" ? .5 : -1;
+  if (a.buy === "direct") d.channel = b.channel === "direct" ? 1 : b.channel === "both" ? .5 : -1;
+  if (a.maturity === "proven") d.maturity = clamp((b.launched <= 2023 ? .5 : -.5) + (b.n_current >= 15 ? .5 : b.n_current < 8 ? -.5 : 0));
+  if (a.maturity === "newest") d.maturity = b.launched >= 2024 ? 1 : b.launched >= 2022 ? 0 : -1;
+  if (of.pref) { const c = of.fits.filter(x => !x.frameset); d.groupset = c.some(x => x.fam === of.pref) ? 1 : c.some(x => x.fam) ? -1 : 0; }
+  return d;
+}
+function weights(a, sz) {
+  // how the bike's fit range meets this body outweighs any single convenience
+  const w = { personal: sz.m.parts ? 4.5 : 0, hydration: .5, travel: .5, cockpit: .3, maint: .4, reliability: .6, comfort: .5, handling: .5, fit: .6, value: .5,
+    channel: a.buy && a.buy !== "any" ? 1.3 : 0, maturity: a.maturity && a.maturity !== "any" ? 1.3 : 0, groupset: a.groupset && a.groupset !== "any" && a.cond !== "used" ? .8 : 0 };
+  if (a.distance === "full") w.hydration += 2; else if (a.distance === "half") w.hydration += 1; else if (a.distance === "tt") w.hydration = .1;
+  w.travel = { often: 2.2, some: 1, never: .15 }[a.travel] ?? .5;
+  if (a.wrench === "me") w.maint += 1.5;
+  if (a.bars === "yes") w.cockpit += 2.2;
+  for (const k of a.prio || []) if (w[k] != null) w[k] += 2;
+  return w;
+}
+function rank(a) {
+  const P = profile(a), out = [], excluded = [];
+  for (const b of BIKES) {
+    const sz = pickSize(b, a, P);
+    if (!sz) { excluded.push([b, `no size listed for ${a.height} cm`]); continue; }
+    if (a.uci === "yes" && !b.uci_ok) { excluded.push([b, "no UCI-legal version"]); continue; }
+    if (b.max_kg && a.weight > b.max_kg) { excluded.push([b, `rider limit ${b.max_kg} kg`]); continue; }
+    const of = offers(b, a), unknownPrice = !of.pool.length;
+    if (!of.fits.length && !unknownPrice) {
+      const ch = of.complete[0];
+      excluded.push([b, ch ? `from ${ch.pr.approx ? "≈" : ""}${money(ch.pr.v, a)}` : "sold as a frameset only"]); continue;
+    }
+    const d = dims(b, a, sz, of), w = weights(a, sz);
+    let num = 0, den = 0; for (const k in w) { num += w[k] * d[k]; den += w[k]; }
+    let s = num / den;
+    if (unknownPrice) s -= .1;
+    if (b.limited) s -= .05;
+    if (b.not_yet && a.maturity !== "newest") s -= .05;
+    out.push({ b, sz, s, d, w, of, unknownPrice });
+  }
+  out.sort((p, q) => q.s - p.s);
+  return { list: out, excluded, P };
+}
+
+/* ---------- Words ---------- */
+const DIM = {
+  personal: ["Its fit range suits your build", "fit range against your build", "fit to your body"],
+  hydration: ["Water and food storage built in", "little built-in storage for long races", "storage"],
+  travel: ["Easy to pack for flights", "slow to pack", "travel"],
+  cockpit: ["Takes aftermarket aerobars", "locked to the brand's cockpit", "cockpit freedom"],
+  maint: ["Easy to work on at home", "fiddly to work on at home", "home servicing"],
+  reliability: ["Owners rate reliability and support well", "mixed reliability or support reports", "reliability and support"],
+  comfort: ["Owners call it comfortable", "comfort complaints", "comfort"],
+  handling: ["Owners praise its stability", "handling complaints", "handling"],
+  fit: ["Owners praise its adjustment range", "owners find its adjustment limited", "owner-rated adjustment"],
+  value: ["Good price against the field", "expensive against the field", "price"],
+  channel: ["Sold the way you want to buy", "not sold the way you want to buy", "how you buy it"],
+  maturity: ["Matches your proven-or-newest choice", "against your proven-or-newest choice", "track record"],
+  groupset: ["Has a build with your groupset in budget", "no build with your groupset in budget", "your groupset"],
+};
+const typical = (v, up, dn, H) => Math.abs(v) < 8 ? `about typical for ${H} cm` : `${Math.round(Math.abs(v))} mm ${v > 0 ? up : dn} than typical at ${H} cm`;
+// does a deviation from typical help this rider? want = +1 when more is better for them, -1 when less is
+const verdict = (v, want) => Math.abs(v) < 8 ? "" : v * want > 0 ? ", which suits you" : ", which works against you";
+function sizeWhy(r, a, P) {
+  const m = r.sz.m, s = m.s, H = a.height, parts = [], pad = userPad(a), needs = P.front !== "mid" || P.reach !== "mid";
+  if (m.pc) parts.push(`Your ${pad.moved ? "target " : ""}pad position is ${m.pc === "inside" ? "inside" : m.pc === "edge" ? "near the edge of" : "outside"} size ${s.size}'s published range.`);
+  if (m.g.basis === "pad" && needs) {
+    const d = m.g.d;
+    if (P.front === "high") parts.push(`Its pads go up to ${Math.round(s.padY[1])} mm: ${typical(d.dYmax, "higher", "lower", H)}${verdict(d.dYmax, 1)}.`);
+    if (P.front === "low") parts.push(`Its pads go down to ${Math.round(s.padY[0])} mm: ${typical(d.dYmin, "higher", "lower", H)}${verdict(d.dYmin, -1)}.`);
+    if (P.reach === "long") parts.push(`Its longest pad position is ${typical(d.dXmax, "longer", "shorter", H)}${verdict(d.dXmax, 1)}.`);
+    if (P.reach === "short") parts.push(`Its shortest pad position is ${typical(d.dXmin, "longer", "shorter", H)}${verdict(d.dXmin, -1)}.`);
+    if (s.ref === "unspecified" && P.reach !== "mid") parts.push("The brand doesn't say where on the pad it measures, so the reach figure is loose.");
+  } else if (m.g.basis === "frame" && needs) {
+    const dS = m.g.d.dS, dR = m.g.d.dR, flat = Math.abs(dS) < 8 && Math.abs(dR) < 8;
+    parts.push(`No pad range is published, so this rests on frame numbers, which say less. ` + (flat ? `Size ${s.size} is typical for ${H} cm in both stack and reach.`
+      : `Size ${s.size} is ${typical(dS, "taller", "lower", H)} in stack and ${typical(dR, "longer", "shorter", H)} in reach.`));
+  } else if (needs && !m.g.basis) parts.push("This brand publishes neither a pad range nor a height chart, so we can't check the bike against your build. It is ranked slightly lower for that.");
+  if (m.cd) parts.push(`Against your current frame, size ${s.size} is ${sg(m.cd.dr)} mm in reach and ${sg(m.cd.ds)} mm in stack (frame only; the cockpits differ).`);
+  if (!parts.length) parts.push(r.sz.alt ? `By the brand's height chart you fall between ${s.size} and ${r.sz.alt.size}. The smaller is first: a small frame can be raised with spacers, a big one can't be made smaller.` : `Size ${s.size} by the brand's height chart.`);
+  else if (r.sz.alt) parts.push(`${r.sz.alt.size} is the other size your height allows.`);
+  return parts.join(" ");
+}
+function fitBox(s, H, pad) {
+  if (!s.padY || !s.padXn) return "";
+  // zoom to the two boxes (and the rider's dot) with a margin, so a 20 mm difference is visible
+  const t = [lin(T.pad.xmin, H), lin(T.pad.xmax, H), lin(T.pad.ymin, H), lin(T.pad.ymax, H)];
+  const px = pad ? pad.x - (pad.ref === "pad_center" ? 45 : 0) : null;
+  const xs = [s.padXn[0], s.padXn[1], t[0], t[1]].concat(pad ? [px] : []), ys = [s.padY[0], s.padY[1], t[2], t[3]].concat(pad ? [pad.y] : []);
+  const x0 = Math.min(...xs) - 25, x1 = Math.max(...xs) + 25, y0 = Math.min(...ys) - 25, y1 = Math.max(...ys) + 25;
+  const X = v => 10 + (v - x0) / (x1 - x0) * 200, Y = v => 112 - (v - y0) / (y1 - y0) * 94;
+  const rect = (a0, a1, b0, b1, cls) => `<rect class="${cls}" x="${X(a0).toFixed(1)}" y="${Y(b1).toFixed(1)}" width="${(X(a1) - X(a0)).toFixed(1)}" height="${(Y(b0) - Y(b1)).toFixed(1)}" rx="2"/>`;
+  const dot = pad ? `<circle class="fb-you" cx="${X(px).toFixed(1)}" cy="${Y(pad.y).toFixed(1)}" r="4"/>` : "";
+  return `<figure class="fitbox"><svg viewBox="0 0 220 130" role="img" aria-label="Pad range of size ${esc(s.size)} against the typical range at ${H} cm">
+    ${rect(s.padXn[0], s.padXn[1], s.padY[0], s.padY[1], "fb-size")}${rect(t[0], t[1], t[2], t[3], "fb-typ")}${dot}
+    <text class="fb-txt" x="208" y="126" text-anchor="end">reach →</text><text class="fb-txt" x="6" y="12">stack ↑</text></svg>
+    <figcaption>Blue: size ${esc(s.size)} pad range. Dashed: typical at ${H} cm.${pad ? " Dot: your pads." : ""}</figcaption></figure>`;
+}
+function profileBlock(a, P) {
+  const chips = [`${a.height} cm`, `${a.weight} kg`];
+  if (P.legs === "long") chips.push(`Long legs for your height (inseam ${(P.ratio * 100).toFixed(1)}%)`);
+  else if (P.legs === "short") chips.push(`Long body for your height (inseam ${(P.ratio * 100).toFixed(1)}%)`);
+  else if (P.legs === "avg") chips.push(`Average proportions (inseam ${(P.ratio * 100).toFixed(1)}%)`);
+  chips.push({ floor: "Flexible", shins: "Average flexibility", knees: "Tight hamstrings" }[a.flex] || "");
+  chips.push({ first: "First tri bike", road: "Coming from clip-ons", have: "Rides a tri bike now" }[a.exp] || "");
+  const need = [];
+  if (P.front === "high") need.push("a front end that goes high"); if (P.front === "low") need.push("a front end that goes low");
+  if (P.reach === "long") need.push("a long reach range"); if (P.reach === "short") need.push("a short reach range");
+  const tgt = curTarget(a), pad = userPad(a);
+  let text = need.length ? `You need ${need.join(" and ")}. For each bike we put first the size whose pad range gives you that, and we rank lower the bikes that can't.`
+    : "Nothing in your answers pushes the fit high, low, long or short, so sizes follow the brand height charts, smaller size first.";
+  if (pad) text += " Your pad position is checked against every size's published range.";
+  else if (tgt) text += ` Each size is also compared with your current frame (stack ${tgt.raw.stack}, reach ${tgt.raw.reach}).`;
+  if (P.legs === "unknown") text += " Add your inseam to sharpen the size pick.";
+  return `<div class="profile"><span class="eyebrow">How we read you</span><div class="chips">${chips.filter(Boolean).map(c => `<span class="chip">${esc(c)}</span>`).join("")}${need.map(n => `<span class="chip key">Needs ${esc(n)}</span>`).join("")}</div><p class="small">${esc(text)}</p></div>`;
+}
+function whatIf(a, base) {
+  const top = new Set(base.list.slice(0, 3).map(r => r.b.slug)), lines = [], c = cur(a);
+  const entrant = over => { const n = rank({ ...a, ...over }).list.slice(0, 3).find(r => !top.has(r.b.slug)); return n ? n.b.name : null; };
+  if (a.cond !== "used" && a.budget && a.budget < c.max) {
+    const more = Math.min(c.max, Math.round(a.budget * 1.2 / 500) * 500), n = entrant({ budget: more });
+    if (n) lines.push(`With ${money(more - a.budget, a)} more, the ${n} enters your top three.`);
+  }
+  if (a.cond !== "used" && !a.frames) { const n = entrant({ frames: true }); if (n) lines.push(`If you'd build up a frameset, the ${n} enters your top three.`); }
+  if (a.buy && a.buy !== "any") { const n = entrant({ buy: "any" }); if (n) lines.push(`Drop the ${a.buy === "dealer" ? "local-shop" : "buy-direct"} preference and the ${n} enters your top three.`); }
+  if (a.uci === "yes") { const n = entrant({ uci: "no" }); if (n) lines.push(`Without the UCI requirement, the ${n} enters your top three.`); }
+  if (a.bars === "yes") { const n = entrant({ bars: "no" }); if (n) lines.push(`If the stock cockpit is fine, the ${n} enters your top three.`); }
+  return lines.slice(0, 3);
+}
+function headToHead(r1, r2) {
+  const win = [], lose = [];
+  for (const k in r1.w) if (r1.w[k] >= 1) { const df = r1.d[k] - r2.d[k]; if (df > .35) win.push(DIM[k][2]); else if (df < -.35) lose.push(DIM[k][2]); }
+  if (!win.length && !lose.length) return "";
+  return `<b>${esc(r1.b.name)} against ${esc(r2.b.name)}.</b> ${win.length ? `The first is ahead on ${esc(win.join(", "))}.` : ""} ${lose.length ? `The second is ahead on ${esc(lose.join(", "))}.` : ""}`;
+}
+
+/* ---------- Helmets ---------- */
+// Only Cyclingnews' 2025 mannequin test is independent (no 2026 model in it), and EZ Gains (Aug 2026) found the order changes from
+// rider to rider, so helmets are matched on fit, head movement, heat, rules and price, never on watts.
+function helmetSize(h, hel) {
+  const fit = h.sizes.filter(s => hel.head >= s.cm[0] && hel.head <= s.cm[1]);
+  if (!fit.length) return null;
+  if (h.sizing === "shoulders") {
+    if (hel.shoulders) return { label: hel.shoulders < 37 ? "Narrow shell" : "Regular shell", note: `by your ${hel.shoulders} cm shoulders` };
+    return { label: "Narrow or Regular shell", note: "measure your shoulders in aero: under 37 cm takes Narrow" };
+  }
+  return { label: fit.map(s => s.size).join(" or "), note: fit.length > 1 ? `${hel.head} cm sits in both: try them on` : `${fit[0].cm[0]}-${fit[0].cm[1]} cm` };
+}
+function rankHelmets(a) {
+  const hel = a.hel || {}, H = DATA.helmets || [], out = [], excluded = [];
+  // budget and prices in the rider's own currency
+  const usd = h => (priceIn({ p: h.price }, cur(a).c) || {}).v, cap = hel.budget === "any" ? Infinity : +hel.budget;
+  const wPos = { still: .3, down: 1.5, moves: 2.5 }[hel.pos] ?? 1.5, wHeat = { cool: .2, mixed: .8, hot: 2.2 }[hel.heat] ?? .8;
+  for (const h of H) {
+    const sz = helmetSize(h, hel);
+    if (!sz) { excluded.push([h, `no size for a ${hel.head} cm head`]); continue; }
+    if (usd(h) > cap * 1.05) { excluded.push([h, `about ${money(usd(h), a)}`]); continue; }
+    const t = [];
+    let s = wPos * (h.forgiving - 1) + wHeat * (h.heat - 1);
+    if (a.distance !== "tt" && h.fidlock) { s += .5; t.push("Magnetic buckle for a quicker T1"); }
+    if (a.region === "US" && !h.certs.includes("CPSC")) { s -= 1.5; t.push("CPSC not listed: check your race rules"); }
+    if (a.uci === "yes" && h.kind === "tt") s += /legal/i.test(h.uci) ? 1 : -.5;
+    if (h.mips) s += .3;
+    const stars = +((h.vt || "").match(/^(\d) star/) || [])[1];
+    if (stars === 5) s += .2; else if (stars && stars <= 3) { s -= .8; t.push(`Virginia Tech rates it ${stars} stars: lower crash protection than most here`); }
+    if (h.limited) s -= .3;
+    if ((a.prio || []).includes("value") && usd(h)) s -= usd(h) / 600;
+    out.push({ h, sz, s, notes: t, usd: usd(h) });
+  }
+  out.sort((p, q) => q.s - p.s);
+  const tt = out.filter(r => r.h.kind === "tt"), road = out.filter(r => r.h.kind === "road");
+  let primary = "tt", why = "A TT helmet: on a tri bike in a held aero position it is the bigger gain.", alt = "FOR HOT OR HILLY DAYS";
+  if (a.uci === "yes" || a.distance === "tt") why = "A TT helmet: against the clock you hold the position and the race is short enough to tolerate the heat.";
+  else if (hel.heat === "hot" && (a.distance === "full" || a.distance === "half")) { primary = "road"; alt = "FOR COOLER RACES"; why = "An aero road helmet: in hot long races a vented helmet keeps you cooler, and a hot head can cost more power than a TT helmet saves."; }
+  else if (hel.pos === "moves") { primary = "road"; alt = "IF YOU LEARN TO HOLD YOUR HEAD STILL"; why = "An aero road helmet: a TT helmet's tail only helps while your head stays still, and an aero road helmet loses less when it moves."; }
+  const lists = { tt, road };
+  if (!lists[primary].length && lists[primary === "tt" ? "road" : "tt"].length) {
+    primary = primary === "tt" ? "road" : "tt";
+    why = primary === "road" ? "No TT helmet fits your head size and budget, so here is the best aero road helmet." : "No aero road helmet fits your head size and budget, so here is the best TT helmet.";
+  }
+  return { tt, road, primary, why, alt, excluded };
+}
+function helmetCard(r, label, a) {
+  const h = r.h, c = cur(a), pr = priceIn({ p: h.price }, c.c);
+  const pills = [h.independent === "slower" ? `<span class="pill warn">Independent test: slower for every rider</span>`
+    : `<span class="pill ${h.independent ? "good" : "warn"}">${h.independent ? "Independent test" : "Brand aero claim only"}</span>`];
+  if (h.limited) pills.push(`<span class="pill warn">${esc(h.released)}</span>`);
+  r.notes.filter(t => /CPSC/.test(t)).forEach(t => pills.push(`<span class="pill bad">${esc(t)}</span>`));
+  return `<article class="tag"><div class="tag-head"><div><div class="rack">${esc(label)}</div><h3>${esc(h.name)}</h3><div class="muted small">${h.kind === "tt" ? "TT / triathlon helmet" : "Aero road helmet"} · ${esc(h.released)}</div></div></div>
+    <dl class="facts"><div><dt>Your size</dt><dd>${esc(r.sz.label)}</dd></div><div><dt>Price</dt><dd>${pr ? (pr.approx ? "≈" : "") + money(pr.v, a) : "not published"}</dd></div>
+      <div><dt>Weight</dt><dd style="font-family:var(--f-body);font-size:14px">${esc(h.weight)}</dd></div></dl>
+    <div class="pills">${pills.join("")}</div>
+    <p class="small muted">${esc(r.sz.note)}. Certified: ${h.certs.length ? esc(h.certs.join(", ")) : "not stated"}${h.vt ? ` · Virginia Tech ${esc(h.vt)}` : ""}${h.kind === "tt" ? ` · ${esc(h.uci)}` : ""}.</p>
+    <div class="cols"><div><b class="small">Why it suits you</b><ul>${h.pros.slice(0, 2).map(t => `<li>${esc(t)}</li>`).join("")}${r.notes.filter(t => !/CPSC/.test(t)).map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
+      <div><b class="small">Watch for</b><ul>${h.cons.slice(0, 2).map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></div>
+    <p class="small muted">Aero: ${esc(h.aero)}.</p></article>`;
+}
+function helmetBlock(a) {
+  if (a.wantHelmet !== "yes" || !a.hel) return "";
+  const R = rankHelmets(a), first = R[R.primary][0], other = R[R.primary === "tt" ? "road" : "tt"][0];
+  if (!first && !other) return `<div class="note"><b>No helmet fits.</b> None of the ${(DATA.helmets || []).length} helmets lists a size for a ${a.hel.head} cm head within your budget.</div>`;
+  return `<div class="stack" style="gap:10px"><span class="eyebrow">Your race helmet</span><p class="small">${esc(R.why)}</p>
+    ${first ? helmetCard(first, "RACE PICK", a) : ""}${other ? helmetCard(other, first ? R.alt : "BEST AVAILABLE", a) : ""}
+    <div class="note"><b>Why helmets aren't ranked by watts.</b> Two kinds of independent test exist. Cyclingnews' wind tunnel (2024 and 2025) uses one rider or mannequin at 40 km/h; there, sizes M and L of the same helmet differed by 1.15 W, about the gap between 1st and 4th place. AeroGain's velodrome uses real riders, each against their own other helmet, so its medians are not one ranking; AeroGain also sells the TimeShifter, its top helmet. In AeroGain's data a shoulder shrug moved about 5 W, more than swapping helmets. No 2026 model has been tested. Brands test at different speeds against their own older models. In EZ Gains' August 2026 tunnel session the same helmet was fast on one triathlete and slow on another. Which helmet is fastest depends on your head position and shoulders, so try it in your own aero position.</div>
+    ${R.excluded.length ? `<details class="excl"><summary>Helmets left out: ${R.excluded.length}</summary><ul>${R.excluded.map(([h, w]) => `<li>${esc(h.name)}: ${esc(w)}</li>`).join("")}</ul></details>` : ""}</div>`;
+}
+
+/* ---------- Results ---------- */
+const pct = s => Math.round(clamp(62 + 36 * s, 35, 97));
+function card(r, i, a, P) {
+  const b = r.b, m = r.sz.main, alt = r.sz.alt, of = r.of, used = a.cond === "used", pad = userPad(a);
+  const conf = b.n_current >= 20 ? ["good", "Many owner reports on this model"] : b.n_current >= 8 ? ["warn", "Some owner reports on this model"] : ["bad", "Few reports on this model"];
+  const pills = [`<span class="pill ${conf[0]}">${conf[1]} (${b.n_current})</span>`];
+  if (r.sz.est) pills.push(`<span class="pill warn">Size estimated: no height chart published</span>`);
+  if (r.sz.edge) pills.push(`<span class="pill warn">You are at the edge of this size's height band</span>`);
+  if (b.not_yet) pills.push(`<span class="pill warn">${esc(b.not_yet)}</span>`);
+  if (b.successor) pills.push(`<span class="pill warn">${esc(b.successor)}</span>`);
+  if (b.avail[a.region]) pills.push(`<span class="pill warn">${esc(b.avail[a.region])}</span>`);
+  if (r.sz.m.parts && r.d.personal >= .4) pills.unshift(`<span class="pill good">Fit range suits your build</span>`);
+  if (r.sz.m.parts && r.d.personal <= -.4) pills.unshift(`<span class="pill bad">Fit range works against your build</span>`);
+  const shown = used ? [] : of.fits.slice(0, 3), lead = shown[0] || of.cheapest;
+  const buildRow = x => `<div><b>${esc(x.name)}</b><span>${x.frameset ? "frameset" : [x.tier ? (x.fam === "sram" ? "SRAM " : "Shimano ") + x.tier : "", x.pm ? "power meter" : ""].filter(Boolean).join(" · ")}</span><span class="p">${x.pr.approx ? "≈" : ""}${money(x.pr.v, a)}</span></div>`;
+  const plus = Object.keys(r.w).filter(k => r.w[k] >= 1 && r.d[k] > (k === "personal" ? .4 : .2)).sort((p, q) => r.w[q] * r.d[q] - r.w[p] * r.d[p]).slice(0, 3).map(k => DIM[k][0]);
+  const minus = Object.keys(r.w).filter(k => r.w[k] >= 1 && r.d[k] < -.25).sort((p, q) => r.w[p] * r.d[p] - r.w[q] * r.d[q]).slice(0, 2).map(k => DIM[k][1]);
+  const chan = { direct: "Sold online, direct from the brand", dealer: "Sold through dealers", both: "Sold online and through dealers" }[b.channel];
+  return `<article class="tag ${i === 0 ? "top" : ""}">
+    <div class="tag-head"><div><div class="rack">RACK 0${i + 1}</div><h3>${esc(b.name)}</h3><div class="muted small">${esc(b.gen)} · ${chan}</div></div>
+    <div class="score">${pct(r.s)}%<small>match</small></div></div>
+    <dl class="facts">
+      <div><dt>Your size</dt><dd class="sizes"><span class="sz main">${esc(m.size)}</span>${alt ? `<span class="muted small">then</span><span class="sz">${esc(alt.size)}</span>` : ""}</dd></div>
+      <div><dt>${used ? "New, for reference" : lead && lead.frameset ? "Frameset" : "In your budget from"}</dt><dd>${lead ? (lead.pr.approx ? "≈" : "") + money(lead.pr.v, a) : "not published"}</dd></div>
+      <div><dt>UCI</dt><dd style="font-family:var(--f-body);font-size:14px">${esc(b.uci)}</dd></div>
+    </dl>
+    <div class="pills">${pills.join("")}</div>
+    <div class="fitrow"><div><b class="small">Why this size for you</b><p style="margin-top:6px">${esc(sizeWhy(r, a, P))}</p></div>${fitBox(m, a.height, pad)}</div>
+    ${shown.length ? `<div><b class="small">Builds in your budget</b><div class="builds" style="margin-top:6px">${shown.map(buildRow).join("")}</div></div>` : ""}
+    <div class="cols">
+      <div><b class="small">Fits your answers</b><ul>${(plus.length ? plus : b.pros.slice(0, 2)).map(t => `<li>${esc(t)}</li>`).join("")}${plus.length ? `<li>${esc(b.pros[0])}</li>` : ""}</ul></div>
+      <div><b class="small">Owners and reviewers warn</b><ul>${b.cons.slice(0, 2).map(t => `<li>${esc(t)}</li>`).join("")}${minus.map(t => `<li>Against your answers: ${esc(t)}</li>`).join("")}</ul></div>
+    </div>
+    ${a.cond !== "new" ? `<p class="small"><b>Buying used:</b> <span class="muted">${esc(b.used)}</span></p>` : ""}
+    ${b.fact ? `<p class="small muted">Race note: ${esc(b.fact)}. Sponsored pros ride what they're paid to ride, so treat it as trivia.</p>` : ""}
+  </article>`;
+}
+function results(a) {
+  const base = rank(a), { list, excluded, P } = base, top = list.slice(0, 3);
+  const aero = (a.prio || []).includes("aero"), c = cur(a);
+  const wi = top.length ? whatIf(a, base) : [], h2h = top.length > 1 ? headToHead(top[0], top[1]) : "";
+  const shareText = top.length ? `My tri bike match on Flapp: ${top[0].b.name}, size ${top[0].sz.main.size}. Find yours: getflapp.com` : "";
+  const sub = [{ short: "Sprint/Olympic", half: "70.3", full: "Full Ironman", tt: "Time trials" }[a.distance], a.cond === "used" ? "used" : (!a.budget || a.budget >= c.max) ? "open budget" : "up to " + money(a.budget, a)].filter(Boolean).join(" · ");
+  return `<div class="stack">
+    <div class="stack" style="gap:6px"><span class="eyebrow">Your three bikes</span><h1>${top.length ? esc(top[0].b.name) : "No bike fits all your answers"}</h1><p class="muted">${esc(sub)}</p></div>
+    ${profileBlock(a, P)}
+    ${top.map((r, i) => card(r, i, a, P)).join("")}
+    ${!top.length ? `<p class="muted">Try a wider budget, or allow framesets.</p>` : ""}
+    ${h2h ? `<div class="note">${h2h}</div>` : ""}
+    ${helmetBlock(a)}
+    ${wi.length ? `<div class="note"><b>What would change this.</b><ul class="plain">${wi.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
+    <div class="note"><b>Why aerodynamics isn't scored.</b> ${aero ? "You picked it, so here is the reason it carries no weight. " : ""}No independent wind-tunnel test has compared current-generation tri bikes since 2017. In the last one, six superbikes finished within about 10 W of each other at 48 km/h, and a change in rider position moved more than that. The frame matters less than how you sit on it.</div>
+    <div class="cta"><h3>We estimated your position. Flapp measures it.</h3><p>Everything above reads your build from height, inseam and a toe-touch. Fifteen seconds of side-on video in Flapp measures your knee, hip and trunk angles on the bike you ride now, which settles whether you need more or less stack and reach than today.</p>
+      <div><a class="btn btn-primary" href="https://getflapp.com/app" target="_blank" rel="noopener">Analyse my position</a></div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-ghost" id="share">Copy my result</button>
+      <button class="btn btn-ghost" id="redo">Change my answers</button>
+    </div>
+    <p class="small muted" id="shareOut" hidden>${esc(shareText)}</p>
+    ${list.length > 3 ? `<details class="excl"><summary>The other ${list.length - 3} bikes that fit, in order</summary><ul>${list.slice(3).map(r => `<li>${esc(r.b.name)} · ${esc(r.sz.main.size)} · ${pct(r.s)}%</li>`).join("")}</ul></details>` : ""}
+    ${excluded.length ? `<details class="excl"><summary>Left out: ${excluded.length} bikes, and why</summary><ul>${excluded.map(([b, why]) => `<li>${esc(b.name)}: ${esc(why)}</li>`).join("")}</ul></details>` : ""}
+  </div>`;
+}
+function bindResults() {
+  $("#redo").onclick = () => { state.step = 0; render(); window.scrollTo(0, 0); };
+  $("#share").onclick = () => {
+    const t = $("#shareOut").textContent, out = $("#shareOut");
+    try { navigator.clipboard.writeText(t).then(() => { $("#share").textContent = "Copied"; }, () => { out.hidden = false; }); } catch (e) { out.hidden = false; }
+  };
+}
+
+document.addEventListener("click", e => { if (e.target.id === "go") { state.step = 0; render(); } });
+render();
+</script>

@@ -1,0 +1,299 @@
+{
+  "slug": "factor-hanzo",
+  "family": "Factor Hanzo",
+  "brand_url": "https://factorbikes.com/bikes/hanzo",
+  "collected": "2026-11-11",
+  "generation": {
+    "launched": 2021,
+    "launch_note": "Public launch December 2021 (Slowtwitch forum launch thread opened 2021-12-03; Bikerumor launch piece republished with date 2022-01-04). Factor says the frame was developed with Israel Start-Up Nation and first raced in a team time trial at the Tour of Britain. Disc brake only. Still the only Hanzo road/TT generation in 2026; no successor announced as of 2026-11-11.",
+    "current_in_2026": true,
+    "previous_gen_note": "There is no earlier Hanzo. Factor's previous TT bike was the SLiCK (rim-brake TT/tri), which Factor now sells as its triathlon bike. A separate track bike, the HANZO Track, exists and is not covered here. Retailers list Hanzo model years 2022, 2023 and 2025 for the same frame.",
+    "sources": [
+      "https://forum.slowtwitch.com/t/factor-hanzo-tt-bike/811409?page=2",
+      "https://zenocycleparts.com/blogs/bikerumor/all-new-factor-hanzo-integrated-time-trial-bike-is-first-to-go-super-aero-within-new-uci-rules",
+      "https://factorbikes.com/news/factor-hanzo-fastest-in-the-world",
+      "https://bike-room.com/blogs/size-guides/factor-tt-bike-size-guide"
+    ]
+  },
+  "category": "tt_uci",
+  "category_note": "Factor positions the Hanzo as a purist UCI time trial bike that also suits very fast triathlon events; Factor's own triathlon bike is the SLiCK. There is one frame and one stock configuration (UCI-compliant). A 'tri setup' means the owner swaps extensions, adds aftermarket hydration/storage and, outside UCI events, moves the saddle forward.",
+  "uci_legal_versions": "Factor states the frame is 100% UCI compliant (factorbikes.com/bikes/hanzo). Launch coverage (Bikerumor, early 2022) noted the frame was not yet on the UCI approved list at that time, though Factor called it race-ready. The current UCI approved-frames list entry (frame code) was not checked. Stock UCI cockpit; UCI rules on saddle setback (tip 5 cm behind BB, morphological exemption for saddle OR extensions, not both) per Bike Room's guide.",
+  "uci_sources": [
+    "https://factorbikes.com/bikes/hanzo",
+    "https://zenocycleparts.com/blogs/bikerumor/all-new-factor-hanzo-integrated-time-trial-bike-is-first-to-go-super-aero-within-new-uci-rules",
+    "https://bike-room.com/blogs/size-guides/factor-tt-bike-size-guide"
+  ],
+
+  "sizes_note": "Geometry and pad windows are Factor's own table, embedded in the Hanzo product page data (read 2026-11-11) and identical on Sigma Sports' listing. Pad figures: Factor's footnote says pad measurements are taken from the center of the pad. Pad reach depends on pad stack: Factor gives reach min/max at min stack and at max stack; pad_x_range below is the overall min-max envelope, with the per-stack windows in pad_detail. The pad window covers Factor's own Mono-Riser Aerobar System with stock Black Inc extensions; aftermarket cockpits are not covered. Factor publishes no rider height chart; heights below are Bike Room's own estimate from stack/reach/seat tube, not manufacturer data. Seat tube angle is a single nominal 78 deg for all sizes; effective range with the 27 mm setback post is not published.",
+  "sizes": [
+    {
+      "size": "S",
+      "rider_height_range_cm": [164, 172],
+      "rider_height_note": "Bike Room estimate (not Factor). Bike Room inseam band 75-80 cm.",
+      "frame": {"stack": 501, "reach": 390, "head_tube_angle": 72.0, "seat_tube_angle_range": [78, 78], "wheelbase": 975, "trail": 64, "bb_drop": 72, "chainstay": 405},
+      "frame_extra": {"fork_rake": 45, "seat_tube_length": 491, "standover": null},
+      "pad_y_range": [554, 652],
+      "pad_x_range": [356, 585],
+      "pad_reference": "pad_center",
+      "pad_detail": "At min pad stack 554: pad reach 387-585. At max pad stack 652: pad reach 356-556.",
+      "saddle_height_range": null,
+      "source": "https://factorbikes.com/bikes/hanzo"
+    },
+    {
+      "size": "M",
+      "rider_height_range_cm": [172, 180],
+      "rider_height_note": "Bike Room estimate (not Factor). Bike Room inseam band 79-84 cm.",
+      "frame": {"stack": 516, "reach": 405, "head_tube_angle": 72.5, "seat_tube_angle_range": [78, 78], "wheelbase": 991, "trail": 60, "bb_drop": 72, "chainstay": 405},
+      "frame_extra": {"fork_rake": 45, "seat_tube_length": 510, "standover": null},
+      "pad_y_range": [572, 671],
+      "pad_x_range": [366, 596],
+      "pad_reference": "pad_center",
+      "pad_detail": "At min pad stack 572: pad reach 398-596. At max pad stack 671: pad reach 366-567.",
+      "saddle_height_range": null,
+      "source": "https://factorbikes.com/bikes/hanzo"
+    },
+    {
+      "size": "L",
+      "rider_height_range_cm": [180, 188],
+      "rider_height_note": "Bike Room estimate (not Factor). Bike Room inseam band 83-89 cm.",
+      "frame": {"stack": 541, "reach": 419, "head_tube_angle": 72.5, "seat_tube_angle_range": [78, 78], "wheelbase": 1012, "trail": 60, "bb_drop": 72, "chainstay": 405},
+      "frame_extra": {"fork_rake": 45, "seat_tube_length": 535, "standover": null},
+      "pad_y_range": [597, 695],
+      "pad_x_range": [381, 611],
+      "pad_reference": "pad_center",
+      "pad_detail": "At min pad stack 597: pad reach 412-611. At max pad stack 695: pad reach 381-582.",
+      "saddle_height_range": null,
+      "source": "https://factorbikes.com/bikes/hanzo"
+    },
+    {
+      "size": "XL",
+      "rider_height_range_cm": [188, 195],
+      "rider_height_note": "Bike Room estimate (not Factor); Bike Room also points riders 195 cm+ to XL. Inseam band 88-93 cm.",
+      "frame": {"stack": 566, "reach": 440, "head_tube_angle": 72.5, "seat_tube_angle_range": [78, 78], "wheelbase": 1041, "trail": 60, "bb_drop": 72, "chainstay": 405},
+      "frame_extra": {"fork_rake": 45, "seat_tube_length": 560, "standover": null},
+      "pad_y_range": [622, 719],
+      "pad_x_range": [402, 632],
+      "pad_reference": "pad_center",
+      "pad_detail": "At min pad stack 622: pad reach 433-632. At max pad stack 719: pad reach 402-604.",
+      "saddle_height_range": null,
+      "source": "https://factorbikes.com/bikes/hanzo"
+    }
+  ],
+  "sizes_sources": [
+    "https://factorbikes.com/bikes/hanzo",
+    "https://www.sigmasports.com/products/hanzo-force-axs-black-inc-zero-three-tt-triathlon-bike-16dms",
+    "https://bike-room.com/blogs/size-guides/factor-tt-bike-size-guide"
+  ],
+
+  "fit_system": {
+    "cockpit_type": "integrated_proprietary",
+    "cockpit_detail": "One-piece fork with external steerer ('mono-riser'), 1 inch upper and lower headset bearings retained by a tension rod; Factor Mono-Riser Aerobar System basebar slides over the fork mast; a Factor universal extension mount clamps on the mono-riser. Stock extensions: Factor/Black Inc TT extensions (flat section at the pad mount).",
+    "stack_adjust": "Continuous: the extension mount slides on the mono-riser. Factor's pad window is about 97-99 mm per size (e.g. M 572-671). Once the final pad stack is found, Factor's manual has the mechanic set the mount ~3 mm lower and cut the mono-riser (two hacksaw cuts) so the cap fits. The cut is one-way: after cutting, pad stack cannot be raised above that point without a new part. Before cutting, the Velo build notes a wide range of front-end height adjustment with the top cap removed.",
+    "reach_adjust": "Pad reach window about 198-230 mm per size at a given stack (Factor table, pad centre). Raising pads to the top of the stack range reduces minimum reach by about 31 mm (Factor table; noted by Bike Room). Extensions can be trimmed at either end (manual). Owner report: the stock extensions can be too short for long-reach riders because the published pad-reach figures assume pads on the flat section.",
+    "seatpost": "Factor HANZO Carbon Zero, 0 mm setback; 27 mm setback version also available. NACA 3:1 profile shared with SLiCK, holds a Di2 battery. Saddle rail clamps 7x7 and 7x9. Minimum insertion 80 mm. Effective seat angle range not published.",
+    "fit_calculator_url": null,
+    "fit_calculator_note": "No Pad X/Y solver. Factor's size guide (https://factorbikes.com/size-guide) is a measurement form answered by Factor staff with a personal recommendation; the pad window table on the product page is the only published fit data.",
+    "aftermarket_compat": "Partial. Factor says the Hanzo works with several brands' extensions and that it gave AeroCoach and WattShop CAD of the mast profile. Documented setups: WattShop Anemoi extensions on 5-25 deg angled risers with two-piece armrests (Velo record build, 2022); Vision TFE Pro extensions on a custom plate (Slowtwitch owner, 2023); Wove SpeedBar on Rudy von Berg's XL (Triathlete/Slowtwitch, 2025). A standard 1 1/8 in stem/basebar cannot be fitted: there is no conventional steerer. XLAB said its Torpedo Versa (for round 22.2-27 mm extensions) does not fit the stock flat extensions.",
+    "notes": "Fitters/owners point to (a) the irreversible mono-riser cut, (b) a complex build with hydraulic hose loops inside the basebar, (c) a pad window that only applies to Factor's own cockpit. Factor's launch advice, as reported in launch coverage, was to choose the smallest frame that fits because side area stays similar and added stack costs little; this was seen only in a search excerpt of Bikerumor and could not be re-read directly.",
+    "sources": [
+      "https://factorbikes.com/bikes/hanzo",
+      "https://assets.ctfassets.net/uyc32o2uod42/5MXDd144FQW6JxTjzY9K1M/4598d349b9079fa3c19d911cc7770dab/Factor_Hanzo___Assembly_Manual_v1.pdf",
+      "https://velo.outsideonline.com/2022/12/building-the-best-bike-for-breaking-records/",
+      "https://forum.slowtwitch.com/t/factor-tt-bikes/823952",
+      "https://forum.slowtwitch.com/t/factor-hanzo-tt-bike/811409?page=3",
+      "https://www.triathlete.com/gear/bike/rudy-von-bergs-2025-ironman-world-championship-factor-hanzo-bike-setup/",
+      "https://bike-room.com/blogs/size-guides/factor-tt-bike-size-guide",
+      "https://factorbikes.com/size-guide"
+    ]
+  },
+
+  "builds_note": "Factor sells direct (US, EU, AU, UK stores) and through dealers. All six US variants are 'BackOrder' with '5-7 days on most orders' (factorbikes.com, read 2026-11-11). One frame colour (Chrome), sizes S-XL. USD and EUR are Factor's own store prices. GBP is Sigma Sports (UK retailer) pricing, not a Factor list price. CAD could not be read: ca.factorbikes.com returned a Cloudflare DNS error. Crank lengths 165/170/172.5 mm are a buyer choice on the SRAM builds, not tied to size. No complete-bike weights are published.",
+  "builds": [
+    {
+      "name": "HANZO Premium Package (frameset package)",
+      "msrp_usd": 6899,
+      "msrp_other": {"EUR": 7499, "GBP": null, "CAD": null},
+      "kit_type": "frameset package",
+      "contents": "Frame, Factor Wide Stance fork, Factor Mono-Riser Aerobar System, HANZO seatpost (0 or 27 mm setback), CeramicSpeed PF4630 BB and CeramicSpeed SLT headset per Factor's spec list. Whether the extensions are included is not stated explicitly on the package page.",
+      "groupset": null,
+      "wheels": null,
+      "crank_length_by_size": null,
+      "claimed_weight_g": null,
+      "power_meter": false,
+      "source": "https://factorbikes.com/bike-builder/hanzo-premium-package"
+    },
+    {
+      "name": "HANZO Premium Package w/ Wheels",
+      "msrp_usd": 9799,
+      "msrp_other": {"EUR": 10599, "GBP": null, "CAD": null},
+      "kit_type": "frameset package + wheels",
+      "groupset": null,
+      "wheels": "Black Inc 48|58 (black or silver)",
+      "crank_length_by_size": null,
+      "claimed_weight_g": null,
+      "power_meter": false,
+      "source": "https://factorbikes.com/bike-builder/hanzo-premium-package-w-wheels"
+    },
+    {
+      "name": "HANZO SRAM Force w/ Power Meter - Black Inc 48|58",
+      "msrp_usd": 11499,
+      "msrp_other": {"EUR": 12599, "GBP": 10499, "GBP_note": "Sigma Sports retail", "CAD": null},
+      "groupset": "SRAM Force AXS E1, 2x12, 48/35, 10-33, 160 mm rotors, with power meter",
+      "wheels": "Black Inc 48|58",
+      "crank_length_by_size": "Buyer choice: 165, 170 or 172.5 mm (default 172.5)",
+      "claimed_weight_g": null,
+      "power_meter": true,
+      "source": "https://factorbikes.com/bike-builder/hanzo-sram-force-w-power-meter",
+      "other_sources": ["https://eu.factorbikes.com/bike-builder/hanzo-sram-force-w-power-meter", "https://www.sigmasports.com/bikes/factor/hanzo"]
+    },
+    {
+      "name": "HANZO SRAM Force w/ Power Meter - Black Inc Three (front) + Black Inc Zero disc (rear)",
+      "msrp_usd": 12899,
+      "msrp_other": {"EUR": 14399, "GBP": 11699, "GBP_note": "Sigma Sports retail", "CAD": null},
+      "groupset": "SRAM Force AXS E1, 2x12, 48/35, 10-33, with power meter",
+      "wheels": "Black Inc Three front, Black Inc Zero disc rear",
+      "crank_length_by_size": "Buyer choice: 165, 170 or 172.5 mm",
+      "claimed_weight_g": null,
+      "power_meter": true,
+      "source": "https://factorbikes.com/bike-builder/hanzo-sram-force-w-power-meter",
+      "other_sources": ["https://eu.factorbikes.com/bike-builder/hanzo-sram-force-w-power-meter", "https://www.sigmasports.com/products/hanzo-force-axs-black-inc-zero-three-tt-triathlon-bike-16dms"]
+    },
+    {
+      "name": "HANZO SRAM Red w/ Power Meter - Black Inc 48|58",
+      "msrp_usd": 13499,
+      "msrp_other": {"EUR": 14699, "GBP": 12299, "GBP_note": "Sigma Sports retail", "CAD": null},
+      "groupset": "SRAM Red eTap AXS, 2x12, 48/35, 10-33, with power meter",
+      "wheels": "Black Inc 48|58",
+      "crank_length_by_size": "Buyer choice: 165, 170 or 172.5 mm",
+      "claimed_weight_g": null,
+      "power_meter": true,
+      "source": "https://factorbikes.com/bike-builder/hanzo-sram-red-w-power-meter",
+      "other_sources": ["https://eu.factorbikes.com/bike-builder/hanzo-sram-red-w-power-meter", "https://www.sigmasports.com/bikes/factor/hanzo"]
+    },
+    {
+      "name": "HANZO SRAM Red w/ Power Meter - Black Inc Three (front) + Black Inc Zero disc (rear)",
+      "msrp_usd": 15099,
+      "msrp_other": {"EUR": 16499, "GBP": 13699, "GBP_note": "Sigma Sports retail", "CAD": null},
+      "groupset": "SRAM Red eTap AXS, 2x12, with power meter",
+      "wheels": "Black Inc Three front, Black Inc Zero disc rear",
+      "crank_length_by_size": "Buyer choice: 165, 170 or 172.5 mm",
+      "claimed_weight_g": null,
+      "power_meter": true,
+      "source": "https://factorbikes.com/bike-builder/hanzo-sram-red-w-power-meter",
+      "other_sources": ["https://eu.factorbikes.com/bike-builder/hanzo-sram-red-w-power-meter", "https://www.sigmasports.com/item/Factor/HANZO-Red-AXS-Black-Inc-Zero-Three-TT-Triathlon-Bike/16DMY"]
+    }
+  ],
+
+  "features": {
+    "integrated_hydration": "None integrated. Frame takes one bottle at a time, mounted low on the down tube or on the seat tube (assembly manual); the down tube is shaped around an aero bottle (Factor). Factor sells a bottles + Black Inc cages set (USD 119). Triathletes add between-the-arms or behind-saddle bottles (e.g. Rudy von Berg: Wove saddle with rear bottle mounts).",
+    "integrated_storage": "None. No top-tube bento bosses (vendor DarkSpeedWorks on Slowtwitch, 2024); strap-on bentos used instead (von Berg ran a Profile Design ATTK XL on the top tube in 2025). Di2 junction box hides in the down tube.",
+    "brakes": "disc (hydraulic, 160 mm front and rear rotors max)",
+    "max_tire_mm": 28,
+    "other_specs": "700c; 12x100 front / 12x142 rear thru-axles; max chainring 56T; electronic groupsets only; internal routing; PF BBCorrect (modified BBright) BB shell, CeramicSpeed PF4630 cups with Wheels Mfg 24 mm reducers.",
+    "travel_packing": "Hard. Owner report: the mast topper comes off for travel but the basebar still needs the hydraulic lines disconnected; manual routes hose loops inside the basebar and warns about kinking. No travel-specific design feature claimed.",
+    "frame_weight_claim_g": 1150,
+    "frame_weight_note": "Factor spec 'Weight 1150g'; size and paint not stated.",
+    "sources": [
+      "https://factorbikes.com/bikes/hanzo",
+      "https://assets.ctfassets.net/uyc32o2uod42/5MXDd144FQW6JxTjzY9K1M/4598d349b9079fa3c19d911cc7770dab/Factor_Hanzo___Assembly_Manual_v1.pdf",
+      "https://forum.slowtwitch.com/t/factor-hanzo-tt-bike/811409?page=3",
+      "https://forum.slowtwitch.com/t/hanzo-vs-p5/1292767",
+      "https://www.triathlete.com/gear/bike/rudy-von-bergs-2025-ironman-world-championship-factor-hanzo-bike-setup/"
+    ]
+  },
+
+  "manufacturer_claims": [
+    {"claim": "Projected (frontal) area 31% lower than the Factor SLiCK, which Factor says lowers drag at all speeds.", "conditions": "No speed, yaw, rider or test method stated. Projected area is not drag.", "source": "https://factorbikes.com/bikes/hanzo"},
+    {"claim": "Front-end frontal area cut by up to 60%, made possible by the UCI's minimum tube section dropping from 2.5 cm to 1 cm.", "conditions": "Stated as an upper bound ('as much as'); no test data.", "source": "https://factorbikes.com/bikes/hanzo"},
+    {"claim": "Among the fastest UCI-approved TT bikes in the world; faster than the SLiCK and than non-UCI TT/tri frames.", "conditions": "Wind-tunnel images shown, no results, speeds or yaw angles published. Slowtwitch forum users at launch criticised a single unlabeled comparison chart.", "source": "https://factorbikes.com/news/factor-hanzo-fastest-in-the-world"},
+    {"claim": "Front end tuned for full laminar attachment at low yaw; shaping tuned for low and high yaw; development targeted 4 km prologues to 45 km TTs.", "conditions": "CFD + wind tunnel, hundreds of hours; no figures (Factor news post dated 2025-08-13).", "source": "https://factorbikes.com/news/factor-hanzo-fastest-in-the-world"},
+    {"claim": "Factor told Cycling Weekly that its Factor One road bike with a TT cockpit tested within a few watts of the Hanzo.", "conditions": "Reported Factor statement; no data or conditions.", "source": "https://www.cyclingweekly.com/products/its-like-a-stripped-out-track-car-with-all-driver-aids-turned-off-1-300km-and-counting-on-the-factor-one-aero-road-bike"}
+  ],
+
+  "independent_aero_tests": [],
+
+  "reviews": [
+    {
+      "outlet": "Velo (Outside)",
+      "date": "2022-12-05",
+      "url": "https://velo.outsideonline.com/2022/12/building-the-best-bike-for-breaking-records/",
+      "type": "first-person build/ride piece for record attempts, not a scored review",
+      "verdict": "Writer picked the Hanzo for adjustability across record attempts and found it handled better than expected for a pure TT bike.",
+      "pros": ["Wide front-end height adjustment with the mono-riser cap off", "Handling better than expected for a pure TT bike", "Accepts aftermarket extensions/risers (WattShop Anemoi on angled risers)"],
+      "cons": ["Would prefer the down tube to sit closer to the front wheel"]
+    },
+    {
+      "outlet": "Bikerumor",
+      "date": "2022-01",
+      "url": "https://bikerumor.com/all-new-factor-hanzo-integrated-time-trial-bike-is-first-to-go-super-aero-within-new-uci-rules",
+      "type": "launch first look, no ride test",
+      "verdict": "Launch coverage of the first TT frame built to the 2021 UCI rule changes; noted UCI approval was still pending at publication though Factor called it race-ready. Direct fetch blocked (HTTP 403); points taken from a mirror and search excerpts.",
+      "pros": ["Exploits relaxed UCI tube rules (1 cm sections)", "0 mm and 27 mm setback seatposts"],
+      "cons": ["UCI approval pending at launch", "Factor itself framed it as a TT bike, not a triathlon bike"]
+    },
+    {
+      "outlet": "Cyclingnews",
+      "date": "2022-07",
+      "url": "https://cyclingnews.com/features/gallery-israel-premier-tech-factor-hanzo",
+      "type": "pro bike gallery, not a review",
+      "verdict": "Gallery of Israel-Premier Tech's Hanzo at the 2022 Tour de France; body text could not be retrieved.",
+      "pros": [],
+      "cons": []
+    }
+  ],
+  "reviews_note": "No independent scored ride review of the Hanzo was found at BikeRadar, Cycling Weekly, road.cc, Escape Collective, Triathlete, 220 Triathlon, Slowtwitch (editorial) or DC Rainmaker as of 2026-11-11. Coverage is launch news, pro-bike galleries and athlete bike checks.",
+  "review_consensus": {
+    "pros": [],
+    "cons": [],
+    "note": "Not enough independent reviews to state a consensus (rule: at least two outlets). The one point that shows up in both Bikerumor launch coverage and Slowtwitch owner posts is that the Hanzo is a TT-first bike and lacks triathlon storage/hydration, but only one of those is an editorial outlet."
+  },
+  "owner_feedback": [
+    {"source": "https://forum.slowtwitch.com/t/factor-tt-bikes/823952", "date": "2023-05-24", "point": "Owner (ap_az): rides well and feels stable at speed, not harsh. Stock extensions look adjustable but run short for long-reach riders because the pad-reach numbers assume pads on the flat section; switched to Vision TFE Pro on a custom plate. Better for pure TT than for triathletes wanting storage.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/hanzo-vs-p5/1292767", "date": "2025-09-16", "point": "Owner (IKnowEverything, ex P5 Disc owner): build is very complicated, especially cable routing and the through-bolt headset; a wrong headset adjustment can mean recabling, so the factory manual is needed. Mast topper comes off for travel but the bar still needs hydraulic lines disconnected. Di2 junction well placed. Would pick the P5 if buying again.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/hanzo-vs-p5/1292767", "date": "2025-09-18", "point": "Former owner (BenjiChr): heel-in pedalling rubbed the wide seatstays; sold the bike because of it.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/hanzo-vs-p5/1292767", "date": "2025-09-17", "point": "Non-owner (grumpier.mike): bar height cannot be changed quickly once the riser is cut, and stack changes also move reach.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/factor-hanzo-tt-bike/811409?page=3", "date": "2024-04-10", "point": "Owner preparing for an Ironman (Par_Ja) needed hydration and a bento; no top-tube bosses; XLAB said the stock flat extensions don't fit its Torpedo Versa; owner built a DIY bridge from Versa base plates.", "kind": "anecdote"}
+  ],
+
+  "pro_usage_context": {
+    "note": "Context only, not evidence of quality.",
+    "items": [
+      "Factor was technical partner of Israel-Premier Tech from 2020; Chris Froome and Alex Dowsett consulted on the Hanzo; the team raced it from 2021-2022 onward. For 2026 the team rebranded as NSN Cycling and switched to Scott, so Factor has no men's WorldTour team in 2026 (Cyclingnews / Cycling Weekly, late 2025).",
+      "Triathlon: Rudy von Berg (Factor athlete since mid-2024) raced an XL Hanzo at Kona 2024 and the 2025 IRONMAN World Championship in Nice, with a Wove SpeedBar cockpit, Wove saddle bottle mounts and a strap-on top-tube box.",
+      "Track: HANZO Track used by the Australian track programme (separate frame)."
+    ],
+    "sources": [
+      "https://www.cyclingnews.com/pro-cycling/teams-riders/scott-to-supply-bikes-for-rebranded-nsn-cycling-team-as-replacement-for-factor-in-worldtour-return",
+      "https://www.cyclingweekly.com/racing/an-exciting-step-forward-scott-returns-to-the-worldtour-with-nsn-cycling-as-factor-leaves-former-israel-premier-tech",
+      "https://www.triathlete.com/gear/bike/rudy-von-bergs-2025-ironman-world-championship-factor-hanzo-bike-setup/",
+      "https://slowtwitch.com/triathlon/rudy-von-berg-and-his-factor-hanzo-are-ready-for-nice-2025/",
+      "https://factorbikes.com/news/rudy-von-berg-worlds-bound",
+      "https://www.cyclingnews.com/bikes/road/factor-one-review-a-member-exclusive-deep-dive-into-the-most-talked-about-aero-bike-of-the-year/"
+    ]
+  },
+
+  "used_market": {
+    "common_generations": "One frame generation (2022-present, sold as 2022/2023/2025 model years). Ex-Israel-Premier Tech team bikes (Shimano Dura-Ace Di2 builds, some 1x) are sold through Bike Room, which will grow supply after the team left Factor at the end of 2025.",
+    "watch_outs": "(1) Mono-riser is cut to the previous owner's pad stack: you can go lower, not higher, without a replacement fork/riser part; ask for the uncut height or measure pad stack before buying. (2) Proprietary parts: one-piece fork/mast, 1 inch upper and lower bearings with tension rod, Factor basebar and universal extension mount; check spares availability from Factor. (3) Team bikes may carry team-specific extensions/bars. (4) Disc only, 28 mm tyre limit, electronic groupsets only. (5) Wide seatstays can hit heels for heel-in pedallers. (6) Check which seatpost (0 or 27 mm setback) is included.",
+    "sources": [
+      "https://bike-room.com/collections/premier-tech-2024/products/factor-hanzo-2025-riley-sheehan-size-m-premier-tech-shimano-dura-ace-di2-1x12sp-bk3819",
+      "https://assets.ctfassets.net/uyc32o2uod42/5MXDd144FQW6JxTjzY9K1M/4598d349b9079fa3c19d911cc7770dab/Factor_Hanzo___Assembly_Manual_v1.pdf",
+      "https://forum.slowtwitch.com/t/hanzo-vs-p5/1292767"
+    ]
+  },
+
+  "gaps": [
+    "Saddle height range per size: not published by Factor.",
+    "Rider height ranges: Factor publishes none; values used are Bike Room's estimate.",
+    "Effective seat tube angle range with the 27 mm setback post: not published (only nominal 78 deg).",
+    "CAD pricing: ca.factorbikes.com unreachable (Cloudflare DNS error); GBP is a retailer (Sigma Sports) price, not a Factor list price; no GBP for the frameset packages.",
+    "Exact contents of the Premium Package (whether extensions are included) not stated on the package page.",
+    "Complete-bike claimed weights: not published. Frame weight 1150 g has no size/paint condition.",
+    "UCI approved-frames list entry for the Hanzo not verified directly.",
+    "Pad stack/reach for aftermarket cockpits (WattShop, AeroCoach, Wove, Vision) not published by Factor.",
+    "Mono-riser uncut length / maximum pad stack before cutting not stated beyond the published window.",
+    "No independent scored ride review found; Cyclingnews gallery and Bikerumor launch article bodies could not be fetched directly (403/truncation).",
+    "Bike Room ex-team listing details (price, condition) could not be read (HTTP 429).",
+    "Geometrygeeks 'factor-hanzo-2022 M' entry lists values (reach 447, STA 87, HTA 69) inconsistent with Factor's table; treated as a data-entry error and not used."
+  ]
+}

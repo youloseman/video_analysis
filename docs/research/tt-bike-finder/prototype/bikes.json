@@ -1,0 +1,5012 @@
+{
+ "built": "2026-11-23",
+ "trend": {
+  "pad": {
+   "xmin": [
+    -68.38,
+    2.4829
+   ],
+   "xmax": [
+    31.01,
+    2.6916
+   ],
+   "ymin": [
+    261.31,
+    1.9007
+   ],
+   "ymax": [
+    353.09,
+    1.9659
+   ],
+   "n": 47
+  },
+  "frame": {
+   "stack": [
+    106.18,
+    2.3599
+   ],
+   "reach": [
+    53.53,
+    2.0789
+   ],
+   "n": 62
+  }
+ },
+ "bikes": [
+  {
+   "builds": [
+    {
+     "name": "Speedmax CFR AXS",
+     "fam": "sram",
+     "tier": "Red",
+     "pm": true,
+     "p": {
+      "USD": 12499,
+      "EUR": 11000
+     },
+     "frameset": false
+    },
+    {
+     "name": "Speedmax CFR Di2",
+     "fam": "shimano",
+     "tier": "Dura-Ace",
+     "pm": true,
+     "p": {
+      "USD": 12499,
+      "EUR": 11000
+     },
+     "frameset": false
+    },
+    {
+     "name": "Speedmax CF SLX 8 Di2",
+     "fam": "shimano",
+     "tier": "Ultegra",
+     "pm": true,
+     "p": {
+      "USD": 8499,
+      "EUR": 7999
+     },
+     "frameset": false
+    },
+    {
+     "name": "Speedmax CF SLX 8 AXS",
+     "fam": "sram",
+     "tier": "Force",
+     "pm": true,
+     "p": {
+      "EUR": 7999
+     },
+     "frameset": false
+    },
+    {
+     "name": "Speedmax CF SLX 7 Di2",
+     "fam": "shimano",
+     "tier": "105",
+     "pm": true,
+     "p": {
+      "USD": 6999,
+      "EUR": 6499
+     },
+     "frameset": false
+    }
+   ],
+   "channel": "direct",
+   "launched": 2026,
+   "used": "Gen 5 Speedmax CF (2017–2024): confirm the 2024–25 fork/stem stop-ride recall was done, and look for cracks in the H30 base bar.",
+   "avail": {
+    "US": "Gen 6 deliveries to the US were only starting in Nov 2026"
+   },
+   "successor": null,
+   "not_yet": null,
+   "slug": "canyon-speedmax",
+   "name": "Canyon Speedmax CF SLX / CFR",
+   "gen": "Gen 6, July 2026",
+   "hyd": 2,
+   "travel": 1,
+   "cockpit": 0,
+   "maint": 1,
+   "uci": "Separate Speedmax CFR TT model",
+   "uci_ok": true,
+   "frameset_only": false,
+   "limited": false,
+   "max_kg": null,
+   "price_from": 6999.0,
+   "price_approx": false,
+   "frameset_from": null,
+   "price_note": "CF 7 Di2 on the older frame from $5,999",
+   "pros": [
+    "Stepless fit adjustment on the new gen 6 (Triathlete, Slowtwitch)",
+    "Direct-sales prices"
+   ],
+   "cons": [
+    "Gen 5 CF had a 2024–25 fork/stem stop-ride recall; owners report slow repairs",
+    "Closed proprietary cockpit: no aftermarket bars",
+    "Gen 6 is new: few owner reports yet; no Pad X/Y published"
+   ],
+   "fact": null,
+   "sizes": [
+    {
+     "size": "S",
+     "h": [
+      null,
+      178
+     ],
+     "est": false,
+     "stack": 470,
+     "reach": 419,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "M",
+     "h": [
+      168,
+      186
+     ],
+     "est": false,
+     "stack": 481,
+     "reach": 440,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "L",
+     "h": [
+      180,
+      196
+     ],
+     "est": false,
+     "stack": 511,
+     "reach": 463,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "XL",
+     "h": [
+      189,
+      null
+     ],
+     "est": false,
+     "stack": 542,
+     "reach": 486,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    }
+   ],
+   "reviews": {
+    "travel_packing": 0.041,
+    "fit_adjustability": 0.056,
+    "reliability_quality": -0.416,
+    "brand_support": -0.429,
+    "hydration_storage": -0.24,
+    "maintenance": -0.318,
+    "value": -0.077,
+    "handling": 0.304,
+    "cockpit_usability": -0.529,
+    "comfort": 0.237
+   },
+   "n_reviews": 130,
+   "n_current": 15
+  },
+  {
+   "builds": [
+    {
+     "name": "P5 Ultegra Di2 MY27",
+     "fam": "shimano",
+     "tier": "Ultegra",
+     "pm": true,
+     "p": {
+      "USD": 10650
+     },
+     "frameset": false
+    },
+    {
+     "name": "P5 Force AXS MY27",
+     "fam": "sram",
+     "tier": "Force",
+     "pm": true,
+     "p": {
+      "USD": 11000
+     },
+     "frameset": false
+    },
+    {
+     "name": "P5 Dura-Ace Di2 MY27",
+     "fam": "shimano",
+     "tier": "Dura-Ace",
+     "pm": true,
+     "p": {
+      "USD": 14500
+     },
+     "frameset": false
+    },
+    {
+     "name": "P5 Red AXS 1 MY26",
+     "fam": "sram",
+     "tier": "Red",
+     "pm": true,
+     "p": {
+      "USD": 14750
+     },
+     "frameset": false
+    },
+    {
+     "name": "P5 Frameset MY25",
+     "fam": null,
+     "tier": null,
+     "pm": false,
+     "p": {
+      "USD": 6000
+     },
+     "frameset": true
+    }
+   ],
+   "channel": "dealer",
+   "launched": 2024,
+   "used": "Rim-brake P5 (2012–2018) has Magura hydraulic rim brakes that owners find hard to service.",
+   "avail": {},
+   "successor": null,
+   "not_yet": null,
+   "slug": "cervelo-p5",
+   "name": "Cervélo P5",
+   "gen": "2024",
+   "hyd": 1,
+   "travel": 2,
+   "cockpit": 1,
+   "maint": 1,
+   "uci": "Yes (raced in UCI time trials)",
+   "uci_ok": true,
+   "frameset_only": false,
+   "limited": false,
+   "max_kg": null,
+   "price_from": 10650.0,
+   "price_approx": false,
+   "frameset_from": 6000.0,
+   "price_note": null,
+   "pros": [
+    "Owners' favourite to pack: fits a hard case with little disassembly",
+    "Road-bike-like, nimble handling"
+   ],
+   "cons": [
+    "No in-frame hydration: a 500 ml bottle and a top-tube bag",
+    "Expensive",
+    "Rider heights and Pad X/Y not published (sizes estimated)"
+   ],
+   "fact": null,
+   "sizes": [
+    {
+     "size": "48",
+     "h": [
+      154,
+      164
+     ],
+     "est": true,
+     "stack": 461,
+     "reach": 389,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "51",
+     "h": [
+      161,
+      171
+     ],
+     "est": true,
+     "stack": 482,
+     "reach": 406,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "54",
+     "h": [
+      167,
+      177
+     ],
+     "est": true,
+     "stack": 498,
+     "reach": 420,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "56",
+     "h": [
+      173,
+      183
+     ],
+     "est": true,
+     "stack": 516,
+     "reach": 433,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "58",
+     "h": [
+      179,
+      189
+     ],
+     "est": true,
+     "stack": 535,
+     "reach": 446,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "61",
+     "h": [
+      184,
+      194
+     ],
+     "est": true,
+     "stack": 556,
+     "reach": 455,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    }
+   ],
+   "reviews": {
+    "travel_packing": 0.423,
+    "handling": 0.444,
+    "maintenance": -0.118,
+    "cockpit_usability": 0.266,
+    "hydration_storage": -0.099,
+    "reliability_quality": 0.0,
+    "fit_adjustability": 0.22,
+    "brand_support": -0.333,
+    "comfort": -0.121,
+    "value": -0.333
+   },
+   "n_reviews": 61,
+   "n_current": 13
+  },
+  {
+   "builds": [
+    {
+     "name": "P-Series 105 MY27",
+     "fam": "shimano",
+     "tier": "105",
+     "pm": true,
+     "p": {
+      "USD": 5300
+     },
+     "frameset": false
+    },
+    {
+     "name": "P-Series 105 Race MY26",
+     "fam": "shimano",
+     "tier": "105",
+     "pm": true,
+     "p": {
+      "USD": 5300
+     },
+     "frameset": false
+    },
+    {
+     "name": "P-Series 105 Di2 MY27",
+     "fam": "shimano",
+     "tier": "105",
+     "pm": true,
+     "p": {
+      "USD": 6700,
+      "GBP": 5500
+     },
+     "frameset": false
+    },
+    {
+     "name": "P-Series Rival AXS 1 MY27",
+     "fam": "sram",
+     "tier": "Rival",
+     "pm": true,
+     "p": {
+      "USD": 6950
+     },
+     "frameset": false
+    },
+    {
+     "name": "P-Series Force AXS 1 MY26",
+     "fam": "sram",
+     "tier": "Force",
+     "pm": false,
+     "p": {
+      "USD": 8750
+     },
+     "frameset": false
+    }
+   ],
+   "channel": "dealer",
+   "launched": 2024,
+   "used": "Gen 1 (2019–2023): alloy bars that rotate and a pad holder that breaks are the repeat complaints.",
+   "avail": {},
+   "successor": null,
+   "not_yet": null,
+   "slug": "cervelo-p-series",
+   "name": "Cervélo P-Series",
+   "gen": "Gen 2, 2024",
+   "hyd": 1,
+   "travel": 2,
+   "cockpit": 2,
+   "maint": 2,
+   "uci": "Frame drawn to UCI rules",
+   "uci_ok": true,
+   "frameset_only": false,
+   "limited": false,
+   "max_kg": null,
+   "price_from": 5300.0,
+   "price_approx": false,
+   "frameset_from": null,
+   "price_note": null,
+   "pros": [
+    "Standard stem: any basebar and extensions fit",
+    "Easy to travel with and to wrench at home",
+    "Lowest price of the established brands"
+   ],
+   "cons": [
+    "No built-in hydration",
+    "Owners report small parts breaking (pad holder, bottle arm)",
+    "Rider heights not published (sizes estimated)"
+   ],
+   "fact": null,
+   "sizes": [
+    {
+     "size": "48",
+     "h": [
+      159,
+      169
+     ],
+     "est": true,
+     "stack": 494,
+     "reach": 378,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "51",
+     "h": [
+      166,
+      176
+     ],
+     "est": true,
+     "stack": 515,
+     "reach": 395,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "54",
+     "h": [
+      171,
+      181
+     ],
+     "est": true,
+     "stack": 531,
+     "reach": 409,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "56",
+     "h": [
+      177,
+      187
+     ],
+     "est": true,
+     "stack": 549,
+     "reach": 422,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "58",
+     "h": [
+      183,
+      193
+     ],
+     "est": true,
+     "stack": 569,
+     "reach": 434,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "61",
+     "h": [
+      188,
+      198
+     ],
+     "est": true,
+     "stack": 587,
+     "reach": 443,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    }
+   ],
+   "reviews": {
+    "reliability_quality": -0.149,
+    "maintenance": 0.357,
+    "cockpit_usability": -0.307,
+    "hydration_storage": -0.08,
+    "value": 0.238,
+    "brand_support": -0.143,
+    "fit_adjustability": 0.459,
+    "travel_packing": 0.167,
+    "comfort": 0.2,
+    "handling": -0.252
+   },
+   "n_reviews": 51,
+   "n_current": 19
+  },
+  {
+   "builds": [
+    {
+     "name": "Speed Concept SLR 9 AXS",
+     "fam": "sram",
+     "tier": "Red",
+     "pm": true,
+     "p": {
+      "USD": 14500,
+      "CAD": 18750,
+      "EUR": 11999,
+      "GBP": 10750
+     },
+     "frameset": false
+    },
+    {
+     "name": "Speed Concept SLR 9",
+     "fam": "shimano",
+     "tier": "Dura-Ace",
+     "pm": false,
+     "p": {
+      "USD": 14000,
+      "CAD": 18000
+     },
+     "frameset": false
+    },
+    {
+     "name": "Speed Concept SLR 7 AXS",
+     "fam": "sram",
+     "tier": "Force",
+     "pm": true,
+     "p": {
+      "USD": 10000,
+      "CAD": 13760,
+      "GBP": 8250
+     },
+     "frameset": false
+    },
+    {
+     "name": "Speed Concept SLR 7",
+     "fam": "shimano",
+     "tier": "Ultegra",
+     "pm": false,
+     "p": {
+      "USD": 9500,
+      "CAD": 12600,
+      "EUR": 8499
+     },
+     "frameset": false
+    }
+   ],
+   "channel": "dealer",
+   "launched": 2021,
+   "used": "2022 bikes: confirm the base-bar recall was done; IsoSpeed can creak. Pre-2022 bikes are a different frame.",
+   "avail": {},
+   "successor": null,
+   "not_yet": null,
+   "slug": "trek-speed-concept",
+   "name": "Trek Speed Concept SLR",
+   "gen": "2022",
+   "hyd": 1,
+   "travel": 2,
+   "cockpit": 1,
+   "maint": 0,
+   "uci": "Separate Speed Concept TT frameset",
+   "uci_ok": true,
+   "frameset_only": false,
+   "limited": false,
+   "max_kg": null,
+   "price_from": 9499.99,
+   "price_approx": false,
+   "frameset_from": null,
+   "price_note": null,
+   "pros": [
+    "Widest fit range; official Pad X/Y chart",
+    "Stable handling, IsoSpeed comfort",
+    "Base bars off with 3 bolts for travel"
+   ],
+   "cons": [
+    "Most frequent complaint: storage and bottles (no tube in the down-tube box, bottle hard to refill)",
+    "Rear wheel binding with 12-speed, seatpost slip, proprietary small parts",
+    "Stock extensions too wide for many"
+   ],
+   "fact": null,
+   "sizes": [
+    {
+     "size": "S",
+     "h": [
+      154,
+      168
+     ],
+     "est": false,
+     "stack": 492,
+     "reach": 390,
+     "padY": [
+      537.9,
+      674.3
+     ],
+     "padX": [
+      310.5,
+      477.5
+     ],
+     "padXn": [
+      310.5,
+      477.5
+     ],
+     "ref": "back_of_pad"
+    },
+    {
+     "size": "M",
+     "h": [
+      166,
+      176
+     ],
+     "est": false,
+     "stack": 517,
+     "reach": 416,
+     "padY": [
+      562.8,
+      698.3
+     ],
+     "padX": [
+      326,
+      493
+     ],
+     "padXn": [
+      326,
+      493
+     ],
+     "ref": "back_of_pad"
+    },
+    {
+     "size": "L",
+     "h": [
+      174,
+      187
+     ],
+     "est": false,
+     "stack": 541,
+     "reach": 426,
+     "padY": [
+      586.6,
+      722.1
+     ],
+     "padX": [
+      344,
+      511
+     ],
+     "padXn": [
+      344,
+      511
+     ],
+     "ref": "back_of_pad"
+    },
+    {
+     "size": "XL",
+     "h": [
+      185,
+      198
+     ],
+     "est": false,
+     "stack": 565,
+     "reach": 445,
+     "padY": [
+      610.5,
+      746.0
+     ],
+     "padX": [
+      363.1,
+      530.1
+     ],
+     "padXn": [
+      363.1,
+      530.1
+     ],
+     "ref": "back_of_pad"
+    }
+   ],
+   "reviews": {
+    "fit_adjustability": 0.34,
+    "hydration_storage": -0.283,
+    "cockpit_usability": -0.455,
+    "reliability_quality": -0.375,
+    "handling": 0.348,
+    "travel_packing": -0.091,
+    "maintenance": -0.667,
+    "brand_support": -0.412,
+    "comfort": 0.385,
+    "value": -0.273
+   },
+   "n_reviews": 125,
+   "n_current": 107
+  },
+  {
+   "builds": [
+    {
+     "name": "S-Works Shiv TT Disc Module",
+     "fam": null,
+     "tier": null,
+     "pm": false,
+     "p": {
+      "USD": 6150,
+      "CAD": 8200,
+      "EUR": 5999,
+      "GBP": 5999
+     },
+     "frameset": true
+    },
+    {
+     "name": "S-Works Shiv LTD Frameset",
+     "fam": null,
+     "tier": null,
+     "pm": false,
+     "p": {
+      "EUR": 5999
+     },
+     "frameset": true
+    }
+   ],
+   "channel": "dealer",
+   "launched": 2018,
+   "used": "Rim Shiv (2012–2015): aerobar clamp bolts led to a 2015 stop-sale. Disc Shiv: 28 mm tyres can rub the reservoir.",
+   "avail": {
+    "US": "Only the UCI Shiv TT module is sold here; the tri frameset is EU-only",
+    "CA": "Only the UCI Shiv TT module is sold here; the tri frameset is EU-only",
+    "UK": "Only the UCI Shiv TT module is sold here; the tri frameset is EU-only"
+   },
+   "successor": "A new Shiv TT prototype was raced in July 2026",
+   "not_yet": null,
+   "slug": "specialized-shiv",
+   "name": "Specialized S-Works Shiv",
+   "gen": "2018 (tri) / 2019 (TT)",
+   "hyd": 2,
+   "travel": 2,
+   "cockpit": 1,
+   "maint": 1,
+   "uci": "Shiv TT Disc module only",
+   "uci_ok": true,
+   "frameset_only": true,
+   "limited": true,
+   "max_kg": null,
+   "price_from": null,
+   "price_approx": false,
+   "frameset_from": 6149.99,
+   "price_note": null,
+   "pros": [
+    "1.5 L rear reservoir and down-tube nutrition box",
+    "Designed to travel: two nuts and one Di2 plug",
+    "Stable in crosswinds"
+   ],
+   "cons": [
+    "2026: tri frame sold only as an EU frameset; a new Shiv TT has been spotted",
+    "28 mm tyres rub the reservoir (4 owners)",
+    "Knees hit the basebar wings; stock pads poor"
+   ],
+   "fact": null,
+   "sizes": [
+    {
+     "size": "XS",
+     "h": [
+      151,
+      164
+     ],
+     "est": false,
+     "stack": 484,
+     "reach": 372,
+     "padY": [
+      556,
+      671
+     ],
+     "padX": [
+      308,
+      525
+     ],
+     "padXn": [
+      263,
+      480
+     ],
+     "ref": "pad_center"
+    },
+    {
+     "size": "S",
+     "h": [
+      159,
+      170
+     ],
+     "est": false,
+     "stack": 490,
+     "reach": 386,
+     "padY": [
+      561,
+      676
+     ],
+     "padX": [
+      321,
+      541
+     ],
+     "padXn": [
+      276,
+      496
+     ],
+     "ref": "pad_center"
+    },
+    {
+     "size": "M",
+     "h": [
+      165,
+      177
+     ],
+     "est": false,
+     "stack": 514,
+     "reach": 401,
+     "padY": [
+      585,
+      700
+     ],
+     "padX": [
+      341,
+      556
+     ],
+     "padXn": [
+      296,
+      511
+     ],
+     "ref": "pad_center"
+    },
+    {
+     "size": "L",
+     "h": [
+      171,
+      184
+     ],
+     "est": false,
+     "stack": 546,
+     "reach": 421,
+     "padY": [
+      617,
+      732
+     ],
+     "padX": [
+      361,
+      576
+     ],
+     "padXn": [
+      316,
+      531
+     ],
+     "ref": "pad_center"
+    }
+   ],
+   "reviews": {
+    "handling": 0.487,
+    "hydration_storage": 0.245,
+    "maintenance": -0.101,
+    "travel_packing": 0.556,
+    "reliability_quality": -0.462,
+    "cockpit_usability": -0.588,
+    "fit_adjustability": 0.0,
+    "comfort": 0.429,
+    "value": 0.063,
+    "brand_support": -0.368
+   },
+   "n_reviews": 104,
+   "n_current": 66
+  },
+  {
+   "builds": [
+    {
+     "name": "Plasma RC Ultimate",
+     "fam": "sram",
+     "tier": "Red",
+     "pm": true,
+     "p": {
+      "EUR": 12999,
+      "GBP": 12799
+     },
+     "frameset": false
+    },
+    {
+     "name": "Plasma RC Pro",
+     "fam": "shimano",
+     "tier": "Ultegra",
+     "pm": false,
+     "p": {
+      "USD": 10000,
+      "EUR": 9499,
+      "GBP": 9399
+     },
+     "frameset": false
+    },
+    {
+     "name": "Plasma RC LTD HMX",
+     "fam": null,
+     "tier": null,
+     "pm": false,
+     "p": {
+      "EUR": 6999
+     },
+     "frameset": true
+    }
+   ],
+   "channel": "dealer",
+   "launched": 2020,
+   "used": "Plasma 5: base bars crack or delaminate, and spare bars and bottles are no longer available.",
+   "avail": {},
+   "successor": null,
+   "not_yet": null,
+   "slug": "scott-plasma",
+   "name": "Scott Plasma RC",
+   "gen": "Plasma 6, 2020",
+   "hyd": 2,
+   "travel": 1,
+   "cockpit": 0,
+   "maint": 1,
+   "uci": "Separate Plasma RC TT",
+   "uci_ok": true,
+   "frameset_only": false,
+   "limited": false,
+   "max_kg": null,
+   "price_from": 9999.99,
+   "price_approx": false,
+   "frameset_from": 7560.0,
+   "price_note": null,
+   "pros": [
+    "Moulded frame bottle, bar-top garage and repair box",
+    "Comfortable over long course (Triathlete)"
+   ],
+   "cons": [
+    "Locked into Scott's cockpit; owners swap extensions, pads and bento",
+    "Few owner reports on the current bike",
+    "Old Plasma 5: base-bar cracks and no spares (used market)"
+   ],
+   "fact": "Magnus Ditlev's Challenge Roth world bests (2023, 2024) were set on a Plasma",
+   "sizes": [
+    {
+     "size": "XS/49",
+     "h": [
+      null,
+      172
+     ],
+     "est": false,
+     "stack": 520,
+     "reach": 372.5,
+     "padY": [
+      540,
+      660
+     ],
+     "padX": [
+      362.2,
+      500
+     ],
+     "padXn": [
+      362.2,
+      500
+     ],
+     "ref": "unspecified"
+    },
+    {
+     "size": "S/52",
+     "h": [
+      172,
+      177
+     ],
+     "est": false,
+     "stack": 520,
+     "reach": 392.5,
+     "padY": [
+      540,
+      660
+     ],
+     "padX": [
+      382.2,
+      520
+     ],
+     "padXn": [
+      382.2,
+      520
+     ],
+     "ref": "unspecified"
+    },
+    {
+     "size": "M/54",
+     "h": [
+      177,
+      182
+     ],
+     "est": false,
+     "stack": 535,
+     "reach": 417.5,
+     "padY": [
+      555,
+      675
+     ],
+     "padX": [
+      407.2,
+      545
+     ],
+     "padXn": [
+      407.2,
+      545
+     ],
+     "ref": "unspecified"
+    },
+    {
+     "size": "L/56",
+     "h": [
+      182,
+      193
+     ],
+     "est": false,
+     "stack": 555,
+     "reach": 442.5,
+     "padY": [
+      575,
+      695
+     ],
+     "padX": [
+      432.2,
+      570
+     ],
+     "padXn": [
+      432.2,
+      570
+     ],
+     "ref": "unspecified"
+    },
+    {
+     "size": "XL/58",
+     "h": [
+      193,
+      null
+     ],
+     "est": false,
+     "stack": 570,
+     "reach": 467.5,
+     "padY": [
+      590,
+      710
+     ],
+     "padX": [
+      457.2,
+      595
+     ],
+     "padXn": [
+      457.2,
+      595
+     ],
+     "ref": "unspecified"
+    }
+   ],
+   "reviews": {
+    "handling": 0.286,
+    "fit_adjustability": 0.34,
+    "cockpit_usability": 0.078,
+    "hydration_storage": 0.0,
+    "comfort": 0.198,
+    "value": -0.125,
+    "brand_support": -0.286,
+    "reliability_quality": -0.463,
+    "maintenance": -0.149
+   },
+   "n_reviews": 55,
+   "n_current": 31
+  },
+  {
+   "builds": [
+    {
+     "name": "Speedmachine 01 ONE MY27",
+     "fam": "sram",
+     "tier": "Force",
+     "pm": true,
+     "p": {
+      "USD": 12399,
+      "CAD": 15399,
+      "EUR": 10999
+     },
+     "frameset": false
+    },
+    {
+     "name": "Speedmachine 01 TWO MY27",
+     "fam": "shimano",
+     "tier": "Ultegra",
+     "pm": true,
+     "p": {
+      "USD": 11199
+     },
+     "frameset": false
+    },
+    {
+     "name": "Speedmachine 01 THREE MY27",
+     "fam": "shimano",
+     "tier": "105",
+     "pm": false,
+     "p": {
+      "USD": 8399
+     },
+     "frameset": false
+    },
+    {
+     "name": "Speedmachine 01 Module MY26",
+     "fam": null,
+     "tier": null,
+     "pm": false,
+     "p": {
+      "USD": 6499,
+      "CAD": 9099,
+      "EUR": 6499
+     },
+     "frameset": true
+    },
+    {
+     "name": "Speedmachine 01 ONE MY26",
+     "fam": "sram",
+     "tier": "Red",
+     "pm": true,
+     "p": {
+      "USD": 15499,
+      "CAD": 22399,
+      "EUR": 15999,
+      "GBP": 14499
+     },
+     "frameset": false
+    },
+    {
+     "name": "Speedmachine 01 TWO MY26",
+     "fam": "sram",
+     "tier": "Force",
+     "pm": true,
+     "p": {
+      "USD": 11499,
+      "CAD": 15399
+     },
+     "frameset": false
+    },
+    {
+     "name": "Speedmachine 01 THREE MY26",
+     "fam": "shimano",
+     "tier": "Ultegra",
+     "pm": true,
+     "p": {
+      "USD": 9999,
+      "CAD": 13999,
+      "EUR": 9999
+     },
+     "frameset": false
+    },
+    {
+     "name": "Speedmachine 01 FOUR MY26",
+     "fam": "shimano",
+     "tier": "105",
+     "pm": false,
+     "p": {
+      "USD": 7899,
+      "CAD": 10499,
+      "EUR": 7499,
+      "GBP": 6799
+     },
+     "frameset": false
+    }
+   ],
+   "channel": "dealer",
+   "launched": 2023,
+   "used": "Its predecessor, the Timemachine, has a proprietary V-cockpit with hard-to-find spares.",
+   "avail": {},
+   "successor": null,
+   "not_yet": null,
+   "slug": "bmc-speedmachine",
+   "name": "BMC Speedmachine 01",
+   "gen": "2023",
+   "hyd": 2,
+   "travel": 1,
+   "cockpit": 2,
+   "maint": 1,
+   "uci": "Yes, with the TT post and bottle",
+   "uci_ok": true,
+   "frameset_only": false,
+   "limited": false,
+   "max_kg": null,
+   "price_from": 7899.0,
+   "price_approx": false,
+   "frameset_from": 6499.0,
+   "price_note": null,
+   "pros": [
+    "1.2 L tank plus rear storage",
+    "Takes any Profile Design Aeria-standard cockpit (Wattshop, Uniqo…)"
+   ],
+   "cons": [
+    "Harsh ride and nervous handling (Triathlete)",
+    "Frame stack/reach not published",
+    "Few owner reports"
+   ],
+   "fact": null,
+   "sizes": [
+    {
+     "size": "S",
+     "h": [
+      null,
+      174
+     ],
+     "est": false,
+     "stack": null,
+     "reach": null,
+     "padY": [
+      525,
+      650
+     ],
+     "padX": [
+      348,
+      502
+     ],
+     "padXn": [
+      348,
+      502
+     ],
+     "ref": "back_of_pad"
+    },
+    {
+     "size": "M",
+     "h": [
+      172,
+      185
+     ],
+     "est": false,
+     "stack": null,
+     "reach": null,
+     "padY": [
+      553,
+      678
+     ],
+     "padX": [
+      368,
+      522
+     ],
+     "padXn": [
+      368,
+      522
+     ],
+     "ref": "back_of_pad"
+    },
+    {
+     "size": "L",
+     "h": [
+      180,
+      null
+     ],
+     "est": false,
+     "stack": null,
+     "reach": null,
+     "padY": [
+      595,
+      720
+     ],
+     "padX": [
+      395,
+      549
+     ],
+     "padXn": [
+      395,
+      549
+     ],
+     "ref": "back_of_pad"
+    }
+   ],
+   "reviews": {
+    "comfort": -0.2,
+    "handling": 0.0,
+    "hydration_storage": -0.2,
+    "travel_packing": 0.167,
+    "value": -0.252,
+    "fit_adjustability": -0.149,
+    "cockpit_usability": -0.184,
+    "maintenance": -0.104,
+    "reliability_quality": -0.281,
+    "brand_support": -0.111
+   },
+   "n_reviews": 30,
+   "n_current": 19
+  },
+  {
+   "builds": [
+    {
+     "name": "Trinity Advanced SL 0 MY27",
+     "fam": "sram",
+     "tier": "Red",
+     "pm": true,
+     "p": {
+      "CAD": 15999,
+      "EUR": 12000,
+      "GBP": 9999
+     },
+     "frameset": false
+    },
+    {
+     "name": "Trinity Advanced SL 1 MY27",
+     "fam": "sram",
+     "tier": "Force",
+     "pm": true,
+     "p": {
+      "EUR": 9500,
+      "GBP": 7999
+     },
+     "frameset": false
+    },
+    {
+     "name": "Trinity Advanced SL 2 MY27",
+     "fam": "sram",
+     "tier": "Rival",
+     "pm": true,
+     "p": {
+      "CAD": 9999,
+      "EUR": 7500,
+      "GBP": 5999
+     },
+     "frameset": false
+    },
+    {
+     "name": "Trinity Advanced SL 0 MY25",
+     "fam": "sram",
+     "tier": "Red",
+     "pm": true,
+     "p": {
+      "USD": 12000,
+      "EUR": 11999,
+      "GBP": 10499
+     },
+     "frameset": false
+    },
+    {
+     "name": "Trinity Advanced SL 1 MY25",
+     "fam": "sram",
+     "tier": "Force",
+     "pm": true,
+     "p": {
+      "EUR": 8999,
+      "GBP": 8249
+     },
+     "frameset": false
+    },
+    {
+     "name": "Trinity Advanced SL 2 MY25",
+     "fam": "sram",
+     "tier": "Rival",
+     "pm": true,
+     "p": {
+      "USD": 9900,
+      "CAD": 9999,
+      "EUR": 7199,
+      "GBP": 6499
+     },
+     "frameset": false
+    },
+    {
+     "name": "Trinity Advanced SL Triathlon frameset",
+     "fam": null,
+     "tier": null,
+     "pm": false,
+     "p": {
+      "USD": 6000,
+      "EUR": 4199,
+      "GBP": 3749
+     },
+     "frameset": true
+    },
+    {
+     "name": "Trinity Advanced SL Time Trial frameset",
+     "fam": null,
+     "tier": null,
+     "pm": false,
+     "p": {
+      "USD": 6000,
+      "CAD": 6999,
+      "EUR": 4300,
+      "GBP": 3749
+     },
+     "frameset": true
+    }
+   ],
+   "channel": "dealer",
+   "launched": 2025,
+   "used": "Rim-brake Trinity Advanced Pro (2016–2024): the front bottle ejected before the 2018 fix, and the integrated rim brakes are fiddly.",
+   "avail": {
+    "US": "US stores were still selling MY25 stock; the SL 1 is not sold in the US"
+   },
+   "successor": null,
+   "not_yet": null,
+   "slug": "giant-trinity",
+   "name": "Giant Trinity Advanced SL",
+   "gen": "Jan 2025",
+   "hyd": 2,
+   "travel": 1,
+   "cockpit": 0,
+   "maint": 1,
+   "uci": "Separate TT frameset",
+   "uci_ok": true,
+   "frameset_only": false,
+   "limited": false,
+   "max_kg": null,
+   "price_from": 8100.0,
+   "price_approx": true,
+   "frameset_from": 6000.0,
+   "price_note": null,
+   "pros": [
+    "Reservoir and bento built in",
+    "Every complete build has a power meter"
+   ],
+   "cons": [
+    "Short stock pad reach: owners add a +50 mm adaptor",
+    "No XL; proprietary mono-riser",
+    "TT-low setup means cutting the steerer for good"
+   ],
+   "fact": "Blummenfelt rode one at Kona 2026",
+   "sizes": [
+    {
+     "size": "XS",
+     "h": [
+      159,
+      169
+     ],
+     "est": false,
+     "stack": 490,
+     "reach": 397,
+     "padY": [
+      582,
+      709
+     ],
+     "padX": [
+      323,
+      414
+     ],
+     "padXn": [
+      323,
+      414
+     ],
+     "ref": "back_of_pad"
+    },
+    {
+     "size": "S",
+     "h": [
+      166,
+      176
+     ],
+     "est": false,
+     "stack": 513,
+     "reach": 412,
+     "padY": [
+      605,
+      733
+     ],
+     "padX": [
+      340,
+      430
+     ],
+     "padXn": [
+      340,
+      430
+     ],
+     "ref": "back_of_pad"
+    },
+    {
+     "size": "M",
+     "h": [
+      173,
+      182
+     ],
+     "est": false,
+     "stack": 532,
+     "reach": 432,
+     "padY": [
+      624,
+      752
+     ],
+     "padX": [
+      360,
+      450
+     ],
+     "padXn": [
+      360,
+      450
+     ],
+     "ref": "back_of_pad"
+    },
+    {
+     "size": "L",
+     "h": [
+      181,
+      191
+     ],
+     "est": false,
+     "stack": 551,
+     "reach": 452,
+     "padY": [
+      643,
+      771
+     ],
+     "padX": [
+      380,
+      470
+     ],
+     "padXn": [
+      380,
+      470
+     ],
+     "ref": "back_of_pad"
+    }
+   ],
+   "reviews": {
+    "fit_adjustability": -0.112,
+    "cockpit_usability": -0.455,
+    "maintenance": -0.322,
+    "travel_packing": 0.0,
+    "hydration_storage": -0.147,
+    "value": -0.096,
+    "brand_support": 0.143,
+    "comfort": 0.208,
+    "reliability_quality": -0.149,
+    "handling": 0.0
+   },
+   "n_reviews": 55,
+   "n_current": 11
+  },
+  {
+   "builds": [
+    {
+     "name": "Avow Advanced SL 2 MY27",
+     "fam": "sram",
+     "tier": "Rival",
+     "pm": true,
+     "p": {
+      "CAD": 9999,
+      "EUR": 7500,
+      "GBP": 5999
+     },
+     "frameset": false
+    },
+    {
+     "name": "Avow Advanced SL 1 MY27",
+     "fam": null,
+     "tier": null,
+     "pm": false,
+     "p": {
+      "EUR": 9500
+     },
+     "frameset": false
+    },
+    {
+     "name": "Avow Advanced SL Tri frameset MY25",
+     "fam": null,
+     "tier": null,
+     "pm": false,
+     "p": {
+      "EUR": 4199,
+      "GBP": 3749
+     },
+     "frameset": true
+    }
+   ],
+   "channel": "dealer",
+   "launched": 2025,
+   "used": "The older Avow XXS mixed a 650c front wheel with a 700c rear.",
+   "avail": {},
+   "successor": null,
+   "not_yet": null,
+   "slug": "liv-avow",
+   "name": "Liv Avow Advanced SL",
+   "gen": "Jan 2025",
+   "hyd": 2,
+   "travel": 1,
+   "cockpit": 0,
+   "maint": 1,
+   "uci": "TT frameset available",
+   "uci_ok": true,
+   "frameset_only": false,
+   "limited": false,
+   "max_kg": null,
+   "price_from": 8100.0,
+   "price_approx": true,
+   "frameset_from": 4530.0,
+   "price_note": null,
+   "pros": [
+    "The only women's tri frame; adds an XXS size",
+    "160 mm cranks in small sizes"
+   ],
+   "cons": [
+    "Almost no owner reviews",
+    "Same fit system as the Trinity (short stock reach)",
+    "Most women and fitters say small unisex frames fit as well"
+   ],
+   "fact": null,
+   "sizes": [
+    {
+     "size": "XXS",
+     "h": [
+      151,
+      161
+     ],
+     "est": false,
+     "stack": 467,
+     "reach": 387,
+     "padY": [
+      556,
+      686
+     ],
+     "padX": [
+      309,
+      400
+     ],
+     "padXn": [
+      309,
+      400
+     ],
+     "ref": "back_of_pad"
+    },
+    {
+     "size": "XS",
+     "h": [
+      159,
+      169
+     ],
+     "est": false,
+     "stack": 490,
+     "reach": 397,
+     "padY": [
+      582,
+      709
+     ],
+     "padX": [
+      323,
+      414
+     ],
+     "padXn": [
+      323,
+      414
+     ],
+     "ref": "back_of_pad"
+    },
+    {
+     "size": "S",
+     "h": [
+      166,
+      176
+     ],
+     "est": false,
+     "stack": 513,
+     "reach": 412,
+     "padY": [
+      605,
+      733
+     ],
+     "padX": [
+      340,
+      430
+     ],
+     "padXn": [
+      340,
+      430
+     ],
+     "ref": "back_of_pad"
+    },
+    {
+     "size": "M",
+     "h": [
+      173,
+      182
+     ],
+     "est": false,
+     "stack": 532,
+     "reach": 432,
+     "padY": [
+      624,
+      752
+     ],
+     "padX": [
+      360,
+      450
+     ],
+     "padXn": [
+      360,
+      450
+     ],
+     "ref": "back_of_pad"
+    }
+   ],
+   "reviews": {
+    "value": -0.114,
+    "fit_adjustability": -0.298,
+    "cockpit_usability": -0.065,
+    "brand_support": -0.2
+   },
+   "n_reviews": 9,
+   "n_current": 4
+  },
+  {
+   "builds": [
+    {
+     "name": "IA 2.0 FRD Shimano Dura-Ace Di2",
+     "fam": "shimano",
+     "tier": "Dura-Ace",
+     "pm": false,
+     "p": {
+      "USD": 13999
+     },
+     "frameset": false
+    },
+    {
+     "name": "IA 2.0 Pro Shimano Ultegra Di2",
+     "fam": "shimano",
+     "tier": "Ultegra",
+     "pm": true,
+     "p": {
+      "USD": 9999
+     },
+     "frameset": false
+    },
+    {
+     "name": "IA 2.0 Expert Shimano Ultegra Di2",
+     "fam": "shimano",
+     "tier": "Ultegra",
+     "pm": false,
+     "p": {
+      "USD": 7799
+     },
+     "frameset": false
+    },
+    {
+     "name": "IA 2.0 Race Shimano 105 Di2",
+     "fam": "shimano",
+     "tier": "105",
+     "pm": false,
+     "p": {
+      "USD": 6899
+     },
+     "frameset": false
+    },
+    {
+     "name": "IA 2.0 FRD Framekit",
+     "fam": null,
+     "tier": null,
+     "pm": false,
+     "p": {
+      "USD": 6299
+     },
+     "frameset": true
+    }
+   ],
+   "channel": "both",
+   "launched": 2022,
+   "used": "Rim-brake IA: integrated brakes and tiny screws that strip. Spare parts have been short since the ownership changes.",
+   "avail": {},
+   "successor": null,
+   "not_yet": null,
+   "slug": "felt-ia",
+   "name": "Felt IA 2.0",
+   "gen": "2022",
+   "hyd": 2,
+   "travel": 1,
+   "cockpit": 1,
+   "maint": 0,
+   "uci": "Unknown",
+   "uci_ok": false,
+   "frameset_only": false,
+   "limited": false,
+   "max_kg": null,
+   "price_from": 6899.0,
+   "price_approx": false,
+   "frameset_from": 6299.0,
+   "price_note": null,
+   "pros": [
+    "Comfortable (Triathlete, Cycle News, owners)",
+    "0.9 L top-tube reservoir"
+   ],
+   "cons": [
+    "Brand support: parts shortages and slow warranty after ownership changes",
+    "Stock bars too wide",
+    "No Pad X/Y data"
+   ],
+   "fact": null,
+   "sizes": [
+    {
+     "size": "48",
+     "h": [
+      152.4,
+      167.6
+     ],
+     "est": false,
+     "stack": 478,
+     "reach": 379,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "51",
+     "h": [
+      167.6,
+      172.7
+     ],
+     "est": false,
+     "stack": 505,
+     "reach": 387,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "54",
+     "h": [
+      172.7,
+      180.3
+     ],
+     "est": false,
+     "stack": 522,
+     "reach": 404,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "56",
+     "h": [
+      180.3,
+      187.9
+     ],
+     "est": false,
+     "stack": 546,
+     "reach": 425,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "58",
+     "h": [
+      187.9,
+      195.5
+     ],
+     "est": false,
+     "stack": 572,
+     "reach": 445,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    }
+   ],
+   "reviews": {
+    "comfort": 0.365,
+    "handling": 0.182,
+    "hydration_storage": 0.0,
+    "value": -0.042,
+    "cockpit_usability": -0.365,
+    "reliability_quality": -0.05,
+    "fit_adjustability": 0.05,
+    "brand_support": -0.571,
+    "maintenance": -0.194,
+    "travel_packing": -0.069
+   },
+   "n_reviews": 54,
+   "n_current": 14
+  },
+  {
+   "builds": [
+    {
+     "name": "V-PRi Shimano Ultegra Di2",
+     "fam": "shimano",
+     "tier": "Ultegra",
+     "pm": true,
+     "p": {
+      "USD": 9499,
+      "EUR": 10297
+     },
+     "frameset": false
+    },
+    {
+     "name": "Studio NEXT V-PRi",
+     "fam": null,
+     "tier": null,
+     "pm": true,
+     "p": {
+      "EUR": 11745
+     },
+     "frameset": false
+    },
+    {
+     "name": "IRONMAN V-PRi",
+     "fam": null,
+     "tier": null,
+     "pm": true,
+     "p": {
+      "EUR": 10883
+     },
+     "frameset": false
+    },
+    {
+     "name": "V-PRi frameset",
+     "fam": null,
+     "tier": null,
+     "pm": false,
+     "p": {
+      "USD": 5495
+     },
+     "frameset": true
+    }
+   ],
+   "channel": "direct",
+   "launched": 2024,
+   "used": "Older PR-series bikes: storage-box screws work loose (one locked a rear wheel).",
+   "avail": {
+    "UK": "Ships from the US; owners report thin supply here",
+    "EU": "Ships from the US; owners report thin supply here"
+   },
+   "successor": null,
+   "not_yet": null,
+   "slug": "qr-vpri",
+   "name": "Quintana Roo V-PRi",
+   "gen": "2024",
+   "hyd": 2,
+   "travel": 2,
+   "cockpit": 1,
+   "maint": 1,
+   "uci": "No (tri only)",
+   "uci_ok": false,
+   "frameset_only": false,
+   "limited": false,
+   "max_kg": null,
+   "price_from": 9499.0,
+   "price_approx": false,
+   "frameset_from": 5495.0,
+   "price_note": null,
+   "pros": [
+    "Best-rated brand support in the dataset",
+    "Aero bar off with two bolts and one plug",
+    "Comfortable, official Pad X/Y chart"
+   ],
+   "cons": [
+    "About $3k more than a Canyon at list (sales narrow it)",
+    "Size chart complaints"
+   ],
+   "fact": null,
+   "sizes": [
+    {
+     "size": "XS",
+     "h": [
+      150,
+      157
+     ],
+     "est": false,
+     "stack": 465,
+     "reach": 380,
+     "padY": [
+      585,
+      660
+     ],
+     "padX": [
+      345,
+      495
+     ],
+     "padXn": [
+      345,
+      495
+     ],
+     "ref": "back_of_pad"
+    },
+    {
+     "size": "S",
+     "h": [
+      155,
+      168
+     ],
+     "est": false,
+     "stack": 475,
+     "reach": 395,
+     "padY": [
+      595,
+      670
+     ],
+     "padX": [
+      360,
+      510
+     ],
+     "padXn": [
+      360,
+      510
+     ],
+     "ref": "back_of_pad"
+    },
+    {
+     "size": "M",
+     "h": [
+      165,
+      178
+     ],
+     "est": false,
+     "stack": 495,
+     "reach": 420,
+     "padY": [
+      615,
+      690
+     ],
+     "padX": [
+      385,
+      535
+     ],
+     "padXn": [
+      385,
+      535
+     ],
+     "ref": "back_of_pad"
+    },
+    {
+     "size": "L",
+     "h": [
+      175,
+      188
+     ],
+     "est": false,
+     "stack": 535,
+     "reach": 443,
+     "padY": [
+      655,
+      730
+     ],
+     "padX": [
+      408,
+      558
+     ],
+     "padXn": [
+      408,
+      558
+     ],
+     "ref": "back_of_pad"
+    },
+    {
+     "size": "XL",
+     "h": [
+      185,
+      198
+     ],
+     "est": false,
+     "stack": 555,
+     "reach": 485,
+     "padY": [
+      675,
+      750
+     ],
+     "padX": [
+      450,
+      600
+     ],
+     "padXn": [
+      450,
+      600
+     ],
+     "ref": "back_of_pad"
+    }
+   ],
+   "reviews": {
+    "value": -0.253,
+    "reliability_quality": -0.041,
+    "comfort": 0.524,
+    "travel_packing": 0.502,
+    "cockpit_usability": 0.305,
+    "handling": 0.459,
+    "hydration_storage": 0.105,
+    "brand_support": 0.619,
+    "fit_adjustability": 0.433,
+    "maintenance": -0.054
+   },
+   "n_reviews": 89,
+   "n_current": 22
+  },
+  {
+   "builds": [
+    {
+     "name": "X-PR",
+     "fam": null,
+     "tier": null,
+     "pm": false,
+     "p": {
+      "USD": 4599,
+      "EUR": 4934
+     },
+     "frameset": false
+    },
+    {
+     "name": "X-PR frameset",
+     "fam": null,
+     "tier": null,
+     "pm": false,
+     "p": {
+      "USD": 3499
+     },
+     "frameset": true
+    }
+   ],
+   "channel": "direct",
+   "launched": 2022,
+   "used": "Older PR-series bikes: storage-box screws work loose (one locked a rear wheel).",
+   "avail": {
+    "UK": "Ships from the US; owners report thin supply here",
+    "EU": "Ships from the US; owners report thin supply here"
+   },
+   "successor": null,
+   "not_yet": null,
+   "slug": "qr-xpr",
+   "name": "Quintana Roo X-PR",
+   "gen": "2022",
+   "hyd": 1,
+   "travel": 1,
+   "cockpit": 2,
+   "maint": 1,
+   "uci": "No (tri only)",
+   "uci_ok": false,
+   "frameset_only": false,
+   "limited": false,
+   "max_kg": null,
+   "price_from": 4599.0,
+   "price_approx": false,
+   "frameset_from": 3499.0,
+   "price_note": null,
+   "pros": [
+    "Lowest price in the list",
+    "Standard cockpit",
+    "Same brand support as the V-PRi"
+   ],
+   "cons": [
+    "Older mould, less integration",
+    "Pad X/Y not published"
+   ],
+   "fact": null,
+   "sizes": [
+    {
+     "size": "48",
+     "h": [
+      150,
+      163
+     ],
+     "est": false,
+     "stack": 475,
+     "reach": 382,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "50",
+     "h": [
+      160,
+      178
+     ],
+     "est": false,
+     "stack": 495,
+     "reach": 392,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "52",
+     "h": [
+      170,
+      178
+     ],
+     "est": false,
+     "stack": 515,
+     "reach": 412,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "54",
+     "h": [
+      175,
+      185
+     ],
+     "est": false,
+     "stack": 535,
+     "reach": 427,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "56",
+     "h": [
+      180,
+      191
+     ],
+     "est": false,
+     "stack": 555,
+     "reach": 437,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "back_of_pad"
+    },
+    {
+     "size": "58.5",
+     "h": [
+      188,
+      201
+     ],
+     "est": false,
+     "stack": 580,
+     "reach": 447,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "back_of_pad"
+    }
+   ],
+   "reviews": {
+    "value": 0.031,
+    "reliability_quality": 0.081,
+    "comfort": 0.558,
+    "travel_packing": 0.503,
+    "cockpit_usability": 0.241,
+    "handling": 0.54,
+    "hydration_storage": 0.123,
+    "brand_support": 0.619,
+    "fit_adjustability": 0.481,
+    "maintenance": -0.045
+   },
+   "n_reviews": 89,
+   "n_current": 41
+  },
+  {
+   "builds": [
+    {
+     "name": "Aerium C:68X Pro",
+     "fam": "sram",
+     "tier": "Rival",
+     "pm": true,
+     "p": {
+      "EUR": 4999
+     },
+     "frameset": false
+    },
+    {
+     "name": "Aerium C:68X Race",
+     "fam": "shimano",
+     "tier": "Ultegra",
+     "pm": true,
+     "p": {
+      "EUR": 6299,
+      "GBP": 6299
+     },
+     "frameset": false
+    },
+    {
+     "name": "Aerium C:68X SLX",
+     "fam": "sram",
+     "tier": "Force",
+     "pm": true,
+     "p": {
+      "EUR": 7899,
+      "GBP": 7999
+     },
+     "frameset": false
+    },
+    {
+     "name": "Aerium C:68X SLT",
+     "fam": "shimano",
+     "tier": "Dura-Ace",
+     "pm": true,
+     "p": {
+      "EUR": 8999,
+      "GBP": 8999
+     },
+     "frameset": false
+    },
+    {
+     "name": "Aerium C:68X SLT Aero",
+     "fam": "sram",
+     "tier": "Red",
+     "pm": true,
+     "p": {
+      "EUR": 9999,
+      "GBP": 9999
+     },
+     "frameset": false
+    }
+   ],
+   "channel": "dealer",
+   "launched": 2023,
+   "used": "The pre-2024 Aerium C:68 is a different, rim-brake frame.",
+   "avail": {
+    "US": "Hard to find in the US (owner reports)"
+   },
+   "successor": null,
+   "not_yet": null,
+   "slug": "cube-aerium",
+   "name": "Cube Aerium C:68X",
+   "gen": "2023",
+   "hyd": 2,
+   "travel": 1,
+   "cockpit": 1,
+   "maint": 1,
+   "uci": "Separate TT frameset",
+   "uci_ok": true,
+   "frameset_only": false,
+   "limited": false,
+   "max_kg": 100,
+   "price_from": 5400.0,
+   "price_approx": true,
+   "frameset_from": null,
+   "price_note": null,
+   "pros": [
+    "Cheapest superbike in the list",
+    "Stable in crosswinds"
+   ],
+   "cons": [
+    "Front bottle leaks; above ~40 mm of spacers the bridge blocks it",
+    "Delivery delays and scarce spares",
+    "Rider weight limit 100 kg"
+   ],
+   "fact": null,
+   "sizes": [
+    {
+     "size": "XS",
+     "h": [
+      151,
+      164
+     ],
+     "est": false,
+     "stack": 487,
+     "reach": 396,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "S",
+     "h": [
+      159,
+      170
+     ],
+     "est": false,
+     "stack": 498,
+     "reach": 405,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "M",
+     "h": [
+      165,
+      177
+     ],
+     "est": false,
+     "stack": 518,
+     "reach": 421,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "L",
+     "h": [
+      171,
+      184
+     ],
+     "est": false,
+     "stack": 540,
+     "reach": 442,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    }
+   ],
+   "reviews": {
+    "handling": 0.444,
+    "cockpit_usability": -0.333,
+    "value": 0.429,
+    "brand_support": -0.556,
+    "reliability_quality": 0.0,
+    "hydration_storage": -0.4,
+    "fit_adjustability": -0.088,
+    "comfort": 0.429,
+    "maintenance": -0.198,
+    "travel_packing": -0.2
+   },
+   "n_reviews": 47,
+   "n_current": 44
+  },
+  {
+   "builds": [],
+   "channel": "dealer",
+   "launched": 2020,
+   "used": "Check the monoriser clamp: wedge seated, carbon paste, re-torqued. Slipping is the known fault.",
+   "avail": {},
+   "successor": null,
+   "not_yet": null,
+   "slug": "orbea-ordu",
+   "name": "Orbea Ordu",
+   "gen": "2020",
+   "hyd": 0,
+   "travel": 0,
+   "cockpit": 1,
+   "maint": 0,
+   "uci": "Unknown",
+   "uci_ok": false,
+   "frameset_only": false,
+   "limited": false,
+   "max_kg": null,
+   "price_from": null,
+   "price_approx": false,
+   "frameset_from": null,
+   "price_note": null,
+   "pros": [
+    "Fit adjustability",
+    "Feels fast"
+   ],
+   "cons": [
+    "Monoriser slip or failure reported by 6 of 9 owners found",
+    "No between-arms bottle or top-tube box",
+    "Thin data: Orbea's site blocks automated reads"
+   ],
+   "fact": null,
+   "sizes": [
+    {
+     "size": "XS",
+     "h": [
+      null,
+      null
+     ],
+     "est": false,
+     "stack": null,
+     "reach": null,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "SM",
+     "h": [
+      170,
+      180
+     ],
+     "est": false,
+     "stack": null,
+     "reach": null,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "ML",
+     "h": [
+      175,
+      185
+     ],
+     "est": false,
+     "stack": null,
+     "reach": null,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "XL",
+     "h": [
+      null,
+      null
+     ],
+     "est": false,
+     "stack": null,
+     "reach": null,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    }
+   ],
+   "reviews": {
+    "reliability_quality": -0.273,
+    "comfort": 0.125,
+    "value": 0.25,
+    "hydration_storage": -0.182,
+    "maintenance": -0.143,
+    "fit_adjustability": 0.5,
+    "handling": 0.143,
+    "cockpit_usability": -0.375,
+    "brand_support": 0.0
+   },
+   "n_reviews": 43,
+   "n_current": 41
+  },
+  {
+   "builds": [
+    {
+     "name": "Tempus Frameset",
+     "fam": null,
+     "tier": null,
+     "pm": false,
+     "p": {
+      "USD": 4999
+     },
+     "frameset": true
+    },
+    {
+     "name": "Tempus Rival AXS",
+     "fam": "sram",
+     "tier": "Rival",
+     "pm": false,
+     "p": {
+      "USD": 5799
+     },
+     "frameset": false
+    },
+    {
+     "name": "Tempus Force AXS",
+     "fam": "sram",
+     "tier": "Force",
+     "pm": true,
+     "p": {
+      "USD": 8599
+     },
+     "frameset": false
+    },
+    {
+     "name": "Tempus Red AXS",
+     "fam": "sram",
+     "tier": "Red",
+     "pm": true,
+     "p": {
+      "USD": 11499
+     },
+     "frameset": false
+    },
+    {
+     "name": "Tempus Dura-Ace Di2",
+     "fam": "shimano",
+     "tier": "Dura-Ace",
+     "pm": false,
+     "p": {
+      "USD": 11499
+     },
+     "frameset": false
+    }
+   ],
+   "channel": "direct",
+   "launched": 2025,
+   "used": "Rim-brake Ventum One (2015–2021): two owners report chain-suck.",
+   "avail": {
+    "UK": "Sold through a UK distributor",
+    "EU": "Outside the US the stem ships uninstalled",
+    "CA": "Outside the US the stem ships uninstalled"
+   },
+   "successor": null,
+   "not_yet": null,
+   "slug": "ventum-one",
+   "name": "Ventum Tempus",
+   "gen": "March 2025",
+   "hyd": 0,
+   "travel": 2,
+   "cockpit": 2,
+   "maint": 2,
+   "uci": "Yes",
+   "uci_ok": true,
+   "frameset_only": false,
+   "limited": false,
+   "max_kg": null,
+   "price_from": 5799.0,
+   "price_approx": false,
+   "frameset_from": 4999.0,
+   "price_note": null,
+   "pros": [
+    "Standard Profile Design front end",
+    "Ships 98% assembled",
+    "Good value (Triathlete 5/5)"
+   ],
+   "cons": [
+    "No integrated storage",
+    "Short reach; stock risers limit pad height",
+    "Only two owner reports so far"
+   ],
+   "fact": null,
+   "sizes": [
+    {
+     "size": "S",
+     "h": [
+      152,
+      168
+     ],
+     "est": false,
+     "stack": 466,
+     "reach": 387,
+     "padY": [
+      582,
+      652
+     ],
+     "padX": [
+      382,
+      487
+     ],
+     "padXn": [
+      382,
+      487
+     ],
+     "ref": "unspecified"
+    },
+    {
+     "size": "M",
+     "h": [
+      165,
+      178
+     ],
+     "est": false,
+     "stack": 502,
+     "reach": 417,
+     "padY": [
+      618,
+      688
+     ],
+     "padX": [
+      412,
+      517
+     ],
+     "padXn": [
+      412,
+      517
+     ],
+     "ref": "unspecified"
+    },
+    {
+     "size": "L",
+     "h": [
+      175,
+      185
+     ],
+     "est": false,
+     "stack": 521,
+     "reach": 431,
+     "padY": [
+      637,
+      707
+     ],
+     "padX": [
+      426,
+      531
+     ],
+     "padXn": [
+      426,
+      531
+     ],
+     "ref": "unspecified"
+    },
+    {
+     "size": "XL",
+     "h": [
+      183,
+      198
+     ],
+     "est": false,
+     "stack": 539,
+     "reach": 444,
+     "padY": [
+      655,
+      725
+     ],
+     "padX": [
+      439,
+      544
+     ],
+     "padXn": [
+      439,
+      544
+     ],
+     "ref": "unspecified"
+    }
+   ],
+   "reviews": {
+    "handling": 0.052,
+    "cockpit_usability": 0.2,
+    "hydration_storage": -0.299,
+    "maintenance": 0.061,
+    "value": 0.403,
+    "brand_support": 0.2,
+    "travel_packing": 0.252,
+    "reliability_quality": 0.107,
+    "fit_adjustability": 0.087,
+    "comfort": 0.237
+   },
+   "n_reviews": 32,
+   "n_current": 15
+  },
+  {
+   "builds": [
+    {
+     "name": "E119 Tri+ Disc Frameset",
+     "fam": null,
+     "tier": null,
+     "pm": false,
+     "p": {
+      "CAD": 7800
+     },
+     "frameset": true
+    },
+    {
+     "name": "E119 SRAM Red AXS",
+     "fam": "sram",
+     "tier": "Red",
+     "pm": true,
+     "p": {
+      "CAD": 18995
+     },
+     "frameset": false
+    },
+    {
+     "name": "E119 Shimano Dura-Ace Di2",
+     "fam": "shimano",
+     "tier": "Dura-Ace",
+     "pm": false,
+     "p": {
+      "CAD": 18995
+     },
+     "frameset": false
+    },
+    {
+     "name": "E119 SRAM Force AXS Classified Powershift",
+     "fam": "sram",
+     "tier": "Force",
+     "pm": false,
+     "p": {
+      "CAD": 14995
+     },
+     "frameset": false
+    },
+    {
+     "name": "E119 SRAM Force AXS E1",
+     "fam": "sram",
+     "tier": "Force",
+     "pm": true,
+     "p": {
+      "CAD": 13995
+     },
+     "frameset": false
+    },
+    {
+     "name": "E119 Shimano Ultegra Di2",
+     "fam": "shimano",
+     "tier": "Ultegra",
+     "pm": false,
+     "p": {
+      "CAD": 12995
+     },
+     "frameset": false
+    }
+   ],
+   "channel": "dealer",
+   "launched": 2021,
+   "used": "2016–2018 rim E-119: a fork replacement programme and a stop-ride notice. Rim brakes are weak.",
+   "avail": {},
+   "successor": null,
+   "not_yet": null,
+   "slug": "argon18-e119",
+   "name": "Argon 18 E-119 Tri+ Disc",
+   "gen": "2021",
+   "hyd": 1,
+   "travel": 1,
+   "cockpit": 1,
+   "maint": 1,
+   "uci": "No (tri only)",
+   "uci_ok": false,
+   "frameset_only": false,
+   "limited": false,
+   "max_kg": null,
+   "price_from": 9360.0,
+   "price_approx": true,
+   "frameset_from": 5620.0,
+   "price_note": null,
+   "pros": [
+    "Stable handling, owners feel fast",
+    "Bento and toolbox; easy to travel with"
+   ],
+   "cons": [
+    "Short reach (8 owners); extenders are the usual fix",
+    "Prices listed in CAD only"
+   ],
+   "fact": null,
+   "sizes": [
+    {
+     "size": "XS",
+     "h": [
+      149,
+      164
+     ],
+     "est": false,
+     "stack": null,
+     "reach": null,
+     "padY": [
+      573,
+      663
+     ],
+     "padX": [
+      414,
+      501
+     ],
+     "padXn": [
+      369,
+      456
+     ],
+     "ref": "pad_center"
+    },
+    {
+     "size": "S",
+     "h": [
+      164,
+      176
+     ],
+     "est": false,
+     "stack": null,
+     "reach": null,
+     "padY": [
+      583,
+      673
+     ],
+     "padX": [
+      424,
+      511
+     ],
+     "padXn": [
+      379,
+      466
+     ],
+     "ref": "pad_center"
+    },
+    {
+     "size": "M",
+     "h": [
+      176,
+      180
+     ],
+     "est": false,
+     "stack": null,
+     "reach": null,
+     "padY": [
+      598,
+      688
+     ],
+     "padX": [
+      434,
+      521
+     ],
+     "padXn": [
+      389,
+      476
+     ],
+     "ref": "pad_center"
+    },
+    {
+     "size": "L",
+     "h": [
+      180,
+      195
+     ],
+     "est": false,
+     "stack": null,
+     "reach": null,
+     "padY": [
+      623,
+      713
+     ],
+     "padX": [
+      444,
+      531
+     ],
+     "padXn": [
+      399,
+      486
+     ],
+     "ref": "pad_center"
+    },
+    {
+     "size": "XL",
+     "h": [
+      190,
+      200
+     ],
+     "est": false,
+     "stack": null,
+     "reach": null,
+     "padY": [
+      653,
+      743
+     ],
+     "padX": [
+      454,
+      541
+     ],
+     "padXn": [
+      409,
+      496
+     ],
+     "ref": "pad_center"
+    },
+    {
+     "size": "XXS",
+     "h": [
+      null,
+      null
+     ],
+     "est": false,
+     "stack": null,
+     "reach": null,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    }
+   ],
+   "reviews": {
+    "travel_packing": 0.456,
+    "hydration_storage": 0.182,
+    "brand_support": 0.222,
+    "value": 0.252,
+    "fit_adjustability": 0.164,
+    "handling": 0.37,
+    "reliability_quality": 0.055,
+    "maintenance": -0.252,
+    "cockpit_usability": 0.299,
+    "comfort": 0.333
+   },
+   "n_reviews": 44,
+   "n_current": 24
+  },
+  {
+   "builds": [
+    {
+     "name": "CADEX Tri Frameset",
+     "fam": null,
+     "tier": null,
+     "pm": false,
+     "p": {
+      "USD": 7000,
+      "EUR": 6999,
+      "GBP": 6499
+     },
+     "frameset": true
+    }
+   ],
+   "channel": "dealer",
+   "launched": 2022,
+   "used": "Check the bladder, valves and hose: they are the common complaint.",
+   "avail": {},
+   "successor": null,
+   "not_yet": null,
+   "slug": "cadex-tri",
+   "name": "CADEX Tri",
+   "gen": "2022",
+   "hyd": 2,
+   "travel": 2,
+   "cockpit": 1,
+   "maint": 1,
+   "uci": "No (tri only)",
+   "uci_ok": false,
+   "frameset_only": true,
+   "limited": false,
+   "max_kg": null,
+   "price_from": null,
+   "price_approx": false,
+   "frameset_from": 7000.0,
+   "price_note": null,
+   "pros": [
+    "Hard travel case included",
+    "Wide fit range"
+   ],
+   "cons": [
+    "The bladder is hard to drink from and refill",
+    "Front end called twitchy in crosswinds (Triathlete)",
+    "Frameset only"
+   ],
+   "fact": null,
+   "sizes": [
+    {
+     "size": "XXS",
+     "h": [
+      150,
+      162
+     ],
+     "est": false,
+     "stack": 483,
+     "reach": 390,
+     "padY": [
+      545,
+      615
+     ],
+     "padX": [
+      340,
+      430
+     ],
+     "padXn": [
+      340,
+      430
+     ],
+     "ref": "unspecified"
+    },
+    {
+     "size": "XS",
+     "h": [
+      156,
+      168
+     ],
+     "est": false,
+     "stack": 513,
+     "reach": 405,
+     "padY": [
+      575,
+      645
+     ],
+     "padX": [
+      355,
+      445
+     ],
+     "padXn": [
+      355,
+      445
+     ],
+     "ref": "unspecified"
+    },
+    {
+     "size": "S",
+     "h": [
+      164,
+      176
+     ],
+     "est": false,
+     "stack": 534,
+     "reach": 426,
+     "padY": [
+      595,
+      665
+     ],
+     "padX": [
+      375,
+      465
+     ],
+     "padXn": [
+      375,
+      465
+     ],
+     "ref": "unspecified"
+    },
+    {
+     "size": "M",
+     "h": [
+      172,
+      186
+     ],
+     "est": false,
+     "stack": 555,
+     "reach": 452,
+     "padY": [
+      615,
+      685
+     ],
+     "padX": [
+      400,
+      490
+     ],
+     "padXn": [
+      400,
+      490
+     ],
+     "ref": "unspecified"
+    },
+    {
+     "size": "L",
+     "h": [
+      180,
+      195
+     ],
+     "est": false,
+     "stack": 579,
+     "reach": 478,
+     "padY": [
+      640,
+      710
+     ],
+     "padX": [
+      425,
+      515
+     ],
+     "padXn": [
+      425,
+      515
+     ],
+     "ref": "unspecified"
+    }
+   ],
+   "reviews": {
+    "comfort": 0.125,
+    "fit_adjustability": 0.375,
+    "cockpit_usability": 0.143,
+    "hydration_storage": 0.111,
+    "travel_packing": 0.429,
+    "value": 0.0,
+    "maintenance": 0.167,
+    "reliability_quality": 0.0,
+    "brand_support": 0.0,
+    "handling": 0.0
+   },
+   "n_reviews": 30,
+   "n_current": 30
+  },
+  {
+   "builds": [
+    {
+     "name": "HANZO Premium Package",
+     "fam": null,
+     "tier": null,
+     "pm": false,
+     "p": {
+      "USD": 6899,
+      "EUR": 7499
+     },
+     "frameset": true
+    },
+    {
+     "name": "HANZO Premium Package w/ Wheels",
+     "fam": null,
+     "tier": null,
+     "pm": false,
+     "p": {
+      "USD": 9799,
+      "EUR": 10599
+     },
+     "frameset": true
+    },
+    {
+     "name": "HANZO SRAM Force w/ Power Meter - Black Inc 48|58",
+     "fam": "sram",
+     "tier": "Force",
+     "pm": true,
+     "p": {
+      "USD": 11499,
+      "EUR": 12599,
+      "GBP": 10499
+     },
+     "frameset": false
+    },
+    {
+     "name": "HANZO SRAM Force w/ Power Meter - Black Inc Three",
+     "fam": "sram",
+     "tier": "Force",
+     "pm": true,
+     "p": {
+      "USD": 12899,
+      "EUR": 14399,
+      "GBP": 11699
+     },
+     "frameset": false
+    },
+    {
+     "name": "HANZO SRAM Red w/ Power Meter - Black Inc 48|58",
+     "fam": "sram",
+     "tier": "Red",
+     "pm": true,
+     "p": {
+      "USD": 13499,
+      "EUR": 14699,
+      "GBP": 12299
+     },
+     "frameset": false
+    },
+    {
+     "name": "HANZO SRAM Red w/ Power Meter - Black Inc Three",
+     "fam": "sram",
+     "tier": "Red",
+     "pm": true,
+     "p": {
+      "USD": 15099,
+      "EUR": 16499,
+      "GBP": 13699
+     },
+     "frameset": false
+    }
+   ],
+   "channel": "both",
+   "launched": 2021,
+   "used": "The riser is cut to the first owner's pad height. Measure it: you can go lower, not higher.",
+   "avail": {},
+   "successor": null,
+   "not_yet": null,
+   "slug": "factor-hanzo",
+   "name": "Factor Hanzo",
+   "gen": "2021",
+   "hyd": 0,
+   "travel": 0,
+   "cockpit": 1,
+   "maint": 0,
+   "uci": "Yes",
+   "uci_ok": true,
+   "frameset_only": false,
+   "limited": false,
+   "max_kg": null,
+   "price_from": 11499.0,
+   "price_approx": false,
+   "frameset_from": 6899.0,
+   "price_note": null,
+   "pros": [
+    "Very long pad reach range",
+    "Stable at speed"
+   ],
+   "cons": [
+    "The riser is cut to your pad height: a used frame can go lower, never higher",
+    "No storage or integrated hydration",
+    "Hard to pack (hydraulic lines in the basebar)"
+   ],
+   "fact": null,
+   "sizes": [
+    {
+     "size": "S",
+     "h": [
+      164,
+      172
+     ],
+     "est": false,
+     "stack": 501,
+     "reach": 390,
+     "padY": [
+      554,
+      652
+     ],
+     "padX": [
+      356,
+      585
+     ],
+     "padXn": [
+      311,
+      540
+     ],
+     "ref": "pad_center"
+    },
+    {
+     "size": "M",
+     "h": [
+      172,
+      180
+     ],
+     "est": false,
+     "stack": 516,
+     "reach": 405,
+     "padY": [
+      572,
+      671
+     ],
+     "padX": [
+      366,
+      596
+     ],
+     "padXn": [
+      321,
+      551
+     ],
+     "ref": "pad_center"
+    },
+    {
+     "size": "L",
+     "h": [
+      180,
+      188
+     ],
+     "est": false,
+     "stack": 541,
+     "reach": 419,
+     "padY": [
+      597,
+      695
+     ],
+     "padX": [
+      381,
+      611
+     ],
+     "padXn": [
+      336,
+      566
+     ],
+     "ref": "pad_center"
+    },
+    {
+     "size": "XL",
+     "h": [
+      188,
+      195
+     ],
+     "est": false,
+     "stack": 566,
+     "reach": 440,
+     "padY": [
+      622,
+      719
+     ],
+     "padX": [
+      402,
+      632
+     ],
+     "padXn": [
+      357,
+      587
+     ],
+     "ref": "pad_center"
+    }
+   ],
+   "reviews": {
+    "handling": 0.2,
+    "comfort": 0.0,
+    "cockpit_usability": -0.333,
+    "hydration_storage": -0.286,
+    "fit_adjustability": -0.2,
+    "travel_packing": -0.167,
+    "value": 0.2,
+    "maintenance": -0.2,
+    "reliability_quality": -0.2
+   },
+   "n_reviews": 18,
+   "n_current": 18
+  },
+  {
+   "builds": [
+    {
+     "name": "New Bolide F TR 5",
+     "fam": "sram",
+     "tier": "Rival",
+     "pm": false,
+     "p": {
+      "USD": 8600,
+      "EUR": 7700
+     },
+     "frameset": false
+    }
+   ],
+   "channel": "dealer",
+   "launched": 2027,
+   "used": "Older Bolide TT/TR: MOST extensions clamp at 19 mm, so few aftermarket options fit.",
+   "avail": {},
+   "successor": null,
+   "not_yet": "On sale from January 2027",
+   "slug": "pinarello-bolide",
+   "name": "Pinarello Bolide F TR",
+   "gen": "New, on sale Jan 2027",
+   "hyd": 1,
+   "travel": 1,
+   "cockpit": 0,
+   "maint": 0,
+   "uci": "Bolide F TT version",
+   "uci_ok": true,
+   "frameset_only": false,
+   "limited": false,
+   "max_kg": null,
+   "price_from": 8600.0,
+   "price_approx": false,
+   "frameset_from": null,
+   "price_note": null,
+   "pros": [
+    "Feels fast; new tri model announced at Kona 2026"
+   ],
+   "cons": [
+    "Proprietary 19 mm extensions on older cockpits",
+    "Long lead times for bikes and parts",
+    "No geometry published yet for the new F TR"
+   ],
+   "fact": "Fastest men's bike split at Kona 2026 (Barnaby)",
+   "sizes": [
+    {
+     "size": "450",
+     "h": [
+      null,
+      175
+     ],
+     "est": false,
+     "stack": 492,
+     "reach": 369,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "485",
+     "h": [
+      175,
+      180
+     ],
+     "est": false,
+     "stack": 515,
+     "reach": 386,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "520",
+     "h": [
+      180,
+      185
+     ],
+     "est": false,
+     "stack": 530,
+     "reach": 405,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    },
+    {
+     "size": "550",
+     "h": [
+      185,
+      null
+     ],
+     "est": false,
+     "stack": 543,
+     "reach": 424,
+     "padY": null,
+     "padX": null,
+     "padXn": null,
+     "ref": "unspecified"
+    }
+   ],
+   "reviews": {
+    "cockpit_usability": -0.287,
+    "fit_adjustability": -0.139,
+    "hydration_storage": -0.065,
+    "brand_support": -0.333,
+    "value": -0.121,
+    "comfort": 0.08,
+    "maintenance": -0.069,
+    "handling": 0.08
+   },
+   "n_reviews": 20,
+   "n_current": 3
+  }
+ ],
+ "helmets": [
+  {
+   "slug": "poc-sonal",
+   "name": "POC Sonal",
+   "kind": "tt",
+   "released": "Sept 2026; wide retail spring 2027",
+   "sizes": [
+    {
+     "size": "Narrow shell",
+     "cm": [
+      51,
+      59
+     ],
+     "shoulders": "narrow"
+    },
+    {
+     "size": "Regular shell",
+     "cm": [
+      51,
+      59
+     ],
+     "shoulders": "regular"
+    }
+   ],
+   "sizing": "shoulders",
+   "weight": "440 g (Narrow) / 490 g (Regular), with visor",
+   "certs": [
+    "CE",
+    "CPSC"
+   ],
+   "uci": "not stated",
+   "price": {
+    "USD": 660,
+    "EUR": 600,
+    "GBP": 550,
+    "CAD": 830
+   },
+   "fidlock": false,
+   "mips": false,
+   "heat": 0,
+   "forgiving": 1,
+   "limited": true,
+   "aero": "POC claims 15-20 W at 60 km/h against its previous TT helmet (brand test)",
+   "pros": [
+    "Shell chosen by your shoulder width in aero, the only helmet sized this way",
+    "Clear and tinted magnetic visors included"
+   ],
+   "cons": [
+    "One inner size, 51-59 cm: larger heads don't fit",
+    "Wide retail only from spring 2027"
+   ]
+  },
+  {
+   "slug": "abus-timeshifter",
+   "name": "ABUS TimeShifter (Swiss Side)",
+   "kind": "tt",
+   "released": "Raced 2025, retail 2026",
+   "sizes": [
+    {
+     "size": "M",
+     "cm": [
+      54,
+      58
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      57,
+      61
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "480 g (M) / 505 g (L)",
+   "certs": [
+    "CE"
+   ],
+   "uci": "UCI-legal (brand)",
+   "price": {
+    "EUR": 599
+   },
+   "fidlock": true,
+   "mips": false,
+   "heat": 1,
+   "forgiving": 2,
+   "independent": true,
+   "aero": "AeroGain velodrome, real riders at 45 km/h: 17 riders were a median 2.3 W faster in it than in their other helmet, the best result in the test. AeroGain sells this helmet. ABUS claims 10.5-14.7 W at 50 km/h against its GameChanger TT 1.1",
+   "pros": [
+    "Developed across four head and arm positions, so less sensitive to how you hold your head",
+    "Fidlock magnetic buckle for T1",
+    "Narrow, wide and cut visors"
+   ],
+   "cons": [
+    "CPSC not listed: check before racing in the US",
+    "M and L share one outer shell"
+   ]
+  },
+  {
+   "slug": "kask-mistral-3",
+   "name": "KASK Mistral 3.0",
+   "kind": "tt",
+   "released": "2026",
+   "sizes": [
+    {
+     "size": "M",
+     "cm": [
+      52,
+      58
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      59,
+      62
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "about 400 g (retailers list 345-400 g); visor 70 g",
+   "certs": [
+    "CE",
+    "CPSC"
+   ],
+   "uci": "not stated",
+   "price": {
+    "USD": 800,
+    "EUR": 599,
+    "GBP": 600
+   },
+   "fidlock": false,
+   "mips": false,
+   "heat": 1,
+   "forgiving": 2,
+   "aero": "No watt figure published",
+   "pros": [
+    "Short tail: forgiving when you look down",
+    "6 front and 2 rear ports, the most venting in the TT group",
+    "Wide visor sits further from the face against fogging"
+   ],
+   "cons": [
+    "A spare visor costs $430, more than half the helmet",
+    "Most expensive in the group"
+   ]
+  },
+  {
+   "slug": "limar-alien",
+   "name": "Limar Alien",
+   "kind": "tt",
+   "released": "May 2025",
+   "sizes": [
+    {
+     "size": "S",
+     "cm": [
+      53,
+      56
+     ]
+    },
+    {
+     "size": "M",
+     "cm": [
+      54,
+      58
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      57,
+      61
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "420 g (S) / 435 g (M) / 465 g (L)",
+   "certs": [],
+   "uci": "not stated",
+   "price": {
+    "EUR": 500
+   },
+   "fidlock": false,
+   "mips": false,
+   "heat": 0,
+   "forgiving": 1,
+   "aero": "No watt figure published (Limar tested at 5-10° yaw)",
+   "pros": [
+    "Three sizes, the finest size steps in the group",
+    "Double shell shaped to send air off the shoulders and along the back"
+   ],
+   "cons": [
+    "Certification not stated on the product page",
+    "Only 3 ports"
+   ]
+  },
+  {
+   "slug": "vanrysel-rcr-x2",
+   "name": "Van Rysel RCR-X 2",
+   "kind": "tt",
+   "released": "2026",
+   "sizes": [
+    {
+     "size": "M",
+     "cm": [
+      55,
+      59
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      59,
+      62
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "540 g with visor",
+   "certs": [
+    "CE"
+   ],
+   "uci": "not stated",
+   "price": {
+    "GBP": 230
+   },
+   "fidlock": false,
+   "mips": false,
+   "heat": 0,
+   "forgiving": 2,
+   "aero": "No watt figure published (developed with Swiss Side). It replaces the XCR TT, fastest of 47 in Cyclingnews' 2025 test; that result does not carry over to the new, larger shell",
+   "pros": [
+    "Short, large shell meant for crosswinds and a relaxed neck over long distances",
+    "Two visors included; cut-out visor version",
+    "About a third of the price of the others"
+   ],
+   "cons": [
+    "Heaviest in the group (540 g)",
+    "One front port: hot in the heat",
+    "CE only"
+   ]
+  },
+  {
+   "slug": "rudy-wingdream",
+   "name": "Rudy Project Wingdream",
+   "kind": "tt",
+   "released": "2025",
+   "sizes": [
+    {
+     "size": "S/M",
+     "cm": [
+      55,
+      58
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      59,
+      61
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "S/M 490 g, L 460 g; with visor 520 / 500 g",
+   "certs": [
+    "CE",
+    "CPSC"
+   ],
+   "uci": "not stated",
+   "price": {
+    "USD": 525,
+    "EUR": 500
+   },
+   "fidlock": true,
+   "mips": true,
+   "heat": 1,
+   "forgiving": 1,
+   "independent": true,
+   "aero": "AeroGain velodrome, real riders at 45 km/h: 26 riders, a median 0.5 W slower than their other helmet; faster for 35%, slower for 35%. Rudy Project claims 13.9 W against its The Wing",
+   "pros": [
+    "Magnetic visor parks on top and fits over prescription glasses",
+    "Fidlock buckle for T1",
+    "One of three 2025 TT helmets with rotational protection"
+   ],
+   "cons": [
+    "One outer shell: S/M is the heavier size",
+    "Gap between 58 and 59 cm"
+   ]
+  },
+  {
+   "slug": "met-drone-wb2",
+   "name": "MET Drone Wide Body II",
+   "kind": "tt",
+   "released": "2025",
+   "sizes": [
+    {
+     "size": "M",
+     "cm": [
+      55,
+      58
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      58,
+      62
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "430 g (M and L)",
+   "certs": [
+    "CE"
+   ],
+   "uci": "raced at the 2025 Tour",
+   "price": {
+    "EUR": 500,
+    "GBP": 350
+   },
+   "fidlock": false,
+   "mips": false,
+   "heat": 1,
+   "forgiving": 0,
+   "aero": "MET claims 13.5 s over 40 km against the Drone I in its own tunnel",
+   "pros": [
+    "Clear magnetic visor included, smoke and mirror optional",
+    "Same 430 g in both sizes"
+   ],
+   "cons": [
+    "Long tail: loses its gain when you look down",
+    "CE only"
+   ]
+  },
+  {
+   "slug": "giant-rivet",
+   "name": "Giant Rivet MIPS",
+   "kind": "tt",
+   "released": "June 2025",
+   "sizes": [
+    {
+     "size": "S",
+     "cm": [
+      51,
+      55
+     ]
+    },
+    {
+     "size": "M",
+     "cm": [
+      55,
+      59
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      59,
+      63
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "M: 423 g, 503 g with visor (Giant)",
+   "certs": [],
+   "uci": "UCI-legal (brand)",
+   "price": {
+    "GBP": 270,
+    "USD": 350,
+    "EUR": 260
+   },
+   "fidlock": true,
+   "mips": true,
+   "heat": 1,
+   "forgiving": 1,
+   "aero": "Giant claims 6.4 W against the previous Rivet; test speed not stated",
+   "pros": [
+    "L goes to 63 cm, the largest TT size here",
+    "Removable visor: TT and triathlon set-ups",
+    "Fidlock buckle and MIPS"
+   ],
+   "cons": [
+    "Certification not stated in the specs we have",
+    "Brand claim against its own older helmet only"
+   ]
+  },
+  {
+   "slug": "fizik-kunee",
+   "name": "Fizik Kunée",
+   "kind": "tt",
+   "released": "Apr 2025",
+   "sizes": [
+    {
+     "size": "S/M",
+     "cm": [
+      54,
+      58
+     ]
+    },
+    {
+     "size": "M/L",
+     "cm": [
+      58,
+      61
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "S/M 350 g, M/L 400 g; with visor 400 / 450 g",
+   "certs": [
+    "CE",
+    "CPSC"
+   ],
+   "uci": "not stated",
+   "price": {
+    "EUR": 380,
+    "GBP": 360,
+    "USD": 380
+   },
+   "fidlock": false,
+   "mips": false,
+   "heat": 1,
+   "forgiving": 1,
+   "aero": "No watt figure published",
+   "pros": [
+    "Lightest TT helmet here without the visor",
+    "Mirror and clear visors plus a hard case included"
+   ],
+   "cons": [
+    "No rotational protection",
+    "Only two sizes"
+   ]
+  },
+  {
+   "slug": "ekoi-pure-aero",
+   "name": "Ekoï Pure Aero",
+   "kind": "tt",
+   "released": "Feb 2025",
+   "sizes": [
+    {
+     "size": "S",
+     "cm": [
+      52,
+      55
+     ]
+    },
+    {
+     "size": "M/L",
+     "cm": [
+      56,
+      60
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "415 g at launch; LTD with visor 510 g",
+   "certs": [
+    "CE"
+   ],
+   "uci": "not stated",
+   "price": {
+    "EUR": 375,
+    "USD": 395
+   },
+   "fidlock": true,
+   "mips": false,
+   "heat": 0,
+   "forgiving": 1,
+   "independent": true,
+   "aero": "AeroGain velodrome, real riders at 45 km/h: 17 riders were a median 1.4 W faster in it than in their other helmet; level with the TimeShifter head to head. Ekoï claims 13 W at 50-51 km/h",
+   "pros": [
+    "Wide dome shaped to meet the shoulders",
+    "BOA dial and Fidlock buckle"
+   ],
+   "cons": [
+    "No external vents: the hottest helmet here",
+    "Tinted visor only (Cat. 2): dark on grey mornings"
+   ]
+  },
+  {
+   "slug": "oakley-velo-tt",
+   "name": "Oakley Velo TT",
+   "kind": "tt",
+   "released": "2025",
+   "sizes": [
+    {
+     "size": "S/M",
+     "cm": [
+      55,
+      58
+     ]
+    },
+    {
+     "size": "M/L",
+     "cm": [
+      59,
+      61
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "not published",
+   "certs": [
+    "CE",
+    "CPSC"
+   ],
+   "uci": "raced at the 2025 Tour",
+   "price": {
+    "EUR": 400,
+    "GBP": 340,
+    "CAD": 424
+   },
+   "fidlock": false,
+   "mips": false,
+   "heat": 1,
+   "forgiving": 1,
+   "aero": "No watt figure published",
+   "pros": [
+    "Wide Prizm lens",
+    "Removable front vent cover for hot days"
+   ],
+   "cons": [
+    "Weight not published",
+    "No rotational protection; gap between 58 and 59 cm"
+   ]
+  },
+  {
+   "slug": "giro-aerohead-2",
+   "name": "Giro Aerohead II MIPS",
+   "kind": "tt",
+   "released": "Mar 2024; retail Jan 2025",
+   "sizes": [
+    {
+     "size": "S",
+     "cm": [
+      51,
+      55
+     ]
+    },
+    {
+     "size": "M",
+     "cm": [
+      55,
+      59
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      59,
+      63
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "M: 450 g (Giro); Cycling Weekly lists 570 g",
+   "certs": [
+    "CE",
+    "CPSC"
+   ],
+   "uci": "UCI-legal",
+   "price": {
+    "USD": 600,
+    "GBP": 478
+   },
+   "fidlock": false,
+   "mips": true,
+   "heat": 1,
+   "forgiving": 0,
+   "independent": "slower",
+   "aero": "AeroGain velodrome, real riders at 45 km/h: slower than their other helmet for all 4 riders, median 2.9 W. Built with Vingegaard in the tunnel",
+   "pros": [
+    "Zeiss magnetic visor sits forward: less fogging, wider view",
+    "MIPS; L goes to 63 cm"
+   ],
+   "cons": [
+    "Long nose needs a steady, very low pro-level head position",
+    "Most expensive TT helmet here after the KASK"
+   ]
+  },
+  {
+   "slug": "specialized-evade-4",
+   "name": "Specialized S-Works Evade 4",
+   "kind": "road",
+   "released": "May 2026",
+   "sizes": [
+    {
+     "size": "S",
+     "cm": [
+      51,
+      56
+     ]
+    },
+    {
+     "size": "M",
+     "cm": [
+      55,
+      59
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      58,
+      62
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "M: 280 g CE / 320 g CPSC",
+   "certs": [
+    "CE",
+    "CPSC"
+   ],
+   "uci": "road",
+   "vt": "4 stars",
+   "price": {
+    "USD": 350,
+    "EUR": 330,
+    "GBP": 279,
+    "CAD": 450
+   },
+   "fidlock": false,
+   "mips": true,
+   "heat": 2,
+   "forgiving": 2,
+   "aero": "Specialized claims parity with the Evade 3, which tested 6.99 W faster than a budget helmet at 40 km/h (Cyclingnews)",
+   "pros": [
+    "2.4% cooler than the Evade 3 (brand claim)",
+    "Classic and round fit profiles"
+   ],
+   "cons": [
+    "No magnetic buckle",
+    "Virginia Tech rates it 4 stars, not the 5 some retailers list"
+   ]
+  },
+  {
+   "slug": "met-manta-3",
+   "name": "MET Manta 3 MIPS",
+   "kind": "road",
+   "released": "Nov 2026",
+   "sizes": [
+    {
+     "size": "S",
+     "cm": [
+      52,
+      56
+     ]
+    },
+    {
+     "size": "M",
+     "cm": [
+      56,
+      58
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      58,
+      61
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "M: 250 g CE (249 g measured)",
+   "certs": [
+    "CE"
+   ],
+   "uci": "road",
+   "vt": "5 stars",
+   "price": {
+    "USD": 375,
+    "EUR": 330,
+    "GBP": 300
+   },
+   "fidlock": false,
+   "mips": true,
+   "heat": 2,
+   "forgiving": 2,
+   "aero": "MET claims 6 W at 50 km/h against the Manta 2 (brand test)",
+   "pros": [
+    "Lightest 2026 aero road helmet with a 5-star Virginia Tech rating",
+    "Bigger front ports than the Manta 2"
+   ],
+   "cons": [
+    "CPSC not stated in the launch specs",
+    "Narrow M band (56-58 cm)"
+   ]
+  },
+  {
+   "slug": "giro-eclipse-pro",
+   "name": "Giro Eclipse Pro Spherical",
+   "kind": "road",
+   "released": "Feb 2026",
+   "sizes": [
+    {
+     "size": "S",
+     "cm": [
+      51,
+      55
+     ]
+    },
+    {
+     "size": "M",
+     "cm": [
+      55,
+      59
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      59,
+      63
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "M: 280 g CPSC (271 g measured, CE)",
+   "certs": [
+    "CPSC"
+   ],
+   "uci": "road",
+   "price": {
+    "USD": 350,
+    "EUR": 270,
+    "GBP": 295
+   },
+   "fidlock": false,
+   "mips": true,
+   "heat": 1,
+   "forgiving": 2,
+   "aero": "Giro claims 17% faster than the previous Eclipse; no watts published",
+   "pros": [
+    "L goes to 63 cm, the largest in the group",
+    "15 ports"
+   ],
+   "cons": [
+    "Not rated by Virginia Tech yet",
+    "The 17% claim has no watt figure behind it"
+   ]
+  },
+  {
+   "slug": "sweet-tucker-3",
+   "name": "Sweet Protection Tucker III 2Vi MIPS",
+   "kind": "road",
+   "released": "Apr 2026",
+   "sizes": [
+    {
+     "size": "S/M",
+     "cm": [
+      53,
+      56
+     ]
+    },
+    {
+     "size": "M/L",
+     "cm": [
+      56,
+      59
+     ]
+    },
+    {
+     "size": "L/XL",
+     "cm": [
+      59,
+      61
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "M/L: 320 g (332 g measured)",
+   "certs": [
+    "CE",
+    "CPSC"
+   ],
+   "uci": "road",
+   "price": {
+    "USD": 350,
+    "EUR": 349,
+    "GBP": 309,
+    "CAD": 440
+   },
+   "fidlock": false,
+   "mips": true,
+   "heat": 1,
+   "forgiving": 2,
+   "aero": "Sweet Protection claims 10 W at race speed against its Falconer Aero 2Vi (brand test)",
+   "pros": [
+    "Biggest brand claim in the road group",
+    "Covers for the glasses ports"
+   ],
+   "cons": [
+    "Heaviest aero road helmet here (332 g measured)",
+    "Not rated by Virginia Tech"
+   ]
+  },
+  {
+   "slug": "giant-pursuit",
+   "name": "Giant / Liv Pursuit MIPS",
+   "kind": "road",
+   "released": "Mar 2026",
+   "sizes": [
+    {
+     "size": "S",
+     "cm": [
+      51,
+      55
+     ]
+    },
+    {
+     "size": "M",
+     "cm": [
+      55,
+      59
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      59,
+      63
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "M: 280 g",
+   "certs": [],
+   "uci": "road",
+   "price": {
+    "GBP": 200,
+    "USD": 300
+   },
+   "fidlock": true,
+   "mips": true,
+   "heat": 1,
+   "forgiving": 2,
+   "aero": "Giant claims 1.6-1.7 W against the previous Pursuit (brand test); Velo's test put it about 2-3 W behind the Evade 4",
+   "pros": [
+    "Fidlock magnetic buckle for T1",
+    "MIPS at a mid-range price"
+   ],
+   "cons": [
+    "Certification not stated in the 2026 listings",
+    "Virginia Tech rating: Giant claims 5 stars, Velo says it isn't rated yet"
+   ]
+  },
+  {
+   "slug": "vanrysel-rcr-f",
+   "name": "Van Rysel RCR-F MIPS",
+   "kind": "road",
+   "released": "2024; MIPS 2025",
+   "sizes": [
+    {
+     "size": "S",
+     "cm": [
+      52,
+      55
+     ]
+    },
+    {
+     "size": "M",
+     "cm": [
+      55,
+      59
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      59,
+      62
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "M: 300 g",
+   "certs": [
+    "CE"
+   ],
+   "uci": "road",
+   "price": {
+    "EUR": 120,
+    "GBP": 130,
+    "CAD": 200
+   },
+   "fidlock": true,
+   "mips": true,
+   "heat": 1,
+   "forgiving": 2,
+   "independent": true,
+   "aero": "Independent: 8th of 47 in Cyclingnews' 2025 wind tunnel test, 6.08 W faster than a budget helmet at 40 km/h",
+   "pros": [
+    "The only helmet here with an independent wind-tunnel result",
+    "Fidlock buckle; the cheapest in the list"
+   ],
+   "cons": [
+    "CE only",
+    "Heavier than the flagships"
+   ]
+  },
+  {
+   "slug": "oakley-velo-mach",
+   "name": "Oakley Velo Mach MIPS",
+   "kind": "road",
+   "released": "Apr 2025",
+   "sizes": [
+    {
+     "size": "S",
+     "cm": [
+      52,
+      56
+     ]
+    },
+    {
+     "size": "M",
+     "cm": [
+      54,
+      58
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      56,
+      60
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "241 g (S, no MIPS) to 263-300 g (L)",
+   "certs": [
+    "CE",
+    "CPSC"
+   ],
+   "uci": "road",
+   "price": {
+    "USD": 365,
+    "EUR": 300
+   },
+   "fidlock": false,
+   "mips": true,
+   "heat": 1,
+   "forgiving": 2,
+   "independent": true,
+   "aero": "Independent: fastest of 41 road helmets in Cyclingnews' July 2025 wind tunnel test, 8.11 W faster than a budget helmet at 40 km/h",
+   "pros": [
+    "The fastest road helmet in the only independent 2025 test",
+    "Glasses port; certified CE and CPSC"
+   ],
+   "cons": [
+    "Not rated by Virginia Tech",
+    "One big central channel: warmer than vented helmets"
+   ]
+  },
+  {
+   "slug": "canyon-stingr",
+   "name": "Canyon Stingr CFR",
+   "kind": "road",
+   "released": "Aug 2024",
+   "sizes": [
+    {
+     "size": "S",
+     "cm": [
+      51,
+      55
+     ]
+    },
+    {
+     "size": "M",
+     "cm": [
+      55,
+      59
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      59,
+      63
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "M: 275 g CE (300 g measured, L)",
+   "certs": [
+    "CE",
+    "CPSC"
+   ],
+   "uci": "road",
+   "price": {
+    "EUR": 300,
+    "USD": 330
+   },
+   "fidlock": false,
+   "mips": true,
+   "heat": 1,
+   "forgiving": 2,
+   "independent": true,
+   "aero": "Independent: 3rd of 41 road helmets in Cyclingnews' July 2025 wind tunnel test, 7.20 W faster than a budget helmet at 40 km/h",
+   "pros": [
+    "HighBar: a rigid arm instead of straps, so nothing flaps in the wind",
+    "L goes to 63 cm"
+   ],
+   "cons": [
+    "The HighBar is a different fit: try it on",
+    "Sold direct by Canyon only"
+   ]
+  },
+  {
+   "slug": "fizik-kudo-aero",
+   "name": "Fizik Kudo Aero",
+   "kind": "road",
+   "released": "Apr 2025",
+   "sizes": [
+    {
+     "size": "S",
+     "cm": [
+      52,
+      56
+     ]
+    },
+    {
+     "size": "M",
+     "cm": [
+      56,
+      59
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      59,
+      61
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "M: 290 g CE / 320 g CPSC",
+   "certs": [
+    "CE",
+    "CPSC"
+   ],
+   "uci": "road",
+   "price": {
+    "EUR": 290,
+    "GBP": 270,
+    "USD": 290
+   },
+   "fidlock": false,
+   "mips": true,
+   "heat": 0,
+   "forgiving": 2,
+   "independent": true,
+   "aero": "Independent: 27th of 55 entries in Cyclingnews' July 2025 tunnel test, behind the cheaper Propero 4",
+   "pros": [
+    "USB-C rear light included",
+    "MIPS Air Node"
+   ],
+   "cons": [
+    "Closed top with two small inlets: hot above 28 °C",
+    "Virginia Tech score after the July 2025 change not published"
+   ]
+  },
+  {
+   "slug": "ekoi-r-aero",
+   "name": "Ekoï R-Aero",
+   "kind": "road",
+   "released": "2025",
+   "sizes": [
+    {
+     "size": "S",
+     "cm": [
+      53,
+      56
+     ]
+    },
+    {
+     "size": "M",
+     "cm": [
+      55,
+      58
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      59,
+      62
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "M: 260 g",
+   "certs": [],
+   "uci": "road",
+   "price": {
+    "EUR": 280
+   },
+   "fidlock": true,
+   "mips": false,
+   "heat": 1,
+   "forgiving": 2,
+   "aero": "No watt figure with a stated test speed",
+   "pros": [
+    "BOA dial and Fidlock buckle",
+    "Light for an aero road helmet"
+   ],
+   "cons": [
+    "No rotational protection; certification not stated",
+    "Gap between 58 and 59 cm"
+   ]
+  },
+  {
+   "slug": "uvex-surge-aero",
+   "name": "Uvex Surge Aero MIPS",
+   "kind": "road",
+   "released": "2024",
+   "sizes": [
+    {
+     "size": "S",
+     "cm": [
+      53,
+      56
+     ]
+    },
+    {
+     "size": "M",
+     "cm": [
+      56,
+      59
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      59,
+      61
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "M: 290 g; 310-340 g with the cover",
+   "certs": [
+    "CE"
+   ],
+   "uci": "road",
+   "price": {
+    "EUR": 250
+   },
+   "fidlock": false,
+   "mips": true,
+   "heat": 2,
+   "forgiving": 2,
+   "independent": true,
+   "aero": "Independent: Cyclingnews 2025 measured it 0.4 W faster than a budget helmet without the cover; our two sources disagree on whether the cover was tested too (2.2 W with it)",
+   "pros": [
+    "Removable aero cover: vented on hot days, closed on cool ones",
+    "Height and width fit adjustment"
+   ],
+   "cons": [
+    "Slower than one-piece aero helmets even with the cover",
+    "CE only"
+   ]
+  },
+  {
+   "slug": "hjc-furion-3",
+   "name": "HJC Furion 3",
+   "kind": "road",
+   "released": "2025",
+   "sizes": [
+    {
+     "size": "S",
+     "cm": [
+      51,
+      56
+     ]
+    },
+    {
+     "size": "M",
+     "cm": [
+      55,
+      59
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      58,
+      63
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "M: 248 g measured",
+   "certs": [
+    "CE"
+   ],
+   "uci": "road",
+   "price": {
+    "EUR": 209
+   },
+   "fidlock": false,
+   "mips": true,
+   "heat": 2,
+   "forgiving": 2,
+   "independent": true,
+   "aero": "Independent: 31st of 41 road helmets in Cyclingnews' July 2025 wind tunnel test, 3.26 W faster than a budget helmet at 40 km/h",
+   "pros": [
+    "14 vents: the coolest helmet here",
+    "Wide size range up to 63 cm"
+   ],
+   "cons": [
+    "Semi-aero: about 5 W slower than the fastest road helmets in the same test",
+    "CE and UKCA only"
+   ]
+  },
+  {
+   "slug": "poc-procen-air",
+   "name": "POC Procen Air",
+   "kind": "road",
+   "released": "Apr 2024",
+   "sizes": [
+    {
+     "size": "S",
+     "cm": [
+      50,
+      56
+     ]
+    },
+    {
+     "size": "M",
+     "cm": [
+      54,
+      59
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      56,
+      61
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "M: 350 g CE / 390 g CPSC, with visor",
+   "certs": [
+    "CE",
+    "CPSC"
+   ],
+   "uci": "road",
+   "price": {
+    "EUR": 400,
+    "GBP": 365,
+    "USD": 425
+   },
+   "fidlock": false,
+   "mips": false,
+   "heat": 1,
+   "forgiving": 2,
+   "independent": true,
+   "aero": "Independent: fastest in the Cyclingnews May 2024 wind tunnel, live rider head up, 40 km/h, 1.8 W ahead of the S-Works Evade 3; 2.3 W slower without the visor. Not on top in Cyclingnews' lower-position 2025 test",
+   "pros": [
+    "Magnetic visor fits over prescription glasses; clear and tinted lenses included",
+    "Fastest when you ride head up"
+   ],
+   "cons": [
+    "Heavy for a road helmet: 350-390 g with the visor",
+    "Later banned in UCI road races; fine for triathlon"
+   ]
+  },
+  {
+   "slug": "kask-nirvana",
+   "name": "KASK Nirvana",
+   "kind": "road",
+   "released": "July 2024",
+   "sizes": [
+    {
+     "size": "M",
+     "cm": [
+      52,
+      58
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      59,
+      62
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "M: 270 g CE (262 g measured) / 290 g US",
+   "certs": [
+    "CE",
+    "CPSC"
+   ],
+   "uci": "road",
+   "price": {
+    "EUR": 360,
+    "GBP": 320,
+    "USD": 400
+   },
+   "fidlock": false,
+   "mips": false,
+   "heat": 1,
+   "forgiving": 2,
+   "independent": true,
+   "aero": "Independent: 6.09 W faster than a budget helmet at 40 km/h in Cyclingnews' July 2025 test, level with the Van Rysel RCR-F",
+   "pros": [
+    "Merino padding; glasses port",
+    "KASK's own WG11 rotational test instead of MIPS"
+   ],
+   "cons": [
+    "Covers part of the ear: KASK warns it doesn't suit large ears",
+    "Two sizes with a gap between 58 and 59 cm"
+   ]
+  },
+  {
+   "slug": "scott-cadence-plus",
+   "name": "Scott Cadence Plus",
+   "kind": "road",
+   "released": "Mar 2024",
+   "sizes": [
+    {
+     "size": "S",
+     "cm": [
+      51,
+      55
+     ]
+    },
+    {
+     "size": "M",
+     "cm": [
+      55,
+      59
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      59,
+      61
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "M: 289 g measured",
+   "certs": [
+    "CE"
+   ],
+   "uci": "road",
+   "vt": "3 stars (13.87)",
+   "price": {
+    "EUR": 250,
+    "GBP": 230,
+    "USD": 230
+   },
+   "fidlock": true,
+   "mips": true,
+   "heat": 2,
+   "forgiving": 2,
+   "independent": true,
+   "aero": "Independent: in the Cyclingnews May 2024 wind tunnel, live rider head up, 40 km/h it matched the POC Procen Air without its visor, about 2.5 W behind the fastest helmet",
+   "pros": [
+    "Stays cool at low speed; plugs close the front vents on cold days",
+    "Magnetic buckle and removable rear light"
+   ],
+   "cons": [
+    "Virginia Tech now rates it 3 stars, down from 5",
+    "Scott lists an all-new Cadence Plus: check which one you get"
+   ]
+  },
+  {
+   "slug": "specialized-propero-4",
+   "name": "Specialized Propero 4",
+   "kind": "road",
+   "released": "Feb 2024",
+   "sizes": [
+    {
+     "size": "S",
+     "cm": [
+      51,
+      56
+     ]
+    },
+    {
+     "size": "M",
+     "cm": [
+      55,
+      59
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      58,
+      62
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "M: 290 g CE / 310 g CPSC",
+   "certs": [
+    "CE",
+    "CPSC"
+   ],
+   "uci": "road",
+   "price": {
+    "USD": 215,
+    "EUR": 190,
+    "GBP": 165
+   },
+   "fidlock": false,
+   "mips": true,
+   "heat": 0,
+   "forgiving": 2,
+   "independent": true,
+   "aero": "Independent: 21st in Cyclingnews' July 2025 tunnel test, 2.1 W behind the S-Works Evade 3",
+   "pros": [
+    "Evade-style front for about 60% of the price",
+    "Rounder than the Evade 3: suits wider heads"
+   ],
+   "cons": [
+    "Testers found it hot on long climbs",
+    "Brand claim only"
+   ]
+  },
+  {
+   "slug": "oakley-aro7-road",
+   "name": "Oakley ARO7 Road",
+   "kind": "road",
+   "released": "Mar 2024",
+   "sizes": [
+    {
+     "size": "S",
+     "cm": [
+      52,
+      56
+     ]
+    },
+    {
+     "size": "M",
+     "cm": [
+      55,
+      59
+     ]
+    },
+    {
+     "size": "L",
+     "cm": [
+      58,
+      61
+     ]
+    }
+   ],
+   "sizing": "head",
+   "weight": "not published",
+   "certs": [
+    "CE",
+    "CPSC"
+   ],
+   "uci": "road",
+   "price": {
+    "GBP": 272,
+    "CAD": 385
+   },
+   "fidlock": false,
+   "mips": true,
+   "heat": 1,
+   "forgiving": 2,
+   "independent": true,
+   "aero": "Independent: 18th of 25 in a Cyclingnews tunnel test without the visor, 22nd with it",
+   "pros": [
+    "Magnetic Prizm visor that stores upside down on top",
+    "BOA dial; a Lite version without the visor is cheaper"
+   ],
+   "cons": [
+    "Weight not published",
+    "Below the middle in Cyclingnews' tunnel test"
+   ]
+  }
+ ]
+}

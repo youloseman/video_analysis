@@ -1,0 +1,191 @@
+{
+  "slug": "cervelo-p5",
+  "family": "Cervélo P5 (current gen, 2024-)",
+  "brand_url": "https://www.cervelo.com/en-US/bikes/p5",
+  "generation": {
+    "launched": 2024,
+    "current_in_2026": true,
+    "launch_note": "Current P5 announced July 2024 (Slowtwitch 2024-07-10), first raced at the 2024 Tour de France. Refinement of the 2019 P5 (disc): six sizes (61 added), 34 mm tyre clearance, one-piece front end with 40 mm stack adjustment and a basebar 10 mm lower than before. Sold in 2026 as model-year 2026/2027 builds (Ultegra Di2, Force AXS, Dura-Ace Di2, Red AXS 1) plus a frameset (US dealer listings, Nov 2026).",
+    "previous_gen_note": "2019-2023 P5 (disc, often called 'P5D'): five sizes 48-58, 28 mm tyre clearance, integrated cockpit with EX10/EX11 risers; 2019 launch prices $12,500 Dura-Ace Di2 / $7,500 Ultegra Di2 / $5,000 frameset. Its geometry is the 'pre-2025' table some retailers still show (e.g. 56: stack 521 / reach 431, vs 516 / 433 now). Older rim-brake P5 (2012-2018) and the tri-only P5X (2018) are also on the used market.",
+    "sources": [
+      "https://www.slowtwitch.com/triathlon/the-newer-cervelo-p5/",
+      "https://www.triathlete.com/gear/bike/cervelo-p5-review-2024/",
+      "https://www.bikeradar.com/news/the-new-cervelo-p5-is-a-well-refined-tt-and-triathlon-bike",
+      "https://revolutionbikeshop.com/brands/Cervelo.html?page=2"
+    ]
+  },
+  "category": "both",
+  "uci_legal_versions": "Described as a UCI-legal bike by Slowtwitch and Triathlete (raced by Visma-Lease a Bike in UCI time trials); Triathlete lists UCI design limits as a con for triathletes. The UCI approved-frames list itself was not checked.",
+
+  "sizes": [
+    {"size": "48", "rider_height_range_cm": null,
+     "frame": {"stack": 461, "reach": 389, "head_tube_angle": 71, "seat_tube_angle_range": [75, 79],
+               "wheelbase": 975, "trail": null, "bb_drop": 75, "chainstay": 405,
+               "head_tube_length": 58.5, "front_center": 582, "fork_offset": 52, "effective_top_tube_at_75": 513, "effective_top_tube_at_79": 479},
+     "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified", "saddle_height_range": null,
+     "source": "https://revolutionbikeshop.com/content/product_files_2026/2027-cervelo-p5-ultegra-di2.pdf"},
+    {"size": "51", "rider_height_range_cm": null,
+     "frame": {"stack": 482, "reach": 406, "head_tube_angle": 72.5, "seat_tube_angle_range": [75, 79],
+               "wheelbase": 976, "trail": null, "bb_drop": 75, "chainstay": 405,
+               "head_tube_length": 70.7, "front_center": 583, "fork_offset": 43, "effective_top_tube_at_75": 535, "effective_top_tube_at_79": 500},
+     "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified", "saddle_height_range": null,
+     "source": "https://revolutionbikeshop.com/content/product_files_2026/2027-cervelo-p5-ultegra-di2.pdf"},
+    {"size": "54", "rider_height_range_cm": null,
+     "frame": {"stack": 498, "reach": 420, "head_tube_angle": 72.5, "seat_tube_angle_range": [75, 79],
+               "wheelbase": 995, "trail": null, "bb_drop": 75, "chainstay": 405,
+               "head_tube_length": 88, "front_center": 602, "fork_offset": 43, "effective_top_tube_at_75": 553, "effective_top_tube_at_79": 516},
+     "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified", "saddle_height_range": null,
+     "source": "https://revolutionbikeshop.com/content/product_files_2026/2027-cervelo-p5-ultegra-di2.pdf"},
+    {"size": "56", "rider_height_range_cm": null,
+     "frame": {"stack": 516, "reach": 433, "head_tube_angle": 72.5, "seat_tube_angle_range": [75, 79],
+               "wheelbase": 1015, "trail": null, "bb_drop": 75, "chainstay": 405,
+               "head_tube_length": 106.9, "front_center": 622, "fork_offset": 43, "effective_top_tube_at_75": 571, "effective_top_tube_at_79": 533},
+     "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified", "saddle_height_range": null,
+     "source": "https://revolutionbikeshop.com/content/product_files_2026/2027-cervelo-p5-ultegra-di2.pdf"},
+    {"size": "58", "rider_height_range_cm": null,
+     "frame": {"stack": 535, "reach": 446, "head_tube_angle": 72.5, "seat_tube_angle_range": [75, 79],
+               "wheelbase": 1033, "trail": null, "bb_drop": 75, "chainstay": 405,
+               "head_tube_length": 126.8, "front_center": 640, "fork_offset": 43, "effective_top_tube_at_75": 589, "effective_top_tube_at_79": 550},
+     "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified", "saddle_height_range": null,
+     "source": "https://revolutionbikeshop.com/content/product_files_2026/2027-cervelo-p5-ultegra-di2.pdf"},
+    {"size": "61", "rider_height_range_cm": null,
+     "frame": {"stack": 556, "reach": 455, "head_tube_angle": 72.4, "seat_tube_angle_range": [75, 79],
+               "wheelbase": 1048, "trail": null, "bb_drop": 74, "chainstay": 405,
+               "head_tube_length": 147.8, "front_center": 654, "fork_offset": 40.4, "effective_top_tube_at_75": 604, "effective_top_tube_at_79": 563},
+     "pad_y_range": null, "pad_x_range": null, "pad_reference": "unspecified", "saddle_height_range": null,
+     "notes": "Sheet lists standover 906 mm for 61 vs 812 for 58 - looks like a typo; not used.",
+     "source": "https://revolutionbikeshop.com/content/product_files_2026/2027-cervelo-p5-ultegra-di2.pdf"}
+  ],
+  "sizes_note": "Geometry is Cervélo's own geometry sheet (identical for 2025 P5 Frameset, 2027 P5 Ultegra Di2 and 2027 P5 Force AXS), hosted by a US Cervélo dealer because cervelo.com returned HTTP 429 to every request. Cervélo's Dutch page (search snippet) shows the same stack/reach. Seat tube angle 75-79 is the effective range implied by the sheet's two effective-top-tube rows (SP23 post).",
+
+  "fit_system": {
+    "cockpit_type": "integrated_proprietary",
+    "stack_adjust": "One-piece front end (Bayonet fork + Cervélo HB15 carbon basebar, no separate stem) with Cervélo EX14 carbon riser; stack adjustable up to 40 mm; basebar sits 10 mm lower than on the 2019 P5. Slowtwitch: the upper 20-40 mm of stack needs an aftermarket spacer bolt kit (stock hardware covers the lower part). Older P5 manual: specific basebar stack mounting hardware kits are required for specific stack ranges.",
+    "reach_adjust": "Extension pitch 0-30 deg in 5 deg steps (insert forward 0/10/20/30, backward 5/15/25); 2019 model stopped at 15 deg. Armrests on a grid of bolt-hole options; pads longer/larger with more fore-aft and a much more rearward setting than the 2019 P5 (Fit Werx, Triathlete). Basebar reach 10 mm shorter than 2019. Basebar width 38 cm on all sizes. Stock extensions Profile Design 52ASC.",
+    "seatpost": "Cervélo SP23 carbon aero post; effective seat tube angle 75-79 deg per the geometry sheet. Setback/rail ranges and saddle-height limits not published in sources reached.",
+    "fit_calculator_url": "https://www.cervelo.com/en-US/bikes/p5",
+    "fit_calculator_note": "Cervélo's P5 page hosts a size finder: enter arm-pad stack and reach measured from the BB to the BACK of the pad plus saddle height; it returns frame size, riser extension and pad-hole setting (seen in search-result text of cervelo.com; page itself blocked with HTTP 429). An older Cervélo P5 arm-pad table hosted by Slowtwitch measured reach to the CENTRE of the arm-pad support plate - the convention changed between charts.",
+    "aftermarket_compat": "Accepts aftermarket 22.2 mm extensions and aftermarket arm pads (Slowtwitch, Fit Werx). Basebar/fork interface is proprietary (no standard stem). Forum: TriRig Super-X plate is specific to the EX10/EX11/EX14 monopost.",
+    "notes": "Fit Werx (Cervélo dealer/fitter) calls a poor fit the bike's biggest risk and recommends a fit before buying. Per-size Pad X/Y ranges were not obtainable (cervelo.com blocked).",
+    "sources": [
+      "https://www.slowtwitch.com/triathlon/the-newer-cervelo-p5/",
+      "https://fitwerx.com/cervelos-new-p5-review-and-thoughts/",
+      "https://www.triathlete.com/gear/bike/cervelo-p5-review-2024/",
+      "https://revolutionbikeshop.com/2027-cervelo-p5-force-axs/",
+      "https://www.slowtwitch.com/FIST/calculators/p5-geometry.pdf",
+      "https://www.manualslib.com/manual/3613671/Cerv-Lo-P5.html",
+      "https://forum.slowtwitch.com/t/2026-cervelo-p-ultegra-di2-front-end-clean-up-help/1295374"
+    ]
+  },
+
+  "builds": [
+    {"name": "P5 Ultegra Di2 (MY2027)", "msrp_usd": 10650, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "Shimano Ultegra Di2 12s, 52/36, 11-30; Dura-Ace R9180 levers + SW-R9160 bar-end", "wheels": "Reserve 77TA / 88TA, DT Swiss 240 hubs; Vittoria Corsa Pro 29c",
+     "crank_length_by_size": "48: 160; 51: 165; 54: 165; 56: 170; 58: 170; 61: 172.5 mm",
+     "claimed_weight_g": 9130, "power_meter": true,
+     "notes": "4iiii Precision Pro Gen3+ dual-sided. Price is a US dealer list price (Revolution Bike Shop), not read from cervelo.com. At the July 2024 launch the Ultegra Di2 build was $10,000 / CA$14,000 / £8,900 with Reserve 52/63 wheels (Slowtwitch).",
+     "source": "https://revolutionbikeshop.com/2027-cervelo-p5-ultegra-di2/"},
+    {"name": "P5 Force AXS (MY2027)", "msrp_usd": 11000, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "SRAM Force AXS E1, 50/37, 10-33", "wheels": "Reserve 77TA / 88TA, DT Swiss 240; Vittoria Corsa Pro 29c",
+     "crank_length_by_size": "48: 160; 51: 165; 54: 165; 56: 170; 58: 170; 61: 172.5 mm",
+     "claimed_weight_g": 9110, "power_meter": true,
+     "notes": "SRAM crank-based power meter. US dealer list price. Launch 2024: $10,000 / CA$14,000 / £8,900 with Reserve 52/63.",
+     "source": "https://revolutionbikeshop.com/2027-cervelo-p5-force-axs/"},
+    {"name": "P5 Dura-Ace Di2 (MY2027)", "msrp_usd": 14500, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "Shimano Dura-Ace Di2", "wheels": null,
+     "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": true,
+     "notes": "Price from dealer listing grid only; spec page not fetched. Launch 2024: $13,500 / CA$18,000 / EUR 13,999 / £12,000 with Reserve 77/88 and 4iiii Precision Pro dual (Slowtwitch).",
+     "source": "https://revolutionbikeshop.com/brands/Cervelo.html?page=2"},
+    {"name": "P5 Red AXS 1 (MY2026)", "msrp_usd": 14750, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": "SRAM Red AXS E1, 1x 50T aero ring", "wheels": "Reserve 77TA / 88TA, DT Swiss 180 hubs; Vittoria Corsa Pro 29c",
+     "crank_length_by_size": "48: 160; 51: 165; 54: 165; 56: 170; 58: 170; 61: 172.5 mm",
+     "claimed_weight_g": 8690, "power_meter": true,
+     "notes": "US dealer list price. Launch 2024 Red AXS: $13,500 / CA$18,000 / EUR 14,999 / £12,000.",
+     "source": "https://revolutionbikeshop.com/2026-cervelo-p5-red-axs-1-five-black-black/"},
+    {"name": "P5 Frameset (MY2025)", "msrp_usd": 6000, "msrp_other": {"CAD": null, "EUR": null},
+     "groupset": null, "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": false,
+     "notes": "Includes Bayonet fork, HB15 basebar, Profile Design 52ASC extensions, EX14 riser, SP23 seatpost, FSA IS2 headset, aero thru-axles, aero bottle + cage, SmartPak 400 top-tube bag, P5 stem storage, rear hydration mount. The dealer spec table lists 3.85 kg for this package (not a bare-frame weight).",
+     "source": "https://revolutionbikeshop.com/2025-cervelo-p5-frameset/"}
+  ],
+  "builds_note": "cervelo.com could not be read (HTTP 429). A search-result summary of cervelo.com bike listings showed P5 prices of Force AXS 9,300 / Red AXS 13,500 / Dura-Ace Di2 13,500 / Ultegra Di2 10,000 with no currency or model year shown - not used. Retailer 2026 prices seen in search snippets ranged $10,500 (Ultegra) to $14,750 (Red).",
+
+  "features": {
+    "integrated_hydration": "No internal bladder. 500 ml aero down-tube bottle supplied (Triathlete: small opening makes mid-race refills impractical, better for concentrate); rear hydration mount behind the saddle supplied; between-the-arms bottle recommended for aero (Triathlete).",
+    "integrated_storage": "SmartPak 400 top-tube bag (long and deep), P5 stem storage, some space behind the aerobar junction. No in-frame storage (Fit Werx, Triathlete).",
+    "brakes": "disc (hydraulic, flat mount)",
+    "max_tire_mm": 34,
+    "travel_packing": "Integrated one-piece front end with no stem; no source found describing how hard it is to pack. (Triathlete contrasts the P-Series' standard stem as easy to disassemble for travel.)",
+    "frame_weight_claim_g": null,
+    "notes": "34 mm clearance with 4 mm ISO frame margin to spare per Cervélo via Slowtwitch; Fit Werx measured 34 mm. Triathlete weighed a built P5 at 20 lb 5 oz (~9.21 kg) with bottle and top-tube box. Escape Collective: Cervélo confirmed only that the Visma 2024 P5 is lighter than the 2023 bike, with no frame weight quoted.",
+    "sources": [
+      "https://www.triathlete.com/gear/bike/cervelo-p5-review-2024/",
+      "https://www.slowtwitch.com/triathlon/the-newer-cervelo-p5/",
+      "https://fitwerx.com/cervelos-new-p5-review-and-thoughts/",
+      "https://escapecollective.com/spotted-visma-are-cooking-up-another-weight-weenie-cervelo-p5/"
+    ]
+  },
+
+  "manufacturer_claims": [
+    {"claim": "Frame alone is ~1 W faster than the 2019 P5 (the most UCI rules allow)", "conditions": "speed, yaw and test method not stated in the reviews relaying it", "source": "https://www.triathlete.com/gear/bike/cervelo-p5-review-2024/"},
+    {"claim": "Complete bike up to ~5 W faster than the 2019 P5", "conditions": "only with Reserve 77/88 wheels and 29 mm Vittoria tyres; speed/yaw not stated", "source": "https://fitwerx.com/cervelos-new-p5-review-and-thoughts/"},
+    {"claim": "Redesigned seatpost junction cuts vertical stiffness 22% with no change in lateral stiffness", "conditions": "Cervélo lab claim, method not stated", "source": "https://www.triathlete.com/gear/bike/cervelo-p5-review-2024/"},
+    {"claim": "Basebar 10 mm lower in standard stack for lower CdA; bayonet front keeps air attached to the head tube longer; truncated tube ends", "conditions": "qualitative, no numbers", "source": "https://www.slowtwitch.com/triathlon/the-newer-cervelo-p5/"},
+    {"claim": "2019 P5: frame + fork ~350 g (18%) lighter, head tube 22% and BB 26% stiffer than the previous P5", "conditions": "2019 generation claim (used-market context)", "source": "https://www.bikeradar.com/news/the-new-cervelo-p5-is-a-well-refined-tt-and-triathlon-bike"}
+  ],
+
+  "independent_aero_tests": [],
+
+  "reviews": [
+    {"outlet": "Triathlete", "date": "2024-07", "url": "https://www.triathlete.com/gear/bike/cervelo-p5-review-2024/",
+     "verdict": "Five stars; best P5 yet and a short-course killer, but a UCI-legal design that won't suit every triathlete. $13,500, 20 lb 5 oz with bottle and box. (Page shows 'updated 2025-07-10'.)",
+     "pros": ["Best-in-class handling in tight corners and technical descents", "Light", "Simple design", "More fit flexibility than before (40 mm stack, 0-30 deg tilt, bigger pads)"],
+     "cons": ["High price", "No integrated hydration; supplied bottle hard to refill", "UCI rules cap the aero design", "Firm ride; stiffer than some rivals"]},
+    {"outlet": "Slowtwitch", "date": "2024-07-10", "url": "https://www.slowtwitch.com/triathlon/the-newer-cervelo-p5/",
+     "verdict": "Launch article: straightforward improvements - more comfortable, faster and more adjustable at roughly the 2019 price point, though little more can be done for a UCI-legal bike.",
+     "pros": ["More adjustable front end; aftermarket 22.2 mm extensions fit", "34 mm tyre clearance", "Frameset includes bottle, top-tube pouch and rear cage mount"],
+     "cons": ["Limited room for aero gains under UCI rules", "Upper stack range needs a separate spacer bolt kit", "Top-end price rose from $12,500 (2019) to $13,500"]},
+    {"outlet": "Fit Werx (Cervélo dealer / fit studio blog)", "date": "2024-08-08", "url": "https://fitwerx.com/cervelos-new-p5-review-and-thoughts/",
+     "verdict": "Fitter's view: meaningful fit and comfort gains; aero gain comes mostly from the wheel/tyre system. Not an independent outlet (sells Cervélo).",
+     "pros": ["Accepts aftermarket pads and extensions - rare on an integrated superbike", "Higher basebar option helps warm-ups, climbs and sitting up", "Stock aerobar tested faster than some upgrades (fitter's observation)"],
+     "cons": ["Poor fit is the biggest risk - get fitted first", "No internal bladder or in-frame storage", "Not entry-level pricing"]}
+  ],
+  "review_consensus": {
+    "pros": [
+      "More fit adjustability than the 2019 P5 - 40 mm stack, 0-30 deg extension pitch, bigger/more adjustable pads (Triathlete, Slowtwitch)"
+    ],
+    "cons": [
+      "Expensive / price went up versus the 2019 bike (Triathlete, Slowtwitch)",
+      "Aero gains over the 2019 frame are small because of UCI design limits (Triathlete, Slowtwitch)"
+    ],
+    "note": "'No integrated hydration / in-frame storage' is stated by Triathlete and by Fit Werx; Fit Werx is a Cervélo dealer, so this is not counted as independent consensus."
+  },
+  "owner_feedback": [
+    {"source": "https://forum.slowtwitch.com/t/official-fit-assistance-for-cervelo-tt-and-triathlon-bikes/775865?page=42", "point": "2019-gen P5 disc: fitter (ericMPro, 2021) says its pad ranges are narrower and longer than the older rim-brake P5; riders with short pad reach (~416 mm) fall off the chart. Tilting the EX10 riser moves pad height a lot (cyclenutnz).", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/2026-cervelo-p-ultegra-di2-front-end-clean-up-help/1295374", "point": "TriRig Super-X plate is specific to the EX10/EX11/EX14 monopost and its bolt pattern does not line up with FastTT risers (Savage8778, Feb 2026) - relevant when upgrading P5 extensions.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/new-cervelo-p5-2024-2025/828719", "point": "Pre-launch thread (Feb 2024): owners say a 2-4 W newer frame would not justify upgrading from a 2019 P5; position matters more.", "kind": "anecdote"}
+  ],
+
+  "used_market": {
+    "common_generations": "2019-2023 P5 disc (5 sizes, 28 mm tyres, slightly higher stack / shorter reach per size than 2024+); 2024+ P5 (6 sizes, 34 mm tyres). Older rim-brake P5 (2012-2018, e.g. P5 Three / P5 Six) and P5X (2018 tri-only, discontinued).",
+    "watch_outs": "Proprietary integrated front end: check that the correct EX-series riser, basebar and stack hardware kit for the rider's stack come with the bike (specific kits for specific stack ranges); 2019 and 2024 basebar/riser parts are different generations. Check 28 mm clearance limit on 2019 frames. No recall found for the disc P5 in the sources reached.",
+    "sources": [
+      "https://www.bikeradar.com/news/the-new-cervelo-p5-is-a-well-refined-tt-and-triathlon-bike",
+      "https://www.slowtwitch.com/triathlon/the-newer-cervelo-p5/",
+      "https://www.manualslib.com/manual/3613671/Cerv-Lo-P5.html"
+    ]
+  },
+
+  "gaps": [
+    "cervelo.com returned HTTP 429 on every request (WebFetch and curl), so no official page was read directly: official MSRP for MY2026/2027, CAD/EUR prices, rider-height guidance and the size-finder chart are missing.",
+    "Per-size Pad X / Pad Y ranges not found (Cervélo's size finder uses back of pad per search-result text; no table obtained).",
+    "Rider height ranges and saddle height ranges per size: not published in the sources reached.",
+    "Trail not on the geometry sheet (fork offset is: 52 / 43 / 43 / 43 / 43 / 40.4 mm).",
+    "Exact stack range of stock hardware vs the aftermarket spacer bolt kit (0-20 vs 20-40 mm) inferred from Slowtwitch wording; not confirmed in a Cervélo document.",
+    "Frame weight: no current Cervélo claim found (2019 claim only).",
+    "Prices are US dealer list prices (Revolution Bike Shop) for MY2026/2027 and differ from July 2024 launch MSRPs; dealer pages contain inconsistent fields (weight '60 lb', mixed model years).",
+    "Dura-Ace Di2 MY2027 spec (wheels, crank lengths, weight) not fetched.",
+    "Travel/packing difficulty of the one-piece front end: no source found.",
+    "No independent reviews of the 2024+ P5 found from BikeRadar, Cycling Weekly, 220 Triathlon, Escape Collective, road.cc or DC Rainmaker (Cycling Weekly 'Cervélo P5 review' page was truncated and its generation unknown); web search budget ran out before a further check.",
+    "UCI approved-frames list not checked."
+  ]
+}

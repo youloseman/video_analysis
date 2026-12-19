@@ -1,0 +1,765 @@
+<title>Tri Bike Finder</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: one question per card, progress drawn as a 180 km bike leg; results as rack tags,
+   each with a small fit box (this size's pad range against the typical one at the rider's height).
+   Tokens follow Flapp's tokens.css (warm ground, navy heads, coral action, Plex). */
+:root{
+  --ground:#F6F5F2; --card:#FFFFFF; --panel:#EFEDE8; --panel-blue:#EDF2FD; --line:#DEDBD4; --line-strong:#B9B5AC;
+  --ink:#14181F; --head:#14294B; --ink-2:#3C424C; --ink-3:#5B6470;
+  --blue:#2457C5; --action:#CE3F2B; --action-dk:#B8341F; --action-ink:#FFFFFF; --dot:#F1553F;
+  --good:#1F7A45; --good-bg:#E6F4EC; --warn:#6B4E06; --warn-bg:#FBF1DC; --bad:#B8371F; --bad-bg:#FDECE8;
+  --f-brand:'Archivo','Arial Black',sans-serif; --f-body:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --r-card:16px; --r-btn:8px; --ring:0 0 0 2px var(--card),0 0 0 4px var(--blue);
+  --cta-bg:#14294B; --cta-line:#14294B; --cta-head:#FFFFFF; --cta-ink:#C6CCD6;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ground:#0E1116; --card:#161A21; --panel:#1F242C; --panel-blue:#12203C; --line:#272D36; --line-strong:#3A424E;
+  --ink:#F2F4F7; --head:#F2F4F7; --ink-2:#C6CCD6; --ink-3:#98A2B3; --blue:#5B8DF0; --action:#F1553F; --action-dk:#F79189; --action-ink:#0E1116;
+  --good:#7AD39B; --good-bg:#14301F; --warn:#F3C969; --warn-bg:#33280F; --bad:#F79189; --bad-bg:#3A1A15;
+  --cta-bg:#12203C; --cta-line:#2A3E66; --cta-head:#F2F4F7; --cta-ink:#C6CCD6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ground:#0E1116; --card:#161A21; --panel:#1F242C; --panel-blue:#12203C; --line:#272D36; --line-strong:#3A424E;
+  --ink:#F2F4F7; --head:#F2F4F7; --ink-2:#C6CCD6; --ink-3:#98A2B3; --blue:#5B8DF0; --action:#F1553F; --action-dk:#F79189; --action-ink:#0E1116;
+  --good:#7AD39B; --good-bg:#14301F; --warn:#F3C969; --warn-bg:#33280F; --bad:#F79189; --bad-bg:#3A1A15;
+  --cta-bg:#12203C; --cta-line:#2A3E66; --cta-head:#F2F4F7; --cta-ink:#C6CCD6; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;margin:0}
+.wrap{max-width:720px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+h1,h2,h3{color:var(--head);text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.1;font-weight:600;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.25;font-weight:600}
+h3{font-size:18px;font-weight:600}
+p{margin:0}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.wordmark{font-family:var(--f-brand);font-weight:900;font-size:20px;color:var(--head);letter-spacing:-.01em;text-decoration:none}
+.wordmark i{font-style:normal;color:var(--dot)}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:24px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.muted{color:var(--ink-3)}
+.small{font-size:14px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:none;box-shadow:var(--ring)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r-btn);padding:12px 22px;font-weight:600;font-size:15px;border:1px solid transparent;text-decoration:none}
+.btn-primary{background:var(--action);color:var(--action-ink)}
+.btn-primary:hover{background:var(--action-dk)}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed}
+.btn-ghost{background:transparent;color:var(--ink-2);border-color:var(--line-strong)}
+.btn-ghost:hover{border-color:var(--ink-3)}
+.btn-link{background:none;border:0;color:var(--blue);padding:8px 0;font-weight:500}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}
+
+.leg{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.leg-bar{position:relative;height:6px;border-radius:3px;background:var(--panel)}
+.leg-fill{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--head);transition:width .25s ease}
+.leg-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3)}
+@media (prefers-reduced-motion:reduce){.leg-fill{transition:none}}
+
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.opt{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line-strong);border-radius:12px;padding:14px 16px;color:var(--ink)}
+.opt:hover{border-color:var(--ink-3)}
+.opt[aria-pressed="true"]{border-color:var(--blue);background:var(--panel-blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.opt b{font-weight:600}
+.opt span{font-size:14px;color:var(--ink-3)}
+.numrow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.numrow output{font-family:var(--f-mono);font-size:40px;font-weight:500;color:var(--head)}
+.numrow .unit{color:var(--ink-3)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.inrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink-2);min-width:0}
+input[type=number],select{font:inherit;font-family:var(--f-mono);padding:10px 12px;border-radius:8px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);width:100%}
+.toggle{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink-2)}
+.toggle input{margin-top:4px;accent-color:var(--blue)}
+.grp{display:flex;flex-direction:column;gap:8px}
+.grp > span{font-size:14px;color:var(--ink-2);font-weight:500}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{background:var(--card);border:1px solid var(--line-strong);border-radius:8px;padding:9px 6px;font-size:14px;color:var(--ink)}
+.seg button[aria-pressed="true"]{border-color:var(--blue);background:var(--panel-blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.sub{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:12px}
+
+.profile{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;border:1px solid var(--line-strong);border-radius:999px;padding:3px 10px;color:var(--ink-2)}
+.chip.key{border-color:var(--head);color:var(--head);font-weight:600}
+.tag{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:22px 22px 20px;display:flex;flex-direction:column;gap:14px}
+.tag.top{border-color:var(--head);box-shadow:0 0 0 1px var(--head)}
+.tag-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.rack{font-family:var(--f-mono);font-size:12px;color:var(--ink-3);letter-spacing:.06em}
+.score{font-family:var(--f-mono);font-size:28px;color:var(--head);line-height:1;text-align:right;white-space:nowrap}
+.score small{display:block;font-family:var(--f-body);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-top:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0;padding:14px;background:var(--panel);border-radius:10px}
+.facts div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.facts dt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.facts dd{margin:0;font-family:var(--f-mono);font-size:15px;color:var(--ink)}
+.fitrow{display:grid;grid-template-columns:1fr 200px;gap:16px;align-items:start}
+@media (max-width:560px){.fitrow{grid-template-columns:1fr}}
+.fitrow p{font-size:14px;color:var(--ink-2)}
+.fitbox{display:flex;flex-direction:column;gap:4px}
+.fitbox svg{width:100%;height:auto;display:block;background:var(--panel);border-radius:8px}
+.fitbox figcaption{font-size:11px;color:var(--ink-3);line-height:1.35}
+figure{margin:0}
+.fb-typ{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:4 3}
+.fb-size{fill:var(--panel-blue);stroke:var(--blue);stroke-width:1.5}
+.fb-you{fill:var(--dot);stroke:var(--card);stroke-width:1.5}
+.fb-txt{fill:var(--ink-3);font-family:var(--f-mono);font-size:9px}
+.builds{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.builds div{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;font-size:14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.builds div:first-child{border-top:0}
+.builds b{font-weight:500}
+.builds span{color:var(--ink-3)}
+.builds .p{font-family:var(--f-mono);color:var(--ink)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:560px){.cols{grid-template-columns:1fr}}
+.cols ul,.plain{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink-2)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px}
+.pill.good{background:var(--good-bg);color:var(--good)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.note{background:var(--panel-blue);border-radius:12px;padding:16px 18px;font-size:14px;color:var(--ink-2)}
+.note b{color:var(--head)}
+.excl{font-size:14px;color:var(--ink-3)}
+.excl summary{cursor:pointer;color:var(--ink-2);font-weight:500}
+.excl ul{padding-left:18px;margin:8px 0 0;display:flex;flex-direction:column;gap:3px}
+.cta{display:flex;flex-direction:column;gap:12px;background:var(--cta-bg);border:1px solid var(--cta-line);border-radius:var(--r-card);padding:22px}
+.cta h3{color:var(--cta-head)}
+.cta p{color:var(--cta-ink);font-size:15px}
+.example{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);font-weight:600}
+.foot{margin-top:28px;font-size:13px;color:var(--ink-3);display:flex;flex-direction:column;gap:6px}
+.sizes{display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+.sz{font-family:var(--f-mono);font-size:15px;border:1px solid var(--line-strong);border-radius:6px;padding:1px 8px}
+.sz.main{border-color:var(--head);color:var(--head);font-weight:500}
+</style>
+
+<div class="wrap">
+  <div class="brand">
+    <a class="wordmark" href="https://getflapp.com" target="_blank" rel="noopener">flapp<i>.</i></a>
+    <span class="eyebrow">Tri bike finder · prototype 2</span>
+  </div>
+  <main id="app" aria-live="polite"></main>
+  <div class="foot">
+    <span>Data checked 12 Nov 2026: geometry and prices from brand pages, about 1,200 owner and reviewer opinions with links. No affiliate links, no paid placement.</span>
+    <span>Helmets: 30 TT and aero road models from 2024 to 2026, specs as published. Aero figures are brand claims except where marked independent.</span>
+    <span>"Typical" pad range is a trend across the 47 sizes whose brands publish both a height band and a pad range. Brands measure pads from different points, so reach comparisons carry about ±20 mm.</span>
+  </div>
+</div>
+
+<script>
+const DATA = {"built":"2026-11-23","trend":{"pad":{"xmin":[-68.38,2.4829],"xmax":[31.01,2.6916],"ymin":[261.31,1.9007],"ymax":[353.09,1.9659],"n":47},"frame":{"stack":[106.18,2.3599],"reach":[53.53,2.0789],"n":62}},"bikes":[{"builds":[{"name":"Speedmax CFR AXS","fam":"sram","tier":"Red","pm":true,"p":{"USD":12499,"EUR":11000},"frameset":false},{"name":"Speedmax CFR Di2","fam":"shimano","tier":"Dura-Ace","pm":true,"p":{"USD":12499,"EUR":11000},"frameset":false},{"name":"Speedmax CF SLX 8 Di2","fam":"shimano","tier":"Ultegra","pm":true,"p":{"USD":8499,"EUR":7999},"frameset":false},{"name":"Speedmax CF SLX 8 AXS","fam":"sram","tier":"Force","pm":true,"p":{"EUR":7999},"frameset":false},{"name":"Speedmax CF SLX 7 Di2","fam":"shimano","tier":"105","pm":true,"p":{"USD":6999,"EUR":6499},"frameset":false}],"channel":"direct","launched":2026,"used":"Gen 5 Speedmax CF (2017–2024): confirm the 2024–25 fork/stem stop-ride recall was done, and look for cracks in the H30 base bar.","avail":{"US":"Gen 6 deliveries to the US were only starting in Nov 2026"},"successor":null,"not_yet":null,"slug":"canyon-speedmax","name":"Canyon Speedmax CF SLX / CFR","gen":"Gen 6, July 2026","hyd":2,"travel":1,"cockpit":0,"maint":1,"uci":"Separate Speedmax CFR TT model","uci_ok":true,"frameset_only":false,"limited":false,"max_kg":null,"price_from":6999.0,"price_approx":false,"frameset_from":null,"price_note":"CF 7 Di2 on the older frame from $5,999","pros":["Stepless fit adjustment on the new gen 6 (Triathlete, Slowtwitch)","Direct-sales prices"],"cons":["Gen 5 CF had a 2024–25 fork/stem stop-ride recall; owners report slow repairs","Closed proprietary cockpit: no aftermarket bars","Gen 6 is new: few owner reports yet; no Pad X/Y published"],"fact":null,"sizes":[{"size":"S","h":[null,178],"est":false,"stack":470,"reach":419,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"M","h":[168,186],"est":false,"stack":481,"reach":440,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"L","h":[180,196],"est":false,"stack":511,"reach":463,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"XL","h":[189,null],"est":false,"stack":542,"reach":486,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"}],"reviews":{"travel_packing":0.041,"fit_adjustability":0.056,"reliability_quality":-0.416,"brand_support":-0.429,"hydration_storage":-0.24,"maintenance":-0.318,"value":-0.077,"handling":0.304,"cockpit_usability":-0.529,"comfort":0.237},"n_reviews":130,"n_current":15},{"builds":[{"name":"P5 Ultegra Di2 MY27","fam":"shimano","tier":"Ultegra","pm":true,"p":{"USD":10650},"frameset":false},{"name":"P5 Force AXS MY27","fam":"sram","tier":"Force","pm":true,"p":{"USD":11000},"frameset":false},{"name":"P5 Dura-Ace Di2 MY27","fam":"shimano","tier":"Dura-Ace","pm":true,"p":{"USD":14500},"frameset":false},{"name":"P5 Red AXS 1 MY26","fam":"sram","tier":"Red","pm":true,"p":{"USD":14750},"frameset":false},{"name":"P5 Frameset MY25","fam":null,"tier":null,"pm":false,"p":{"USD":6000},"frameset":true}],"channel":"dealer","launched":2024,"used":"Rim-brake P5 (2012–2018) has Magura hydraulic rim brakes that owners find hard to service.","avail":{},"successor":null,"not_yet":null,"slug":"cervelo-p5","name":"Cervélo P5","gen":"2024","hyd":1,"travel":2,"cockpit":1,"maint":1,"uci":"Yes (raced in UCI time trials)","uci_ok":true,"frameset_only":false,"limited":false,"max_kg":null,"price_from":10650.0,"price_approx":false,"frameset_from":6000.0,"price_note":null,"pros":["Owners' favourite to pack: fits a hard case with little disassembly","Road-bike-like, nimble handling"],"cons":["No in-frame hydration: a 500 ml bottle and a top-tube bag","Expensive","Rider heights and Pad X/Y not published (sizes estimated)"],"fact":null,"sizes":[{"size":"48","h":[154,164],"est":true,"stack":461,"reach":389,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"51","h":[161,171],"est":true,"stack":482,"reach":406,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"54","h":[167,177],"est":true,"stack":498,"reach":420,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"56","h":[173,183],"est":true,"stack":516,"reach":433,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"58","h":[179,189],"est":true,"stack":535,"reach":446,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"61","h":[184,194],"est":true,"stack":556,"reach":455,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"}],"reviews":{"travel_packing":0.423,"handling":0.444,"maintenance":-0.118,"cockpit_usability":0.266,"hydration_storage":-0.099,"reliability_quality":0.0,"fit_adjustability":0.22,"brand_support":-0.333,"comfort":-0.121,"value":-0.333},"n_reviews":61,"n_current":13},{"builds":[{"name":"P-Series 105 MY27","fam":"shimano","tier":"105","pm":true,"p":{"USD":5300},"frameset":false},{"name":"P-Series 105 Race MY26","fam":"shimano","tier":"105","pm":true,"p":{"USD":5300},"frameset":false},{"name":"P-Series 105 Di2 MY27","fam":"shimano","tier":"105","pm":true,"p":{"USD":6700,"GBP":5500},"frameset":false},{"name":"P-Series Rival AXS 1 MY27","fam":"sram","tier":"Rival","pm":true,"p":{"USD":6950},"frameset":false},{"name":"P-Series Force AXS 1 MY26","fam":"sram","tier":"Force","pm":false,"p":{"USD":8750},"frameset":false}],"channel":"dealer","launched":2024,"used":"Gen 1 (2019–2023): alloy bars that rotate and a pad holder that breaks are the repeat complaints.","avail":{},"successor":null,"not_yet":null,"slug":"cervelo-p-series","name":"Cervélo P-Series","gen":"Gen 2, 2024","hyd":1,"travel":2,"cockpit":2,"maint":2,"uci":"Frame drawn to UCI rules","uci_ok":true,"frameset_only":false,"limited":false,"max_kg":null,"price_from":5300.0,"price_approx":false,"frameset_from":null,"price_note":null,"pros":["Standard stem: any basebar and extensions fit","Easy to travel with and to wrench at home","Lowest price of the established brands"],"cons":["No built-in hydration","Owners report small parts breaking (pad holder, bottle arm)","Rider heights not published (sizes estimated)"],"fact":null,"sizes":[{"size":"48","h":[159,169],"est":true,"stack":494,"reach":378,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"51","h":[166,176],"est":true,"stack":515,"reach":395,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"54","h":[171,181],"est":true,"stack":531,"reach":409,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"56","h":[177,187],"est":true,"stack":549,"reach":422,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"58","h":[183,193],"est":true,"stack":569,"reach":434,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"61","h":[188,198],"est":true,"stack":587,"reach":443,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"}],"reviews":{"reliability_quality":-0.149,"maintenance":0.357,"cockpit_usability":-0.307,"hydration_storage":-0.08,"value":0.238,"brand_support":-0.143,"fit_adjustability":0.459,"travel_packing":0.167,"comfort":0.2,"handling":-0.252},"n_reviews":51,"n_current":19},{"builds":[{"name":"Speed Concept SLR 9 AXS","fam":"sram","tier":"Red","pm":true,"p":{"USD":14500,"CAD":18750,"EUR":11999,"GBP":10750},"frameset":false},{"name":"Speed Concept SLR 9","fam":"shimano","tier":"Dura-Ace","pm":false,"p":{"USD":14000,"CAD":18000},"frameset":false},{"name":"Speed Concept SLR 7 AXS","fam":"sram","tier":"Force","pm":true,"p":{"USD":10000,"CAD":13760,"GBP":8250},"frameset":false},{"name":"Speed Concept SLR 7","fam":"shimano","tier":"Ultegra","pm":false,"p":{"USD":9500,"CAD":12600,"EUR":8499},"frameset":false}],"channel":"dealer","launched":2021,"used":"2022 bikes: confirm the base-bar recall was done; IsoSpeed can creak. Pre-2022 bikes are a different frame.","avail":{},"successor":null,"not_yet":null,"slug":"trek-speed-concept","name":"Trek Speed Concept SLR","gen":"2022","hyd":1,"travel":2,"cockpit":1,"maint":0,"uci":"Separate Speed Concept TT frameset","uci_ok":true,"frameset_only":false,"limited":false,"max_kg":null,"price_from":9499.99,"price_approx":false,"frameset_from":null,"price_note":null,"pros":["Widest fit range; official Pad X/Y chart","Stable handling, IsoSpeed comfort","Base bars off with 3 bolts for travel"],"cons":["Most frequent complaint: storage and bottles (no tube in the down-tube box, bottle hard to refill)","Rear wheel binding with 12-speed, seatpost slip, proprietary small parts","Stock extensions too wide for many"],"fact":null,"sizes":[{"size":"S","h":[154,168],"est":false,"stack":492,"reach":390,"padY":[537.9,674.3],"padX":[310.5,477.5],"padXn":[310.5,477.5],"ref":"back_of_pad"},{"size":"M","h":[166,176],"est":false,"stack":517,"reach":416,"padY":[562.8,698.3],"padX":[326,493],"padXn":[326,493],"ref":"back_of_pad"},{"size":"L","h":[174,187],"est":false,"stack":541,"reach":426,"padY":[586.6,722.1],"padX":[344,511],"padXn":[344,511],"ref":"back_of_pad"},{"size":"XL","h":[185,198],"est":false,"stack":565,"reach":445,"padY":[610.5,746.0],"padX":[363.1,530.1],"padXn":[363.1,530.1],"ref":"back_of_pad"}],"reviews":{"fit_adjustability":0.34,"hydration_storage":-0.283,"cockpit_usability":-0.455,"reliability_quality":-0.375,"handling":0.348,"travel_packing":-0.091,"maintenance":-0.667,"brand_support":-0.412,"comfort":0.385,"value":-0.273},"n_reviews":125,"n_current":107},{"builds":[{"name":"S-Works Shiv TT Disc Module","fam":null,"tier":null,"pm":false,"p":{"USD":6150,"CAD":8200,"EUR":5999,"GBP":5999},"frameset":true},{"name":"S-Works Shiv LTD Frameset","fam":null,"tier":null,"pm":false,"p":{"EUR":5999},"frameset":true}],"channel":"dealer","launched":2018,"used":"Rim Shiv (2012–2015): aerobar clamp bolts led to a 2015 stop-sale. Disc Shiv: 28 mm tyres can rub the reservoir.","avail":{"US":"Only the UCI Shiv TT module is sold here; the tri frameset is EU-only","CA":"Only the UCI Shiv TT module is sold here; the tri frameset is EU-only","UK":"Only the UCI Shiv TT module is sold here; the tri frameset is EU-only"},"successor":"A new Shiv TT prototype was raced in July 2026","not_yet":null,"slug":"specialized-shiv","name":"Specialized S-Works Shiv","gen":"2018 (tri) / 2019 (TT)","hyd":2,"travel":2,"cockpit":1,"maint":1,"uci":"Shiv TT Disc module only","uci_ok":true,"frameset_only":true,"limited":true,"max_kg":null,"price_from":null,"price_approx":false,"frameset_from":6149.99,"price_note":null,"pros":["1.5 L rear reservoir and down-tube nutrition box","Designed to travel: two nuts and one Di2 plug","Stable in crosswinds"],"cons":["2026: tri frame sold only as an EU frameset; a new Shiv TT has been spotted","28 mm tyres rub the reservoir (4 owners)","Knees hit the basebar wings; stock pads poor"],"fact":null,"sizes":[{"size":"XS","h":[151,164],"est":false,"stack":484,"reach":372,"padY":[556,671],"padX":[308,525],"padXn":[263,480],"ref":"pad_center"},{"size":"S","h":[159,170],"est":false,"stack":490,"reach":386,"padY":[561,676],"padX":[321,541],"padXn":[276,496],"ref":"pad_center"},{"size":"M","h":[165,177],"est":false,"stack":514,"reach":401,"padY":[585,700],"padX":[341,556],"padXn":[296,511],"ref":"pad_center"},{"size":"L","h":[171,184],"est":false,"stack":546,"reach":421,"padY":[617,732],"padX":[361,576],"padXn":[316,531],"ref":"pad_center"}],"reviews":{"handling":0.487,"hydration_storage":0.245,"maintenance":-0.101,"travel_packing":0.556,"reliability_quality":-0.462,"cockpit_usability":-0.588,"fit_adjustability":0.0,"comfort":0.429,"value":0.063,"brand_support":-0.368},"n_reviews":104,"n_current":66},{"builds":[{"name":"Plasma RC Ultimate","fam":"sram","tier":"Red","pm":true,"p":{"EUR":12999,"GBP":12799},"frameset":false},{"name":"Plasma RC Pro","fam":"shimano","tier":"Ultegra","pm":false,"p":{"USD":10000,"EUR":9499,"GBP":9399},"frameset":false},{"name":"Plasma RC LTD HMX","fam":null,"tier":null,"pm":false,"p":{"EUR":6999},"frameset":true}],"channel":"dealer","launched":2020,"used":"Plasma 5: base bars crack or delaminate, and spare bars and bottles are no longer available.","avail":{},"successor":null,"not_yet":null,"slug":"scott-plasma","name":"Scott Plasma RC","gen":"Plasma 6, 2020","hyd":2,"travel":1,"cockpit":0,"maint":1,"uci":"Separate Plasma RC TT","uci_ok":true,"frameset_only":false,"limited":false,"max_kg":null,"price_from":9999.99,"price_approx":false,"frameset_from":7560.0,"price_note":null,"pros":["Moulded frame bottle, bar-top garage and repair box","Comfortable over long course (Triathlete)"],"cons":["Locked into Scott's cockpit; owners swap extensions, pads and bento","Few owner reports on the current bike","Old Plasma 5: base-bar cracks and no spares (used market)"],"fact":"Magnus Ditlev's Challenge Roth world bests (2023, 2024) were set on a Plasma","sizes":[{"size":"XS/49","h":[null,172],"est":false,"stack":520,"reach":372.5,"padY":[540,660],"padX":[362.2,500],"padXn":[362.2,500],"ref":"unspecified"},{"size":"S/52","h":[172,177],"est":false,"stack":520,"reach":392.5,"padY":[540,660],"padX":[382.2,520],"padXn":[382.2,520],"ref":"unspecified"},{"size":"M/54","h":[177,182],"est":false,"stack":535,"reach":417.5,"padY":[555,675],"padX":[407.2,545],"padXn":[407.2,545],"ref":"unspecified"},{"size":"L/56","h":[182,193],"est":false,"stack":555,"reach":442.5,"padY":[575,695],"padX":[432.2,570],"padXn":[432.2,570],"ref":"unspecified"},{"size":"XL/58","h":[193,null],"est":false,"stack":570,"reach":467.5,"padY":[590,710],"padX":[457.2,595],"padXn":[457.2,595],"ref":"unspecified"}],"reviews":{"handling":0.286,"fit_adjustability":0.34,"cockpit_usability":0.078,"hydration_storage":0.0,"comfort":0.198,"value":-0.125,"brand_support":-0.286,"reliability_quality":-0.463,"maintenance":-0.149},"n_reviews":55,"n_current":31},{"builds":[{"name":"Speedmachine 01 ONE MY27","fam":"sram","tier":"Force","pm":true,"p":{"USD":12399,"CAD":15399,"EUR":10999},"frameset":false},{"name":"Speedmachine 01 TWO MY27","fam":"shimano","tier":"Ultegra","pm":true,"p":{"USD":11199},"frameset":false},{"name":"Speedmachine 01 THREE MY27","fam":"shimano","tier":"105","pm":false,"p":{"USD":8399},"frameset":false},{"name":"Speedmachine 01 Module MY26","fam":null,"tier":null,"pm":false,"p":{"USD":6499,"CAD":9099,"EUR":6499},"frameset":true},{"name":"Speedmachine 01 ONE MY26","fam":"sram","tier":"Red","pm":true,"p":{"USD":15499,"CAD":22399,"EUR":15999,"GBP":14499},"frameset":false},{"name":"Speedmachine 01 TWO MY26","fam":"sram","tier":"Force","pm":true,"p":{"USD":11499,"CAD":15399},"frameset":false},{"name":"Speedmachine 01 THREE MY26","fam":"shimano","tier":"Ultegra","pm":true,"p":{"USD":9999,"CAD":13999,"EUR":9999},"frameset":false},{"name":"Speedmachine 01 FOUR MY26","fam":"shimano","tier":"105","pm":false,"p":{"USD":7899,"CAD":10499,"EUR":7499,"GBP":6799},"frameset":false}],"channel":"dealer","launched":2023,"used":"Its predecessor, the Timemachine, has a proprietary V-cockpit with hard-to-find spares.","avail":{},"successor":null,"not_yet":null,"slug":"bmc-speedmachine","name":"BMC Speedmachine 01","gen":"2023","hyd":2,"travel":1,"cockpit":2,"maint":1,"uci":"Yes, with the TT post and bottle","uci_ok":true,"frameset_only":false,"limited":false,"max_kg":null,"price_from":7899.0,"price_approx":false,"frameset_from":6499.0,"price_note":null,"pros":["1.2 L tank plus rear storage","Takes any Profile Design Aeria-standard cockpit (Wattshop, Uniqo…)"],"cons":["Harsh ride and nervous handling (Triathlete)","Frame stack/reach not published","Few owner reports"],"fact":null,"sizes":[{"size":"S","h":[null,174],"est":false,"stack":null,"reach":null,"padY":[525,650],"padX":[348,502],"padXn":[348,502],"ref":"back_of_pad"},{"size":"M","h":[172,185],"est":false,"stack":null,"reach":null,"padY":[553,678],"padX":[368,522],"padXn":[368,522],"ref":"back_of_pad"},{"size":"L","h":[180,null],"est":false,"stack":null,"reach":null,"padY":[595,720],"padX":[395,549],"padXn":[395,549],"ref":"back_of_pad"}],"reviews":{"comfort":-0.2,"handling":0.0,"hydration_storage":-0.2,"travel_packing":0.167,"value":-0.252,"fit_adjustability":-0.149,"cockpit_usability":-0.184,"maintenance":-0.104,"reliability_quality":-0.281,"brand_support":-0.111},"n_reviews":30,"n_current":19},{"builds":[{"name":"Trinity Advanced SL 0 MY27","fam":"sram","tier":"Red","pm":true,"p":{"CAD":15999,"EUR":12000,"GBP":9999},"frameset":false},{"name":"Trinity Advanced SL 1 MY27","fam":"sram","tier":"Force","pm":true,"p":{"EUR":9500,"GBP":7999},"frameset":false},{"name":"Trinity Advanced SL 2 MY27","fam":"sram","tier":"Rival","pm":true,"p":{"CAD":9999,"EUR":7500,"GBP":5999},"frameset":false},{"name":"Trinity Advanced SL 0 MY25","fam":"sram","tier":"Red","pm":true,"p":{"USD":12000,"EUR":11999,"GBP":10499},"frameset":false},{"name":"Trinity Advanced SL 1 MY25","fam":"sram","tier":"Force","pm":true,"p":{"EUR":8999,"GBP":8249},"frameset":false},{"name":"Trinity Advanced SL 2 MY25","fam":"sram","tier":"Rival","pm":true,"p":{"USD":9900,"CAD":9999,"EUR":7199,"GBP":6499},"frameset":false},{"name":"Trinity Advanced SL Triathlon frameset","fam":null,"tier":null,"pm":false,"p":{"USD":6000,"EUR":4199,"GBP":3749},"frameset":true},{"name":"Trinity Advanced SL Time Trial frameset","fam":null,"tier":null,"pm":false,"p":{"USD":6000,"CAD":6999,"EUR":4300,"GBP":3749},"frameset":true}],"channel":"dealer","launched":2025,"used":"Rim-brake Trinity Advanced Pro (2016–2024): the front bottle ejected before the 2018 fix, and the integrated rim brakes are fiddly.","avail":{"US":"US stores were still selling MY25 stock; the SL 1 is not sold in the US"},"successor":null,"not_yet":null,"slug":"giant-trinity","name":"Giant Trinity Advanced SL","gen":"Jan 2025","hyd":2,"travel":1,"cockpit":0,"maint":1,"uci":"Separate TT frameset","uci_ok":true,"frameset_only":false,"limited":false,"max_kg":null,"price_from":8100.0,"price_approx":true,"frameset_from":6000.0,"price_note":null,"pros":["Reservoir and bento built in","Every complete build has a power meter"],"cons":["Short stock pad reach: owners add a +50 mm adaptor","No XL; proprietary mono-riser","TT-low setup means cutting the steerer for good"],"fact":"Blummenfelt rode one at Kona 2026","sizes":[{"size":"XS","h":[159,169],"est":false,"stack":490,"reach":397,"padY":[582,709],"padX":[323,414],"padXn":[323,414],"ref":"back_of_pad"},{"size":"S","h":[166,176],"est":false,"stack":513,"reach":412,"padY":[605,733],"padX":[340,430],"padXn":[340,430],"ref":"back_of_pad"},{"size":"M","h":[173,182],"est":false,"stack":532,"reach":432,"padY":[624,752],"padX":[360,450],"padXn":[360,450],"ref":"back_of_pad"},{"size":"L","h":[181,191],"est":false,"stack":551,"reach":452,"padY":[643,771],"padX":[380,470],"padXn":[380,470],"ref":"back_of_pad"}],"reviews":{"fit_adjustability":-0.112,"cockpit_usability":-0.455,"maintenance":-0.322,"travel_packing":0.0,"hydration_storage":-0.147,"value":-0.096,"brand_support":0.143,"comfort":0.208,"reliability_quality":-0.149,"handling":0.0},"n_reviews":55,"n_current":11},{"builds":[{"name":"Avow Advanced SL 2 MY27","fam":"sram","tier":"Rival","pm":true,"p":{"CAD":9999,"EUR":7500,"GBP":5999},"frameset":false},{"name":"Avow Advanced SL 1 MY27","fam":null,"tier":null,"pm":false,"p":{"EUR":9500},"frameset":false},{"name":"Avow Advanced SL Tri frameset MY25","fam":null,"tier":null,"pm":false,"p":{"EUR":4199,"GBP":3749},"frameset":true}],"channel":"dealer","launched":2025,"used":"The older Avow XXS mixed a 650c front wheel with a 700c rear.","avail":{},"successor":null,"not_yet":null,"slug":"liv-avow","name":"Liv Avow Advanced SL","gen":"Jan 2025","hyd":2,"travel":1,"cockpit":0,"maint":1,"uci":"TT frameset available","uci_ok":true,"frameset_only":false,"limited":false,"max_kg":null,"price_from":8100.0,"price_approx":true,"frameset_from":4530.0,"price_note":null,"pros":["The only women's tri frame; adds an XXS size","160 mm cranks in small sizes"],"cons":["Almost no owner reviews","Same fit system as the Trinity (short stock reach)","Most women and fitters say small unisex frames fit as well"],"fact":null,"sizes":[{"size":"XXS","h":[151,161],"est":false,"stack":467,"reach":387,"padY":[556,686],"padX":[309,400],"padXn":[309,400],"ref":"back_of_pad"},{"size":"XS","h":[159,169],"est":false,"stack":490,"reach":397,"padY":[582,709],"padX":[323,414],"padXn":[323,414],"ref":"back_of_pad"},{"size":"S","h":[166,176],"est":false,"stack":513,"reach":412,"padY":[605,733],"padX":[340,430],"padXn":[340,430],"ref":"back_of_pad"},{"size":"M","h":[173,182],"est":false,"stack":532,"reach":432,"padY":[624,752],"padX":[360,450],"padXn":[360,450],"ref":"back_of_pad"}],"reviews":{"value":-0.114,"fit_adjustability":-0.298,"cockpit_usability":-0.065,"brand_support":-0.2},"n_reviews":9,"n_current":4},{"builds":[{"name":"IA 2.0 FRD Shimano Dura-Ace Di2","fam":"shimano","tier":"Dura-Ace","pm":false,"p":{"USD":13999},"frameset":false},{"name":"IA 2.0 Pro Shimano Ultegra Di2","fam":"shimano","tier":"Ultegra","pm":true,"p":{"USD":9999},"frameset":false},{"name":"IA 2.0 Expert Shimano Ultegra Di2","fam":"shimano","tier":"Ultegra","pm":false,"p":{"USD":7799},"frameset":false},{"name":"IA 2.0 Race Shimano 105 Di2","fam":"shimano","tier":"105","pm":false,"p":{"USD":6899},"frameset":false},{"name":"IA 2.0 FRD Framekit","fam":null,"tier":null,"pm":false,"p":{"USD":6299},"frameset":true}],"channel":"both","launched":2022,"used":"Rim-brake IA: integrated brakes and tiny screws that strip. Spare parts have been short since the ownership changes.","avail":{},"successor":null,"not_yet":null,"slug":"felt-ia","name":"Felt IA 2.0","gen":"2022","hyd":2,"travel":1,"cockpit":1,"maint":0,"uci":"Unknown","uci_ok":false,"frameset_only":false,"limited":false,"max_kg":null,"price_from":6899.0,"price_approx":false,"frameset_from":6299.0,"price_note":null,"pros":["Comfortable (Triathlete, Cycle News, owners)","0.9 L top-tube reservoir"],"cons":["Brand support: parts shortages and slow warranty after ownership changes","Stock bars too wide","No Pad X/Y data"],"fact":null,"sizes":[{"size":"48","h":[152.4,167.6],"est":false,"stack":478,"reach":379,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"51","h":[167.6,172.7],"est":false,"stack":505,"reach":387,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"54","h":[172.7,180.3],"est":false,"stack":522,"reach":404,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"56","h":[180.3,187.9],"est":false,"stack":546,"reach":425,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"58","h":[187.9,195.5],"est":false,"stack":572,"reach":445,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"}],"reviews":{"comfort":0.365,"handling":0.182,"hydration_storage":0.0,"value":-0.042,"cockpit_usability":-0.365,"reliability_quality":-0.05,"fit_adjustability":0.05,"brand_support":-0.571,"maintenance":-0.194,"travel_packing":-0.069},"n_reviews":54,"n_current":14},{"builds":[{"name":"V-PRi Shimano Ultegra Di2","fam":"shimano","tier":"Ultegra","pm":true,"p":{"USD":9499,"EUR":10297},"frameset":false},{"name":"Studio NEXT V-PRi","fam":null,"tier":null,"pm":true,"p":{"EUR":11745},"frameset":false},{"name":"IRONMAN V-PRi","fam":null,"tier":null,"pm":true,"p":{"EUR":10883},"frameset":false},{"name":"V-PRi frameset","fam":null,"tier":null,"pm":false,"p":{"USD":5495},"frameset":true}],"channel":"direct","launched":2024,"used":"Older PR-series bikes: storage-box screws work loose (one locked a rear wheel).","avail":{"UK":"Ships from the US; owners report thin supply here","EU":"Ships from the US; owners report thin supply here"},"successor":null,"not_yet":null,"slug":"qr-vpri","name":"Quintana Roo V-PRi","gen":"2024","hyd":2,"travel":2,"cockpit":1,"maint":1,"uci":"No (tri only)","uci_ok":false,"frameset_only":false,"limited":false,"max_kg":null,"price_from":9499.0,"price_approx":false,"frameset_from":5495.0,"price_note":null,"pros":["Best-rated brand support in the dataset","Aero bar off with two bolts and one plug","Comfortable, official Pad X/Y chart"],"cons":["About $3k more than a Canyon at list (sales narrow it)","Size chart complaints"],"fact":null,"sizes":[{"size":"XS","h":[150,157],"est":false,"stack":465,"reach":380,"padY":[585,660],"padX":[345,495],"padXn":[345,495],"ref":"back_of_pad"},{"size":"S","h":[155,168],"est":false,"stack":475,"reach":395,"padY":[595,670],"padX":[360,510],"padXn":[360,510],"ref":"back_of_pad"},{"size":"M","h":[165,178],"est":false,"stack":495,"reach":420,"padY":[615,690],"padX":[385,535],"padXn":[385,535],"ref":"back_of_pad"},{"size":"L","h":[175,188],"est":false,"stack":535,"reach":443,"padY":[655,730],"padX":[408,558],"padXn":[408,558],"ref":"back_of_pad"},{"size":"XL","h":[185,198],"est":false,"stack":555,"reach":485,"padY":[675,750],"padX":[450,600],"padXn":[450,600],"ref":"back_of_pad"}],"reviews":{"value":-0.253,"reliability_quality":-0.041,"comfort":0.524,"travel_packing":0.502,"cockpit_usability":0.305,"handling":0.459,"hydration_storage":0.105,"brand_support":0.619,"fit_adjustability":0.433,"maintenance":-0.054},"n_reviews":89,"n_current":22},{"builds":[{"name":"X-PR","fam":null,"tier":null,"pm":false,"p":{"USD":4599,"EUR":4934},"frameset":false},{"name":"X-PR frameset","fam":null,"tier":null,"pm":false,"p":{"USD":3499},"frameset":true}],"channel":"direct","launched":2022,"used":"Older PR-series bikes: storage-box screws work loose (one locked a rear wheel).","avail":{"UK":"Ships from the US; owners report thin supply here","EU":"Ships from the US; owners report thin supply here"},"successor":null,"not_yet":null,"slug":"qr-xpr","name":"Quintana Roo X-PR","gen":"2022","hyd":1,"travel":1,"cockpit":2,"maint":1,"uci":"No (tri only)","uci_ok":false,"frameset_only":false,"limited":false,"max_kg":null,"price_from":4599.0,"price_approx":false,"frameset_from":3499.0,"price_note":null,"pros":["Lowest price in the list","Standard cockpit","Same brand support as the V-PRi"],"cons":["Older mould, less integration","Pad X/Y not published"],"fact":null,"sizes":[{"size":"48","h":[150,163],"est":false,"stack":475,"reach":382,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"50","h":[160,178],"est":false,"stack":495,"reach":392,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"52","h":[170,178],"est":false,"stack":515,"reach":412,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"54","h":[175,185],"est":false,"stack":535,"reach":427,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"56","h":[180,191],"est":false,"stack":555,"reach":437,"padY":null,"padX":null,"padXn":null,"ref":"back_of_pad"},{"size":"58.5","h":[188,201],"est":false,"stack":580,"reach":447,"padY":null,"padX":null,"padXn":null,"ref":"back_of_pad"}],"reviews":{"value":0.031,"reliability_quality":0.081,"comfort":0.558,"travel_packing":0.503,"cockpit_usability":0.241,"handling":0.54,"hydration_storage":0.123,"brand_support":0.619,"fit_adjustability":0.481,"maintenance":-0.045},"n_reviews":89,"n_current":41},{"builds":[{"name":"Aerium C:68X Pro","fam":"sram","tier":"Rival","pm":true,"p":{"EUR":4999},"frameset":false},{"name":"Aerium C:68X Race","fam":"shimano","tier":"Ultegra","pm":true,"p":{"EUR":6299,"GBP":6299},"frameset":false},{"name":"Aerium C:68X SLX","fam":"sram","tier":"Force","pm":true,"p":{"EUR":7899,"GBP":7999},"frameset":false},{"name":"Aerium C:68X SLT","fam":"shimano","tier":"Dura-Ace","pm":true,"p":{"EUR":8999,"GBP":8999},"frameset":false},{"name":"Aerium C:68X SLT Aero","fam":"sram","tier":"Red","pm":true,"p":{"EUR":9999,"GBP":9999},"frameset":false}],"channel":"dealer","launched":2023,"used":"The pre-2024 Aerium C:68 is a different, rim-brake frame.","avail":{"US":"Hard to find in the US (owner reports)"},"successor":null,"not_yet":null,"slug":"cube-aerium","name":"Cube Aerium C:68X","gen":"2023","hyd":2,"travel":1,"cockpit":1,"maint":1,"uci":"Separate TT frameset","uci_ok":true,"frameset_only":false,"limited":false,"max_kg":100,"price_from":5400.0,"price_approx":true,"frameset_from":null,"price_note":null,"pros":["Cheapest superbike in the list","Stable in crosswinds"],"cons":["Front bottle leaks; above ~40 mm of spacers the bridge blocks it","Delivery delays and scarce spares","Rider weight limit 100 kg"],"fact":null,"sizes":[{"size":"XS","h":[151,164],"est":false,"stack":487,"reach":396,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"S","h":[159,170],"est":false,"stack":498,"reach":405,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"M","h":[165,177],"est":false,"stack":518,"reach":421,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"L","h":[171,184],"est":false,"stack":540,"reach":442,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"}],"reviews":{"handling":0.444,"cockpit_usability":-0.333,"value":0.429,"brand_support":-0.556,"reliability_quality":0.0,"hydration_storage":-0.4,"fit_adjustability":-0.088,"comfort":0.429,"maintenance":-0.198,"travel_packing":-0.2},"n_reviews":47,"n_current":44},{"builds":[],"channel":"dealer","launched":2020,"used":"Check the monoriser clamp: wedge seated, carbon paste, re-torqued. Slipping is the known fault.","avail":{},"successor":null,"not_yet":null,"slug":"orbea-ordu","name":"Orbea Ordu","gen":"2020","hyd":0,"travel":0,"cockpit":1,"maint":0,"uci":"Unknown","uci_ok":false,"frameset_only":false,"limited":false,"max_kg":null,"price_from":null,"price_approx":false,"frameset_from":null,"price_note":null,"pros":["Fit adjustability","Feels fast"],"cons":["Monoriser slip or failure reported by 6 of 9 owners found","No between-arms bottle or top-tube box","Thin data: Orbea's site blocks automated reads"],"fact":null,"sizes":[{"size":"XS","h":[null,null],"est":false,"stack":null,"reach":null,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"SM","h":[170,180],"est":false,"stack":null,"reach":null,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"ML","h":[175,185],"est":false,"stack":null,"reach":null,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"XL","h":[null,null],"est":false,"stack":null,"reach":null,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"}],"reviews":{"reliability_quality":-0.273,"comfort":0.125,"value":0.25,"hydration_storage":-0.182,"maintenance":-0.143,"fit_adjustability":0.5,"handling":0.143,"cockpit_usability":-0.375,"brand_support":0.0},"n_reviews":43,"n_current":41},{"builds":[{"name":"Tempus Frameset","fam":null,"tier":null,"pm":false,"p":{"USD":4999},"frameset":true},{"name":"Tempus Rival AXS","fam":"sram","tier":"Rival","pm":false,"p":{"USD":5799},"frameset":false},{"name":"Tempus Force AXS","fam":"sram","tier":"Force","pm":true,"p":{"USD":8599},"frameset":false},{"name":"Tempus Red AXS","fam":"sram","tier":"Red","pm":true,"p":{"USD":11499},"frameset":false},{"name":"Tempus Dura-Ace Di2","fam":"shimano","tier":"Dura-Ace","pm":false,"p":{"USD":11499},"frameset":false}],"channel":"direct","launched":2025,"used":"Rim-brake Ventum One (2015–2021): two owners report chain-suck.","avail":{"UK":"Sold through a UK distributor","EU":"Outside the US the stem ships uninstalled","CA":"Outside the US the stem ships uninstalled"},"successor":null,"not_yet":null,"slug":"ventum-one","name":"Ventum Tempus","gen":"March 2025","hyd":0,"travel":2,"cockpit":2,"maint":2,"uci":"Yes","uci_ok":true,"frameset_only":false,"limited":false,"max_kg":null,"price_from":5799.0,"price_approx":false,"frameset_from":4999.0,"price_note":null,"pros":["Standard Profile Design front end","Ships 98% assembled","Good value (Triathlete 5/5)"],"cons":["No integrated storage","Short reach; stock risers limit pad height","Only two owner reports so far"],"fact":null,"sizes":[{"size":"S","h":[152,168],"est":false,"stack":466,"reach":387,"padY":[582,652],"padX":[382,487],"padXn":[382,487],"ref":"unspecified"},{"size":"M","h":[165,178],"est":false,"stack":502,"reach":417,"padY":[618,688],"padX":[412,517],"padXn":[412,517],"ref":"unspecified"},{"size":"L","h":[175,185],"est":false,"stack":521,"reach":431,"padY":[637,707],"padX":[426,531],"padXn":[426,531],"ref":"unspecified"},{"size":"XL","h":[183,198],"est":false,"stack":539,"reach":444,"padY":[655,725],"padX":[439,544],"padXn":[439,544],"ref":"unspecified"}],"reviews":{"handling":0.052,"cockpit_usability":0.2,"hydration_storage":-0.299,"maintenance":0.061,"value":0.403,"brand_support":0.2,"travel_packing":0.252,"reliability_quality":0.107,"fit_adjustability":0.087,"comfort":0.237},"n_reviews":32,"n_current":15},{"builds":[{"name":"E119 Tri+ Disc Frameset","fam":null,"tier":null,"pm":false,"p":{"CAD":7800},"frameset":true},{"name":"E119 SRAM Red AXS","fam":"sram","tier":"Red","pm":true,"p":{"CAD":18995},"frameset":false},{"name":"E119 Shimano Dura-Ace Di2","fam":"shimano","tier":"Dura-Ace","pm":false,"p":{"CAD":18995},"frameset":false},{"name":"E119 SRAM Force AXS Classified Powershift","fam":"sram","tier":"Force","pm":false,"p":{"CAD":14995},"frameset":false},{"name":"E119 SRAM Force AXS E1","fam":"sram","tier":"Force","pm":true,"p":{"CAD":13995},"frameset":false},{"name":"E119 Shimano Ultegra Di2","fam":"shimano","tier":"Ultegra","pm":false,"p":{"CAD":12995},"frameset":false}],"channel":"dealer","launched":2021,"used":"2016–2018 rim E-119: a fork replacement programme and a stop-ride notice. Rim brakes are weak.","avail":{},"successor":null,"not_yet":null,"slug":"argon18-e119","name":"Argon 18 E-119 Tri+ Disc","gen":"2021","hyd":1,"travel":1,"cockpit":1,"maint":1,"uci":"No (tri only)","uci_ok":false,"frameset_only":false,"limited":false,"max_kg":null,"price_from":9360.0,"price_approx":true,"frameset_from":5620.0,"price_note":null,"pros":["Stable handling, owners feel fast","Bento and toolbox; easy to travel with"],"cons":["Short reach (8 owners); extenders are the usual fix","Prices listed in CAD only"],"fact":null,"sizes":[{"size":"XS","h":[149,164],"est":false,"stack":null,"reach":null,"padY":[573,663],"padX":[414,501],"padXn":[369,456],"ref":"pad_center"},{"size":"S","h":[164,176],"est":false,"stack":null,"reach":null,"padY":[583,673],"padX":[424,511],"padXn":[379,466],"ref":"pad_center"},{"size":"M","h":[176,180],"est":false,"stack":null,"reach":null,"padY":[598,688],"padX":[434,521],"padXn":[389,476],"ref":"pad_center"},{"size":"L","h":[180,195],"est":false,"stack":null,"reach":null,"padY":[623,713],"padX":[444,531],"padXn":[399,486],"ref":"pad_center"},{"size":"XL","h":[190,200],"est":false,"stack":null,"reach":null,"padY":[653,743],"padX":[454,541],"padXn":[409,496],"ref":"pad_center"},{"size":"XXS","h":[null,null],"est":false,"stack":null,"reach":null,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"}],"reviews":{"travel_packing":0.456,"hydration_storage":0.182,"brand_support":0.222,"value":0.252,"fit_adjustability":0.164,"handling":0.37,"reliability_quality":0.055,"maintenance":-0.252,"cockpit_usability":0.299,"comfort":0.333},"n_reviews":44,"n_current":24},{"builds":[{"name":"CADEX Tri Frameset","fam":null,"tier":null,"pm":false,"p":{"USD":7000,"EUR":6999,"GBP":6499},"frameset":true}],"channel":"dealer","launched":2022,"used":"Check the bladder, valves and hose: they are the common complaint.","avail":{},"successor":null,"not_yet":null,"slug":"cadex-tri","name":"CADEX Tri","gen":"2022","hyd":2,"travel":2,"cockpit":1,"maint":1,"uci":"No (tri only)","uci_ok":false,"frameset_only":true,"limited":false,"max_kg":null,"price_from":null,"price_approx":false,"frameset_from":7000.0,"price_note":null,"pros":["Hard travel case included","Wide fit range"],"cons":["The bladder is hard to drink from and refill","Front end called twitchy in crosswinds (Triathlete)","Frameset only"],"fact":null,"sizes":[{"size":"XXS","h":[150,162],"est":false,"stack":483,"reach":390,"padY":[545,615],"padX":[340,430],"padXn":[340,430],"ref":"unspecified"},{"size":"XS","h":[156,168],"est":false,"stack":513,"reach":405,"padY":[575,645],"padX":[355,445],"padXn":[355,445],"ref":"unspecified"},{"size":"S","h":[164,176],"est":false,"stack":534,"reach":426,"padY":[595,665],"padX":[375,465],"padXn":[375,465],"ref":"unspecified"},{"size":"M","h":[172,186],"est":false,"stack":555,"reach":452,"padY":[615,685],"padX":[400,490],"padXn":[400,490],"ref":"unspecified"},{"size":"L","h":[180,195],"est":false,"stack":579,"reach":478,"padY":[640,710],"padX":[425,515],"padXn":[425,515],"ref":"unspecified"}],"reviews":{"comfort":0.125,"fit_adjustability":0.375,"cockpit_usability":0.143,"hydration_storage":0.111,"travel_packing":0.429,"value":0.0,"maintenance":0.167,"reliability_quality":0.0,"brand_support":0.0,"handling":0.0},"n_reviews":30,"n_current":30},{"builds":[{"name":"HANZO Premium Package","fam":null,"tier":null,"pm":false,"p":{"USD":6899,"EUR":7499},"frameset":true},{"name":"HANZO Premium Package w/ Wheels","fam":null,"tier":null,"pm":false,"p":{"USD":9799,"EUR":10599},"frameset":true},{"name":"HANZO SRAM Force w/ Power Meter - Black Inc 48|58","fam":"sram","tier":"Force","pm":true,"p":{"USD":11499,"EUR":12599,"GBP":10499},"frameset":false},{"name":"HANZO SRAM Force w/ Power Meter - Black Inc Three","fam":"sram","tier":"Force","pm":true,"p":{"USD":12899,"EUR":14399,"GBP":11699},"frameset":false},{"name":"HANZO SRAM Red w/ Power Meter - Black Inc 48|58","fam":"sram","tier":"Red","pm":true,"p":{"USD":13499,"EUR":14699,"GBP":12299},"frameset":false},{"name":"HANZO SRAM Red w/ Power Meter - Black Inc Three","fam":"sram","tier":"Red","pm":true,"p":{"USD":15099,"EUR":16499,"GBP":13699},"frameset":false}],"channel":"both","launched":2021,"used":"The riser is cut to the first owner's pad height. Measure it: you can go lower, not higher.","avail":{},"successor":null,"not_yet":null,"slug":"factor-hanzo","name":"Factor Hanzo","gen":"2021","hyd":0,"travel":0,"cockpit":1,"maint":0,"uci":"Yes","uci_ok":true,"frameset_only":false,"limited":false,"max_kg":null,"price_from":11499.0,"price_approx":false,"frameset_from":6899.0,"price_note":null,"pros":["Very long pad reach range","Stable at speed"],"cons":["The riser is cut to your pad height: a used frame can go lower, never higher","No storage or integrated hydration","Hard to pack (hydraulic lines in the basebar)"],"fact":null,"sizes":[{"size":"S","h":[164,172],"est":false,"stack":501,"reach":390,"padY":[554,652],"padX":[356,585],"padXn":[311,540],"ref":"pad_center"},{"size":"M","h":[172,180],"est":false,"stack":516,"reach":405,"padY":[572,671],"padX":[366,596],"padXn":[321,551],"ref":"pad_center"},{"size":"L","h":[180,188],"est":false,"stack":541,"reach":419,"padY":[597,695],"padX":[381,611],"padXn":[336,566],"ref":"pad_center"},{"size":"XL","h":[188,195],"est":false,"stack":566,"reach":440,"padY":[622,719],"padX":[402,632],"padXn":[357,587],"ref":"pad_center"}],"reviews":{"handling":0.2,"comfort":0.0,"cockpit_usability":-0.333,"hydration_storage":-0.286,"fit_adjustability":-0.2,"travel_packing":-0.167,"value":0.2,"maintenance":-0.2,"reliability_quality":-0.2},"n_reviews":18,"n_current":18},{"builds":[{"name":"New Bolide F TR 5","fam":"sram","tier":"Rival","pm":false,"p":{"USD":8600,"EUR":7700},"frameset":false}],"channel":"dealer","launched":2027,"used":"Older Bolide TT/TR: MOST extensions clamp at 19 mm, so few aftermarket options fit.","avail":{},"successor":null,"not_yet":"On sale from January 2027","slug":"pinarello-bolide","name":"Pinarello Bolide F TR","gen":"New, on sale Jan 2027","hyd":1,"travel":1,"cockpit":0,"maint":0,"uci":"Bolide F TT version","uci_ok":true,"frameset_only":false,"limited":false,"max_kg":null,"price_from":8600.0,"price_approx":false,"frameset_from":null,"price_note":null,"pros":["Feels fast; new tri model announced at Kona 2026"],"cons":["Proprietary 19 mm extensions on older cockpits","Long lead times for bikes and parts","No geometry published yet for the new F TR"],"fact":"Fastest men's bike split at Kona 2026 (Barnaby)","sizes":[{"size":"450","h":[null,175],"est":false,"stack":492,"reach":369,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"485","h":[175,180],"est":false,"stack":515,"reach":386,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"520","h":[180,185],"est":false,"stack":530,"reach":405,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"},{"size":"550","h":[185,null],"est":false,"stack":543,"reach":424,"padY":null,"padX":null,"padXn":null,"ref":"unspecified"}],"reviews":{"cockpit_usability":-0.287,"fit_adjustability":-0.139,"hydration_storage":-0.065,"brand_support":-0.333,"value":-0.121,"comfort":0.08,"maintenance":-0.069,"handling":0.08},"n_reviews":20,"n_current":3}],"helmets":[{"slug":"poc-sonal","name":"POC Sonal","kind":"tt","released":"Sept 2026; wide retail spring 2027","sizes":[{"size":"Narrow shell","cm":[51,59],"shoulders":"narrow"},{"size":"Regular shell","cm":[51,59],"shoulders":"regular"}],"sizing":"shoulders","weight":"440 g (Narrow) / 490 g (Regular), with visor","certs":["CE","CPSC"],"uci":"not stated","price":{"USD":660,"EUR":600,"GBP":550,"CAD":830},"fidlock":false,"mips":false,"heat":0,"forgiving":1,"limited":true,"aero":"POC claims 15-20 W at 60 km/h against its previous TT helmet (brand test)","pros":["Shell chosen by your shoulder width in aero, the only helmet sized this way","Clear and tinted magnetic visors included"],"cons":["One inner size, 51-59 cm: larger heads don't fit","Wide retail only from spring 2027"]},{"slug":"abus-timeshifter","name":"ABUS TimeShifter (Swiss Side)","kind":"tt","released":"Raced 2025, retail 2026","sizes":[{"size":"M","cm":[54,58]},{"size":"L","cm":[57,61]}],"sizing":"head","weight":"480 g (M) / 505 g (L)","certs":["CE"],"uci":"UCI-legal (brand)","price":{"EUR":599},"fidlock":true,"mips":false,"heat":1,"forgiving":2,"independent":true,"aero":"AeroGain velodrome, real riders at 45 km/h: 17 riders were a median 2.3 W faster in it than in their other helmet, the best result in the test. AeroGain sells this helmet. ABUS claims 10.5-14.7 W at 50 km/h against its GameChanger TT 1.1","pros":["Developed across four head and arm positions, so less sensitive to how you hold your head","Fidlock magnetic buckle for T1","Narrow, wide and cut visors"],"cons":["CPSC not listed: check before racing in the US","M and L share one outer shell"]},{"slug":"kask-mistral-3","name":"KASK Mistral 3.0","kind":"tt","released":"2026","sizes":[{"size":"M","cm":[52,58]},{"size":"L","cm":[59,62]}],"sizing":"head","weight":"about 400 g (retailers list 345-400 g); visor 70 g","certs":["CE","CPSC"],"uci":"not stated","price":{"USD":800,"EUR":599,"GBP":600},"fidlock":false,"mips":false,"heat":1,"forgiving":2,"aero":"No watt figure published","pros":["Short tail: forgiving when you look down","6 front and 2 rear ports, the most venting in the TT group","Wide visor sits further from the face against fogging"],"cons":["A spare visor costs $430, more than half the helmet","Most expensive in the group"]},{"slug":"limar-alien","name":"Limar Alien","kind":"tt","released":"May 2025","sizes":[{"size":"S","cm":[53,56]},{"size":"M","cm":[54,58]},{"size":"L","cm":[57,61]}],"sizing":"head","weight":"420 g (S) / 435 g (M) / 465 g (L)","certs":[],"uci":"not stated","price":{"EUR":500},"fidlock":false,"mips":false,"heat":0,"forgiving":1,"aero":"No watt figure published (Limar tested at 5-10° yaw)","pros":["Three sizes, the finest size steps in the group","Double shell shaped to send air off the shoulders and along the back"],"cons":["Certification not stated on the product page","Only 3 ports"]},{"slug":"vanrysel-rcr-x2","name":"Van Rysel RCR-X 2","kind":"tt","released":"2026","sizes":[{"size":"M","cm":[55,59]},{"size":"L","cm":[59,62]}],"sizing":"head","weight":"540 g with visor","certs":["CE"],"uci":"not stated","price":{"GBP":230},"fidlock":false,"mips":false,"heat":0,"forgiving":2,"aero":"No watt figure published (developed with Swiss Side). It replaces the XCR TT, fastest of 47 in Cyclingnews' 2025 test; that result does not carry over to the new, larger shell","pros":["Short, large shell meant for crosswinds and a relaxed neck over long distances","Two visors included; cut-out visor version","About a third of the price of the others"],"cons":["Heaviest in the group (540 g)","One front port: hot in the heat","CE only"]},{"slug":"rudy-wingdream","name":"Rudy Project Wingdream","kind":"tt","released":"2025","sizes":[{"size":"S/M","cm":[55,58]},{"size":"L","cm":[59,61]}],"sizing":"head","weight":"S/M 490 g, L 460 g; with visor 520 / 500 g","certs":["CE","CPSC"],"uci":"not stated","price":{"USD":525,"EUR":500},"fidlock":true,"mips":true,"heat":1,"forgiving":1,"independent":true,"aero":"AeroGain velodrome, real riders at 45 km/h: 26 riders, a median 0.5 W slower than their other helmet; faster for 35%, slower for 35%. Rudy Project claims 13.9 W against its The Wing","pros":["Magnetic visor parks on top and fits over prescription glasses","Fidlock buckle for T1","One of three 2025 TT helmets with rotational protection"],"cons":["One outer shell: S/M is the heavier size","Gap between 58 and 59 cm"]},{"slug":"met-drone-wb2","name":"MET Drone Wide Body II","kind":"tt","released":"2025","sizes":[{"size":"M","cm":[55,58]},{"size":"L","cm":[58,62]}],"sizing":"head","weight":"430 g (M and L)","certs":["CE"],"uci":"raced at the 2025 Tour","price":{"EUR":500,"GBP":350},"fidlock":false,"mips":false,"heat":1,"forgiving":0,"aero":"MET claims 13.5 s over 40 km against the Drone I in its own tunnel","pros":["Clear magnetic visor included, smoke and mirror optional","Same 430 g in both sizes"],"cons":["Long tail: loses its gain when you look down","CE only"]},{"slug":"giant-rivet","name":"Giant Rivet MIPS","kind":"tt","released":"June 2025","sizes":[{"size":"S","cm":[51,55]},{"size":"M","cm":[55,59]},{"size":"L","cm":[59,63]}],"sizing":"head","weight":"M: 423 g, 503 g with visor (Giant)","certs":[],"uci":"UCI-legal (brand)","price":{"GBP":270,"USD":350,"EUR":260},"fidlock":true,"mips":true,"heat":1,"forgiving":1,"aero":"Giant claims 6.4 W against the previous Rivet; test speed not stated","pros":["L goes to 63 cm, the largest TT size here","Removable visor: TT and triathlon set-ups","Fidlock buckle and MIPS"],"cons":["Certification not stated in the specs we have","Brand claim against its own older helmet only"]},{"slug":"fizik-kunee","name":"Fizik Kunée","kind":"tt","released":"Apr 2025","sizes":[{"size":"S/M","cm":[54,58]},{"size":"M/L","cm":[58,61]}],"sizing":"head","weight":"S/M 350 g, M/L 400 g; with visor 400 / 450 g","certs":["CE","CPSC"],"uci":"not stated","price":{"EUR":380,"GBP":360,"USD":380},"fidlock":false,"mips":false,"heat":1,"forgiving":1,"aero":"No watt figure published","pros":["Lightest TT helmet here without the visor","Mirror and clear visors plus a hard case included"],"cons":["No rotational protection","Only two sizes"]},{"slug":"ekoi-pure-aero","name":"Ekoï Pure Aero","kind":"tt","released":"Feb 2025","sizes":[{"size":"S","cm":[52,55]},{"size":"M/L","cm":[56,60]}],"sizing":"head","weight":"415 g at launch; LTD with visor 510 g","certs":["CE"],"uci":"not stated","price":{"EUR":375,"USD":395},"fidlock":true,"mips":false,"heat":0,"forgiving":1,"independent":true,"aero":"AeroGain velodrome, real riders at 45 km/h: 17 riders were a median 1.4 W faster in it than in their other helmet; level with the TimeShifter head to head. Ekoï claims 13 W at 50-51 km/h","pros":["Wide dome shaped to meet the shoulders","BOA dial and Fidlock buckle"],"cons":["No external vents: the hottest helmet here","Tinted visor only (Cat. 2): dark on grey mornings"]},{"slug":"oakley-velo-tt","name":"Oakley Velo TT","kind":"tt","released":"2025","sizes":[{"size":"S/M","cm":[55,58]},{"size":"M/L","cm":[59,61]}],"sizing":"head","weight":"not published","certs":["CE","CPSC"],"uci":"raced at the 2025 Tour","price":{"EUR":400,"GBP":340,"CAD":424},"fidlock":false,"mips":false,"heat":1,"forgiving":1,"aero":"No watt figure published","pros":["Wide Prizm lens","Removable front vent cover for hot days"],"cons":["Weight not published","No rotational protection; gap between 58 and 59 cm"]},{"slug":"giro-aerohead-2","name":"Giro Aerohead II MIPS","kind":"tt","released":"Mar 2024; retail Jan 2025","sizes":[{"size":"S","cm":[51,55]},{"size":"M","cm":[55,59]},{"size":"L","cm":[59,63]}],"sizing":"head","weight":"M: 450 g (Giro); Cycling Weekly lists 570 g","certs":["CE","CPSC"],"uci":"UCI-legal","price":{"USD":600,"GBP":478},"fidlock":false,"mips":true,"heat":1,"forgiving":0,"independent":"slower","aero":"AeroGain velodrome, real riders at 45 km/h: slower than their other helmet for all 4 riders, median 2.9 W. Built with Vingegaard in the tunnel","pros":["Zeiss magnetic visor sits forward: less fogging, wider view","MIPS; L goes to 63 cm"],"cons":["Long nose needs a steady, very low pro-level head position","Most expensive TT helmet here after the KASK"]},{"slug":"specialized-evade-4","name":"Specialized S-Works Evade 4","kind":"road","released":"May 2026","sizes":[{"size":"S","cm":[51,56]},{"size":"M","cm":[55,59]},{"size":"L","cm":[58,62]}],"sizing":"head","weight":"M: 280 g CE / 320 g CPSC","certs":["CE","CPSC"],"uci":"road","vt":"4 stars","price":{"USD":350,"EUR":330,"GBP":279,"CAD":450},"fidlock":false,"mips":true,"heat":2,"forgiving":2,"aero":"Specialized claims parity with the Evade 3, which tested 6.99 W faster than a budget helmet at 40 km/h (Cyclingnews)","pros":["2.4% cooler than the Evade 3 (brand claim)","Classic and round fit profiles"],"cons":["No magnetic buckle","Virginia Tech rates it 4 stars, not the 5 some retailers list"]},{"slug":"met-manta-3","name":"MET Manta 3 MIPS","kind":"road","released":"Nov 2026","sizes":[{"size":"S","cm":[52,56]},{"size":"M","cm":[56,58]},{"size":"L","cm":[58,61]}],"sizing":"head","weight":"M: 250 g CE (249 g measured)","certs":["CE"],"uci":"road","vt":"5 stars","price":{"USD":375,"EUR":330,"GBP":300},"fidlock":false,"mips":true,"heat":2,"forgiving":2,"aero":"MET claims 6 W at 50 km/h against the Manta 2 (brand test)","pros":["Lightest 2026 aero road helmet with a 5-star Virginia Tech rating","Bigger front ports than the Manta 2"],"cons":["CPSC not stated in the launch specs","Narrow M band (56-58 cm)"]},{"slug":"giro-eclipse-pro","name":"Giro Eclipse Pro Spherical","kind":"road","released":"Feb 2026","sizes":[{"size":"S","cm":[51,55]},{"size":"M","cm":[55,59]},{"size":"L","cm":[59,63]}],"sizing":"head","weight":"M: 280 g CPSC (271 g measured, CE)","certs":["CPSC"],"uci":"road","price":{"USD":350,"EUR":270,"GBP":295},"fidlock":false,"mips":true,"heat":1,"forgiving":2,"aero":"Giro claims 17% faster than the previous Eclipse; no watts published","pros":["L goes to 63 cm, the largest in the group","15 ports"],"cons":["Not rated by Virginia Tech yet","The 17% claim has no watt figure behind it"]},{"slug":"sweet-tucker-3","name":"Sweet Protection Tucker III 2Vi MIPS","kind":"road","released":"Apr 2026","sizes":[{"size":"S/M","cm":[53,56]},{"size":"M/L","cm":[56,59]},{"size":"L/XL","cm":[59,61]}],"sizing":"head","weight":"M/L: 320 g (332 g measured)","certs":["CE","CPSC"],"uci":"road","price":{"USD":350,"EUR":349,"GBP":309,"CAD":440},"fidlock":false,"mips":true,"heat":1,"forgiving":2,"aero":"Sweet Protection claims 10 W at race speed against its Falconer Aero 2Vi (brand test)","pros":["Biggest brand claim in the road group","Covers for the glasses ports"],"cons":["Heaviest aero road helmet here (332 g measured)","Not rated by Virginia Tech"]},{"slug":"giant-pursuit","name":"Giant / Liv Pursuit MIPS","kind":"road","released":"Mar 2026","sizes":[{"size":"S","cm":[51,55]},{"size":"M","cm":[55,59]},{"size":"L","cm":[59,63]}],"sizing":"head","weight":"M: 280 g","certs":[],"uci":"road","price":{"GBP":200,"USD":300},"fidlock":true,"mips":true,"heat":1,"forgiving":2,"aero":"Giant claims 1.6-1.7 W against the previous Pursuit (brand test); Velo's test put it about 2-3 W behind the Evade 4","pros":["Fidlock magnetic buckle for T1","MIPS at a mid-range price"],"cons":["Certification not stated in the 2026 listings","Virginia Tech rating: Giant claims 5 stars, Velo says it isn't rated yet"]},{"slug":"vanrysel-rcr-f","name":"Van Rysel RCR-F MIPS","kind":"road","released":"2024; MIPS 2025","sizes":[{"size":"S","cm":[52,55]},{"size":"M","cm":[55,59]},{"size":"L","cm":[59,62]}],"sizing":"head","weight":"M: 300 g","certs":["CE"],"uci":"road","price":{"EUR":120,"GBP":130,"CAD":200},"fidlock":true,"mips":true,"heat":1,"forgiving":2,"independent":true,"aero":"Independent: 8th of 47 in Cyclingnews' 2025 wind tunnel test, 6.08 W faster than a budget helmet at 40 km/h","pros":["The only helmet here with an independent wind-tunnel result","Fidlock buckle; the cheapest in the list"],"cons":["CE only","Heavier than the flagships"]},{"slug":"oakley-velo-mach","name":"Oakley Velo Mach MIPS","kind":"road","released":"Apr 2025","sizes":[{"size":"S","cm":[52,56]},{"size":"M","cm":[54,58]},{"size":"L","cm":[56,60]}],"sizing":"head","weight":"241 g (S, no MIPS) to 263-300 g (L)","certs":["CE","CPSC"],"uci":"road","price":{"USD":365,"EUR":300},"fidlock":false,"mips":true,"heat":1,"forgiving":2,"independent":true,"aero":"Independent: fastest of 41 road helmets in Cyclingnews' July 2025 wind tunnel test, 8.11 W faster than a budget helmet at 40 km/h","pros":["The fastest road helmet in the only independent 2025 test","Glasses port; certified CE and CPSC"],"cons":["Not rated by Virginia Tech","One big central channel: warmer than vented helmets"]},{"slug":"canyon-stingr","name":"Canyon Stingr CFR","kind":"road","released":"Aug 2024","sizes":[{"size":"S","cm":[51,55]},{"size":"M","cm":[55,59]},{"size":"L","cm":[59,63]}],"sizing":"head","weight":"M: 275 g CE (300 g measured, L)","certs":["CE","CPSC"],"uci":"road","price":{"EUR":300,"USD":330},"fidlock":false,"mips":true,"heat":1,"forgiving":2,"independent":true,"aero":"Independent: 3rd of 41 road helmets in Cyclingnews' July 2025 wind tunnel test, 7.20 W faster than a budget helmet at 40 km/h","pros":["HighBar: a rigid arm instead of straps, so nothing flaps in the wind","L goes to 63 cm"],"cons":["The HighBar is a different fit: try it on","Sold direct by Canyon only"]},{"slug":"fizik-kudo-aero","name":"Fizik Kudo Aero","kind":"road","released":"Apr 2025","sizes":[{"size":"S","cm":[52,56]},{"size":"M","cm":[56,59]},{"size":"L","cm":[59,61]}],"sizing":"head","weight":"M: 290 g CE / 320 g CPSC","certs":["CE","CPSC"],"uci":"road","price":{"EUR":290,"GBP":270,"USD":290},"fidlock":false,"mips":true,"heat":0,"forgiving":2,"independent":true,"aero":"Independent: 27th of 55 entries in Cyclingnews' July 2025 tunnel test, behind the cheaper Propero 4","pros":["USB-C rear light included","MIPS Air Node"],"cons":["Closed top with two small inlets: hot above 28 °C","Virginia Tech score after the July 2025 change not published"]},{"slug":"ekoi-r-aero","name":"Ekoï R-Aero","kind":"road","released":"2025","sizes":[{"size":"S","cm":[53,56]},{"size":"M","cm":[55,58]},{"size":"L","cm":[59,62]}],"sizing":"head","weight":"M: 260 g","certs":[],"uci":"road","price":{"EUR":280},"fidlock":true,"mips":false,"heat":1,"forgiving":2,"aero":"No watt figure with a stated test speed","pros":["BOA dial and Fidlock buckle","Light for an aero road helmet"],"cons":["No rotational protection; certification not stated","Gap between 58 and 59 cm"]},{"slug":"uvex-surge-aero","name":"Uvex Surge Aero MIPS","kind":"road","released":"2024","sizes":[{"size":"S","cm":[53,56]},{"size":"M","cm":[56,59]},{"size":"L","cm":[59,61]}],"sizing":"head","weight":"M: 290 g; 310-340 g with the cover","certs":["CE"],"uci":"road","price":{"EUR":250},"fidlock":false,"mips":true,"heat":2,"forgiving":2,"independent":true,"aero":"Independent: Cyclingnews 2025 measured it 0.4 W faster than a budget helmet without the cover; our two sources disagree on whether the cover was tested too (2.2 W with it)","pros":["Removable aero cover: vented on hot days, closed on cool ones","Height and width fit adjustment"],"cons":["Slower than one-piece aero helmets even with the cover","CE only"]},{"slug":"hjc-furion-3","name":"HJC Furion 3","kind":"road","released":"2025","sizes":[{"size":"S","cm":[51,56]},{"size":"M","cm":[55,59]},{"size":"L","cm":[58,63]}],"sizing":"head","weight":"M: 248 g measured","certs":["CE"],"uci":"road","price":{"EUR":209},"fidlock":false,"mips":true,"heat":2,"forgiving":2,"independent":true,"aero":"Independent: 31st of 41 road helmets in Cyclingnews' July 2025 wind tunnel test, 3.26 W faster than a budget helmet at 40 km/h","pros":["14 vents: the coolest helmet here","Wide size range up to 63 cm"],"cons":["Semi-aero: about 5 W slower than the fastest road helmets in the same test","CE and UKCA only"]},{"slug":"poc-procen-air","name":"POC Procen Air","kind":"road","released":"Apr 2024","sizes":[{"size":"S","cm":[50,56]},{"size":"M","cm":[54,59]},{"size":"L","cm":[56,61]}],"sizing":"head","weight":"M: 350 g CE / 390 g CPSC, with visor","certs":["CE","CPSC"],"uci":"road","price":{"EUR":400,"GBP":365,"USD":425},"fidlock":false,"mips":false,"heat":1,"forgiving":2,"independent":true,"aero":"Independent: fastest in the Cyclingnews May 2024 wind tunnel, live rider head up, 40 km/h, 1.8 W ahead of the S-Works Evade 3; 2.3 W slower without the visor. Not on top in Cyclingnews' lower-position 2025 test","pros":["Magnetic visor fits over prescription glasses; clear and tinted lenses included","Fastest when you ride head up"],"cons":["Heavy for a road helmet: 350-390 g with the visor","Later banned in UCI road races; fine for triathlon"]},{"slug":"kask-nirvana","name":"KASK Nirvana","kind":"road","released":"July 2024","sizes":[{"size":"M","cm":[52,58]},{"size":"L","cm":[59,62]}],"sizing":"head","weight":"M: 270 g CE (262 g measured) / 290 g US","certs":["CE","CPSC"],"uci":"road","price":{"EUR":360,"GBP":320,"USD":400},"fidlock":false,"mips":false,"heat":1,"forgiving":2,"independent":true,"aero":"Independent: 6.09 W faster than a budget helmet at 40 km/h in Cyclingnews' July 2025 test, level with the Van Rysel RCR-F","pros":["Merino padding; glasses port","KASK's own WG11 rotational test instead of MIPS"],"cons":["Covers part of the ear: KASK warns it doesn't suit large ears","Two sizes with a gap between 58 and 59 cm"]},{"slug":"scott-cadence-plus","name":"Scott Cadence Plus","kind":"road","released":"Mar 2024","sizes":[{"size":"S","cm":[51,55]},{"size":"M","cm":[55,59]},{"size":"L","cm":[59,61]}],"sizing":"head","weight":"M: 289 g measured","certs":["CE"],"uci":"road","vt":"3 stars (13.87)","price":{"EUR":250,"GBP":230,"USD":230},"fidlock":true,"mips":true,"heat":2,"forgiving":2,"independent":true,"aero":"Independent: in the Cyclingnews May 2024 wind tunnel, live rider head up, 40 km/h it matched the POC Procen Air without its visor, about 2.5 W behind the fastest helmet","pros":["Stays cool at low speed; plugs close the front vents on cold days","Magnetic buckle and removable rear light"],"cons":["Virginia Tech now rates it 3 stars, down from 5","Scott lists an all-new Cadence Plus: check which one you get"]},{"slug":"specialized-propero-4","name":"Specialized Propero 4","kind":"road","released":"Feb 2024","sizes":[{"size":"S","cm":[51,56]},{"size":"M","cm":[55,59]},{"size":"L","cm":[58,62]}],"sizing":"head","weight":"M: 290 g CE / 310 g CPSC","certs":["CE","CPSC"],"uci":"road","price":{"USD":215,"EUR":190,"GBP":165},"fidlock":false,"mips":true,"heat":0,"forgiving":2,"independent":true,"aero":"Independent: 21st in Cyclingnews' July 2025 tunnel test, 2.1 W behind the S-Works Evade 3","pros":["Evade-style front for about 60% of the price","Rounder than the Evade 3: suits wider heads"],"cons":["Testers found it hot on long climbs","Brand claim only"]},{"slug":"oakley-aro7-road","name":"Oakley ARO7 Road","kind":"road","released":"Mar 2024","sizes":[{"size":"S","cm":[52,56]},{"size":"M","cm":[55,59]},{"size":"L","cm":[58,61]}],"sizing":"head","weight":"not published","certs":["CE","CPSC"],"uci":"road","price":{"GBP":272,"CAD":385},"fidlock":false,"mips":true,"heat":1,"forgiving":2,"independent":true,"aero":"Independent: 18th of 25 in a Cyclingnews tunnel test without the visor, 22nd with it","pros":["Magnetic Prizm visor that stores upside down on top","BOA dial; a Lite version without the visor is cheaper"],"cons":["Weight not published","Below the middle in Cyclingnews' tunnel test"]}]};
+const BIKES = DATA.bikes, T = DATA.trend;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp = (v, a = -1, b = 1) => Math.max(a, Math.min(b, v));
+const lin = (c, H) => c[0] + c[1] * H;
+const sg = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(Math.round(v));
+
+/* ---------- Money ---------- */
+const CUR = {
+  US: { c: "USD", sym: "$", min: 3000, max: 16000, def: 9000 },
+  CA: { c: "CAD", sym: "CA$", min: 4000, max: 22000, def: 12000 },
+  EU: { c: "EUR", sym: "€", min: 3000, max: 15000, def: 8000 },
+  UK: { c: "GBP", sym: "£", min: 2500, max: 13000, def: 7000 },
+};
+const TO_USD = { USD: 1, CAD: .72, EUR: 1.08, GBP: 1.27 };
+const cur = a => CUR[a.region] || CUR.US;
+const money = (v, a) => cur(a).sym + Math.round(v).toLocaleString("en-US");
+function priceIn(build, c) {
+  if (build.p[c]) return { v: build.p[c], approx: false };
+  for (const k of ["USD", "EUR", "GBP", "CAD"]) if (build.p[k]) return { v: Math.round(build.p[k] * TO_USD[k] / TO_USD[c] / 10) * 10, approx: true };
+  return null;
+}
+
+/* ---------- Questions ---------- */
+const STEPS = [
+  { id: "region", kind: "one", title: "Where will you buy?", hint: "Sets the currency and flags bikes that are hard to get there.",
+    opts: [["US", "United States", ""], ["CA", "Canada", ""], ["EU", "Europe", ""], ["UK", "United Kingdom", ""]] },
+  { id: "height", kind: "range", title: "How tall are you?", hint: "Brands size tri bikes by rider height first.", min: 148, max: 205, def: 178, unit: "cm",
+    extra: v => { const i = v / 2.54; return `${Math.floor(i / 12)}′${Math.round(i % 12)}″`; } },
+  { id: "inseam", kind: "num", optional: true, title: "Your inseam, if you know it", unit: "cm", min: 60, max: 105,
+    hint: "Barefoot, a book snug between your legs, floor to the top of the book. It shows whether you are long in the leg or long in the body, and that changes which size we put first." },
+  { id: "weight", kind: "range", title: "And your weight?", hint: "Only one bike in the list has a rider limit (Cube, 100 kg), so this mostly rules things out.", min: 45, max: 130, def: 75, unit: "kg",
+    extra: v => `${Math.round(v * 2.2046)} lb` },
+  { id: "flex", kind: "one", title: "Standing, legs straight, how far down can you reach?", hint: "A quick proxy for how low a front end you can hold for hours.",
+    opts: [["floor", "Palms or fingers on the floor", "Flexible"], ["shins", "Mid-shin to ankles", "Average"], ["knees", "About the knees", "Tight hamstrings or lower back"]] },
+  { id: "exp", kind: "one", title: "What do you ride now?", hint: "A first tri bike should start higher at the front than one for a rider who already holds an aero position.",
+    opts: [["first", "No tri bike yet", "A road bike, or nothing"], ["road", "A road bike with clip-on bars", ""], ["have", "A tri or TT bike", "I want to replace it or compare"]] },
+  { id: "cur", kind: "cur", optional: true, when: a => a.exp === "have", title: "Your current tri bike",
+    hint: "The strongest input we can get. Tell us its frame numbers and how it feels, and each new size is compared with it." },
+  { id: "distance", kind: "one", title: "What do you mostly race?", hint: "Long races make built-in water and food storage matter more.",
+    opts: [["short", "Sprint / Olympic", "Up to about 2 hours"], ["half", "70.3", "Half distance"], ["full", "Full Ironman", "180 km on the bike"], ["tt", "Bike time trials", "Mostly racing against the clock"]] },
+  { id: "uci", kind: "one", title: "Will you race UCI-sanctioned time trials?", hint: "Triathlon has no UCI frame rules. Bike TTs do, and many tri frames are not legal there.",
+    opts: [["no", "No", "Triathlon only"], ["yes", "Yes", "I need a UCI-legal version"]] },
+  { id: "travel", kind: "one", title: "How often do you fly to races?", hint: "Integrated cockpits and internal hoses make some bikes slow to pack.",
+    opts: [["often", "Several times a year", ""], ["some", "Once in a while", ""], ["never", "I drive to races", ""]] },
+  { id: "wrench", kind: "one", title: "Who works on your bike?", hint: "Proprietary small parts and internal routing cost more time at home than at a shop.",
+    opts: [["me", "Mostly me", "I do my own servicing"], ["shop", "A shop", "I hand it over"]] },
+  { id: "bars", kind: "one", title: "Do you want to fit your own aerobars or extensions?", hint: "Some bikes accept any basebar; others lock you into the brand's cockpit.",
+    opts: [["yes", "Yes", "I want to choose my cockpit"], ["no", "Stock is fine", ""]] },
+  { id: "cond", kind: "one", title: "New or used?", hint: "Used adds what to check on older generations of each bike.",
+    opts: [["new", "New", ""], ["either", "Either", "Show me both"], ["used", "Used", "Skip prices, show what to check"]] },
+  { id: "budget", kind: "budget", when: a => a.cond !== "used", title: "The most you'd spend on a complete bike?",
+    hint: "List prices. Where a brand lists none in your currency we convert and mark it ≈." },
+  { id: "groupset", kind: "one", when: a => a.cond !== "used", title: "SRAM or Shimano?", hint: "We show the builds with your groupset first.",
+    opts: [["any", "No preference", ""], ["sram", "SRAM AXS", "Wireless"], ["shimano", "Shimano Di2", ""]] },
+  { id: "buy", kind: "one", title: "How do you want to buy it?", hint: "Some brands sell only online and ship to your door. Others go through local shops that handle warranty.",
+    opts: [["any", "Either is fine", ""], ["dealer", "Through a local shop", "Someone nearby handles problems"], ["direct", "Online, direct from the brand", "Usually cheaper"]] },
+  { id: "maturity", kind: "one", title: "Proven or newest?", hint: "Older platforms have many owner reports and known faults. New ones have newer design and few reports.",
+    opts: [["any", "No preference", ""], ["proven", "Proven", "Years on the road"], ["newest", "Newest generation", "I accept less owner data"]] },
+  { id: "prio", kind: "many", max: 3, title: "Pick up to three things that matter most", hint: "These count double in the ranking.",
+    opts: [["comfort", "Comfort over long hours", ""], ["handling", "Stable handling and crosswinds", ""], ["fit", "Room to adjust my position", ""], ["reliability", "Reliability and brand support", ""], ["value", "Price for what I get", ""], ["aero", "Aerodynamics", "Read the note on the results page"]] },
+  { id: "wantHelmet", kind: "one", title: "Pick a race helmet too?", hint: "30 TT and aero road helmets from 2024 to 2026. One more screen.",
+    opts: [["yes", "Yes, a helmet too", ""], ["no", "Just the bike", ""]] },
+  { id: "helmet", kind: "helmet", when: a => a.wantHelmet === "yes", title: "Your head, and how you race in it",
+    hint: "Measure around your head just above the eyebrows and ears, where the helmet sits." },
+];
+
+let state = { step: -1, a: { height: 178, weight: 75, frames: false, prio: [], cur: {} } };
+try { const s = JSON.parse(localStorage.getItem("tbf2_answers") || "null"); if (s) state.a = Object.assign(state.a, s); } catch (e) {}
+const save = () => { try { localStorage.setItem("tbf2_answers", JSON.stringify(state.a)); } catch (e) {} };
+const visible = () => STEPS.filter(s => !s.when || s.when(state.a));
+
+function render() {
+  const app = $("#app"), vis = visible();
+  if (state.step < 0) return app.innerHTML = intro();
+  if (state.step >= vis.length) { app.innerHTML = results(state.a); return bindResults(); }
+  const st = vis[state.step];
+  app.innerHTML = question(st, vis.length);
+  bindQuestion(st);
+}
+const go = d => { save(); state.step += d; render(); window.scrollTo(0, 0); };
+
+function legBar(n) {
+  const km = Math.round(180 * state.step / n);
+  return `<div class="leg" aria-label="Question ${state.step + 1} of ${n}">
+    <div class="leg-bar"><div class="leg-fill" style="width:${100 * state.step / n}%"></div></div>
+    <div class="leg-meta mono"><span>Q${state.step + 1} / ${n}</span><span>km ${km} of 180</span></div></div>`;
+}
+
+function intro() {
+  const ex = BIKES.find(b => b.slug === "trek-speed-concept"), s = ex.sizes[2];
+  return `<div class="stack">
+    <h1>Which tri bike fits you?</h1>
+    <p class="muted">About three minutes. We size you by height, body proportions and flexibility, compare each bike's pad range with what is typical at your height, and pick three of 19 current tri and TT bikes with the build that fits your budget.</p>
+    <div><button class="btn btn-primary" id="go">Start the questions</button></div>
+    <div class="tag" aria-label="Example result">
+      <div class="example">Example result</div>
+      <div class="tag-head"><div><div class="rack">RACK 01</div><h3>${esc(ex.name)}</h3><div class="muted small">${esc(ex.gen)}</div></div>
+      <div class="score">84%<small>match</small></div></div>
+      <dl class="facts"><div><dt>Your size</dt><dd>L or M</dd></div><div><dt>In budget</dt><dd>SLR 7 · $9,500</dd></div><div><dt>Owner opinions</dt><dd>${ex.n_reviews}</dd></div></dl>
+      <div class="fitrow"><p>You need a higher front end. Size L's pads go up to ${Math.round(s.padY[1])} mm: ${typical(s.padY[1] - lin(T.pad.ymax, 182), "higher", "lower", 182)}.</p>${fitBox(s, 182, null)}</div>
+    </div>
+  </div>`;
+}
+
+function question(st, n) {
+  const a = state.a; let body = "";
+  if (st.kind === "range") {
+    const v = a[st.id] ?? st.def;
+    body = `<div class="numrow"><output id="val">${v}</output><span class="unit">${st.unit}</span><span class="muted mono" id="ex">${st.extra(v)}</span></div>
+      <input type="range" id="rng-${st.id}" min="${st.min}" max="${st.max}" value="${v}" aria-label="${esc(st.title)}">`;
+  } else if (st.kind === "num") {
+    body = `<label class="f" style="max-width:220px">Inseam, ${st.unit}<input type="number" id="num-${st.id}" inputmode="decimal" placeholder="e.g. 84" value="${a[st.id] ?? ""}"></label>`;
+  } else if (st.kind === "budget") {
+    const c = cur(a), v = Math.min(c.max, Math.max(c.min, a.budget || c.def));
+    body = `<div class="numrow"><output id="val">${v >= c.max ? "No limit" : money(v, a)}</output></div>
+      <input type="range" id="rng-budget" min="${c.min}" max="${c.max}" step="500" value="${v}" aria-label="Budget">
+      <label class="toggle"><input type="checkbox" id="tg-frames" ${a.frames ? "checked" : ""}> I'd also buy a frameset and build it up</label>`;
+  } else if (st.kind === "one" || st.kind === "many") {
+    const sel = st.kind === "many" ? (a[st.id] || []) : [a[st.id]];
+    body = `<div class="opts ${st.opts.length > 3 ? "two" : ""}">${st.opts.map(([k, t, s]) =>
+      `<button class="opt" data-k="${k}" aria-pressed="${sel.includes(k)}"><b>${esc(t)}</b>${s ? `<span>${esc(s)}</span>` : ""}</button>`).join("")}</div>`;
+    if (st.kind === "many") body += `<p class="small muted" id="cnt">${sel.length} of ${st.max} picked</p>`;
+  } else if (st.kind === "cur") {
+    const c = a.cur || {};
+    const seg = (g, opts) => `<div class="seg" data-g="${g}">${opts.map(([k, t]) => `<button data-k="${k}" aria-pressed="${(c[g] || "ok") === k}">${t}</button>`).join("")}</div>`;
+    const withGeo = BIKES.filter(b => b.sizes.some(s => s.stack && s.reach));
+    body = `<div class="inrow">
+        <label class="f">Pick it from the list<select id="curModel"><option value="">Not listed / older model</option>${withGeo.map(b => `<option value="${b.slug}" ${c.model === b.slug ? "selected" : ""}>${esc(b.name)}</option>`).join("")}</select></label>
+        <label class="f">Size<select id="curSize"><option value="">—</option></select></label></div>
+      <p class="small muted">The list holds current-generation geometry. For an older generation, type the frame stack and reach from its geometry chart.</p>
+      <div class="inrow">
+        <label class="f">Frame stack, mm<input type="number" id="curStack" inputmode="numeric" placeholder="e.g. 520" value="${c.stack ?? ""}"></label>
+        <label class="f">Frame reach, mm<input type="number" id="curReach" inputmode="numeric" placeholder="e.g. 415" value="${c.reach ?? ""}"></label></div>
+      <div class="grp"><span>Reach to the pads feels</span>${seg("feelReach", [["short", "Cramped"], ["ok", "About right"], ["long", "Stretched"]])}</div>
+      <div class="grp"><span>The front end feels</span>${seg("feelFront", [["low", "Too low"], ["ok", "About right"], ["high", "Too high"]])}</div>
+      <div class="sub"><p class="small muted">If you know your pad position (bottom-bracket centre to the armrest pad), add it. It beats every estimate.</p>
+      <div class="inrow">
+        <label class="f">Pad stack (Pad Y), mm<input type="number" id="padY" inputmode="numeric" placeholder="e.g. 640" value="${c.padY ?? ""}"></label>
+        <label class="f">Pad reach (Pad X), mm<input type="number" id="padX" inputmode="numeric" placeholder="e.g. 430" value="${c.padX ?? ""}"></label>
+        <label class="f">Measured to<select id="padRef"><option value="back_of_pad">Back of the pad</option><option value="pad_center">Centre of the pad</option><option value="unspecified">Not sure</option></select></label></div></div>`;
+  }
+  if (st.kind === "helmet") {
+    const h = a.hel || {}, hc = h.head || 57;
+    const seg = (g, opts, def) => `<div class="seg" data-g="${g}">${opts.map(([k, t]) => `<button data-k="${k}" aria-pressed="${(h[g] || def) === k}">${t}</button>`).join("")}</div>`;
+    body = `<div class="grp"><span>Head circumference</span><div class="numrow"><output id="val">${hc}</output><span class="unit">cm</span></div>
+        <input type="range" id="rng-head" min="50" max="64" value="${hc}" aria-label="Head circumference, cm"></div>
+      <div class="grp"><span>In the aero position, your head</span>${seg("pos", [["still", "Stays still"], ["down", "Drops at times"], ["moves", "Moves a lot"]], "down")}</div>
+      <div class="grp"><span>Your races are usually</span>${seg("heat", [["cool", "Cool"], ["mixed", "Mixed"], ["hot", "Hot, 28°C+"]], "mixed")}</div>
+      <div class="grp"><span>Helmet budget</span>${seg("budget", [["300", "Up to " + money(300, a)], ["550", "Up to " + money(550, a)], ["any", "No limit"]], "any")}</div>
+      <label class="f" style="max-width:260px">Shoulder width in aero, cm (optional)<input type="number" id="shoulders" inputmode="decimal" placeholder="outer points, e.g. 38" value="${h.shoulders ?? ""}"></label>
+      <p class="small muted">Only POC sizes by shoulders: under 37 cm takes its Narrow shell.</p>`;
+  }
+  const canNext = st.kind === "one" ? !!a[st.id] : true;
+  const last = state.step === n - 1;
+  return `${legBar(n)}<section class="card stack"><div class="stack" style="gap:6px"><h2>${esc(st.title)}</h2><p class="muted small">${esc(st.hint)}</p></div>${body}
+    <div class="nav"><button class="btn-link" id="back">← Back</button>
+    <div style="display:flex;gap:10px">${st.optional ? `<button class="btn btn-ghost" id="skip">Skip</button>` : ""}
+    <button class="btn btn-primary" id="next" ${canNext ? "" : "disabled"}>${last ? "See my results" : "Next"}</button></div></div></section>`;
+}
+
+function bindQuestion(st) {
+  const a = state.a;
+  $("#back").onclick = () => go(-1);
+  $("#next").onclick = () => { if (st.kind === "cur") readCur(); if (st.kind === "num") readNum(st); if (st.kind === "helmet") readHelmet(); go(1); };
+  if (st.kind === "helmet") {
+    const r = $("#rng-head"); r.oninput = () => { $("#val").textContent = r.value; };
+    $$(".seg").forEach(g => $$("button", g).forEach(b => b.onclick = () => $$("button", g).forEach(x => x.setAttribute("aria-pressed", x === b))));
+  }
+  if ($("#skip")) $("#skip").onclick = () => { if (st.kind === "num") a[st.id] = null; if (st.kind === "cur") a.cur = {}; go(1); };
+  if (st.kind === "range") {
+    const r = $(`#rng-${st.id}`); a[st.id] = +r.value;
+    r.oninput = () => { a[st.id] = +r.value; $("#val").textContent = r.value; $("#ex").textContent = st.extra(+r.value); };
+  }
+  if (st.kind === "budget") {
+    const r = $("#rng-budget"), c = cur(a); a.budget = +r.value;
+    r.oninput = () => { a.budget = +r.value; $("#val").textContent = a.budget >= c.max ? "No limit" : money(a.budget, a); };
+    $("#tg-frames").onchange = e => { a.frames = e.target.checked; };
+  }
+  if (st.kind === "one") $$(".opt").forEach(b => b.onclick = () => {
+    a[st.id] = b.dataset.k; $$(".opt").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#next").disabled = false; });
+  if (st.kind === "many") $$(".opt").forEach(b => b.onclick = () => {
+    const now = a[st.id] || [], k = b.dataset.k;
+    if (now.includes(k)) a[st.id] = now.filter(x => x !== k); else if (now.length < st.max) a[st.id] = [...now, k];
+    $$(".opt").forEach(x => x.setAttribute("aria-pressed", a[st.id].includes(x.dataset.k)));
+    $("#cnt").textContent = `${a[st.id].length} of ${st.max} picked`; });
+  if (st.kind === "cur") {
+    const c = a.cur || {}, mSel = $("#curModel"), sSel = $("#curSize");
+    const fillSizes = () => {
+      const b = BIKES.find(x => x.slug === mSel.value);
+      sSel.innerHTML = `<option value="">—</option>` + (b ? b.sizes.filter(s => s.stack && s.reach).map(s => `<option value="${esc(s.size)}">${esc(s.size)}</option>`).join("") : "");
+    };
+    fillSizes(); if (c.size) sSel.value = c.size;
+    mSel.onchange = fillSizes;
+    sSel.onchange = () => { const b = BIKES.find(x => x.slug === mSel.value), s = b && b.sizes.find(x => x.size === sSel.value);
+      if (s) { $("#curStack").value = s.stack; $("#curReach").value = s.reach; } };
+    if (c.padRef) $("#padRef").value = c.padRef;
+    $$(".seg").forEach(g => $$("button", g).forEach(b => b.onclick = () => $$("button", g).forEach(x => x.setAttribute("aria-pressed", x === b))));
+  }
+}
+function readNum(st) {
+  const v = +$(`#num-${st.id}`).value, H = state.a.height;
+  state.a[st.id] = (v >= st.min && v <= st.max && v / H > .40 && v / H < .53) ? v : null;
+}
+function readHelmet() {
+  const seg = g => ($(`.seg[data-g="${g}"] button[aria-pressed="true"]`) || {}).dataset?.k, sh = +$("#shoulders").value;
+  state.a.hel = { head: +$("#rng-head").value, pos: seg("pos") || "down", heat: seg("heat") || "mixed", budget: seg("budget") || "any",
+    shoulders: sh >= 28 && sh <= 55 ? sh : null };
+}
+function readCur() {
+  const n = id => +$(id).value || null, seg = g => ($(`.seg[data-g="${g}"] button[aria-pressed="true"]`) || {}).dataset?.k || "ok";
+  const st = n("#curStack"), re = n("#curReach"), y = n("#padY"), x = n("#padX");
+  state.a.cur = { model: $("#curModel").value, size: $("#curSize").value,
+    stack: st > 420 && st < 660 ? st : null, reach: re > 330 && re < 530 ? re : null,
+    padY: y > 400 && y < 900 ? y : null, padX: x > 200 && x < 700 ? x : null, padRef: $("#padRef").value,
+    feelReach: seg("feelReach"), feelFront: seg("feelFront") };
+}
+
+/* ---------- The rider ---------- */
+function profile(a) {
+  const ratio = a.inseam ? a.inseam / a.height : null;
+  // cycling inseam runs about 47% of height; a point and a half either way is long or short
+  const legs = ratio == null ? "unknown" : ratio >= .485 ? "long" : ratio <= .455 ? "short" : "avg";
+  const novice = a.exp !== "have", c = a.cur || {};
+  let front = "mid", reach = legs === "short" ? "long" : legs === "long" ? "short" : "mid";
+  if (a.flex === "knees") front = "high"; else if (novice && a.flex === "shins") front = "high"; else if (!novice && a.flex === "floor") front = "low";
+  if (!novice) {
+    if (c.feelFront === "low") front = "high"; if (c.feelFront === "high") front = "low";
+    if (c.feelReach === "short") reach = "long"; if (c.feelReach === "long") reach = "short";
+  }
+  return { ratio, legs, front, reach, novice };
+}
+function userPad(a) {
+  const c = a.cur || {}; if (a.exp !== "have" || !c.padY || !c.padX) return null;
+  const dx = c.feelReach === "short" ? 15 : c.feelReach === "long" ? -15 : 0, dy = c.feelFront === "low" ? 15 : c.feelFront === "high" ? -15 : 0;
+  return { x: c.padX + dx, y: c.padY + dy, ref: c.padRef || "unspecified", moved: !!(dx || dy) };
+}
+function curTarget(a) {
+  const c = a.cur || {}; if (a.exp !== "have" || !c.stack || !c.reach) return null;
+  return { raw: c, stack: c.stack + (c.feelFront === "low" ? 15 : c.feelFront === "high" ? -15 : 0), reach: c.reach + (c.feelReach === "short" ? 15 : c.feelReach === "long" ? -15 : 0) };
+}
+
+/* ---------- Geometry against the rider ---------- */
+function geo(sz, H, P) {
+  const out = { score: 0, basis: null, d: {} }, n = (P.front !== "mid") + (P.reach !== "mid");
+  if (sz.padY && sz.padXn) {
+    const conf = sz.ref === "unspecified" ? .5 : 1;
+    const d = out.d = { dYmax: sz.padY[1] - lin(T.pad.ymax, H), dYmin: sz.padY[0] - lin(T.pad.ymin, H), dXmax: sz.padXn[1] - lin(T.pad.xmax, H), dXmin: sz.padXn[0] - lin(T.pad.xmin, H) };
+    out.basis = "pad";
+    if (P.front === "high") out.score += clamp(d.dYmax / 40);
+    if (P.front === "low") out.score += clamp(-d.dYmin / 40);
+    if (P.reach === "long") out.score += conf * clamp(d.dXmax / 50);
+    if (P.reach === "short") out.score += conf * clamp(-d.dXmin / 50);
+  } else if (sz.stack && sz.reach && !sz.est) {
+    const d = out.d = { dS: sz.stack - lin(T.frame.stack, H), dR: sz.reach - lin(T.frame.reach, H) };
+    out.basis = "frame";
+    if (P.front === "high") out.score += clamp(d.dS / 30);
+    if (P.front === "low") out.score += clamp(-d.dS / 30);
+    if (P.reach === "long") out.score += clamp(d.dR / 20);
+    if (P.reach === "short") out.score += clamp(-d.dR / 20);
+  }
+  if (n) out.score /= n;
+  return out;
+}
+function padCheck(sz, pad) {
+  if (!pad || !sz.padY || !sz.padX) return null;
+  let y = pad.y, x = pad.x, tol = 10;
+  const same = pad.ref === sz.ref && pad.ref !== "unspecified";
+  if (!same) {
+    if (pad.ref === "pad_center" && sz.ref === "back_of_pad") x -= 45;
+    if (pad.ref === "back_of_pad" && sz.ref === "pad_center") x += 45;
+    tol = (pad.ref === "unspecified" || sz.ref === "unspecified") ? 40 : 20;
+  }
+  const near = y >= sz.padY[0] - tol && y <= sz.padY[1] + tol && x >= sz.padX[0] - tol && x <= sz.padX[1] + tol;
+  const core = y >= sz.padY[0] && y <= sz.padY[1] && x >= sz.padX[0] && x <= sz.padX[1];
+  return core && same ? "inside" : near ? "edge" : "outside";
+}
+function pickSize(b, a, P) {
+  const H = a.height, lo = s => s.h[0] ?? -Infinity, hi = s => s.h[1] ?? Infinity;
+  const pad = userPad(a), tgt = curTarget(a), cand = [];
+  for (const s of b.sizes) {
+    if (s.h[0] == null && s.h[1] == null) continue;
+    const d = H < lo(s) ? lo(s) - H : H > hi(s) ? H - hi(s) : 0;
+    if (d > 3) continue;
+    const g = geo(s, H, P), pc = padCheck(s, pad), needs = P.front !== "mid" || P.reach !== "mid";
+    // Evidence, strongest first: the rider's own pads against the published range (1.5), the pad range against
+    // their build (1), frame numbers (0.5: a frame number says little once the cockpit differs). A bike that
+    // publishes nothing to check is not neutral: it scores slightly below it.
+    let num = 0, parts = 0, cd = null;
+    if (pc) { num += 1.5 * (pc === "inside" ? 1 : pc === "edge" ? .3 : -1); parts += 1.5; }
+    if (needs) { const w = g.basis === "pad" ? 1 : .5; num += w * (g.basis ? g.score : -.3); parts += w; }
+    if (tgt && s.stack && s.reach) {
+      cd = { ds: s.stack - tgt.raw.stack, dr: s.reach - tgt.raw.reach };
+      num += .5 * (1 - clamp((Math.abs(s.reach - tgt.reach) + .5 * Math.abs(s.stack - tgt.stack)) / 20, 0, 2)); parts += .5;
+    }
+    const personal = parts ? clamp(num / parts) : 0;
+    cand.push({ s, d, g, pc, cd, personal, parts, t: personal + (d === 0 ? .15 : -.1 * d) });
+  }
+  if (!cand.length) return null;
+  // best personal fit first; when nothing separates them, the smaller frame (it can be raised, a big one can't shrink)
+  cand.sort((p, q) => Math.abs(q.t - p.t) > .05 ? q.t - p.t : (p.s.stack ?? lo(p.s)) - (q.s.stack ?? lo(q.s)));
+  return { m: cand[0], al: cand[1] || null, main: cand[0].s, alt: cand[1] ? cand[1].s : null, edge: cand[0].d > 0, est: cand[0].s.est };
+}
+
+/* ---------- Scoring ---------- */
+function offers(b, a) {
+  const c = cur(a), unlimited = a.cond === "used" || !a.budget || a.budget >= c.max;
+  const all = b.builds.map(x => ({ ...x, pr: priceIn(x, c.c) })).filter(x => x.pr);
+  const native = all.filter(x => !x.pr.approx), pool = native.length ? native : all;
+  const fits = pool.filter(x => (unlimited || x.pr.v <= a.budget * 1.03) && (!x.frameset || a.frames || a.cond === "used"));
+  const pref = a.groupset && a.groupset !== "any" ? a.groupset : null;
+  fits.sort((p, q) => (p.frameset - q.frameset) || ((q.fam === pref) - (p.fam === pref)) || p.pr.v - q.pr.v);
+  const complete = pool.filter(x => !x.frameset).sort((p, q) => p.pr.v - q.pr.v);
+  return { pool, fits, complete, cheapest: complete[0] || pool.slice().sort((p, q) => p.pr.v - q.pr.v)[0] || null, pref };
+}
+function dims(b, a, sz, of) {
+  const r = b.reviews || {}, R = k => clamp(2 * (r[k] || 0));
+  const prices = BIKES.map(x => x.price_from).filter(Boolean).sort((p, q) => p - q), med = prices[Math.floor(prices.length / 2)];
+  const p = b.price_from ?? b.frameset_from;
+  const d = {
+    personal: sz.m.personal,
+    hydration: .6 * (b.hyd - 1) + .4 * R("hydration_storage"),
+    travel: .6 * (b.travel - 1) + .4 * R("travel_packing"),
+    cockpit: .7 * (b.cockpit - 1) + .3 * R("cockpit_usability"),
+    maint: .6 * (b.maint - 1) + .4 * R("maintenance"),
+    reliability: clamp(.6 * R("reliability_quality") + .4 * R("brand_support")),
+    comfort: R("comfort"), handling: R("handling"), fit: R("fit_adjustability"),
+    value: p ? clamp(.7 * clamp((med - p) / med * 2) + .3 * R("value")) : -.2,
+    channel: 0, maturity: 0, groupset: 0,
+  };
+  if (a.buy === "dealer") d.channel = b.channel === "dealer" ? 1 : b.channel === "both" ? .5 : -1;
+  if (a.buy === "direct") d.channel = b.channel === "direct" ? 1 : b.channel === "both" ? .5 : -1;
+  if (a.maturity === "proven") d.maturity = clamp((b.launched <= 2023 ? .5 : -.5) + (b.n_current >= 15 ? .5 : b.n_current < 8 ? -.5 : 0));
+  if (a.maturity === "newest") d.maturity = b.launched >= 2024 ? 1 : b.launched >= 2022 ? 0 : -1;
+  if (of.pref) { const c = of.fits.filter(x => !x.frameset); d.groupset = c.some(x => x.fam === of.pref) ? 1 : c.some(x => x.fam) ? -1 : 0; }
+  return d;
+}
+function weights(a, sz) {
+  // how the bike's fit range meets this body outweighs any single convenience
+  const w = { personal: sz.m.parts ? 4.5 : 0, hydration: .5, travel: .5, cockpit: .3, maint: .4, reliability: .6, comfort: .5, handling: .5, fit: .6, value: .5,
+    channel: a.buy && a.buy !== "any" ? 1.3 : 0, maturity: a.maturity && a.maturity !== "any" ? 1.3 : 0, groupset: a.groupset && a.groupset !== "any" && a.cond !== "used" ? .8 : 0 };
+  if (a.distance === "full") w.hydration += 2; else if (a.distance === "half") w.hydration += 1; else if (a.distance === "tt") w.hydration = .1;
+  w.travel = { often: 2.2, some: 1, never: .15 }[a.travel] ?? .5;
+  if (a.wrench === "me") w.maint += 1.5;
+  if (a.bars === "yes") w.cockpit += 2.2;
+  for (const k of a.prio || []) if (w[k] != null) w[k] += 2;
+  return w;
+}
+function rank(a) {
+  const P = profile(a), out = [], excluded = [];
+  for (const b of BIKES) {
+    const sz = pickSize(b, a, P);
+    if (!sz) { excluded.push([b, `no size listed for ${a.height} cm`]); continue; }
+    if (a.uci === "yes" && !b.uci_ok) { excluded.push([b, "no UCI-legal version"]); continue; }
+    if (b.max_kg && a.weight > b.max_kg) { excluded.push([b, `rider limit ${b.max_kg} kg`]); continue; }
+    const of = offers(b, a), unknownPrice = !of.pool.length;
+    if (!of.fits.length && !unknownPrice) {
+      const ch = of.complete[0];
+      excluded.push([b, ch ? `from ${ch.pr.approx ? "≈" : ""}${money(ch.pr.v, a)}` : "sold as a frameset only"]); continue;
+    }
+    const d = dims(b, a, sz, of), w = weights(a, sz);
+    let num = 0, den = 0; for (const k in w) { num += w[k] * d[k]; den += w[k]; }
+    let s = num / den;
+    if (unknownPrice) s -= .1;
+    if (b.limited) s -= .05;
+    if (b.not_yet && a.maturity !== "newest") s -= .05;
+    out.push({ b, sz, s, d, w, of, unknownPrice });
+  }
+  out.sort((p, q) => q.s - p.s);
+  return { list: out, excluded, P };
+}
+
+/* ---------- Words ---------- */
+const DIM = {
+  personal: ["Its fit range suits your build", "fit range against your build", "fit to your body"],
+  hydration: ["Water and food storage built in", "little built-in storage for long races", "storage"],
+  travel: ["Easy to pack for flights", "slow to pack", "travel"],
+  cockpit: ["Takes aftermarket aerobars", "locked to the brand's cockpit", "cockpit freedom"],
+  maint: ["Easy to work on at home", "fiddly to work on at home", "home servicing"],
+  reliability: ["Owners rate reliability and support well", "mixed reliability or support reports", "reliability and support"],
+  comfort: ["Owners call it comfortable", "comfort complaints", "comfort"],
+  handling: ["Owners praise its stability", "handling complaints", "handling"],
+  fit: ["Owners praise its adjustment range", "owners find its adjustment limited", "owner-rated adjustment"],
+  value: ["Good price against the field", "expensive against the field", "price"],
+  channel: ["Sold the way you want to buy", "not sold the way you want to buy", "how you buy it"],
+  maturity: ["Matches your proven-or-newest choice", "against your proven-or-newest choice", "track record"],
+  groupset: ["Has a build with your groupset in budget", "no build with your groupset in budget", "your groupset"],
+};
+const typical = (v, up, dn, H) => Math.abs(v) < 8 ? `about typical for ${H} cm` : `${Math.round(Math.abs(v))} mm ${v > 0 ? up : dn} than typical at ${H} cm`;
+// does a deviation from typical help this rider? want = +1 when more is better for them, -1 when less is
+const verdict = (v, want) => Math.abs(v) < 8 ? "" : v * want > 0 ? ", which suits you" : ", which works against you";
+function sizeWhy(r, a, P) {
+  const m = r.sz.m, s = m.s, H = a.height, parts = [], pad = userPad(a), needs = P.front !== "mid" || P.reach !== "mid";
+  if (m.pc) parts.push(`Your ${pad.moved ? "target " : ""}pad position is ${m.pc === "inside" ? "inside" : m.pc === "edge" ? "near the edge of" : "outside"} size ${s.size}'s published range.`);
+  if (m.g.basis === "pad" && needs) {
+    const d = m.g.d;
+    if (P.front === "high") parts.push(`Its pads go up to ${Math.round(s.padY[1])} mm: ${typical(d.dYmax, "higher", "lower", H)}${verdict(d.dYmax, 1)}.`);
+    if (P.front === "low") parts.push(`Its pads go down to ${Math.round(s.padY[0])} mm: ${typical(d.dYmin, "higher", "lower", H)}${verdict(d.dYmin, -1)}.`);
+    if (P.reach === "long") parts.push(`Its longest pad position is ${typical(d.dXmax, "longer", "shorter", H)}${verdict(d.dXmax, 1)}.`);
+    if (P.reach === "short") parts.push(`Its shortest pad position is ${typical(d.dXmin, "longer", "shorter", H)}${verdict(d.dXmin, -1)}.`);
+    if (s.ref === "unspecified" && P.reach !== "mid") parts.push("The brand doesn't say where on the pad it measures, so the reach figure is loose.");
+  } else if (m.g.basis === "frame" && needs) {
+    const dS = m.g.d.dS, dR = m.g.d.dR, flat = Math.abs(dS) < 8 && Math.abs(dR) < 8;
+    parts.push(`No pad range is published, so this rests on frame numbers, which say less. ` + (flat ? `Size ${s.size} is typical for ${H} cm in both stack and reach.`
+      : `Size ${s.size} is ${typical(dS, "taller", "lower", H)} in stack and ${typical(dR, "longer", "shorter", H)} in reach.`));
+  } else if (needs && !m.g.basis) parts.push("This brand publishes neither a pad range nor a height chart, so we can't check the bike against your build. It is ranked slightly lower for that.");
+  if (m.cd) parts.push(`Against your current frame, size ${s.size} is ${sg(m.cd.dr)} mm in reach and ${sg(m.cd.ds)} mm in stack (frame only; the cockpits differ).`);
+  if (!parts.length) parts.push(r.sz.alt ? `By the brand's height chart you fall between ${s.size} and ${r.sz.alt.size}. The smaller is first: a small frame can be raised with spacers, a big one can't be made smaller.` : `Size ${s.size} by the brand's height chart.`);
+  else if (r.sz.alt) parts.push(`${r.sz.alt.size} is the other size your height allows.`);
+  return parts.join(" ");
+}
+function fitBox(s, H, pad) {
+  if (!s.padY || !s.padXn) return "";
+  // zoom to the two boxes (and the rider's dot) with a margin, so a 20 mm difference is visible
+  const t = [lin(T.pad.xmin, H), lin(T.pad.xmax, H), lin(T.pad.ymin, H), lin(T.pad.ymax, H)];
+  const px = pad ? pad.x - (pad.ref === "pad_center" ? 45 : 0) : null;
+  const xs = [s.padXn[0], s.padXn[1], t[0], t[1]].concat(pad ? [px] : []), ys = [s.padY[0], s.padY[1], t[2], t[3]].concat(pad ? [pad.y] : []);
+  const x0 = Math.min(...xs) - 25, x1 = Math.max(...xs) + 25, y0 = Math.min(...ys) - 25, y1 = Math.max(...ys) + 25;
+  const X = v => 10 + (v - x0) / (x1 - x0) * 200, Y = v => 112 - (v - y0) / (y1 - y0) * 94;
+  const rect = (a0, a1, b0, b1, cls) => `<rect class="${cls}" x="${X(a0).toFixed(1)}" y="${Y(b1).toFixed(1)}" width="${(X(a1) - X(a0)).toFixed(1)}" height="${(Y(b0) - Y(b1)).toFixed(1)}" rx="2"/>`;
+  const dot = pad ? `<circle class="fb-you" cx="${X(px).toFixed(1)}" cy="${Y(pad.y).toFixed(1)}" r="4"/>` : "";
+  return `<figure class="fitbox"><svg viewBox="0 0 220 130" role="img" aria-label="Pad range of size ${esc(s.size)} against the typical range at ${H} cm">
+    ${rect(s.padXn[0], s.padXn[1], s.padY[0], s.padY[1], "fb-size")}${rect(t[0], t[1], t[2], t[3], "fb-typ")}${dot}
+    <text class="fb-txt" x="208" y="126" text-anchor="end">reach →</text><text class="fb-txt" x="6" y="12">stack ↑</text></svg>
+    <figcaption>Blue: size ${esc(s.size)} pad range. Dashed: typical at ${H} cm.${pad ? " Dot: your pads." : ""}</figcaption></figure>`;
+}
+function profileBlock(a, P) {
+  const chips = [`${a.height} cm`, `${a.weight} kg`];
+  if (P.legs === "long") chips.push(`Long legs for your height (inseam ${(P.ratio * 100).toFixed(1)}%)`);
+  else if (P.legs === "short") chips.push(`Long body for your height (inseam ${(P.ratio * 100).toFixed(1)}%)`);
+  else if (P.legs === "avg") chips.push(`Average proportions (inseam ${(P.ratio * 100).toFixed(1)}%)`);
+  chips.push({ floor: "Flexible", shins: "Average flexibility", knees: "Tight hamstrings" }[a.flex] || "");
+  chips.push({ first: "First tri bike", road: "Coming from clip-ons", have: "Rides a tri bike now" }[a.exp] || "");
+  const need = [];
+  if (P.front === "high") need.push("a front end that goes high"); if (P.front === "low") need.push("a front end that goes low");
+  if (P.reach === "long") need.push("a long reach range"); if (P.reach === "short") need.push("a short reach range");
+  const tgt = curTarget(a), pad = userPad(a);
+  let text = need.length ? `You need ${need.join(" and ")}. For each bike we put first the size whose pad range gives you that, and we rank lower the bikes that can't.`
+    : "Nothing in your answers pushes the fit high, low, long or short, so sizes follow the brand height charts, smaller size first.";
+  if (pad) text += " Your pad position is checked against every size's published range.";
+  else if (tgt) text += ` Each size is also compared with your current frame (stack ${tgt.raw.stack}, reach ${tgt.raw.reach}).`;
+  if (P.legs === "unknown") text += " Add your inseam to sharpen the size pick.";
+  return `<div class="profile"><span class="eyebrow">How we read you</span><div class="chips">${chips.filter(Boolean).map(c => `<span class="chip">${esc(c)}</span>`).join("")}${need.map(n => `<span class="chip key">Needs ${esc(n)}</span>`).join("")}</div><p class="small">${esc(text)}</p></div>`;
+}
+function whatIf(a, base) {
+  const top = new Set(base.list.slice(0, 3).map(r => r.b.slug)), lines = [], c = cur(a);
+  const entrant = over => { const n = rank({ ...a, ...over }).list.slice(0, 3).find(r => !top.has(r.b.slug)); return n ? n.b.name : null; };
+  if (a.cond !== "used" && a.budget && a.budget < c.max) {
+    const more = Math.min(c.max, Math.round(a.budget * 1.2 / 500) * 500), n = entrant({ budget: more });
+    if (n) lines.push(`With ${money(more - a.budget, a)} more, the ${n} enters your top three.`);
+  }
+  if (a.cond !== "used" && !a.frames) { const n = entrant({ frames: true }); if (n) lines.push(`If you'd build up a frameset, the ${n} enters your top three.`); }
+  if (a.buy && a.buy !== "any") { const n = entrant({ buy: "any" }); if (n) lines.push(`Drop the ${a.buy === "dealer" ? "local-shop" : "buy-direct"} preference and the ${n} enters your top three.`); }
+  if (a.uci === "yes") { const n = entrant({ uci: "no" }); if (n) lines.push(`Without the UCI requirement, the ${n} enters your top three.`); }
+  if (a.bars === "yes") { const n = entrant({ bars: "no" }); if (n) lines.push(`If the stock cockpit is fine, the ${n} enters your top three.`); }
+  return lines.slice(0, 3);
+}
+function headToHead(r1, r2) {
+  const win = [], lose = [];
+  for (const k in r1.w) if (r1.w[k] >= 1) { const df = r1.d[k] - r2.d[k]; if (df > .35) win.push(DIM[k][2]); else if (df < -.35) lose.push(DIM[k][2]); }
+  if (!win.length && !lose.length) return "";
+  return `<b>${esc(r1.b.name)} against ${esc(r2.b.name)}.</b> ${win.length ? `The first is ahead on ${esc(win.join(", "))}.` : ""} ${lose.length ? `The second is ahead on ${esc(lose.join(", "))}.` : ""}`;
+}
+
+/* ---------- Helmets ---------- */
+// Only Cyclingnews' 2025 mannequin test is independent (no 2026 model in it), and EZ Gains (Aug 2026) found the order changes from
+// rider to rider, so helmets are matched on fit, head movement, heat, rules and price, never on watts.
+function helmetSize(h, hel) {
+  const fit = h.sizes.filter(s => hel.head >= s.cm[0] && hel.head <= s.cm[1]);
+  if (!fit.length) return null;
+  if (h.sizing === "shoulders") {
+    if (hel.shoulders) return { label: hel.shoulders < 37 ? "Narrow shell" : "Regular shell", note: `by your ${hel.shoulders} cm shoulders` };
+    return { label: "Narrow or Regular shell", note: "measure your shoulders in aero: under 37 cm takes Narrow" };
+  }
+  return { label: fit.map(s => s.size).join(" or "), note: fit.length > 1 ? `${hel.head} cm sits in both: try them on` : `${fit[0].cm[0]}-${fit[0].cm[1]} cm` };
+}
+function rankHelmets(a) {
+  const hel = a.hel || {}, H = DATA.helmets || [], out = [], excluded = [];
+  // budget and prices in the rider's own currency
+  const usd = h => (priceIn({ p: h.price }, cur(a).c) || {}).v, cap = hel.budget === "any" ? Infinity : +hel.budget;
+  const wPos = { still: .3, down: 1.5, moves: 2.5 }[hel.pos] ?? 1.5, wHeat = { cool: .2, mixed: .8, hot: 2.2 }[hel.heat] ?? .8;
+  for (const h of H) {
+    const sz = helmetSize(h, hel);
+    if (!sz) { excluded.push([h, `no size for a ${hel.head} cm head`]); continue; }
+    if (usd(h) > cap * 1.05) { excluded.push([h, `about ${money(usd(h), a)}`]); continue; }
+    const t = [];
+    let s = wPos * (h.forgiving - 1) + wHeat * (h.heat - 1);
+    if (a.distance !== "tt" && h.fidlock) { s += .5; t.push("Magnetic buckle for a quicker T1"); }
+    if (a.region === "US" && !h.certs.includes("CPSC")) { s -= 1.5; t.push("CPSC not listed: check your race rules"); }
+    if (a.uci === "yes" && h.kind === "tt") s += /legal/i.test(h.uci) ? 1 : -.5;
+    if (h.mips) s += .3;
+    const stars = +((h.vt || "").match(/^(\d) star/) || [])[1];
+    if (stars === 5) s += .2; else if (stars && stars <= 3) { s -= .8; t.push(`Virginia Tech rates it ${stars} stars: lower crash protection than most here`); }
+    if (h.limited) s -= .3;
+    if ((a.prio || []).includes("value") && usd(h)) s -= usd(h) / 600;
+    out.push({ h, sz, s, notes: t, usd: usd(h) });
+  }
+  out.sort((p, q) => q.s - p.s);
+  const tt = out.filter(r => r.h.kind === "tt"), road = out.filter(r => r.h.kind === "road");
+  let primary = "tt", why = "A TT helmet: on a tri bike in a held aero position it is the bigger gain.", alt = "FOR HOT OR HILLY DAYS";
+  if (a.uci === "yes" || a.distance === "tt") why = "A TT helmet: against the clock you hold the position and the race is short enough to tolerate the heat.";
+  else if (hel.heat === "hot" && (a.distance === "full" || a.distance === "half")) { primary = "road"; alt = "FOR COOLER RACES"; why = "An aero road helmet: in hot long races a vented helmet keeps you cooler, and a hot head can cost more power than a TT helmet saves."; }
+  else if (hel.pos === "moves") { primary = "road"; alt = "IF YOU LEARN TO HOLD YOUR HEAD STILL"; why = "An aero road helmet: a TT helmet's tail only helps while your head stays still, and an aero road helmet loses less when it moves."; }
+  const lists = { tt, road };
+  if (!lists[primary].length && lists[primary === "tt" ? "road" : "tt"].length) {
+    primary = primary === "tt" ? "road" : "tt";
+    why = primary === "road" ? "No TT helmet fits your head size and budget, so here is the best aero road helmet." : "No aero road helmet fits your head size and budget, so here is the best TT helmet.";
+  }
+  return { tt, road, primary, why, alt, excluded };
+}
+function helmetCard(r, label, a) {
+  const h = r.h, c = cur(a), pr = priceIn({ p: h.price }, c.c);
+  const pills = [h.independent === "slower" ? `<span class="pill warn">Independent test: slower for every rider</span>`
+    : `<span class="pill ${h.independent ? "good" : "warn"}">${h.independent ? "Independent test" : "Brand aero claim only"}</span>`];
+  if (h.limited) pills.push(`<span class="pill warn">${esc(h.released)}</span>`);
+  r.notes.filter(t => /CPSC/.test(t)).forEach(t => pills.push(`<span class="pill bad">${esc(t)}</span>`));
+  return `<article class="tag"><div class="tag-head"><div><div class="rack">${esc(label)}</div><h3>${esc(h.name)}</h3><div class="muted small">${h.kind === "tt" ? "TT / triathlon helmet" : "Aero road helmet"} · ${esc(h.released)}</div></div></div>
+    <dl class="facts"><div><dt>Your size</dt><dd>${esc(r.sz.label)}</dd></div><div><dt>Price</dt><dd>${pr ? (pr.approx ? "≈" : "") + money(pr.v, a) : "not published"}</dd></div>
+      <div><dt>Weight</dt><dd style="font-family:var(--f-body);font-size:14px">${esc(h.weight)}</dd></div></dl>
+    <div class="pills">${pills.join("")}</div>
+    <p class="small muted">${esc(r.sz.note)}. Certified: ${h.certs.length ? esc(h.certs.join(", ")) : "not stated"}${h.vt ? ` · Virginia Tech ${esc(h.vt)}` : ""}${h.kind === "tt" ? ` · ${esc(h.uci)}` : ""}.</p>
+    <div class="cols"><div><b class="small">Why it suits you</b><ul>${h.pros.slice(0, 2).map(t => `<li>${esc(t)}</li>`).join("")}${r.notes.filter(t => !/CPSC/.test(t)).map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
+      <div><b class="small">Watch for</b><ul>${h.cons.slice(0, 2).map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></div>
+    <p class="small muted">Aero: ${esc(h.aero)}.</p></article>`;
+}
+function helmetBlock(a) {
+  if (a.wantHelmet !== "yes" || !a.hel) return "";
+  const R = rankHelmets(a), first = R[R.primary][0], other = R[R.primary === "tt" ? "road" : "tt"][0];
+  if (!first && !other) return `<div class="note"><b>No helmet fits.</b> None of the ${(DATA.helmets || []).length} helmets lists a size for a ${a.hel.head} cm head within your budget.</div>`;
+  return `<div class="stack" style="gap:10px"><span class="eyebrow">Your race helmet</span><p class="small">${esc(R.why)}</p>
+    ${first ? helmetCard(first, "RACE PICK", a) : ""}${other ? helmetCard(other, first ? R.alt : "BEST AVAILABLE", a) : ""}
+    <div class="note"><b>Why helmets aren't ranked by watts.</b> Two kinds of independent test exist. Cyclingnews' wind tunnel (2024 and 2025) uses one rider or mannequin at 40 km/h; there, sizes M and L of the same helmet differed by 1.15 W, about the gap between 1st and 4th place. AeroGain's velodrome uses real riders, each against their own other helmet, so its medians are not one ranking; AeroGain also sells the TimeShifter, its top helmet. In AeroGain's data a shoulder shrug moved about 5 W, more than swapping helmets. No 2026 model has been tested. Brands test at different speeds against their own older models. In EZ Gains' August 2026 tunnel session the same helmet was fast on one triathlete and slow on another. Which helmet is fastest depends on your head position and shoulders, so try it in your own aero position.</div>
+    ${R.excluded.length ? `<details class="excl"><summary>Helmets left out: ${R.excluded.length}</summary><ul>${R.excluded.map(([h, w]) => `<li>${esc(h.name)}: ${esc(w)}</li>`).join("")}</ul></details>` : ""}</div>`;
+}
+
+/* ---------- Results ---------- */
+const pct = s => Math.round(clamp(62 + 36 * s, 35, 97));
+function card(r, i, a, P) {
+  const b = r.b, m = r.sz.main, alt = r.sz.alt, of = r.of, used = a.cond === "used", pad = userPad(a);
+  const conf = b.n_current >= 20 ? ["good", "Many owner reports on this model"] : b.n_current >= 8 ? ["warn", "Some owner reports on this model"] : ["bad", "Few reports on this model"];
+  const pills = [`<span class="pill ${conf[0]}">${conf[1]} (${b.n_current})</span>`];
+  if (r.sz.est) pills.push(`<span class="pill warn">Size estimated: no height chart published</span>`);
+  if (r.sz.edge) pills.push(`<span class="pill warn">You are at the edge of this size's height band</span>`);
+  if (b.not_yet) pills.push(`<span class="pill warn">${esc(b.not_yet)}</span>`);
+  if (b.successor) pills.push(`<span class="pill warn">${esc(b.successor)}</span>`);
+  if (b.avail[a.region]) pills.push(`<span class="pill warn">${esc(b.avail[a.region])}</span>`);
+  if (r.sz.m.parts && r.d.personal >= .4) pills.unshift(`<span class="pill good">Fit range suits your build</span>`);
+  if (r.sz.m.parts && r.d.personal <= -.4) pills.unshift(`<span class="pill bad">Fit range works against your build</span>`);
+  const shown = used ? [] : of.fits.slice(0, 3), lead = shown[0] || of.cheapest;
+  const buildRow = x => `<div><b>${esc(x.name)}</b><span>${x.frameset ? "frameset" : [x.tier ? (x.fam === "sram" ? "SRAM " : "Shimano ") + x.tier : "", x.pm ? "power meter" : ""].filter(Boolean).join(" · ")}</span><span class="p">${x.pr.approx ? "≈" : ""}${money(x.pr.v, a)}</span></div>`;
+  const plus = Object.keys(r.w).filter(k => r.w[k] >= 1 && r.d[k] > (k === "personal" ? .4 : .2)).sort((p, q) => r.w[q] * r.d[q] - r.w[p] * r.d[p]).slice(0, 3).map(k => DIM[k][0]);
+  const minus = Object.keys(r.w).filter(k => r.w[k] >= 1 && r.d[k] < -.25).sort((p, q) => r.w[p] * r.d[p] - r.w[q] * r.d[q]).slice(0, 2).map(k => DIM[k][1]);
+  const chan = { direct: "Sold online, direct from the brand", dealer: "Sold through dealers", both: "Sold online and through dealers" }[b.channel];
+  return `<article class="tag ${i === 0 ? "top" : ""}">
+    <div class="tag-head"><div><div class="rack">RACK 0${i + 1}</div><h3>${esc(b.name)}</h3><div class="muted small">${esc(b.gen)} · ${chan}</div></div>
+    <div class="score">${pct(r.s)}%<small>match</small></div></div>
+    <dl class="facts">
+      <div><dt>Your size</dt><dd class="sizes"><span class="sz main">${esc(m.size)}</span>${alt ? `<span class="muted small">then</span><span class="sz">${esc(alt.size)}</span>` : ""}</dd></div>
+      <div><dt>${used ? "New, for reference" : lead && lead.frameset ? "Frameset" : "In your budget from"}</dt><dd>${lead ? (lead.pr.approx ? "≈" : "") + money(lead.pr.v, a) : "not published"}</dd></div>
+      <div><dt>UCI</dt><dd style="font-family:var(--f-body);font-size:14px">${esc(b.uci)}</dd></div>
+    </dl>
+    <div class="pills">${pills.join("")}</div>
+    <div class="fitrow"><div><b class="small">Why this size for you</b><p style="margin-top:6px">${esc(sizeWhy(r, a, P))}</p></div>${fitBox(m, a.height, pad)}</div>
+    ${shown.length ? `<div><b class="small">Builds in your budget</b><div class="builds" style="margin-top:6px">${shown.map(buildRow).join("")}</div></div>` : ""}
+    <div class="cols">
+      <div><b class="small">Fits your answers</b><ul>${(plus.length ? plus : b.pros.slice(0, 2)).map(t => `<li>${esc(t)}</li>`).join("")}${plus.length ? `<li>${esc(b.pros[0])}</li>` : ""}</ul></div>
+      <div><b class="small">Owners and reviewers warn</b><ul>${b.cons.slice(0, 2).map(t => `<li>${esc(t)}</li>`).join("")}${minus.map(t => `<li>Against your answers: ${esc(t)}</li>`).join("")}</ul></div>
+    </div>
+    ${a.cond !== "new" ? `<p class="small"><b>Buying used:</b> <span class="muted">${esc(b.used)}</span></p>` : ""}
+    ${b.fact ? `<p class="small muted">Race note: ${esc(b.fact)}. Sponsored pros ride what they're paid to ride, so treat it as trivia.</p>` : ""}
+  </article>`;
+}
+function results(a) {
+  const base = rank(a), { list, excluded, P } = base, top = list.slice(0, 3);
+  const aero = (a.prio || []).includes("aero"), c = cur(a);
+  const wi = top.length ? whatIf(a, base) : [], h2h = top.length > 1 ? headToHead(top[0], top[1]) : "";
+  const shareText = top.length ? `My tri bike match on Flapp: ${top[0].b.name}, size ${top[0].sz.main.size}. Find yours: getflapp.com` : "";
+  const sub = [{ short: "Sprint/Olympic", half: "70.3", full: "Full Ironman", tt: "Time trials" }[a.distance], a.cond === "used" ? "used" : (!a.budget || a.budget >= c.max) ? "open budget" : "up to " + money(a.budget, a)].filter(Boolean).join(" · ");
+  return `<div class="stack">
+    <div class="stack" style="gap:6px"><span class="eyebrow">Your three bikes</span><h1>${top.length ? esc(top[0].b.name) : "No bike fits all your answers"}</h1><p class="muted">${esc(sub)}</p></div>
+    ${profileBlock(a, P)}
+    ${top.map((r, i) => card(r, i, a, P)).join("")}
+    ${!top.length ? `<p class="muted">Try a wider budget, or allow framesets.</p>` : ""}
+    ${h2h ? `<div class="note">${h2h}</div>` : ""}
+    ${helmetBlock(a)}
+    ${wi.length ? `<div class="note"><b>What would change this.</b><ul class="plain">${wi.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
+    <div class="note"><b>Why aerodynamics isn't scored.</b> ${aero ? "You picked it, so here is the reason it carries no weight. " : ""}No independent wind-tunnel test has compared current-generation tri bikes since 2017. In the last one, six superbikes finished within about 10 W of each other at 48 km/h, and a change in rider position moved more than that. The frame matters less than how you sit on it.</div>
+    <div class="cta"><h3>We estimated your position. Flapp measures it.</h3><p>Everything above reads your build from height, inseam and a toe-touch. Fifteen seconds of side-on video in Flapp measures your knee, hip and trunk angles on the bike you ride now, which settles whether you need more or less stack and reach than today.</p>
+      <div><a class="btn btn-primary" href="https://getflapp.com/app" target="_blank" rel="noopener">Analyse my position</a></div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-ghost" id="share">Copy my result</button>
+      <button class="btn btn-ghost" id="redo">Change my answers</button>
+    </div>
+    <p class="small muted" id="shareOut" hidden>${esc(shareText)}</p>
+    ${list.length > 3 ? `<details class="excl"><summary>The other ${list.length - 3} bikes that fit, in order</summary><ul>${list.slice(3).map(r => `<li>${esc(r.b.name)} · ${esc(r.sz.main.size)} · ${pct(r.s)}%</li>`).join("")}</ul></details>` : ""}
+    ${excluded.length ? `<details class="excl"><summary>Left out: ${excluded.length} bikes, and why</summary><ul>${excluded.map(([b, why]) => `<li>${esc(b.name)}: ${esc(why)}</li>`).join("")}</ul></details>` : ""}
+  </div>`;
+}
+function bindResults() {
+  $("#redo").onclick = () => { state.step = 0; render(); window.scrollTo(0, 0); };
+  $("#share").onclick = () => {
+    const t = $("#shareOut").textContent, out = $("#shareOut");
+    try { navigator.clipboard.writeText(t).then(() => { $("#share").textContent = "Copied"; }, () => { out.hidden = false; }); } catch (e) { out.hidden = false; }
+  };
+}
+
+document.addEventListener("click", e => { if (e.target.id === "go") { state.step = 0; render(); } });
+render();
+</script>

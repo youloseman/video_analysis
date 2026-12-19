@@ -1,0 +1,431 @@
+{
+  "slug": "pinarello-bolide",
+  "family": "Pinarello Bolide (Bolide F TT, Bolide F TR framekit / TR+, new Bolide F TR)",
+  "brand_url": "https://pinarello.com/usa/en/bikes/road/competition/bolide-f/new-bolide-f-tt",
+  "collected": "2026-11-11",
+  "generation": {
+    "launched": 2022,
+    "current_in_2026": true,
+    "lineup_2026": [
+      "Bolide F TT (UCI TT). Disc-brake Bolide F launched 2022-06-29 at the Tour de France; updated July 2024 for the Paris Olympics (AirStream nodes, slimmer fork/stays, 32 mm tyres) with unchanged geometry. Sold as frameset (US site) and as a Dura-Ace Di2 complete bike (UK site).",
+      "Bolide F TR FRAMEKIT (triathlon). Sold on pinarello.com under the 'bolide-tr' URL as framekit only, in E391 Silver and E390 Electro Red. Its published geometry is identical to the 2018 Bolide TR+/TR white paper table, and the page text describes the 2018 Kona debut, so this is the 2018 TR+ platform (disc), still sold in 2026.",
+      "New Bolide F TR (triathlon). Announced 2026-10-09/10 at the IRONMAN World Championship in Kona; pre-order list only on pinarello.com; consumer sales from January 2027. Builds F TR 9 / 7 / 5 + Framekit TR 9."
+    ],
+    "previous_gen_note": "Older generations on the used market: Bolide (2013, Team Sky), Bolide HR track bike (2015 Wiggins hour record), Bolide TT (2016, rim brake, UCI), Bolide TR+ and cheaper Bolide TR (October 2018, disc, tri-only; TR+ = Torayca T1100G, TR = T700), Bolide F TT (2022, disc) and the 2024 Bolide F TT update, Bolide F HR 3D (2022, 3D-printed titanium track frame for Ganna's hour record). The new Bolide F TR succeeds the 2018 TR platform from 2027.",
+    "sources": [
+      "https://pinarello.com/usa/en/bikes/road/competition/bolide-f/new-bolide-f-tt",
+      "https://pinarello.com/uk/en/bikes/road/competition/bolide-f",
+      "https://pinarello.com/uk/en/bikes/road/competition/bolide-tr",
+      "https://pinarello.com/uk/en/new-bolide-f-tr",
+      "https://pinarello.com/storage/download/e1fa287848d78441bafd5ef4af892243.pdf",
+      "https://road.cc/content/tech-news/pinarello-announces-bolide-f-its-fastest-bike-ever-293977",
+      "https://bikebiz.com/pinarello-unveils-new-bolide-f-tt/",
+      "https://www.triathlete.com/gear/bike/pinarello-bolide-f-tr-in-kona/",
+      "https://endurance.biz/2026/industry-news/pinarello-rolls-out-bolide-f-tr-triathlon-bike/",
+      "https://www.interempresas.net/Ciclismo/665794-Pinarello-estrena-la-impresionante-Bolide-F-TR-para-triatlon.html",
+      "https://www.slowtwitch.com/triathlon/gallery-pinarello-bolide-tr/"
+    ]
+  },
+  "category": "both",
+  "category_note": "Bolide F TT is the UCI time trial bike; Bolide F TR framekit (2018 TR+ platform) and the new Bolide F TR (2027) are triathlon-only (not bound by UCI 3:1 rules).",
+  "uci_legal_versions": "Bolide F TT: Pinarello lists the frame as 'UCI Approved'; Bikebiz (2024-07-29) says the four standard sizes are UCI approved. Bolide F HR (track) UCI frame code PINA-048 per Bike Room. Bolide TR/TR+ and the new F TR follow World Triathlon (ITU) non-draft rules and are not designed to UCI rules (TR+ white paper). UCI approved-list entry for the F TT not verified directly.",
+  "uci_sources": [
+    "https://pinarello.com/usa/en/bikes/road/competition/bolide-f/new-bolide-f-tt",
+    "https://bikebiz.com/pinarello-unveils-new-bolide-f-tt/",
+    "https://bike-room.com/blogs/size-guides/pinarello-tt-bike-size-guide",
+    "https://pinarello.com/storage/download/e1fa287848d78441bafd5ef4af892243.pdf"
+  ],
+
+  "sizes_note": "Frame geometry from pinarello.com geometry tables (read 2026-11-11). Pinarello columns: CE/CC seat tube, L top tube, A seat angle, B head angle, P chainstay, T head tube, D BB drop, R fork rake, G fork height, reach, stack. Wheelbase and trail are not published for any current Bolide. Rider height bands are Pinarello's own size guide (imperial; cm converted, 1 in = 2.54 cm). Bolide F TT pad stack/reach come from Pinarello's MOST Olympic Extension Bar user guide: middle point of the pads, upper face of the pads, starting configuration with inclination adjuster and 5 mm shaped spacer; up to +45 mm of spacers plus +15 mm by changing the shaped spacer; pads slide 67.5 mm fore/aft in 11.25 mm steps. Pad X range is therefore given as the documented reference point only (where that point sits within the 67.5 mm pad travel is not stated). New Bolide F TR geometry is not published (pre-order only).",
+  "sizes": [
+    {
+      "variant": "Bolide F TT",
+      "size": "450",
+      "rider_height_range_cm": [null, 175],
+      "rider_height_note": "Pinarello: under 5'9\"; inseam 27.6-32.7 in (70-83 cm).",
+      "frame": {"stack": 461, "reach": 380, "head_tube_angle": 72.0, "seat_tube_angle_range": [77, 77], "wheelbase": null, "trail": null, "bb_drop": 57, "chainstay": 395},
+      "frame_extra": {"seat_tube_cc": 450, "seat_tube_ce": 472, "top_tube": 488, "head_tube": 70, "fork_rake": 43, "fork_height": 368.5},
+      "pad_y_range": [579, 639],
+      "pad_x_range": null,
+      "pad_x_reference_mm": 499,
+      "pad_reference": "pad_center",
+      "pad_reference_note": "Pinarello: middle point of pads, upper face. Reference with 100 mm stem. Curved base bar lowers pad stack 0-8 mm as extension width goes 90-190 mm; flat bar no change. Stack max = reference +60 mm (45 mm spacers + 15 mm shaped-spacer swap). Changing extension inclination also shifts pad reach/stack.",
+      "saddle_height_range": null,
+      "source": "https://pinarello.com/usa/en/bikes/road/competition/bolide-f/new-bolide-f-tt",
+      "pad_source": "https://pinarello.com/storage/download/afe487b4d2e7d2845994ae8e31f65d1f.pdf"
+    },
+    {
+      "variant": "Bolide F TT",
+      "size": "485",
+      "rider_height_range_cm": [175, 180],
+      "rider_height_note": "Pinarello: 5'9\"-5'11\"; inseam 32.7-33.9 in (83-86 cm).",
+      "frame": {"stack": 479, "reach": 396, "head_tube_angle": 72.5, "seat_tube_angle_range": [77, 77], "wheelbase": null, "trail": null, "bb_drop": 62, "chainstay": 395},
+      "frame_extra": {"seat_tube_cc": 485, "seat_tube_ce": 492, "top_tube": 507, "head_tube": 82, "fork_rake": 43, "fork_height": 368.5},
+      "pad_y_range": [598, 658],
+      "pad_x_range": null,
+      "pad_x_reference_mm": 516,
+      "pad_reference": "pad_center",
+      "pad_reference_note": "Reference with 100 mm stem; see size 450 note.",
+      "saddle_height_range": null,
+      "source": "https://pinarello.com/usa/en/bikes/road/competition/bolide-f/new-bolide-f-tt",
+      "pad_source": "https://pinarello.com/storage/download/afe487b4d2e7d2845994ae8e31f65d1f.pdf"
+    },
+    {
+      "variant": "Bolide F TT",
+      "size": "520",
+      "rider_height_range_cm": [180, 185],
+      "rider_height_note": "Pinarello: 5'11\"-6'1\"; inseam 33.9-35.4 in (86-90 cm).",
+      "frame": {"stack": 494, "reach": 413, "head_tube_angle": 73.0, "seat_tube_angle_range": [77, 77], "wheelbase": null, "trail": null, "bb_drop": 62, "chainstay": 395},
+      "frame_extra": {"seat_tube_cc": 520, "seat_tube_ce": 508, "top_tube": 526, "head_tube": 96, "fork_rake": 43, "fork_height": 368.5},
+      "pad_y_range": [613, 673],
+      "pad_x_range": null,
+      "pad_x_reference_mm": 553,
+      "pad_reference": "pad_center",
+      "pad_reference_note": "Reference with 120 mm stem; see size 450 note.",
+      "saddle_height_range": null,
+      "source": "https://pinarello.com/usa/en/bikes/road/competition/bolide-f/new-bolide-f-tt",
+      "pad_source": "https://pinarello.com/storage/download/afe487b4d2e7d2845994ae8e31f65d1f.pdf"
+    },
+    {
+      "variant": "Bolide F TT",
+      "size": "550",
+      "rider_height_range_cm": [185, null],
+      "rider_height_note": "Pinarello: over 6'1\"; inseam 35.4-38.6 in (90-98 cm).",
+      "frame": {"stack": 507, "reach": 430, "head_tube_angle": 73.0, "seat_tube_angle_range": [77, 77], "wheelbase": null, "trail": null, "bb_drop": 62, "chainstay": 395},
+      "frame_extra": {"seat_tube_cc": 550, "seat_tube_ce": 521, "top_tube": 545, "head_tube": 110, "fork_rake": 43, "fork_height": 368.5},
+      "pad_y_range": [625, 685],
+      "pad_x_range": null,
+      "pad_x_reference_mm": 570,
+      "pad_reference": "pad_center",
+      "pad_reference_note": "Reference with 120 mm stem; see size 450 note.",
+      "saddle_height_range": null,
+      "source": "https://pinarello.com/usa/en/bikes/road/competition/bolide-f/new-bolide-f-tt",
+      "pad_source": "https://pinarello.com/storage/download/afe487b4d2e7d2845994ae8e31f65d1f.pdf"
+    },
+    {
+      "variant": "Bolide F TR framekit (2018 Bolide TR+/TR platform)",
+      "size": "450",
+      "rider_height_range_cm": [null, 175],
+      "rider_height_note": "Pinarello size guide on the TR page: under 5'9\".",
+      "frame": {"stack": 492, "reach": 369, "head_tube_angle": 72.0, "seat_tube_angle_range": [78, 78], "wheelbase": null, "trail": null, "bb_drop": 65, "chainstay": 395},
+      "frame_extra": {"seat_tube_cc": 450, "seat_tube_ce": 472, "top_tube": 480, "head_tube": 90, "fork_rake": 43, "fork_height": 373},
+      "pad_y_range": null,
+      "pad_x_range": null,
+      "pad_reference": "unspecified",
+      "pad_reference_note": "No pad stack/reach table published for the TR. 2018 white paper: up to 40 mm spacers under the extensions plus 10 mm under the pads.",
+      "saddle_height_range": null,
+      "source": "https://pinarello.com/uk/en/bikes/road/competition/bolide-tr"
+    },
+    {
+      "variant": "Bolide F TR framekit (2018 Bolide TR+/TR platform)",
+      "size": "485",
+      "rider_height_range_cm": [175, 180],
+      "rider_height_note": "Pinarello: 5'9\"-5'11\".",
+      "frame": {"stack": 515, "reach": 386, "head_tube_angle": 72.5, "seat_tube_angle_range": [78, 78], "wheelbase": null, "trail": null, "bb_drop": 70, "chainstay": 395},
+      "frame_extra": {"seat_tube_cc": 485, "seat_tube_ce": 492, "top_tube": 500, "head_tube": 106, "fork_rake": 43, "fork_height": 373, "hta_discrepancy": "2018 white paper lists 72.0 deg for 485; current site 72.5 deg"},
+      "pad_y_range": null,
+      "pad_x_range": null,
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://pinarello.com/uk/en/bikes/road/competition/bolide-tr"
+    },
+    {
+      "variant": "Bolide F TR framekit (2018 Bolide TR+/TR platform)",
+      "size": "520",
+      "rider_height_range_cm": [180, 185],
+      "rider_height_note": "Pinarello: 5'11\"-6'1\".",
+      "frame": {"stack": 530, "reach": 405, "head_tube_angle": 73.0, "seat_tube_angle_range": [78, 78], "wheelbase": null, "trail": null, "bb_drop": 70, "chainstay": 395},
+      "frame_extra": {"seat_tube_cc": 520, "seat_tube_ce": 507, "top_tube": 520, "head_tube": 120, "fork_rake": 43, "fork_height": 373},
+      "pad_y_range": null,
+      "pad_x_range": null,
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://pinarello.com/uk/en/bikes/road/competition/bolide-tr"
+    },
+    {
+      "variant": "Bolide F TR framekit (2018 Bolide TR+/TR platform)",
+      "size": "550",
+      "rider_height_range_cm": [185, null],
+      "rider_height_note": "Pinarello: over 6'1\".",
+      "frame": {"stack": 543, "reach": 424, "head_tube_angle": 73.0, "seat_tube_angle_range": [78, 78], "wheelbase": null, "trail": null, "bb_drop": 70, "chainstay": 395},
+      "frame_extra": {"seat_tube_cc": 550, "seat_tube_ce": 537, "top_tube": 540, "head_tube": 134, "fork_rake": 43, "fork_height": 373},
+      "pad_y_range": null,
+      "pad_x_range": null,
+      "pad_reference": "unspecified",
+      "saddle_height_range": null,
+      "source": "https://pinarello.com/uk/en/bikes/road/competition/bolide-tr"
+    }
+  ],
+  "sizes_comparison_note": "TR vs F TT at the same size: stack +31 to +36 mm, reach -11 to -6 mm, head tube +20 to +24 mm, BB 8 mm lower, seat angle 78 vs 77 deg (both tables on pinarello.com; the 2018 white paper describes the TR head tube as +35 mm vs the 2016 Bolide TT).",
+  "sizes_sources": [
+    "https://pinarello.com/usa/en/bikes/road/competition/bolide-f/new-bolide-f-tt",
+    "https://pinarello.com/uk/en/bikes/road/competition/bolide-f",
+    "https://pinarello.com/uk/en/bikes/road/competition/bolide-tr",
+    "https://pinarello.com/usa/en/bikes/road/competition/bolide-tr",
+    "https://pinarello.com/storage/download/e1fa287848d78441bafd5ef4af892243.pdf",
+    "https://pinarello.com/storage/download/afe487b4d2e7d2845994ae8e31f65d1f.pdf",
+    "https://bike-room.com/blogs/size-guides/pinarello-tt-bike-size-guide"
+  ],
+
+  "fit_system": {
+    "cockpit_type": "integrated_proprietary",
+    "cockpit_detail": "Bolide F TT: MOST TT basebar (flat basebar on the UK Dura-Ace build; curved bar also exists) with Olympic Extension Bar, on a 1.5 in upper / 1.25 in lower steerer (road.cc 2022). Stem length 100 mm on 450/485 and 120 mm on 520/550 (MOST guide). Optional custom 3D-printed titanium extensions from a forearm scan (scanning centre in the UK or Italy; road.cc, GearJunkie 2022). Bolide F TR framekit: 'custom MOST TT bar' integrated handlebar. New Bolide F TR (2027): TR Bar + Olympic Extension Bar on complete bikes and framekit.",
+    "stack_adjust": "Olympic Extension Bar: up to +45 mm of spacers plus +15 mm by swapping the 5 mm shaped spacer (= +60 mm over the reference); inclination 10-30 deg in 5 deg steps also moves stack/reach; UCI class limits allowed angles. Older TR+ cockpit (2018 white paper): up to 40 mm spacers under extensions + 10 mm under pads. Round-extension option exists (MOST Round Extension Bar, 0-15 deg).",
+    "reach_adjust": "Olympic Extension Bar: pads slide 67.5 mm in 11.25 mm steps; extensions slide up to 25 mm continuously; grips can be cut 20 mm (-10 mm reach); widths 90/115/140/165/190 mm in 25 mm steps with 5 deg convergence (165 and 190 only on Bolide F TT). Published UCI max reach (BB to extension tip, 20 deg, 310 mm extension): 784/801/838/855 mm for 450/485/520/550. Round extension bar: up to 80 mm length adjust (by cutting), pad holes on a 15 mm grid.",
+    "seatpost": "Pinarello Aero Seatpost with TwinForce titanium-bolt clamp. Setback options for the F TT not published. 2018 TR+ white paper: straight post at 78 deg, with an additional -25 mm offset version announced.",
+    "fit_calculator_url": null,
+    "fit_calculator_note": "No Pad X/Y solver. The MOST Olympic Extension Bar user guide (pad stack/reach reference per size) is the only official pad data: https://pinarello.com/storage/download/afe487b4d2e7d2845994ae8e31f65d1f.pdf",
+    "aftermarket_compat": "Limited. Older MOST Bolide extensions clamp at 19 mm, not the common 22.2 mm (Slowtwitch, 2020-21); owners used AeroCoach Ascalon extensions, Sync Project 02 Evo (no carbon extensions), Pinarello angled spacers or 3D-printed/custom adapters. Integrated basebar on a non-standard 1.5/1.25 in steerer means a standard 1 1/8 in stem/basebar does not fit. Compatibility of the current Olympic Extension Bar with third-party extensions: not documented.",
+    "notes": "Fitters' limits found: published pad data covers only Pinarello's cockpit; F TT pad stack range is narrow by tri standards (reference to +60 mm); the TR's taller head tube is the tri answer. The new F TR's cockpit is said to add 25 mm reach versus the previous model (Triathlete; endurance.biz describes it as frame geometry), which addresses the short-reach complaint pattern on the older TR.",
+    "sources": [
+      "https://pinarello.com/storage/download/afe487b4d2e7d2845994ae8e31f65d1f.pdf",
+      "https://pinarello.com/storage/download/31a21c3d713cbab73b9c4088ece6f9eb.pdf",
+      "https://pinarello.com/storage/download/e1fa287848d78441bafd5ef4af892243.pdf",
+      "https://road.cc/content/tech-news/pinarello-announces-bolide-f-its-fastest-bike-ever-293977",
+      "https://gearjunkie.com/biking/pinarello-bolide-f-time-trial-bike-fastest-ever",
+      "https://forum.slowtwitch.com/t/pinarello-bolide-aerobar-extensions-problem/796654",
+      "https://www.interempresas.net/Ciclismo/665794-Pinarello-estrena-la-impresionante-Bolide-F-TR-para-triatlon.html",
+      "https://www.triathlete.com/gear/bike/pinarello-bolide-f-tr-in-kona/",
+      "https://endurance.biz/2026/industry-news/pinarello-rolls-out-bolide-f-tr-triathlon-bike/"
+    ]
+  },
+
+  "builds_note": "pinarello.com does not show prices on the Bolide pages (US/UK/EU, read 2026-11-11); the new F TR page hides pricing behind a pre-order sign-up. All USD/EUR figures below except the new F TR launch price are RETAILER listings (not MSRP) and some come from search-result excerpts because the retailer pages rate-limited direct fetches (HTTP 429). Treat them as indicative. Wheels are not included in Bolide framesets. Crank lengths by size are not published for any Bolide build.",
+  "builds": [
+    {
+      "name": "Bolide F TT frameset (standard MOST TT bar)",
+      "variant": "Bolide F TT (2024 update)",
+      "msrp_usd": null,
+      "retail_usd": 14500,
+      "retail_usd_note": "Racycles (US retailer) regular price, read via search excerpt",
+      "msrp_other": {"EUR": null, "GBP": null, "CAD": null},
+      "contents": "Frame (Torayca T1100G, TiCR routing, Italian BB), Bolide TT Onda fork with ForkFlap, MOST TT basebar + custom Olympic extension, Pinarello aero seatpost, TwinForce clamp (pinarello.com components list).",
+      "groupset": null, "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": false,
+      "source": "https://racycles.com/products/pinarello-bolide-f-frameset",
+      "contents_source": "https://pinarello.com/usa/en/bikes/road/competition/bolide-f/new-bolide-f-tt"
+    },
+    {
+      "name": "Bolide F TT frameset with custom 3D-printed bar",
+      "variant": "Bolide F TT",
+      "msrp_usd": null,
+      "retail_usd": 34000,
+      "retail_usd_note": "Racycles listing ('coming soon', prices subject to change), read via search excerpt",
+      "msrp_other": {"EUR": null, "GBP": null, "CAD": null},
+      "groupset": null, "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": false,
+      "source": "https://racycles.com/products/pinarello-bolide-f-frameset-w-3d-printed-bar"
+    },
+    {
+      "name": "Bolide F TT Dura-Ace Di2 (complete)",
+      "variant": "Bolide F TT",
+      "msrp_usd": null,
+      "msrp_other": {"EUR": null, "GBP": null, "CAD": null},
+      "groupset": "Shimano Dura-Ace Di2 R9250 derailleurs, FC-R9200 crank, CS-R9200 cassette, SM-BB9200 BB (UK site)",
+      "wheels": null,
+      "notes": "Offered on pinarello.com UK in G017 (Games 2024) and J410 (Carbon Supernova) colours; comes with flat base bar. Not listed on the US site (frameset only there).",
+      "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": null,
+      "source": "https://pinarello.com/uk/en/bikes/road/competition/bolide-f"
+    },
+    {
+      "name": "Bolide F TT Disc frameset (2023 model, previous version)",
+      "variant": "Bolide F TT (2022 version)",
+      "msrp_usd": null,
+      "msrp_other": {"EUR": 14000, "EUR_note": "Francesconi Bike (IT retailer) regular price; on sale at EUR 9,290; search excerpt", "GBP": null, "CAD": null},
+      "groupset": null, "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": false,
+      "source": "https://www.francesconibike.com/en/products/kit-telaio-pinarello-bolide-f-tt-disc-2023"
+    },
+    {
+      "name": "Bolide F TR FRAMEKIT (2018 TR+ platform)",
+      "variant": "Bolide F TR framekit",
+      "msrp_usd": null,
+      "retail_usd": 7600,
+      "retail_usd_note": "Racycles regular price incl. custom MOST TT integrated aerobar, fork, seatpost, clamp; search excerpt",
+      "msrp_other": {"EUR": null, "EUR_retail_note": "Materiel-velo (FR retailer) lists a Bolide TR Electro Red frame kit at EUR 9,000 (search excerpt)", "GBP": null, "CAD": null},
+      "contents": "Frame (T1100 1K Dream Carbon, Nanoalloy, internal routing, Italian BB), Bolide TR Onda fork with ForkFlap, custom MOST TT bar, MOST bar tape, aero seatpost, TwinForce clamp. Framekit only (no complete bikes) per pinarello.com.",
+      "groupset": null, "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": false,
+      "source": "https://racycles.com/products/pinarello-bolide-tr-disc-frameset",
+      "contents_source": "https://pinarello.com/uk/en/bikes/road/competition/bolide-tr"
+    },
+    {
+      "name": "New Bolide F TR 5",
+      "variant": "New Bolide F TR (sales from Jan 2027)",
+      "msrp_usd": 8600,
+      "msrp_other": {"EUR": 7700, "GBP": null, "CAD": null},
+      "msrp_note": "Launch coverage gives complete bikes 'from' EUR 7,700 / US$8,600; which build that is was not stated, presumably the entry F TR 5. Other build prices not published.",
+      "groupset": "SRAM Rival AXS",
+      "wheels": "MOST Fast 45",
+      "frame_tier": "AeroMatrix Performance carbon",
+      "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": false,
+      "source": "https://endurance.biz/2026/industry-news/pinarello-rolls-out-bolide-f-tr-triathlon-bike/",
+      "other_sources": ["https://www.triathlete.com/gear/bike/pinarello-bolide-f-tr-in-kona/"]
+    },
+    {
+      "name": "New Bolide F TR 7",
+      "variant": "New Bolide F TR (sales from Jan 2027)",
+      "msrp_usd": null,
+      "msrp_other": {"EUR": null, "GBP": null, "CAD": null},
+      "groupset": "SRAM Force AXS",
+      "wheels": "MOST Ultra Fast 60",
+      "frame_tier": "AeroMatrix Superlight carbon",
+      "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": false,
+      "source": "https://www.triathlete.com/gear/bike/pinarello-bolide-f-tr-in-kona/"
+    },
+    {
+      "name": "New Bolide F TR 9",
+      "variant": "New Bolide F TR (sales from Jan 2027)",
+      "msrp_usd": null,
+      "msrp_other": {"EUR": null, "GBP": null, "CAD": null},
+      "groupset": "SRAM RED AXS with power meter",
+      "wheels": "Princeton Mach 7580 II",
+      "frame_tier": "AeroMatrix Superlight carbon",
+      "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": true,
+      "source": "https://www.triathlete.com/gear/bike/pinarello-bolide-f-tr-in-kona/"
+    },
+    {
+      "name": "New Bolide F TR Framekit TR 9",
+      "variant": "New Bolide F TR (sales from Jan 2027)",
+      "msrp_usd": null,
+      "msrp_other": {"EUR": null, "GBP": null, "CAD": null},
+      "contents": "AeroMatrix Superlight frame, carbon basebar, Olympic Extension Bar (hydration system referenced in spec sheet).",
+      "groupset": null, "wheels": null, "crank_length_by_size": null, "claimed_weight_g": null, "power_meter": false,
+      "source": "https://www.interempresas.net/Ciclismo/665794-Pinarello-estrena-la-impresionante-Bolide-F-TR-para-triatlon.html"
+    }
+  ],
+  "historic_prices": [
+    {"item": "Bolide TR+ frameset incl. integrated bar/stem (2018 launch)", "price": "15,800 (Triathlon Magazine Canada; currency not stated, Canadian outlet, read on Slowtwitch as CAD)", "source": "https://triathlonmagazine.ca/feature/pinarello-releases-the-bolide-tr/"},
+    {"item": "Bolide TR+ (220 Triathlon review)", "price": "about GBP 11,000 without wheels; Bolide TR builds GBP 6,500-8,000 without wheels", "source": "https://www.220triathlon.com/gear/bike/bikes/time-trial-triathlon-bikes/pinarello-bolide-tr-triathlon-bike-review"},
+    {"item": "Bolide TR complete, SRAM Force, Fulcrum Racing Quattro Carbon (2018)", "price": "GBP 7,500 (road.cc launch, via search excerpt)", "source": "https://road.cc/content/tech-news/249776-pinarello-launch-bolide-tr-and-tr-triathlon-bikes"},
+    {"item": "Bolide TT (rim) frameset", "price": "GBP 11,000 (Sigma Sports, no longer available)", "source": "https://www.sigmasports.com/item/Pinarello/Bolide-TT-Frameset/FU60"},
+    {"item": "Bolide F TT launch (2022)", "price": "not announced at launch; pre-orders open", "source": "https://road.cc/content/tech-news/pinarello-announces-bolide-f-its-fastest-bike-ever-293977"}
+  ],
+
+  "features": {
+    "integrated_hydration": "Bolide F TT: none; Pinarello's 2024 CFD work covered aero bottle and cage position. Bolide F TR framekit (2018 TR+): no integrated water tank (Pinarello says CFD showed a big side surface hurt aero and crosswind handling); down tube box can be swapped for a bottle cage. New F TR (2027): hydration included on TR 9/7/5; cockpit mounts for a computer and up to two bottles.",
+    "integrated_storage": "Bolide F TT: none. Bolide F TR framekit/TR+: bolt-on top-tube box for gels/bars (rubber membrane lid, two screws, blends into the bar cover) and down-tube box for tube/tools (two screws); Racycles sells the TR tool box separately (USD 122). New F TR: no storage beyond cockpit bottle/computer mounts mentioned in launch coverage.",
+    "brakes": "disc (flat mount, 160 mm max) on all current Bolides; older Bolide TT (2016) was rim brake.",
+    "max_tire_mm": 32,
+    "max_tire_note": "32 mm = Bolide F TT 2024 update (was 28 mm on the 2022 F TT). Bolide F TR framekit / TR+: 700x28, rims up to 30 mm wide. New Bolide F TR: 30 mm.",
+    "other_specs": "Italian threaded BB on all Bolides; 12x100 / 12x142 thru-axles (TR+); tapered steerer 1.5/1.25 in (F TT 2022); TR+ tapered headset 1 1/8 in upper per white paper (lower size unreadable in the PDF text); TiCR internal routing.",
+    "travel_packing": "Bolide F TT: integrated cockpit with internal hoses; no travel guidance found. TR+: Pinarello claims fully internal hose routing simplifies mounting/demounting for travel (claim). New F TR: Pinarello says the cockpit comes apart with four screws (reported by Triathlete, not tested).",
+    "frame_weight_claim_g": 1100,
+    "frame_weight_note": "Bolide F TT (2022): frame 1,100 g raw, unpainted; frame kit with fork, seatpost and brakes 2,265 g in size 55, vs 2,435 g for the rim-brake Bolide TT (road.cc). 2024 update weight not stated. TR/TR+ and new F TR frame weights not published.",
+    "sources": [
+      "https://bikebiz.com/pinarello-unveils-new-bolide-f-tt/",
+      "https://pinarello.com/uk/en/bikes/road/competition/bolide-f",
+      "https://pinarello.com/storage/download/e1fa287848d78441bafd5ef4af892243.pdf",
+      "https://triathlonmagazine.ca/feature/pinarello-releases-the-bolide-tr/",
+      "https://racycles.com/products/pinarello-bolide-tr-tool-box",
+      "https://www.interempresas.net/Ciclismo/665794-Pinarello-estrena-la-impresionante-Bolide-F-TR-para-triatlon.html",
+      "https://www.triathlete.com/gear/bike/pinarello-bolide-f-tr-in-kona/",
+      "https://road.cc/content/tech-news/pinarello-announces-bolide-f-its-fastest-bike-ever-293977"
+    ]
+  },
+
+  "manufacturer_claims": [
+    {"claim": "Bolide F TT 2024 update: 2.28% lower CdA than the previous Bolide F TT.", "conditions": "Pinarello CFD (2,000+ simulations on fork/stays, NablaFlow AeroCloud for the bar), AirStream nodes developed with the University of Adelaide; speeds, yaw angles and rider model not published; no wind tunnel mentioned.", "source": "https://pinarello.com/uk/en/bikes/road/competition/bolide-f"},
+    {"claim": "Bolide F TT 2022: switching to disc brakes cost 1.4% aero efficiency; redesigned seat tube, post and stays brought total drag to within 0.04% of the rim-brake Bolide TT.", "conditions": "Across seven yaw angles and eight rider positions (Pinarello, via road.cc); speed not stated.", "source": "https://road.cc/content/tech-news/pinarello-announces-bolide-f-its-fastest-bike-ever-293977"},
+    {"claim": "Bolide F TT 2022 cockpit: base bar weighted-average drag change 0.1% (0.5% better at 0 deg yaw); new extensions and risers up to 2-3% potential gain.", "conditions": "Pinarello figures reported by road.cc and GearJunkie; method and speed not given.", "source": "https://road.cc/content/tech-news/pinarello-announces-bolide-f-its-fastest-bike-ever-293977"},
+    {"claim": "Bolide F TT 2022 stiffness: BB +17%, head tube +7%, fork +12% fore/aft and +5% lateral vs previous Bolide TT.", "conditions": "Pinarello lab figures, not independently verified.", "source": "https://road.cc/content/tech-news/pinarello-announces-bolide-f-its-fastest-bike-ever-293977"},
+    {"claim": "Bolide TR+ (2018): frame shape optimised to keep Bolide TT aero while adding triathlon geometry; storage boxes improve aero when fitted.", "conditions": "CFD with a full bike and human dummy, tuned to average Kona wind speed and yaw; no drag numbers published.", "source": "https://pinarello.com/storage/download/e1fa287848d78441bafd5ef4af892243.pdf"},
+    {"claim": "New Bolide F TR (2026): Aero Knods on fork and seat tube smooth airflow and reduce leg-induced turbulence; billed as the fastest, most adaptable triathlon bike in the world.", "conditions": "No figures or test conditions published at launch.", "source": "https://endurance.biz/2026/industry-news/pinarello-rolls-out-bolide-f-tr-triathlon-bike/"}
+  ],
+
+  "independent_aero_tests": [],
+
+  "reviews": [
+    {
+      "outlet": "220 Triathlon",
+      "date": null,
+      "date_note": "Bolide TR+ review by Robin Coomber, circa 2019; exact date not retrievable (HTTP 403).",
+      "url": "https://www.220triathlon.com/gear/bike/bikes/time-trial-triathlon-bikes/pinarello-bolide-tr-triathlon-bike-review",
+      "model": "Bolide TR+ (2018 platform, same frame as the 2026 'Bolide F TR framekit')",
+      "verdict": "Highly capable all-round tri bike that is confident on descents and corners and holds speed well; very expensive (about GBP 11,000 without wheels). Score not retrievable.",
+      "pros": ["Confident descending and cornering", "Accelerates and holds speed well"],
+      "cons": ["Very high price, wheels not included"]
+    },
+    {
+      "outlet": "Slowtwitch",
+      "date": "2019-04-19",
+      "url": "https://www.slowtwitch.com/triathlon/gallery-pinarello-bolide-tr/",
+      "model": "Bolide TR+",
+      "type": "gallery/first look, no ride test",
+      "verdict": "Descriptive look at the disc TR+: Di2 junction and storage box in the down tube, stackable risers on Pinarello's own bar, internal rear hose; no criticism offered.",
+      "pros": ["Integrated storage in the down tube", "Stackable risers for pad height"],
+      "cons": ["Rear caliper unshielded (observation, not a test finding)"]
+    },
+    {
+      "outlet": "road.cc",
+      "date": "2022-06-29",
+      "url": "https://road.cc/content/tech-news/pinarello-announces-bolide-f-its-fastest-bike-ever-293977",
+      "model": "Bolide F TT",
+      "type": "launch news, no ride test",
+      "verdict": "Launch of the disc Bolide F TT with Pinarello's aero, weight and stiffness claims; noted custom 3D-printed titanium extensions would be expensive and that pricing was not yet set.",
+      "pros": ["170 g lighter frame kit than rim Bolide TT (claim)", "Custom-fit 3D-printed extensions available"],
+      "cons": ["Price not announced at launch", "3D-printed extensions costly"]
+    },
+    {
+      "outlet": "Triathlete",
+      "date": "2026-10-09",
+      "url": "https://www.triathlete.com/gear/bike/pinarello-bolide-f-tr-in-kona/",
+      "model": "New Bolide F TR",
+      "type": "launch first look at Kona, not ridden",
+      "verdict": "First look at the new F TR: more reach from the MOST front end, adjustable width/stack/angle cockpit, 30 mm tyres, multi-bottle cockpit mount; writer notes such adjustability is now expected on tri bikes.",
+      "pros": ["Cockpit adjustable out of the box, adds 25 mm reach", "Cockpit removable with four screws for travel (claim)"],
+      "cons": ["Not available until January 2027", "No weights or independent data"]
+    }
+  ],
+  "reviews_note": "No independent scored ride review of the Bolide F TT (2022 or 2024) was found at BikeRadar, Cycling Weekly, road.cc, Escape Collective, Triathlete, 220 Triathlon or DC Rainmaker; coverage is launch news and pro-bike features (e.g. BikeRadar's 2022 Ganna pro-bike gallery). No ride review of the new F TR exists yet (launch Oct 2026, sales Jan 2027).",
+  "review_consensus": {
+    "pros": [],
+    "cons": ["Expensive relative to other tri/TT framesets (220 Triathlon on TR+ price; road.cc on 3D-printed extension cost; Triathlon Magazine Canada TR+ frameset price)"],
+    "note": "Only the price point is raised by two or more independent outlets. Ride-quality points come from a single review (220 Triathlon)."
+  },
+  "owner_feedback": [
+    {"source": "https://forum.slowtwitch.com/t/pinarello-bolide-aerobar-extensions-problem/796654", "date": "2020-08-21", "point": "New Bolide owner (Evgen) found the MOST extensions are 19 mm, not 22.2 mm, so standard aftermarket extensions do not fit; replies point to AeroCoach Ascalon, Sync Project 02 Evo (no carbon extensions), Pinarello angled spacers or 3D-printed mounts.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/pinarello-bolide-aerobar-extensions-problem/796654", "date": "2021-05-09", "point": "Owner (Jonathan639) after a position change found his extensions too short; ordered new Pinarello bars direct with a two-month wait; hydration mounting also awkward on the proprietary bars.", "kind": "anecdote"},
+    {"source": "https://forum.slowtwitch.com/t/the-new-pinarello-bolide-tr/768613", "date": "2018-10-10", "point": "Launch-day forum reaction (non-owners): little published fit or aero data for the bar, no hydration solution, odd SRAM control-box placement, frameset price around CAD 15,800 seen as very high.", "kind": "anecdote"}
+  ],
+
+  "pro_usage_context": {
+    "note": "Context only, not evidence of quality.",
+    "items": [
+      "INEOS Grenadiers (formerly Team Sky) race the Bolide F TT; the 2024 update debuted at the Tour de France and the Paris 2024 Olympic TT (Ganna, Kwiatkowski, Sheffield, Tarling, Foss).",
+      "Hour records: Bradley Wiggins on the Bolide HR (2015); Filippo Ganna on the Bolide F HR 3D (2022).",
+      "Triathlon: Cameron Wurf set the Kona bike-course record on the Bolide TR+ at its 2018 debut; Wurf, Youri Keulen, Gregory Barnaby and Jan Stratmann debuted the new Bolide F TR at Kona 2026."
+    ],
+    "sources": [
+      "https://bikebiz.com/pinarello-unveils-new-bolide-f-tt/",
+      "https://pinarello.com/usa/en/bikes/road/competition/bolide-f/new-bolide-f-tt",
+      "https://www.cyclingnews.com/news/pinarello-launches-triathlon-specific-bolide-tr",
+      "https://endurance.biz/2026/industry-news/pinarello-rolls-out-bolide-f-tr-triathlon-bike/"
+    ]
+  },
+
+  "used_market": {
+    "common_generations": "Bolide TT (2016 until the 2022 Bolide F, rim brake, UCI); Bolide TR+ / TR (2018-2026, disc, tri; TR = cheaper T700 layup, same geometry); Bolide F TT 2022 (disc, 28 mm tyres); Bolide F TT 2024 update (same geometry, 32 mm tyres, AirStream nodes). Ex-INEOS team bikes appear via Bike Room (e.g. 2024 Bolide F TT Dura-Ace Di2 C60 pre-owned listings; a Ganna race bike sold at EUR 70,000 ex VAT, a collector price, not a market price).",
+    "watch_outs": "(1) Proprietary MOST cockpits: older extensions clamp 19 mm (not 22.2), so aftermarket bars need adapters; replacement Pinarello extensions had multi-week lead times. (2) Ex-pro bikes may carry custom 3D-printed extensions shaped to another rider's forearms. (3) Rim-brake Bolide TT vs disc Bolide F: different wheels/brakes; check which. (4) TR vs TR+: same geometry, different carbon (T700 vs T1100G); check the decal/spec. (5) Bolide F TT 2022 vs 2024: tyre clearance 28 vs 32 mm. (6) Steerer is non-standard (1.5/1.25 in on F TT), so a standard stem/basebar swap is not an option. (7) Italian-threaded BB is an advantage for maintenance. (8) Framesets come without wheels; storage boxes on TR/TR+ are bolt-on and may be missing.",
+    "sources": [
+      "https://forum.slowtwitch.com/t/pinarello-bolide-aerobar-extensions-problem/796654",
+      "https://road.cc/content/tech-news/pinarello-announces-bolide-f-its-fastest-bike-ever-293977",
+      "https://bikebiz.com/pinarello-unveils-new-bolide-f-tt/",
+      "https://pinarello.com/storage/download/e1fa287848d78441bafd5ef4af892243.pdf",
+      "https://bike-room.com/products/pinarello-bolide-f-tt-2024-shimano-dura-ace-di2-2x12sp-power-meter-shimano-dura-ace-c60-v-preowned-002-azure-blue-550"
+    ]
+  },
+
+  "gaps": [
+    "No MSRP on pinarello.com for any current Bolide (US/UK/EU pages show no prices; new F TR pricing behind pre-order sign-up). USD/EUR figures are retailer listings, several read only via search excerpts because Racycles, Francesconi, Pulse Endurance and Bike Room returned HTTP 429.",
+    "Bolide F TT Dura-Ace Di2 complete: price and wheels not found. Pulse Endurance lists a '2026 Bolide F TT' at USD 30,000 but contents unknown, so not used as a build.",
+    "New Bolide F TR (2027): geometry, sizes, pad stack/reach, weight, crank lengths and prices for TR 7 / TR 9 / framekit not published. Whether the '+25 mm reach' is frame geometry (endurance.biz) or cockpit (Triathlete) is unclear.",
+    "Wheelbase and trail not published for any current Bolide.",
+    "Bolide F TT pad X range: only a reference point per size is published (pad centre); where that point sits in the 67.5 mm pad travel is not stated, so no min/max pad reach.",
+    "Bolide F TR framekit (TR+ platform): no pad stack/reach table; only +40 mm extension spacers / +10 mm pad spacers (2018 white paper).",
+    "Saddle height ranges and seatpost setback options for the F TT not published; TR+ -25 mm offset post was announced in 2018, current availability not confirmed.",
+    "Crank length by size: not published for any Bolide build.",
+    "Bolide F TT 2024 frame weight not stated (only 2022 figures).",
+    "Third-party extension compatibility for the current Olympic Extension Bar not documented.",
+    "220 Triathlon TR+ review score/date not retrievable (HTTP 403); BikeRadar/Cycling Weekly Bolide F pieces are pro-bike/launch features, not reviews.",
+    "No Slowtwitch owner reports specifically on the Bolide F TT or the 2026 'F TR framekit'.",
+    "CAD and GBP pricing for current models not found.",
+    "TR 485 head tube angle: 72.0 deg in the 2018 white paper vs 72.5 deg on the current site; site value used."
+  ]
+}
