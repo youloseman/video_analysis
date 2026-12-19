@@ -302,6 +302,40 @@ def test_the_coach_page_quotes_the_plan_prices_from_the_code():
     assert not re.search(r"−\d+(?:\.\d+)?–", page)
 
 
+def test_the_app_shows_the_coach_plan_as_the_landing_card():
+    """Artur, 2026-12-18: in the app the Coach plan was one more block in the
+    shape of the advice block under it and was not set apart at all; the
+    landing's card is the look he likes. The app's block is that card -- the
+    headline, the two screens, the four facts drawn -- and where the landing
+    has links it has the two prices with their buttons."""
+    from app.models import user as u
+    from app.services import pricing
+
+    land, app_ = pricing.render_pricing("landing"), pricing.render_pricing("app")
+    card = app_[app_.index('id="pr-coachplan"'):]
+    card = card[:card.index("</section>")]
+    assert '<section class="pr-ct pr-ct-rich pr-ct-app" id="pr-coachplan"' in app_
+    assert "pr-coach-plan" not in app_  # the old advice-block shape is gone
+    # the landing's own words and pictures, not a second wording of them
+    for shared in ('<h3 class="pr-cph"><span>Flapp Coach.</span> <span class="dim">Your whole squad, one screen</span></h3>',
+                   "and you see who needs you first", pricing._coach_bento(),
+                   'src="/media/v3/app-home.webp"', 'src="/media/v3/cam-go.webp"'):
+        assert shared in card and shared in land
+    # two prices, each with its own button; the yearly one is the marked one
+    assert card.count('<div class="pr-capp-opt"') + card.count('<div class="pr-capp-opt main"') == 2
+    assert card.count('data-slot="coachplan-cta"') == 2
+    yearly = card[card.index('class="pr-capp-opt main"'):]
+    assert 'data-plan="coach_yearly"' in yearly[:yearly.index("</div>")]
+    saved = round((1 - pricing.COACH_PLAN_YEAR / (pricing.COACH_PLAN_MONTH * 12)) * 100)
+    assert f"save {saved}% · {pricing.usd(round(pricing.COACH_PLAN_YEAR / 12))} a month" in card
+    assert "<b>Full</b> for you included" in card and 'href="/coach"' in card
+    assert f"{u.athlete_limit(u.TIER_COACH)} clients included" in card
+    # the app never sends a signed-in coach to the sign-up link the landing uses
+    assert pricing.COACH_PLAN_HREF not in card and "#signup" not in card
+    # it comes before the advice from a person, right under the plans
+    assert app_.index('id="pr-coachplan"') < app_.index('aria-label="Advice from a person"')
+
+
 def test_the_coach_plan_panel_is_a_landing_preview_and_reads_the_code():
     """PROTOTYPE (2026-11-16): the Coach plan shows on the marketing pages only
     -- a card in the landing's prices, the full panel on /coach. The app's block
@@ -312,8 +346,8 @@ def test_the_coach_plan_panel_is_a_landing_preview_and_reads_the_code():
 
     land, app_ = pricing.render_pricing("landing"), pricing.render_pricing("app")
     assert 'id="pr-coachplan"' in land
-    # The app sells it too since 2026-12-03, in its advice block's shape: two
-    # cards, the buttons the app's slots; catalog() says which price is set.
+    # The app sells it too since 2026-12-03: two prices, the buttons the app's
+    # slots; catalog() says which price is set.
     app_card = app_[app_.index('id="pr-coachplan"'):]
     app_card = app_card[:app_card.index("</section>")]
     assert 'data-slot="coachplan-cta" data-plan="coach_monthly"' in app_card

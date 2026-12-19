@@ -1079,8 +1079,14 @@ def _swim(mode: str) -> str:
 
 
 def _coach_plan_app(mode: str) -> str:
-    """The Coach plan in the app's price list (Artur 2026-12-03), in the shape
-    of the advice block below it: eyebrow, title, the two prices as two cards.
+    """The Coach plan in the app's price list, in the landing's own card.
+
+    From 2026-12-03 it was a section in the shape of the advice block under it
+    (eyebrow, a paragraph, two price cards) and read as one more block of the
+    same kind. Artur, 2026-12-18: the plan is a feature of ours and is not set
+    apart at all; the landing's card is the look he likes. So the same card
+    (_coach_teaser: the headline, two real screens, the four facts drawn), and
+    where the landing has links the app has the two prices with their buttons.
     The buttons are slots the app fills: checkout when the plan's Stripe price
     is set (catalog "coach_plan"), the current plan for a coach, else a mail."""
     if mode != "app" or not COACH_PLAN_PREVIEW:
@@ -1088,39 +1094,37 @@ def _coach_plan_app(mode: str) -> str:
     from app.models.user import TIER_COACH, athlete_limit
 
     seats = athlete_limit(TIER_COACH)
-    clips, per = tier_limit(TIER_COACH)
     saved = round((1 - COACH_PLAN_YEAR / (COACH_PLAN_MONTH * 12)) * 100)
 
-    def card(name: str, price: str, badge: str, line: str, plan: str, sub: str, cls: str = "") -> str:
+    def option(name: str, price: str, per: str, terms: str, plan: str, cls: str = "") -> str:
         return (
-            f'<article class="pr-ccard{cls}">'
-            f'<div class="pr-cctop"><div><h4 class="pr-ccname">{name}</h4><span class="pr-ccbadge">{badge}</span></div>'
-            f'<span class="pr-ccpr"><span class="pr-ccamt"><b class="pr-ccprice">{price}</b></span></span></div>'
-            f'<p class="pr-ccline">{line}</p>'
-            f'<div class="pr-cccta"><span class="pr-slot" data-slot="coachplan-cta" data-plan="{plan}"></span></div>'
-            f'<small class="pr-ccsub">{sub}</small></article>'
+            f'<div class="pr-capp-opt{cls}"><h4>{name}</h4>'
+            f'<span class="pr-ct-amt">{price}<small>{per}</small></span>'
+            f'<small class="pr-capp-terms">{terms}</small>'
+            f'<span class="pr-slot" data-slot="coachplan-cta" data-plan="{plan}"></span></div>'
         )
 
-    cards = (
-        '<div class="pr-ccgrid">'
-        + card("Monthly", usd(COACH_PLAN_MONTH), "a month · cancel anytime",
-               "Start with your squad today", "coach_monthly", "<b>Full</b> for you included")
-        + card("Yearly", usd(COACH_PLAN_YEAR), "a year, for the season",
-               f"{usd(round(COACH_PLAN_YEAR / 12))} a month, billed once a year", "coach_yearly",
-               f'<span class="pr-good-sub">Save {saved}% · <b>Full</b> for you included</span>', " pr-ccard-main")
-        + '</div>'
-    )
     return (
-        '<section class="pr-coach pr-coach-plan" id="pr-coachplan" aria-label="Flapp Coach">'
-        '<div class="pr-cohead"><div><p class="pr-eyebrow"><span class="pr-swnew">New</span>'
-        ' For coaches &amp; bike fitters</p>'
-        '<h3 class="pr-ctitle">Flapp Coach: your whole squad on one screen</h3></div>'
-        f'<a class="pr-sample" href="{COACH_PAGE_HREF}" target="_blank" rel="noopener">See the coach area</a></div>'
-        f'<p class="pr-ccline">Send your athletes one link. Their clips land on your board with the score '
-        f'and every angle. {seats} clients you film for, {clips} clips a {per}, your name and logo on '
-        'their reports, CdA from your field test per setup</p>'
-        f'{cards}'
-        f'<p class="pr-swhonest">More than {seats} clients? '
+        '<section class="pr-ct pr-ct-rich pr-ct-app" id="pr-coachplan" aria-label="Flapp Coach">'
+        '<div class="pr-ct-top"><div class="pr-ct-txt">'
+        '<p class="pr-cp-eye">For coaches &amp; bike fitters <span class="pr-cp-new">New</span></p>'
+        '<h3 class="pr-cph"><span>Flapp Coach.</span> <span class="dim">Your whole squad, one screen</span></h3>'
+        '<p class="pr-ct-lede">Send your athletes one link. Their clips land on your board with the score '
+        'and every angle, and you see who needs you first</p>'
+        '<div class="pr-capp-opts">'
+        + option("Monthly", usd(COACH_PLAN_MONTH), "/mo", "cancel anytime", "coach_monthly")
+        + option("Yearly", usd(COACH_PLAN_YEAR), "/yr",
+                 f"save {saved}% · {usd(round(COACH_PLAN_YEAR / 12))} a month", "coach_yearly", " main")
+        + '</div>'
+        '<p class="pr-capp-foot"><b>Full</b> for you included · '
+        f'<a class="pr-ct-alt" href="{COACH_PAGE_HREF}" target="_blank" rel="noopener">See the coach area</a></p>'
+        '</div>'
+        '<div class="pr-ct-art" aria-hidden="true">'
+        '<img class="a" src="/media/v3/app-home.webp" alt="" loading="lazy" width="540" height="1169">'
+        '<img class="b" src="/media/v3/cam-go.webp" alt="" loading="lazy" width="540" height="1169">'
+        '</div></div>'
+        f'<div class="pr-cp-bento">{_coach_bento()}</div>'
+        f'<p class="pr-cp-club">{seats} clients included · more than that? '
         f'<a href="mailto:{SUPPORT_EMAIL}?subject=Coach%20plan%20for%20a%20club">Write to us</a></p>'
         '</section>'
     )
@@ -1845,10 +1849,26 @@ PRICING_CSS = """
   .pr-ct-act{flex-direction:column;align-items:stretch;text-align:center}
   .pr-ct-rich .pr-cp-bento{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .pr-ct-rich .pr-cpc{padding:14px 12px 12px}.pr-ct-rich .pr-cpn{font-size:30px}.pr-ct-rich .pr-cpc h4{font-size:13.5px}
-  .pr-ct-rich .pr-cpv{transform:scale(.8);transform-origin:0 50%}}
-/* the coach plan in the app (_coach_plan_app): its lede runs the full width */
-.pr-coach-plan>.pr-ccline{max-width:68ch;margin:0}
-.pr-coach-plan .pr-swhonest a{color:var(--c-head)}
+  .pr-ct-rich .pr-cpv{transform:scale(.8);transform-origin:0 50%}
+  /* two tiles to a row leave the bars a few pixels beside their labels: the
+     numbers name the setups well enough, so the labels go and the bars stay */
+  .pr-ct-rich .pr-cpv-cda .br{grid-template-columns:1fr 44px}.pr-ct-rich .pr-cpv-cda .br span{display:none}}
+/* the coach plan in the app (_coach_plan_app): the landing's card, and where
+   that one has links, the two prices with their buttons */
+.pr-ct-app{margin-top:22px;scroll-margin-top:100px}
+.pr-capp-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:540px;margin-top:6px}
+.pr-capp-opt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 16px 16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
+.pr-capp-opt.main{border-color:color-mix(in srgb,var(--c-coral-btn) 60%,transparent)}
+.pr-capp-opt h4{margin:0;font:500 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(206,212,224,.7)}
+.pr-capp-opt .pr-ct-amt{font-size:30px}
+.pr-capp-terms{font-size:12.5px;line-height:1.4;color:rgba(206,212,224,.7)}
+.pr-capp-opt .pr-slot{margin-top:6px}
+.pr-capp-opt .pr-btn-s{background:rgba(255,255,255,.12);color:#fff}
+.pr-capp-opt.main .pr-btn-s{background:var(--c-coral-btn)}
+.pr-capp-foot{margin:2px 0 0;font-size:13.5px;color:rgba(206,212,224,.7)}
+.pr-capp-foot b{color:#fff}
+.pr-capp-foot .pr-ct-alt{font-size:13.5px}
+@container (max-width:760px){.pr-capp-opts{grid-template-columns:minmax(0,1fr)}.pr-capp-opt .pr-slot,.pr-capp-opt .pr-btn-s{width:100%}}
 /* /coach: only the coach plan, the switch above it */
 .pr-only-cp{gap:18px}
 .pr-only-cp>.pr-period{align-self:center}
