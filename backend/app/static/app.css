@@ -5149,3 +5149,67 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
   #adThen .dthen-ch{margin:0}
 }
 @media(max-width:900px){.ad-now{grid-template-columns:minmax(0,1fr);padding:12px}}
+
+/* ============================================================
+   Workbench - the board (docs/WORKBENCH_PLAN_RU.md)
+
+   Its own screen, deliberately unlike the report: a dark stage that fills
+   the window, a tool strip and an inspector beside it. The report stays as
+   it was -- the board is for a different person on a different question,
+   and nothing here may leak into a page an athlete reads.
+   ============================================================ */
+#workbench{display:flex;flex-direction:column;min-height:0}
+.wb-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.wb-name{flex:1 1 auto;min-width:0;margin:0;font:600 18px/1.3 var(--f-body);color:var(--c-head);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wb-top-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wb-pick{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--c-ink-soft)}
+.wb-pick select{font-size:14px;padding:4px 6px;border:1px solid var(--c-line-strong);
+  border-radius:var(--radius-ctl);background:var(--c-bg);color:var(--c-ink)}
+.wb-check{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--c-ink-soft)}
+.wb-zoom{font:500 12px var(--f-mono);color:var(--c-ink-faint);min-width:46px;text-align:right}
+.wb-status{margin:0 0 8px;font-size:14px;color:var(--c-ink-soft)}
+.wb-status:empty{display:none}
+.wb-status.warn{color:var(--st-warn)}
+.wb-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);gap:16px;align-items:start}
+.wb-main{min-width:0}
+/* The stage is the canvas's coordinate frame: the video is transformed inside
+   it and the canvas sits on top at stage size, so one transform moves both. */
+.wb-stage{position:relative;overflow:hidden;background:var(--c-media-bg);
+  border:1px solid var(--c-line);border-radius:var(--radius-panel);
+  height:min(68vh,720px);cursor:grab;touch-action:none}
+.wb-stage.is-panning{cursor:grabbing}
+.wb-video{position:absolute;left:0;top:0;display:block;max-width:none}
+.wb-video.wb-under{visibility:hidden}
+.wb-canvas{position:absolute;left:0;top:0;pointer-events:none}
+.wb-time{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.wb-time #wbScrub{flex:1 1 180px;min-width:120px}
+.wb-frame{font:500 12px var(--f-mono);color:var(--c-ink-faint);min-width:150px}
+.wb-frame.is-event{color:var(--c-head)}
+.wb-curvewrap{position:relative;margin-top:8px;height:92px;background:var(--c-bg);
+  border:1px solid var(--c-line);border-radius:var(--radius-panel)}
+.wb-curve{display:block;width:100%;height:100%}
+.wb-curvelabel{position:absolute;left:10px;top:6px;font:500 12px var(--f-mono);
+  letter-spacing:.08em;text-transform:uppercase;color:var(--c-ink-faint);pointer-events:none}
+.wb-inspector{padding:14px;background:var(--c-bg);border:1px solid var(--c-line);
+  border-radius:var(--radius-card)}
+.wb-insp-head{margin:0 0 10px;font:600 16px var(--f-body);color:var(--c-head)}
+.wb-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.wb-tbl th{text-align:left;font:500 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--c-ink-faint);padding:0 0 6px;font-weight:500}
+.wb-tbl td{padding:6px 0;border-top:1px solid var(--c-line);vertical-align:baseline}
+.wb-row{cursor:pointer}
+.wb-row.is-sel .wb-nm{font-weight:600;color:var(--c-head)}
+.wb-nm{color:var(--c-ink-soft)}
+.wb-val{font:600 16px var(--f-mono);color:var(--c-head);text-align:right;padding-right:10px}
+.wb-val[data-st="in"]{color:var(--st-good)}
+.wb-val[data-st="out"]{color:var(--st-bad)}
+.wb-band{font:400 12px var(--f-mono);color:var(--c-ink-faint);text-align:right}
+.wb-at{display:block;font:400 12px var(--f-body);color:var(--c-ink-faint)}
+.wb-hint{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--c-ink-faint)}
+.wb-empty{margin:0;font-size:14px;color:var(--c-ink-faint)}
+@media(max-width:900px){
+  .wb-body{grid-template-columns:minmax(0,1fr)}
+  .wb-stage{height:52vh}
+  .wb-frame{min-width:0}
+}

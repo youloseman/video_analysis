@@ -105,6 +105,7 @@ from app.core.jobs import (
     disk_refuses_uploads,
     storage_alert,
     delete_job_files,
+    job_dir_for,
     job_file,
     pending_jobs,
     queue_ahead,
@@ -116,7 +117,7 @@ from app.core.jobs import (
 )
 from app.core.net import client_ip
 from app.core.security import get_current_user, optional_user
-from app.models.user import User, crank_access
+from app.models.user import User, crank_access, workbench_access
 from app.services import ad_pixel, analytics, failure_log, pricing, since_last
 from app.services.analytics import log_analytics_configuration
 from app.services.export import ai_export
@@ -1659,6 +1660,14 @@ def _render_shell(
     # Only the app's shell: /app.js serves index.html's code, so a landing whose
     # biggest script grew past the size line (landing v3 reached 50,007 chars on
     # 2026-12-02) would have loaded the app's script in place of its own.
+    # The board's script is fetched on demand by the app, so its cache-busting
+    # hash cannot ride in a <script src>. It goes in a meta tag the app reads
+    # instead -- before the build stamp, so a board-only change still moves the
+    # build id and a cached shell cannot keep asking for last week's board.
+    if "__WB_V__" in html_doc:
+        html_doc = html_doc.replace(
+            'content="__WB_V__"', f'content="{_static_version("workbench.js")}"',
+        )
     script = _spa_script(filename) if filename == "index.html" else None
     if script is not None:
         html_doc = html_doc.replace(
@@ -1954,6 +1963,51 @@ def app_js(request: Request) -> Response:
     # not middleware.
     if accepts_brotli(request.headers.get("accept-encoding", "")):
         packed = brotli_encode(body.encode("utf-8"), f"app.js:{version}")
+        if packed is not None:
+            return Response(
+                content=packed,
+                media_type="application/javascript; charset=utf-8",
+                headers={**headers, "Content-Encoding": "br"},
+            )
+    return Response(
+        content=body,
+        media_type="application/javascript; charset=utf-8",
+        headers=headers,
+    )
+
+
+@app.get("/workbench.js", include_in_schema=False)
+def workbench_js(request: Request) -> Response:
+    """The Workbench board's code, loaded only when a board is opened.
+
+    A file of its own rather than more of index.html, which is already 20k
+    lines and 527 KB of code that every athlete downloads to read one report.
+    The board is for the few accounts models.user.workbench_access names, and
+    its canvas, tools and inspector have no business on a phone that came to
+    look at a knee angle. The app fetches this on the first board and never
+    again -- cached exactly like /app.css and /app.js, by a hash of these
+    bytes, immutable when the hash matches.
+
+    Not gated by plan: it is code, not data, and every board endpoint behind it
+    checks access on its own. Gating the script would only move the 402 to a
+    place where the app cannot show it.
+    """
+    path = STATIC_DIR / "workbench.js"
+    try:
+        body = path.read_bytes()
+    except OSError:
+        raise HTTPException(404, "no board script") from None
+    version = _static_version("workbench.js")
+    versioned = request.query_params.get("v") == version
+    headers = {
+        "Cache-Control": (
+            "public, max-age=31536000, immutable" if versioned
+            else "no-cache, must-revalidate"
+        ),
+        "Vary": "Accept-Encoding",
+    }
+    if accepts_brotli(request.headers.get("accept-encoding", "")):
+        packed = brotli_encode(body, f"workbench.js:{version}")
         if packed is not None:
             return Response(
                 content=packed,
@@ -3326,6 +3380,13 @@ _LEVEL_402 = (
     "The automatic measurement is unchanged."
 )
 
+# The board is not on sale yet: it opens for the accounts
+# models.user.workbench_access names, and says so rather than offering a plan
+# that does not include it.
+_WORKBENCH_402 = (
+    "The Workbench board is not open on this account yet."
+)
+
 
 def _photo_bike_auto(image_bytes: bytes, pose: dict[str, Any]) -> dict[str, Any] | None:
     """The crank axle found on a photo, or None (never raises)."""
@@ -3642,6 +3703,61 @@ async def job_source(
         raise HTTPException(404, "The clip is no longer stored.")
     media = {".mov": "video/quicktime", ".webm": "video/webm"}.get(clip.suffix.lower(), "video/mp4")
     return FileResponse(clip, media_type=media)
+
+
+@app.get("/jobs/{job_id}/proxy")
+async def job_proxy(
+    job_id: str,
+    mt: str | None = None,
+    user: User | None = Depends(optional_user),
+    db: AsyncSession = Depends(get_session),
+) -> FileResponse:
+    """The clip re-encoded for scrubbing, for the Workbench board.
+
+    The stored clip is 1080p H.264 at whatever GOP x264 chose, and on it a
+    single frame step measured 103 ms median / 179 ms p95 in Chrome
+    (2026-12-19, IMG_4088) -- the board promises an answer inside 100 ms and
+    would miss it on the video alone. The same clip at 720p with a 5-frame GOP
+    steps in 6 ms. See ``clip_store.build_proxy`` for the numbers and why not
+    all-intra.
+
+    Built here, on the first board that asks for it, and never during an
+    analysis: a proxy is 4.6 MB against the stored 2.5 MB, and most clips will
+    never have a board opened on them. It lives in the job directory, so the
+    sweeper deletes it with everything else when the clip expires.
+
+    Same ownership rule as ``/jobs/{id}/source`` -- a session or a media token,
+    since a <video> sends no header -- plus the board's own gate: a proxy
+    exists for the board and nothing else.
+    """
+    from app.core.security import media_token_user
+    from app.services.clip_store import build_proxy
+    from app.services.retention import user_owns_job
+
+    user_id = user.id if user else (media_token_user(mt, job_id) if mt else None)
+    if user_id is None or not await user_owns_job(db, user_id, job_id):
+        raise HTTPException(404, "unknown job_id")
+    # The gate is checked on the OWNER, not the caller: a <video> arrives with
+    # a media token and no session, and without this an account outside the
+    # pilot could still spend 2 s of ffmpeg and 4.6 MB of the volume per clip
+    # just by asking for the URL.
+    owner = user if (user is not None and user.id == user_id) else await db.get(User, user_id)
+    if owner is None or not workbench_access(owner):
+        raise HTTPException(status_code=402, detail=_WORKBENCH_402)
+    existing = job_file(job_id, "proxy")
+    if existing is not None:
+        return FileResponse(existing, media_type="video/mp4")
+    clip = job_file(job_id, "input")
+    if clip is None:
+        raise HTTPException(404, "The clip is no longer stored.")
+    dest = job_dir_for(job_id) / "proxy.mp4"
+    built = await run_in_threadpool(build_proxy, clip, dest)
+    if built is None:
+        # The board falls back to the stored clip rather than showing nothing;
+        # 409 says "no proxy", not "no video", and the client knows the
+        # difference.
+        raise HTTPException(409, "No scrubbing copy could be made for this clip.")
+    return FileResponse(built, media_type="video/mp4")
 
 
 @app.get("/jobs/{job_id}/overlay")

@@ -75,6 +75,34 @@ def crank_access(user: object) -> bool:
         until = until.replace(tzinfo=timezone.utc)
     return datetime.now(timezone.utc) < until
 
+
+def workbench_access(user: object) -> bool:
+    """May this account open the Workbench board?
+
+    Decided by Artur 2026-12-19: the board belongs to Full and up, but it opens
+    as a pilot he runs alone, and access is then given one person at a time on
+    his word. Both of those are env settings rather than code, so letting the
+    next person in is a Railway variable and not a deploy:
+
+    * ``VA_WORKBENCH_TIERS`` -- which plans may open it. Default ``admin``,
+      which is the pilot. ``full,coach,admin`` is the shipped product.
+    * ``VA_WORKBENCH_EMAILS`` -- named accounts, whatever their plan. This is
+      how a fitter on the Coach pilot or one paying athlete gets in without
+      opening the board to everybody on their plan.
+
+    One helper, called from every board endpoint and reported to the client in
+    ``/me``, so when the board gets a price of its own there is one place to
+    change. Duck-typed, like the gates above: tests pass plain namespaces.
+    """
+    from app.core.config import settings
+
+    tier = getattr(user, "tier", None)
+    if tier in settings.workbench_tiers:
+        return True
+    email = (getattr(user, "email", None) or "").strip().lower()
+    return bool(email) and email in settings.workbench_emails
+
+
 # Analysis quota per tier: (max analyses, window). "month" = current calendar
 # month (UTC); "day" = rolling 24h. Admin is deliberately a DAILY cap (per
 # Artur's request) rather than unlimited -- it bounds how much CPU our own

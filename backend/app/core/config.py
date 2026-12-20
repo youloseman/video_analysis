@@ -51,6 +51,13 @@ class Settings:
     # long 30 fps run clip has been compared.
     clip_trim_sports: tuple[str, ...] = ("bike",)
 
+    # Who may open the Workbench board (models/user.workbench_access). The
+    # board is Full-and-up by decision, but it opens as Artur's own pilot, so
+    # the default is admin alone and widening it is a Railway variable:
+    # VA_WORKBENCH_TIERS="full,coach,admin", VA_WORKBENCH_EMAILS="a@b.c,d@e.f".
+    workbench_tiers: tuple[str, ...] = ("admin",)
+    workbench_emails: tuple[str, ...] = ()
+
     # Where the API stores uploaded clips + generated overlays (M3).
     uploads_dir: Path = BACKEND_DIR / "uploads"
 
@@ -496,6 +503,18 @@ def _load_settings() -> Settings:
                 s for s in (x.strip().lower() for x in os.environ["VA_CLIP_TRIM_SPORTS"].split(","))
                 if s in ("bike", "run")
             )
+        ),
+        workbench_tiers=(
+            Settings.workbench_tiers if os.environ.get("VA_WORKBENCH_TIERS") is None else tuple(
+                s for s in (x.strip().lower() for x in os.environ["VA_WORKBENCH_TIERS"].split(","))
+                if s in ("starter", "enthusiast", "full", "coach", "admin")
+            )
+        ),
+        workbench_emails=tuple(
+            e for e in (
+                x.strip().lower()
+                for x in (os.environ.get("VA_WORKBENCH_EMAILS") or "").split(",")
+            ) if e
         ),
     )
 

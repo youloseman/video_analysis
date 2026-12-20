@@ -84,3 +84,105 @@ def compress_clip(path: str | Path) -> Path | None:
         except OSError:
             pass
         return None
+
+
+# ---------------------------------------------------------------------------
+# The board's scrubbing proxy
+# ---------------------------------------------------------------------------
+# Measured in Chrome on 2026-12-19, IMG_4088 (4K 60 fps, 9.5 s), each seek timed
+# from setting currentTime to requestVideoFrameCallback firing, with the frame
+# rVFC hands back checked against the frame asked for:
+#
+#   stored clip, 1080p, default GOP   step median 103 ms, p95 179 ms
+#   proxy 720p, GOP 5, CRF 26         step median   6 ms, p95   6 ms
+#   proxy 720p, all-intra (-g 1)      step median   6 ms, p95   6 ms, 8.9 MB
+#
+# So the stored clip misses the board's 100 ms bar on its own, all-intra buys
+# nothing over GOP 5 and costs twice the disk, and GOP 5 at 720p is the answer:
+# 4.6 MB against the stored 2.5 MB, built in 2.1 s. CRF 30 at the same size
+# still lands at 12 ms if the volume ever needs the room back.
+#
+# Built lazily, when a board is first opened on a clip -- the volume is 4.8 GB
+# and was 65 % full in October, so every analysis does NOT get one. Deleted
+# with the rest of the job directory by the sweeper.
+PROXY_LONG_EDGE = 1280
+PROXY_CRF = 26
+PROXY_GOP = 5
+PROXY_TIMEOUT_S = 600
+# Two frames at 60 fps, with a floor. Re-encoding moves the last frame's
+# presentation time by a fraction of a frame (9.5017 -> 9.4928 s on
+# IMG_4088); losing frames moves it by whole frames.
+PROXY_DURATION_TOLERANCE_S = 0.1
+
+_PROXY_VF = (
+    f"scale='min({PROXY_LONG_EDGE},iw)':'min({PROXY_LONG_EDGE},ih)'"
+    ":force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2"
+)
+
+
+def _duration_s(path: Path) -> float | None:
+    """Stream duration in seconds per ffprobe, or None if it cannot say."""
+    if shutil.which("ffprobe") is None:
+        return None
+    try:
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
+            check=True, capture_output=True, timeout=60, text=True,
+        ).stdout.strip()
+        return float(out) if out else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def build_proxy(src: str | Path, dest: str | Path) -> Path | None:
+    """Write a short-GOP 720p copy of ``src`` to ``dest``; the path, or None.
+
+    Frame for frame (``-fps_mode passthrough``) and with the rotation flag
+    carried rather than baked in (``-noautorotate``), exactly like
+    :func:`compress_clip`: the stored landmarks are normalized against the
+    decoded frame, and a proxy that rotated or dropped a frame would put the
+    skeleton somewhere the athlete is not. Never raises -- a board without a
+    proxy falls back to the stored clip, slower but correct.
+    """
+    src, dest = Path(src), Path(dest)
+    tmp = dest.with_name(f"{dest.stem}.building.mp4")
+    try:
+        if not src.is_file() or shutil.which("ffmpeg") is None:
+            return None
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            ["ffmpeg", "-y", "-loglevel", "error", "-noautorotate", "-i", str(src),
+             "-map", "0:v:0", "-vf", _PROXY_VF, "-fps_mode", "passthrough", "-an",
+             "-c:v", "libx264", "-preset", "veryfast", "-g", str(PROXY_GOP),
+             "-crf", str(PROXY_CRF), "-movflags", "+faststart", str(tmp)],
+            check=True, capture_output=True, timeout=PROXY_TIMEOUT_S,
+        )
+        # Frame for frame is what lets a stored frame index name the same
+        # instant in the proxy, and ``-fps_mode passthrough`` is what delivers
+        # it. Checking it by comparing FRAME COUNTS does not work, and finding
+        # that out cost an afternoon: on a variable-rate iPhone clip the
+        # container's nominal count overstates what actually decodes
+        # (IMG_4088: 594 claimed, 570 decoded), so an equality check refuses a
+        # perfectly good proxy -- and refuses it on exactly the 4K clips that
+        # need one most. Durations are the honest cheap check: a proxy that
+        # lost frames is shorter. (``compress_clip`` above still counts frames
+        # and still keeps the original on those clips; that is prod behaviour
+        # and a separate decision.)
+        d_in, d_out = _duration_s(src), _duration_s(tmp)
+        if d_in and d_out and abs(d_in - d_out) > PROXY_DURATION_TOLERANCE_S:
+            logger.warning("CLIP_PROXY_SHORT", src=str(src),
+                           duration_in=d_in, duration_out=d_out)
+            tmp.unlink(missing_ok=True)
+            return None
+        os.replace(tmp, dest)
+        logger.info("CLIP_PROXY_BUILT", path=str(dest), seconds=d_out,
+                    mb=round(dest.stat().st_size / 2**20, 2))
+        return dest
+    except Exception as e:  # noqa: BLE001 -- the board degrades, it does not fail
+        logger.warning("CLIP_PROXY_FAILED", src=str(src), err=str(e))
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
+        return None

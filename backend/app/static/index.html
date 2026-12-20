@@ -74,6 +74,7 @@
 <!-- The page's own stylesheet. Its URL carries a hash of the file, so a
      browser keeps the cached copy across every deploy that does not change
      the CSS -- unlike the document itself, which is stamped per build. -->
+<meta name="flapp-workbench" content="__WB_V__">
 <link rel="stylesheet" href="/app.css">
 </head>
 <body data-state="upload">
@@ -1758,6 +1759,7 @@
       <button class="btn btn-ghost btn-sm" id="hBack" type="button">
         <svg class="ic arr-l" aria-hidden="true"><use href="#i-arr-l"/></svg> Back to history
       </button>
+      <span id="hdBoardBtnHost"></span>
     </div>
     <!-- What it is and when, the line under it, Share and PDF beside it on a
          wide screen (as the fresh report). -->
@@ -2302,6 +2304,65 @@
     <div id="swHost"></div>
   </section>
 
+  <!-- Workbench: the fitter's board (docs/WORKBENCH_PLAN_RU.md). Its code is
+       NOT in this document -- /workbench.js is fetched the first time a board
+       is opened, because none of it belongs on the phone of an athlete who
+       came to read one report. -->
+  <section id="workbench" class="hidden" aria-labelledby="wbTitle">
+    <div class="wb-top">
+      <button class="btn btn-ghost btn-sm" id="wbClose" type="button">
+        <svg class="ic arr-l" aria-hidden="true"><use href="#i-arr-l"/></svg> Back
+      </button>
+      <h2 id="wbTitle" class="wb-name">Board</h2>
+      <div class="wb-top-tools">
+        <label class="wb-pick"><span>Layer</span>
+          <select id="wbLayer">
+            <option value="clip" selected>Clip</option>
+            <option value="overlay" id="wbLayerOverlay">Annotated</option>
+          </select>
+        </label>
+        <label class="wb-check"><input type="checkbox" id="wbSkel" checked> Skeleton</label>
+        <button class="btn btn-ghost btn-sm" id="wbFitBtn" type="button">Fit</button>
+        <span class="wb-zoom" id="wbZoom">100%</span>
+      </div>
+    </div>
+    <p class="wb-status" id="wbStatus"></p>
+    <div class="wb-body">
+      <div class="wb-main">
+        <div class="wb-stage" id="wbStage">
+          <video id="wbVideo" class="wb-video ph-no-capture" playsinline muted preload="auto"></video>
+          <video id="wbOverlayVideo" class="wb-video hidden ph-no-capture" playsinline muted preload="auto"></video>
+          <canvas class="wb-canvas ph-no-capture" id="wbCanvas"></canvas>
+        </div>
+        <div class="wb-time">
+          <button class="btn btn-ghost btn-sm hidden" id="wbPrevEv" type="button" title="Previous bottom or top of the stroke">◀◀</button>
+          <button class="btn btn-ghost btn-sm" id="wbPrev" type="button" aria-label="Previous frame">◀</button>
+          <button class="btn btn-ghost btn-sm" id="wbPlay" type="button">Play</button>
+          <button class="btn btn-ghost btn-sm" id="wbNext" type="button" aria-label="Next frame">▶</button>
+          <button class="btn btn-ghost btn-sm hidden" id="wbNextEv" type="button" title="Next bottom or top of the stroke">▶▶</button>
+          <input type="range" id="wbScrub" min="0" max="0" value="0" step="1" aria-label="Frame">
+          <label class="wb-pick"><span>Speed</span>
+            <select id="wbSpeed">
+              <option value="0.25">0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+            </select>
+          </label>
+          <span class="wb-frame" id="wbFrame"></span>
+        </div>
+        <div class="wb-curvewrap">
+          <span class="wb-curvelabel" id="wbCurveLabel"></span>
+          <canvas class="wb-curve" id="wbCurve"></canvas>
+        </div>
+      </div>
+      <aside class="wb-inspector">
+        <h3 class="wb-insp-head">Measurements</h3>
+        <div id="wbMetrics"></div>
+        <p class="wb-hint">Wheel zooms, drag pans, ← → step a frame, 0 fits the clip. Every number here was measured by the analysis.</p>
+      </aside>
+    </div>
+  </section>
+
   <section id="reviewReport" class="hidden" aria-labelledby="rrTitle">
     <div class="backhome-row"><button class="btn btn-ghost btn-sm backhome" type="button"><svg class="ic arr-l" aria-hidden="true"><use href="#i-arr-l"/></svg> Home</button></div>
     <div id="rrHost"></div>
@@ -2492,19 +2553,21 @@ const TITLES={upload:'Flapp · Running and Cycling Form Analysis', progress:'Ana
   whatsnew:'What’s new · Flapp', feedbackadmin:'Result feedback · Flapp',
   expertadmin:'Expert Review queue · Flapp', reviewreport:'Your Expert Review · Flapp',
   account:'Account · Flapp', more:'More · Flapp', coachprofile:'Coach profile · Flapp', profiles:'Profiles · Flapp', ask:'Ask Flapp · Flapp', athletes:'Athletes · Flapp', athletedetail:'Athlete · Flapp', batch:'Batch · Flapp',
-  swim:'Swim review · Flapp', swimdetail:'Your swim clip · Flapp'};
+  swim:'Swim review · Flapp', swimdetail:'Your swim clip · Flapp',
+  workbench:'Board · Flapp'};
 const SECTIONS={upload:'uploader', progress:'progress', results:'results', photoresults:'photoResults', error:'error',
   dashboard:'dashboard',
   history:'history', historydetail:'historyDetail', trends:'trends', compare:'compare', pricing:'pricing',
   whatsnew:'whatsnew', feedbackadmin:'feedbackAdmin',
   expertadmin:'expertAdmin', reviewreport:'reviewReport',
-  account:'account', more:'more', coachprofile:'coachProfile', profiles:'profiles', ask:'ask', athletes:'athletes', athletedetail:'athleteDetail', batch:'batch', swim:'swim', swimdetail:'swim'};
+  account:'account', more:'more', coachprofile:'coachProfile', profiles:'profiles', ask:'ask', athletes:'athletes', athletedetail:'athleteDetail', batch:'batch', swim:'swim', swimdetail:'swim',
+  workbench:'workbench'};
 // Which sidebar link is "current" for a given app state. ('trends' is the
 // Progress/charts view; 'progress' is the transient "analyzing…" screen, which
 // belongs to the Analyze flow so it keeps Analyze highlighted.)
 // ('historydetail' is a saved analysis opened *from* History, so History stays lit.)
-const NAV_FOR_STATE = { dashboard:'#navHome', history:'#navHistory', historydetail:'#navHistory', swimdetail:'#navHistory', trends:'#navProgress', compare:'#navCompare', pricing:'#navPricing', whatsnew:'#navNew', feedbackadmin:'#navFeedback', expertadmin:'#navExpert', account:'#navAccount', coachprofile:'#navAccount', profiles:'#navProfiles', ask:'#navAsk', athletes:'#navAthletes', athletedetail:'#navAthletes', batch:'#navBatch' };
-const BOTNAV_FOR_STATE = { dashboard:'#botHome', history:'#botHistory', historydetail:'#botHistory', swimdetail:'#botHistory', trends:'#botProgress', compare:'#botProgress', account:'#botMore', more:'#botMore', coachprofile:'#botMore', profiles:'#botMore', ask:'#botMore', athletes:'#botMore', athletedetail:'#botMore', batch:'#botHome', pricing:'#botMore', whatsnew:'#botMore' };
+const NAV_FOR_STATE = { dashboard:'#navHome', history:'#navHistory', historydetail:'#navHistory', workbench:'#navHistory', swimdetail:'#navHistory', trends:'#navProgress', compare:'#navCompare', pricing:'#navPricing', whatsnew:'#navNew', feedbackadmin:'#navFeedback', expertadmin:'#navExpert', account:'#navAccount', coachprofile:'#navAccount', profiles:'#navProfiles', ask:'#navAsk', athletes:'#navAthletes', athletedetail:'#navAthletes', batch:'#navBatch' };
+const BOTNAV_FOR_STATE = { dashboard:'#botHome', history:'#botHistory', historydetail:'#botHistory', workbench:'#botHistory', swimdetail:'#botHistory', trends:'#botProgress', compare:'#botProgress', account:'#botMore', more:'#botMore', coachprofile:'#botMore', profiles:'#botMore', ask:'#botMore', athletes:'#botMore', athletedetail:'#botMore', batch:'#botHome', pricing:'#botMore', whatsnew:'#botMore' };
 function syncActiveNav(name){
   // A coach on their own page: My technique is lit, not the Squad.
   const active = (name==='dashboard'&&hasCoachPlan()&&state.squadMe) ? '#navMine' : (NAV_FOR_STATE[name] || '#navAnalyze');        // default: Analyze
@@ -6344,6 +6407,82 @@ function openHistoryCrank(){
   const e=state.histOpen, c=e&&hobHist[e.id]; if(!c||!c.src) return;
   const api=window.FLAPP_API_BASE||'';
   vedOpen('bike',{res:c.res, jobId:e.jobId, src:api+c.src, where:'history', host:'#hdHobEditorHost', histId:e.id});
+}
+
+/* ============================================================
+   Workbench — the board (docs/WORKBENCH_PLAN_RU.md)
+
+   The board's own code is NOT in this document: /workbench.js is fetched the
+   first time one is opened. The app is already 527 KB of script that every
+   athlete downloads to read one report, and a canvas with tools, an inspector
+   and a transform has no business on their phone.
+
+   What stays here is the door: who may open it, what it is handed, and where
+   Back goes. Everything the board needs from the app travels in one object
+   (window.FLAPP_WB) built at open time — built then, not at parse time,
+   because the helpers it borrows are declared further down this file.
+   ============================================================ */
+let wbScript=null;
+
+/* A board needs a video analysis with per-frame points and a stored clip. The
+   plan gate is the server's (models/user.workbench_access, reported as
+   auth.workbench); a linked athlete's entry is read through the coach link and
+   is not the coach's to take apart. */
+function wbCanOpen(e){
+  return !!auth && !!auth.workbench && !!e && e.kind==='video' && !!e.jobId
+    && e.access==='full' && !e.linkedAthleteId && !e.bilateral;
+}
+
+function wbEntryTitle(e){
+  const who=athleteName(e.athleteId);
+  return [who?who:'', (e.sport==='run'?'Run':'Ride'), e.label||'', shortDate(e.filmedAt||e.at)]
+    .filter(Boolean).join(' · ');
+}
+
+/* What the board is allowed to use from the app. One object, so the borrowed
+   surface is visible in one place and the board cannot reach into the app for
+   anything else. */
+function wbHostApi(){
+  return {
+    $, OV, ST:fpTokens(), BONES:LMED_BONES, NAMES:LMED_NAMES,
+    api:()=>window.FLAPP_API_BASE||'',
+    meUrl:(e,suffix)=>(window.FLAPP_API_BASE||'')+meUrl(e,suffix),
+    authHeaders, track, toast,
+    entryTitle:wbEntryTitle,
+    show:()=>setState('workbench'),
+    // Back goes where the board was opened from, which is always a saved
+    // report; the list is the fallback for a reload straight onto a board.
+    back:()=>{ const e=state.histOpen; if(e&&findEntry(e.id)) openHistory(e.id); else openHistoryView(); },
+  };
+}
+
+async function openWorkbench(e){
+  if(!wbCanOpen(e)) return;
+  window.FLAPP_WB=wbHostApi();
+  if(!wbScript){
+    const v=(document.querySelector('meta[name="flapp-workbench"]')||{}).content||'';
+    wbScript=new Promise((res,rej)=>{
+      const sc=document.createElement('script');
+      sc.src=(window.FLAPP_API_BASE||'')+'/workbench.js'+(v&&v!=='__WB_V__'?'?v='+encodeURIComponent(v):'');
+      sc.onload=res; sc.onerror=()=>{ wbScript=null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  try{ await wbScript; }
+  catch(err){ toast('The board could not be loaded.'); return; }
+  if(!window.FlappWorkbench){ toast('The board could not be loaded.'); return; }
+  window.FlappWorkbench.open({entry:e});
+}
+
+/* The way in, beside Back on a saved report. Nothing is shown at all to an
+   account the board is not open for — not a locked button, not an upsell: it
+   is not on sale (models/user.workbench_access). */
+function renderWorkbenchEntry(e){
+  const host=$('#hdBoardBtnHost'); if(!host) return;
+  if(!wbCanOpen(e)){ host.innerHTML=''; return; }
+  host.innerHTML='<button class="btn btn-ghost btn-sm" id="hdBoardBtn" type="button">'
+    +'<svg class="ic" aria-hidden="true"><use href="#i-target"/></svg> Open the board</button>';
+  $('#hdBoardBtn').onclick=()=>{ track('workbench_open_clicked',{sport:e.sport||null}); openWorkbench(e); };
 }
 
 /* ============================================================
@@ -14663,7 +14802,7 @@ async function submitAuth(e){
     // the email field. Anything else (a 422 on the body, a 5xx) above the button.
     if(!r.ok){ authSay(authErr(j), mode==='login'&&r.status===401?'#authPass':mode==='register'&&r.status===409?'#authEmail':mode==='reset'&&r.status===422?'#authPass':null); return; }
     try{ localStorage.setItem(TKEY,j.token); }catch(_e){}
-    auth={email:j.email,tier:j.tier,is_pro:j.is_pro,expert_credits:j.expert_credits||0,unlock_credits:j.unlock_credits||0,crank_access:!!j.crank_access,run_photo:!!j.run_photo,
+    auth={email:j.email,tier:j.tier,is_pro:j.is_pro,expert_credits:j.expert_credits||0,unlock_credits:j.unlock_credits||0,crank_access:!!j.crank_access,run_photo:!!j.run_photo,workbench:!!j.workbench,
       report_chat:j.report_chat||'', analytics_id:j.analytics_id||null, marketing_opt_in:mode==='register'?marketing:undefined};
     // Name the person first, then record the act — so the sign-up itself is
     // attributed to the account rather than to the anonymous visitor who
@@ -14939,6 +15078,10 @@ function init(){
     // for the history (checkAuth loads it); a report not held falls back to
     // the list rather than to a blank screen.
     else if(location.hash.startsWith('#history=')){ const id=decodeURIComponent(location.hash.slice(9)); clean(); authReady.then(()=>{ if(!auth) openAuth('login'); else if(findEntry(id)) openHistory(id); else openHistoryView(); }); }
+    // A board, by link. Same wait and same fallbacks as a report: the board is
+    // opened ON a saved analysis, so the report is what a refused board lands
+    // on, and the list is what a missing entry lands on.
+    else if(location.hash.startsWith('#workbench=')){ const id=decodeURIComponent(location.hash.slice(11)); clean(); authReady.then(()=>{ if(!auth) openAuth('login'); else { const e=findEntry(id); if(!e) openHistoryView(); else if(wbCanOpen(e)){ state.histOpen=e; openWorkbench(e); } else openHistory(id); } }); }
     else if(location.hash==='#home'){ clean(); }   // dashboard auto-opens in checkAuth when signed in
     else if(location.hash==='#login'){ clean(); openAuth('login'); }
     // The password-reset email lands here. The token rides in the fragment
@@ -15988,6 +16131,7 @@ function renderHistoryDetail(e){
   renderHistoryPlan(e);
   renderHistoryAngles(e);
   renderHistoryHob(e);
+  renderWorkbenchEntry(e);
   renderHistoryKinogram(e);
   renderHistoryExport(e);
   renderChat('hdChatBlock', e);

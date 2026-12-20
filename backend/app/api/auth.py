@@ -28,7 +28,7 @@ from app.core.security import (
     verify_password,
     verify_reset_token,
 )
-from app.models.user import User, crank_access, run_photo_access
+from app.models.user import User, crank_access, run_photo_access, workbench_access
 from app.services.report_chat import chat_state as report_chat_state
 from app.services import analytics, lifecycle, newsletter, notify, unlock_credit
 from app.services.preview_release import preview_state
@@ -135,6 +135,10 @@ class TokenOut(BaseModel):
     crank_access: bool = False
     # Whether the app offers "Run · photo" (models.user.run_photo_access).
     run_photo: bool = False
+    # Whether the Workbench board opens for this account
+    # (models.user.workbench_access). False for everybody until the pilot
+    # widens, and the app shows no entry point at all when it is false.
+    workbench: bool = False
     # Ask about this report: "open", "full" / "plans" (which plan has it), or
     # "" while it is not launched (services/report_chat.chat_state).
     report_chat: str = ""
@@ -197,6 +201,7 @@ class UserOut(BaseModel):
     unlock_credits: int = 0
     crank_access: bool = False
     run_photo: bool = False
+    workbench: bool = False
     analytics_id: str = ""
     height_cm: int | None = None
     marketing_opt_in: bool = False
@@ -291,6 +296,7 @@ async def register(
         unlock_credits=user.unlock_credits or 0,
         crank_access=crank_access(user),
         run_photo=run_photo_access(user),
+        workbench=workbench_access(user),
         report_chat=report_chat_state(user),
         analytics_id=analytics.person_id(user),
     )
@@ -325,6 +331,7 @@ async def login(
         unlock_credits=user.unlock_credits or 0,
         crank_access=crank_access(user),
         run_photo=run_photo_access(user),
+        workbench=workbench_access(user),
         report_chat=report_chat_state(user),
         analytics_id=analytics.person_id(user),
     )
@@ -434,6 +441,7 @@ async def reset_password(body: ResetBody, db: AsyncSession = Depends(get_session
         unlock_credits=user.unlock_credits or 0,
         crank_access=crank_access(user),
         run_photo=run_photo_access(user),
+        workbench=workbench_access(user),
         report_chat=report_chat_state(user),
         analytics_id=analytics.person_id(user),
     )
@@ -459,6 +467,7 @@ def _user_out(user: User) -> UserOut:
         unlock_credits=user.unlock_credits or 0,
         crank_access=crank_access(user),
         run_photo=run_photo_access(user),
+        workbench=workbench_access(user),
         report_chat=report_chat_state(user),
         analytics_id=analytics.person_id(user),
         height_cm=user.height_cm,

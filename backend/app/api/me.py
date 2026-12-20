@@ -48,7 +48,14 @@ from app.models.profile import (
     PROFILE_POSITIONS,
     Profile,
 )
-from app.models.user import User, has_coach, has_full, history_cap, profile_limit
+from app.models.user import (
+    User,
+    has_coach,
+    has_full,
+    history_cap,
+    profile_limit,
+    workbench_access,
+)
 from app.services import bike_catalog, cda_math
 from app.services.keyframe_store import split_keyframe, stored_keyframe
 from app.services.result_gating import (
@@ -607,6 +614,13 @@ async def get_overlays(
     # The clip itself rides along: the crank editor on a saved report draws
     # on it (/jobs/<id>/source), the file in the browser being long gone.
     source = f"/jobs/{row.job_id}/source?mt={token}" if job_file(row.job_id, "input") else None
+    # And the board's scrubbing copy on the same token. The URL is handed over
+    # whenever the clip exists, built or not: GET /jobs/<id>/proxy makes it on
+    # first use, and the board falls back to ``source`` if it cannot.
+    proxy = (
+        f"/jobs/{row.job_id}/proxy?mt={token}"
+        if source and workbench_access(owner) else None
+    )
     base = f"/jobs/{row.job_id}/overlay"
     out: dict[str, str] = {}
     for side in ("left", "right"):
@@ -614,7 +628,7 @@ async def get_overlays(
             out[side] = f"{base}?side={side}&mt={token}"
     if not out and job_file(row.job_id, "overlay"):
         out["single"] = f"{base}?mt={token}"
-    return {"overlays": out, "source": source}
+    return {"overlays": out, "source": source, "proxy": proxy}
 
 
 @router.get("/analyses/{client_id}/kinogram")

@@ -43,11 +43,19 @@ MUST_BE_MASKED = [
     "vEdLoupe",
     "pEdCanvas",      # joint editor: photo
     "pEdLoupe",
+    "wbVideo",        # the board: the clip itself
+    "wbOverlayVideo", # the board: the annotated render of it
+    "wbCanvas",       # the board: the skeleton drawn over the clip
 ]
 
 # Published sample reports. Artur's own footage, already public on /examples --
 # masking them would blank out the one page where seeing the product matters.
-DELIBERATELY_NOT_MASKED = ["exClip", "exKeyframe"]
+DELIBERATELY_NOT_MASKED = [
+    "exClip", "exKeyframe",
+    # The board's angle curve: a line graph of numbers, no picture of anybody.
+    # Masking it would blank the one part of a board replay worth watching.
+    "wbCurve",
+]
 
 
 def _opening_tag(html: str, el_id: str) -> str | None:
