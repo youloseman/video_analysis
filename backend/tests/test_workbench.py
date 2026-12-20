@@ -166,7 +166,10 @@ def test_the_board_script_is_served_and_cached_by_its_hash(client):
     r2 = client.get(f"/workbench.js?v={version}")
     assert r2.status_code == 200
     assert "immutable" in r2.headers["cache-control"]
-    assert r2.headers["vary"] == "Accept-Encoding"
+    # A substring, not equality: CORS adds "Origin" to Vary wherever an
+    # origin list is configured, and the point here is that a shared cache
+    # keys on the encoding.
+    assert "accept-encoding" in r2.headers.get("vary", "").lower()
 
 
 def test_the_shell_stamps_the_board_version(client):
