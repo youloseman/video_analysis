@@ -133,6 +133,7 @@ html:not(.m) .gx-fig>svg{display:none}
 .gf-was s{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:28px;color:var(--w2);text-decoration-thickness:3px;text-decoration-color:var(--l-coral)}
 .gf-was small{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;color:var(--w2)}
 .gf-save{font-family:var(--f-mono);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--l-good);border:1.5px solid var(--l-good);border-radius:999px;padding:6px 12px}
+.gf-what{color:var(--w2);max-width:34ch;margin-top:14px;font-size:clamp(16px,1.3vw,19px);line-height:1.45;text-wrap:pretty}
 .gf-terms{margin-top:12px;font-family:var(--f-mono);font-size:12px;letter-spacing:.05em;color:var(--w2)}
 .gf-by{display:flex;align-items:center;gap:9px;margin-top:10px;font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.05em;color:var(--l-warn)}
 .gf-by::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px rgba(242,193,78,.18)}
@@ -234,7 +235,7 @@ html:not(.m) .gx-fig>svg{display:none}
 .gf-done-h{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:28px;margin-bottom:6px}
 .gf-done a{color:var(--l-sky)}
 /* paid: the thank-you takes the place of the offer */
-.gx-txt:has(.gf-done:not([hidden])) :is(.gf-price,.gf-terms,.gf-by,.gf-ctas){display:none}
+.gx-txt:has(.gf-done:not([hidden])) :is(.gf-what,.gf-price,.gf-terms,.gf-by,.gf-ctas){display:none}
 .gx-txt:has(.gf-done:not([hidden])) .h{font-size:clamp(34px,min(4vw,7svh),60px)}
 /* three steps */
 .gf-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;counter-reset:s}
@@ -346,6 +347,7 @@ html:not(.m) .gx-fig>svg{display:none}
       </div>
       <p class="kick"><span class="x-on">Christmas gift</span><span class="x-off">Season Pass</span></p>
       <h1 class="h"><span class="x-on">Give a season of <span class="accent">Flapp</span></span><span class="x-off">A season of <span class="accent">Flapp</span></span></h1>
+      <p class="gf-what">Film your ride or run side-on, see what to change first and by how much</p>
       <div class="gf-price">
         <span class="gf-now">$39</span>
         <span class="gf-was"><s>$52</s><small>4 months at $13</small></span>
