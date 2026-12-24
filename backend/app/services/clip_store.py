@@ -37,14 +37,25 @@ _VF = (f"scale='min({LONG_EDGE},iw)':'min({LONG_EDGE},ih)':force_original_aspect
        "scale=trunc(iw/2)*2:trunc(ih/2)*2")
 
 
-def _frame_count(path: Path) -> int:
-    import cv2
+# Two frames at 60 fps, with a floor. Re-encoding moves the last frame's
+# presentation time by a fraction of a frame (9.5017 -> 9.4928 s on IMG_4088);
+# losing frames moves it by whole frames.
+DURATION_TOLERANCE_S = 0.1
 
-    cap = cv2.VideoCapture(str(path))
+
+def _duration_s(path: Path) -> float | None:
+    """Stream duration in seconds per ffprobe, or None if it cannot say."""
+    if shutil.which("ffprobe") is None:
+        return None
     try:
-        return int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
-    finally:
-        cap.release()
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
+            check=True, capture_output=True, timeout=60, text=True,
+        ).stdout.strip()
+        return float(out) if out else None
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def compress_clip(path: str | Path) -> Path | None:
@@ -64,10 +75,25 @@ def compress_clip(path: str | Path) -> Path | None:
             check=True, capture_output=True, timeout=ENCODE_TIMEOUT_S,
         )
         after = tmp.stat().st_size
-        frames_in, frames_out = _frame_count(p), _frame_count(tmp)
-        if frames_in <= 0 or frames_in != frames_out or after >= before:
-            logger.warning("CLIP_COMPRESS_KEPT_ORIGINAL", path=str(p), frames_in=frames_in,
-                           frames_out=frames_out, before=before, after=after)
+        # Frame for frame is what lets a stored frame index name the same
+        # instant in the clip the report and the board play, and ``-fps_mode
+        # passthrough`` is what delivers it. Checking it by comparing FRAME
+        # COUNTS does not work, and finding that out cost an afternoon: on a
+        # variable-rate iPhone clip the container's nominal count overstates
+        # what actually decodes (IMG_4088: 594 claimed, 570 decoded), so an
+        # equality check kept the original -- on exactly the 4K clips that cost
+        # the volume most, and 58.8 MB sat there where 2.4 MB would do.
+        # Durations are the honest cheap check: a copy that lost frames is
+        # shorter.
+        # A duration it cannot read keeps the original too. This call REPLACES
+        # the stored clip, unlike the proxy below, which only degrades a board,
+        # so "cannot check" must not read as "ship it". (Debian's ffmpeg package
+        # carries ffprobe, so in the image this is the never case.)
+        d_in, d_out = _duration_s(p), _duration_s(tmp)
+        kept = not d_in or not d_out or abs(d_in - d_out) > DURATION_TOLERANCE_S
+        if kept or after >= before:
+            logger.warning("CLIP_COMPRESS_KEPT_ORIGINAL", path=str(p), duration_in=d_in,
+                           duration_out=d_out, before=before, after=after)
             tmp.unlink(missing_ok=True)
             return None
         final = p.with_suffix(".mp4")
@@ -75,7 +101,7 @@ def compress_clip(path: str | Path) -> Path | None:
         if final != p:
             p.unlink(missing_ok=True)
         logger.info("CLIP_COMPRESSED", path=str(final), mb_before=round(before / 2**20, 1),
-                    mb_after=round(after / 2**20, 1), frames=frames_out)
+                    mb_after=round(after / 2**20, 1), seconds=d_out)
         return final
     except Exception as e:  # noqa: BLE001 -- a stored clip must never break a finished job
         logger.warning("CLIP_COMPRESS_FAILED", path=str(p), err=str(e))
@@ -109,30 +135,11 @@ PROXY_LONG_EDGE = 1280
 PROXY_CRF = 26
 PROXY_GOP = 5
 PROXY_TIMEOUT_S = 600
-# Two frames at 60 fps, with a floor. Re-encoding moves the last frame's
-# presentation time by a fraction of a frame (9.5017 -> 9.4928 s on
-# IMG_4088); losing frames moves it by whole frames.
-PROXY_DURATION_TOLERANCE_S = 0.1
 
 _PROXY_VF = (
     f"scale='min({PROXY_LONG_EDGE},iw)':'min({PROXY_LONG_EDGE},ih)'"
     ":force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2"
 )
-
-
-def _duration_s(path: Path) -> float | None:
-    """Stream duration in seconds per ffprobe, or None if it cannot say."""
-    if shutil.which("ffprobe") is None:
-        return None
-    try:
-        out = subprocess.run(
-            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-             "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
-            check=True, capture_output=True, timeout=60, text=True,
-        ).stdout.strip()
-        return float(out) if out else None
-    except Exception:  # noqa: BLE001
-        return None
 
 
 def build_proxy(src: str | Path, dest: str | Path) -> Path | None:
@@ -158,19 +165,11 @@ def build_proxy(src: str | Path, dest: str | Path) -> Path | None:
              "-crf", str(PROXY_CRF), "-movflags", "+faststart", str(tmp)],
             check=True, capture_output=True, timeout=PROXY_TIMEOUT_S,
         )
-        # Frame for frame is what lets a stored frame index name the same
-        # instant in the proxy, and ``-fps_mode passthrough`` is what delivers
-        # it. Checking it by comparing FRAME COUNTS does not work, and finding
-        # that out cost an afternoon: on a variable-rate iPhone clip the
-        # container's nominal count overstates what actually decodes
-        # (IMG_4088: 594 claimed, 570 decoded), so an equality check refuses a
-        # perfectly good proxy -- and refuses it on exactly the 4K clips that
-        # need one most. Durations are the honest cheap check: a proxy that
-        # lost frames is shorter. (``compress_clip`` above still counts frames
-        # and still keeps the original on those clips; that is prod behaviour
-        # and a separate decision.)
+        # The same duration check, for the same reason, as compress_clip above:
+        # a frame-count comparison refuses a perfectly good proxy on the very
+        # 4K clips that need one most.
         d_in, d_out = _duration_s(src), _duration_s(tmp)
-        if d_in and d_out and abs(d_in - d_out) > PROXY_DURATION_TOLERANCE_S:
+        if d_in and d_out and abs(d_in - d_out) > DURATION_TOLERANCE_S:
             logger.warning("CLIP_PROXY_SHORT", src=str(src),
                            duration_in=d_in, duration_out=d_out)
             tmp.unlink(missing_ok=True)
