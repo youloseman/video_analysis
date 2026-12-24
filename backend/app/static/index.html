@@ -5250,6 +5250,12 @@ function tile(lbl,val,unit,ref,cls,isText=false,range=null){
     m.zone=grZone(range.value,range.lo,range.hi,range.metric);
     m.delta=range.value<range.lo ? range.value-range.lo : (range.value>range.hi ? range.value-range.hi : 0);
     if(!cls) m.cls=m.zone==='optimal'?'good':m.zone==='warning'?'warn':'bad';
+    /* A degree rounded INTO its band while the row reads Borderline is three
+       numbers that contradict each other: "25deg, band 20-25, Borderline"
+       (Artur's own report, 2026-12-24). The reading that put it outside keeps
+       its decimal; everything in range stays whole. */
+    const u=range.unit!=null?range.unit:unit, r=Math.round(range.value);
+    if(!isText && u==='°' && m.zone!=='optimal' && r>=range.lo && r<=range.hi) m.val=num(range.value,1);
   }
   return m;
 }

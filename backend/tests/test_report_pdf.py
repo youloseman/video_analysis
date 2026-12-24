@@ -404,7 +404,12 @@ def test_every_ceiling_the_score_ran_into_is_named_on_the_cover():
     assert "which holds the score at 92" in html
     assert "The score stops at 90" in html
     assert "every row is in range" not in html, "the golden note still claims a clean clip"
-    assert "2.8° out" in html and "0.1° out" in html
+    # only the row that still scores 100 carries its gap: the table states the
+    # knee's from the number as printed ("+3"), and 2.8 beside it would be the
+    # same gap twice in two numbers
+    from app.services.report_pdf import _rows_of, _score_notes
+    notes = " ".join(_score_notes(r, r["technique_score"], _rows_of(r, "bike")))
+    assert "Trunk 0.1° out" in notes and "2.8" not in notes
     assert "instrument&#x27;s own spread" in html
 
 
@@ -429,3 +434,21 @@ def test_the_hip_is_in_the_table_when_it_is_closed_and_explained_when_it_is_not(
     html = render_report_html(closed, {})
     assert "Hip at top" in html
     assert "counts in the score only when it is closed" not in html
+
+
+def test_a_borderline_row_prints_the_decimal_that_makes_it_borderline():
+    """Artur's own report, 2026-12-24: "Torso from horizontal 25°, 20-25°,
+    Borderline". By the three numbers on the page that is a row inside its
+    range wearing the wrong word; the reading is 25.1. Degrees stay whole
+    except where rounding would hide the finding."""
+    from app.services.report_pdf import _row_value, _status_cell
+
+    torso = {"value": 25.1, "unit": "°", "band": (20.0, 25.0), "status": "warn"}
+    assert _row_value(torso) == "25.1°"
+    assert "+0.1°" in _status_cell(torso)
+    # a row whose rounding does not hide anything keeps whole degrees, and its
+    # delta still reads off the printed number (147.8 against 138-145 = +3)
+    knee = {"value": 147.8, "unit": "°", "band": (138.0, 145.0), "status": "warn"}
+    assert _row_value(knee) == "148°" and "+3°" in _status_cell(knee)
+    assert _row_value({"value": 69.9, "unit": "°", "band": (60.0, 72.0), "status": "good"}) == "70°"
+    assert _row_value({"value": 15.8, "unit": "%", "band": (0.0, 23.0), "status": "good"}) == "15.8%"

@@ -246,24 +246,27 @@ def borderline_note(near: dict[str, Any], score: Any = None, parts: dict[str, fl
     """Why a clean-looking bike clip stops at 95 or 92
     (technique_scorer.cycling_borderline_components).
 
-    With the rows to hand it also says how far out each one is, and why a row
-    the table calls Borderline can still score 100 in the column above: a gap
-    inside the instrument's own spread (SCORE_ANGLE_TOLERANCE) costs nothing
-    there, and the cap is what it costs instead (Artur, 2026-12-24 -- a torso
-    0.1 deg out scored 100 beside a knee 2.8 deg out scoring 94, with no way
-    to tell why)."""
+    With the rows to hand it also says why a row the table calls Borderline can
+    still score 100 in the column above: a gap inside the instrument's own
+    spread (SCORE_ANGLE_TOLERANCE) costs nothing there, and the cap is what it
+    costs instead (Artur, 2026-12-24 -- a torso 0.1 deg out scored 100 beside a
+    knee 2.8 deg out scoring 94, with no way to tell why). Only those rows get
+    their distance printed: the table states a row's gap from the number AS
+    PRINTED (147.8 reads "+3"), so repeating 2.8 for a row that already has a
+    delta beside it would be the same gap twice in two numbers."""
     keys = list(near.get("because") or [])
     names, clean = [], []
     for k in keys:
         name = _PART_NAMES.get(k, k)
+        names.append(name)
+        if (parts or {}).get(k) != 100:
+            continue
         row = (by_field or {}).get(_COMPONENT_ROW.get(k, k)) or {}
         value, band = row.get("value"), row.get("band")
         if isinstance(value, (int, float)) and band:
             out = value - band[1] if value > band[1] else band[0] - value
-            names.append(f"{name} ({_num(abs(out))}{row.get('unit') or ''} out)")
+            clean.append(f"{name} {_num(abs(out))}{row.get('unit') or ''} out")
         else:
-            names.append(name)
-        if (parts or {}).get(k) == 100:
             clean.append(name)
     which = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
     verb, its = ("is", "its range") if len(names) == 1 else ("are", "their ranges")
@@ -274,8 +277,9 @@ def borderline_note(near: dict[str, Any], score: Any = None, parts: dict[str, fl
                 f"and a 100 is every measure in range.")
     if clean:
         who = clean[0] if len(clean) == 1 else ", ".join(clean[:-1]) + " and " + clean[-1]
-        note += (f" {who} still score{'s' if len(clean) == 1 else ''} 100 above: that gap is inside the "
-                 f"instrument's own spread, so what it costs is this cap, not points.")
+        one = len(clean) == 1
+        note += (f" {who}: inside the instrument's own spread, so {'it' if one else 'they'} "
+                 f"still score{'s' if one else ''} 100 in the table above.")
     return note
 
 
@@ -331,9 +335,31 @@ _MARGIN_FLOOR = {"pelvic_ratio": 0.2, "pelvic_tilt": 0.2}
 
 
 def _row_value(row: dict[str, Any]) -> str:
-    """A number as the report prints it, the same on the tile and on a finding."""
+    """A number as the report prints it, the same on the tile and on a finding.
+
+    Degrees are whole -- except where rounding would hide the finding: a torso
+    at 25.1 against 20-25 printed "25" beside the word "Borderline", which by
+    the numbers on the page is simply wrong (Artur's own report, 2026-12-24).
+    A row that is outside its band keeps the decimal that puts it there."""
+    unit = row.get("unit") or ""
+    if unit != "°":
+        return _num(row["value"]) + unit
+    # _num flattens anything over 20 to whole degrees, which is the rounding
+    # that hid the finding in the first place.
+    v = _shown_value(row)
+    return f"{v:.1f}°" if abs(v - round(v)) >= 0.05 else f"{v:.0f}°"
+
+
+def _shown_value(row: dict[str, Any]) -> float:
+    """The number the page prints for a row, as a float: the value, the delta
+    beside it and the cover's note all have to be the same arithmetic."""
     v, unit = row["value"], row.get("unit") or ""
-    return f"{v:.0f}°" if unit == "°" else _num(v) + unit
+    if unit != "°":
+        return v
+    band = row.get("band")
+    if band and row.get("status") in ("warn", "bad") and band[0] <= round(v) <= band[1]:
+        return round(v, 1)
+    return float(round(v))
 
 
 def _grbar(row: dict[str, Any], chip: bool = True) -> str:
@@ -406,7 +432,7 @@ def _status_cell(row: dict[str, Any]) -> str:
     delta = ""
     if st in ("bad", "warn") and band and isinstance(v, (int, float)):
         # From the number as printed, so 79 against 60-72 reads +7, not +6.5.
-        shown = round(v) if unit == "°" else v
+        shown = _shown_value(row)
         d = shown - band[1] if shown > band[1] else shown - band[0] if shown < band[0] else 0
         if d:
             delta = f"<div class='mt-d'>{'+' if d > 0 else '−'}{_num(abs(d))}{unit}</div>"

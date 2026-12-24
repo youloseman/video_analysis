@@ -132,3 +132,14 @@ def test_another_row_names_itself_without_a_number():
                              borderline=["forearm_tilt"])
     assert steps[-1]["text"].startswith("The forearm tilt reads just outside its range")
     assert steps[-1]["text"].endswith("that is the first thing to change.")
+
+
+def test_the_app_keeps_the_decimal_that_makes_a_row_borderline():
+    """The same three contradicting numbers the PDF printed (Artur's report,
+    2026-12-24): "Trunk angle 25°, band 20-25°, Borderline". tile() keeps the
+    decimal when rounding would put a non-optimal reading back inside its
+    band; a reading in range, and anything not in degrees, stays as it was."""
+    spa = (Path(__file__).resolve().parents[1] / "app" / "static" / "index.html").read_text(encoding="utf-8")
+    fn = spa[spa.index("function tile(lbl,val,unit"):][:1200]
+    assert "m.zone!=='optimal' && r>=range.lo && r<=range.hi) m.val=num(range.value,1)" in fn
+    assert "u==='°'" in fn and "Math.round(range.value)" in fn
