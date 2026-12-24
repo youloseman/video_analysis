@@ -361,3 +361,71 @@ def test_a_photo_report_does_not_say_nothing_is_out_of_range_over_a_red_angle():
     clean = {**photo, "angles_with_context": {"trunk": photo["angles_with_context"]["trunk"]}}
     html = render_report_html(clean, {"athlete": "a@b.c"})
     assert "Nothing in this photo is outside its range" in html
+
+
+def aero_clip(**over: float) -> dict:
+    """Artur's own triathlon clip (2026-12-24), scored by the live scorer: a
+    knee and a torso just outside their bands, everything else in range."""
+    from app.services.video_analysis.biomechanics.kona_field import pro_field
+    from app.services.video_analysis.biomechanics.sport_configs import reference_bands
+    from app.services.video_analysis.biomechanics.technique_scorer import score_cycling
+
+    r = example("bike-road")
+    r = {**r, "cycling_position": "triathlon", "camera_side": "left", "frames_analyzed": 570,
+         "fit_plan": None, "detected_issues": []}
+    s = {**r["sport_specific_metrics"],
+         "knee_at_bdc": 147.8, "left_knee_at_bdc": 147.8, "knee_at_tdc": 69.9, "left_knee_at_tdc": 69.9,
+         "hip_at_tdc": 50.8, "hip_angle_avg": 74.9, "trunk_angle_avg": 25.1, "elbow_angle_avg": 92.1,
+         "shoulder_angle_avg": 86.0, "forearm_tilt_avg": 19.0, "helmet_above_back": 15.8,
+         "ankle_at_bdc": 111.0, "near_side": "left", "camera_side": "left",
+         "pose_detector": "rtmpose", "frames_analyzed": 570}
+    s.pop("head_alignment_avg", None)
+    s.update(over)
+    sc = score_cycling(s, r["angle_statistics"], "triathlon")
+    return {**r, "sport_specific_metrics": s, "technique_score": sc["overall_score"],
+            "letter_grade": sc["letter_grade"], "score_breakdown": sc["component_scores"],
+            "score_coverage": sc["coverage"], "pro_field": pro_field("triathlon"),
+            "reference_bands": reference_bands("bike", "triathlon", camera_side="left", pose_detector="rtmpose")}
+
+
+def test_every_ceiling_the_score_ran_into_is_named_on_the_cover():
+    """Artur, 2026-12-24: six 100s and one 94 printed over a 90.
+
+    Two rows just outside their bands hold the clip at 92 and the golden
+    position takes it to 90, but only the last ceiling was named -- and its
+    sentence claimed "every row is in range" over a knee and a torso the next
+    page calls Borderline. Both ceilings are named now, with how far out each
+    row is and why a row 0.1 deg out still scores 100 in the column.
+    """
+    r = aero_clip()
+    assert r["technique_score"] == 90
+    assert r["score_coverage"]["borderline"]["max"] == 92
+    html = render_report_html(r, {})
+    assert "which holds the score at 92" in html
+    assert "The score stops at 90" in html
+    assert "every row is in range" not in html, "the golden note still claims a clean clip"
+    assert "2.8° out" in html and "0.1° out" in html
+    assert "instrument&#x27;s own spread" in html
+
+
+def test_the_hip_is_in_the_table_when_it_is_closed_and_explained_when_it_is_not():
+    """Artur, 2026-12-24: the cover counted 8 measurements over a 7-row table.
+
+    The eighth is the hip, which is measured against its range but joins the
+    rubric only when it is closed past it (HIP_TDC_WEIGHT). A closed hip was
+    missing from the table altogether -- with its 10% of the weight.
+    """
+    from app.services.report_pdf import breakdown_items
+
+    open_hip = aero_clip()
+    assert "hip_tdc" not in open_hip["score_breakdown"]
+    assert "Hip at top" not in [i["name"] for i in breakdown_items(open_hip)]
+    assert "counts in the score only when it is closed" in render_report_html(open_hip, {})
+
+    closed = aero_clip(hip_at_tdc=40.0)
+    assert closed["score_breakdown"]["hip_tdc"] < 100
+    items = {i["name"]: i["weight"] for i in breakdown_items(closed)}
+    assert items.get("Hip at top") == 0.10
+    html = render_report_html(closed, {})
+    assert "Hip at top" in html
+    assert "counts in the score only when it is closed" not in html

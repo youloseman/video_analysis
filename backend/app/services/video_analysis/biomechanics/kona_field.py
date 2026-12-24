@@ -97,7 +97,7 @@ def pro_field(cycling_position: str | None) -> dict[str, Any] | None:
 KONA_PRO_LABELS = {
     "trunk_angle_avg": "Trunk angle", "shoulder_angle_avg": "Shoulder angle",
     "elbow_angle_avg": "Elbow angle", "forearm_tilt_avg": "Forearm tilt",
-    "helmet_above_back": "Helmet above the back",
+    "helmet_above_back": "Head above the back",
 }
 
 

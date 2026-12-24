@@ -98,8 +98,11 @@ def test_the_report_says_why():
     out = _score(knee_at_bdc=136.1)
     res = {"sport_type": "bike", "cycling_position": "triathlon",
            "score_breakdown": out["component_scores"], "score_coverage": out["coverage"]}
-    assert ("The score stops at 95: Knee at bottom is just outside its range, "
-            "and a 100 is every measure in range.") in _score_notes(res, out["overall_score"])
+    note = next(n for n in _score_notes(res, out["overall_score"]) if n.startswith("The score stops at 95"))
+    assert note.startswith("The score stops at 95: Knee at bottom is just outside its range, "
+                           "and a 100 is every measure in range.")
+    # ...and why that row still scores 100 in the column above (Artur, 2026-12-24)
+    assert "inside the instrument's own spread" in note
     spa = (Path(__file__).resolve().parents[1] / "app" / "static" / "index.html").read_text(encoding="utf-8")
     assert "cov.borderline" in spa and "a 100 is every measure in range" in spa
 

@@ -5216,6 +5216,9 @@ function gradientRangeBar(value,lo,hi,unit,metric,src,pro){
 const METRIC_DEFS={
   'Pelvic ratio':'Mean hip angle ÷ mean trunk angle. How the low position is produced: a higher ratio means the hip stays open while the back drops (pelvis rotated forward); a lower one means the hip closes for the same torso angle.',
   'Head align':'0–100: how close the ear sits to the line of the back, extended forward. 100 = head tucked on the back line; lower = head lifted above it. Higher is better.',
+  // Named for what the camera sees, not for a helmet it cannot see: on a
+  // trainer at home the top of the outline is the head (Artur, 2026-12-24).
+  'Head above back':'How far the top of your helmet, or your head without one, rises above the top of your back, as a share of torso length. Lower is more aero.',
   'Saddle height':'Read from the knee angle at the bottom of the pedal stroke: a low saddle leaves the knee bent there, a high one stretches it.',
   'Position':'The riding posture the trunk and elbow angles most resemble. It does not change the score.',
   'Foot through the stroke':'The ankle angle pattern across one pedal revolution: toe-down, flat or heel-down pedaling.',
@@ -5608,7 +5611,7 @@ function bikeTiles(s, position, plan){
   /* Helmet above the top of the back (video_helmet.py): the photo's reading.
      The old 'Head align /100' tile showed a score every aero rider passed. */
   if(s.helmet_above_back!=null){ const hv=s.helmet_above_back;
-    t.push(tile('Helmet above back',(hv>=0?'+':'')+num(hv,1),'%',
+    t.push(tile('Head above back',(hv>=0?'+':'')+num(hv,1),'%',
       (s.helmet_check&&hv<=23)?'no clear edge between back and head (usual for an aero tail or no helmet): drag the point if it sits on the helmet or neck':
         (state.pro&&state.pro.metrics&&state.pro.metrics.helmet_above_back
           ? `of torso · Kona pros +${num(state.pro.metrics.helmet_above_back.median,0)}%, middle half +${num(state.pro.metrics.helmet_above_back.q1,0)} to +${num(state.pro.metrics.helmet_above_back.q3,0)}%`
@@ -5654,7 +5657,7 @@ function bikeTiles(s, position, plan){
   return t;
 }
 const BIKE_ICON={'Knee · bottom':'knee_bdc','Knee · top':'knee_tdc','Hip · top of stroke':'hip_tdc',
-  'Elbow':'elbow','Trunk':'trunk','Shoulder':'shoulder','Forearm tilt':'forearm','Helmet above back':'helmet'};
+  'Elbow':'elbow','Trunk':'trunk','Shoulder':'shoulder','Forearm tilt':'forearm','Head above back':'helmet'};
 function runTiles(s){
   const t=[];
   if(s.cadence_spm!=null) t.push(tile('Cadence',num(s.cadence_spm),'spm',null,null,false,RB('cadence_spm',s.cadence_spm,170,225,'spm')));
@@ -5858,7 +5861,7 @@ function renderAeroPanel(s){
       <input type="range" id="aeroTorso" min="${Math.min(torsoFloor,torso.now)}" max="${Math.max(torso.now, torsoFloor)}" step="1" value="${a.torsoTo}">
       <span class="aero-wi-out" id="aeroTorsoOut"></span></div>` : '';
   const headSlider = head ? `<div class="aero-wi-row">
-      <label for="aeroHead" class="aero-wi-lbl">Helmet above the back</label>
+      <label for="aeroHead" class="aero-wi-lbl">Head above the back</label>
       <input type="range" id="aeroHead" min="${Math.round(m.head_field[0])}" max="${Math.max(Math.round(head.now), 24)}" step="1" value="${a.headTo}">
       <span class="aero-wi-out" id="aeroHeadOut"></span></div>` : '';
   host.innerHTML=`
@@ -11375,7 +11378,7 @@ function exCheckHtml(d){
   const r=d.result||{}, m=r.metrics||{}, b=r.bands||{}, sb=r.score_breakdown||{};
   const LBL={knee_at_bdc:'Knee · bottom',knee_at_tdc:'Knee · top',hip_at_tdc:'Hip · top',hip_angle_avg:'Hip · average',
     trunk_angle_avg:'Trunk',shoulder_angle_avg:'Shoulder',elbow_angle_avg:'Elbow',forearm_tilt_avg:'Forearm tilt',
-    pelvic_ratio:'Pelvic ratio',helmet_above_back:'Helmet above back',cadence_spm:'Cadence',trunk_lean_avg:'Trunk lean',
+    pelvic_ratio:'Pelvic ratio',helmet_above_back:'Head above back',cadence_spm:'Cadence',trunk_lean_avg:'Trunk lean',
     overstride_ratio:'Overstride',vertical_oscillation_cm:'Vertical oscillation',ground_contact_ms:'Ground contact'};
   const rows=Object.keys(m).map(k=>{
     const band=b[k]; const v=m[k];
@@ -12154,7 +12157,7 @@ const COVERAGE_NAMES={
   saddle_fit:'saddle fit',
 };
 const covName=k=>COVERAGE_NAMES[k]||String(k).replace(/_/g,' ');
-function coverageLine(cov){
+function coverageLine(cov, score, parts){
   if(!cov || !cov.measures_total) return '';
   const missing=(cov.missing||[]).map(covName);
   const excluded=cov.excluded||{};
@@ -12165,9 +12168,19 @@ function coverageLine(cov){
      two or more at 92 (technique_scorer.cycling_borderline_components). */
   const near=(cov.borderline&&cov.borderline.max!=null)?cov.borderline:null;
   const nearNames=near?(near.because||[]).map(covName):[];
+  /* The golden position can take the score BELOW this cap, and then "Score
+     stops at 92" argues with the 90 in the ring (Artur, 2026-12-24). It also
+     says why a row the table calls Borderline still scores 100 in the
+     breakdown: a gap inside the instrument's own spread costs no points
+     there, and this cap is what it costs instead. */
+  const lower=near&&typeof score==='number'&&Math.abs(score-near.max)>=0.5;
+  const clean=near?(near.because||[]).filter(k=>parts&&parts[k]===100).map(covName):[];
+  const spread=clean.length?` <span class="cov-why">${esc(clean.join(', '))} still ${clean.length>1?'score':'scores'} 100 above: that gap is inside the instrument's own spread</span>`:'';
   const capLine=capped.length
     ?`<span class="cov-why">Grade held at B: ${esc(capped.join(', '))} ${capped.length>1?'are':'is'} outside ${capped.length>1?'their':'its'} range, and an A has nothing red</span>`
-    :near?`<span class="cov-why">Score stops at <span class="mono">${esc(String(near.max))}</span>: ${esc(nearNames.join(', '))} ${nearNames.length>1?'are':'is'} just outside ${nearNames.length>1?'their':'its'} range, and a 100 is every measure in range</span>`:'';
+    :near?(lower
+      ?`<span class="cov-why">${esc(nearNames.join(', '))} ${nearNames.length>1?'are':'is'} just outside ${nearNames.length>1?'their':'its'} range, which holds the score at <span class="mono">${esc(String(near.max))}</span></span>${spread}`
+      :`<span class="cov-why">Score stops at <span class="mono">${esc(String(near.max))}</span>: ${esc(nearNames.join(', '))} ${nearNames.length>1?'are':'is'} just outside ${nearNames.length>1?'their':'its'} range, and a 100 is every measure in range</span>${spread}`):'';
   if(!missing.length && !Object.keys(excluded).length) return capLine;
   let line=`Scored on <span class="mono">${cov.measures_scored}</span> of `
          + `<span class="mono">${cov.measures_total}</span> measures`;
@@ -12325,7 +12338,7 @@ const CONF_META={
    test_score_breakdown_spa.py reads both and fails if they drift. */
 const SCORE_PARTS={
   bike:{knee_bdc:['Knee at bottom',.25],trunk_angle:['Trunk',.20],knee_tdc:['Knee at top',.17],
-        elbow_angle:['Elbow',.11],shoulder_angle:['Shoulder',.11],helmet_above_back:['Helmet above back',.10],
+        elbow_angle:['Elbow',.11],shoulder_angle:['Shoulder',.11],helmet_above_back:['Head above back',.10],
         forearm_tilt:['Forearm',.06],
         /* Listed only when graded: a closed hip (technique_scorer.closed_hip_component). */
         hip_tdc:['Hip at top',.10]},
@@ -12356,7 +12369,7 @@ function bdShow(host, rows, show){
 /* A photo carries its components on the score itself (score.per_angle), each
    with its own weight -- the photo rubric is not the video's. */
 const PHOTO_PARTS={knee:'Knee',trunk:'Trunk',shoulder:'Shoulder',elbow:'Elbow',forearm_tilt:'Forearm',
-  helmet_above_back:'Helmet above back',hip:'Hip',ankle:'Ankle',pelvic_ratio:'Hip ÷ torso',overstride:'Overstride',shin:'Shin at touchdown'};
+  helmet_above_back:'Head above back',hip:'Hip',ankle:'Ankle',pelvic_ratio:'Hip ÷ torso',overstride:'Overstride',shin:'Shin at touchdown'};
 function renderPhotoBreakdown(res){
   const host=$('#pScoreBd'); if(!host) return;
   const sc=res.score||{}, per=sc.per_angle||{};
@@ -13032,7 +13045,8 @@ function render(job,opts){
   // The card keeps what qualifies the number: how much of it was measured.
   // A held grade is said beside the grade (renderGradeNext); not twice.
   // "Scored on 6 of 7" or "held at B" under "Not scored" would argue with it.
-  const cov=withheld?'':coverageLine(Object.assign({},r.score_coverage,{capped_by:[]}));
+  const cov=withheld?'':coverageLine(Object.assign({},r.score_coverage,{capped_by:[]}),
+    r.technique_score, r.score_breakdown);
   const sm=$('#scoreMeta');
   sm.innerHTML=cov?`<span class="sm-part">${cov}</span>`:'';
   sm.classList.toggle('hidden', !cov);
@@ -13901,7 +13915,7 @@ const CHG_ROWS=[
   {k:'trunk',label:'Torso',vf:'trunk_angle_avg',pf:'trunk'},
   {k:'shoulder',label:'Shoulder',vf:'shoulder_angle_avg',pf:'shoulder'},
   {k:'elbow',label:'Elbow',vf:'elbow_angle_avg',pf:'elbow'},
-  {k:'helmet',label:'Helmet above back',vf:'helmet_above_back',pf:'helmet_above_back',aero:true,pct:true},
+  {k:'helmet',label:'Head above back',vf:'helmet_above_back',pf:'helmet_above_back',aero:true,pct:true},
   {k:'knee',label:'Knee at the bottom',vf:'knee_at_bdc',pf:'knee',phase:'bdc'},
   {k:'hip',label:'Hip at the top',vf:'hip_at_tdc',pf:'hip',phase:'tdc'},
 ];
@@ -17440,7 +17454,7 @@ const DSC_WORD={'m-out':'out of range','m-near':'borderline','m-ok':'in range'};
    The row's class colours the dot (app.css, --pm-dot). A reading without a
    figure of its own gets the plain sport figure, or nothing when `bare`. */
 const PM_RUN=new Set(['cadence','overstride','footstrike','lean','vosc','contact','shin','knee_run']);
-const PM_RX=[[/helmet|head pos/i,'helmet'],[/hip over|over (the )?crank|over (the )?bb/i,'hip_crank'],[/forearm/i,'forearm'],
+const PM_RX=[[/helmet|head above|head pos/i,'helmet'],[/hip over|over (the )?crank|over (the )?bb/i,'hip_crank'],[/forearm/i,'forearm'],
   [/elbow/i,'elbow'],[/shoulder/i,'shoulder'],[/overstrid/i,'overstride'],[/foot ?strike|foot landing/i,'footstrike'],
   [/shin/i,'shin'],[/cadence/i,'cadence'],[/vertical|oscillation|bounce/i,'vosc'],[/ground contact|contact time/i,'contact'],
   [/knee.*(top|tdc)/i,'knee_tdc'],[/knee/i,'KNEE'],[/trunk|lean|torso/i,'TRUNK'],[/hip/i,'hip_tdc']];

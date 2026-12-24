@@ -41,6 +41,7 @@ from app.services.video_analysis.biomechanics.running_action_plan_builder import
 from app.services.video_analysis.biomechanics.technique_scorer import (
     CYCLING_DERIVED_COMPONENTS,
     CYCLING_WEIGHTS,
+    HIP_TDC_WEIGHT,
     RUNNING_WEIGHTS,
     WORST_COMPONENT_PULL,
 )
@@ -52,7 +53,7 @@ _SPORT = {"bike": "Cycling", "run": "Running"}
 # names them (SCORE_PARTS / PHOTO_PARTS in index.html).
 _PART_NAMES = {
     "knee_bdc": "Knee at bottom", "trunk_angle": "Trunk", "knee_tdc": "Knee at top", "hip_tdc": "Hip at top",
-    "elbow_angle": "Elbow", "shoulder_angle": "Shoulder", "helmet_above_back": "Helmet above back",
+    "elbow_angle": "Elbow", "shoulder_angle": "Shoulder", "helmet_above_back": "Head above back",
     "pelvic_ratio": "Pelvic ratio", "forearm_tilt": "Forearm", "saddle_fit": "Saddle height",
     "cadence": "Cadence", "trunk_lean": "Trunk lean", "overstride": "Overstride",
     "knee_contact": "Knee at contact", "phase_stability": "Stride stability",
@@ -61,6 +62,28 @@ _PART_NAMES = {
     "knee": "Knee", "trunk": "Trunk", "shoulder": "Shoulder", "elbow": "Elbow",
     "hip": "Hip", "ankle": "Ankle",
 }
+
+
+# A scored component -> the row of the table that shows the same reading.
+_COMPONENT_ROW = {
+    "knee_bdc": "knee_at_bdc", "knee_tdc": "knee_at_tdc", "hip_tdc": "hip_at_tdc",
+    "trunk_angle": "trunk_angle_avg", "shoulder_angle": "shoulder_angle_avg",
+    "elbow_angle": "elbow_angle_avg", "forearm_tilt": "forearm_tilt_avg",
+    "helmet_above_back": "helmet_above_back",
+}
+
+
+def _weights_of(sport: Any, parts: dict[str, Any]) -> dict[str, float]:
+    """The weights this clip was scored on. The closed hip joins the rubric only
+    when it is closed (technique_scorer.HIP_TDC_WEIGHT), so it is not in
+    CYCLING_WEIGHTS: without this its row was missing from the cover's table
+    and its weight from the column, which then described a different score."""
+    if sport != "bike":
+        return dict(RUNNING_WEIGHTS)
+    weights = dict(CYCLING_WEIGHTS)
+    if isinstance(parts.get("hip_tdc"), (int, float)):
+        weights["hip_tdc"] = HIP_TDC_WEIGHT
+    return weights
 
 
 def breakdown_items(result: dict[str, Any]) -> list[dict[str, Any]]:
@@ -73,7 +96,7 @@ def breakdown_items(result: dict[str, Any]) -> list[dict[str, Any]]:
     parts = result.get("score_breakdown")
     if isinstance(parts, dict) and parts:
         sport = result.get("sport_type") or result.get("sport")
-        weights = CYCLING_WEIGHTS if sport == "bike" else RUNNING_WEIGHTS
+        weights = _weights_of(sport, parts)
         for k, w in weights.items():
             v = parts.get(k)
             if isinstance(v, (int, float)):
@@ -87,17 +110,23 @@ def breakdown_items(result: dict[str, Any]) -> list[dict[str, Any]]:
     return sorted(items, key=lambda i: -i["weight"])
 
 
-def _score_notes(result: dict[str, Any], score: Any) -> list[str]:
+def _score_notes(result: dict[str, Any], score: Any, rows: list[dict[str, Any]] | None = None) -> list[str]:
     """Why the table above does not simply average to the score: what the clip
-    could not measure, and the pull toward the worst part (a bike's score is
-    as good as its weakest point: technique_scorer.WORST_COMPONENT_PULL). Said
-    only when the sum checks out, so the sentence can't be wrong about a score
-    that was reached some other way."""
+    could not measure, the ceilings the score ran into, and the pull toward the
+    worst part (a bike's score is as good as its weakest point:
+    technique_scorer.WORST_COMPONENT_PULL). Said only when the sum checks out,
+    so the sentence can't be wrong about a score that was reached some other way.
+
+    Every ceiling that bit is named, in the order the scorer applies them, so
+    the chain from the column above to the number in the ring can be followed
+    (Artur, 2026-12-24: six 100s and one 94 over a 90, with a note underneath
+    claiming every row was in range while two read Borderline overleaf)."""
     parts = result.get("score_breakdown")
     if not (isinstance(parts, dict) and parts and isinstance(score, (int, float))):
         return []
     sport = result.get("sport_type") or result.get("sport")
-    weights = CYCLING_WEIGHTS if sport == "bike" else RUNNING_WEIGHTS
+    weights = _weights_of(sport, parts)
+    by_field = {r.get("field"): r for r in (rows or [])}
     scored = {k: float(parts[k]) for k in weights if isinstance(parts.get(k), (int, float))}
     notes = []
     # Forearm tilt off the aero bars is measured but not part of the score
@@ -130,13 +159,27 @@ def _score_notes(result: dict[str, Any], score: Any) -> list[str]:
         near = (result.get("score_coverage") or {}).get("borderline") or {}
         if capped:
             notes.append(capped_note(capped, mean))
-        elif near.get("max") is not None and score >= near["max"]:
-            notes.append(borderline_note(near))
-        elif golden_note(result, score):
-            notes.append(golden_note(result, score))
-        elif mean - score >= 1.5 and abs(pulled - score) <= 1.5:
-            notes.append(f"These average {mean:.0f}. The weakest, {_PART_NAMES.get(worst, worst)} at "
-                         f"{candidates[worst]:.0f}, pulls the score down to {score:.0f}.")
+        else:
+            # Both ceilings can bite on one clip: two rows just outside hold it
+            # at 92, and the golden position takes it to 90 from there. Naming
+            # only the last one leaves the 92 unexplained.
+            if near.get("max") is not None:
+                notes.append(borderline_note(near, score, scored, by_field))
+            golden = golden_note(result, score, bool(near))
+            if golden:
+                notes.append(golden)
+            if not near and not golden and mean - score >= 1.5 and abs(pulled - score) <= 1.5:
+                notes.append(f"These average {mean:.0f}. The weakest, {_PART_NAMES.get(worst, worst)} at "
+                             f"{candidates[worst]:.0f}, pulls the score down to {score:.0f}.")
+    if sport == "bike":
+        # The hip is measured against a range like any other row, but it joins
+        # the rubric only when it is CLOSED past that range (HIP_TDC_WEIGHT):
+        # without this line the cover counted one more measurement than the
+        # table above it had rows (Artur, 2026-12-24).
+        hip = by_field.get("hip_at_tdc") or {}
+        if "hip_tdc" not in scored and hip.get("value") is not None and hip.get("band"):
+            notes.append("Hip at the top is measured against its range too. It counts in the score only "
+                         "when it is closed past that range, so it is not in the table above.")
     if sport == "bike":
         foot = foot_reference_note((result.get("sport_specific_metrics") or {}).get("foot_reference"))
         if foot:
@@ -164,9 +207,13 @@ def foot_reference_note(fr: Any) -> str | None:
             f"earlier clips, which by itself {'bends' if d > 0 else 'straightens'} the knee about {abs(shift):.1f}°")
 
 
-def golden_note(result: dict[str, Any], score: Any) -> str | None:
+def golden_note(result: dict[str, Any], score: Any, near: bool = False) -> str | None:
     """Why an A in range stops short of 100: the golden position
-    (golden_position.py, Artur 2026-12-14)."""
+    (golden_position.py, Artur 2026-12-14).
+
+    ``near``: this clip also has a row just outside its band, so the sentence
+    may not claim every row is in range -- it said exactly that over a knee and
+    a torso the next page called Borderline (Artur, 2026-12-24)."""
     g = (result.get("score_coverage") or {}).get("golden") or {}
     if g.get("golden") or not g.get("held_from") or score != g.get("max"):
         return None
@@ -176,7 +223,8 @@ def golden_note(result: dict[str, Any], score: Any) -> str | None:
         bits.append(f"{gap['label']} {gap['value']:.1f}{u}, golden {'up to' if gap['side'] == 'high' else 'from'} "
                     f"{gap['target']:.0f}{u}")
     where = f" {'; '.join(bits)}." if bits else ""
-    return (f"The score stops at {score}: every row is in range, and a 100 asks for the golden position, "
+    clean = "" if near else "every row is in range, and "
+    return (f"The score stops at {score}: {clean}a 100 asks for the golden position, "
             f"the aero end of each range where the Kona pros sit.{where}")
 
 
@@ -193,14 +241,42 @@ def ceiling_note(ceiling: dict[str, Any]) -> str:
             f"and {top} is every measure graded and in range.")
 
 
-def borderline_note(near: dict[str, Any]) -> str:
+def borderline_note(near: dict[str, Any], score: Any = None, parts: dict[str, float] | None = None,
+                    by_field: dict[str, Any] | None = None) -> str:
     """Why a clean-looking bike clip stops at 95 or 92
-    (technique_scorer.cycling_borderline_components)."""
-    names = [_PART_NAMES.get(k, k) for k in near.get("because") or []]
+    (technique_scorer.cycling_borderline_components).
+
+    With the rows to hand it also says how far out each one is, and why a row
+    the table calls Borderline can still score 100 in the column above: a gap
+    inside the instrument's own spread (SCORE_ANGLE_TOLERANCE) costs nothing
+    there, and the cap is what it costs instead (Artur, 2026-12-24 -- a torso
+    0.1 deg out scored 100 beside a knee 2.8 deg out scoring 94, with no way
+    to tell why)."""
+    keys = list(near.get("because") or [])
+    names, clean = [], []
+    for k in keys:
+        name = _PART_NAMES.get(k, k)
+        row = (by_field or {}).get(_COMPONENT_ROW.get(k, k)) or {}
+        value, band = row.get("value"), row.get("band")
+        if isinstance(value, (int, float)) and band:
+            out = value - band[1] if value > band[1] else band[0] - value
+            names.append(f"{name} ({_num(abs(out))}{row.get('unit') or ''} out)")
+        else:
+            names.append(name)
+        if (parts or {}).get(k) == 100:
+            clean.append(name)
     which = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
-    verb = "is" if len(names) == 1 else "are"
-    return (f"The score stops at {near['max']}: {which} {verb} just outside "
-            f"{'its' if len(names) == 1 else 'their'} range, and a 100 is every measure in range.")
+    verb, its = ("is", "its range") if len(names) == 1 else ("are", "their ranges")
+    if isinstance(score, (int, float)) and abs(score - near["max"]) >= 0.5:
+        note = f"{which} {verb} just outside {its}, which holds the score at {near['max']}."
+    else:
+        note = (f"The score stops at {near['max']}: {which} {verb} just outside {its}, "
+                f"and a 100 is every measure in range.")
+    if clean:
+        who = clean[0] if len(clean) == 1 else ", ".join(clean[:-1]) + " and " + clean[-1]
+        note += (f" {who} still score{'s' if len(clean) == 1 else ''} 100 above: that gap is inside the "
+                 f"instrument's own spread, so what it costs is this cap, not points.")
+    return note
 
 
 def capped_note(capped: list[str], mean: float | None = None) -> str:
@@ -1255,7 +1331,7 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
     {brand}
     <h1>Technique Report</h1>
     <div class="sub">{"What this clip suggests, and what to film next." if low else "What to fix, in what order, and the numbers behind it."}</div>
-    <div class="cover-grid3">{_ring(score, grade)}<dl class="facts">{facts_html}</dl>{_bd_html(breakdown_items(result), _score_notes(result, score))}</div>
+    <div class="cover-grid3">{_ring(score, grade)}<dl class="facts">{facts_html}</dl>{_bd_html(breakdown_items(result), _score_notes(result, score, rows))}</div>
   </div>
   {f'<div class="lead"><img src="{crop_keyframe(meta["keyframe"], (result.get("sport_specific_metrics") or {}).get("keyframe_crop"))}" alt="A frame from the clip, with its angles drawn on it"><div class="lead-side"><div class="glance">{glance}</div><p class="cap">{_e(_LEAD_CAPTION["photo"] if _is_photo(result) else _LEAD_CAPTION.get(sport, _LEAD_CAPTION[""]))}</p></div></div>' if meta.get('keyframe') else (f'<div class="glance">{glance}</div>' if glance else '')}
 </section>"""
@@ -1390,8 +1466,14 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
                     f"{_e(said)}. One frame cannot say whether it holds: film a clip to read it across "
                     "every stride.</p></section>")
         else:
+            # "Nothing is outside its range" is not true of a clip whose table
+            # calls a row Borderline: it is outside, by less than the
+            # instrument can tell (Artur, 2026-12-24).
+            edge = [r for r in rows if r.get("status") == "warn"]
+            what = ("is outside its range by more than this method can measure"
+                    if edge else "is outside its range")
             read = (f"<section>{head(READ_EYEBROW, 'Nothing to change')}<p class='lead'>Nothing in this "
-                    f"{'photo' if _is_photo(result) else 'clip'} is outside its range. Keep filming the same way "
+                    f"{'photo' if _is_photo(result) else 'clip'} {what}. Keep filming the same way "
                     "and watch the trend.</p></section>")
     plan_sec = f"""
 <section>

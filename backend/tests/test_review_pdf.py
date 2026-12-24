@@ -61,7 +61,7 @@ def test_page_carries_the_report_figures_and_escapes_text():
     assert "Lower the saddle 10 mm" in page
     assert page.count("class=\"week\"") == 2 and "Saddle down." in page
     assert "Bogdan &lt;script&gt;" in page and "Bogdan <script>" not in page
-    assert "Helmet above the back" in page
+    assert "Head above the back" in page
 
 
 def test_page_renders_without_figures_or_fit():
@@ -80,7 +80,7 @@ RUN_RESULT = {
 
 def test_a_run_review_carries_no_bike_rows():
     page = render_review_html({"verdict": "v"}, RUN_RESULT, {"kinogram": "data:image/jpeg;base64,AAA"})
-    assert "Helmet above the back" not in page and "Kona 2026" not in page
+    assert "Head above the back" not in page and "Kona 2026" not in page
     assert "Not measured" not in page and "pedal revolution" not in page
     assert "One stride" in page and "Your running, read by a coach." in page
 

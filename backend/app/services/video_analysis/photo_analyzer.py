@@ -151,7 +151,7 @@ _ANGLE_LABELS: dict[str, dict[str, str]] = {
         "shoulder": "Shoulder Angle",
         "forearm_tilt": "Forearm Tilt",
         "head_alignment": "Head Tuck",
-        "helmet_above_back": "Helmet above back, % torso",
+        "helmet_above_back": "Head above back, % torso",
         "pelvic_ratio": "Pelvic Rotation",
     },
     "swim": {

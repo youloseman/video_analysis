@@ -200,7 +200,7 @@ def test_the_chat_knows_the_forearm_and_the_head_are_out():
          "sport_specific_metrics": {**TRI, "forearm_tilt_avg": 4.5, "helmet_above_back": 35.0, "elbow_angle_avg": 96.0}}
     lines = report_chat.directions_block(r).splitlines()
     assert any(x.startswith("- Forearm tilt") and "OUT OF RANGE" in x for x in lines)
-    assert any(x.startswith("- Helmet above the back") and "OUT OF RANGE" in x for x in lines)
+    assert any(x.startswith("- Head above the back") and "OUT OF RANGE" in x for x in lines)
     assert any(x.startswith("- Elbow") and "within tolerance" in x for x in lines)
 
 

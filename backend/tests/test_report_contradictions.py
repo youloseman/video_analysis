@@ -54,9 +54,9 @@ def test_a_head_the_model_would_not_fix_is_listed_once():
     concerns = llm._video_concerns("bike", "triathlon", summary)
     text = concern_hints.replace_nothing_to_fix("**Overall**\nGood.\n\n**Nothing to fix**\nHold on to it.\n",
                                                 concerns)
-    gaps = [{"field": "helmet_above_back", "label": "Helmet above the back", "value": 36.0}]
+    gaps = [{"field": "helmet_above_back", "label": "Head above the back", "value": 36.0}]
     out = concern_hints.with_worth_a_look(text, concerns, gaps)
-    assert out.count("Helmet above the back") == 1 and "**Fix first**" in out
+    assert out.count("Head above the back") == 1 and "**Fix first**" in out
 
 
 def test_a_next_session_that_only_says_keep_going_is_left_out():

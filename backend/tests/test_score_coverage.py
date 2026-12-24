@@ -256,7 +256,11 @@ def spa() -> str:
 def test_the_score_card_renders_coverage(spa: str):
     # The held-grade note moves beside the grade (renderGradeNext) once a result
     # has a verdict; the rest of the coverage line stays in the card.
-    assert "withheld?'':coverageLine(Object.assign({},r.score_coverage,{capped_by:[]}))" in spa
+    assert "withheld?'':coverageLine(Object.assign({},r.score_coverage,{capped_by:[]})," in spa
+    # the score and the components too: the borderline cap may not be the final
+    # number, and a row it names may still score 100 (Artur, 2026-12-24)
+    assert "r.technique_score, r.score_breakdown);" in spa
+    assert "which holds the score at" in spa and "instrument's own spread" in spa
     assert "A needs ${capped.join(', ')} in range" in spa
 
 

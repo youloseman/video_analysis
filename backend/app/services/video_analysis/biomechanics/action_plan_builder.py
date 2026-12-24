@@ -1050,7 +1050,7 @@ def build_action_plan(
 
         _check_informational_metric(
             good_metrics, "helmet_above_back", float(helmet),
-            (-100.0, KONA_PRO_FREE_UP_TO), "Helmet above the back",
+            (-100.0, KONA_PRO_FREE_UP_TO), "Head above the back",
         )
     # No pelvic-ratio strong point: its band has no source (sport_configs.reference_bands).
 

@@ -293,7 +293,7 @@ def test_the_pull_toward_the_worst_part_is_explained():
                  pelvic_ratio=100.0, saddle_fit=75.0)
     notes = " ".join(_score_notes(res, 46))
     assert "These average 70" in notes and "Elbow at 0" in notes and "down to 46" in notes
-    assert "Helmet above back" in notes and "Forearm" in notes
+    assert "Head above back" in notes and "Forearm" in notes
 
 
 def test_a_score_that_the_sum_does_not_explain_gets_no_explanation():

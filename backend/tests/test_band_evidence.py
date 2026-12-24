@@ -83,3 +83,32 @@ def test_the_spa_puts_the_question_mark_on_the_range():
     # alike: both are built by evBody
     assert "noopener" in s.split("function evBody", 1)[1][:900]
     assert "function evPanel(" in s
+
+
+def test_an_entry_quoting_the_kona_field_quotes_the_live_numbers():
+    """Artur, 2026-12-24: the report's own two pages disagreed about the pros.
+
+    The table printed the trunk's middle half 17-23 (kona_field.py, re-levelled
+    on the wheel axles 2026-12-08) while "Where the ranges come from" below it
+    still read 18-22: the field moved, the sentences written about it did not.
+    Every number an entry quotes from the field is checked against the field.
+    """
+    from app.services.video_analysis.biomechanics.kona_field import KONA_PRO_FIELD
+
+    seen = 0
+    for (sport, position, field), e in BE.EVIDENCE.items():
+        f = KONA_PRO_FIELD.get(field)
+        why = e["why"]
+        if not f or "Kona" not in why and "2026 field" not in why:
+            continue
+        where = (sport, position, field)
+        for pattern, key in ((r"median (\d+)°", "median"),
+                             (r"none above (\d+)°", "hi"), (r"up to (\d+)°", "hi"),
+                             (r"flatter than (\d+)°", "lo")):
+            for m in re.finditer(pattern, why):
+                seen += 1
+                assert int(m.group(1)) == round(f[key]), (where, m.group(0), round(f[key]))
+        for m in re.finditer(r"middle half (\d+)-(\d+)°", why):
+            seen += 1
+            assert (int(m.group(1)), int(m.group(2))) == (round(f["q1"]), round(f["q3"])), (where, m.group(0))
+    assert seen >= 8, f"only {seen} quoted field numbers found -- has the wording changed?"

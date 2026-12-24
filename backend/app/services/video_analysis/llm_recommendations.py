@@ -1065,7 +1065,7 @@ def _video_concerns(
 
         if position in AERO_POSITIONS and helmet > KONA_PRO_FREE_UP_TO:
             out.append(concern_hints.concern(
-                "helmet_above_back", "Helmet above the back", float(helmet),
+                "helmet_above_back", "Head above the back", float(helmet),
                 None, KONA_PRO_FREE_UP_TO, material=helmet > HELMET_RED_ABOVE,
             ))
     return out
@@ -1534,7 +1534,7 @@ def _helmet_prompt_line(summary: dict[str, Any]) -> str:
 
     v = summary.get("helmet_above_back")
     if not isinstance(v, (int, float)):
-        return "- Helmet above the back: not measured on this clip"
+        return "- Head above the back: not measured on this clip"
     note = ""
     if summary.get("helmet_check"):
         note = (" -- a LOWER BOUND: the outline shows no clear edge between back and "
@@ -1543,7 +1543,7 @@ def _helmet_prompt_line(summary: dict[str, Any]) -> str:
                 " -- graded: the outline shows no clear edge between back and helmet, as "
                 "usual for an aero tail lying on the back; the reading may be a little "
                 "low, never high")
-    return (f"- Helmet above the back: {v:+.1f}% of torso length {_HELMET_READING}. Kona pros {KONA_PRO_RANGE[0]:+.0f}% to {KONA_PRO_RANGE[1]:+.0f}%, "
+    return (f"- Head above the back: {v:+.1f}% of torso length {_HELMET_READING}. Kona pros {KONA_PRO_RANGE[0]:+.0f}% to {KONA_PRO_RANGE[1]:+.0f}%, "
             f"median {KONA_PRO_MEDIAN:+.0f}%, free up to +{KONA_PRO_FREE_UP_TO:.0f}%{note}")
 
 

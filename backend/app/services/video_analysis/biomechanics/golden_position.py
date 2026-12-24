@@ -93,7 +93,7 @@ COST_NOT_MEASURED = 1.0
 
 LABELS = {
     "trunk_angle_avg": "Trunk angle",
-    "helmet_above_back": "Helmet above the back",
+    "helmet_above_back": "Head above the back",
     "shoulder_angle_avg": "Shoulder angle",
     "elbow_angle_avg": "Elbow angle",
     "forearm_tilt_avg": "Forearm tilt",

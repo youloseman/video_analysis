@@ -279,7 +279,7 @@ EVIDENCE: dict[tuple[str, str | None, str], dict[str, Any]] = {
         "lo": 15, "hi": 25, "basis": "pros",
         "why": (
             "The 32 pros we measured at Kona 2026 rode a median 20°, the middle "
-            "half 18-22°, none above 27°. A model of 19 riders found a fully flat "
+            "half 17-23°, none above 29°. A model of 19 riders found a fully flat "
             "torso is not the fastest: power drops faster than drag. In 11 riders, "
             "a torso 12° from level cost 16 W at threshold yet was the most "
             "economical for the drag it saved. Flatter than 15° costs no points, "
@@ -314,7 +314,7 @@ EVIDENCE: dict[tuple[str, str | None, str], dict[str, Any]] = {
         "lo": 20, "hi": 25, "basis": "pros",
         "why": (
             "The 32 pros we measured at Kona 2026 rode a median 20°, the middle "
-            "half 18-22°, none above 27°. Triathlon guidance puts the upper end "
+            "half 17-23°, none above 29°. Triathlon guidance puts the upper end "
             "near 25° so the legs are left for the run. Flatter than 20° costs no "
             "points, if you can hold it"
         ),

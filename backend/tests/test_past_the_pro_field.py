@@ -48,7 +48,7 @@ def test_the_next_step_does_not_send_a_low_rider_back_up():
     text = step["text"]
     assert "move toward it" not in text and "next gain" not in text
     assert "not a gain to chase further" in text and "see the road" in text
-    assert "helmet above the back -2.6% against 7.2-32.5% for all 31 of them" in text
+    assert "head above the back -2.6% against 7.2-32.5% for all 31 of them" in text
     assert "trunk angle 8.9° against 10.8-28.8° for all 32 of them" in text
 
 
@@ -67,7 +67,7 @@ def test_both_kinds_are_told_apart_in_one_step():
         "bike", "tt_aero", summary, pro_gaps("tt_aero", summary)) if s["key"] == "pros")["text"]
     toward, lower = text.split("You are also lower than every pro: ")
     assert "forearm tilt" in toward and "move toward it" in toward and "trunk angle" not in toward
-    assert "trunk angle" in lower and "helmet above the back" in lower and "chase further" in lower
+    assert "trunk angle" in lower and "head above the back" in lower and "chase further" in lower
 
 
 def test_the_checklist_line_matches():
@@ -91,7 +91,7 @@ def test_the_coach_is_not_told_to_announce_a_gain(monkeypatch):
     clean = {"knee_at_bdc": 141.0, "knee_at_tdc": 66.0, "hip_at_tdc": 50.0, "pelvic_ratio": 3.0}
     llm.generate_recommendations("bike", 100, "A", [], {}, {**LOW, **clean}, cycling_position="tt_aero")
     low = prompts[-1]
-    assert "OUTSIDE the whole Kona 2026 pro field: Trunk angle, Helmet above the back." in low
+    assert "OUTSIDE the whole Kona 2026 pro field: Trunk angle, Head above the back." in low
     assert "names what to check before going any lower." in low
     assert "names where the next gain is" not in low
     # Short of the field, the clause is the old one.

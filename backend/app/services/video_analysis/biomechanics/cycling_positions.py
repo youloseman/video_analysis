@@ -227,7 +227,7 @@ CYCLING_POSITIONS: dict[str, dict[str, Any]] = {
     "triathlon": {
         "label": "Triathlon - Aero",
         "category": "tt",
-        "trunk_angle": (20, 25),        # ~25 recommended as the upper end; Kona pros 18-22
+        "trunk_angle": (20, 25),        # ~25 recommended as the upper end; Kona pros 17-23
         "elbow_angle": (70, 95),        # same pad setup as TT; see META
         "knee_at_bdc": (138, 145),      # Retul TT/Tri fit window
         "knee_at_tdc": (60, 72),
@@ -372,7 +372,7 @@ CYCLING_POSITIONS_META: dict[str, dict[str, dict[str, Any]]] = {
             "source": (
                 "Fintelman 2014 J Biomech (19 riders): a fully flat torso is not "
                 "optimal, power falls faster than drag; upper end 25: "
-                "Kona 2026 pro field (n=32) median 20, middle half 18-22, max 27"
+                "Kona 2026 pro field (n=32) median 20, middle half 17-23, max 29"
             ),
             "warning_low": 10,
             "warning_high": 35,
@@ -467,7 +467,7 @@ CYCLING_POSITIONS_META: dict[str, dict[str, dict[str, Any]]] = {
         "trunk_angle": {
             "source": (
                 "Triathlon position norms: ~25 deg recommended as the upper end; "
-                "Kona 2026 pro field (n=32): median 20, middle half 18-22, max 27"
+                "Kona 2026 pro field (n=32): median 20, middle half 17-23, max 29"
             ),
             "note": (
                 "Upper end 30 -> 25 (Artur, 2026-10-13). At 30 a rider sitting up on "

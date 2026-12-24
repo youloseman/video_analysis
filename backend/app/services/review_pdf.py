@@ -37,7 +37,7 @@ _BIKE_ROWS: tuple[tuple[str, str, str, tuple[float, float]], ...] = (
     # "Pelvis rocking (ratio): 3.55" had a reader asking rocking of what, in
     # what unit (Gona, 2026-11-10).
     ("pelvic_ratio", "Pelvic ratio", "", (1, 6)),
-    ("helmet_above_back", "Helmet above the back", "%", (0, 40)),
+    ("helmet_above_back", "Head above the back", "%", (0, 40)),
     # Shown, never graded (Artur 2026-12-06): a gear and effort choice.
     ("cadence_rpm", "Cadence", " rpm", (40, 130)),
 )

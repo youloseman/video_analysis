@@ -144,3 +144,35 @@ def test_the_dashboard_card_shows_it_only_on_the_aero_bars():
     card = SPA[SPA.index("function konaField("):SPA.index("function renderDashboard(")]
     assert "fetch('/me/kona-field'" in card
     assert "position==='tt_aero'||" in card and "position==='triathlon'" in card
+
+
+def test_the_band_tables_quote_the_live_field_too():
+    """Artur, 2026-12-24: the report disagreed with itself about the pros.
+
+    The band's own "source" line (cycling_positions.py) goes to the app, the
+    PDF and the coach's brief; it still read "middle half 18-22, max 27" from
+    before the field was re-levelled on the wheel axles (2026-12-08). Any
+    number quoted from the field there is checked against the field.
+    """
+    from app.services.video_analysis.biomechanics import cycling_positions as CP
+
+    src = Path(CP.__file__).read_text(encoding="utf-8")
+    # The band a quote belongs to: the nearest metric key above it.
+    of_band = {"trunk_angle": "trunk_angle_avg", "elbow_angle": "elbow_angle_avg",
+               "shoulder_angle": "shoulder_angle_avg", "forearm_tilt": "forearm_tilt_avg"}
+    checked = 0
+    for m in re.finditer(r'Kona (?:2026 )?pro(?:s| field)[^"\n]*', src):
+        before = src[:m.start()]
+        keys = [k for k in re.findall(r'"(\w+)":', before) if k in of_band]
+        if not keys:
+            continue
+        f = KF.KONA_PRO_FIELD[of_band[keys[-1]]]
+        quote = m.group(0)
+        for pattern, key in ((r"median (\d+)", "median"), (r"max (\d+)", "hi")):
+            for q in re.finditer(pattern, quote):
+                checked += 1
+                assert int(q.group(1)) == round(f[key]), (keys[-1], quote, round(f[key]))
+        for q in re.finditer(r"(?:middle half |pros )(\d+)-(\d+)", quote):
+            checked += 1
+            assert (int(q.group(1)), int(q.group(2))) == (round(f["q1"]), round(f["q3"])), (keys[-1], quote)
+    assert checked >= 5, f"only {checked} quoted field numbers found -- has the wording changed?"
