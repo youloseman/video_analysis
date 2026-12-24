@@ -6480,6 +6480,13 @@ function wbHostApi(){
     meUrl:(e,suffix)=>(window.FLAPP_API_BASE||'')+meUrl(e,suffix),
     authHeaders, track, toast,
     jobUrl:(jobId,suffix)=>withJobToken('/jobs/'+jobId+(suffix?'/'+suffix:''), jobId),
+    // Why a band is what it is: the same catalogue and the same rendering as
+    // the report's [?], so the board cannot explain a range differently.
+    evidence:async(sport,position,field,lo,hi)=>{
+      if(!BAND_EV) await loadBandEvidence();
+      return bandEv(sport,position,field,lo,hi);
+    },
+    evRow, evBtn,
     // A re-measure from the board moves the analysis, and the saved row only
     // moves with it when the entry is written back: /me/analyses copies the
     // job's current result into the row (_attach_result). So the fresh result

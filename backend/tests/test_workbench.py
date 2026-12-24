@@ -315,6 +315,128 @@ def test_the_joints_panel_is_styled_and_only_up_in_joints_mode():
 
 
 # ---------------------------------------------------------------------------
+# W3: the readings, their evidence, and the fitter's own ranges
+# ---------------------------------------------------------------------------
+
+def test_one_answer_to_which_band_a_series_is_graded_against():
+    """The pairing lives with the bands, not in whoever needs it.
+
+    Three surfaces ask it -- the evidence behind a range, a fitter's own
+    range, and the timeline the board reads -- and a per-surface guess from
+    the key's suffix is how two of them end up disagreeing.
+    """
+    from app.services.video_analysis.biomechanics.cycling_positions import (
+        band_field_for,
+    )
+
+    assert band_field_for("left_knee") == "knee_at_bdc"
+    assert band_field_for("right_knee") == "knee_at_bdc"
+    assert band_field_for("trunk_angle") == "trunk_angle_avg"
+    assert band_field_for("left_forearm_tilt") == "forearm_tilt_avg"
+    assert band_field_for("nothing_like_it") is None
+    # And the names it answers with are the ones the evidence is filed under.
+    from app.services.video_analysis.biomechanics.band_evidence import EVIDENCE
+
+    filed = {field for (_sport, _pos, field) in EVIDENCE}
+    for key in ("left_knee", "left_hip", "trunk_angle", "left_elbow",
+                "left_shoulder", "left_forearm_tilt"):
+        assert band_field_for(key) in filed, key
+
+
+def test_a_record_stored_before_the_pairing_still_gets_it():
+    """Artur's pilot runs on clips measured before this shipped.
+
+    The field is filled in on the way out, from the same function, so an old
+    board shows the evidence and takes a fitter's range like a new one.
+    """
+    from app.api.me import _with_band_fields
+
+    out = _with_band_fields({"metrics": [{"key": "left_knee", "band": [135, 154]}]})
+    assert out["metrics"][0]["field"] == "knee_at_bdc"
+    # Nothing to fill in: the record is handed back as it is.
+    same = {"metrics": [{"key": "left_knee", "field": "knee_at_bdc"}]}
+    assert _with_band_fields(same) is same
+    assert _with_band_fields(None) is None
+    # Whatever else a stored result holds under that name is handed back as
+    # it is: this is on the read path of every saved analysis.
+    odd = [1, 2]
+    assert _with_band_fields(odd) is odd
+
+
+def test_a_fitters_own_band_is_cleaned_before_it_is_stored():
+    from app.models.coach import clean_fitter_bands
+
+    ok = clean_fitter_bands({"triathlon": {"knee_at_bdc": [142, 148]}})
+    assert ok == {"triathlon": {"knee_at_bdc": [142.0, 148.0]}}
+    # A position or a reading we do not know is dropped, not refused: the
+    # board sends the whole set it holds.
+    assert clean_fitter_bands({"on_a_unicycle": {"knee_at_bdc": [1, 2]}}) == {}
+    assert clean_fitter_bands({"triathlon": {"elbow_height": [1, 2]}}) == {}
+    # A range that reads backwards, or is too narrow to grade against, is.
+    for bad in ([148, 142], [-1, 10], [10, 500], [142, 142.2]):
+        with pytest.raises(ValueError):
+            clean_fitter_bands({"triathlon": {"knee_at_bdc": bad}})
+
+
+def test_the_own_bands_endpoints_are_gated_on_the_board_not_the_coach_plan():
+    """These are the board's numbers and nothing else writes them.
+
+    Gating them on the Coach plan would open them to coaches who cannot open
+    a board, and close them to the pilot.
+    """
+    import inspect
+
+    from app.api import coach as coach_api
+
+    for fn in (coach_api.get_bands, coach_api.put_bands):
+        src = inspect.getsource(fn)
+        assert "workbench_access(user)" in src, fn.__name__
+        assert "_require_coach" not in src, fn.__name__
+
+
+def test_a_reading_with_no_band_is_served_as_one():
+    """Shown, never graded (cycling_positions.UNGRADED_METRICS).
+
+    It goes in its own list rather than into ``metrics`` with a null band:
+    the report's player reads ``metrics`` and every one of them is expected
+    to have a band to draw against.
+    """
+    js = read_board()
+    assert "B.tl.ungraded" in js
+    assert "not graded" in js
+    # The board grades it only against a range the fitter set themselves.
+    assert "function effBand(" in js
+
+
+def test_the_board_grades_against_the_fitters_range_and_keeps_flapps_beside_it():
+    """Decided 2026-12-19: a fitter's range never silently replaces ours.
+
+    The athlete reads a report where the fitter's range carries the fitter's
+    name and Flapp's is still there; the board says the same thing by showing
+    both rows.
+    """
+    js = read_board()
+    body = js.split("function bandStatus(")[1].split("function esc(")[0]
+    assert "effBand(m)" in body
+    assert "m.band[0]" not in body        # never the Flapp band directly
+    assert '"wb-at">Flapp ' in js         # ...which is still printed beside it
+    assert "yours</span>" in js
+
+
+def test_the_board_explains_a_range_from_the_apps_own_catalogue():
+    """One catalogue (/bands/evidence.json), one renderer.
+
+    A second copy of the reasoning on the board is a second answer to "why
+    is this the range", and the two would drift.
+    """
+    js, spa = read_board(), read_spa()
+    assert "WB.evidence(" in js
+    assert "WB.evRow" in js
+    assert spa.count("evRow, evBtn,") == 1
+    assert "bandEv(sport,position,field,lo,hi)" in spa
+
+
+# ---------------------------------------------------------------------------
 # Serving the script
 # ---------------------------------------------------------------------------
 

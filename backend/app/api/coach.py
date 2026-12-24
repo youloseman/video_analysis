@@ -23,6 +23,7 @@ from app.core.security import get_current_user
 from app.models.coach import (
     LOGO_PREFIXES,
     clean_capture,
+    clean_fitter_bands,
     MAX_CUE_CHARS,
     MAX_CUES,
     MAX_LOGO_BYTES,
@@ -30,7 +31,7 @@ from app.models.coach import (
     MAX_TAGLINE_CHARS,
     CoachProfile,
 )
-from app.models.user import COACH_TIERS, User
+from app.models.user import COACH_TIERS, User, workbench_access
 
 logger = structlog.get_logger()
 router = APIRouter(prefix="/me", tags=["coach"])
@@ -159,6 +160,62 @@ async def _patch_data(db: AsyncSession, user: User, patch: dict[str, Any]) -> di
         row.updated_at_ms = now
     await db.commit()
     return {"allowed": True, **_public(row)}
+
+
+class BandsIn(BaseModel):
+    # {position: {reading: [lo, hi]}}; a reading set to null drops it.
+    bands: dict[str, Any] = Field(default_factory=dict)
+
+
+_BANDS_402 = (
+    "Your own reference ranges are part of the Workbench board, which is not "
+    "open on this account yet."
+)
+
+
+@router.get("/coach/bands")
+async def get_bands(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+) -> dict[str, Any]:
+    """The fitter's own reference ranges, by position.
+
+    Gated on the board rather than on the Coach plan: these are the board's
+    numbers, they are written nowhere else, and the board has its own gate
+    (models.user.workbench_access).
+    """
+    if not workbench_access(user):
+        raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, _BANDS_402)
+    row = await _row_for(db, user)
+    return {
+        "bands": ((row.data if row else None) or {}).get("fitter_bands") or {},
+        # What the athlete's report calls this band when it carries it.
+        "author": ((row.data if row else None) or {}).get("name") or "",
+    }
+
+
+@router.put("/coach/bands")
+async def put_bands(
+    body: BandsIn,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+) -> dict[str, Any]:
+    """Replace the fitter's own ranges. The whole set, not a patch: the board
+    holds them all and sends what it holds, so a reading deleted there is
+    deleted here."""
+    if not workbench_access(user):
+        raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, _BANDS_402)
+    try:
+        bands = clean_fitter_bands(body.bands)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
+    await _patch_data(db, user, {"fitter_bands": bands})
+    logger.info(
+        "FITTER_BANDS_SAVED", user_id=user.id,
+        positions=len(bands), readings=sum(len(v) for v in bands.values()),
+    )
+    row = await _row_for(db, user)
+    return {"bands": bands, "author": ((row.data if row else None) or {}).get("name") or ""}
 
 
 class CaptureIn(BaseModel):

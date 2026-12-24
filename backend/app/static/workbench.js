@@ -1,4 +1,4 @@
-/* Flapp Workbench - the board (docs/WORKBENCH_PLAN_RU.md, stages W0 and W1)
+/* Flapp Workbench - the board (docs/WORKBENCH_PLAN_RU.md, stages W0-W3)
 
    A separate file, loaded only when a board is opened, because the app's own
    script is already 527 KB that every athlete downloads to read one report and
@@ -10,7 +10,10 @@
    window: the fitter's OWN measurement objects -- points, rulers, angles,
    plumb and level guides -- and the scale that turns them into millimetres.
    W2 is the Joints tool: dragging a point the model got wrong, on a canvas
-   that zooms, and asking the server to measure the clip again.
+   that zooms, and asking the server to measure the clip again. W3 is the
+   readings: the evidence behind every Flapp band, the readings nobody has
+   measured shown as exactly that, and the fitter's OWN ranges -- kept beside
+   Flapp's, never instead of them.
 
    Decisions worth not re-deriving:
 
@@ -72,6 +75,9 @@
       loaded: false, draggable: [], existing: {}, pending: {},
       rounds: null, busy: false, drag: -1, from: null, poll: 0,
     },
+    // W3: the fitter's own reference ranges, {position: {reading: [lo, hi]}},
+    // and which row has its detail open.
+    bands: {}, bandsLoaded: false, bandAuthor: '', openRow: null, evHtml: {},
   };
 
   function el(id) { return $('#' + id); }
@@ -617,6 +623,74 @@
     });
   }
 
+
+  /* ------------------------------------------------------ W3: the readings */
+
+  function position() {
+    return (B.entry && B.entry.position) || (B.tl && B.tl.position) || 'road_hoods';
+  }
+
+  /* The fitter's own ranges live on their profile, not on the clip: a fitter
+     reads every client against the same numbers, and a range retyped per clip
+     is a range that drifts. */
+  async function bandsLoad() {
+    if (B.bandsLoaded) return;
+    try {
+      var r = await fetch(WB.api() + '/me/coach/bands', { headers: WB.authHeaders() });
+      if (r.ok) {
+        var j = await r.json();
+        B.bands = j.bands || {};
+        B.bandAuthor = j.author || '';
+      }
+    } catch (e) { /* the board works on Flapp's bands alone */ }
+    B.bandsLoaded = true;
+  }
+
+  async function bandsSave() {
+    try {
+      var r = await fetch(WB.api() + '/me/coach/bands', {
+        method: 'PUT',
+        headers: WB.authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ bands: B.bands }),
+      });
+      if (!r.ok) {
+        var j = await r.json().catch(function () { return {}; });
+        WB.toast && WB.toast(j.detail || 'Your range could not be saved.');
+        return false;
+      }
+      return true;
+    } catch (e) {
+      WB.toast && WB.toast('Your range could not be saved: no connection.');
+      return false;
+    }
+  }
+
+  /* The fitter's band for a reading on this position, or null. */
+  function mine(m) {
+    if (!m || !m.field) return null;
+    var byPos = B.bands[position()];
+    var b = byPos && byPos[m.field];
+    return (b && b.length === 2) ? b : null;
+  }
+
+  // What the board grades against: the fitter's range when they have set one.
+  function effBand(m) { return mine(m) || m.band || null; }
+
+  function setMine(m, lo, hi) {
+    var pos = position();
+    if (!m.field) return;
+    if (!B.bands[pos]) B.bands[pos] = {};
+    if (lo == null) delete B.bands[pos][m.field];
+    else B.bands[pos][m.field] = [lo, hi];
+    if (!Object.keys(B.bands[pos]).length) delete B.bands[pos];
+    bandsSave().then(function (ok) {
+      if (ok) {
+        WB.track('workbench_band_set', { reading: m.field, position: pos, cleared: lo == null });
+      }
+    });
+    renderInspector(); drawCurve(); paint();
+  }
+
   /* ---------------------------------------------------------- inspector */
 
   /* Whether a per-frame value may be coloured against its band at all.
@@ -628,14 +702,15 @@
      three cases the frame value is shown and NOT graded, and the table says
      where the band belongs instead. */
   function bandStatus(m, val, rec) {
-    if (val == null || !m.band || m.band.length !== 2) return '';
+    var band = effBand(m);
+    if (val == null || !band || band.length !== 2) return '';
     // A "mean" band is about the whole clip and is never a verdict on one
     // frame. A "bdc"/"tdc" band is a verdict on exactly those frames -- so it
     // grades there and nowhere else, which is also where the fitter is
     // looking.
     if (m.at === 'mean') return 'shown';
     if (m.at && eventAt(rec) !== m.at) return 'shown';
-    return (val >= m.band[0] && val <= m.band[1]) ? 'in' : 'out';
+    return (val >= band[0] && val <= band[1]) ? 'in' : 'out';
   }
 
   var AT_LABEL = { bdc: 'at the bottom', tdc: 'at the top', mean: 'on the mean' };
@@ -644,27 +719,171 @@
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  function bandText(b) {
+    return b && b.length === 2 ? (fmtDeg(b[0]) + '\u2013' + fmtDeg(b[1]) + '\u00b0') : '\u2014';
+  }
+
+  function fmtDeg(v) { return (Math.round(v * 10) / 10).toString(); }
+
+  /* One row of the readings table. ``m`` is a timeline metric (with a band)
+     or an ungraded reading (without one); both can carry the fitter's. */
+  function readingRow(m, graded) {
+    var v = seriesAt(m.key, B.curRec);
+    var own = mine(m);
+    var st = bandStatus(m, v, B.curRec);
+    var band;
+    if (own) {
+      // The fitter's range is the one being graded against, so it reads
+      // first -- and Flapp's stays underneath, because a range that quietly
+      // replaced the standard would be indistinguishable from the standard.
+      band = '<b>' + bandText(own) + '</b> <span class="wb-mine">yours</span>';
+    } else if (graded) {
+      band = bandText(m.band);
+    } else {
+      band = '<span class="wb-ungraded">not graded</span>';
+    }
+    if (m.at && AT_LABEL[m.at] && (own || graded)) {
+      band += ' <span class="wb-at">' + AT_LABEL[m.at] + '</span>';
+    }
+    if (own && graded) {
+      band += ' <span class="wb-at">Flapp ' + bandText(m.band) + '</span>';
+    }
+    var sel = (B.metric === m.key) ? ' is-sel' : '';
+    var open = (B.openRow === m.key);
+    return '<tr class="wb-row' + sel + '" data-key="' + m.key + '">' +
+      '<td class="wb-nm">' + esc(m.name || m.key) + '</td>' +
+      '<td class="wb-val" data-st="' + st + '">' + (v == null ? '\u2014' : Math.round(v) + '\u00b0') + '</td>' +
+      '<td class="wb-band">' + band +
+        ' <button type="button" class="wb-what" data-det="' + m.key + '" aria-expanded="'
+        + (open ? 'true' : 'false') + '" aria-label="Where this range comes from">?</button>' +
+      '</td></tr>' +
+      (open ? detailRow(m, graded) : '');
+  }
+
+  /* Under an opened row: where Flapp's range comes from, and the fitter's own
+     range for this reading on this position. */
+  function detailRow(m, graded) {
+    var own = mine(m);
+    var ev = B.evHtml[m.key];
+    var why;
+    if (!graded) {
+      why = '<p class="wb-why wb-why-t">No study has measured this angle in this position, '
+        + 'so Flapp shows the reading and does not grade it. Your own range grades it.</p>';
+    } else if (ev === undefined) {
+      why = '<p class="wb-why wb-why-t">Looking up the studies\u2026</p>';
+    } else if (ev === null) {
+      why = '<p class="wb-why wb-why-t">Flapp\u2019s range for this reading: ' + bandText(m.band)
+        + '. No study we can link sets it.</p>';
+    } else {
+      why = ev;
+    }
+    var lo = own ? own[0] : '', hi = own ? own[1] : '';
+    // The fitter's own range first, the studies under it. The other way
+    // round, a reading with five citations pushed the two input boxes off
+    // the bottom of the screen -- the one thing they opened the panel to do.
+    return '<tr class="wb-det"><td colspan="3"><div class="wb-detbox">' +
+      '<div class="wb-ownband">' +
+        '<span class="wb-ownlab">Your range</span>' +
+        '<input type="number" class="wb-bin" data-lo="' + m.key + '" value="' + lo + '" step="0.5" min="0" max="200" inputmode="decimal">' +
+        '<span>\u2013</span>' +
+        '<input type="number" class="wb-bin" data-hi="' + m.key + '" value="' + hi + '" step="0.5" min="0" max="200" inputmode="decimal">' +
+        '<span>\u00b0</span>' +
+        '<button type="button" class="btn btn-sm" data-setband="' + m.key + '">Set</button>' +
+        (own ? '<button type="button" class="btn btn-ghost btn-sm" data-clearband="' + m.key + '">Clear</button>' : '') +
+      '</div>' +
+      '<p class="wb-hint">Yours, on every ' + esc(POSITION_WORD[position()] || position())
+        + ' clip you open. The athlete\u2019s report keeps Flapp\u2019s range beside it, under your name.</p>' +
+      why +
+      '</div></td></tr>';
+  }
+
+  var POSITION_WORD = {
+    road_hoods: 'road (hoods)', road_drops: 'road (drops)',
+    tt_aero: 'time trial', triathlon: 'triathlon', casual: 'casual',
+  };
+
+  /* All the readings of this analysis: the ones Flapp grades, then the ones
+     it measures and does not. */
+  function allReadings() {
+    var g = ((B.tl && B.tl.metrics) || []).map(function (m) { return { m: m, graded: true }; });
+    var u = ((B.tl && B.tl.ungraded) || []).map(function (m) { return { m: m, graded: false }; });
+    return g.concat(u);
+  }
+
+  function findReading(key) {
+    var all = allReadings();
+    for (var i = 0; i < all.length; i++) if (all[i].m.key === key) return all[i];
+    return null;
+  }
+
   function renderInspector() {
     var host = el('wbMetrics'); if (!host) return;
-    var ms = (B.tl && B.tl.metrics) || [];
-    if (!ms.length) { host.innerHTML = '<p class="wb-empty">This analysis carries no per-frame series.</p>'; return; }
-    var rows = ms.map(function (m) {
-      var v = seriesAt(m.key, B.curRec);
-      var st = bandStatus(m, v, B.curRec);
-      var band = (m.band && m.band.length === 2) ? (m.band[0] + '–' + m.band[1] + '°') : '—';
-      if (m.at && AT_LABEL[m.at]) band += ' <span class="wb-at">' + AT_LABEL[m.at] + '</span>';
-      return '<tr class="wb-row' + (B.metric === m.key ? ' is-sel' : '') + '" data-key="' + m.key + '">' +
-        '<td class="wb-nm">' + (m.name || m.key) + '</td>' +
-        '<td class="wb-val" data-st="' + st + '">' + (v == null ? '—' : Math.round(v) + '°') + '</td>' +
-        '<td class="wb-band">' + band + '</td></tr>';
-    }).join('');
-    host.innerHTML = '<table class="wb-tbl"><thead><tr><th>Joint</th><th>At this frame</th><th>Band</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    var all = allReadings();
+    if (!all.length) {
+      host.innerHTML = '<p class="wb-empty">This analysis carries no per-frame series.</p>';
+      return;
+    }
+    host.innerHTML = '<table class="wb-tbl"><thead><tr><th>Joint</th><th>At this frame</th><th>Range</th></tr></thead><tbody>'
+      + all.map(function (r) { return readingRow(r.m, r.graded); }).join('')
+      + '</tbody></table>';
+
     host.querySelectorAll('.wb-row').forEach(function (tr) {
-      tr.addEventListener('click', function () {
+      tr.addEventListener('click', function (e) {
+        if (e.target && (e.target.dataset.det || e.target.classList.contains('wb-bin'))) return;
         B.metric = tr.dataset.key; B.sel = null;
         renderInspector(); renderOwn(true); drawCurve(); paint();
       });
     });
+    host.querySelectorAll('[data-det]').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var key = b.dataset.det;
+        B.openRow = (B.openRow === key) ? null : key;
+        renderInspector();
+        if (B.openRow) loadEvidence(key);
+      });
+    });
+    host.querySelectorAll('[data-setband]').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var key = b.dataset.setband, r = findReading(key); if (!r) return;
+        var lo = parseFloat((host.querySelector('[data-lo="' + key + '"]') || {}).value);
+        var hi = parseFloat((host.querySelector('[data-hi="' + key + '"]') || {}).value);
+        if (!isFinite(lo) || !isFinite(hi) || hi - lo < 1) {
+          WB.toast && WB.toast('A range needs a low and a high, at least a degree apart.');
+          return;
+        }
+        setMine(r.m, lo, hi);
+      });
+    });
+    host.querySelectorAll('[data-clearband]').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var r = findReading(b.dataset.clearband);
+        if (r) setMine(r.m, null, null);
+      });
+    });
+  }
+
+  /* The studies behind Flapp's range, from the app's own catalogue. Fetched
+     once per reading and kept, because the table redraws on every frame. */
+  async function loadEvidence(key) {
+    if (B.evHtml[key] !== undefined) return;
+    var r = findReading(key);
+    if (!r || !r.graded || !r.m.field || !WB.evidence) { B.evHtml[key] = null; renderInspector(); return; }
+    var ev = null;
+    try {
+      ev = await WB.evidence('bike', position(), r.m.field, r.m.band[0], r.m.band[1]);
+    } catch (e) { ev = null; }
+    // evRow draws a <tr>; here it goes inside one, so the cell is unwrapped.
+    if (ev && WB.evRow) {
+      var html = WB.evRow(ev, 'wbev_' + key, 3);
+      var inner = html.indexOf('<div class="ev">');
+      B.evHtml[key] = inner < 0 ? null : html.slice(inner, html.lastIndexOf('</div></td></tr>') + 6);
+    } else {
+      B.evHtml[key] = null;
+    }
+    renderInspector();
   }
 
   /* The fitter's own list: what each object reads here, and what it did over
@@ -770,8 +989,15 @@
     var key = B.metric || ((B.tl && B.tl.metrics && B.tl.metrics[0]) || {}).key;
     var s = key && B.tl && B.tl.series && B.tl.series[key];
     if (!s || !s.length) return null;
-    var m = (B.tl.metrics || []).filter(function (x) { return x.key === key; })[0] || {};
-    return { vals: s, band: m.band, at: m.at, name: m.name || key };
+    var r = findReading(key);
+    var m = r ? r.m : {};
+    // The shaded band is the one being graded against, so a fitter sees their
+    // own range under the curve rather than ours.
+    var own = mine(m);
+    return {
+      vals: s, band: effBand(m), at: m.at,
+      name: (m.name || key) + (own ? ' · your range' : ''),
+    };
   }
 
   /* The selected measurement over time, under the video. For an analysis
@@ -1402,6 +1628,7 @@
     clearInterval(B.jed.poll);
     B.jed = { loaded: false, draggable: [], existing: {}, pending: {},
               rounds: null, busy: false, drag: -1, from: null, poll: 0 };
+    B.openRow = null; B.evHtml = {};
     WB.show();
     bind();
     setTool('select');
@@ -1460,6 +1687,7 @@
       el('wbNextEv').classList.toggle('hidden', !hasEv);
       setLayer('clip');
       load();
+      await bandsLoad();
       renderInspector();
       renderOwn(true);
       syncUndoButtons();

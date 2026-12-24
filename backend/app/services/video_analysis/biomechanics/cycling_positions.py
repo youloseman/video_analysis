@@ -137,6 +137,32 @@ def is_graded(position: str | None, metric: str) -> bool:
     return metric not in UNGRADED_METRICS.get(position or "road_hoods", frozenset())
 
 
+# Which reading in ``reference_bands`` a per-frame series is graded against.
+# The overlay's keys are side-prefixed and the report's are not, and three
+# surfaces have to agree on the pairing: the evidence behind a band
+# (band_evidence.EVIDENCE is keyed by the report's name), a fitter's own band
+# on the Workbench board, and the timeline the board reads. Kept here, with the
+# bands themselves, rather than guessed from a key's suffix in three places.
+BAND_FIELD_FOR_SERIES: dict[str, str] = {
+    "knee": "knee_at_bdc",
+    "hip": "hip_at_tdc",
+    "trunk_angle": "trunk_angle_avg",
+    "elbow": "elbow_angle_avg",
+    "shoulder": "shoulder_angle_avg",
+    "forearm_tilt": "forearm_tilt_avg",
+}
+
+
+def band_field_for(series_key: str) -> str | None:
+    """``"left_knee"`` -> ``"knee_at_bdc"``, or None when there is no pairing."""
+    key = str(series_key or "")
+    for prefix in ("left_", "right_"):
+        if key.startswith(prefix):
+            key = key[len(prefix):]
+            break
+    return BAND_FIELD_FOR_SERIES.get(key)
+
+
 # Road bands re-read against measured riders on 2026-11-22 (Artur asked for
 # the studies, not the fitters): docs/research/road-fit-bands-2026-11-22.md.
 # Trunk, shoulder and elbow moved; the knee band stays until the marker study

@@ -41,6 +41,10 @@ from typing import Any
 
 import structlog
 
+from app.services.video_analysis.biomechanics.cycling_positions import (
+    band_field_for,
+)
+
 logger = structlog.get_logger()
 
 # The near-side skeleton the client draws: ear, shoulder, elbow, wrist, hip,
@@ -67,6 +71,30 @@ RUN_PHASE_ORDER = [
     "initial_contact", "loading_response", "midstance", "terminal_stance",
     "pre_swing", "initial_swing", "mid_swing", "terminal_swing", "unknown",
 ]
+
+
+def _band_applies_at(sport_type: str, key: str) -> str | None:
+    """Where a band on this series applies: "bdc", "tdc", "mean" or nowhere.
+
+    The bike knee band is a statement about the BOTTOM of the stroke and the
+    hip band about the TOP -- a knee at 90 deg mid-stroke is not out of range,
+    it is mid-stroke. A curve coloured against such a band frame by frame
+    reads as a fault for most of every revolution; the client grades those at
+    their event instead. The other kind is a band about the whole-clip MEAN
+    (the run elbow's ~90 deg carry, the bike trunk): coloured frame by frame,
+    a curve that swings 40 deg every stride reads as a fault twice a stride.
+    Same vocabulary as sport_configs.BAND_APPLIES.
+    """
+    if sport_type == "bike":
+        if key.endswith("_knee"):
+            return "bdc"
+        if key.endswith("_hip"):
+            return "tdc"
+        if key in ("trunk_angle",) or key.endswith(("_elbow", "_shoulder", "_forearm_tilt")):
+            return "mean"
+    elif sport_type == "run" and key in ("elbow", "trunk"):
+        return "mean"
+    return None
 
 
 def _finite(v: Any) -> bool:
@@ -180,6 +208,7 @@ def build_timeline(
 
     series: dict[str, list[float | None]] = {}
     metrics: list[dict[str, Any]] = []
+    ungraded: list[dict[str, Any]] = []
     history = getattr(analyzer, "angle_history", {}) or {}
     for cfg in label_configs:
         key = str(cfg["key"])
@@ -192,32 +221,27 @@ def build_timeline(
             continue
         if not cfg.get("optimal"):
             # No band on this position (the drops elbow and shoulder,
-            # cycling_positions.UNGRADED_METRICS): the table shows the
-            # reading; a curve against nothing is not drawn.
+            # cycling_positions.UNGRADED_METRICS). The report's player draws
+            # no curve for these -- there is nothing to draw it against -- but
+            # the Workbench board shows the reading and says nobody has
+            # measured it, so the series is served and the entry goes in its
+            # own list. ``metrics`` stays the graded set it has always been:
+            # everything that reads it expects a band.
+            series[key] = vals
+            ungraded.append({
+                "key": key,
+                "name": str(cfg["name"]),
+                "joint": _drawn_joint(int(cfg["idx"])),
+                "field": band_field_for(key),
+                # Carried even with no band of ours: a fitter who sets their
+                # own range on the board grades it where the band belongs,
+                # the same as every other reading.
+                "at": _band_applies_at(sport_type, key),
+            })
             continue
         series[key] = vals
         lo, hi = cfg["optimal"]
-        # Where the band applies. The bike knee band is a statement about
-        # the BOTTOM of the stroke and the hip band about the TOP -- a knee
-        # at 90 deg mid-stroke is not out of range, it is mid-stroke. A curve
-        # coloured against such a band frame by frame reads as a fault for
-        # most of every revolution; the client grades those at their event
-        # instead. Every other band is a whole-cycle band.
-        # And the other kind of band: one about the whole-clip MEAN (the run
-        # elbow's ~90 deg carry, the bike trunk). Coloured frame by frame, a
-        # curve that swings 40 deg every stride reads as a fault twice a
-        # stride; the client grades the mean line instead. Same vocabulary
-        # as sport_configs.BAND_APPLIES.
-        at = None
-        if sport_type == "bike":
-            if key.endswith("_knee"):
-                at = "bdc"
-            elif key.endswith("_hip"):
-                at = "tdc"
-            elif key in ("trunk_angle",) or key.endswith(("_elbow", "_shoulder", "_forearm_tilt")):
-                at = "mean"
-        elif sport_type == "run" and key in ("elbow", "trunk"):
-            at = "mean"
+        at = _band_applies_at(sport_type, key)
         metrics.append({
             "key": key,
             "name": str(cfg["name"]),
@@ -226,6 +250,10 @@ def build_timeline(
             "open_ok": bool(cfg.get("open_ok")),
             "at": at,
             "callout": (material_keys is None) or (key in material_keys),
+            # What this reading is called in ``reference_bands``, so a client
+            # can find the evidence behind the band and a fitter can put their
+            # own band against it (cycling_positions.band_field_for).
+            "field": band_field_for(key),
         })
 
     out: dict[str, Any] = {
@@ -241,6 +269,11 @@ def build_timeline(
         "points": points,
         "series": series,
         "metrics": metrics,
+        # Measured, never graded: no study has measured these on this position
+        # (cycling_positions.UNGRADED_METRICS). Their own list, so that
+        # everything reading ``metrics`` keeps the promise that a metric there
+        # has a band.
+        "ungraded": ungraded,
     }
 
     if sport_type == "run" and phase_sequence:

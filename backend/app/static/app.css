@@ -5217,6 +5217,22 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 .wb-val[data-st="out"]{color:var(--st-bad)}
 .wb-band{font:400 12px var(--f-mono);color:var(--c-ink-faint);text-align:right}
 .wb-at{display:block;font:400 12px var(--f-body);color:var(--c-ink-faint)}
+.wb-mine{font:400 12px var(--f-body);color:var(--c-blue)}
+.wb-ungraded{font:400 12px var(--f-body);color:var(--c-ink-faint)}
+.wb-what{margin-left:4px;padding:0 6px;font:600 12px var(--f-body);line-height:1.5;
+  color:var(--c-ink-faint);background:none;border:1px solid var(--c-line-strong);
+  border-radius:999px;cursor:pointer}
+.wb-what:hover,.wb-what[aria-expanded="true"]{color:var(--c-head);border-color:var(--c-head)}
+.wb-det>td{padding:0 0 10px}
+.wb-detbox{padding:10px;background:var(--c-panel);border-radius:var(--radius-ctl)}
+.wb-why{margin:0 0 8px;font-size:12px;line-height:1.5;color:var(--c-ink-soft)}
+.wb-why-t{margin-top:12px;padding-top:10px;border-top:1px solid var(--c-line)}
+.wb-detbox .ev{margin-top:12px;padding-top:10px;border-top:1px solid var(--c-line)}
+.wb-ownband{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--c-ink-soft)}
+.wb-ownlab{color:var(--c-head);font-weight:600}
+.wb-bin{width:60px;font:600 14px var(--f-mono);padding:4px 6px;border:1px solid var(--c-line-strong);
+  border-radius:var(--radius-ctl);background:var(--c-bg);color:var(--c-head)}
+.wb-detbox .wb-hint{margin:8px 0 0}
 .wb-hint{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--c-ink-faint)}
 .wb-empty{margin:0;font-size:14px;line-height:1.5;color:var(--c-ink-faint)}
 .wb-del{width:18px;text-align:right}

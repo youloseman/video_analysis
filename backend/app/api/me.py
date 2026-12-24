@@ -921,7 +921,38 @@ async def get_timeline(
             status_code=status.HTTP_402_PAYMENT_REQUIRED,
             detail="This report has not been unlocked.",
         )
-    return {"timeline": (row.result or {}).get("timeline")}
+    return {"timeline": _with_band_fields((row.result or {}).get("timeline"))}
+
+
+def _with_band_fields(timeline: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Name the reading each metric is graded against, for records stored
+    before the timeline carried it.
+
+    The Workbench board needs it to find the evidence behind a band and to
+    put a fitter's own range against the right reading. Filled from the same
+    function the analysis uses, never from the key's shape here, so there is
+    one answer to "which band is this". An old record has no ``ungraded``
+    list: it never kept those series, and inventing one is not possible.
+    """
+    # Handed back untouched if it is not a record with metrics in it: a
+    # stored result is whatever was stored, and this is on the read path of
+    # every saved analysis.
+    if not isinstance(timeline, dict):
+        return timeline
+    metrics = timeline.get("metrics")
+    if not isinstance(metrics, list) or all(m.get("field") for m in metrics if isinstance(m, dict)):
+        return timeline
+    from app.services.video_analysis.biomechanics.cycling_positions import (
+        band_field_for,
+    )
+
+    out = dict(timeline)
+    out["metrics"] = [
+        ({**m, "field": m.get("field") or band_field_for(str(m.get("key") or ""))}
+         if isinstance(m, dict) else m)
+        for m in metrics
+    ]
+    return out
 
 
 @router.get("/analyses/{client_id}/export")
