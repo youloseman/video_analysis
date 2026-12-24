@@ -595,7 +595,7 @@
                its own screen rather than reshaping this form. -->
           <button type="button" data-what="swim" aria-pressed="false" id="whatSwim">
             <svg class="ic" aria-hidden="true"><use href="#i-swim"/></svg>
-            <span><b>Swim · coach review <i class="new-pill">New</i></b></span>
+            <span><b>Swim · coach review <i class="new-pill">New</i></b><small id="whatSwimNote"></small></span>
           </button>
         </div>
         <div hidden>
@@ -6457,6 +6457,40 @@ function hobSaddleHtml(t){
   return `<div class="hob-saddle"><p class="hob-lead"><b>Saddle tilt: ${esc(what)}</b> <span class="hint">±${t.plus_minus_deg}° · ${lvl}</span></p>
     <p>${esc(t.note||'')}</p><p class="hint">Nose to back along the top of the saddle. ${esc(t.source||'')}</p></div>`;
 }
+/* What the video and the stills were drawn with: they are drawn again after a
+   marking, half a minute behind the numbers. '' once they agree. */
+function picturesTxt(res){
+  const L=(res&&res.level)||{}, off=Math.abs((L.front_up_deg||0)-(res.pictures_level||0))>=0.05;
+  if(!off) return '';
+  return state.redraw&&state.redraw===reportJobId()?' The video is being redrawn with these angles, about half a minute.'
+    :' The video and the kinogram keep the camera\'s numbers.';
+}
+/* The marking is measured, its pictures are still being drawn: ask until they
+   are ready and put them into the report that is on screen. */
+function watchRedraw(id){
+  const t0=Date.now(); state.redraw=id;
+  const mine=()=>state.redraw===id&&reportJobId()===id&&['results','savedresult'].includes(document.body.dataset.state);
+  const over=()=>{ if(state.redraw===id) state.redraw=null; if(state.lastResult&&reportJobId()===id){ renderLevelHint(state.lastResult); renderHob(state.lastResult,'video'); } };
+  const tick=async()=>{
+    // Left the report: the server keeps what it draws, the next open shows it.
+    if(!mine()){ if(state.redraw===id) state.redraw=null; return; }
+    let j=null;
+    try{ const r=await fetch(withJobToken('/jobs/'+id+'/redraw', id),{headers:authHeaders()}); if(r.ok) j=await r.json(); }catch(e){}
+    if(!mine()) return;
+    if(j&&j.status==='done'){
+      const res=state.lastResult; if(!res) return;
+      ['keyframe_base64','kinogram_base64','kinogram','pictures_level'].forEach(k=>{ if(j[k]!=null) res[k]=j[k]; });
+      const s=res.sport_specific_metrics||{}; ['keyframe_crop','keyframe_joints'].forEach(k=>{ if(j[k]!=null) s[k]=j[k]; });
+      if(state.lastJob&&state.lastJob.overlay_url) mountOverlay(state.lastJob, res, s, {recomputed:true});
+      renderKinogram(res); saveToHistory('video', res, state.videoHistId||null);
+      over(); toast('The video now shows the angles read against your axles');
+      return;
+    }
+    if((j&&j.status!=='running')||Date.now()-t0>300000){ over(); return; }
+    setTimeout(tick,2500);
+  };
+  setTimeout(tick,4000);
+}
 /* The trunk and forearm read against the marked wheel axles (axle_level.py):
    what the camera read beside it, and what still shows the camera's numbers. */
 function hobLevelTxt(res){
@@ -6464,7 +6498,7 @@ function hobLevelTxt(res){
   const now=res.angles?res.angles.trunk:(res.sport_specific_metrics||{}).trunk_angle_avg;
   const cam=L.frame.trunk!=null?L.frame.trunk:L.frame.trunk_angle_avg;
   if(now==null||cam==null) return '';
-  return ` The trunk and forearm are read against them too: trunk ${num(now,1)}°, where the camera read ${num(cam,1)}°.${res.angles?'':' The video and the kinogram keep the camera\'s numbers.'}`;
+  return ` The trunk and forearm are read against them too: trunk ${num(now,1)}°, where the camera read ${num(cam,1)}°.${res.angles?'':picturesTxt(res)}`;
 }
 function renderHob(res, which, opts){
   opts=opts||{};
@@ -6542,7 +6576,7 @@ function renderLevelHint(res){
   const L=res&&res.level, F=L&&L.frame, S=(res&&res.sport_specific_metrics)||{};
   if(F&&F.trunk_angle_avg!=null&&S.trunk_angle_avg!=null){
     el.classList.remove('hidden');
-    el.innerHTML=`<span class="hint"><b>Read against your wheel axles.</b> Trunk ${num(S.trunk_angle_avg)}° (the camera read ${num(F.trunk_angle_avg)}°)${F.forearm_tilt_avg!=null&&S.forearm_tilt_avg!=null?`, forearm ${num(S.forearm_tilt_avg)}° (${num(F.forearm_tilt_avg)}°)`:''}. The video keeps the camera’s numbers</span>
+    el.innerHTML=`<span class="hint"><b>Read against your wheel axles.</b> Trunk ${num(S.trunk_angle_avg)}° (the camera read ${num(F.trunk_angle_avg)}°)${F.forearm_tilt_avg!=null&&S.forearm_tilt_avg!=null?`, forearm ${num(S.forearm_tilt_avg)}° (${num(F.forearm_tilt_avg)}°)`:''}.${picturesTxt(res).replace(/\.$/,'')}</span>
       ${hasClip()&&auth&&auth.tier!=='starter'?'<button class="btn btn-ghost btn-sm" type="button" data-hob-mark="axles">Mark again</button>':''}`;
     return;
   }
@@ -7998,7 +8032,7 @@ async function applyBikePoints(){
     if(!j.hip_over_bb){
       track('axles_marked',{mode:ved.where==='history'?'history':'video',levelled:!!j.level,from_level_hint:!!ved.axles});
       if(j.relevelled){ hobRelevelled(j); return; }
-      vedClose(); renderLevelHint(res);
+      vedClose(); if(j.redrawing&&ved.where!=='history') watchRedraw(ved.job); renderLevelHint(res);
       toast(hobSameTxt(res));
       return;
     }
@@ -8014,7 +8048,7 @@ async function applyBikePoints(){
       return;
     }
     const fromHint=ved.axles;
-    vedClose(); renderHob(res,'video'); renderLevelHint(res);
+    vedClose(); if(j.redrawing) watchRedraw(ved.job); renderHob(res,'video'); renderLevelHint(res);
     state.videoHistId=saveToHistory('video', res, state.videoHistId||null);
     toast(fromHint?hobSameTxt(res):'Measured where you sit over the crank.');
     const hb=$('#hobBlock'); if(hb) hb.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});
@@ -8028,6 +8062,7 @@ async function applyBikePoints(){
 function hobRelevelled(ans){
   const where=ved.where, e=state.histOpen;
   vedClose();
+  if(ans.redrawing&&where!=='history') watchRedraw(ans.job_id);
   if(where==='history'&&e){
     const fresh=entryFromResult(e.kind, ans.result, e); fresh.access=e.access; fresh.sellable=e.sellable;
     state.cloudHist=(state.cloudHist||[]).map(x=>x.id===fresh.id?fresh:x);
@@ -8677,6 +8712,13 @@ function swimPlan(){
   const name=hasFullPlan()?'Full':(auth.tier==='enthusiast'?'Enthusiast':'');
   if(!credits&&!name) return null;
   return {credits, name, member:memberReview(), notes:notesPrice(), list:(memberReview()||{}).was||expertPrice()};
+}
+/* The one tile that is paid per clip says so (Artur 2026-12-24). */
+function syncSwimTile(){
+  const n=$('#whatSwimNote'); if(!n) return;
+  const draw=()=>{ const p=swimPlan(); n.textContent=p&&p.credits?'included in your plan':(notesPrice()?'from '+notesPrice():''); };
+  draw();
+  if(!PLANS) loadPlans().then(draw);
 }
 function swimPlanBanner(p){
   if(p.credits) return '<b>Your plan includes an Expert Review</b>, and it covers a swim clip too';
@@ -15082,7 +15124,7 @@ const getToken=()=>{ try{ return localStorage.getItem(TKEY); }catch(e){ return n
 function authHeaders(h){ h=h||{}; const t=getToken(); return t?Object.assign({},h,{Authorization:'Bearer '+t}):h; }
 function renderAuth(){
   if(window.flappStore) window.flappStore.authChanged(auth);   // the store app: who may buy what
-  syncRunPhotoTile();
+  syncRunPhotoTile(); syncSwimTile();
   // The sidebar's plan line, and the phone top bar's compact box. Signed in,
   // the sidebar shows which plan and what is left (the bar fills with what
   // is used) and links to Account; the phone bar shows nothing but the quota

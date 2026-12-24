@@ -4450,6 +4450,8 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 /* The swim tile takes its own row, ringed in coral, so it is not one more
    option among the analyses. */
 .modetabs.what button[data-what="swim"]{grid-column:1/-1;border:1.5px solid var(--c-blue);background:color-mix(in srgb,var(--c-blue) 7%,var(--c-bg))}
+.modetabs.what button[data-what="swim"] > span{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}
+.modetabs.what button[data-what="swim"] small{font-size:14px;color:var(--c-ink-soft)}
 .modetabs.what button[data-what="swim"]:hover{background:color-mix(in srgb,var(--c-blue) 12%,var(--c-bg))}
 .modetabs.what button[data-what="swim"]:first-child{border-left:1.5px solid var(--c-blue)}
 .swim-news{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px 18px;align-items:center;margin:20px 0 0;padding:16px 18px;border-radius:var(--radius-card);background:var(--c-panel);color:var(--c-ink);border:1px solid var(--c-line)}

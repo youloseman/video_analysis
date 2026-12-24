@@ -127,7 +127,9 @@ def test_the_runner_passes_none_to_both_kinograms():
     src = inspect.getsource(runner.analyze_from_frames)
     # Two kinograms and the overlay/keyframe visualizer. The visualizer was
     # the one missed: its keyframe carried "100/100 · A" on a withheld result.
-    assert src.count("None if score_withheld else (") == 3, (
+    # One rule since 2026-12-24, handed to all three.
+    assert 'badge_score, badge_grade = (None, "") if score_withheld else (' in src
+    assert src.count("technique_score=badge_score,") == 3 and src.count("letter_grade=badge_grade,") == 3, (
         "a badge call site is not honouring the withheld score"
     )
 

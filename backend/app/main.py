@@ -1145,6 +1145,130 @@ def _with_bike_marks(
     return out
 
 
+# What a redraw replaces on a result: the pictures, and what describes them.
+_PICTURES = ("keyframe_base64", "keyframe_free_base64", "kinogram_base64", "kinogram")
+_PICTURE_NOTES = ("keyframe_crop", "keyframe_joints")
+
+
+def _pictures_level(result: dict[str, Any] | None) -> tuple[float, float]:
+    """The tilt the report's trunk is read with, and the one its video and
+    stills were drawn with, in degrees (0 = the picture's edge)."""
+    r = result or {}
+    return (float((r.get("level") or {}).get("front_up_deg") or 0.0),
+            float(r.get("pictures_level") or 0.0))
+
+
+def _draw_on_axles(
+    job: dict[str, Any], result: dict[str, Any], corrections: list[dict[str, Any]],
+    overlay_to: str | None,
+) -> dict[str, Any]:
+    """The clip's pictures drawn again with the numbers of ``result``: the
+    trunk and forearm against the axles, and its score on the badge. The video
+    goes to ``overlay_to``. Returns what to lay over the result. Until
+    2026-12-24 the video kept the camera's numbers: "92" burned into the frame
+    beside a report that said 75. Raises when nothing could be drawn."""
+    from app.services.video_analysis.biomechanics.corrections import apply_corrections
+    from app.services.video_analysis.landmark_store import load_frames
+    from app.services.video_analysis.runner import analyze_from_frames
+
+    frames, meta = load_frames(job["frames_store"])
+    if corrections:
+        apply_corrections(frames, corrections, job["sport"])
+    params = job.get("params") or {}
+    level, _ = _pictures_level(result)
+    withheld = bool(result.get("score_withheld"))
+    drawn = analyze_from_frames(
+        frames, job["input_path"], job["sport"],
+        result.get("cycling_position") or job.get("cycling_position"),
+        video_info=meta["video_info"],
+        sampling_meta=meta.get("sampling_meta"), stabilizer_ctx=meta.get("stabilizer_ctx"),
+        overlay_path=overlay_to, recommendations=False, kinogram=True,
+        hide_angle_values=bool(result.get("keyframe_free_base64")),
+        athlete_height_cm=params.get("athlete_height_cm"),
+        camera_side_override=params.get("camera_side_override") or meta.get("camera_side_override")
+        or result.get("camera_side"),
+        crank_length_mm=params.get("crank_length_mm"), foot_reference=params.get("foot_reference"),
+        picture_level={"front_up_deg": level,
+                       "technique_score": None if withheld else result.get("technique_score"),
+                       "letter_grade": "" if withheld else result.get("letter_grade")},
+    )
+    if overlay_to and not drawn.get("overlay_video_path"):
+        raise RuntimeError("the overlay video was not rendered")
+    if not drawn.get("keyframe_base64"):
+        raise RuntimeError("the keyframe was not rendered")
+    safe = _json_safe({k: drawn.get(k) for k in _PICTURES})
+    notes = _json_safe({k: (drawn.get("sport_specific_metrics") or {}).get(k) for k in _PICTURE_NOTES})
+    return {"pictures": {k: v for k, v in safe.items() if v is not None},
+            "notes": {k: v for k, v in notes.items() if v is not None}, "level": level}
+
+
+def _with_pictures(result: dict[str, Any], drawn: dict[str, Any]) -> dict[str, Any]:
+    out = {**result, **drawn["pictures"], "pictures_level": drawn["level"]}
+    if isinstance(out.get("sport_specific_metrics"), dict):
+        out["sport_specific_metrics"] = {**out["sport_specific_metrics"], **drawn["notes"]}
+    return out
+
+
+def _redraw_job(job_id: str, seq: int) -> dict[str, Any] | None:
+    """Draw a marked clip's pictures again (threadpool). None when the marks or
+    the joints changed meanwhile, or nothing could be drawn: the report keeps
+    the pictures it had, and says they carry the camera's numbers."""
+    job = JOBS.get(job_id)
+    if job is None:
+        return None
+    if not ANALYSIS_SLOTS.acquire(timeout=SLOT_WAIT_TIMEOUT_S):
+        if job.get("redraw_seq") == seq:
+            job["redraw"] = "failed"
+        return None
+    tmp = Path(job["job_dir"]) / f"redraw_{seq}.mp4"
+    try:
+        if job.get("redraw_seq") != seq:
+            return None
+        overlay = job_file(job_id, "overlay")
+        drawn = _draw_on_axles(job, job["result"], list(job.get("corrections") or []),
+                               str(tmp) if overlay else None)
+        if job.get("redraw_seq") != seq:
+            return None
+        if overlay:
+            os.replace(tmp, overlay)
+        # The same object: the crank endpoint and the poll hold on to it.
+        job["result"].update(_with_pictures(job["result"], drawn))
+        job["redraw"] = "done"
+        logger.info("REDRAW_DONE", job_id=job_id, level=drawn["level"], video=bool(overlay))
+        return drawn
+    except Exception as e:  # noqa: BLE001 -- the report stands without it
+        logger.warning("REDRAW_FAILED", job_id=job_id, err=str(e))
+        failure_log.report_crash("redraw", e, job_id=job_id, sport=job.get("sport"))
+        if job.get("redraw_seq") == seq:
+            job["redraw"] = "failed"
+        return None
+    finally:
+        tmp.unlink(missing_ok=True)
+        ANALYSIS_SLOTS.release()
+
+
+async def _redraw_pictures(job_id: str, user_id: int, seq: int) -> None:
+    """``_redraw_job``, and its pictures onto the saved analysis: the page may
+    be closed by the time they are ready."""
+    from sqlalchemy import select
+
+    from app.models.analysis import Analysis
+
+    drawn = await run_in_threadpool(_redraw_job, job_id, seq)
+    if drawn is None:
+        return
+    async with SessionLocal() as db:
+        rows = (await db.execute(select(Analysis).where(
+            Analysis.user_id == user_id, Analysis.job_id == job_id))).scalars().all()
+        for row in rows:
+            # A row marked differently meanwhile gets its own redraw.
+            if row.result and abs(_pictures_level(row.result)[0] - drawn["level"]) < 0.05:
+                row.result = _with_pictures(dict(row.result), drawn)
+                if row.keyframe:
+                    row.keyframe = drawn["pictures"]["keyframe_base64"]
+        await db.commit()
+
+
 def _process_recompute(
     job_id: str, corrections: list[dict[str, Any]],
     mobility_profile: dict[str, Any] | None,
@@ -1160,6 +1284,8 @@ def _process_recompute(
     if job is None:
         return
     previous = job.get("result")
+    # A redraw still under way was for the joints as they were.
+    job["redraw_seq"], job["redraw"] = int(job.get("redraw_seq") or 0) + 1, None
     if not ANALYSIS_SLOTS.acquire(timeout=SLOT_WAIT_TIMEOUT_S):
         job["status"], job["stage"] = "completed", None
         job["recompute_error"] = (
@@ -1181,13 +1307,15 @@ def _process_recompute(
         if corrections:
             apply_corrections(frames, corrections, job["sport"])
         params = job.get("params") or {}
+        # Axles marked: the pictures are drawn after the numbers are levelled.
+        levelled = bool(_pictures_level(previous)[0])
         result = analyze_from_frames(
             frames, job["input_path"], job["sport"], job.get("cycling_position"),
             video_info=meta["video_info"],
             sampling_meta=meta.get("sampling_meta"),
             stabilizer_ctx=meta.get("stabilizer_ctx"),
-            overlay_path=job.get("overlay_path"),
-            recommendations=True, hide_angle_values=False, kinogram=True,
+            overlay_path=None if levelled else job.get("overlay_path"),
+            recommendations=True, hide_angle_values=False, kinogram=not levelled,
             athlete_height_cm=params.get("athlete_height_cm"),
             focus=params.get("focus"),
             mobility_profile=mobility_profile,
@@ -1203,6 +1331,9 @@ def _process_recompute(
         safe = _json_safe(result)
         since_last.attach(safe, params.get("previous_clips"))
         safe = _with_bike_marks(safe, previous, frames, corrections, params.get("crank_length_mm"))
+        if levelled:
+            safe = _with_pictures(safe, _draw_on_axles(job, safe, corrections, job.get("overlay_path")))
+            safe["overlay_video_path"] = job.get("overlay_path")
         if safe.get("overlay_video_path"):
             safe["overlay_video_path"] = f"/jobs/{job_id}/overlay"
         safe["baseline"] = job.get("baseline") if corrections else None
@@ -3598,13 +3729,15 @@ async def job_bike_points(
     t: str | None = None,
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
+    background_tasks: BackgroundTasks = None,  # type: ignore[assignment]
 ) -> dict[str, Any]:
     """Where the rider sits over the crank, from the axle the athlete marked.
 
     The crank axle is fixed in the frame on a trainer; the hip is the median
     of every tracked frame (biomechanics/hip_over_bb). Synchronous and cheap:
-    no detector, no re-render -- the stored frames and a few points. Full
-    only (Artur, 2026-10-26).
+    no detector -- the stored frames and a few points. Full only (Artur,
+    2026-10-26). When the axles moved the trunk, the video and the stills are
+    drawn again behind the answer (``redrawing``; GET /jobs/{id}/redraw).
 
     Levelling is not (Artur, 2026-12-10): on every paid plan both wheel axles
     re-read the trunk and forearm, the score and the plan (axle_level.py) --
@@ -3689,10 +3822,39 @@ async def job_bike_points(
     # waits for the coach to be written again: half a minute of the old trunk
     # angle on screen after "Measure" (Artur, 2026-12-24).
     relevelled = levelled is not result
+    redrawing = False
+    want, have = _pictures_level(result)
+    if background_tasks is not None and abs(want - have) >= 0.05 and job.get("input_path"):
+        live = await _workable_job(job_id, t, user, db)
+        seq = live["redraw_seq"] = int(live.get("redraw_seq") or 0) + 1
+        live["redraw"] = "running"
+        background_tasks.add_task(_redraw_pictures, job_id, user.id, seq)
+        redrawing = True
     return {"job_id": job_id, "hip_over_bb": block if full else None,
             "level": result.get("level"), "relevelled": relevelled,
-            "changed": moved if relevelled else None,
+            "changed": moved if relevelled else None, "redrawing": redrawing,
             "result": gate_for_access(dict(result), access_for(user)) if relevelled else None}
+
+
+@app.get("/jobs/{job_id}/redraw")
+async def job_redraw(
+    job_id: str,
+    t: str | None = None,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+) -> dict[str, Any]:
+    """Whether the pictures drawn again after an axle marking are ready, and
+    the stills when they are. ``status``: running, done, failed, or none when
+    nothing is being drawn (a restart in between, joints moved since)."""
+    job = await _owned_job(job_id, t, user, db)
+    status = job.get("redraw") or "none"
+    out: dict[str, Any] = {"status": status}
+    if status == "done":
+        shown = gate_for_access(dict(job["result"]), access_for(user))
+        out.update({k: shown.get(k) for k in ("keyframe_base64", "kinogram_base64", "kinogram", "pictures_level")})
+        summary = shown.get("sport_specific_metrics") or {}
+        out.update({k: summary.get(k) for k in _PICTURE_NOTES})
+    return out
 
 
 def _level_change(before: dict[str, Any], after: dict[str, Any]) -> dict[str, list[float]]:

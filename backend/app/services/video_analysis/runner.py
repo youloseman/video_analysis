@@ -1062,8 +1062,16 @@ def analyze_from_frames(
     progress: ProgressFn | None = None,
     overlay_done: Callable[[str | None], None] | None = None,
     foot_reference: dict[str, dict[str, Any]] | None = None,
+    picture_level: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Everything the report says, from STABILIZED landmark frames.
+
+    ``picture_level`` (bike only) runs this for its PICTURES: the overlay, the
+    keyframe and the kinogram of a report whose trunk and forearm were read
+    against the marked axles afterwards. ``front_up_deg`` comes off those two
+    lines before anything is drawn, and ``technique_score``/``letter_grade``
+    are the report's, printed instead of this run's. Only the pictures of the
+    returned result mean anything (main._draw_on_axles).
 
     ``foot_reference`` (bike only): the athlete's usual ankle at BDC per
     detector, from their own earlier clips (knee_foot.foot_reference_from).
@@ -1810,6 +1818,19 @@ def analyze_from_frames(
     keyframe_base64 = None
     keyframe_free_base64 = None
     timeline = None
+    # The badge on every picture. A withheld score is None, and it prints "not
+    # scored".
+    badge_score, badge_grade = (None, "") if score_withheld else (
+        scoring["overall_score"] if scoring.get("overall_score") is not None else 0,
+        scoring.get("letter_grade") or "--",
+    )
+    if picture_level:
+        from app.services.video_analysis.biomechanics.axle_level import level_for_drawing
+
+        level_for_drawing(analyzer, angle_stats, summary,
+                          float(picture_level.get("front_up_deg") or 0.0))
+        badge_score = picture_level.get("technique_score")
+        badge_grade = picture_level.get("letter_grade") or ""
     try:
         from app.services.video_analysis.video_visualizer import VideoVisualizer
         _base = Path(overlay_path) if overlay_path else Path(video_path)
@@ -1826,15 +1847,8 @@ def analyze_from_frames(
             # score is None, and the badge prints "not scored". This one was
             # missed, and the keyframes of the swapped-slot pair read
             # "100/100 · A" over a result whose score was withheld.
-            technique_score=(
-                None if score_withheld else (
-                    scoring["overall_score"]
-                    if scoring.get("overall_score") is not None else 0
-                )
-            ),
-            letter_grade=(
-                "" if score_withheld else (scoring.get("letter_grade") or "--")
-            ),
+            technique_score=badge_score,
+            letter_grade=badge_grade,
             angle_stats=angle_stats,
             summary=summary,
             # Always drawn WITH its numbers. Rendering the teaser's copy as the
@@ -1929,15 +1943,8 @@ def analyze_from_frames(
                 # from. See kinogram.stride_trust_block.
                 summary=summary,
                 tracking_stability=tracking_stability,
-                technique_score=(
-                    None if score_withheld else (
-                        scoring["overall_score"]
-                        if scoring.get("overall_score") is not None else 0
-                    )
-                ),
-                letter_grade=(
-                    "" if score_withheld else (scoring.get("letter_grade") or "--")
-                ),
+                technique_score=badge_score,
+                letter_grade=badge_grade,
                 # Always drawn with its numbers: the gate withholds the
                 # kinogram from free readers entirely (it is not in
                 # _SAFE_KEYS), so a number-free copy would be a picture
@@ -1965,15 +1972,8 @@ def analyze_from_frames(
                 knee_series=analyzer.angle_history.get(f"{_near}_knee"),
                 hip_series=analyzer.angle_history.get(f"{_near}_hip"),
                 ankle_series=analyzer.angle_history.get(f"{_near}_ankle"),
-                technique_score=(
-                    None if score_withheld else (
-                        scoring["overall_score"]
-                        if scoring.get("overall_score") is not None else 0
-                    )
-                ),
-                letter_grade=(
-                    "" if score_withheld else (scoring.get("letter_grade") or "--")
-                ),
+                technique_score=badge_score,
+                letter_grade=badge_grade,
                 # Always drawn with its numbers: the gate withholds the
                 # kinogram from free readers entirely (it is not in
                 # _SAFE_KEYS), so a number-free copy would be a picture

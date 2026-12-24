@@ -87,7 +87,9 @@ def test_upload_screen_tidy_2026_12_24():
     tiles = UPLOADER[UPLOADER.index('id="whatSeg"'):UPLOADER.index('id="modeSeg"')]
     order = [tiles.index(f'data-what="{w}"') for w in ("bike-video", "run-video", "bike-photo", "run-photo", "swim")]
     assert order == sorted(order)
-    assert "<small" not in tiles
+    # one exception, asked for the same day: the swim tile says what it costs
+    assert tiles.count("<small") == 1 and '<small id="whatSwimNote"></small>' in tiles
+    assert "'from '+notesPrice()" in _fn("syncSwimTile") and "syncSwimTile();" in _fn("renderAuth")
     assert "Files the report under" not in SPA
 
     note, line = _fn("scanNote"), _fn("syncSetupSummary")

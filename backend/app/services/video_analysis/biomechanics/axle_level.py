@@ -69,6 +69,31 @@ def _shift(value: Any, delta: float, nd: int) -> Any:
     return value
 
 
+def level_for_drawing(analyzer: Any, angle_stats: dict[str, Any], summary: dict[str, Any],
+                      front_up: float) -> None:
+    """The trunk and forearm an overlay is about to print, against the axles.
+
+    IN PLACE, on an analysis run only for its pictures (runner
+    ``picture_level``): the report's own numbers were levelled by
+    ``level_video_result`` and nothing measured here is kept."""
+    for key in LEVELLED_SERIES:
+        hist = analyzer.angle_history.get(key)
+        if hist is not None:
+            analyzer.angle_history[key] = [_shift(v, front_up, 4) for v in hist]
+    for fr in getattr(analyzer, "frame_results", None) or []:
+        for key in LEVELLED_SERIES:
+            if key in fr.angles:
+                fr.angles[key] = _shift(fr.angles[key], front_up, 4)
+    for key in LEVELLED_STATS:
+        st = angle_stats.get(key)
+        if isinstance(st, dict):
+            for s in _SHIFTED:
+                st[s] = _shift(st.get(s), front_up, 1)
+    for key in LEVELLED_SUMMARY:
+        if key in summary:
+            summary[key] = _shift(summary[key], front_up, 2)
+
+
 def level_video_result(
     result: dict[str, Any], block: dict[str, Any] | None,
     crank_length_mm: float | None = None,

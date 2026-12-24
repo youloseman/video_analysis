@@ -437,7 +437,28 @@ async def test_marking_the_axles_answers_with_the_report_read_again(bike_job, db
     assert out["result"]["sport_specific_metrics"]["trunk_angle_avg"] == now
 
 
-async def test_moving_a_joint_keeps_the_axles_and_the_crank(bike_job, db):
+PIC = "data:image/jpeg;base64,QUJD"
+
+
+@pytest.fixture
+def drawn(monkeypatch):
+    """The drawing itself needs a real clip; here only when it is asked for,
+    with which report, and where its pictures go."""
+    calls = []
+
+    def fake(job, result, corrections, overlay_to):
+        calls.append({"level": main._pictures_level(result)[0], "score": result.get("technique_score"),
+                      "corrections": list(corrections), "to": overlay_to})
+        if overlay_to:
+            Path(overlay_to).write_bytes(b"new video")
+        return {"pictures": {"keyframe_base64": PIC}, "notes": {"keyframe_crop": [0.1, 0.9]},
+                "level": main._pictures_level(result)[0]}
+
+    monkeypatch.setattr(main, "_draw_on_axles", fake)
+    return calls
+
+
+async def test_moving_a_joint_keeps_the_axles_and_the_crank(bike_job, db, drawn):
     """A joint is measured again from the frames, which know nothing about the
     marks: the trunk went back to the camera's number (a 54 became a 91)."""
     camera = JOBS[bike_job]["result"]["sport_specific_metrics"]["trunk_angle_avg"]
@@ -453,6 +474,9 @@ async def test_moving_a_joint_keeps_the_axles_and_the_crank(bike_job, db):
     _run_background(bt)
     res = JOBS[bike_job]["result"]
     assert res["axles_marked"] is True and res["level"]["front_up_deg"] == tilt
+    # and the pictures are drawn once, after the levelling, with that score
+    assert [c["level"] for c in drawn] == [tilt] and drawn[0]["score"] == res["technique_score"]
+    assert res["pictures_level"] == tilt and res["keyframe_base64"] == PIC
     assert res["sport_specific_metrics"]["trunk_angle_avg"] == pytest.approx(levelled, abs=0.05)
     assert levelled != pytest.approx(camera, abs=0.5)
     assert res["hip_over_bb"]["points"] == out["hip_over_bb"]["points"] == res["bike_points"]
@@ -508,3 +532,94 @@ async def test_a_stranger_cannot_move_the_joints_of_a_saved_report(db, make_user
             job_id, main.CorrectionsIn(corrections=[{"landmark": 24, "dx": 0.0, "dy": 0.05, "frame_idx": 12}]),
             BackgroundTasks(), Response(), None, stranger, db)
     assert e.value.status_code == 404 and job_id not in JOBS
+
+
+# --- the video follows the marks (2026-12-24) ---------------------------------
+
+async def _run_all(bt):
+    for task in bt.tasks:
+        await task()
+
+
+async def _marked_saved_report(db, make_user, tmp_path, monkeypatch):
+    from contextlib import asynccontextmanager
+
+    @asynccontextmanager
+    async def same_session():
+        yield db
+
+    user, job_id = await _saved_report(db, make_user, tmp_path, monkeypatch)
+    monkeypatch.setattr(main, "SessionLocal", same_session)
+    (tmp_path / "uploads" / job_id / "overlay.mp4").write_bytes(b"old video")
+    bt = BackgroundTasks()
+    out = await main.job_bike_points(job_id, main.BikePointsIn(points=AXLES), None, user, db, bt)
+    return user, job_id, bt, out
+
+
+async def test_marking_the_axles_draws_the_video_again_and_keeps_it(db, make_user, tmp_path, monkeypatch, drawn):
+    """"92" was burned into the video beside a report that said 75."""
+    from sqlalchemy import select
+
+    from app.models.analysis import Analysis
+
+    user, job_id, bt, out = await _marked_saved_report(db, make_user, tmp_path, monkeypatch)
+    try:
+        assert out["redrawing"] is True and len(bt.tasks) == 1
+        assert (await main.job_redraw(job_id, None, user, db))["status"] == "running"
+        await _run_all(bt)
+        done = await main.job_redraw(job_id, None, user, db)
+        tilt = out["level"]["front_up_deg"]
+        assert done["status"] == "done" and done["keyframe_base64"] == PIC and done["pictures_level"] == tilt
+        assert drawn[0]["score"] == JOBS[job_id]["result"]["technique_score"]
+        folder = tmp_path / "uploads" / job_id
+        assert (folder / "overlay.mp4").read_bytes() == b"new video"
+        assert not list(folder.glob("redraw_*"))
+        row = (await db.execute(select(Analysis).where(Analysis.job_id == job_id))).scalar_one()
+        assert row.result["pictures_level"] == tilt and row.result["keyframe_base64"] == PIC
+        # the same marks again: numbers and pictures agree, nothing to draw
+        bt2 = BackgroundTasks()
+        again = await main.job_bike_points(job_id, main.BikePointsIn(points=AXLES), None, user, db, bt2)
+        assert again["redrawing"] is False and not bt2.tasks
+    finally:
+        JOBS.pop(job_id, None)
+
+
+async def test_a_redraw_overtaken_by_newer_marks_is_dropped(db, make_user, tmp_path, monkeypatch, drawn):
+    user, job_id, bt, _ = await _marked_saved_report(db, make_user, tmp_path, monkeypatch)
+    try:
+        JOBS[job_id]["redraw_seq"] += 1
+        await _run_all(bt)
+        assert not drawn and "pictures_level" not in JOBS[job_id]["result"]
+        assert (tmp_path / "uploads" / job_id / "overlay.mp4").read_bytes() == b"old video"
+    finally:
+        JOBS.pop(job_id, None)
+
+
+async def test_a_failed_redraw_leaves_the_report_and_says_so(db, make_user, tmp_path, monkeypatch):
+    def broken(*a, **k):
+        raise RuntimeError("no video")
+
+    monkeypatch.setattr(main, "_draw_on_axles", broken)
+    user, job_id, bt, _ = await _marked_saved_report(db, make_user, tmp_path, monkeypatch)
+    try:
+        await _run_all(bt)
+        assert (await main.job_redraw(job_id, None, user, db)) == {"status": "failed"}
+        assert JOBS[job_id]["result"]["axles_marked"] is True
+        assert (tmp_path / "uploads" / job_id / "overlay.mp4").read_bytes() == b"old video"
+    finally:
+        JOBS.pop(job_id, None)
+
+
+def test_the_pictures_print_the_trunk_and_forearm_against_the_axles_only():
+    from app.services.video_analysis.biomechanics.axle_level import level_for_drawing
+
+    an = SimpleNamespace(
+        angle_history={"trunk_angle": [22.0, float("nan")], "left_forearm_tilt": [17.0], "left_knee": [90.0]},
+        frame_results=[SimpleNamespace(angles={"trunk_angle": 22.0, "left_knee": 90.0})])
+    stats, summary = {"trunk_angle": {"mean": 22.0, "std": 1.0}}, {"trunk_angle_avg": 22.0, "knee_at_bdc": 144.0}
+    level_for_drawing(an, stats, summary, -10.0)
+    assert an.angle_history["trunk_angle"][0] == 32.0 and math.isnan(an.angle_history["trunk_angle"][1])
+    assert an.angle_history["left_forearm_tilt"] == [27.0] and an.angle_history["left_knee"] == [90.0]
+    assert an.frame_results[0].angles == {"trunk_angle": 32.0, "left_knee": 90.0}
+    assert stats["trunk_angle"]["mean"] == 32.0 and stats["trunk_angle"]["std"] == 1.0
+    assert summary == {"trunk_angle_avg": 32.0, "knee_at_bdc": 144.0}
