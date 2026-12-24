@@ -181,3 +181,51 @@ def test_at_the_bottom_a_closed_hip_alone_does_not_move_the_saddle():
 def test_at_the_top_shorter_cranks_are_still_offered():
     for position in ("triathlon", "road_hoods"):
         assert any("crank" in text for text in _bike_photo("tdc", 70, 35, position))
+
+
+def test_one_change_that_moves_two_readings_is_said_once():
+    """Artur, 2026-12-24: "elbow near the top of its band" and "forearms
+    almost flat" were two of five loose lines, and they are one adjustment --
+    tilting the extensions up raises the hands and closes the elbow in the
+    same move. The gaps to the golden position are grouped by the lever that
+    closes them."""
+    from app.services.video_analysis.biomechanics.fit_tradeoffs import faster_steps
+
+    gaps = [
+        {"field": "trunk_angle_avg", "label": "Trunk angle", "value": 25.1,
+         "target": 20.0, "side": "high", "off": 5.1, "unit": "°"},
+        {"field": "elbow_angle_avg", "label": "Elbow angle", "value": 92.1,
+         "target": 85.0, "side": "high", "off": 7.1, "unit": "°"},
+        {"field": "forearm_tilt_avg", "label": "Forearm tilt", "value": 19.0,
+         "target": 20.0, "side": "low", "off": 1.0, "unit": "°"},
+    ]
+    steps = faster_steps(gaps, "triathlon", {"hip_at_tdc": 50.8})
+    assert [s["key"] for s in steps] == ["tilt_extensions_up", "lower_bars"]
+    assert [g["field"] for g in steps[0]["moves"]] == ["elbow_angle_avg", "forearm_tilt_avg"]
+    assert [g["field"] for g in steps[1]["moves"]] == ["trunk_angle_avg"]
+
+
+def test_the_faster_plan_never_lowers_a_front_end_over_a_closed_hip():
+    """The lever's own rule, applied rather than printed: and what is left
+    must not undo what came before it -- lengthening the reach flattens the
+    torso by OPENING the elbow that step one just closed."""
+    from app.services.video_analysis.biomechanics.fit_tradeoffs import faster_steps
+
+    gaps = [
+        {"field": "trunk_angle_avg", "label": "Trunk angle", "value": 25.1,
+         "target": 20.0, "side": "high", "off": 5.1, "unit": "°"},
+        {"field": "elbow_angle_avg", "label": "Elbow angle", "value": 92.1,
+         "target": 85.0, "side": "high", "off": 7.1, "unit": "°"},
+    ]
+    steps = faster_steps(gaps, "triathlon", {"hip_at_tdc": 44.0})   # band starts at 45
+    assert [s["key"] for s in steps] == ["tilt_extensions_up"]
+
+
+def test_the_faster_plan_is_empty_without_gaps_and_off_the_aero_bars():
+    from app.services.video_analysis.biomechanics.fit_tradeoffs import faster_steps
+
+    assert faster_steps([], "triathlon", {}) == []
+    gaps = [{"field": "forearm_tilt_avg", "label": "Forearm tilt", "value": 19.0,
+             "target": 20.0, "side": "low", "off": 1.0, "unit": "°"}]
+    # tilting extensions is an aero-bar lever: a rider on the hoods has none
+    assert faster_steps(gaps, "road_hoods", {}) == []

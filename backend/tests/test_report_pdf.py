@@ -461,7 +461,11 @@ def test_the_pdf_prices_the_position_in_watts_and_minutes():
     degrees only. They carry the app panel's own caveat."""
     r = aero_clip()
     html = render_report_html(r, {})
-    assert "What the position is worth" in html
+    # the section leads with the plan when there is one to make, and with the
+    # price when there is not
+    assert "If you want to go faster" in html
+    no_gaps = {**r, "score_coverage": {**r["score_coverage"], "golden": {}}}
+    assert "What the position is worth" in render_report_html(no_gaps, {})
     assert "% of upright drag" in html and "estimate, not measured" in html
     assert "W at 40 km/h" in html and "min</b>over 40 km at 35 km/h" in html
     assert "not a measured CdA" in html
@@ -521,3 +525,19 @@ def test_the_already_working_card_counts_before_it_names():
     assert _and_more(["A", "B", "C", "D"]) == "A, B and 2 more"
     html = render_report_html(aero_clip(), {})
     assert "<b>6 measurements</b>Knee at the top, Hip at the top and 4 more where they should be" in html
+
+
+def test_the_faster_plan_is_one_numbered_change_per_group():
+    """Artur, 2026-12-24: five loose "worth a look" lines, two of them the
+    same adjustment said twice. The gaps to the golden position are grouped
+    by the change that closes them, numbered, with what each one moves."""
+    r = aero_clip()
+    html = render_report_html(r, {})
+    assert "<b>Tilt the extensions up 10-20 deg</b>" in html
+    assert "Elbow angle 92.1° → 85°; Forearm tilt 19.0° → 20°" in html
+    assert "Trunk angle 25.1° → 20°" in html
+    assert "One change at a time, then film it again" in html
+    # ...and a rider with something to fix is not handed a second list to
+    # weigh against the plan
+    with_plan = example("bike-road")
+    assert "If you want to go faster" not in render_report_html(with_plan, {})

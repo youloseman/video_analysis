@@ -334,7 +334,7 @@ def _bd_html(items: list[dict[str, Any]], notes: list[str] | None = None) -> str
 _MARGIN_FLOOR = {"pelvic_ratio": 0.2, "pelvic_tilt": 0.2}
 
 
-def aero_html(result: dict[str, Any]) -> str:
+def aero_html(result: dict[str, Any], steps: list[dict[str, Any]] | None = None) -> str:
     """What the position is worth, on paper: the share of upright drag now, and
     what the one change would save in watts and in minutes on a course.
 
@@ -346,7 +346,8 @@ def aero_html(result: dict[str, Any]) -> str:
     s = result.get("sport_specific_metrics") or {}
     ae = s.get("aero_estimate") if isinstance(s.get("aero_estimate"), dict) else {}
     arch = s.get("position_archetype") if isinstance(s.get("position_archetype"), dict) else {}
-    if not isinstance(ae.get("drag_vs_upright_pct"), (int, float)) and not arch.get("label"):
+    if (not isinstance(ae.get("drag_vs_upright_pct"), (int, float))
+            and not arch.get("label") and not steps):
         return ""
 
     def card(big: str, under: str, cls: str = "") -> str:
@@ -380,6 +381,31 @@ def aero_html(result: dict[str, Any]) -> str:
     if arch.get("label"):
         body += (f"<p class='cap' style='font-size:9.2pt;color:#3A4558'><b>{_e(arch['label'])}</b> "
                  f"{_e(arch.get('description') or '')}</p>")
+    # The gaps to the golden position, grouped by the ONE change that closes
+    # each group (fit_tradeoffs.faster_steps). Five separate "worth a look"
+    # lines, two of which were the same adjustment described twice, is a list
+    # of observations; this is a plan (Artur, 2026-12-24).
+    for i, step in enumerate(steps or [], 1):
+        # The same arithmetic the cover's golden note prints, so one document
+        # does not call the same torso 25.1 and 25.
+        moved = "; ".join(
+            f"{g.get('label')} {g['value']:.1f}{g.get('unit') or '°'} → "
+            f"{g['target']:.0f}{g.get('unit') or '°'}"
+            for g in step["moves"] if isinstance(g.get("value"), (int, float))
+        )
+        # The lever's note is written for the coach prompt; the rider gets its
+        # first sentence, which is the trade. The rule after it ("never when
+        # the hip is already closed") is one faster_steps has already applied.
+        note = (step.get("note") or step.get("aero_cost") or "").split(". ")[0].rstrip(".")
+        body += (f"<div class='fstep'><span class='fstep-n'>{i}</span><div>"
+                 f"<b>{_e(step['label'][0].upper() + step['label'][1:])}</b>"
+                 f"<span class='fstep-m'>{_e(moved)}</span>"
+                 + (f"<span class='fstep-w'>{_e(note)}</span>" if note else "")
+                 + "</div></div>")
+    if steps:
+        body += ("<p class='cap'>The aero end of the ranges you are already inside, where the Kona "
+                 "pros sit: nothing here is a fault, and none of it is worth a position you cannot "
+                 "hold for the whole race. One change at a time, then film it again.</p>")
     if cards:
         body += ("<p class='cap'>An estimate from your position for constant power on a flat course, "
                  "not a measured CdA: real drag also depends on clothing, helmet, speed and wind. "
@@ -1190,6 +1216,12 @@ _EXTRA_CSS = """
 .tile-how .pm{flex:none;width:29px;height:29px}
 .mt-mh b{color:#14294B;font-size:9.4pt}
 .mt-how{font-size:7.4pt;line-height:1.35;color:#6B7584;margin-top:2px}
+/* The faster-scenario steps: one numbered change per group of readings. */
+.fstep{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;align-items:start;margin:10px 0 0;break-inside:avoid}
+.fstep-n{font:600 10pt 'IBM Plex Mono',monospace;color:#2F6DE0;line-height:1.3}
+.fstep b{display:block;font:600 10pt 'IBM Plex Sans',sans-serif;color:#14294B}
+.fstep-m{display:block;font:500 8.6pt 'IBM Plex Mono',monospace;color:#3A4558;margin-top:1px}
+.fstep-w{display:block;font-size:8pt;color:#6E7787;margin-top:1px}
 .srcs{margin-top:12px;break-inside:auto}
 .srcs ul{list-style:none;margin:6px 0 0;padding:0}
 .srcs li{font-size:7.8pt;line-height:1.45;color:#3A4558;margin:0 0 5px;break-inside:avoid}
@@ -1638,8 +1670,18 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
 
     # What the position is worth, between the plan and the numbers: the plan
     # says what to change, this says what changing it buys (Artur, 2026-12-24).
-    aero_body = aero_html(result) if sport == "bike" and not result.get("score_withheld") else ""
-    aero_sec = (f"<section><div class='keep'>{head('Aero', 'What the position is worth')}"
+    # Only with an empty plan: a rider who has something to fix is not given
+    # a second, faster list to weigh it against.
+    faster = []
+    if sport == "bike" and not prios and not result.get("score_withheld"):
+        from app.services.video_analysis.biomechanics.fit_tradeoffs import faster_steps
+        faster = faster_steps(
+            ((result.get("score_coverage") or {}).get("golden") or {}).get("gaps") or [],
+            result.get("cycling_position"), result.get("sport_specific_metrics") or {},
+        )
+    aero_body = (aero_html(result, faster)
+                 if sport == "bike" and not result.get("score_withheld") else "")
+    aero_sec = (f"<section><div class='keep'>{head('Aero', 'What the position is worth' if not faster else 'If you want to go faster')}"
                 f"{aero_body}</div></section>") if aero_body else ""
 
     run_foot = (f"<div class='run-foot'><span>{_e(foot_line(meta, sport))}</span>"

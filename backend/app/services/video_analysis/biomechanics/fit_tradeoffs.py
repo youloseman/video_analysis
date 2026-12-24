@@ -90,8 +90,13 @@ ADJUSTMENTS: dict[str, dict[str, Any]] = {
         "aero_cost": "shortening reach sits the rider up slightly",
     },
     "tilt_extensions_up": {
+        # It closes the elbow too: the hands rise while the pads stay, so the
+        # forearm swings up about the elbow. The app's own fix table has told
+        # a rider with an open elbow to tilt the extensions up since it was
+        # written; the coupling was missing here, so one change read as two
+        # separate pieces of advice (Artur, 2026-12-24).
         "label": "tilt the extensions up 10-20 deg",
-        "moves": {"forearm_tilt": +1, "head_alignment": +1},
+        "moves": {"forearm_tilt": +1, "head_alignment": +1, "elbow": -1},
         "aero_cost": None,
         "note": "creates a pocket for the head (Steinmetz 2024).",
     },
@@ -243,6 +248,107 @@ def rank_adjustments(
         1 if r["aero_cost"] else 0,       # and without paying drag for it
     ))
     return ranked
+
+
+# A golden-position field -> the metric name the levers above move.
+_GOLDEN_METRIC = {
+    "trunk_angle_avg": "trunk", "elbow_angle_avg": "elbow",
+    "shoulder_angle_avg": "shoulder", "forearm_tilt_avg": "forearm_tilt",
+    "helmet_above_back": "head_alignment",
+}
+# ...and the one whose good direction is the other way round: the levers count
+# head ALIGNMENT up as better, while the helmet is measured as height above the
+# back, where lower is better. Mapped without this, a head too high asked the
+# levers to spoil the alignment.
+_GOLDEN_INVERTED = frozenset({"helmet_above_back"})
+
+
+def faster_steps(
+    gaps: list[dict[str, Any]],
+    cycling_position: str | None = None,
+    summary: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """The gaps to the golden position, grouped by the ONE change that closes
+    each group (Artur, 2026-12-24).
+
+    A report that lists "elbow near the top of its band" and "forearms almost
+    flat" as two separate things to look at is describing one adjustment
+    twice: tilting the extensions up raises the hands and closes the elbow in
+    the same move. The levers already know what they move (ADJUSTMENTS);
+    this reads the golden gaps through that table, so what the rider gets is
+    a short ordered scenario instead of five loose observations.
+
+    Each step: ``label``, the readings it moves (``moves``: label, now,
+    target, unit) and the lever's own ``note`` / ``aero_cost``.
+    """
+    wanted: dict[str, tuple[int, dict[str, Any]]] = {}
+    for gap in gaps or []:
+        field = str(gap.get("field"))
+        metric = _GOLDEN_METRIC.get(field)
+        if metric and isinstance(gap.get("value"), (int, float)):
+            # side "high": the reading has to come down to reach the target.
+            need = -1 if gap.get("side") == "high" else +1
+            wanted[metric] = (-need if field in _GOLDEN_INVERTED else need, gap)
+    if not wanted:
+        return []
+
+    aero = cycling_position in AERO_POSITIONS
+    # Lowering the front is never the answer with a hip already at or below
+    # its band (the lever's own note) -- the closed hip is the thing it would
+    # make worse.
+    hip = (summary or {}).get("hip_at_tdc")
+    hip_band = None
+    if isinstance(hip, (int, float)):
+        from app.services.video_analysis.biomechanics.cycling_positions import (
+            get_cycling_reference,
+        )
+        hip_band = get_cycling_reference(cycling_position).get("hip_at_tdc")
+    hip_closed = bool(hip_band and isinstance(hip, (int, float)) and hip <= hip_band[0])
+
+    steps = []
+    for name, adj in ADJUSTMENTS.items():
+        if name in _AERO_ONLY and not aero:
+            continue
+        if name == "lower_bars" and hip_closed:
+            continue
+        # A lever that moves one of these readings the WRONG way is not an
+        # option for this rider, whatever else it fixes: lengthening the
+        # reach flattens the torso by opening the elbow, and the elbow is
+        # one of the things being closed.
+        if any(adj["moves"].get(metric) == -need for metric, (need, _) in wanted.items()):
+            continue
+        moves = [g for metric, (need, g) in wanted.items() if adj["moves"].get(metric) == need]
+        if not moves:
+            continue
+        steps.append({
+            "key": name,
+            "label": adj["label"] if aero else _OFF_AERO_LABELS.get(name, adj["label"]),
+            "moves": sorted(moves, key=lambda g: -abs(float(g.get("off") or 0))),
+            "all_moves": dict(adj["moves"]),
+            "note": adj.get("note"),
+            "aero_cost": adj.get("aero_cost"),
+        })
+    # The change that moves the most, and among equals the one that costs no
+    # drag: the same order rank_adjustments uses.
+    steps.sort(key=lambda s: (-len(s["moves"]), 1 if s["aero_cost"] else 0))
+    # One reading is closed by one step: a second step repeating it reads as
+    # two jobs for the same degree.
+    seen: set[str] = set()
+    applied: dict[str, int] = {}
+    out = []
+    for step in steps:
+        fresh = [g for g in step["moves"] if str(g.get("field")) not in seen]
+        if not fresh:
+            continue
+        # ...and a step must not undo one above it on a reading neither of
+        # them was asked to move.
+        if any(applied.get(m) == -d for m, d in step["all_moves"].items()):
+            continue
+        seen.update(str(g.get("field")) for g in fresh)
+        for m, d in step["all_moves"].items():
+            applied.setdefault(m, d)
+        out.append({k: v for k, v in step.items() if k != "all_moves"} | {"moves": fresh})
+    return out
 
 
 def build_tradeoff_block(
