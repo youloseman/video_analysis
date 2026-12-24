@@ -3366,6 +3366,7 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 .aero-w-unit{font-family:var(--f-body);font-weight:400;font-style:normal;font-size:16px;color:var(--c-ink-faint)}
 .aero-w-cap{font-size:14px;font-weight:500;color:var(--c-ink-soft)}
 .aero-w-cap .hint{color:var(--c-ink-faint);font-weight:400}
+.aero-src{display:block;margin-top:6px}
 .aero-speed{display:flex;align-items:center;gap:10px;margin:14px 0 2px;flex-wrap:wrap}
 .aero-speed-lbl{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:500;color:var(--c-ink-faint)}
 .aero-speed-unit{font-size:12px;color:var(--c-ink-faint);font-weight:400;font-family:var(--f-body)}

@@ -5730,7 +5730,7 @@ function aeroUpdate(){
   const num=$('#aeroMin'), unit=$('#aeroMinUnit'), cap=$('#aeroCap');
   if(num) num.textContent = parts.some(x=>x>0.0005) ? f.num : '0';
   if(unit) unit.textContent = f.unit;
-  if(cap) cap.innerHTML = `saved over <b>${a.dist} km</b> at <b>${a.speed} km/h</b><br><span class="hint">−${(redLo*100).toFixed(1)}${redHi-redLo>0.0005?'–'+(redHi*100).toFixed(1):''}% drag · same as ${Math.round(tLo.w)}${Math.round(tHi.w)!==Math.round(tLo.w)?'–'+Math.round(tHi.w):''} W at that speed</span>`;
+  if(cap) cap.innerHTML = `saved over <b>${a.dist} km</b> at <b>${a.speed} km/h</b><br><span class="hint">−${(redLo*100).toFixed(1)}${redHi-redLo>0.0005?'–'+(redHi*100).toFixed(1):''}% drag · same as ${Math.round(tLo.w)}${Math.round(tHi.w)!==Math.round(tLo.w)?'–'+Math.round(tHi.w):''} W at that speed</span><span class="aero-src"><span class="cda-chip">Estimate, not measured</span></span>`;
   document.querySelectorAll('#aeroPanel [data-dist]').forEach(b=>b.setAttribute('aria-pressed', String(+b.dataset.dist===a.dist)));
   document.querySelectorAll('#aeroPanel [data-spd]').forEach(b=>b.setAttribute('aria-pressed', String(+b.dataset.spd===a.speed)));
 }
@@ -5750,7 +5750,7 @@ function renderAeroPanel(s){
   if(!anyAvail || !(levers.some(l=>l.drag_reduction_pct) || head)){
     state.aero=null;
     host.innerHTML=`<div class="aero-big"><span class="num aero-pct">${ae.drag_vs_upright_pct}%</span>
-      <span class="aero-pct-l">of upright drag · ${esc(ae.zone_label)} zone</span></div>
+      <span class="aero-pct-l">of upright drag · ${esc(ae.zone_label)} zone</span><span class="cda-chip">Estimate, not measured</span></div>
       ${aeroZones(ae.zone_key)}
       ${(anyAvail||held)?'':'<p class="aero-say">Well placed: no meaningful aero gain left within a safe fit</p>'}
       ${(anyAvail||held||head)?`<div class="aero-levers u-mt-3">${(anyAvail||held?levers:[head]).map(leverRow).join('')}</div>`:''}
@@ -5792,7 +5792,7 @@ function renderAeroPanel(s){
     <div class="aero-levers">${levers.map(leverRow).join('')}</div>
     ${(torsoSlider||headSlider)?`<div class="aero-levers-h">What if <span class="hint">(move a slider, the minutes above follow)</span></div>
       <div class="aero-wi">${torsoSlider}${headSlider}</div>`:''}
-    <div class="aero-foot"><a class="btn btn-ghost btn-sm" href="/academy/bike-aero-position">How to get lower →</a> <a class="btn btn-ghost btn-sm" href="/academy/triathlon-helmets-2026">Which helmet →</a></div>
+    <div class="aero-foot"><a class="btn btn-ghost btn-sm" href="/academy/bike-aero-position">How to get lower →</a> <a class="btn btn-ghost btn-sm" href="/academy/triathlon-helmets-2026">Which helmet →</a> <a class="btn btn-ghost btn-sm" href="/academy/field-cda">Measure it on the road →</a></div>
     <p class="aero-disc">An estimate for constant power on a flat course, rider + bike ${m.physics.mass_kg} kg, CdA ${m.physics.cda}. Torso from measured frontal area (Fintelman 2015, van Druenen &amp; Blocken 2023).${head?' Head interpolated between head-up and tucked (4.6–6.4% drag) across the Kona 2026 pro range.':''} Lower only pays if you can still hold power, breathe, see the road and handle the bike: stability on descents and in crosswinds is not measured here.</p>${aeroMeasuredHtml()}`;
   aeroUpdate();
   blk.classList.remove('hidden');
