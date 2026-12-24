@@ -5317,6 +5317,79 @@ function measBar(m,st,capExtra){
     +(pro?` <span class="mbar-procap"><span class="mbar-promark" aria-hidden="true"></span>Kona pros ${num(pro.median,0)}${u} <small>· middle half ${num(pro.q1,0)}–${num(pro.q3,0)}${u}</small></span>`:'')
     +`</div>`;
 }
+/* ---------- The Findings bar (Artur 2026-12-23) ----------
+   Findings drew two different pictures in one list: a reading with no pro
+   field got the green band INSIDE the track with the value as a tick, and a
+   reading with one got the pros in the track with our own range as a thin
+   green line UNDER it and the value as a blue dot -- under a legend at the top
+   of the block that described only the second. Nobody could say which line was
+   whose.
+
+   One picture now, every row: the track is the axis, our range is the green
+   block on it, the borderline shoulders either side are the tolerance the
+   status word already uses (grMargin), and the reading is a tick in its own
+   status colour. The Kona field, where there is one, is a second strip under
+   it on the same axis -- light for all 32, darker for the middle half, a
+   stroke at the median -- shown beside the range, never graded (kona_field.py
+   says why). Each colour is named under its own bar by fdKeys, so the legend
+   is gone: a key 300 px above the row it explains is a key nobody reads. */
+function fdBar(m, st, pro){
+  const r=m.range, lo=r.lo, hi=r.hi, v=r.value, unit=r.unit!=null?r.unit:m.unit, u=measUnit(unit);
+  const mg=grMargin(lo,hi,r.metric);
+  /* Sides where going past the band is the rider's choice (the shoulder
+     closed on aero bars, the trunk under its floor): grZone calls that whole
+     side borderline, so the shoulder runs to the end of the axis. */
+  const lowOpen=r.metric==='shoulder_closed_ok'||r.metric==='trunk_low_ok';
+  let a=lo-mg*2, b=hi+mg*2;
+  if(pro&&pro.lo!=null){ a=Math.min(a,pro.lo); b=Math.max(b,pro.hi); }
+  // The reading always lands inside the track with room to read the distance.
+  const pad=Math.max((hi-lo)*0.15, mg);
+  if(v<a+pad*0.2) a=v-pad;
+  if(v>b-pad*0.2) b=v+pad;
+  const P=x=>Math.max(0,Math.min(100,(x-a)/(b-a)*100));
+  const px=x=>P(x).toFixed(1), pw=(x,y)=>(P(y)-P(x)).toFixed(1);
+  const rule=r.rule&&r.rule.at>lo&&r.rule.at<hi?r.rule:null;
+  const band=rule
+    ? `<span class="fdb-band fdb-cut" style="--x:${px(lo)}%;--w:${pw(lo,rule.at)}%"></span>`
+      +`<span class="fdb-band fdb-tail" style="--x:${px(rule.at)}%;--w:${pw(rule.at,hi)}%"></span>`
+      +`<span class="fdb-rule" style="--x:${px(rule.at)}%"></span>`
+    : `<span class="fdb-band" style="--x:${px(lo)}%;--w:${pw(lo,hi)}%"></span>`;
+  const eLo=lowOpen?a:lo-mg;
+  return `<div class="fdbar" role="img" aria-label="${esc(`${m.val}${u}, our range ${measRange(lo,hi,unit)}`
+      +`${pro&&pro.lo!=null?`, Kona pros median ${num(pro.median,0)}${u}`:''}, ${st.word.toLowerCase()}`)}">`
+    +`<div class="fdb-track"><span class="fdb-edge fdb-edge-lo" style="--x:${px(eLo)}%;--w:${pw(eLo,lo)}%"></span>`
+    +`<span class="fdb-edge fdb-edge-hi" style="--x:${px(hi)}%;--w:${pw(hi,hi+mg)}%"></span>`
+    +band
+    +`<span class="fdb-you ${st.cls}" style="--x:${px(v)}%"></span></div>`
+    +(pro&&pro.lo!=null?`<div class="fdb-pros"><span class="fdb-all" style="--x:${px(pro.lo)}%;--w:${pw(pro.lo,pro.hi)}%"></span>`
+      +`<span class="fdb-mid" style="--x:${px(pro.q1)}%;--w:${pw(pro.q1,pro.q3)}%"></span>`
+      +`<span class="fdb-med" style="--x:${px(pro.median)}%"></span></div>`:'')
+    +`</div>`;
+}
+/* What the bar above it is made of, in words, with the numbers each colour
+   stands for: the status first, then our range (with the [?] that says where
+   it comes from), the UCI cap where a band carries one, and the Kona field
+   where there is one. `evId` is the panel the [?] opens, '' when we have no
+   written answer for this band. */
+function fdKeys(m, st, pro, evId){
+  const r=m.range, unit=r&&r.unit!=null?r.unit:m.unit, u=measUnit(unit);
+  const delta=r&&st.group!=='ok'?measDelta(m.delta,unit):'';
+  const rule=r&&r.rule&&r.rule.at>r.lo&&r.rule.at<r.hi?r.rule:null;
+  return `<div class="fd-st"><span class="fd-word">${st.word}${delta?` <span class="num">${delta}</span>`:''}</span>`
+    +(r?`<span class="fd-key fk-band"><i aria-hidden="true"></i>Our range <span class="num">${measRange(r.lo,r.hi,unit)}</span>${evId?evBtn(evId):''}</span>`:'')
+    +(rule?`<span class="fd-key fk-rule"><i aria-hidden="true"></i>${esc(rule.label)} <span class="num">${measNum(rule.at,unit)}${u}</span></span>`:'')
+    +(pro&&pro.lo!=null?`<span class="fd-key fk-pros"><i aria-hidden="true"></i>Kona pros <span class="num">${num(pro.median,0)}${u}</span>`
+      +` <small>middle half ${num(pro.q1,0)}–${num(pro.q3,0)}${u}</small></span>`:'')
+    +`</div>`;
+}
+/* A Findings row's key -> the field band_evidence.py keys its answer on, for
+   the [?]. Only readings whose band has a written answer: the run's knee is a
+   stroke mean, and no entry describes it (EVIDENCE holds knee_max/knee_min). */
+const FD_EV_FIELD={
+  bike:{knee:'knee_at_bdc',trunk:'trunk_angle_avg',elbow:'elbow_angle_avg',shoulder:'shoulder_angle_avg'},
+  run:{cadence:'cadence_spm',trunk_lean:'trunk_lean_avg',ground_contact:'ground_contact_ms',
+    flight_time:'flight_time_ms',vertical_oscillation:'vertical_oscillation_cm'},
+};
 function measRow(m){
   const st=measStatus(m);
   const unit=m.range&&m.range.unit!=null?m.range.unit:m.unit;
@@ -5408,18 +5481,25 @@ function bandEv(sport,position,field,lo,hi){
 }
 /* The [?] at the range and the row it opens, under the whole reading. */
 function evBtn(id){ return `<button type="button" class="t-what ev-what" aria-label="Why this range?" aria-expanded="false" aria-controls="${id}">?</button>`; }
-function evRow(ev,id,cols){
+function evBody(ev, pro){
   const refs=(ev.refs||[]).map(r=>`<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.cite)}</a>`
     +`<span class="ev-ref-t">${esc(r.title)}${r.venue?` · ${esc(r.venue)}`:''}</span></li>`).join('');
   const wider=ev.field==='knee_at_bdc'&&ev.shownHi>ev.hi
     ?`<p class="ev-why">On this clip the top is ${num(ev.shownHi-ev.hi,0)}° wider: filmed from the far side of the bike, the knee at the bottom reads a few degrees high.</p>`:'';
-  return `<tr class="ev-row hidden" id="${id}"><td colspan="${cols}"><div class="ev">`
+  return `<div class="ev">`
     +`<p class="ev-h"><b>Why this range</b><span class="ev-basis">${esc(ev.basis_label)}</span></p>`
     +`<p class="ev-why">${esc(ev.why)}</p>${wider}`
     +(refs?`<ul class="ev-refs">${refs}</ul>`:'<p class="ev-none">No study we can link sets this range</p>')
+    // Said where the two are drawn together: a field is not a second band.
+    +(pro?'<p class="ev-none">The Kona pros are shown beside the range, never graded: it is where the fastest people on the day sat</p>':'')
     +(ev.article?`<p class="ev-more"><a href="${esc(ev.article)}" target="_blank" rel="noopener">Read the full article</a></p>`:'')
-    +`</div></td></tr>`;
+    +`</div>`;
 }
+function evRow(ev,id,cols){
+  return `<tr class="ev-row hidden" id="${id}"><td colspan="${cols}">${evBody(ev)}</td></tr>`;
+}
+/* The same answer under a Findings row, which is a grid and not a table. */
+function evPanel(ev,id,pro){ return `<div class="ev-panel hidden" id="${id}">${evBody(ev,pro)}</div>`; }
 /* The band the server graded against, preferred over the copy below.
    `state.bands` is filled from the result's `reference_bands`; the literals at
    each call site stay as a fallback for a result rendered before this shipped
@@ -5445,7 +5525,8 @@ function bikeTiles(s, position, plan){
     // The Kona field beside the band, on aero positions: a tick on the track
     // at the pros' median and a line under it (kona_field.py).
     const p=state.pro&&state.pro.metrics&&state.pro.metrics[field];
-    if(r&&p) r.pro={median:p.median,q1:p.q1,q3:p.q3,n:state.pro.n};
+    // lo/hi too: Findings draws the whole field as a strip under the range.
+    if(r&&p) r.pro={median:p.median,q1:p.q1,q3:p.q3,lo:p.lo,hi:p.hi,n:state.pro.n};
     return r;
   };
   if(s.knee_at_bdc!=null) t.push(tileA('Knee · bottom','knee_at_bdc',s.knee_at_bdc,kneeFootRef(s),rng('knee_at_bdc',s.knee_at_bdc,'knee_at_bdc'),'bike'));
@@ -5971,7 +6052,8 @@ function renderPhotoFindings(A, phase, res){
     const deg=PHOTO_DEG.has(k), unit=deg?'°':'';
     const v=typeof a.value==='number'?(deg?Math.round(a.value):Math.round(a.value*10)/10):a.value;
     const hasBand=typeof v==='number'&&a.optimal_min!=null&&a.optimal_max!=null;
-    const m={lbl:name, val:v, unit, range:hasBand?{value:v,lo:a.optimal_min,hi:a.optimal_max,unit}:null,
+    const m={lbl:name, val:v, unit, key:k, range:hasBand?{value:v,lo:a.optimal_min,hi:a.optimal_max,unit,
+        rule:bandRule(res.cycling_position,k), pro:proFor(k,res.pro_field)}:null,
       delta:hasBand?(v<a.optimal_min?v-a.optimal_min:v>a.optimal_max?v-a.optimal_max:0):0};
     rows.push({m, st:{word:chip[0].charAt(0).toUpperCase()+chip[0].slice(1), cls:chip[1]}});
   });
@@ -5982,12 +6064,15 @@ function renderPhotoFindings(A, phase, res){
   const n=(k,w,t)=>k?`<span class="fd-n fd-${w}">${k} ${t}</span>`:'';
   let html=`<p class="fd-counts">${n(out.length,'out','outside range')}${n(near.length,'near','at the edge')}${n(ok.length,'ok','in range')}</p>`;
   if(out.length||near.length){
+    const sp=res.sport||state.sport;
     html+=[...out,...near].slice(0,3).map(({m,st})=>{
-      const delta=m.range?measDelta(m.delta,m.unit):'';
-      const band=m.range?`band <span class="num">${measRange(m.range.lo,m.range.hi,m.unit)}</span>`:'';
-      return `<div class="fd-row ${st.cls}"><span class="fd-name">${metricPic(m.lbl,res.sport||state.sport)}${esc(m.lbl)}</span><span class="fd-val num">${esc(String(m.val))}${m.unit}</span>
-        ${m.range?`<div class="fd-bar">${measBar(m,st)}</div>`:''}
-        <div class="fd-st">${st.word}${delta?` <span class="num">${delta}</span>`:''}${band?`<span class="fd-band"> · ${band}</span>`:''}</div></div>`;
+      const pro=m.range&&m.range.pro||null;
+      const f=m.range?photoEvField(m.key,sp,phase):null;
+      const ev=f?bandEv(sp,res.cycling_position,f,m.range.lo,m.range.hi):null, evId=ev?'fev'+(++_defSeq):'';
+      return `<div class="fd-row ${st.cls}"><span class="fd-name">${metricPic(m.lbl,sp)}${esc(m.lbl)}</span><span class="fd-val num">${esc(String(m.val))}${m.unit}</span>
+        ${m.range?`<div class="fd-bar">${fdBar(m,st,pro)}</div>`:''}
+        ${m.range?fdKeys(m,st,pro,evId):`<div class="fd-st"><span class="fd-word">${st.word}</span></div>`}
+        ${ev?evPanel(ev,evId,!!(pro&&pro.lo!=null)):''}</div>`;
     }).join('');
     // A point the model put on the wrong spot reads as a finding; say how to check.
     if(!$('#pAdjust').classList.contains('hidden'))
@@ -12713,11 +12798,14 @@ function renderFindings(v){
     body=[...v.out,...v.near].slice(0,4).map(({m,st})=>{
       const unit=m.range&&m.range.unit!=null?m.range.unit:m.unit;
       const val=m.isText?esc(String(m.val)):`${esc(String(m.val))}${measUnit(unit)}`;
-      const delta=m.range?measDelta(m.delta,unit):'';
-      const band=m.range?`band <span class="num">${measRange(m.range.lo,m.range.hi,unit)}</span>`:(m.ref?esc(m.ref):'');
+      // The same bar and the same key as everywhere else a finding is drawn
+      // (fdBar): our range on the track, the Kona field under it, the [?] on
+      // the range. The tile carries both (bikeTiles/runTiles).
+      const pro=m.range&&m.range.pro||null, ev=m.range&&m.range.ev||null, evId=ev?'fev'+(++_defSeq):'';
       return `<div class="fd-row ${st.cls}"><span class="fd-name">${metricPic(m.lbl,(state.lastResult&&state.lastResult.sport_type)||state.sport)}${esc(m.lbl)}</span><span class="fd-val num">${val}</span>
-        ${m.range?`<div class="fd-bar">${measBar(m,st)}</div>`:''}
-        <div class="fd-st">${st.word}${delta?` <span class="num">${delta}</span>`:''}${band?`<span class="fd-band"> · ${band}</span>`:''}</div></div>`;
+        ${m.range?`<div class="fd-bar">${fdBar(m,st,pro)}</div>`:''}
+        ${m.range?fdKeys(m,st,pro,evId):`<div class="fd-st"><span class="fd-word">${st.word}</span>${m.ref?`<span class="fd-key">${esc(m.ref)}</span>`:''}</div>`}
+        ${ev?evPanel(ev,evId,!!(pro&&pro.lo!=null)):''}</div>`;
     }).join('')
     +(v.go?`<button type="button" class="fd-act" data-vgo="${v.go[0]}"><span class="fd-act-n" aria-hidden="true">1</span><span><b>${esc(v.diag?v.head:v.go[1])}</b>${v.diag&&v.diag.effort&&FIT_EFFORT[v.diag.effort.level]?`<small>${FIT_EFFORT[v.diag.effort.level]}</small>`:''}${!v.diag&&v.drill&&v.drill.cue?`<small>Cue: ${dash(esc(v.drill.cue))}</small>`:''}<small>${v.diag?esc(v.go[1]):v.changes?'What to work on':v.drill?'Your drills':'Open'} ↓</small></span></button>`:'');
   } else {
@@ -16229,16 +16317,17 @@ function renderHistoryFindings(e){
   const KF={trunk:'trunk_angle_avg',shoulder:'shoulder_angle_avg',elbow:'elbow_angle_avg'};
   const draw=field=>{
     if(state.histOpen!==e) return;
-    let kona=false;
     let html=`<p class="fd-counts">${n(out.length,'out','outside range')}${n(near.length,'near','at the edge')}${n(ok.length,'ok','in range')}</p>`;
-    html+=[...out,...near,...ok].map(({m,st})=>{ const u=measUnit(m.unit), delta=m.range&&st.group!=='ok'?measDelta(m.delta,m.unit):'';
-      const f=field&&KF[m.key]&&field.metrics[KF[m.key]];
-      if(f) kona=true;
-      const bar=f?konaStrip(m.raw,f,m.range?[m.range.lo,m.range.hi]:null):(m.range?measBar(m,st):'');
+    html+=[...out,...near,...ok].map(({m,st})=>{ const u=measUnit(m.unit);
+      const pro=field&&KF[m.key]?field.metrics[KF[m.key]]:null;
+      // Where this range comes from (band_evidence.py), on the saved report too:
+      // it used to be reachable only from the fresh report's table.
+      const f=m.range&&FD_EV_FIELD[e.sport]?FD_EV_FIELD[e.sport][m.key]:null;
+      const ev=f?bandEv(e.sport,e.position,f,m.range.lo,m.range.hi):null, evId=ev?'fev'+(++_defSeq):'';
       return `<div class="fd-row ${st.cls}"><span class="fd-name">${metricPic(m.lbl,e.sport)}${esc(m.lbl)}</span><span class="fd-val num">${m.val}${u}</span>
-        ${bar?`<div class="fd-bar">${bar}</div>`:''}
-        <div class="fd-st">${st.word}${delta?` <span class="num">${delta}</span>`:''}${m.range?`<span class="fd-band"> · band <span class="num">${measRange(m.range.lo,m.range.hi,m.unit)}</span></span>`:''}${f?`<span class="fd-band"> · pros <span class="num">${num(f.median,0)}°</span> (middle half <span class="num">${num(f.q1,0)}–${num(f.q3,0)}°</span>)</span>`:''}</div></div>`; }).join('');
-    if(kona) html=`<ul class="ks-legend fd-legend" aria-hidden="true"><li><i class="ks-l-opt"></i>Our range</li><li><i class="ks-l-range"></i>All ${field.n} Kona pros</li><li><i class="ks-l-mid"></i>Middle half</li><li><i class="ks-l-you"></i>You</li></ul>`+html;
+        ${m.range?`<div class="fd-bar">${fdBar(m,st,pro)}</div>`:''}
+        ${m.range?fdKeys(m,st,pro,evId):`<div class="fd-st"><span class="fd-word">${st.word}</span></div>`}
+        ${ev?evPanel(ev,evId,!!pro):''}</div>`; }).join('');
     host.innerHTML=html; blk.classList.remove('hidden');
   };
   draw(null);

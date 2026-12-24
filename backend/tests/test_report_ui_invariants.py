@@ -138,4 +138,33 @@ def test_the_saved_report_is_one_column_on_a_phone_and_findings_show_every_range
     phone = _media_block(CSS, "max-width:900px")
     assert "#historyDetail .result-top{grid-template-columns:minmax(0,1fr)}" in phone
     fn = SPA[SPA.index("function renderHistoryFindings"):][:3000]
-    assert "[...out,...near,...ok].map(" in fn and "konaStrip(m.raw,f," in fn
+    assert "[...out,...near,...ok].map(" in fn and "fdBar(m,st,pro)" in fn
+
+
+def test_findings_draw_one_bar_and_name_every_colour_under_it():
+    """Artur 2026-12-23: Findings drew two pictures in one list.
+
+    A reading with no pro field got the green band inside the track with the
+    value as a tick; a reading with one got the pros in the track, our own
+    range as a thin line UNDER them and the value as a blue dot -- below a
+    legend at the top of the block that described only the second. Now every
+    row is the same bar (``fdBar``), each colour is named under its own bar
+    (``fdKeys``), and the [?] on "Our range" opens where the range comes from
+    (band_evidence.py), on a saved report and a photo too.
+    """
+    assert "ks-legend fd-legend" not in SPA, "the legend at the top of Findings is back"
+    for name in ("renderFindings", "renderPhotoFindings", "renderHistoryFindings"):
+        fn = SPA[SPA.index(f"function {name}"):][:4000]
+        assert "fdBar(m,st,pro)" in fn, name
+        assert "fdKeys(m,st,pro,evId)" in fn, name
+        assert "evPanel(ev,evId" in fn, name
+    bar = SPA[SPA.index("function fdBar"):][:2600]
+    # the shoulders on the bar are the same tolerance the status word uses
+    assert "grMargin(lo,hi,r.metric)" in bar
+    for part in ("fdb-band", "fdb-edge", "fdb-you", "fdb-pros", "fdb-med"):
+        assert part in bar, part
+    keys = SPA[SPA.index("function fdKeys"):][:1400]
+    assert "Our range" in keys and "Kona pros" in keys and "evBtn(evId)" in keys
+    for rule in (".fdb-track{", ".fdb-band{", ".fdb-edge{", ".fdb-you{", ".fdb-pros{",
+                 ".fk-band i{", ".fk-pros i{", ".fd-row .ev-panel{"):
+        assert rule in CSS, rule

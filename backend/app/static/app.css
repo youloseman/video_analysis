@@ -2375,7 +2375,6 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 #hdFindings .blockhead{margin-bottom:8px}
 #hdFindings .fd-row{grid-template-columns:minmax(0,1fr) auto}
 #hdFindings .fd-bar{grid-column:1/-1}
-#hdFindings .fd-legend{margin:0 0 8px}
 /* ---- A coach's review, as drawn (CoachReport board, 2026-11-17) ---- */
 .cr-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;margin-top:16px}
 .cr-wrap.has-prev{grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr)}
@@ -2623,8 +2622,48 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 .fd-name{display:flex;align-items:center;gap:10px}
 .fd-name .pm{width:38px;height:38px;margin:-8px 0 -2px -4px}
 .fd-row.m-out .pm{--pm-dot:var(--m-out)} .fd-row.m-near .pm{--pm-dot:var(--m-near-text)} .fd-row.m-ok .pm{--pm-dot:var(--m-ok)}
-.fd-st{font-size:14px;font-weight:600}
+.fd-st{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;font-size:14px;font-weight:600}
 .fd-st .num{font-family:var(--f-mono);font-weight:500}
+/* ---- The Findings bar (fdBar, 2026-12-23) ----
+   One picture per row: the track is the axis, the green block is OUR range,
+   the shoulders either side are the tolerance behind the word "Borderline"
+   (grMargin), the tick is the reading in its status colour. The Kona field,
+   where there is one, is a strip of its own under it on the same axis --
+   beside the range, never inside it: it is a field, not a band. */
+.fdbar{position:relative}
+.fdb-track{position:relative;height:10px;background:var(--c-panel);border-radius:999px}
+.fdb-edge{position:absolute;top:0;bottom:0;background:var(--st-warn-bg);left:var(--x);width:var(--w)}
+.fdb-edge-lo{border-radius:999px 0 0 999px}
+.fdb-edge-hi{border-radius:0 999px 999px 0}
+.fdb-band{position:absolute;top:0;bottom:0;background:var(--m-band);border-radius:999px;left:var(--x);width:var(--w)}
+.fdb-band.fdb-cut{border-radius:999px 0 0 999px}
+.fdb-band.fdb-tail{border-radius:0 999px 999px 0;background:repeating-linear-gradient(135deg,var(--m-band) 0 3px,transparent 3px 6px)}
+.fdb-rule{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;left:var(--x);
+  background:repeating-linear-gradient(to bottom,var(--c-ink-soft) 0 3px,transparent 3px 5px)}
+/* The reading. Outlined in the page colour so it reads on the band it stands
+   on, the way the Kona strip's dot is (a shadow is not ours to invent). */
+.fdb-you{position:absolute;top:-4px;width:4px;height:18px;margin-left:-2px;border-radius:var(--radius-bar);left:var(--x);
+  background:var(--c-ink);outline:2px solid var(--c-bg)}
+.fdb-you.m-ok{background:var(--m-ok)} .fdb-you.m-near{background:var(--m-near)} .fdb-you.m-out{background:var(--m-out)}
+.fdb-pros{position:relative;height:6px;margin-top:6px}
+.fdb-all{position:absolute;top:1px;height:4px;box-sizing:border-box;border-radius:999px;left:var(--x);width:var(--w);
+  background:var(--c-panel);border:1px solid var(--c-line-strong)}
+.fdb-mid{position:absolute;top:1px;height:4px;background:var(--c-line-strong);border-radius:999px;left:var(--x);width:var(--w)}
+.fdb-med{position:absolute;top:-1px;width:2px;height:8px;margin-left:-1px;background:var(--c-ink-faint);left:var(--x)}
+/* The key under the bar it explains (fdKeys): the legend used to stand at the
+   top of the block, too far from the rows to be read and wrong for the rows
+   with no pro field. */
+.fd-row .fd-st .fd-key{display:inline-flex;align-items:baseline;gap:6px;font-weight:400;color:var(--c-ink-soft)}
+.fd-key i{flex:none;align-self:center;width:14px;height:8px;border-radius:999px}
+.fk-band i{background:var(--m-band)}
+.fk-rule i{height:2px;border-radius:0;background:repeating-linear-gradient(to right,var(--c-ink-soft) 0 3px,transparent 3px 5px)}
+.fk-pros i{box-sizing:border-box;background:var(--c-panel);border:1px solid var(--c-line-strong);
+  background-image:linear-gradient(90deg,transparent 0 28%,var(--c-line-strong) 28% 72%,transparent 72% 100%)}
+.fd-key small{font-size:12px;color:var(--c-ink-faint)}
+.fd-st .ev-what{width:18px;height:18px;font-size:12px;align-self:center}
+/* Where this range comes from, opened under the row that asked (evPanel) */
+.fd-row .ev-panel{grid-column:1/-1}
+.fd-row .ev{border-top:0;padding:12px 14px;background:var(--c-panel);border-radius:var(--radius-panel)}
 /* ---- Result first screen, as drawn (Result / ResultPhone boards, 2026-11-17) ---- */
 .rs-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;border-bottom:0;padding-bottom:0}
 .rs-title{min-width:0}
@@ -2701,10 +2740,7 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 /* Findings: name, value and bar on one line; what it means under them */
 .fd-row{grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:6px;align-items:center}
 .fd-bar{grid-column:1/-1}
-.fd-bar .mbar-cap{display:none}
 .fd-row .fd-st{grid-column:1/-1}
-.fd-band{font-weight:400;color:var(--c-ink-faint)}
-.fd-band .num{font-family:var(--f-mono)}
 /* ---- The report under the first screen on a phone: one line per section (ReportPhone board) ---- */
 .fold-head{display:none}
 @media screen and (max-width:640px){
@@ -3451,7 +3487,10 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 .ev-none{font-size:12px;color:var(--c-ink-faint)}
 .ev-more{margin-top:8px !important;font-size:12px}
 @media(max-width:640px){ .meastable .ev-row,.meastable .ev-row > td,.pa-table .ev-row,.pa-table .ev-row > td{display:block} .meastable .ev-row > td,.pa-table .ev-row > td{padding:0 14px 12px} }
-@media print{ .ev-what{display:none} }
+@media print{ .ev-what{display:none}
+  /* paper drops backgrounds: the swatches would print as blank boxes, and the
+     key reads as words anyway */
+  .fd-key i{display:none} }
 
 /* ---------- Range bar (metric target band + marker) ----------
    A hairline track across the full axis, the target band drawn as a soft

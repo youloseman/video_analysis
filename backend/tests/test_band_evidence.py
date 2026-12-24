@@ -79,4 +79,7 @@ def test_the_spa_puts_the_question_mark_on_the_range():
     assert 'aria-label="Why this range?"' in s
     # an entry shows only for the band it was written for
     assert re.search(r"if\(e\.lo!==lo\) return null;", s)
-    assert "noopener" in s.split("function evRow", 1)[1][:900]
+    # the studies open in a new tab, from the table row and the Findings panel
+    # alike: both are built by evBody
+    assert "noopener" in s.split("function evBody", 1)[1][:900]
+    assert "function evPanel(" in s
