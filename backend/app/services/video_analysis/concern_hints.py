@@ -857,6 +857,54 @@ def with_photo_limits(report: str, limits: list[str]) -> str:
     return report[:m.start()].rstrip() + "\n\n" + section + "\n\n" + report[m.start():].lstrip("\n")
 
 
+# A degree the model wrote with a decimal, in any of the three shapes it uses
+# (measured over 29 reports: 106 "23.9°", 3 "0.9 degrees", 0 "23.9 deg").
+# Ranges ("138-145") carry no decimal, and anything that is not degrees -- mm,
+# a percent, a ratio -- is left alone because the unit has to follow.
+_DECIMAL_DEG = re.compile(r"(?<![\d.])(\d{1,3})\.(\d+)(°|\s*degrees?\b|\s*deg\b)")
+
+
+def whole_degrees(text: str, readings: frozenset[float] = frozenset(),
+                  keep: frozenset[float] = frozenset()) -> str:
+    """This clip's own readings, written as the report's table writes them.
+
+    The prompt has asked for whole degrees since it was written ("141°, never
+    141.1°; the report's tables carry the decimals"), and the model writes them
+    anyway: 86 decimals across 29 reports measured on 2026-12-24. "Your trunk
+    angle at 23.9°" in the prose over "24°" in the table is one reading written
+    two ways, which is what the rest of the report was cleaned of that day.
+
+    Only numbers that ARE one of this clip's readings are touched. A degree
+    that is not a reading is a difference ("a 0.5 degree change", "3 degrees
+    above the band"), and rounding those is how 0.5 becomes 0.
+
+    ``keep``: the readings whose decimal is the finding -- one outside its band
+    whose rounded value falls back inside it, which the table itself prints
+    with a decimal (report_pdf._shown_value). Rounding those hides exactly what
+    they are there to show.
+    """
+    if not readings:
+        return text or ""
+
+    def one(m: re.Match) -> str:
+        value, written = float(f"{m.group(1)}.{m.group(2)}"), m.group(3)
+        # A decimal of nothing ("the 15.0-35.0 band") loses nothing by going.
+        if value != round(value) and not any(abs(value - r) < 0.05 for r in readings):
+            return m.group(0)
+        if any(abs(value - k) < 0.05 for k in keep):
+            return f"{value:.1f}{written}"
+        whole = round(value)
+        # "1 degrees" is not a sentence: the word carries its own plural.
+        if "degree" in written:
+            return f"{whole} degree" + ("" if whole == 1 else "s")
+        return f"{whole}{written}"
+    # The low end of a band carries no degree sign of its own ("the 15.0-35.0°
+    # band"), so it needs the same nothing-decimal rule or the range comes out
+    # half converted.
+    out = re.sub(r"(?<![\d.])(\d{1,3})\.0(?=\s*[-–]\s*\d+(?:\.\d+)?\s*(?:°|deg))", r"\1", text or "")
+    return _DECIMAL_DEG.sub(one, out)
+
+
 def with_worth_a_look(report: str, concerns: list[dict[str, Any]],
                       gaps: list[dict[str, Any]] = ()) -> str:
     """The checklist goes before Next session, so the single cue still ends it.

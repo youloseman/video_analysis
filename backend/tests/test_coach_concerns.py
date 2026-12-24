@@ -230,3 +230,30 @@ def test_a_reading_at_the_limit_is_listed_and_never_called_optimal(monkeypatch):
                                  focus="seat height.")
     assert "AT THE LIMIT" in prompts[0] and "Knee" in prompts[0].split("AT THE LIMIT")[1]
     assert "NEVER call these optimal, confirmed" in prompts[0]
+
+
+def test_degrees_in_the_prose_are_the_degrees_in_the_table():
+    """Artur, 2026-12-24: the prose said "trunk 23.9°" over a table saying 24°.
+
+    The prompt has asked for whole degrees since it was written; across 29
+    reports the model wrote 109 decimals anyway. The code rounds this clip's
+    own readings and leaves everything else alone: a difference ("a 0.5 degree
+    change") is not a reading, and a reading whose decimal is what puts it
+    outside its band keeps it, because the table keeps it too.
+    """
+    from app.services.video_analysis.concern_hints import whole_degrees
+
+    readings = frozenset({23.9, 147.8, 25.1, 8.9})
+    keep = frozenset({25.1})          # 25.1 against 20-25: rounds back inside
+    w = lambda t: whole_degrees(t, readings, keep)  # noqa: E731
+    assert w("Your trunk angle at 23.9° sits in the band") == "Your trunk angle at 24° sits in the band"
+    assert w("the knee at 147.8 deg") == "the knee at 148 deg"
+    assert w("a torso of 8.9 degrees") == "a torso of 9 degrees"
+    assert w("25.1° is just outside") == "25.1° is just outside"        # the decimal IS the finding
+    assert w("a 0.5 degree change") == "a 0.5 degree change"            # a difference, not a reading
+    assert w("3.4° above the band") == "3.4° above the band"
+    assert w("the 15.0-35.0° band") == "the 15-35° band"                # a decimal of nothing
+    assert w("7.0-9.0 cm of bounce") == "7.0-9.0 cm of bounce"          # not degrees, not ours
+    assert w("12.5 mm lower") == "12.5 mm lower" and w("7.7% less drag") == "7.7% less drag"
+    # without the clip's readings nothing is touched
+    assert whole_degrees("trunk 23.9°") == "trunk 23.9°"

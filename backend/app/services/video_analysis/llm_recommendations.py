@@ -1198,7 +1198,9 @@ def split_glued_bullets(text: str) -> str:
 def _coach(prompt: str, concerns: list[dict[str, Any]], tag: str,
            gaps: list[dict[str, Any]] = (), road: bool = False,
            must_fix: list[str] = (), saddle: dict[str, Any] | None = None,
-           saddle_mm: int | None = None, check: str = "") -> dict[str, Any] | None:
+           saddle_mm: int | None = None, check: str = "",
+           readings: frozenset[float] = frozenset(),
+           decimals: frozenset[float] = frozenset()) -> dict[str, Any] | None:
     """Write the report, refuse "Nothing to fix" over a red row, add the checklist.
 
     The prompt forbids it; the first paid order showed a prompt is not enough
@@ -1218,6 +1220,10 @@ def _coach(prompt: str, concerns: list[dict[str, Any]], tag: str,
 
     ``saddle_mm`` sizes the saddle step for a knee just past its band;
     ``check`` is when to look again, the last line of **Nothing to fix**.
+
+    ``readings`` are this clip's own measurements and ``decimals`` the few of
+    them the table prints with a decimal: between them they decide which
+    numbers in the prose get rounded to whole degrees (concern_hints).
     """
     got = _complete(SYSTEM_PROMPT, prompt, 1200, tag=tag)
     if not got:
@@ -1267,7 +1273,11 @@ def _coach(prompt: str, concerns: list[dict[str, Any]], tag: str,
         text = concern_hints.drop_what_ifs(text)
     text = concern_hints.with_next_check(text, check)
     text = concern_hints.drop_idle_next_session(text)
-    return {"report": concern_hints.with_worth_a_look(text, concerns, gaps), "model": model}
+    report = concern_hints.with_worth_a_look(text, concerns, gaps)
+    # Degrees as the table prints them. The prompt has asked for this since it
+    # was written and the model writes decimals anyway (86 of them across 29
+    # reports, 2026-12-24): one reading, two spellings, on facing pages.
+    return {"report": concern_hints.whole_degrees(report, readings, decimals), "model": model}
 
 
 def _focus_block(focus: str | None) -> str:
@@ -1428,10 +1438,19 @@ def generate_recommendations(
     road = sport_type == "bike" and bool(_road_kit_note(cycling_position))
     must_fix = ([_run_change_line(c, numbered=False) for c in _run_changes(run_plan)]
                 if sport_type == "run" else [])
+    statuses = _metric_statuses(sport_type, cycling_position, sport_specific_metrics or {})
+    readings = frozenset(round(float(v), 1) for _st, v, _lo, _hi in statuses.values()
+                         if isinstance(v, (int, float)))
+    # The ones whose decimal IS the finding: outside the band, but rounding
+    # puts them back inside it, so the table keeps the decimal too.
+    decimals = frozenset(round(float(v), 1) for st, v, lo, hi in statuses.values()
+                         if st in ("warn", "bad") and isinstance(v, (int, float))
+                         and lo is not None and hi is not None and lo <= round(v) <= hi)
     return _coach(prompt, concerns, tag="video", gaps=gaps, road=road, must_fix=must_fix,
                   saddle=saddle_card(fit_plan) if sport_type == "bike" else None,
                   saddle_mm=concern_hints.borderline_saddle_mm(sport_specific_metrics),
-                  check=concern_hints.next_check(next_steps) if sport_type == "bike" else "")
+                  check=concern_hints.next_check(next_steps) if sport_type == "bike" else "",
+                  readings=readings, decimals=decimals)
 
 
 PROGRESS_SYSTEM_PROMPT = (
