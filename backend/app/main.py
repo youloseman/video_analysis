@@ -2000,6 +2000,13 @@ def workbench_js(request: Request) -> Response:
     except OSError:
         raise HTTPException(404, "no board script") from None
     version = _static_version("workbench.js")
+    # The same stamp the shell carries in <meta name="flapp-workbench">. The
+    # board's MARKUP is in that document and its code is fetched late -- a tab
+    # left open across a deploy pairs an old document with a new script, and
+    # the app compares these two rather than draw a board with half its
+    # controls missing. Substituted after the hash is taken, so the version
+    # still describes the file on disk.
+    body = body.replace(b"'__WB_V__'", f"'{version}'".encode(), 1)
     versioned = request.query_params.get("v") == version
     headers = {
         "Cache-Control": (

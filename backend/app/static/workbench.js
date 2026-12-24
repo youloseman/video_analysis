@@ -42,6 +42,16 @@
   if (!WB) { console.error('[workbench] no host API'); return; }
   var $ = WB.$;
 
+  /* Which build this is, stamped by the server (main.workbench_js) with the
+     same hash the shell carries in <meta name="flapp-workbench">.
+     The board is the one piece of the app fetched LATE: its markup is in
+     index.html, loaded when the tab was opened, and its code is fetched the
+     first time a board is asked for -- which can be days and several deploys
+     later. A tab left open since before this shipped drew the new board into
+     the old document and the tool rail simply was not there. The app compares
+     these two before opening anything (openWorkbench). */
+  var BUILD = '__WB_V__';
+
   /* The transform between the picture and the canvas. Normalized landmark
      coords go through the same transform, which is what keeps the skeleton on
      the athlete at any zoom. */
@@ -78,7 +88,16 @@
     // W3: the fitter's own reference ranges, {position: {reading: [lo, hi]}},
     // and which row has its detail open.
     bands: {}, bandsLoaded: false, bandAuthor: '', openRow: null, evHtml: {},
+    // The last thing status() was told, so the Annotated layer can say its
+    // piece and hand the line back when it is left.
+    msg: '', msgWarn: false, clipTool: 'select',
   };
+
+  // How far the annotated render may drift from the clip while both play
+  // before it is pulled back. A seek on a playing video stutters, so this is
+  // loose enough to leave an honest picture alone and tight enough that the
+  // numbers never describe a frame that is not on screen.
+  var OVERLAY_DRIFT_S = 0.12;
 
   function el(id) { return $('#' + id); }
   function vid() { return el('wbVideo'); }
@@ -404,8 +423,21 @@
 
   function applyTransform() {
     var v = vid(), o = el('wbOverlayVideo');
-    var t = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.k + ')';
-    [v, o].forEach(function (n) { if (n) { n.style.transformOrigin = '0 0'; n.style.transform = t; } });
+    if (v) {
+      v.style.transformOrigin = '0 0';
+      v.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.k + ')';
+    }
+    // The annotated render is encoded at its own size (~1280 long edge, and
+    // narrower still when the renderer follows the athlete with a window), so
+    // it gets its own scale into the box the clip occupies. Handing it the
+    // clip's scale drew it at two thirds the size, pinned to the corner.
+    if (o && v && o.videoWidth && v.videoWidth) {
+      var bw = v.videoWidth * view.k, bh = v.videoHeight * view.k;
+      var ko = Math.min(bw / o.videoWidth, bh / o.videoHeight);
+      o.style.transformOrigin = '0 0';
+      o.style.transform = 'translate(' + (view.x + (bw - o.videoWidth * ko) / 2) + 'px,'
+        + (view.y + (bh - o.videoHeight * ko) / 2) + 'px) scale(' + ko + ')';
+    }
     var z = el('wbZoom'); if (z) z.textContent = Math.round(view.k * 100) + '%';
     paint();
   }
@@ -427,6 +459,13 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, c.width / dpr, c.height / dpr);
     if (!v.videoWidth) return;
+    // Nothing is drawn over the Annotated layer. That picture is Flapp's own
+    // render, and it is not the frame these coordinates belong to: the
+    // renderer may follow the athlete with a moving window (video_visualizer
+    // ._plan_display_crop), so a ruler drawn in the clip's coordinates would
+    // sit somewhere else on it and still look deliberate. The measurements
+    // stay in the list on the right; the Clip layer is where they are drawn.
+    if (B.layer === 'overlay') return;
     if (B.skeleton) paintSkeleton(ctx);
     paintObjects(ctx, c.width / dpr, c.height / dpr);
     if (B.tool === 'joints') jedDrawGrips(ctx);
@@ -573,6 +612,7 @@
     B.cur = B.idx[B.curRec];
     var v = vid();
     if (!opts.fromVideo) v.currentTime = (B.cur + 0.5) / B.fps;
+    syncOverlay();
     var sc = el('wbScrub'); if (sc) sc.value = String(B.curRec);
     var fr = el('wbFrame');
     if (fr) {
@@ -593,6 +633,7 @@
     var v = vid(); B.playing = false;
     if (!v.paused) v.pause();
     var b = el('wbPlay'); if (b) b.textContent = 'Play';
+    syncOverlay();
   }
 
   function togglePlay() {
@@ -601,7 +642,35 @@
       v.playbackRate = B.speed; B.playing = true;
       v.play().catch(function () {});
       el('wbPlay').textContent = 'Pause';
+      syncOverlay();
     } else pause();
+  }
+
+  /* The Annotated layer is a SECOND video — Flapp's render, laid over the
+     clip, which is hidden under it. It has no clock of its own: the measured
+     clip is the clock and this puts the render on the same moment.
+     Without it the picture froze the instant Play was pressed while the frame
+     counter, the curve and every reading went on running underneath, so the
+     board sat there measuring a frame nobody could see. */
+  function syncOverlay() {
+    var v = vid(), o = el('wbOverlayVideo');
+    if (!o || !o.src || B.layer !== 'overlay' || !v) return;
+    if (v.paused) {
+      if (!o.paused) o.pause();
+      // Stopped is where a fitter reads numbers off the picture, so the two
+      // are put on the same frame exactly rather than near enough.
+      if (Math.abs(o.currentTime - v.currentTime) > 0.004) {
+        try { o.currentTime = v.currentTime; } catch (e) { /* not seekable yet */ }
+      }
+      return;
+    }
+    o.playbackRate = v.playbackRate;
+    if (o.paused) {
+      try { o.currentTime = v.currentTime; } catch (e) { /* not seekable yet */ }
+      o.play().catch(function () {});
+    } else if (Math.abs(o.currentTime - v.currentTime) > OVERLAY_DRIFT_S) {
+      try { o.currentTime = v.currentTime; } catch (e) { /* not seekable yet */ }
+    }
   }
 
   /* The video tells us which frame is on screen; everything else follows it. */
@@ -1527,7 +1596,7 @@
       afterChange();
     });
     el('wbSpeed').addEventListener('change', function (e) {
-      B.speed = +e.target.value; vid().playbackRate = B.speed;
+      B.speed = +e.target.value; vid().playbackRate = B.speed; syncOverlay();
     });
     el('wbSkel').addEventListener('change', function (e) {
       B.skeleton = B.wantSkeleton = e.target.checked; paint();
@@ -1539,6 +1608,10 @@
     v.addEventListener('seeked', syncFromVideo);
     v.addEventListener('play', loopRvfc);
     v.addEventListener('pause', function () { paint(); });
+    // The render is fetched on the first switch to Annotated, so the frame it
+    // should be sitting on is only reachable once it has one.
+    var ov = el('wbOverlayVideo');
+    if (ov) ov.addEventListener('loadedmetadata', function () { fit(); syncOverlay(); });
 
     window.addEventListener('resize', function () { if (B.open) { fit(); drawCurve(); } });
 
@@ -1592,15 +1665,43 @@
       if (useOverlay) { sk.checked = false; B.skeleton = false; }
       else { sk.checked = B.wantSkeleton; B.skeleton = B.wantSkeleton; }
     }
-    if (useOverlay && o) { o.currentTime = v.currentTime; }
+    if (!useOverlay && o && !o.paused) o.pause();
+    // The board's tools draw in the clip's coordinates, so they are put away
+    // here rather than left pointing at the wrong picture (see paint()).
+    var rail = el('wbTools');
+    if (rail) {
+      rail.querySelectorAll('.wb-tool').forEach(function (b) {
+        if (b.dataset.tool) b.disabled = useOverlay;   // Undo and Redo are not tools
+      });
+    }
+    if (useOverlay) {
+      if (B.tool !== 'select') B.clipTool = B.tool;
+      setTool('select');
+      paintStatus(WHY_NO_TOOLS, false);
+    } else {
+      paintStatus(B.msg, B.msgWarn);
+      if (B.clipTool && B.clipTool !== 'select') { setTool(B.clipTool); B.clipTool = 'select'; }
+    }
+    syncOverlay();
     paint();
   }
 
+  /* The line under the header. What the board has to say about the CLIP is
+     remembered, so the Annotated layer can borrow the line and give it back
+     rather than wipe a warning the fitter needs (a missing scrubbing copy). */
   function status(msg, warn) {
+    B.msg = msg || ''; B.msgWarn = !!warn;
+    paintStatus(B.msg, B.msgWarn);
+  }
+
+  function paintStatus(msg, warn) {
     var s = el('wbStatus'); if (!s) return;
     s.textContent = msg || '';
     s.classList.toggle('warn', !!warn);
   }
+
+  var WHY_NO_TOOLS = 'Annotated is Flapp’s own render of this clip. '
+    + 'Switch to Clip to measure on the picture the numbers were measured on.';
 
   /* ----------------------------------------------------------- lifecycle */
 
@@ -1700,5 +1801,5 @@
     }
   }
 
-  window.FlappWorkbench = { open: open, close: close, state: B };
+  window.FlappWorkbench = { open: open, close: close, state: B, build: BUILD };
 })();

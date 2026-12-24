@@ -6623,6 +6623,16 @@ async function openWorkbench(e){
   try{ await wbScript; }
   catch(err){ toast('The board could not be loaded.'); return; }
   if(!window.FlappWorkbench){ toast('The board could not be loaded.'); return; }
+  // The board's markup is in THIS document and its code arrives now, which can
+  // be several deploys later on a tab nobody reloaded. Mismatched, the new
+  // script draws into the old markup and the tools are simply absent — so say
+  // what happened instead of opening a board missing half of itself.
+  const want=(document.querySelector('meta[name="flapp-workbench"]')||{}).content||'';
+  const got=window.FlappWorkbench.build||'';
+  if(want&&got&&got.indexOf('__')!==0&&want!==got){
+    toast('Flapp was updated while this page was open. Reload the page to open the board.');
+    return;
+  }
   window.FlappWorkbench.open({entry:e});
 }
 

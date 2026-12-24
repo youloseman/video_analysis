@@ -437,6 +437,71 @@ def test_the_board_explains_a_range_from_the_apps_own_catalogue():
 
 
 # ---------------------------------------------------------------------------
+# The Annotated layer
+#
+# Artur, 2026-12-24, on the board in prod: "if I press play the overlay
+# freezes and stops moving with the person". It did. The Annotated layer is a
+# SECOND video laid over the clip, and only the clip was ever played -- so the
+# picture stood still while the frame counter, the curve and every reading ran
+# on underneath it. A board that measures a frame nobody is looking at is
+# worse than one that cannot play at all.
+# ---------------------------------------------------------------------------
+
+def _board_fn(js: str, name: str) -> str:
+    """The body of a top-level function in the board script."""
+    start = js.index("function " + name + "(")
+    return js[start:js.index("\n  function ", start + 1)]
+
+
+def test_the_annotated_render_moves_with_the_clip():
+    js = read_board()
+    # One place puts the render on the clip's frame...
+    assert js.count("function syncOverlay(") == 1
+    # ...and every way that frame can change goes through it. A seek that
+    # forgot it is exactly the bug: the numbers move, the picture does not.
+    for name in ("show", "pause", "togglePlay", "setLayer"):
+        assert "syncOverlay()" in _board_fn(js, name), name
+    # The clip stays the clock -- it is the measured one, and the one the
+    # landmark coordinates belong to.
+    assert "function vid() { return el('wbVideo'); }" in js
+
+
+def test_nothing_is_drawn_over_the_annotated_render():
+    """It is Flapp's render, not the frame these coordinates belong to.
+
+    The renderer may follow the athlete with a moving window
+    (video_visualizer._plan_display_crop), so a ruler drawn in the clip's
+    coordinates would sit somewhere else on that picture -- and look
+    deliberate. The measurements stay in the list; the Clip layer draws them.
+    """
+    js = read_board()
+    paint = _board_fn(js, "paint")
+    assert "if (B.layer === 'overlay') return;" in paint
+    # ...so the tools are put away rather than left pointing at it, with the
+    # reason on screen instead of a rail that quietly does nothing.
+    layer = _board_fn(js, "setLayer")
+    assert "b.disabled = useOverlay" in layer
+    assert "WHY_NO_TOOLS" in layer
+    assert "Switch to Clip to measure" in js
+
+
+def test_a_page_older_than_the_board_is_told_to_reload():
+    """The board's markup is in index.html; its code is fetched late.
+
+    A tab opened before a deploy pairs an old document with a new script, and
+    the new board drew into markup without a tool rail -- which is how Artur
+    met W1 and W2 as "I see no tools, just the clip". The two carry the same
+    stamp and the app compares them before opening anything.
+    """
+    js, spa = read_board(), read_spa()
+    assert "var BUILD = '__WB_V__';" in js
+    assert "build: BUILD" in js
+    assert 'meta[name="flapp-workbench"]' in spa
+    assert "window.FlappWorkbench.build" in spa
+    assert "Reload the page to open the board." in spa
+
+
+# ---------------------------------------------------------------------------
 # Serving the script
 # ---------------------------------------------------------------------------
 
@@ -478,6 +543,14 @@ def test_the_shell_stamps_the_board_version(client):
     body = r.text
     assert "__WB_V__" not in body
     assert f'content="{main._static_version("workbench.js")}"' in body
+
+
+def test_the_script_carries_the_same_stamp_as_the_shell(client):
+    """So the app can tell a board from an older page's board apart."""
+    r = client.get("/workbench.js", headers={"accept-encoding": "identity"})
+    assert r.status_code == 200
+    assert f"var BUILD = '{main._static_version('workbench.js')}';" in r.text
+    assert "__WB_V__" not in r.text
 
 
 # ---------------------------------------------------------------------------
