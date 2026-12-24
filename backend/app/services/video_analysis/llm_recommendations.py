@@ -464,6 +464,9 @@ def _bike_data_block(
         _helmet_prompt_line(summary),
         f"- Saddle height assessment: {summary.get('saddle_height_assessment', 'n/a')}",
     ]
+    cadence = _cadence_line(summary)
+    if cadence:
+        lines.append(cadence)
     arch = summary.get("position_archetype")
     if isinstance(arch, dict) and arch.get("label"):
         lines.append(f"- Position archetype: {arch['label']} ({arch.get('description', '')})")
@@ -676,6 +679,18 @@ def _ankle_bdc_line(summary: dict[str, Any]) -> str | None:
             f"the toe is not pointing down (that starts past {flag}), so this is no finding")
     return (f"- Ankle at the bottom of the stroke: {v:.0f}° [between shin and foot, larger = toe further down]; {says}. "
             "Not graded. Context for the saddle height only: give no cue for the foot")
+
+
+def _cadence_line(summary: dict[str, Any]) -> str | None:
+    """Pedal cadence. In the report's table since 2026-12-06 and in neither the
+    coach's data nor the AI export, so the two surfaces disagreed about what
+    the clip had measured (Artur, 2026-12-24). Shown, never graded: it is a
+    gear and effort choice, not a fit fault."""
+    v = summary.get("cadence_rpm")
+    if not isinstance(v, (int, float)) or v <= 0:
+        return None
+    return (f"- Cadence: {v:.0f} rpm. Not graded: a gear and effort choice, not a fit fault. "
+            "Context only: give no cue for cadence")
 
 
 def _knee_velocity_line(summary: dict) -> str:

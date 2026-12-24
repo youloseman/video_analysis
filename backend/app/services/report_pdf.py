@@ -334,6 +334,59 @@ def _bd_html(items: list[dict[str, Any]], notes: list[str] | None = None) -> str
 _MARGIN_FLOOR = {"pelvic_ratio": 0.2, "pelvic_tilt": 0.2}
 
 
+def aero_html(result: dict[str, Any]) -> str:
+    """What the position is worth, on paper: the share of upright drag now, and
+    what the one change would save in watts and in minutes on a course.
+
+    These are the figures the app's aero panel shows and the AI export hands
+    the coach, and the PDF had none of them -- it priced the position in
+    degrees and never in time (Artur, 2026-12-24). They carry the panel's own
+    caveat: an estimate from the position, not a measured CdA.
+    """
+    s = result.get("sport_specific_metrics") or {}
+    ae = s.get("aero_estimate") if isinstance(s.get("aero_estimate"), dict) else {}
+    arch = s.get("position_archetype") if isinstance(s.get("position_archetype"), dict) else {}
+    if not isinstance(ae.get("drag_vs_upright_pct"), (int, float)) and not arch.get("label"):
+        return ""
+
+    def card(big: str, under: str, cls: str = "") -> str:
+        return f"<div class='card{cls}'><b>{_e(big)}</b>{_e(under)}</div>"
+
+    def span(pair: Any, dec: int = 1) -> str | None:
+        """A range the two ends of which are often the same number."""
+        if not (isinstance(pair, (list, tuple)) and len(pair) == 2):
+            return None
+        lo, hi = (round(float(x), dec) for x in pair)
+        return f"{lo:g}" if abs(hi - lo) < 10 ** -dec else f"{lo:g}-{hi:g}"
+
+    cards = []
+    if isinstance(ae.get("drag_vs_upright_pct"), (int, float)):
+        cards.append(card(f"{ae['drag_vs_upright_pct']:.0f}% of upright drag",
+                          f"{ae.get('zone_label') or 'Your position'} · estimate, not measured"))
+    nxt = ae.get("next_zone") if isinstance(ae.get("next_zone"), dict) else None
+    if nxt and isinstance(nxt.get("drag_reduction_pct"), (int, float)):
+        watts = nxt.get("approx_watts_saved")
+        at = f", about {watts:.0f} W at {ae.get('reference_speed_kmh', 40):.0f} km/h" if isinstance(watts, (int, float)) else ""
+        cards.append(card(f"−{nxt['drag_reduction_pct']:g}% drag",
+                          f"torso toward {nxt.get('target_trunk_angle', 0):.0f}°{at}", " ok"))
+    course = ae.get("course") if isinstance(ae.get("course"), dict) else None
+    mins = span(course.get("minutes_range")) if course else None
+    if mins:
+        cards.append(card(f"{mins} min",
+                          f"over {course.get('distance_km', 0):.0f} km at "
+                          f"{course.get('speed_kmh', 0):.0f} km/h, from the change above", " ok"))
+    body = f"<div class='glance'>{''.join(cards)}</div>" if cards else ""
+    # The archetype: how the rider sits, in a word they can picture.
+    if arch.get("label"):
+        body += (f"<p class='cap' style='font-size:9.2pt;color:#3A4558'><b>{_e(arch['label'])}</b> "
+                 f"{_e(arch.get('description') or '')}</p>")
+    if cards:
+        body += ("<p class='cap'>An estimate from your position for constant power on a flat course, "
+                 "not a measured CdA: real drag also depends on clothing, helmet, speed and wind. "
+                 "Flatter only pays if you can still make power, breathe and see the road there.</p>")
+    return body
+
+
 def _row_value(row: dict[str, Any]) -> str:
     """A number as the report prints it, the same on the tile and on a finding.
 
@@ -866,9 +919,30 @@ _ONE_CHANGE_FIELDS = {"helmet_above_back"}
 _ARTICLES = {"/academy/kona-2026-hip-over-crank": "Kona Pros Don't Sit Higher. They Sit Further Forward."}
 
 
+def _and_more(names: list[str], keep: int = 2) -> str:
+    """"A, B and 4 more": a short list that says it is short."""
+    if len(names) <= keep + 1:
+        return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    return ", ".join(names[:keep]) + f" and {len(names) - keep} more"
+
+
+def athlete_name(meta: dict[str, Any]) -> str:
+    """The athlete's name, or "" when all the account holds is an email.
+
+    An email is an account, not a person. In the header of a personal report
+    it reads like a log line, and in the page footer it is the reader's own
+    address printed on every page (Artur, 2026-12-24). _doc_title has kept it
+    out of the saved file name on the same grounds since it was written; this
+    is that rule everywhere else the name is printed. A coach's report carries
+    the athlete's real name and is unaffected.
+    """
+    who = str(meta.get("athlete") or "").strip()
+    return "" if "@" in who else who
+
+
 def foot_line(meta: dict[str, Any], sport: str) -> str:
     """Whose report, on every page after the cover: athlete, sport, when filmed."""
-    who = str(meta.get("athlete") or "").strip()
+    who = athlete_name(meta)
     return " · ".join(x for x in (who, _SPORT.get(sport, sport.title()),
                                   f"Filmed {meta['filmed']}" if meta.get("filmed") else "") if x)
 
@@ -881,8 +955,7 @@ def doc_title(result: dict[str, Any], meta: dict[str, Any]) -> str:
 def _doc_title(meta: dict[str, Any], sport_name: str) -> str:
     """A browser names the saved file after this, so it says whose report it is. An
     account's email is left out: it isn't a name, and it would land in a file name."""
-    who = str(meta.get("athlete") or "").strip()
-    parts = [who if who and "@" not in who else "", sport_name, str(meta.get("filmed") or "")]
+    parts = [athlete_name(meta), sport_name, str(meta.get("filmed") or "")]
     return ", ".join(p for p in parts if p) or "Flapp report"
 
 
@@ -1250,7 +1323,7 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
     position = meta.get("position_label") or str(result.get("cycling_position") or "").replace("_", " ")
 
     facts = [
-        ("Athlete", meta.get("athlete")),
+        ("Athlete", athlete_name(meta)),
         ("Sport", " · ".join(x for x in (_SPORT.get(sport, sport.title()), position if sport == "bike" else "") if x)),
         ("Setup", meta.get("setup")),
         ("Filmed", meta.get("filmed")),
@@ -1320,8 +1393,12 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
         f"<div class='card fix'><div class='eyebrow'>{'Worth a look' if grade == 'A' else 'Fix first'}</div><b>{_e(prio_label(first))}</b>{_e(_clean(first.get('cue') or first.get('drill') or first.get('why')))}</div>"
         if first else "",
         since_card,
-        f"<div class='card ok'><div class='eyebrow'>Already working</div><b>{_e(ok_names[0])}</b>"
-        f"{len(ok_names)} measurement{'s' if len(ok_names) != 1 else ''} where {'they' if len(ok_names) != 1 else 'it'} should be</div>" if ok_names else "",
+        # The card used to lead with ok_names[0] and count the rest, which read
+        # as a list cut off mid-sentence: why the knee at the top and not the
+        # five others (Artur, 2026-12-24). The count leads; the names follow.
+        f"<div class='card ok'><div class='eyebrow'>Already working</div>"
+        f"<b>{len(ok_names)} measurement{'s' if len(ok_names) != 1 else ''}</b>"
+        f"{_e(_and_more(ok_names))} where {'they' if len(ok_names) != 1 else 'it'} should be</div>" if ok_names else "",
         f"<div class='card'><div class='eyebrow'>Measured</div><b>{len(graded)} number{'s' if len(graded) != 1 else ''}</b>"
         f"each against its range{', with the Kona pro field' if has_pro else ''}</div>" if graded else "",
     ])
@@ -1559,6 +1636,12 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
   <div class="foot"><span>Flapp · getflapp.com</span><span>{_e(meta.get('prepared'))}</span></div>
 </section>""" if (rows or kino) else ""
 
+    # What the position is worth, between the plan and the numbers: the plan
+    # says what to change, this says what changing it buys (Artur, 2026-12-24).
+    aero_body = aero_html(result) if sport == "bike" and not result.get("score_withheld") else ""
+    aero_sec = (f"<section><div class='keep'>{head('Aero', 'What the position is worth')}"
+                f"{aero_body}</div></section>") if aero_body else ""
+
     run_foot = (f"<div class='run-foot'><span>{_e(foot_line(meta, sport))}</span>"
                 "<span>Measured with Flapp · getflapp.com</span></div>")
     # Rendered to a file by the PDF service: its own footer carries the page
@@ -1567,4 +1650,4 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{_e(_doc_title(meta, _SPORT.get(sport, sport.title())))}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;0,800;1,800;1,900&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@600&display=swap" rel="stylesheet">
-<style>{_CSS}{_EXTRA_CSS}{pdf_css}</style></head><body>{pictogram_sprite()}{cover}<table class="flow"><thead><tr><td></td></tr></thead><tbody><tr><td>{read}{plan_sec}{numbers}</td></tr></tbody><tfoot><tr><td>{run_foot}</td></tr></tfoot></table></body></html>"""
+<style>{_CSS}{_EXTRA_CSS}{pdf_css}</style></head><body>{pictogram_sprite()}{cover}<table class="flow"><thead><tr><td></td></tr></thead><tbody><tr><td>{read}{plan_sec}{aero_sec}{numbers}</td></tr></tbody><tfoot><tr><td>{run_foot}</td></tr></tfoot></table></body></html>"""

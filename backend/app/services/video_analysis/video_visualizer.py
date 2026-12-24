@@ -107,6 +107,10 @@ _KEYFRAME_KNEE_TOL = 3.0
 # Within the tolerance, a frame this close is taken first: 139 on the picture
 # over 141 in the table read as two measurements (Gona, 2026-11-10).
 _KEYFRAME_KNEE_NEAR = 1.0
+# ...and how far the frame's TRUNK chip may read from the clip's trunk angle.
+# The torso moves through the stroke, so the frame that leads the report has
+# to be one that shows the number the report is built on.
+_KEYFRAME_TRUNK_TOL = 2.0
 
 WATERMARK_ENABLED = False
 WATERMARK_OPACITY = 0.9                       # global blend strength on top of the PNG's own alpha
@@ -768,6 +772,24 @@ class VideoVisualizer:
                         near = [i for d, i in scored if d <= _KEYFRAME_KNEE_NEAR]
                         close = [i for d, i in scored if d <= _KEYFRAME_KNEE_TOL]
                         pool = near or close or [scored[0][1]]
+                # ...and of THOSE, one whose trunk chip reads what the report
+                # reads. The cover of Artur's own report (2026-12-24) led with
+                # TRUNK 28 over a document built on 25.1: the torso moves
+                # through the stroke, and a reader sees the big number on the
+                # picture long before the small print that explains it. The
+                # knee still decides first -- it is the saddle verdict -- and
+                # this only narrows what the knee left.
+                t_target = self.summary.get("trunk_angle_avg")
+                trunk = ((getattr(self, "analyzer", None) and
+                          getattr(self.analyzer, "angle_history", None)) or {}).get("trunk_angle")
+                if isinstance(t_target, (int, float)) and not math.isnan(t_target) and trunk:
+                    t_scored = sorted(
+                        (abs(float(v) - t_target), i) for i in pool
+                        if i < len(trunk) and isinstance(v := trunk[i], (int, float))
+                        and not math.isnan(v)
+                    )
+                    if t_scored:
+                        pool = [i for d, i in t_scored if d <= _KEYFRAME_TRUNK_TOL] or [t_scored[0][1]]
 
         if self.sport_type == "run":
             pool = self._chips_agree_with_clip(pool)

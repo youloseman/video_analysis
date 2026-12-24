@@ -1963,6 +1963,8 @@ def analyze_from_frames(
                 camera_side=_near,
                 cycle_frames=_gate_ctx.get("cycle_frames"),
                 knee_series=analyzer.angle_history.get(f"{_near}_knee"),
+                hip_series=analyzer.angle_history.get(f"{_near}_hip"),
+                ankle_series=analyzer.angle_history.get(f"{_near}_ankle"),
                 technique_score=(
                     None if score_withheld else (
                         scoring["overall_score"]

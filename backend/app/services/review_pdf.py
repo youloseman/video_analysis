@@ -37,6 +37,10 @@ _BIKE_ROWS: tuple[tuple[str, str, str, tuple[float, float]], ...] = (
     # "Pelvis rocking (ratio): 3.55" had a reader asking rocking of what, in
     # what unit (Gona, 2026-11-10).
     ("pelvic_ratio", "Pelvic ratio", "", (1, 6)),
+    # Shown, never graded: where a pointed toe can hide a high saddle from the
+    # knee angle, so the knee's reading has to be read next to it (Artur,
+    # 2026-12-24 -- it was in the AI export and nowhere in the report).
+    ("ankle_at_bdc", "Foot at the bottom", "°", (80, 140)),
     ("helmet_above_back", "Head above the back", "%", (0, 40)),
     # Shown, never graded (Artur 2026-12-06): a gear and effort choice.
     ("cadence_rpm", "Cadence", " rpm", (40, 130)),
@@ -48,6 +52,7 @@ HOW_MEASURED = {
     "knee_at_bdc": "Inside angle between thigh and shin at the bottom of the stroke; 180° is a straight leg.",
     "knee_at_tdc": "Inside angle between thigh and shin at the top of the stroke.",
     "hip_at_tdc": "Between torso and thigh at the top of the stroke, where the hip is most closed.",
+    "ankle_at_bdc": "Between shin and foot at the bottom of the stroke; a larger angle is a toe pointed further down.",
     "trunk_angle_avg": "The hip-to-shoulder line against the horizontal; 0° is a flat back.",
     "shoulder_angle_avg": "Between the torso and the upper arm.",
     "elbow_angle_avg": "Inside angle between upper arm and forearm; 180° is a straight arm.",
@@ -164,6 +169,18 @@ def metric_rows(result: dict[str, Any]) -> list[dict[str, Any]]:
             noband = UNGRADED_NOTE      # the drops elbow and shoulder (2026-11-22)
         if field == "cadence_rpm":
             band, noband = None, "not graded: a gear and effort choice, not a fit fault"
+        if field == "ankle_at_bdc":
+            from app.services.video_analysis.biomechanics.cycling_analyzer import (
+                ANKLE_BDC_PLANTARFLEXION_DEG as TOE_DOWN,
+            )
+            band = None
+            noband = ("not graded: context for the saddle height. Past "
+                      f"{TOE_DOWN:.0f}° the toe points down, which can hide a high saddle "
+                      "from the knee angle"
+                      if isinstance(v, (int, float)) and v > TOE_DOWN else
+                      "not graded: context for the saddle height. The toe is not pointing "
+                      f"down (that starts past {TOE_DOWN:.0f}°), so the knee at the bottom "
+                      "reads as it is")
         if unread and field in LEG_FIELDS:
             band, noband = None, NOT_GRADED
         if field == "helmet_above_back":

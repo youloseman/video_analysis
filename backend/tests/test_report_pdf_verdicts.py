@@ -159,7 +159,8 @@ def test_the_cover_counts_what_the_tiles_show():
     res["sport_specific_metrics"]["helmet_check"] = True  # helmet: a tile that says not measured
     html = render_report_html(res, {})
     assert "<b>5 numbers</b>" in html          # forearm tilt is not graded on the hoods
-    assert "2 measurements where they should be" in html
+    # the card counts first and then names them (test_report_pdf.py pins the form)
+    assert "<b>2 measurements</b>Hip at the top and Shoulder where they should be" in html
 
 
 def test_the_chainring_side_knee_is_a_number_like_any_other():

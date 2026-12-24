@@ -452,3 +452,72 @@ def test_a_borderline_row_prints_the_decimal_that_makes_it_borderline():
     assert _row_value(knee) == "148°" and "+3°" in _status_cell(knee)
     assert _row_value({"value": 69.9, "unit": "°", "band": (60.0, 72.0), "status": "good"}) == "70°"
     assert _row_value({"value": 15.8, "unit": "%", "band": (0.0, 23.0), "status": "good"}) == "15.8%"
+
+
+def test_the_pdf_prices_the_position_in_watts_and_minutes():
+    """Artur, 2026-12-24: the three things that make a triathlete move the
+    bike -- what the position costs in drag, in watts and in minutes -- were
+    in the AI export and nowhere in the PDF, which priced the position in
+    degrees only. They carry the app panel's own caveat."""
+    r = aero_clip()
+    html = render_report_html(r, {})
+    assert "What the position is worth" in html
+    assert "% of upright drag" in html and "estimate, not measured" in html
+    assert "W at 40 km/h" in html and "min</b>over 40 km at 35 km/h" in html
+    assert "not a measured CdA" in html
+    # a run has no aero read-out, and no empty section either
+    assert "What the position is worth" not in render_report_html(flagged_run(), {})
+
+
+def test_the_position_archetype_is_on_the_page():
+    r = aero_clip()
+    r["sport_specific_metrics"] = {**r["sport_specific_metrics"], "position_archetype": {
+        "label": "Saddle Chaser", "description": "Your position is extended."}}
+    html = render_report_html(r, {})
+    assert "Saddle Chaser" in html and "Your position is extended." in html
+
+
+def test_the_foot_at_the_bottom_is_shown_as_context_for_the_knee():
+    """A toe pointed down can hide a high saddle from the knee angle, so the
+    knee's reading has to be read beside it (Artur, 2026-12-24). Shown, never
+    graded."""
+    from app.services.report_pdf import _rows_of
+
+    rows = {x["field"]: x for x in _rows_of(aero_clip(), "bike")}
+    foot = rows["ankle_at_bdc"]
+    assert foot["value"] == 111.0 and foot["band"] is None and foot["status"] == "info"
+    assert "not pointing down" in foot["noband"] and "125" in foot["noband"]
+    toe_down = {x["field"]: x for x in _rows_of(aero_clip(ankle_at_bdc=131.0), "bike")}
+    assert "the toe points down" in toe_down["ankle_at_bdc"]["noband"]
+    # it is a reading without a band, so it does not join the counted numbers
+    assert "8 number" in render_report_html(aero_clip(), {})
+
+
+def test_an_account_email_is_not_a_name():
+    """Artur, 2026-12-24: top.raider90@gmail.com stood where the athlete's
+    name goes and in the footer of all four pages. _doc_title has kept an
+    email out of the saved file name since it was written; now so does the
+    page."""
+    from app.services.report_pdf import athlete_name, foot_line
+
+    assert athlete_name({"athlete": "a@b.c"}) == ""
+    assert athlete_name({"athlete": "Mira K"}) == "Mira K"
+    assert foot_line({"athlete": "a@b.c", "filmed": "24 Aug 2026"}, "bike") == "Cycling · Filmed 24 Aug 2026"
+    assert foot_line({"athlete": "Mira K", "filmed": "24 Aug 2026"}, "bike").startswith("Mira K · ")
+    html = render_report_html(aero_clip(), {"athlete": "top.raider90@gmail.com", "filmed": "24 Aug 2026"})
+    assert "top.raider90" not in html
+    # a coach's report still names the athlete it is about
+    assert "Mira K" in render_report_html(aero_clip(), {"athlete": "Mira K", "filmed": "24 Aug 2026"})
+
+
+def test_the_already_working_card_counts_before_it_names():
+    """It led with one of the six in-range rows and counted the rest, which
+    read as a list cut off mid-sentence (Artur, 2026-12-24)."""
+    from app.services.report_pdf import _and_more
+
+    assert _and_more(["A"]) == "A"
+    assert _and_more(["A", "B"]) == "A and B"
+    assert _and_more(["A", "B", "C"]) == "A, B and C"
+    assert _and_more(["A", "B", "C", "D"]) == "A, B and 2 more"
+    html = render_report_html(aero_clip(), {})
+    assert "<b>6 measurements</b>Knee at the top, Hip at the top and 4 more where they should be" in html

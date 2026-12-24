@@ -1235,6 +1235,8 @@ def select_bike_kinogram(
     camera_side: str,
     cycle_frames: float | None,
     knee_series: list[float] | None = None,
+    hip_series: list[float] | None = None,
+    ankle_series: list[float] | None = None,
 ) -> KinogramSelection | None:
     """Pick the best-tracked revolution and its six positions.
 
@@ -1341,6 +1343,17 @@ def select_bike_kinogram(
         metrics = (
             [KinogramMetric("KNEE", _fmt_deg(knee))] if knee is not None else []
         )
+        # The two tiles the report has a verdict for say what that verdict is
+        # read from (Artur, 2026-12-24): the hip is most closed at the top,
+        # and the foot at the bottom is where a pointed toe hides a high
+        # saddle from the knee. From the same filtered series the table reads,
+        # never recomputed here, and never on a gate-filled frame.
+        extra = {"tdc": ("HIP", hip_series), "bdc": ("ANKLE", ankle_series)}.get(key)
+        if extra and not filled(i):
+            name, series = extra
+            v = series[i] if series is not None and i < len(series) else None
+            if isinstance(v, (int, float)) and math.isfinite(v):
+                metrics.append(KinogramMetric(name, _fmt_deg(float(v))))
         positions.append(KinogramPosition(
             key=key, label=label, analyzed_idx=i,
             metrics=metrics,
@@ -1373,10 +1386,13 @@ def build_bike_kinogram(
     letter_grade: str = "--",
     hide_values: bool = False,
     knee_series: list[float] | None = None,
+    hip_series: list[float] | None = None,
+    ankle_series: list[float] | None = None,
 ) -> tuple[str | None, dict[str, Any] | None]:
     """Select and render one pedal revolution: ``(data_uri, meta)``."""
     selection = select_bike_kinogram(
         frame_data_list, camera_side, cycle_frames, knee_series=knee_series,
+        hip_series=hip_series, ankle_series=ankle_series,
     )
     if selection is None:
         return None, None

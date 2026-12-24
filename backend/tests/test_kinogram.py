@@ -672,3 +672,34 @@ def test_bike_selector_never_emits_colliding_tiles():
     tdc = next(p.analyzed_idx for p in sel.positions if p.key == "tdc")
     bdc = next(p.analyzed_idx for p in sel.positions if p.key == "bdc")
     assert (bdc - tdc) > 40 * 0.2
+
+
+def test_the_two_bike_tiles_with_a_verdict_name_the_joint_it_is_read_from():
+    """Artur, 2026-12-24: six tiles each printed the knee and nothing else.
+
+    The hip is most closed at the top of the stroke and the foot at the
+    bottom is where a pointed toe hides a high saddle from the knee -- the
+    two readings the report has a verdict for. They come from the same
+    filtered series the table reads, so a tile cannot disagree with it.
+    """
+    from app.services.video_analysis.kinogram import select_bike_kinogram
+
+    frames = _bike_fd()
+    knee = [100.0 + (i % 40) for i in range(len(frames))]
+    hip = [40.0 + (i % 17) for i in range(len(frames))]
+    ankle = [95.0 + (i % 13) for i in range(len(frames))]
+    sel = select_bike_kinogram(frames, "right", 40.0, knee_series=knee,
+                               hip_series=hip, ankle_series=ankle)
+    assert sel is not None
+    by_key = {p.key: p for p in sel.positions}
+    tdc, bdc = by_key["tdc"], by_key["bdc"]
+    assert [m.label for m in tdc.metrics] == ["KNEE", "HIP"]
+    assert [m.label for m in bdc.metrics] == ["KNEE", "ANKLE"]
+    assert tdc.metrics[1].value == f"{round(hip[tdc.analyzed_idx])}°"
+    assert bdc.metrics[1].value == f"{round(ankle[bdc.analyzed_idx])}°"
+    # the four tiles in between are still the knee alone
+    for key in ("tdc_minus", "tdc_plus", "bdc_minus", "bdc_plus"):
+        assert [m.label for m in by_key[key].metrics] == ["KNEE"]
+    # and without the series nothing is invented
+    plain = select_bike_kinogram(frames, "right", 40.0, knee_series=knee)
+    assert all([m.label for m in p.metrics] == ["KNEE"] for p in plain.positions)
