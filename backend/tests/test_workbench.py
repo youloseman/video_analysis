@@ -123,17 +123,195 @@ def test_nothing_offers_the_board_to_an_account_it_is_closed_for():
     assert "auth.workbench" in spa
 
 
+def read_board() -> str:
+    from pathlib import Path
+
+    return (Path(__file__).resolve().parents[1] / "app" / "static" / "workbench.js").read_text(
+        encoding="utf-8")
+
+
 def test_the_board_script_is_valid_standalone_javascript():
     # It is loaded with a <script src>, so a stray `export` or a `const` at the
     # top level clashing with the app would only show up in a browser.
-    from pathlib import Path
-    js = (Path(__file__).resolve().parents[1] / "app" / "static" / "workbench.js").read_text(
-        encoding="utf-8")
+    js = read_board()
     assert js.lstrip().startswith("/*")
     assert "window.FlappWorkbench" in js
     assert "export " not in js
     # The board reads the host API and nothing else off the window.
     assert "window.FLAPP_WB" in js
+
+
+# ---------------------------------------------------------------------------
+# W1: the fitter's own measurements
+#
+# The board stopped being a viewing window here (Artur, 2026-12-24: "it should
+# be a tool in a fitter's hands"). Three things in this layer are quiet enough
+# to break without anybody noticing in a browser, so each gets a test.
+# ---------------------------------------------------------------------------
+
+def test_every_tool_the_rail_offers_is_one_the_board_implements():
+    """The rail and the board agree on the list, in both directions.
+
+    A button with no handler looks like a working tool that does nothing.
+    """
+    import re
+
+    spa, js = read_spa(), read_board()
+    rail = set(re.findall(r'class="wb-tool[^"]*" id="wbTool\w+" data-tool="(\w+)"', spa))
+    assert rail == {"select", "point", "ruler", "angle", "plumb", "level", "scale", "joints"}
+    # NEEDS says how many anchors each kind takes. Select is the hand and
+    # joints edits the measurement itself; neither draws an object.
+    needs = re.search(r"var NEEDS = \{([^}]*)\}", js).group(1)
+    kinds = set(re.findall(r"(\w+):", needs))
+    assert kinds == rail - {"select", "joints"}
+    # Every tool answers a key, and the keys do not collide.
+    keys = re.search(r"var TOOL_KEYS = \{(.*?)\};", js, re.S).group(1)
+    pairs = re.findall(r"(\w+): '(\w+)'", keys)
+    assert {t for _, t in pairs} == rail
+    assert len({k for k, _ in pairs}) == len(pairs)
+
+
+def test_a_measurement_is_stored_as_what_it_is_anchored_to():
+    """The point of the whole stage: an object, not a number.
+
+    A board that stored the millimetres it read on frame 12 would be a
+    screenshot with lines on it -- the number has to be recomputed on every
+    frame, which is only possible if what it is anchored to is what was saved.
+    """
+    js = read_board()
+    assert "function objValue(" in js
+    assert "function anchorXY(" in js
+    # The stored shape: {j: landmarkIndex} rides the athlete, {x, y} stays put.
+    assert "a.j != null" in js
+    assert "function objStats(" in js
+
+
+def test_lengths_and_angles_are_computed_in_aspect_corrected_units():
+    """Normalized x and y carry different scales; u-space is what fixes it.
+
+    Reading an angle straight off normalized coordinates is wrong by the
+    picture's aspect ratio (on a 16:9 clip, badly), and a length taken in
+    pixels would change the moment the board falls back from the 720p proxy to
+    the stored 1080p clip. Both go through toU.
+    """
+
+    js = read_board()
+    assert "function toU(p) { return p ? [p[0] * aspect(), p[1]] : null; }" in js
+    body = js.split("function objValue(o, rec) {")[1].split("function fmtValue(")[0]
+    # Every anchor in there is lifted into u-space before any arithmetic.
+    assert "toU(anchorXY(a, rec))" in body
+    assert "anchorXY(a, rec)[0]" not in body
+
+
+def test_millimetres_are_never_invented_without_a_scale():
+    """No scale set means no millimetres -- a dash, not a guess.
+
+    Decided in the plan ("without calibration, degrees only"): a fitter who
+    reads 142 mm off a board that quietly assumed a scale would move a saddle
+    on it.
+    """
+    js = read_board()
+    assert "function mmPerU(" in js
+    assert "unit: 'u'" in js          # a length with no scale is not readable
+    assert "if (val.unit === 'mm')" in js
+
+
+def test_the_scale_line_cannot_ride_a_joint():
+    """A scale anchored to the athlete would breathe with the pedal stroke.
+
+    Every length on the board is divided by it, so it is the one object whose
+    handles stay in the picture.
+    """
+    js = read_board()
+    assert "kind !== 'scale'" in js       # placing
+    assert "o.kind !== 'scale'" in js     # dragging a handle later
+    # And one scale only: two would make "millimetres" mean two things at once.
+    assert "x.kind !== 'scale'" in js
+
+
+def test_the_board_keeps_an_undo_stack():
+    js = read_board()
+    assert "function undo(" in js and "function redo(" in js
+    assert "UNDO_MAX" in js
+    assert "e.key === 'z'" in js
+
+
+def test_the_tool_layer_is_styled_by_app_css():
+    css = read_app_css()
+    for cls in (".wb-tool", ".wb-tools", ".wb-scalerow", ".wb-stage.is-drawing"):
+        assert cls in css, cls
+
+
+# ---------------------------------------------------------------------------
+# W2: moving a joint from the board
+# ---------------------------------------------------------------------------
+
+def test_the_board_asks_the_server_which_joints_may_be_moved():
+    """Never a list of its own.
+
+    Which points count is the near side the report reads
+    (corrections.DRAGGABLE_LANDMARKS), and the server decides it per clip. A
+    board carrying its own copy would let a fitter move a far-side point that
+    changes nothing, or miss one that does.
+    """
+    js = read_board()
+    assert "'landmarks'" in js
+    assert "j.draggable || []" in js
+    assert "J.rounds = j.rounds_left" in js
+
+
+def test_a_joint_move_is_the_same_correction_the_athletes_editor_sends():
+    """One contract, two ways in.
+
+    The server applies a constant offset per landmark to every frame and
+    re-measures from the stored frames. The board posts exactly that shape --
+    if it ever invents its own, the two editors drift apart and only one of
+    them matches what the report says was moved.
+    """
+    js = read_board()
+    body = js.split("async function jedApply() {")[1].split("async function jedResetServer")[0]
+    for field in ("landmark:", "dx:", "dy:", "frame_idx:"):
+        assert field in body, field
+    assert "'corrections'" in body
+    assert "method: 'POST'" in body
+    # And the offsets are normalized picture units, not canvas pixels: the
+    # board is zoomed, so a pixel here is not a pixel in the clip.
+    assert "(vv.videoWidth * view.k)" in js
+    assert "(vv.videoHeight * view.k)" in js
+
+
+def test_a_re_measure_reloads_what_the_board_and_the_app_are_showing():
+    """The clip was measured again, so every number on screen is stale.
+
+    Both have to move: the board's own timeline, and the saved entry the app
+    holds -- otherwise Back shows the report from before the correction.
+    """
+    js = read_board()
+    assert "async function jedReload()" in js
+    assert "WB.applyResult" in js
+    assert read_spa().count("applyResult:async(e,result)=>") == 1
+    # Order matters: the row takes the new result first, because the timeline
+    # endpoint is built from the row.
+    poll = js.split("function jedPoll(")[1]
+    assert poll.index("WB.applyResult") < poll.index("await jedReload()")
+
+
+def test_an_unsent_joint_move_shows_on_every_number_at_once():
+    """A drag has to move the skeleton, the fitter's rulers and the angles.
+
+    They all read pointsAt, which is where the pending offset is added -- one
+    place, so nothing can be left drawing the old position.
+    """
+    js = read_board()
+    body = js.split("function pointsAt(rec) {")[1].split("\n  }")[0]
+    assert "pend[k]" in body
+    assert "p[0] + d.dx" in body
+
+
+def test_the_joints_panel_is_styled_and_only_up_in_joints_mode():
+    assert ".wb-joints" in read_app_css()
+    js = read_board()
+    assert "box.classList.toggle('hidden', B.tool !== 'joints')" in js
 
 
 # ---------------------------------------------------------------------------

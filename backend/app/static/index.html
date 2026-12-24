@@ -2328,6 +2328,20 @@
     </div>
     <p class="wb-status" id="wbStatus"></p>
     <div class="wb-body">
+      <div class="wb-tools" id="wbTools" role="toolbar" aria-label="Board tools">
+        <button class="wb-tool is-on" id="wbToolSelect" data-tool="select" type="button" title="Select and move (V)">Select</button>
+        <button class="wb-tool" id="wbToolPoint" data-tool="point" type="button" title="Mark a point (P)">Point</button>
+        <button class="wb-tool" id="wbToolRuler" data-tool="ruler" type="button" title="Distance between two points (R). Hold Shift on the second point for the horizontal part only, Alt for the vertical">Ruler</button>
+        <button class="wb-tool" id="wbToolAngle" data-tool="angle" type="button" title="Angle at the middle of three points (A)">Angle</button>
+        <button class="wb-tool" id="wbToolPlumb" data-tool="plumb" type="button" title="Vertical guide line (L)">Plumb</button>
+        <button class="wb-tool" id="wbToolLevel" data-tool="level" type="button" title="Horizontal guide line (H)">Level</button>
+        <button class="wb-tool" id="wbToolScale" data-tool="scale" type="button" title="Set the scale: draw a line you know the real length of (C)">Scale</button>
+        <div class="wb-tools-sep"></div>
+        <button class="wb-tool" id="wbToolJoints" data-tool="joints" type="button" title="Drag a joint the model got wrong (J). The move applies to every frame">Joints</button>
+        <div class="wb-tools-sep"></div>
+        <button class="wb-tool wb-tool-sm" id="wbUndo" type="button" title="Undo (Ctrl+Z)" disabled>Undo</button>
+        <button class="wb-tool wb-tool-sm" id="wbRedo" type="button" title="Redo (Ctrl+Shift+Z)" disabled>Redo</button>
+      </div>
       <div class="wb-main">
         <div class="wb-stage" id="wbStage">
           <video id="wbVideo" class="wb-video ph-no-capture" playsinline muted preload="auto"></video>
@@ -2356,9 +2370,26 @@
         </div>
       </div>
       <aside class="wb-inspector">
-        <h3 class="wb-insp-head">Measurements</h3>
+        <div class="wb-joints hidden" id="wbJoints">
+          <h3 class="wb-insp-head">Joints</h3>
+          <p class="wb-jstatus" id="wbJStatus"></p>
+          <div class="wb-jbtns">
+            <button class="btn btn-sm" id="wbJApply" type="button" aria-disabled="true">Re-measure clip</button>
+            <button class="btn btn-ghost btn-sm" id="wbJReset" type="button">Undo moves</button>
+            <button class="btn btn-ghost btn-sm hidden" id="wbJResetSrv" type="button">Back to automatic</button>
+          </div>
+          <p class="wb-hint" id="wbJHint"></p>
+        </div>
+        <h3 class="wb-insp-head">Your measurements</h3>
+        <div id="wbOwn"></div>
+        <label class="wb-scalerow hidden" id="wbScaleRow">
+          <span>Scale line is</span>
+          <input type="number" id="wbScaleMm" min="1" max="5000" step="0.5" inputmode="decimal" placeholder="172.5">
+          <span>mm</span>
+        </label>
+        <h3 class="wb-insp-head">Measured by the analysis</h3>
         <div id="wbMetrics"></div>
-        <p class="wb-hint">Wheel zooms, drag pans, ← → step a frame, 0 fits the clip. Every number here was measured by the analysis.</p>
+        <p class="wb-hint">Wheel zooms, drag pans, ← → step a frame, 0 fits the clip. A point dropped on a joint rides with it; anywhere else it stays put. On a ruler’s second point, Shift measures the horizontal part only and Alt the vertical.</p>
       </aside>
     </div>
   </section>
@@ -6448,6 +6479,26 @@ function wbHostApi(){
     api:()=>window.FLAPP_API_BASE||'',
     meUrl:(e,suffix)=>(window.FLAPP_API_BASE||'')+meUrl(e,suffix),
     authHeaders, track, toast,
+    jobUrl:(jobId,suffix)=>withJobToken('/jobs/'+jobId+(suffix?'/'+suffix:''), jobId),
+    // A re-measure from the board moves the analysis, and the saved row only
+    // moves with it when the entry is written back: /me/analyses copies the
+    // job's current result into the row (_attach_result). So the fresh result
+    // goes in here, rather than being re-read from a row that still holds the
+    // old one -- and the POST is awaited, because the board asks for the
+    // timeline the moment this returns.
+    applyResult:async(e,result)=>{
+      try{
+        if(!e||!result) return null;
+        const fresh=entryFromResult(e.kind, result, e);
+        fresh.access=e.access; fresh.sellable=e.sellable;
+        state.cloudHist=(state.cloudHist||[]).map(x=>x.id===fresh.id?fresh:x);
+        if(state.histOpen&&state.histOpen.id===fresh.id) state.histOpen=fresh;
+        hobHist[e.id]={res:result, src:(hobHist[e.id]||{}).src||null};
+        await fetch('/me/analyses',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(fresh)});
+        renderHistList();
+        return fresh;
+      }catch(err){ return null; }
+    },
     entryTitle:wbEntryTitle,
     show:()=>setState('workbench'),
     // Back goes where the board was opened from, which is always a saved

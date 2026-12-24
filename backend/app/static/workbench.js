@@ -1,17 +1,18 @@
-/* Flapp Workbench - the board (docs/WORKBENCH_PLAN_RU.md, stage W0)
+/* Flapp Workbench - the board (docs/WORKBENCH_PLAN_RU.md, stages W0 and W1)
 
    A separate file, loaded only when a board is opened, because the app's own
    script is already 527 KB that every athlete downloads to read one report and
    none of this belongs on their phone.
 
-   What stage W0 is: the frame. A free canvas over the clip with the measured
-   skeleton on it, zoom and pan, frame-by-frame scrubbing, layers, and an
-   inspector that reads the angles at the frame on screen. Every number here is
-   one the server already measured and put in ``result.timeline`` -- the board
-   computes nothing of its own yet. Measurement objects (ruler, free angle,
-   plumb) are W1, and they are the reason the canvas has a transform at all.
+   W0 was the frame: a free canvas over the clip with the measured skeleton on
+   it, zoom and pan, frame-by-frame scrubbing, layers, and an inspector reading
+   the angles the analysis measured. W1 is what makes it a tool rather than a
+   window: the fitter's OWN measurement objects -- points, rulers, angles,
+   plumb and level guides -- and the scale that turns them into millimetres.
+   W2 is the Joints tool: dragging a point the model got wrong, on a canvas
+   that zooms, and asking the server to measure the clip again.
 
-   Two decisions worth not re-deriving:
+   Decisions worth not re-deriving:
 
    * The board draws its own canvas instead of mounting FlappPlayer. The player
      owns its DOM and draws at the video's own scale; zoom and pan are the whole
@@ -22,6 +23,14 @@
    * Time is frames, exactly as in the player and the joint editor: seek to
      (i + 0.5) / fps, read back floor(t * fps). Holds because the stored frames,
      the overlay render and the proxy are all frame-for-frame at source fps.
+   * A measurement is an OBJECT, never a number: what it is anchored to is
+     stored, and the number is recomputed on every frame. That is the whole
+     difference between a board and a screenshot with lines drawn on it.
+   * Everything measured lives in "u-space": x is multiplied by the picture's
+     aspect ratio, y is left alone, so one unit is the picture's HEIGHT in both
+     directions. Normalized coordinates on their own would make an angle wrong
+     (x and y carry different scales) and would make a length change when the
+     source swaps between the 720p proxy and the stored 1080p clip.
 */
 (function () {
   'use strict';
@@ -36,6 +45,12 @@
   var view = { k: 1, x: 0, y: 0 };       // scale, then translate, in CSS px
   var MIN_K = 0.2, MAX_K = 12;
 
+  // A click lands on a joint if it falls this close to one, in SCREEN px --
+  // the same feel as the joint editor, and independent of the zoom.
+  var SNAP_PX = 14;
+  var HANDLE_PX = 4.5, HIT_PX = 10;
+  var UNDO_MAX = 50;
+
   var B = {
     open: false, tl: null, res: null, entry: null, jobId: null,
     idx: [], fps: 30, side: 'right', cur: 0, curRec: 0,
@@ -44,6 +59,19 @@
     playing: false, speed: 1, rvfc: 0,
     urls: {}, srcKind: '', dragging: null, spaceDown: false,
     metric: null, events: [],
+    // W1: the fitter's own layer.
+    tool: 'select',      // select | point | ruler | angle | plumb | level | scale | joints
+    objs: [], sel: null, pend: null, seq: 1,
+    undo: [], redo: [],
+    // W2: moving a joint the model placed wrong. ``pending`` is what this
+    // session has dragged and not yet sent; ``existing`` is what the server
+    // already measures with. Both are constant offsets in normalized picture
+    // coordinates, applied to EVERY frame -- a joint does not move on one
+    // frame only, and the athlete's editor has worked this way since August.
+    jed: {
+      loaded: false, draggable: [], existing: {}, pending: {},
+      rounds: null, busy: false, drag: -1, from: null, poll: 0,
+    },
   };
 
   function el(id) { return $('#' + id); }
@@ -66,10 +94,16 @@
      visibility floor is the editor's. */
   function pointsAt(rec) {
     var pts = (B.tl && B.tl.points) || {}, out = {};
+    var pend = B.jed.pending;
     Object.keys(pts).forEach(function (k) {
       var p = pts[k] && pts[k][rec];
       if (p && p[0] != null && p[1] != null && (p[2] == null || p[2] >= 0.3)) {
-        out[+k] = [p[0], p[1]];
+        // The timeline already carries the corrections the server measures
+        // with; a drag that has not been sent yet is added on top, so the
+        // skeleton, the fitter's own rulers and the angles all move together
+        // with the point being dragged.
+        var d = pend[k];
+        out[+k] = d ? [p[0] + d.dx, p[1] + d.dy] : [p[0], p[1]];
       }
     });
     return out;
@@ -104,6 +138,228 @@
     if (!s) return null;
     var v = s[rec];
     return (typeof v === 'number') ? v : null;
+  }
+
+  /* ------------------------------------------------- geometry and objects */
+
+  function aspect() {
+    var v = vid();
+    return (v && v.videoHeight) ? (v.videoWidth / v.videoHeight) : (16 / 9);
+  }
+
+  /* An anchor is either a joint ({j: landmarkIndex}) or a point fixed in the
+     picture ({x, y} normalized). A joint anchor rides with the athlete, which
+     is what makes a measurement worth storing at all; a fixed point is for the
+     parts of a bike the pose model does not see. */
+  function anchorXY(a, rec) {
+    if (!a) return null;
+    if (a.j != null) {
+      var p = pointsAt(rec)[a.j];
+      return p ? [p[0], p[1]] : null;
+    }
+    return [a.x, a.y];
+  }
+
+  // Normalized picture coords -> the square units every measurement uses.
+  function toU(p) { return p ? [p[0] * aspect(), p[1]] : null; }
+
+  // Normalized picture coords -> canvas CSS px.
+  function toScreen(p) {
+    var v = vid();
+    if (!p || !v || !v.videoWidth) return null;
+    return [view.x + p[0] * v.videoWidth * view.k, view.y + p[1] * v.videoHeight * view.k];
+  }
+
+  // Canvas CSS px -> normalized picture coords.
+  function toPicture(sx, sy) {
+    var v = vid();
+    if (!v || !v.videoWidth) return null;
+    return [(sx - view.x) / (v.videoWidth * view.k), (sy - view.y) / (v.videoHeight * view.k)];
+  }
+
+  function jointNear(sx, sy, rec) {
+    var pts = pointsAt(rec), best = null, bd = SNAP_PX;
+    Object.keys(pts).forEach(function (k) {
+      var s = toScreen(pts[+k]); if (!s) return;
+      var d = Math.hypot(s[0] - sx, s[1] - sy);
+      if (d <= bd) { bd = d; best = +k; }
+    });
+    return best;
+  }
+
+  /* How many anchors each kind of object takes, and what it is called. */
+  var NEEDS = { point: 1, ruler: 2, angle: 3, plumb: 1, level: 1, scale: 2 };
+  var KIND_NAME = {
+    point: 'Point', ruler: 'Distance', angle: 'Angle',
+    plumb: 'Plumb', level: 'Level', scale: 'Scale',
+  };
+
+  function jointLabel(a) {
+    if (!a || a.j == null) return 'free';
+    return (WB.NAMES && WB.NAMES[a.j]) || ('joint ' + a.j);
+  }
+
+  function objName(o) {
+    if (o.kind === 'angle') {
+      return 'Angle at ' + jointLabel(o.pts[1]);
+    }
+    if (o.kind === 'ruler') {
+      var axis = o.axis === 'h' ? ' (horizontal)' : o.axis === 'v' ? ' (vertical)' : '';
+      return jointLabel(o.pts[0]) + ' → ' + jointLabel(o.pts[1]) + axis;
+    }
+    if (o.kind === 'point') return 'Point on ' + jointLabel(o.pts[0]);
+    if (o.kind === 'scale') return 'Scale line';
+    return KIND_NAME[o.kind] + ' at ' + jointLabel(o.pts[0]);
+  }
+
+  function scaleObj() {
+    for (var i = 0; i < B.objs.length; i++) if (B.objs[i].kind === 'scale') return B.objs[i];
+    return null;
+  }
+
+  /* Millimetres per u-unit, from the scale object on the frame it was drawn
+     on, or null. The scale's own handles are deliberately NOT allowed to ride
+     a joint: a scale that moved with the athlete would make every length on
+     the board breathe with the pedal stroke. */
+  function mmPerU() {
+    var s = scaleObj();
+    if (!s || !s.mm) return null;
+    var a = toU(anchorXY(s.pts[0], s.rec || 0)), b = toU(anchorXY(s.pts[1], s.rec || 0));
+    if (!a || !b) return null;
+    var len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return len > 1e-6 ? (s.mm / len) : null;
+  }
+
+  /* The value of one object on one analyzed frame.
+     {n, unit} with unit 'mm' | 'deg' | 'u', or null when the frame does not
+     carry every joint the object is anchored to. 'u' means a length with no
+     scale set: a real number, but not one anybody can read, so the inspector
+     shows a dash and asks for a scale instead of inventing millimetres. */
+  function objValue(o, rec) {
+    var P = o.pts.map(function (a) { return toU(anchorXY(a, rec)); });
+    if (P.some(function (p) { return !p; })) return null;
+    if (o.kind === 'ruler' || o.kind === 'scale') {
+      var dx = P[1][0] - P[0][0], dy = P[1][1] - P[0][1];
+      var len = o.axis === 'h' ? Math.abs(dx) : o.axis === 'v' ? Math.abs(dy) : Math.hypot(dx, dy);
+      var k = mmPerU();
+      return k ? { n: len * k, unit: 'mm' } : { n: len, unit: 'u' };
+    }
+    if (o.kind === 'angle') {
+      var ax = P[0][0] - P[1][0], ay = P[0][1] - P[1][1];
+      var bx = P[2][0] - P[1][0], by = P[2][1] - P[1][1];
+      var na = Math.hypot(ax, ay), nb = Math.hypot(bx, by);
+      if (na < 1e-9 || nb < 1e-9) return null;
+      var cos = Math.max(-1, Math.min(1, (ax * bx + ay * by) / (na * nb)));
+      return { n: Math.acos(cos) * 180 / Math.PI, unit: 'deg' };
+    }
+    return null;   // point, plumb and level are marks and guides, not numbers
+  }
+
+  function fmtValue(val) {
+    if (!val || val.n == null) return '—';
+    if (val.unit === 'deg') return Math.round(val.n) + '°';
+    if (val.unit === 'mm') return (val.n < 100 ? val.n.toFixed(1) : Math.round(val.n)) + ' mm';
+    return '—';
+  }
+
+  /* The object's value across the whole clip. A measurement between two fixed
+     points is the same on every frame, and saying "min = max = mean" about it
+     would be noise, so ``varies`` says whether the spread is worth printing.
+     The spread itself is the answer to detector jitter: the board shows the
+     range over the strokes rather than one confident number (the same choice
+     the knee band's steadiness made). */
+  function objStats(o) {
+    var vals = [], unit = null, i;
+    for (i = 0; i < B.idx.length; i++) {
+      var v = objValue(o, i);
+      if (v && v.n != null) { vals.push(v.n); unit = v.unit; }
+    }
+    if (!vals.length) return null;
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    var sum = 0; for (i = 0; i < vals.length; i++) sum += vals[i];
+    var anchored = o.pts.some(function (a) { return a && a.j != null; });
+    return {
+      unit: unit, min: lo, max: hi, mean: sum / vals.length, n: vals.length,
+      varies: anchored && (hi - lo) > (unit === 'deg' ? 0.5 : 1e-4),
+    };
+  }
+
+  /* ------------------------------------------------------- the undo stack */
+
+  function snapshot() {
+    return JSON.stringify({ objs: B.objs, seq: B.seq });
+  }
+
+  function restore(json) {
+    var st = JSON.parse(json);
+    B.objs = st.objs; B.seq = st.seq;
+    if (B.sel && !B.objs.some(function (o) { return o.id === B.sel; })) B.sel = null;
+  }
+
+  /* Call BEFORE a change. Every operation on the board is a whole-state
+     replacement, which is what makes undo a stack of snapshots rather than a
+     pile of inverse operations. */
+  function mark() {
+    B.undo.push(snapshot());
+    if (B.undo.length > UNDO_MAX) B.undo.shift();
+    B.redo.length = 0;
+  }
+
+  function undo() {
+    if (!B.undo.length) return;
+    B.redo.push(snapshot());
+    restore(B.undo.pop());
+    afterChange();
+  }
+
+  function redo() {
+    if (!B.redo.length) return;
+    B.undo.push(snapshot());
+    restore(B.redo.pop());
+    afterChange();
+  }
+
+  function syncUndoButtons() {
+    var u = el('wbUndo'), r = el('wbRedo');
+    if (u) u.disabled = !B.undo.length;
+    if (r) r.disabled = !B.redo.length;
+  }
+
+  function afterChange() {
+    save();
+    renderOwn(true);
+    drawCurve();
+    paint();
+    syncUndoButtons();
+  }
+
+  /* --------------------------------------------------------- persistence */
+
+  /* A draft in this browser, until W4 gives the board a saved session on the
+     server. Per analysis, so two clips do not share a ruler. */
+  function storeKey() {
+    return B.entry && B.entry.id ? ('flapp_wb_' + B.entry.id) : null;
+  }
+
+  function save() {
+    var k = storeKey(); if (!k) return;
+    try {
+      if (B.objs.length) localStorage.setItem(k, JSON.stringify({ v: 1, objs: B.objs, seq: B.seq }));
+      else localStorage.removeItem(k);
+    } catch (e) { /* private mode: the board still works, it just forgets */ }
+  }
+
+  function load() {
+    var k = storeKey(); if (!k) return;
+    try {
+      var raw = localStorage.getItem(k);
+      if (!raw) return;
+      var st = JSON.parse(raw);
+      if (st && st.v === 1 && Array.isArray(st.objs)) {
+        B.objs = st.objs;
+        B.seq = st.seq || (B.objs.length + 1);
+      }
+    } catch (e) { /* a draft that will not parse is no reason to refuse a board */ }
   }
 
   /* ------------------------------------------------------------- drawing */
@@ -164,13 +420,15 @@
     var ctx = c.getContext('2d'), dpr = c._dpr || 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, c.width / dpr, c.height / dpr);
-    if (!B.skeleton || !v.videoWidth) return;
+    if (!v.videoWidth) return;
+    if (B.skeleton) paintSkeleton(ctx);
+    paintObjects(ctx, c.width / dpr, c.height / dpr);
+    if (B.tool === 'joints') jedDrawGrips(ctx);
+  }
+
+  function paintSkeleton(ctx) {
     var pts = pointsAt(B.curRec);
-    var W = v.videoWidth, H = v.videoHeight;
-    var P = function (i) {
-      var p = pts[i];
-      return p ? [view.x + p[0] * W * view.k, view.y + p[1] * H * view.k] : null;
-    };
+    var P = function (i) { return toScreen(pts[i]); };
     // The timeline carries the near side's bone list; the host's table is the
     // same drawing, and this way the board cannot disagree with the server
     // about which side was filmed.
@@ -198,6 +456,108 @@
     });
   }
 
+  /* The fitter's layer, drawn at constant screen size for the same reason the
+     skeleton is: these are annotations on a picture, not parts of it. */
+  function paintObjects(ctx, W, H) {
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.font = '12px ' + (WB.ST.mono || 'ui-monospace, monospace');
+    ctx.textBaseline = 'middle';
+
+    B.objs.forEach(function (o) { drawObject(ctx, o, W, H, o.id === B.sel); });
+
+    // The object being placed, with the vertices already down and a rubber
+    // line to the cursor.
+    if (B.pend) {
+      var ghost = { kind: B.pend.kind, pts: B.pend.pts.slice(), axis: B.pend.axis, mm: 0, id: 0 };
+      if (B.pend.at) ghost.pts.push({ x: B.pend.at[0], y: B.pend.at[1] });
+      drawObject(ctx, ghost, W, H, true, true);
+    }
+  }
+
+  function drawObject(ctx, o, W, H, selected, ghost) {
+    var S = o.pts.map(function (a) { return toScreen(anchorXY(a, B.curRec)); });
+    if (S.some(function (p) { return !p; })) return;   // a joint this frame lost
+    var ink = selected ? WB.OV.accent : (WB.OV.label || WB.OV.ink);
+    var wide = selected ? 2.4 : 1.8;
+
+    function line(a, b, dash) {
+      ctx.save();
+      if (dash) ctx.setLineDash(dash);
+      ctx.lineWidth = 5; ctx.strokeStyle = WB.OV.glow;
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      ctx.lineWidth = wide; ctx.strokeStyle = ink;
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      ctx.restore();
+    }
+
+    if (o.kind === 'plumb') line([S[0][0], 0], [S[0][0], H], [6, 5]);
+    if (o.kind === 'level') line([0, S[0][1]], [W, S[0][1]], [6, 5]);
+
+    if ((o.kind === 'ruler' || o.kind === 'scale') && S.length === 2) {
+      var a = S[0], b = S[1];
+      // An axis-locked ruler measures one component, so it draws the part it
+      // measures solid and the rest as a thin leg: the picture says which
+      // number you are reading.
+      if (o.axis === 'h') {
+        line(a, [b[0], a[1]]);
+        line([b[0], a[1]], b, [3, 4]);
+      } else if (o.axis === 'v') {
+        line(a, [a[0], b[1]]);
+        line([a[0], b[1]], b, [3, 4]);
+      } else {
+        line(a, b, o.kind === 'scale' ? [8, 4] : null);
+      }
+    }
+
+    if (o.kind === 'angle' && S.length === 3) {
+      line(S[1], S[0]); line(S[1], S[2]);
+      var r = 26;
+      var a1 = Math.atan2(S[0][1] - S[1][1], S[0][0] - S[1][0]);
+      var a2 = Math.atan2(S[2][1] - S[1][1], S[2][0] - S[1][0]);
+      var d = a2 - a1;
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d < -Math.PI) d += 2 * Math.PI;
+      ctx.save();
+      ctx.lineWidth = 1.4; ctx.strokeStyle = ink;
+      ctx.beginPath(); ctx.arc(S[1][0], S[1][1], r, a1, a1 + d, d < 0); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Handles. A ring means the handle is anchored to a joint and rides with
+    // the athlete; a plain dot means it stays where it was put.
+    S.forEach(function (p, i) {
+      var anchored = o.pts[i] && o.pts[i].j != null;
+      ctx.beginPath(); ctx.arc(p[0], p[1], HANDLE_PX, 0, Math.PI * 2);
+      ctx.fillStyle = ink; ctx.fill();
+      ctx.lineWidth = 1.4; ctx.strokeStyle = WB.OV.ink; ctx.stroke();
+      if (anchored) {
+        ctx.beginPath(); ctx.arc(p[0], p[1], HANDLE_PX + 3.5, 0, Math.PI * 2);
+        ctx.lineWidth = 1.4; ctx.strokeStyle = ink; ctx.stroke();
+      }
+    });
+
+    if (ghost) return;
+    var val = objValue(o, B.curRec);
+    if (val && val.n != null && val.unit !== 'u') {
+      var at = o.kind === 'angle' ? S[1] : [(S[0][0] + S[S.length - 1][0]) / 2, (S[0][1] + S[S.length - 1][1]) / 2];
+      label(ctx, fmtValue(val), at[0] + 10, at[1] - 12, ink);
+    } else if (o.kind === 'scale' && !o.mm) {
+      label(ctx, 'set its length →', S[1][0] + 10, S[1][1] - 12, ink);
+    }
+  }
+
+  function label(ctx, text, x, y, ink) {
+    var w = ctx.measureText(text).width;
+    ctx.save();
+    // A plate, not the band halo: halo is a light wash for a chart and would
+    // leave this unreadable over a bright jersey.
+    ctx.fillStyle = 'rgba(0,0,0,.55)';
+    ctx.fillRect(x - 4, y - 9, w + 8, 18);
+    ctx.fillStyle = ink;
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
   /* ------------------------------------------------------------ playback */
 
   function show(rec, opts) {
@@ -216,6 +576,7 @@
       fr.classList.toggle('is-event', !!ev);
     }
     renderInspector();
+    renderOwn();
     drawCurve();
     paint();
   }
@@ -279,6 +640,10 @@
 
   var AT_LABEL = { bdc: 'at the bottom', tdc: 'at the top', mean: 'on the mean' };
 
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
   function renderInspector() {
     var host = el('wbMetrics'); if (!host) return;
     var ms = (B.tl && B.tl.metrics) || [];
@@ -295,12 +660,123 @@
     }).join('');
     host.innerHTML = '<table class="wb-tbl"><thead><tr><th>Joint</th><th>At this frame</th><th>Band</th></tr></thead><tbody>' + rows + '</tbody></table>';
     host.querySelectorAll('.wb-row').forEach(function (tr) {
-      tr.addEventListener('click', function () { B.metric = tr.dataset.key; renderInspector(); drawCurve(); });
+      tr.addEventListener('click', function () {
+        B.metric = tr.dataset.key; B.sel = null;
+        renderInspector(); renderOwn(true); drawCurve(); paint();
+      });
     });
   }
 
-  /* The selected angle over time, under the video. Same series the report's
-     player draws, so the curve here and the number there are one signal. */
+  /* The fitter's own list: what each object reads here, and what it did over
+     the whole clip.
+
+     Every frame change calls this, so the table is REBUILT only when the
+     objects changed: the spread column walks all 570 frames per object, and
+     doing that (plus an innerHTML) sixty times a second is exactly how a board
+     starts to feel heavy. Otherwise only the per-frame cells are patched. */
+  function ownSig() {
+    return JSON.stringify(B.objs.map(function (o) {
+      return [o.id, o.kind, o.axis, o.mm, o.pts];
+    })) + '|' + B.sel + '|' + aspect();
+  }
+
+  function patchOwn(host) {
+    host.querySelectorAll('.wb-row').forEach(function (tr) {
+      var o = findObj(+tr.dataset.id); if (!o) return;
+      var cell = tr.querySelector('.wb-val');
+      if (cell) cell.textContent = (o.kind === 'scale') ? '—' : fmtValue(objValue(o, B.curRec));
+    });
+  }
+
+  function renderOwn(force) {
+    var host = el('wbOwn'); if (!host) return;
+    var sig = ownSig();
+    if (!force && sig === B._ownSig && host.querySelector('.wb-row')) { patchOwn(host); return; }
+    B._ownSig = sig;
+    var row = el('wbScaleRow'), sc = scaleObj();
+    if (row) row.classList.toggle('hidden', !sc);
+    var mmIn = el('wbScaleMm');
+    if (mmIn && sc && document.activeElement !== mmIn) mmIn.value = sc.mm ? String(sc.mm) : '';
+
+    if (!B.objs.length) {
+      host.innerHTML = '<p class="wb-empty">Nothing measured yet. Pick a tool on the left and click the picture: '
+        + 'a click on a joint rides with it, a click anywhere else stays put.</p>';
+      return;
+    }
+    var needScale = !mmPerU() && B.objs.some(function (o) { return o.kind === 'ruler'; });
+    var rows = B.objs.map(function (o) {
+      var val = objValue(o, B.curRec);
+      var st = objStats(o);
+      var spread = '—';
+      if (o.kind === 'scale') spread = o.mm ? (o.mm + ' mm') : 'set its length';
+      else if (st && st.varies) {
+        spread = fmtValue({ n: st.min, unit: st.unit }) + '–' + fmtValue({ n: st.max, unit: st.unit });
+      } else if (st && val && val.unit !== 'u') spread = 'steady';
+      return '<tr class="wb-row' + (B.sel === o.id ? ' is-sel' : '') + '" data-id="' + o.id + '">' +
+        '<td class="wb-nm">' + esc(objName(o)) + '</td>' +
+        '<td class="wb-val">' + (o.kind === 'scale' ? '—' : fmtValue(val)) + '</td>' +
+        '<td class="wb-band">' + spread + '</td>' +
+        '<td class="wb-del"><button type="button" class="wb-x" data-del="' + o.id + '" aria-label="Delete">×</button></td></tr>';
+    }).join('');
+    host.innerHTML = '<table class="wb-tbl"><thead><tr><th>Measurement</th><th>Here</th><th>Over the clip</th><th></th></tr></thead><tbody>'
+      + rows + '</tbody></table>'
+      + (needScale ? '<p class="wb-hint">Distances read in millimetres once the Scale tool has a line with a known length.</p>' : '');
+    host.querySelectorAll('.wb-row').forEach(function (tr) {
+      tr.addEventListener('click', function (e) {
+        if (e.target && e.target.dataset.del) return;
+        B.sel = +tr.dataset.id; B.metric = null;
+        renderInspector(); renderOwn(true); drawCurve(); paint();
+      });
+    });
+    host.querySelectorAll('.wb-x').forEach(function (b) {
+      b.addEventListener('click', function (e) { e.stopPropagation(); remove(+b.dataset.del); });
+    });
+  }
+
+  function remove(id) {
+    mark();
+    B.objs = B.objs.filter(function (o) { return o.id !== id; });
+    if (B.sel === id) B.sel = null;
+    afterChange();
+  }
+
+  /* What the curve under the video is showing: the selected measurement of the
+     fitter's own, else the selected analysis metric. */
+  function curveSource() {
+    if (B.sel) {
+      var o = null;
+      for (var i = 0; i < B.objs.length; i++) if (B.objs[i].id === B.sel) o = B.objs[i];
+      if (o && (o.kind === 'angle' || o.kind === 'ruler')) {
+        var vals = [], any = false;
+        for (var k = 0; k < B.idx.length; k++) {
+          var v = objValue(o, k);
+          var n = v ? v.n : null;
+          if (n != null) any = true;
+          vals.push(n);
+        }
+        // A ruler with no scale still has a shape worth seeing, and the label
+        // says the number is not readable yet.
+        if (any) {
+          var unscaled = o.kind === 'ruler' && !mmPerU();
+          return {
+            vals: vals, band: null, at: null,
+            name: objName(o) + (unscaled ? ' · set a scale for millimetres' : ''),
+          };
+        }
+      }
+      // Nothing to plot for this one (the scale line, a point, a guide): the
+      // analysis metric keeps the graph honest rather than empty.
+    }
+    var key = B.metric || ((B.tl && B.tl.metrics && B.tl.metrics[0]) || {}).key;
+    var s = key && B.tl && B.tl.series && B.tl.series[key];
+    if (!s || !s.length) return null;
+    var m = (B.tl.metrics || []).filter(function (x) { return x.key === key; })[0] || {};
+    return { vals: s, band: m.band, at: m.at, name: m.name || key };
+  }
+
+  /* The selected measurement over time, under the video. For an analysis
+     metric this is the same series the report's player draws, so the curve
+     here and the number there are one signal. */
   function drawCurve() {
     var c = el('wbCurve'); if (!c) return;
     var dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -309,10 +785,11 @@
     var ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var W = rect.width, H = rect.height;
     ctx.clearRect(0, 0, W, H);
-    var key = B.metric || ((B.tl && B.tl.metrics && B.tl.metrics[0]) || {}).key;
-    var s = key && B.tl.series && B.tl.series[key];
-    if (!s || !s.length) return;
-    var m = (B.tl.metrics || []).filter(function (x) { return x.key === key; })[0] || {};
+    var lab = el('wbCurveLabel');
+    var src = curveSource();
+    if (lab) lab.textContent = src ? src.name : '';
+    if (!src) return;
+    var s = src.vals, m = { band: src.band, at: src.at };
     var vals = s.filter(function (v) { return typeof v === 'number'; });
     if (!vals.length) return;
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
@@ -324,7 +801,7 @@
       ctx.fillStyle = WB.OV.halo || 'rgba(120,160,255,.14)';
       ctx.fillRect(4, Y(m.band[1]), W - 8, Math.max(1, Y(m.band[0]) - Y(m.band[1])));
     }
-    ctx.strokeStyle = WB.OV.skel; ctx.lineWidth = 1.6; ctx.beginPath();
+    ctx.strokeStyle = B.sel ? WB.OV.accent : WB.OV.skel; ctx.lineWidth = 1.6; ctx.beginPath();
     var started = false;
     for (var i = 0; i < s.length; i++) {
       var v = s[i];
@@ -351,11 +828,337 @@
     // where we are
     ctx.strokeStyle = WB.OV.accent; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(X(B.curRec), 2); ctx.lineTo(X(B.curRec), H - 2); ctx.stroke();
-    var lab = el('wbCurveLabel');
-    if (lab) lab.textContent = (m.name || key || '');
+  }
+
+  /* --------------------------------------------------------------- tools */
+
+  function setTool(name) {
+    B.tool = name;
+    B.pend = null;
+    var rail = el('wbTools');
+    if (rail) {
+      rail.querySelectorAll('.wb-tool').forEach(function (b) {
+        b.classList.toggle('is-on', b.dataset.tool === name);
+      });
+    }
+    var stage = el('wbStage');
+    if (stage) stage.classList.toggle('is-drawing', name !== 'select' && name !== 'joints');
+    if (stage) stage.classList.toggle('is-jointing', name === 'joints');
+    jedStatus();
+    if (name === 'joints') jedLoad();
+    paint();
+  }
+
+  /* An anchor from a click: the joint under it if there is one, otherwise the
+     picture point itself. */
+  function anchorAt(sx, sy, allowJoint) {
+    var j = allowJoint ? jointNear(sx, sy, B.curRec) : null;
+    if (j != null) return { j: j };
+    var p = toPicture(sx, sy);
+    return p ? { x: +p[0].toFixed(4), y: +p[1].toFixed(4) } : null;
+  }
+
+  function placeVertex(sx, sy, lock) {
+    var kind = B.tool;
+    // The scale's handles never ride a joint: see mmPerU.
+    var a = anchorAt(sx, sy, kind !== 'scale');
+    if (!a) return;
+    if (!B.pend || B.pend.kind !== kind) B.pend = { kind: kind, pts: [], axis: null, at: null };
+    // A held key on the second point measures one component only: Shift the
+    // horizontal (knee over pedal), Alt the vertical (saddle to bar drop).
+    // Deliberately NOT inferred from which delta is bigger -- the number a
+    // fitter locks an axis for is usually the small one, so guessing picks
+    // the wrong axis exactly when it matters.
+    if (kind === 'ruler' && B.pend.pts.length === 1) {
+      if (lock === 'h' || lock === 'v') B.pend.axis = lock;
+    }
+    B.pend.pts.push(a);
+    if (B.pend.pts.length >= NEEDS[kind]) {
+      mark();
+      var o = { id: B.seq++, kind: kind, pts: B.pend.pts, axis: B.pend.axis, rec: B.curRec };
+      if (kind === 'scale') {
+        // One scale per board: a second one would make "millimetres" mean two
+        // different things on the same picture.
+        B.objs = B.objs.filter(function (x) { return x.kind !== 'scale'; });
+        o.mm = 0;
+      }
+      B.objs.push(o);
+      B.sel = o.id; B.metric = null;
+      B.pend = null;
+      afterChange();
+      renderInspector();
+      if (kind === 'scale') { var mi = el('wbScaleMm'); if (mi) { mi.focus(); mi.select && mi.select(); } }
+      WB.track('workbench_measure', { kind: kind, anchored: o.pts.some(function (x) { return x.j != null; }) });
+    } else {
+      paint();
+    }
+  }
+
+  /* The handle under the cursor, as {id, i}, or null. */
+  function handleAt(sx, sy) {
+    for (var n = B.objs.length - 1; n >= 0; n--) {
+      var o = B.objs[n];
+      for (var i = 0; i < o.pts.length; i++) {
+        var s = toScreen(anchorXY(o.pts[i], B.curRec));
+        if (s && Math.hypot(s[0] - sx, s[1] - sy) <= HIT_PX) return { id: o.id, i: i };
+      }
+    }
+    return null;
+  }
+
+  function objAt(sx, sy) {
+    for (var n = B.objs.length - 1; n >= 0; n--) {
+      var o = B.objs[n];
+      var S = o.pts.map(function (a) { return toScreen(anchorXY(a, B.curRec)); });
+      if (S.some(function (p) { return !p; })) continue;
+      if (o.kind === 'plumb' && Math.abs(sx - S[0][0]) <= HIT_PX) return o;
+      if (o.kind === 'level' && Math.abs(sy - S[0][1]) <= HIT_PX) return o;
+      for (var i = 0; i + 1 < S.length; i++) {
+        if (segDist(sx, sy, S[i], S[i + 1]) <= HIT_PX) return o;
+      }
+      if (S.length === 1 && Math.hypot(sx - S[0][0], sy - S[0][1]) <= HIT_PX) return o;
+    }
+    return null;
+  }
+
+  function segDist(px, py, a, b) {
+    var vx = b[0] - a[0], vy = b[1] - a[1];
+    var len2 = vx * vx + vy * vy;
+    var t = len2 ? Math.max(0, Math.min(1, ((px - a[0]) * vx + (py - a[1]) * vy) / len2)) : 0;
+    return Math.hypot(px - (a[0] + t * vx), py - (a[1] + t * vy));
+  }
+
+  function findObj(id) {
+    for (var i = 0; i < B.objs.length; i++) if (B.objs[i].id === id) return B.objs[i];
+    return null;
+  }
+
+
+  /* ------------------------------------------------- W2: moving a joint */
+
+  /* Which joints may be moved is the SERVER's list (corrections.py
+     DRAGGABLE_LANDMARKS: the near side only, because the far side is not what
+     the report reads), and so is how many rounds are left. Both arrive with
+     /jobs/{id}/landmarks, the same call the athlete's editor makes -- the
+     board is a second way in, not a second rulebook. */
+  async function jedLoad() {
+    var J = B.jed;
+    if (J.loaded || !B.jobId) return;
+    try {
+      var r = await fetch(WB.jobUrl(B.jobId, 'landmarks'), { headers: WB.authHeaders() });
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok) { jedStatus(j.detail || ('Could not load the points (HTTP ' + r.status + ').'), true); return; }
+      J.draggable = j.draggable || [];
+      J.rounds = j.rounds_left;
+      J.existing = {};
+      (j.corrections || []).forEach(function (c) { J.existing[c.landmark] = { dx: c.dx, dy: c.dy }; });
+      J.loaded = true;
+      jedStatus();
+      paint();
+    } catch (e) {
+      jedStatus('Network error while loading the points.', true);
+    }
+  }
+
+  function jedMovedNames() {
+    return Object.keys(B.jed.pending).map(function (L) {
+      return (WB.NAMES && WB.NAMES[L]) || ('joint ' + L);
+    });
+  }
+
+  function jedStatus(msg, warn) {
+    var J = B.jed, box = el('wbJoints');
+    if (box) box.classList.toggle('hidden', B.tool !== 'joints');
+    var moved = jedMovedNames();
+    var st = el('wbJStatus');
+    if (st) {
+      st.textContent = msg || (moved.length
+        ? moved.length + ' joint' + (moved.length > 1 ? 's' : '') + ' moved: ' + moved.join(', ')
+          + '. Applies to every frame.'
+        : (J.loaded ? 'Drag a joint to where it really is. Zoom in first.'
+                    : 'Loading the measured points\u2026'));
+      st.classList.toggle('warn', !!warn);
+    }
+    var ap = el('wbJApply');
+    if (ap) ap.setAttribute('aria-disabled', String(!moved.length || J.busy));
+    var rs = el('wbJReset');
+    if (rs) rs.disabled = !moved.length || J.busy;
+    var srv = el('wbJResetSrv');
+    if (srv) srv.classList.toggle('hidden', !Object.keys(J.existing).length);
+    var hint = el('wbJHint');
+    if (hint) {
+      hint.textContent = J.rounds == null ? ''
+        : (J.rounds + ' round' + (J.rounds === 1 ? '' : 's') + ' of adjustment left on this clip. '
+           + 'Only the filmed side counts. Ctrl+Z undoes your measurements, not these.');
+    }
+  }
+
+  /* The nearest draggable joint to a point on the canvas, or -1. The grips
+     are drawn bigger than a skeleton dot, so they catch from further out. */
+  function jedNear(sx, sy) {
+    var best = -1, bd = HIT_PX * 1.8, pts = pointsAt(B.curRec);
+    B.jed.draggable.forEach(function (L) {
+      var p = toScreen(pts[L]); if (!p) return;
+      var d = Math.hypot(p[0] - sx, p[1] - sy);
+      if (d < bd) { bd = d; best = L; }
+    });
+    return best;
+  }
+
+  function jedDrawGrips(ctx) {
+    var J = B.jed, pts = pointsAt(B.curRec);
+    J.draggable.forEach(function (L) {
+      var p = toScreen(pts[L]); if (!p) return;
+      var moved = !!(J.pending[L] || J.existing[L]);
+      var r = J.drag === L ? 9 : 7;
+      ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
+      ctx.lineWidth = 2; ctx.strokeStyle = WB.OV.ink; ctx.stroke();
+      ctx.beginPath(); ctx.arc(p[0], p[1], r * 0.5, 0, Math.PI * 2);
+      ctx.fillStyle = moved ? WB.OV.accent : WB.OV.skel; ctx.fill();
+      if (moved) {
+        ctx.beginPath(); ctx.arc(p[0], p[1], r * 1.7, 0, Math.PI * 2);
+        ctx.lineWidth = 1.5; ctx.strokeStyle = WB.OV.accent; ctx.stroke();
+      }
+    });
+  }
+
+  function jedClearPending() {
+    B.jed.pending = {};
+    jedStatus();
+    renderOwn(true); drawCurve(); paint();
+  }
+
+  /* Everything the board shows is measured from the clip, so a re-measure
+     reloads the board's own data rather than patching numbers in place. */
+  async function jedReload() {
+    try {
+      var r = await fetch(WB.meUrl(B.entry, 'timeline'), { headers: WB.authHeaders() });
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok || !j.timeline) return false;
+      var ms = (j.timeline.metrics || []).slice().sort(function (a, b) {
+        return (b.callout ? 1 : 0) - (a.callout ? 1 : 0);
+      });
+      j.timeline.metrics = ms;
+      B.tl = j.timeline;
+      B.events = (B.tl.events || []).filter(function (e) { return typeof e.k === 'number'; })
+        .sort(function (a, b) { return a.k - b.k; });
+      if (!B.metric && !B.sel) B.metric = (ms[0] || {}).key || null;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function jedPoll(t0, kind) {
+    var J = B.jed;
+    clearInterval(J.poll);
+    J.poll = setInterval(async function () {
+      try {
+        var r = await fetch(WB.jobUrl(B.jobId), { headers: WB.authHeaders() });
+        if (!r.ok) {
+          if (r.status === 404 || r.status === 410) {
+            clearInterval(J.poll); J.busy = false;
+            jedStatus('We lost track of this analysis (the server may have restarted).', true);
+          }
+          return;
+        }
+        var j = await r.json();
+        if (j.status === 'processing' || j.status === 'queued') {
+          if (j.stage) jedStatus(j.stage);
+          return;
+        }
+        clearInterval(J.poll); J.busy = false;
+        if (j.recompute_error) { jedStatus(j.recompute_error, true); return; }
+        J.existing = {};
+        (j.corrections || []).forEach(function (c) { J.existing[c.landmark] = { dx: c.dx, dy: c.dy }; });
+        J.pending = {};
+        // The saved analysis has to take the new result BEFORE the timeline
+        // is asked for: /me/analyses/{id}/timeline is built from the stored
+        // row, so reading it first serves the measurement from before the
+        // correction and the board quietly shows the old angles.
+        if (WB.applyResult && B.entry && j.result) {
+          var fresh = await WB.applyResult(B.entry, j.result);
+          if (fresh) B.entry = fresh;
+        }
+        await jedReload();
+        J.loaded = false;
+        await jedLoad();
+        jedStatus();
+        renderInspector(); renderOwn(true); drawCurve(); paint();
+        WB.track(kind === 'reset' ? 'joint_adjust_reset' : 'joint_adjust_applied',
+                 { mode: 'workbench', n: (j.corrections || []).length,
+                   seconds: Math.round((Date.now() - t0) / 1000) });
+        WB.toast && WB.toast(kind === 'reset'
+          ? 'Back to the automatic measurement.'
+          : 'Clip re-measured with your adjustments.');
+      } catch (e) { /* transient; keep polling */ }
+    }, 2500);
+  }
+
+  async function jedApply() {
+    var J = B.jed;
+    if (J.busy) return;
+    var fresh = Object.keys(J.pending).map(function (L) {
+      return {
+        landmark: +L,
+        dx: Math.round(J.pending[L].dx * 1e6) / 1e6,
+        dy: Math.round(J.pending[L].dy * 1e6) / 1e6,
+        frame_idx: B.cur,
+      };
+    }).filter(function (c) { return c.dx || c.dy; });
+    if (!fresh.length) return;
+    J.busy = true;
+    jedStatus('Measuring the clip again (about half a minute)\u2026');
+    var t0 = Date.now();
+    try {
+      var r = await fetch(WB.jobUrl(B.jobId, 'corrections'), {
+        method: 'POST',
+        headers: WB.authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ corrections: fresh }),
+      });
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok) {
+        J.busy = false;
+        jedStatus(j.detail || ('Re-measurement failed (HTTP ' + r.status + ').'), true);
+        return;
+      }
+      var pw = j.plausibility_warnings || [];
+      if (pw.length) jedStatus('Re-measuring\u2026 note: ' + pw[0].message, true);
+      jedPoll(t0, 'apply');
+    } catch (e) {
+      J.busy = false;
+      jedStatus('Network error. Check your connection and try again.', true);
+    }
+  }
+
+  async function jedResetServer() {
+    var J = B.jed;
+    if (J.busy) return;
+    J.busy = true;
+    jedStatus('Restoring the automatic measurement\u2026');
+    var t0 = Date.now();
+    try {
+      var r = await fetch(WB.jobUrl(B.jobId, 'corrections'), {
+        method: 'DELETE', headers: WB.authHeaders(),
+      });
+      if (!r.ok) {
+        var j = await r.json().catch(function () { return {}; });
+        J.busy = false;
+        jedStatus(j.detail || ('Could not restore it (HTTP ' + r.status + ').'), true);
+        return;
+      }
+      J.pending = {};
+      jedPoll(t0, 'reset');
+    } catch (e) {
+      J.busy = false;
+      jedStatus('Network error. Check your connection and try again.', true);
+    }
   }
 
   /* --------------------------------------------------------------- input */
+
+  var TOOL_KEYS = {
+    v: 'select', p: 'point', r: 'ruler', a: 'angle',
+    l: 'plumb', h: 'level', c: 'scale', j: 'joints',
+  };
 
   var bound = false;
   function bind() {
@@ -372,22 +1175,93 @@
     }, { passive: false });
 
     stage.addEventListener('pointerdown', function (e) {
-      // Pan: middle button, or space held, or the hand tool. W1 gives the left
-      // button to the tools.
-      if (e.button === 1 || B.spaceDown || e.button === 0) {
-        B.dragging = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
+      var r = stage.getBoundingClientRect();
+      var sx = e.clientX - r.left, sy = e.clientY - r.top;
+      // Pan: middle button, or space held. Those always pan, whatever tool is
+      // up, so the fitter never has to put a tool down to move the picture.
+      if (e.button === 1 || B.spaceDown) { startPan(e, stage); return; }
+      if (e.button !== 0) return;
+      if (B.tool === 'joints') {
+        var L = jedNear(sx, sy);
+        if (L < 0 || B.jed.busy) { startPan(e, stage); return; }
+        pause();
+        B.jed.drag = L;
+        B.jed.from = { x: sx, y: sy, d: {
+          dx: (B.jed.pending[L] || {}).dx || 0,
+          dy: (B.jed.pending[L] || {}).dy || 0,
+        } };
         stage.setPointerCapture(e.pointerId);
-        stage.classList.add('is-panning');
+        paint();
+        return;
       }
+      if (B.tool !== 'select') {
+        placeVertex(sx, sy, e.shiftKey ? 'h' : (e.altKey ? 'v' : null));
+        return;
+      }
+      var h = handleAt(sx, sy);
+      if (h) {
+        mark();
+        B.dragging = { kind: 'handle', id: h.id, i: h.i };
+        B.sel = h.id; B.metric = null;
+        stage.setPointerCapture(e.pointerId);
+        renderInspector(); renderOwn(true); paint();
+        return;
+      }
+      var o = objAt(sx, sy);
+      if (o) {
+        B.sel = o.id; B.metric = null;
+        renderInspector(); renderOwn(true); drawCurve(); paint();
+        return;
+      }
+      if (B.sel !== null) { B.sel = null; renderOwn(true); drawCurve(); paint(); }
+      startPan(e, stage);
     });
+
     stage.addEventListener('pointermove', function (e) {
+      var r = stage.getBoundingClientRect();
+      var sx = e.clientX - r.left, sy = e.clientY - r.top;
+      if (B.jed.drag >= 0) {
+        // The offset is in normalized picture units, so it means the same
+        // thing at any zoom and the server reads it the same as the
+        // athlete's editor does.
+        var vv = vid(), f = B.jed.from;
+        B.jed.pending[B.jed.drag] = {
+          dx: f.d.dx + (sx - f.x) / (vv.videoWidth * view.k),
+          dy: f.d.dy + (sy - f.y) / (vv.videoHeight * view.k),
+        };
+        renderOwn(true); drawCurve(); paint();
+        return;
+      }
+      if (B.pend) { B.pend.at = toPicture(sx, sy); paint(); }
       if (!B.dragging) return;
-      view.x = B.dragging.vx + (e.clientX - B.dragging.x);
-      view.y = B.dragging.vy + (e.clientY - B.dragging.y);
-      applyTransform();
+      if (B.dragging.kind === 'pan') {
+        view.x = B.dragging.vx + (e.clientX - B.dragging.x);
+        view.y = B.dragging.vy + (e.clientY - B.dragging.y);
+        applyTransform();
+        return;
+      }
+      var o = findObj(B.dragging.id); if (!o) return;
+      // Dropped on a joint, a handle takes to riding that joint; dropped
+      // anywhere else it stays where it was put. Not for a scale handle.
+      o.pts[B.dragging.i] = anchorAt(sx, sy, o.kind !== 'scale');
+      renderOwn(true); drawCurve(); paint();
     });
+
     ['pointerup', 'pointercancel'].forEach(function (ev) {
-      stage.addEventListener(ev, function () { B.dragging = null; stage.classList.remove('is-panning'); });
+      stage.addEventListener(ev, function () {
+        if (B.jed.drag >= 0) {
+          var L = B.jed.drag, d = B.jed.pending[L];
+          B.jed.drag = -1;
+          // A grab that moved nothing is not a correction.
+          if (d && Math.abs(d.dx) < 1e-6 && Math.abs(d.dy) < 1e-6) delete B.jed.pending[L];
+          jedStatus(); paint();
+          return;
+        }
+        var wasHandle = B.dragging && B.dragging.kind === 'handle';
+        B.dragging = null;
+        stage.classList.remove('is-panning');
+        if (wasHandle) afterChange();
+      });
     });
 
     el('wbScrub').addEventListener('input', function (e) { pause(); show(+e.target.value); });
@@ -397,6 +1271,35 @@
     el('wbNext').addEventListener('click', function () { step(1); });
     el('wbPlay').addEventListener('click', togglePlay);
     el('wbFitBtn').addEventListener('click', fit);
+    el('wbUndo').addEventListener('click', undo);
+    el('wbRedo').addEventListener('click', redo);
+    el('wbJApply').addEventListener('click', function () {
+      if (el('wbJApply').getAttribute('aria-disabled') === 'true') return;
+      jedApply();
+    });
+    el('wbJReset').addEventListener('click', jedClearPending);
+    el('wbJResetSrv').addEventListener('click', jedResetServer);
+    el('wbTools').querySelectorAll('.wb-tool').forEach(function (b) {
+      if (b.dataset.tool) b.addEventListener('click', function () { setTool(b.dataset.tool); });
+    });
+    el('wbScaleMm').addEventListener('focus', function () { B.mmSnap = snapshot(); });
+    el('wbScaleMm').addEventListener('input', function (e) {
+      var s = scaleObj(); if (!s) return;
+      var mm = parseFloat(e.target.value);
+      s.mm = (isFinite(mm) && mm > 0) ? mm : 0;
+      save(); renderOwn(true); drawCurve(); paint();
+    });
+    el('wbScaleMm').addEventListener('change', function () {
+      // The stack gets the state as it was when the field was entered: one
+      // undo steps over the whole typed number, not over each keystroke.
+      if (B.mmSnap && B.mmSnap !== snapshot()) {
+        B.undo.push(B.mmSnap);
+        if (B.undo.length > UNDO_MAX) B.undo.shift();
+        B.redo.length = 0;
+      }
+      B.mmSnap = null;
+      afterChange();
+    });
     el('wbSpeed').addEventListener('change', function (e) {
       B.speed = +e.target.value; vid().playbackRate = B.speed;
     });
@@ -417,15 +1320,34 @@
       if (!B.open) return;
       var t = e.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+      var mod = e.ctrlKey || e.metaKey;
+      if (mod && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
+      if (mod && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); redo(); return; }
+      if (mod) return;
+      var tool = TOOL_KEYS[(e.key || '').toLowerCase()];
+      if (tool) { e.preventDefault(); setTool(tool); return; }
       if (e.code === 'Space') { e.preventDefault(); B.spaceDown = true; togglePlay(); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
       else if (e.key === '0') { fit(); }
       else if (e.key === '+' || e.key === '=') { var r = el('wbStage').getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1.25); }
       else if (e.key === '-') { var r2 = el('wbStage').getBoundingClientRect(); zoomAt(r2.width / 2, r2.height / 2, 0.8); }
-      else if (e.key === 'Escape') { close(); }
+      else if (e.key === 'Delete' || e.key === 'Backspace') { if (B.sel) { e.preventDefault(); remove(B.sel); } }
+      else if (e.key === 'Escape') {
+        // Back out one step at a time: the half-drawn object, then the
+        // selection, then the board.
+        if (B.pend) { B.pend = null; paint(); }
+        else if (B.sel) { B.sel = null; renderOwn(true); drawCurve(); paint(); }
+        else close();
+      }
     });
     document.addEventListener('keyup', function (e) { if (e.code === 'Space') B.spaceDown = false; });
+  }
+
+  function startPan(e, stage) {
+    B.dragging = { kind: 'pan', x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
+    stage.setPointerCapture(e.pointerId);
+    stage.classList.add('is-panning');
   }
 
   function setLayer(name) {
@@ -459,6 +1381,8 @@
   function close() {
     if (!B.open) return;
     pause();
+    save();
+    clearInterval(B.jed.poll); B.jed.poll = 0;
     var v = vid(), o = el('wbOverlayVideo');
     if (B.rvfc && v.cancelVideoFrameCallback) { try { v.cancelVideoFrameCallback(B.rvfc); } catch (e) {} }
     B.rvfc = 0; B.open = false;
@@ -473,8 +1397,14 @@
     var entry = ctx && ctx.entry;
     if (!entry || !entry.jobId) { WB.toast && WB.toast('This analysis has no stored clip.'); return; }
     B.entry = entry; B.jobId = entry.jobId; B.open = true;
+    B.objs = []; B.sel = null; B.pend = null; B.seq = 1;
+    B.undo.length = 0; B.redo.length = 0;
+    clearInterval(B.jed.poll);
+    B.jed = { loaded: false, draggable: [], existing: {}, pending: {},
+              rounds: null, busy: false, drag: -1, from: null, poll: 0 };
     WB.show();
     bind();
+    setTool('select');
     status('Loading the measured frames…');
     el('wbTitle').textContent = WB.entryTitle(entry);
     try {
@@ -529,8 +1459,14 @@
       el('wbPrevEv').classList.toggle('hidden', !hasEv);
       el('wbNextEv').classList.toggle('hidden', !hasEv);
       setLayer('clip');
+      load();
       renderInspector();
-      WB.track('workbench_opened', { sport: entry.sport || null, frames: B.idx.length, src: B.srcKind });
+      renderOwn(true);
+      syncUndoButtons();
+      WB.track('workbench_opened', {
+        sport: entry.sport || null, frames: B.idx.length, src: B.srcKind,
+        objects: B.objs.length,
+      });
     } catch (e) {
       status('Network error while loading the board.', true);
     }
