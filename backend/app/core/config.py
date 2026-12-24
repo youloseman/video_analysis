@@ -229,6 +229,11 @@ class Settings:
     # since 2026-11-22 (Artur: Enthusiast, Full and Coach), with the dollar
     # ceiling in report_chat.CHAT_BUDGET_USD behind the question count.
     report_chat: str = "all"
+    # Road aero test (services/road_cda, api/road_test.py): CdA per lap from the
+    # rider's own FIT file. "admin" -- admin accounts only, for the pilot on our
+    # own and the testers' rides; "all" -- every signed-in bike setup.
+    # ROAD_TEST=all. docs/ROAD_AERO_TEST_PLAN_RU.md.
+    road_test: str = "admin"
     # Absolute base URL for Checkout success/cancel redirects. Falls back to the
     # request origin when unset (works on any host).
     public_base_url: str | None = None
@@ -463,6 +468,7 @@ def _load_settings() -> Settings:
         not in ("0", "false", "no", "off"),
         run_contact_metrics=_bool_env("RUN_CONTACT_METRICS", Settings.run_contact_metrics),
         report_chat=(os.environ.get("REPORT_CHAT") or Settings.report_chat).strip().lower(),
+        road_test=(os.environ.get("ROAD_TEST") or Settings.road_test).strip().lower(),
         stripe_price_unlock=os.environ.get("STRIPE_PRICE_UNLOCK") or None,
         expert_review_slots_per_week=_int_env(
             "EXPERT_REVIEW_SLOTS_PER_WEEK", Settings.expert_review_slots_per_week,

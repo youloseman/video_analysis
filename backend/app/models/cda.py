@@ -2,7 +2,8 @@
 field test, a wind tunnel or a CFD service, kept on the setup it was measured
 on.
 
-Flapp does not calculate these. The aero panel's zone is an estimate from the
+Flapp calculates only one kind: a Road aero test (api/road_test.py) from the
+rider's own ride file, saved with source ``field_test``. The aero panel's zone is an estimate from the
 trunk angle and says so; a row here is somebody's measurement, with where it
 came from and how it was taken, because one ordinary ride can move by more
 than the difference between two setups (John Bye, 2026-11-08). The source and

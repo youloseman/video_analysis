@@ -4800,6 +4800,17 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 .cda-form input[type=number],.cda-form input[type=date],.cda-form input[type=text],.cda-form select{border-radius:var(--radius-ctl);width:100%;font:inherit;font-size:14px;padding:8px 12px;min-height:40px;border:1px solid var(--c-line-strong);background:var(--c-bg);color:var(--c-ink)}
 .cda-form select:disabled{color:var(--c-ink-faint)}
 .cda-wide{grid-column:1/-1}
+.rt-laps{list-style:none;margin:0;padding:0;border-top:1px solid var(--c-line)}
+.rt-laps li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--c-line);font-size:14px}
+.rt-lap{display:flex;flex-direction:column;min-width:0}
+.rt-lap small{color:var(--c-ink-faint)}
+.rt-hero{display:flex;align-items:center;gap:14px;margin:4px 0 6px}
+.rt-big{font-size:40px;font-weight:800;line-height:1;color:var(--c-ink)}
+.rt-cap{font-size:12px;color:var(--c-ink-soft)}
+.rt-figs{display:flex;flex-wrap:wrap;gap:8px 24px}
+.rt-figs span{display:flex;flex-direction:column}
+.rt-figs small{font-size:12px;color:var(--c-ink-faint)}
+.rt-figs b{font-size:18px}
 .cda-form label.cda-check{display:flex;gap:10px;align-items:flex-start;font-family:var(--f-body);font-size:14px;color:var(--c-ink-soft);margin:0}
 .cda-check input{margin-top:2px}
 .cda-btns{display:flex;gap:10px;flex-wrap:wrap}

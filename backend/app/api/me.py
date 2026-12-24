@@ -1528,6 +1528,8 @@ async def list_profiles(
         ],
         # What a CdA test can say it changed (services/cda_math.py).
         "cda_variables": [{"key": k, "label": v} for k, v in cda_math.VARIABLES.items()],
+        # Road aero test (api/road_test.py): shown while the pilot lets this account in.
+        "road_test": _road_test_open(user),
     }
 
 
@@ -1615,3 +1617,9 @@ async def delete_profile(
     await db.delete(row)
     await db.commit()
     logger.info("PROFILE_DELETED", user_id=user.id, profile_id=profile_id)
+
+
+def _road_test_open(user: User) -> bool:
+    from app.api.road_test import road_test_open  # late: road_test imports api.cda
+
+    return road_test_open(user)

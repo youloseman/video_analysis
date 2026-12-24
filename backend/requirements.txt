@@ -13,6 +13,8 @@ opencv-python-headless==4.13.0.92
 opencv-contrib-python==4.13.0.92
 numpy==2.4.6
 scipy==1.17.1
+# Road aero test (services/road_cda): reads the rider's FIT file in memory. MIT.
+fitdecode==0.11.0
 # RTMPose-m refinement of MediaPipe's body joints (detectors/rtmpose_refiner.py).
 # Optional at runtime: off unless VA_RTMPOSE_SPORTS names a sport, and a missing
 # runtime or model falls back to MediaPipe alone.

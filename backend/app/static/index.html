@@ -9337,6 +9337,8 @@ const CDA_SRC={windsock:'Windsock',notio:'Notio',airo:'AiRO',wind_tunnel:'Wind t
 const CDA_PROTO={repeated_loops:'Repeated loops, same day',single_ride:'One ordinary ride',not_a_ride:'Not on the road (tunnel or CFD)'};
 const CDA_NOT_A_RIDE=['airo','wind_tunnel'];
 const CDA_DISCLAIMER='Numbers measured with a field test, a wind tunnel or a CFD service. Flapp does not calculate these';
+/* With the Road aero test open, Flapp does calculate one kind: from the rider's own ride file. */
+function cdaDisclaimer(){ return PROFILES.road_test?'Numbers measured with a field test, a wind tunnel or a CFD service. Flapp calculates only a Road aero test, from your own ride file':CDA_DISCLAIMER; }
 state.profCdaOpen=null; state.cdaAdding=false; state.cdaCmp=null; state.cdaCmpOpen=false; state.adSetups={}; state.adCdaAdding=false;
 state.profPartsOpen=null; state.partsQuery={}; state.partsResult={};
 function cdaNum(v){ return Number(v).toFixed(3); }
@@ -9512,20 +9514,126 @@ function cdaPanel(p){
     </div>
     <div class="pc-listcol">
       ${rows.length?cdaRowsHtml(rows):''}
-      ${adding?'':`<div class="pc-btns"><button class="btn btn-ghost btn-sm" type="button" data-cdaadd="${p.id}">+ Add a measurement</button></div>`}
-      <p class="hint">${CDA_DISCLAIMER}</p>
+      ${(state.rt&&state.rt.pid===p.id)||(adding&&!PROFILES.road_test)?'':`<div class="pc-btns">${adding?'':`<button class="btn btn-ghost btn-sm" type="button" data-cdaadd="${p.id}">+ Add a measurement</button>`}${PROFILES.road_test?`<button class="btn btn-ghost btn-sm" type="button" data-rtopen="${p.id}">${adding?'Or measure it: Road aero test':'Road aero test'}</button>`:''}</div>`}
+      <p class="hint">${cdaDisclaimer()}</p>
       ${cdaLadderHtml(p.ladder)}
     </div>
     ${adding?`<div class="pc-form">${cdaFormHtml('cdaF'+p.id,{research:!(auth&&auth.research_opt_in)&&!p.athlete_id})}</div>`:''}
+    ${!adding&&state.rt&&state.rt.pid===p.id?`<div class="pc-form">${rtHtml()}</div>`:''}
   </div>`;
 }
 function wireProfCda(list){
   if(!list) return;
   const reload=async()=>{ state.cdaAdding=false; await loadProfiles(); renderProfiles(); };
-  list.querySelectorAll('[data-cdaadd]').forEach(b=>b.addEventListener('click',()=>{ state.cdaAdding=true; renderProfiles(); const v=$('#cdaF'+b.dataset.cdaadd+'Val'); if(v) v.focus(); }));
+  list.querySelectorAll('[data-cdaadd]').forEach(b=>b.addEventListener('click',()=>{ state.cdaAdding=true; state.rt=null; renderProfiles(); const v=$('#cdaF'+b.dataset.cdaadd+'Val'); if(v) v.focus(); }));
+  list.querySelectorAll('[data-rtopen]').forEach(b=>b.addEventListener('click',()=>{ state.rt={pid:Number(b.dataset.rtopen), step:'pick', labels:{}}; state.cdaAdding=false; track('road_test_opened',{}); renderProfiles(); }));
+  if(state.rt) wireRt(list.querySelector('[data-cdafor="'+state.rt.pid+'"]'));
   list.querySelectorAll('.prof-cda [data-cdadel]').forEach(b=>b.addEventListener('click',()=>cdaAskDelete(b.dataset.cdaprof,b.dataset.cdadel,null,reload)));
   const open=state.profCdaOpen;
   if(open!=null&&state.cdaAdding) wireCdaForm($('#cdaF'+open),{profileId:open, onSaved:reload, onCancel:()=>{ state.cdaAdding=false; renderProfiles(); }});
+}
+/* Road aero test (api/road_test.py, services/road_cda): the rider's own FIT
+   file, out-and-back laps marked A or B, CdA per lap and B against A with
+   its band. The file is read by the server and not kept, so each step sends
+   it again. Admin pilot first (settings.road_test). */
+const RT_ERR={fit_empty:'That file is empty', fit_too_big:'That file is over 15 MB. Export a single ride', fit_unreadable:'This file could not be read. Export the original .FIT from Garmin Connect, Wahoo or your head unit',
+  fit_no_power:'No power and speed in this file. A power meter is needed', no_gps:'No GPS in this file, so the laps cannot be put on one road',
+  need_both:'Mark at least one lap A and one lap B', no_out_and_back:'None of the marked laps is an out and back. This version reads out and back laps only',
+  not_same_road:'The marked laps are not on the same road', mass:'Enter rider + bike weight, 40 to 200 kg', labels:'Could not read the lap marks. Start again'};
+const RT_LAP={ok:'', other_road:'Other road', stopped:'Stopped or slowed', short:'Too short', implausible:'Out of range', loop:'Loop: not in this version',
+  one_way:'Not back at the start', no_gps:'No GPS', out_and_back:''};
+function rtMass(){ try{ return localStorage.getItem('flapp-rt-mass')||''; }catch(_e){ return ''; } }
+function rtPct(x,d){ return (x<0?'−':'+')+Math.abs(x).toFixed(d==null?1:d)+'%'; }
+function rtSec(s){ const a=Math.abs(Math.round(s)); return (s<0?'−':'+')+(a>=60?Math.floor(a/60)+':'+String(a%60).padStart(2,'0'):a+' s'); }
+function rtPickHtml(s){
+  return `<form class="cda-form rt" id="rtF" novalidate>
+    <div class="cda-wide"><h4 class="pc-h">Road aero test <small>· pilot</small></h4>
+      <p class="hint">Out and back on one quiet road, no stops. Ride A and B in turn, 2 laps of each at least, and press Lap at the start of every one</p></div>
+    <div class="cda-wide"><label for="rtFile">Ride file (.fit)</label><input id="rtFile" type="file" accept=".fit,application/octet-stream"></div>
+    <div><label for="rtMass">Rider + bike, kg</label><input id="rtMass" type="number" inputmode="decimal" step="0.1" min="40" max="200" value="${esc(s.mass||rtMass())}" placeholder="81"></div>
+    <div><label for="rtVar">What B changed</label><select id="rtVar"><option value="">Not saying</option>${(PROFILES.cda_variables||[]).filter(v=>v.key!=='baseline').map(v=>`<option value="${esc(v.key)}"${s.variable===v.key?' selected':''}>${esc(v.label)}</option>`).join('')}</select></div>
+    <p class="cda-err cda-wide${s.err?'':' hidden'}" role="alert">${esc(s.err||'')}</p>
+    <div class="cda-wide cda-btns"><button class="btn btn-primary btn-sm" type="submit"${s.busy?' disabled':''}>${s.busy?'Reading the file…':'Find laps'}</button><button class="btn btn-ghost btn-sm" type="button" data-rtclose="1">Cancel</button></div>
+  </form>`;
+}
+function rtLabelHtml(s){
+  const n=k=>Object.values(s.labels).filter(v=>v===k).length, ok=n('A')>0&&n('B')>0;
+  const rows=s.laps.map(l=>{
+    const can=l.kind==='out_and_back', v=s.labels[l.index]||'';
+    const seg=can?`<div class="seg seg-sm" role="group" aria-label="Lap ${l.index+1}">${['A','B',''].map(k=>`<button type="button" data-rtlab="${l.index}" data-v="${k}" aria-pressed="${v===k}">${k||'Skip'}</button>`).join('')}</div>`
+      :`<span class="cda-chip">${esc(RT_LAP[l.kind]||l.kind)}</span>`;
+    return `<li><span class="rt-lap"><b>Lap ${l.index+1}</b><small>${l.minutes} min · ${l.km} km · ${l.power} W · ${l.kph} km/h</small></span>${seg}</li>`; }).join('');
+  return `<div class="cda-form rt">
+    <div class="cda-wide"><h4 class="pc-h">Mark the laps <small>· ${esc(cdaShortDay(s.day||cdaToday()))}</small></h4>
+      <p class="hint">A is what you have, B is the change. Skip warm-up and anything ridden differently</p></div>
+    <ul class="rt-laps cda-wide">${rows}</ul>
+    <p class="hint cda-wide">A: ${n('A')} ${n('A')===1?'lap':'laps'} · B: ${n('B')} ${n('B')===1?'lap':'laps'}</p>
+    <p class="cda-err cda-wide${s.err?'':' hidden'}" role="alert">${esc(s.err||'')}</p>
+    <div class="cda-wide cda-btns"><button class="btn btn-primary btn-sm" type="button" data-rtgo="1"${ok&&!s.busy?'':' disabled'}>${s.busy?'Working it out…':'Get the result'}</button><button class="btn btn-ghost btn-sm" type="button" data-rtback="1">Back</button></div>
+  </div>`;
+}
+function rtVerdict(r){
+  const d=r.delta_pct, m=r.money;
+  if(r.verdict==='need_laps'){ const w=Object.entries(r.need).filter(([,v])=>v>0).map(([k,v])=>`${v} more ${v===1?'lap':'laps'} of ${k}`).join(' and ');
+    return {h:'Not enough laps yet', t:`Each setup needs 2 laps at least, so the spread between them can be measured. Ride ${w}`}; }
+  if(r.verdict==='too_noisy') return {h:'The road was too noisy that day', t:`Repeated laps of one setup differ by ${r.sd_pct.toFixed(1)}%, more than most changes are worth. Try a calmer morning, a quieter road or a longer out and back`};
+  const band=`95% band ${rtPct(r.band_pct[0])} to ${rtPct(r.band_pct[1])}`;
+  if(r.verdict==='real') return {h:`B is ${Math.abs(d).toFixed(1)}% ${d<0?'faster':'slower'} than A`, big:rtPct(d), t:`${band}. ${m?`That is ${rtSec(m.seconds)} over 40 km at 40 km/h, same power`:''}`};
+  const need=r.laps_needed;
+  return {h:'Too close to call', big:rtPct(d), t:`${band}, so it could go either way. ${need?`A change this size needs about ${need} laps of each on this road`:'A change this small is not a road test'}`};
+}
+function rtResultHtml(s){
+  const r=s.result, v=rtVerdict(r), m=r.money;
+  const laps=r.laps.map(l=>`<li><span class="rt-lap"><b>Lap ${l.index+1} · ${l.label}</b><small>${l.power} W · ${l.kph} km/h${l.wind!=null?` · wind ${(+l.wind).toFixed(1)} m/s`:''}</small></span>
+    <span>${l.cda!=null?`<b class="num">${cdaNum(l.cda)}</b>`:`<span class="cda-chip">${esc(RT_LAP[l.status]||l.status)}</span>`}</span></li>`).join('');
+  const A=r.setups.A, B=r.setups.B, canSave=['real','too_close'].includes(r.verdict)&&!(r.saved||[]).length;
+  return `<div class="cda-form rt">
+    <div class="cda-wide"><h4 class="pc-h">${esc(v.h)}</h4>
+      ${v.big?`<div class="rt-hero"><span class="rt-big num">${esc(v.big)}</span><span class="rt-cap">CdA, B against A<br><span class="cda-chip cda-good">Measured</span></span></div>`:''}
+      <p class="hint">${esc(v.t)}</p></div>
+    ${m?`<div class="rt-figs cda-wide"><span><small>Power at 40 km/h</small><b class="num">${(m.watts['40']>0?'+':'−')+Math.abs(m.watts['40']).toFixed(0)} W</b></span><span><small>Over 40 km</small><b class="num">${rtSec(m.seconds)}</b></span><span><small>CdA A / B</small><b class="num">${cdaNum(A.cda)} / ${cdaNum(B.cda)}</b></span></div>`:''}
+    <ul class="rt-laps cda-wide">${laps}</ul>
+    <p class="hint cda-wide">Air ${r.air.rho.toFixed(3)} kg/m³ (${r.air.temp_c} °C ${r.air.temp_from==='device'?'from your device':r.air.temp_from==='you'?'as entered':'assumed'}, pressure ${r.air.pressure_from==='altitude'?'from altitude':'as entered'}). Rider + bike ${r.assumed.mass_kg} kg and rolling resistance ${r.assumed.crr} are assumed: they move the CdA itself, not the difference. ${r.height==='barometer'?'Hills from the barometer':'No barometer: wind and hills are averaged out over each lap'}. ${r.sd_floored?'The laps agreed better than any road we have measured, so the error uses 1.5% per lap':''}</p>
+    ${(r.saved||[]).length?'<p class="hint cda-wide">Saved to this setup: A as the baseline, B as the change</p>':''}
+    <p class="cda-err cda-wide${s.err?'':' hidden'}" role="alert">${esc(s.err||'')}</p>
+    <div class="cda-wide cda-btns">${canSave?`<button class="btn btn-primary btn-sm" type="button" data-rtsave="1"${s.busy?' disabled':''}>Save to this setup</button>`:''}<button class="btn btn-ghost btn-sm" type="button" data-rtback="1">Change the marks</button><button class="btn btn-ghost btn-sm" type="button" data-rtclose="1">Close</button></div>
+  </div>`;
+}
+function rtHtml(){ const s=state.rt; return s.step==='label'?rtLabelHtml(s):s.step==='result'?rtResultHtml(s):rtPickHtml(s); }
+async function rtPost(extra){
+  const s=state.rt, f=new FormData();
+  f.append('fit', s.file, s.file.name||'ride.fit');
+  Object.entries(extra||{}).forEach(([k,v])=>{ if(v!=null&&v!=='') f.append(k,String(v)); });
+  const r=await fetch('/me/profiles/'+s.pid+'/road-test',{method:'POST',headers:authHeaders(),body:f});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){ const code=j&&j.detail&&j.detail.code; throw {code, msg:RT_ERR[code]||(typeof (j&&j.detail)==='string'?j.detail:'Could not read that ride. Check the connection and try again')}; }
+  return j;
+}
+function rtRender(){ renderProfiles(); }
+function wireRt(host){
+  const s=state.rt, el=host&&host.querySelector('.rt'); if(!s||!el) return;
+  const run=async(fn)=>{ s.busy=true; s.err=''; rtRender(); try{ await fn(); }catch(e){ s.err=e&&e.msg||'Something went wrong. Try again'; track('road_test_error',{code:e&&e.code||'network'}); } finally{ s.busy=false; rtRender(); } };
+  el.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.rtclose){ state.rt=null; rtRender(); return; }
+    if(b.dataset.rtlab!=null){ const i=+b.dataset.rtlab; if(b.dataset.v) s.labels[i]=b.dataset.v; else delete s.labels[i]; rtRender(); return; }
+    if(b.dataset.rtback){ s.step=s.step==='result'?'label':'pick'; s.err=''; rtRender(); return; }
+    const body=()=>({labels:JSON.stringify(s.labels), mass_kg:s.mass, variable:s.variable});
+    if(b.dataset.rtgo) run(async()=>{ s.result=await rtPost(body()); s.step='result';
+      track('road_test_result',{verdict:s.result.verdict, delta_pct:s.result.delta_pct??null, laps:s.result.laps.length}); });
+    if(b.dataset.rtsave) run(async()=>{ s.result=await rtPost({...body(), save:'true'}); track('road_test_saved',{verdict:s.result.verdict});
+      toast('Saved to this setup'); const keep=state.rt; await loadProfiles(); state.rt=keep; });
+  });
+  const form=el.closest('form')||(el.tagName==='FORM'?el:null);
+  if(s.step==='pick'&&form) form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const file=$('#rtFile').files[0]||s.file, mass=parseFloat(String($('#rtMass').value).replace(',','.'));
+    s.variable=$('#rtVar').value||null;
+    if(!file){ s.err='Pick the .fit file of the ride'; rtRender(); return; }
+    if(!(mass>=40&&mass<=200)){ s.err=RT_ERR.mass; rtRender(); return; }
+    s.file=file; s.mass=mass; try{ localStorage.setItem('flapp-rt-mass',String(mass)); }catch(_e){}
+    run(async()=>{ const j=await rtPost({}); s.laps=j.laps; s.day=j.day; s.labels={}; s.step='label'; track('road_test_laps',{laps:j.laps.length, usable:j.laps.filter(l=>l.kind==='out_and_back').length}); });
+  });
 }
 /* Two setups side by side: a difference only when it can be believed. Same
    source and method: shown plainly. Measured differently, or one of them on a
@@ -9537,7 +9645,7 @@ function renderCdaCompare(){
   const measured=bikes.filter(latest);
   if(PROFILES.error||state.profFilter==='run'||!measured.length||!state.cdaCmpOpen){ host.innerHTML=''; host.classList.add('hidden'); return; }
   host.classList.remove('hidden');
-  const head=`<div class="cda-cmp-h"><span class="cda-lbl">Measured CdA · compare two setups</span><span class="hint">${CDA_DISCLAIMER}</span></div>`;
+  const head=`<div class="cda-cmp-h"><span class="cda-lbl">Measured CdA · compare two setups</span><span class="hint">${cdaDisclaimer()}</span></div>`;
   if(bikes.length<2){ host.innerHTML=`<div class="cda-cmp">${head}<p class="hint">Add a second bike setup with a measured CdA to compare the two</p></div>`; return; }
   let [a,b]=state.cdaCmp||[];
   const has=id=>bikes.some(p=>p.id===id);
@@ -9625,7 +9733,7 @@ async function renderAthleteCda(a, refetch){
   } else
   host.innerHTML=`<div class="cda-cmp">
     <div class="cda-head"><span class="cda-lbl">Bike setups · measured CdA</span>${live.length&&!adding?`<button class="btn btn-ghost btn-sm" type="button" id="adCdaAdd">Add CdA for ${esc(first)}</button>`:''}</div>
-    <p class="hint">${CDA_DISCLAIMER}</p>
+    <p class="hint">${cdaDisclaimer()}</p>
     ${setups.length?setups.map(s=>`<div class="ad-setup"><div class="ad-setup-h"><b>${esc(s.name)}</b><small>${s.whose==='athlete'?`${esc(first)}’s own account`:'kept on your account'}${s.archived?' · archived':''}</small></div>${cdaTable(s.cda,{coachView:true,whose:s.whose})}${cdaLadderHtml(s.ladder)}</div>`).join('')
       :`<p class="hint">No bike setup yet. ${a.linked?`${esc(first)} can add one under Profiles, or you can keep one for them on your account.`:`Keep one for ${esc(first)} on your account.`} <button type="button" class="btn btn-ghost btn-sm" id="adCdaNewSetup">Add a setup for ${esc(first)}</button></p>`}
     ${adding?cdaFormHtml('adCdaF',{setups:live,where:true}):''}

@@ -6,7 +6,8 @@ What the port must keep honest:
   History reads), never recomputed in the browser;
 * a CdA step is shown as a number only between two measurements taken the
   same way; otherwise the row says "measured differently";
-* every open CdA panel still says Flapp does not calculate CdA;
+* every open CdA panel still says Flapp does not calculate CdA, except the
+  Road aero test from the rider's own file;
 * no em dash in the screen's copy.
 """
 from __future__ import annotations
@@ -37,8 +38,11 @@ def test_a_step_is_a_number_only_like_for_like():
 
 
 def test_the_panel_never_claims_flapp_measured_it():
-    assert "CDA_DISCLAIMER" in _fn("cdaPanel")
+    assert "cdaDisclaimer()" in _fn("cdaPanel")
     assert "Flapp does not calculate" in SPA[SPA.index("const CDA_DISCLAIMER="):][:200]
+    # With the Road aero test open, the one kind Flapp does calculate is named.
+    line = SPA[SPA.index("function cdaDisclaimer("):][:400].split("\n")[0]
+    assert "PROFILES.road_test" in line and "only a Road aero test" in line and "CDA_DISCLAIMER" in line
 
 
 def test_no_em_dash_on_the_screen():
