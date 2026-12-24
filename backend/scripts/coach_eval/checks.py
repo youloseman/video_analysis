@@ -80,7 +80,18 @@ UPRIGHT_CLOSES = re.compile(r"\b(more )?upright\b[^.;]{0,25}\bclos(es|ing)\b[^.;
 # The knee angle at the top is ABOVE its band when the knee bends too little
 # there. Read live as "cramped / too high / pinches the hip" in 4 of 4 reports
 # where it was the main finding (2026-12-15).
-CRAMPED = re.compile(r"cramp|pinch|compress|tight|too high|rises|clos(es|ing) off|restrict", re.I)
+CRAMPED = re.compile(r"cramp|pinch|compress|tight|rises|clos(es|ing) off|restrict", re.I)
+# "too high" is the knee's, never the saddle's. Read over every saved run
+# (2026-12-24): of 47 flagged sentences, seven were "your saddle is too high"
+# beside a knee-at-the-top reading, which is the correct reading of a high
+# saddle and not the error this check is for. It counts only when it is the
+# KNEE or the leg that is said to be high.
+KNEE_HIGH = re.compile(r"(knee|leg|thigh)s?[^.;]{0,30}too high|too high[^.;]{0,30}(knee|leg|thigh)s?", re.I)
+# ...and a sentence saying the knee is NOT cramped is the model getting it
+# right. Ten of the 47 were exactly that ("more open than target rather than
+# cramped or pinched"), nearly all written after the guard went in.
+NOT_CRAMPED = re.compile(r"(rather than|instead of|not|never|isn't|is not|n't)[^.;]{0,25}"
+                         r"(cramp|pinch|compress|tight|high)", re.I)
 OPENS_TOP = re.compile(r"\b(lower\w*|drop\w*)\b[^.]{0,40}\b(saddle|seat)\b[^.]{0,90}\bopens? (up )?(the|your) (hip|top)\b", re.I)
 
 # Two more from reading all of hip1 (2026-12-17): closing a knee that is too
@@ -112,7 +123,8 @@ def knee_top(text: str, high: bool) -> list[tuple[str, str]]:
     out, near = [], False
     for s in sentences(text):
         about = bool(re.search(NAMES["knee_at_tdc"], s, re.I))
-        if OPENS_TOP.search(s) or ((about or near) and CRAMPED.search(s) and not re.search(r"\bhip\b[^.]{0,25}\b(already|also)\b", s)):
+        cramped = (CRAMPED.search(s) or KNEE_HIGH.search(s)) and not NOT_CRAMPED.search(s)
+        if OPENS_TOP.search(s) or ((about or near) and cramped and not re.search(r"\bhip\b[^.]{0,25}\b(already|also)\b", s)):
             out.append(("reversed_knee_top", s))
         elif LONG_CRANKS.search(s) or (about and GAIN_AS_COST.search(s)):
             out.append(("reversed_knee_top", s))
