@@ -264,8 +264,11 @@ def borderline_note(near: dict[str, Any], score: Any = None, parts: dict[str, fl
         row = (by_field or {}).get(_COMPONENT_ROW.get(k, k)) or {}
         value, band = row.get("value"), row.get("band")
         if isinstance(value, (int, float)) and band:
-            out = value - band[1] if value > band[1] else band[0] - value
-            clean.append(f"{name} {_num(abs(out))}{row.get('unit') or ''} out")
+            out = abs(value - band[1] if value > band[1] else band[0] - value)
+            # One decimal on a degree: _num gives 0.12 for a gap the table
+            # itself calls +0.1 (Artur's clip re-run, 2026-12-24).
+            gap = f"{out:.1f}" if (row.get("unit") or "") == "°" else _num(out)
+            clean.append(f"{name} {gap}{row.get('unit') or ''} out")
         else:
             clean.append(name)
     which = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
