@@ -493,6 +493,10 @@ def test_the_foot_at_the_bottom_is_shown_as_context_for_the_knee():
     assert "not pointing down" in foot["noband"] and "125" in foot["noband"]
     toe_down = {x["field"]: x for x in _rows_of(aero_clip(ankle_at_bdc=131.0), "bike")}
     assert "the toe points down" in toe_down["ankle_at_bdc"]["noband"]
+    # ...and the knee is read next to it, where the saddle question is asked:
+    # the foot row itself sorts three groups below, under "not graded"
+    assert "not toe-down, so nothing is hiding" in rows["knee_at_bdc"]["how"]
+    assert "may be the foot rather than the saddle" in toe_down["knee_at_bdc"]["how"]
     # it is a reading without a band, so it does not join the counted numbers
     assert "8 number" in render_report_html(aero_clip(), {})
 

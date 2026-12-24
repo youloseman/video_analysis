@@ -197,7 +197,36 @@ def metric_rows(result: dict[str, Any]) -> list[dict[str, Any]]:
         rows.append({"field": field, "label": label, "value": float(v), "unit": unit, "band": band,
                      "pro": pro.get(field), "status": st, "scale": scale,
                      "how": HOW_MEASURED.get(field), **({"noband": noband} if noband else {})})
+    _knee_reads_with_the_foot(rows)
     return rows
+
+
+def _knee_reads_with_the_foot(rows: list[dict[str, Any]]) -> None:
+    """The knee at the bottom, read next to the foot under it.
+
+    A toe pointed down at the bottom straightens the leg without the saddle
+    moving, so it can hide a high saddle from exactly this angle -- which is
+    the reading the whole saddle verdict turns on. The foot has its own row,
+    but it sorts into "not graded" at the foot of the table, three groups
+    below the knee (Artur, 2026-12-24): the confirmation belongs where the
+    question is asked.
+    """
+    from app.services.video_analysis.biomechanics.cycling_analyzer import (
+        ANKLE_BDC_PLANTARFLEXION_DEG as TOE_DOWN,
+    )
+
+    by = {r["field"]: r for r in rows}
+    knee, foot = by.get("knee_at_bdc"), by.get("ankle_at_bdc")
+    if not knee or not foot or not isinstance(foot.get("value"), (int, float)):
+        return
+    v = float(foot["value"])
+    knee["how"] = (knee.get("how") or "") + (
+        f" The foot at the bottom reads {v:.0f}°, past {TOE_DOWN:.0f}°: a toe pointed down "
+        "straightens the leg, so some of this angle may be the foot rather than the saddle."
+        if v > TOE_DOWN else
+        f" The foot at the bottom reads {v:.0f}°, not toe-down, so nothing is hiding "
+        "the saddle height from this angle."
+    )
 
 
 def _band_txt(row: dict[str, Any]) -> str:
