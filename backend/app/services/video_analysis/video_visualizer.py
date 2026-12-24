@@ -643,11 +643,15 @@ class VideoVisualizer:
         self.keyframe_landmarks = self.frame_data_list[best_idx].get("normalized_landmarks")
 
         try:
+            from app.services.video_analysis.frame_read import frame_for
+
             cap = cv2.VideoCapture(self.video_path)
-            cap.set(cv2.CAP_PROP_POS_FRAMES, self.frame_data_list[best_idx]["frame_idx"])
-            ok, frame = cap.read()
+            # By timestamp, not by frame number: the index seek is not exact on
+            # long-GOP phone footage and does not say so, and this picture is
+            # the one the whole report is read from (frame_read.py).
+            frame = frame_for(cv2, cap, self.frame_data_list[best_idx])
             cap.release()
-            if not ok or frame is None:
+            if frame is None:
                 return None
             h, w = frame.shape[:2]
             self.keyframe_crop = self._keyframe_crop(best_idx) if h > w else None

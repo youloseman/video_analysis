@@ -84,14 +84,18 @@ def measure_clip_helmet(
         base_options=BaseOptions(model_asset_path=str(settings.model_path)),
         running_mode=RunningMode.IMAGE, num_poses=1, output_segmentation_masks=True,
     ))
+    from app.services.video_analysis.frame_read import frame_for
+
     cap = cv2.VideoCapture(video_path)
     sh_i, hp_i = _NEAR[camera_side]
     readings: list[tuple[float, bool, int]] = []
     try:
         for fd in picks:
-            cap.set(cv2.CAP_PROP_POS_FRAMES, fd["frame_idx"])
-            ok, frame = cap.read()
-            if not ok or frame is None:
+            # The silhouette has to come from the frame these landmarks were
+            # measured on: a frame-index seek can miss by a GOP and say
+            # nothing (frame_read.py).
+            frame = frame_for(cv2, cap, fd)
+            if frame is None:
                 continue
             h, w = frame.shape[:2]
             k = min(1.0, MAX_LONG_EDGE / max(h, w))
