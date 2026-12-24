@@ -993,7 +993,42 @@ async def _owned_job(
             "frames_store": str(job_dir_for(job_id) / "landmarks.npz"),
             "input_path": str(clip) if clip else None,
             "corrections": res.get("corrections") or [],
+            "baseline": res.get("baseline"),
+            "recompute_rounds": 1 if res.get("corrections") else 0,
+            # Kept with the row since 2026-12-24 (api/me._attach_result). Older
+            # rows have none: the height is the account's, the rest is unknown
+            # and the analyzer takes its own defaults, as it would on a clip
+            # uploaded without them.
+            "params": dict(res.get("job_params") or {"athlete_height_cm": user.height_cm}),
         }
+
+
+async def _workable_job(
+    job_id: str, token: str | None, user: User, db: AsyncSession,
+) -> dict[str, Any]:
+    """``_owned_job`` for what re-measures the clip: the background worker and
+    the poll that follows read the job from the store, so one rebuilt from the
+    saved analysis is put back there first. Before this the joints of a saved
+    report could be moved but not measured: 404 after every deploy."""
+    from app.core.jobs import job_dir_for
+
+    job = await _owned_job(job_id, token, user, db)
+    if not job.get("restored"):
+        return job
+    if not job.get("input_path"):
+        raise HTTPException(
+            410,
+            "The clip behind this report is no longer stored, so it cannot be "
+            "measured again. Analyze the clip again to adjust it.",
+        )
+    folder = job_dir_for(job_id)
+    overlay = job_file(job_id, "overlay")
+    job.update({
+        "job_dir": str(folder), "created_at": time.time(), "token": None, "error": None,
+        "overlay_path": str(overlay or folder / "overlay.mp4"),
+    })
+    # Two calls at once keep one job: the first in the store wins.
+    return JOBS.setdefault(job_id, job)
 
 
 def with_hip_over_bb(result: dict[str, Any], block: dict[str, Any]) -> dict[str, Any]:
@@ -1058,6 +1093,58 @@ def _frames_store_or_410(job: dict[str, Any]) -> Path:
     return Path(path)
 
 
+def _with_bike_marks(
+    result: dict[str, Any], previous: dict[str, Any] | None,
+    frames: list[dict[str, Any]], corrections: list[dict[str, Any]],
+    crank_length_mm: float | None,
+) -> dict[str, Any]:
+    """The crank and axle marks of the report being replaced, on the new one.
+
+    Moving a joint measures the clip again from its frames, and the marks are
+    not in the frames: the levelling was dropped, and a trunk read against the
+    axles went back to the camera's number (2026-12-24, a score of 54 became
+    91 for one nudged hip). The bike did not move, so its tilt holds; the hip
+    over the crank is read again, because the hip may be the joint that moved.
+    ``frames`` already carry the corrections (``apply_corrections``)."""
+    from app.services.video_analysis.biomechanics.axle_level import level_video_result
+    from app.services.video_analysis.biomechanics.hip_over_bb import (
+        hip_over_bb,
+        median_hip,
+        report_says_knee_high,
+    )
+
+    prev = previous or {}
+    level, points = prev.get("level") or {}, prev.get("bike_points")
+    out = result
+    if level.get("front_up_deg"):
+        out = level_video_result(out, {"ref": "axles", "facing": "right",
+                                       "tilt_deg": level["front_up_deg"]}, crank_length_mm)
+    old = prev.get("hip_over_bb") or {}
+    if points and frames:
+        hip, shoulder, n = median_hip(frames, result.get("camera_side") or "left", None)
+        if hip is not None:
+            try:
+                block = hip_over_bb(
+                    hip, points, aspect=frames[0]["frame_width"] / frames[0]["frame_height"],
+                    shoulder=shoulder, crank_length_mm=crank_length_mm,
+                    hip_source="video_median", frames=n,
+                    cycling_position=result.get("cycling_position"),
+                    knee_bdc_high=report_says_knee_high(result),
+                )
+                block["c_source"] = old.get("c_source") or "user"
+                out = {**with_hip_over_bb(out, block), "bike_points": block["points"]}
+                ssm = out.get("sport_specific_metrics")
+                if isinstance(ssm, dict):
+                    out["sport_specific_metrics"] = {**ssm, "hip_over_bb": block}
+            except ValueError as e:
+                logger.info("HIP_OVER_BB_NOT_KEPT", err=str(e))
+    if prev.get("axles_marked"):
+        out = {**out, "axles_marked": True}
+    # Both steps drop the coach's text when they move what it was written to;
+    # it is written again when the report is next read (me._ensure_coaching).
+    return out
+
+
 def _process_recompute(
     job_id: str, corrections: list[dict[str, Any]],
     mobility_profile: dict[str, Any] | None,
@@ -1115,6 +1202,7 @@ def _process_recompute(
             raise RuntimeError(result.get("error_message") or "re-measurement failed")
         safe = _json_safe(result)
         since_last.attach(safe, params.get("previous_clips"))
+        safe = _with_bike_marks(safe, previous, frames, corrections, params.get("crank_length_mm"))
         if safe.get("overlay_video_path"):
             safe["overlay_video_path"] = f"/jobs/{job_id}/overlay"
         safe["baseline"] = job.get("baseline") if corrections else None
@@ -3290,6 +3378,7 @@ async def job_corrections(
     response: Response,
     t: str | None = None,
     user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
 ) -> dict[str, Any]:
     """Apply joint corrections to a finished analysis and measure it again.
 
@@ -3299,7 +3388,7 @@ async def job_corrections(
     the cap is spent, so an impossible move costs nothing. Then a background
     re-measurement, polled through ``/jobs/{id}`` like the original.
     """
-    job = authorized_job(job_id, t, user.id)
+    job = await _workable_job(job_id, t, user, db)
     _correction_access(job, user)
     if job.get("status") in ("queued", "processing"):
         raise HTTPException(409, "This clip is still being measured -- wait for it to finish.")
@@ -3579,6 +3668,7 @@ async def job_bike_points(
 
     plan_crank = (job.get("params") or {}).get("crank_length_mm")
     levelled = level_video_result(result, block, plan_crank)
+    moved = _level_change(result, levelled)
     updated = with_hip_over_bb(levelled, block) if full else dict(levelled)
     # Marked, whatever it moved: the report stops asking (SPA levelHintShown).
     updated["axles_marked"] = True
@@ -3594,9 +3684,22 @@ async def job_bike_points(
     logger.info("HIP_OVER_BB", job_id=job_id, user_id=user.id, angle=block["angle_deg"],
                 ref=block["ref"], frames=n, restored=bool(job.get("restored")),
                 levelled=result.get("level"))
-    # The client draws the whole report again when the numbers moved.
+    # The client draws the whole report again when the numbers moved -- from
+    # this answer. It used to ask for the report a second time, and that read
+    # waits for the coach to be written again: half a minute of the old trunk
+    # angle on screen after "Measure" (Artur, 2026-12-24).
+    relevelled = levelled is not result
     return {"job_id": job_id, "hip_over_bb": block if full else None,
-            "level": result.get("level"), "relevelled": levelled is not result}
+            "level": result.get("level"), "relevelled": relevelled,
+            "changed": moved if relevelled else None,
+            "result": gate_for_access(dict(result), access_for(user)) if relevelled else None}
+
+
+def _level_change(before: dict[str, Any], after: dict[str, Any]) -> dict[str, list[float]]:
+    """What levelling did to the two lines it moves: ``{field: [was, is]}``."""
+    a, b = (r.get("sport_specific_metrics") or {} for r in (before, after))
+    return {k: [a[k], b[k]] for k in ("trunk_angle_avg", "forearm_tilt_avg")
+            if isinstance(a.get(k), (int, float)) and isinstance(b.get(k), (int, float))}
 
 
 @app.delete("/jobs/{job_id}/corrections", status_code=202)
@@ -3606,6 +3709,7 @@ async def job_corrections_reset(
     response: Response,
     t: str | None = None,
     user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
 ) -> dict[str, Any]:
     """Drop every correction and restore the automatic measurement.
 
@@ -3613,7 +3717,7 @@ async def job_corrections_reset(
     counts against the daily cap -- but not against the per-analysis rounds,
     which start over.
     """
-    job = authorized_job(job_id, t, user.id)
+    job = await _workable_job(job_id, t, user, db)
     _correction_access(job, user)
     if job.get("status") in ("queued", "processing"):
         raise HTTPException(409, "This clip is still being measured -- wait for it to finish.")

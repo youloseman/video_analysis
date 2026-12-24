@@ -78,3 +78,30 @@ def test_analyze_review_2026_11_20():
     assert order == sorted(order)
     assert "body.authed #botHistory{order" not in CSS
     assert "What are we analyzing?" not in UPLOADER and "analysing" not in UPLOADER.split("<!--")[0]
+
+
+def test_upload_screen_tidy_2026_12_24():
+    """Artur 2026-12-24: tiles carry a name and nothing else, bike on the left
+    and run on the right; the clip's reading is said once, over the button;
+    a landscape clip gets a tip, not a warning."""
+    tiles = UPLOADER[UPLOADER.index('id="whatSeg"'):UPLOADER.index('id="modeSeg"')]
+    order = [tiles.index(f'data-what="{w}"') for w in ("bike-video", "run-video", "bike-photo", "run-photo", "swim")]
+    assert order == sorted(order)
+    assert "<small" not in tiles
+    assert "Files the report under" not in SPA
+
+    note, line = _fn("scanNote"), _fn("syncSetupSummary")
+    assert "From the " not in note and "state.detected=kind==='done'" in note
+    assert "Auto-detected: " in line and "Change it" in line
+    assert "Auto-detect side" not in line
+
+    check = _fn("checkClip")
+    assert "{s:'tip',guide:true,t:'Landscape is fine, upright is better.'}" in check
+    assert ".preflight li.pf-tip{" in CSS
+
+
+def test_a_hand_made_choice_is_not_called_detected():
+    what = SPA[SPA.index("$('#whatSeg').addEventListener"):SPA.index("function syncWhatTiles(")]
+    pos = SPA[SPA.index("$('#positionSeg').addEventListener"):SPA.index("syncPosCat();\n/* Camera-side")]
+    assert "if(!autoClicking){ state.userSet.what=true; state.detected=false; }" in what
+    assert pos.index("if(!autoClicking) state.detected=false;") < pos.index("readyHint();")

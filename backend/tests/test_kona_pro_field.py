@@ -109,9 +109,23 @@ def test_the_export_carries_it_beside_the_reference_ranges():
 def test_the_joint_table_and_the_photo_table_have_the_column():
     assert SPA.count('class="num col-pro" title="Kona 2026 pros: median, and the middle half of the field under it">Kona 2026</th>') == 2
     assert "state.pro = r.pro_field || null" in SPA
-    assert "angleTableRows(merged.stats, sport, r.cycling_position||null, srcMap, pro, legsUnread(r))" in SPA
+    assert "angleTableRows(merged.stats, sport, r.cycling_position||null, srcMap, pro, legsUnread(r), phaseReadings(r))" in SPA
     assert "classList.toggle('no-pro', !pro)" in SPA
     assert "table.data.no-pro .col-pro{display:none}" in CSS
+
+
+def test_the_knee_and_hip_figures_are_the_articles_table():
+    """The joint table shows the pros' knee at the bottom and hip at the top;
+    the numbers come from the hip-over-crank article, row for row."""
+    from pathlib import Path
+
+    md = (Path(__file__).resolve().parents[1] / "content" / "academy"
+          / "kona-2026-hip-over-crank.md").read_text(encoding="utf-8")
+    rows = {"knee_at_bdc": "Knee at the bottom of the stroke", "hip_at_tdc": "Hip angle at the top of the stroke"}
+    for key, name in rows.items():
+        f = KF.KONA_PHASE_FIELD[key]
+        assert f"| {name} | {f['median']:g}° | {f['q1']:g}–{f['q3']:g}° |" in md, key
+    assert set(KF.KONA_PHASE_FIELD) == set(rows)
 
 
 def test_the_measurements_table_draws_the_pros_median_on_the_range_bar():

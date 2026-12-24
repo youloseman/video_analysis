@@ -421,3 +421,90 @@ async def test_the_stored_clip_is_served_to_its_owner_only(db, make_user, tmp_pa
         await main.job_source(job_id, None, stranger, db)
     with pytest.raises(HTTPException):
         await main.job_source(job_id, None, None, db)
+
+
+# --- the marks and the joints together (2026-12-24) ---------------------------
+
+AXLES = {"C": [0.5, 0.95], "FA": [0.85, 0.80], "RA": [0.15, 0.84]}
+
+
+async def test_marking_the_axles_answers_with_the_report_read_again(bike_job, db):
+    was = JOBS[bike_job]["result"]["sport_specific_metrics"]["trunk_angle_avg"]
+    out = await main.job_bike_points(bike_job, main.BikePointsIn(points=AXLES), "tok", _user(tier="full"), db)
+    now = JOBS[bike_job]["result"]["sport_specific_metrics"]["trunk_angle_avg"]
+    assert out["relevelled"] is True and now != was
+    assert out["changed"]["trunk_angle_avg"] == [was, now]
+    assert out["result"]["sport_specific_metrics"]["trunk_angle_avg"] == now
+
+
+async def test_moving_a_joint_keeps_the_axles_and_the_crank(bike_job, db):
+    """A joint is measured again from the frames, which know nothing about the
+    marks: the trunk went back to the camera's number (a 54 became a 91)."""
+    camera = JOBS[bike_job]["result"]["sport_specific_metrics"]["trunk_angle_avg"]
+    out = await main.job_bike_points(bike_job, main.BikePointsIn(points=AXLES), "tok", _user(tier="full"), db)
+    before = JOBS[bike_job]["result"]
+    levelled, tilt = before["sport_specific_metrics"]["trunk_angle_avg"], before["level"]["front_up_deg"]
+
+    bt = BackgroundTasks()
+    # the ankle: the trunk itself does not move
+    await main.job_corrections(
+        bike_job, main.CorrectionsIn(corrections=[{"landmark": 28, "dx": 0.0, "dy": 0.02, "frame_idx": 12}]),
+        bt, Response(), "tok", _user(tier="full"), db)
+    _run_background(bt)
+    res = JOBS[bike_job]["result"]
+    assert res["axles_marked"] is True and res["level"]["front_up_deg"] == tilt
+    assert res["sport_specific_metrics"]["trunk_angle_avg"] == pytest.approx(levelled, abs=0.05)
+    assert levelled != pytest.approx(camera, abs=0.5)
+    assert res["hip_over_bb"]["points"] == out["hip_over_bb"]["points"] == res["bike_points"]
+    assert res["hip_over_bb"]["angle_deg"] == pytest.approx(out["hip_over_bb"]["angle_deg"], abs=0.1)
+
+
+async def test_moving_the_hip_moves_the_hip_over_the_crank(bike_job, db):
+    out = await main.job_bike_points(
+        bike_job, main.BikePointsIn(points={"C": [0.5, 0.95]}), "tok", _user(tier="full"), db)
+    bt = BackgroundTasks()
+    await main.job_corrections(
+        bike_job, main.CorrectionsIn(corrections=[{"landmark": 24, "dx": 0.05, "dy": 0.0, "frame_idx": 12}]),
+        bt, Response(), "tok", _user(tier="full"), db)
+    _run_background(bt)
+    res = JOBS[bike_job]["result"]
+    assert abs(res["hip_over_bb"]["angle_deg"] - out["hip_over_bb"]["angle_deg"]) > 1
+    assert not res.get("level")
+
+
+async def test_the_joints_of_a_saved_report_can_be_measured_again(db, make_user, tmp_path, monkeypatch):
+    """404 after every deploy until 2026-12-24: the points could be read and
+    dragged from History, and nothing could measure them."""
+    user, job_id = await _saved_report(db, make_user, tmp_path, monkeypatch)
+    try:
+        bt = BackgroundTasks()
+        out = await main.job_corrections(
+            job_id, main.CorrectionsIn(corrections=[{"landmark": 24, "dx": 0.0, "dy": 0.05, "frame_idx": 12}]),
+            bt, Response(), None, user, db)
+        assert out["status"] == "processing" and JOBS[job_id]["status"] == "processing"
+        _run_background(bt)
+        assert JOBS[job_id]["status"] == "completed" and JOBS[job_id]["recompute_error"] is None
+        assert JOBS[job_id]["result"]["corrections"] == out["corrections"]
+    finally:
+        JOBS.pop(job_id, None)
+
+
+async def test_a_saved_report_without_its_clip_says_so(db, make_user, tmp_path, monkeypatch):
+    user, job_id = await _saved_report(db, make_user, tmp_path, monkeypatch)
+    (tmp_path / "uploads" / job_id / "input.mp4").unlink()
+    with pytest.raises(HTTPException) as e:
+        await main.job_corrections(
+            job_id, main.CorrectionsIn(corrections=[{"landmark": 24, "dx": 0.0, "dy": 0.05, "frame_idx": 12}]),
+            BackgroundTasks(), Response(), None, user, db)
+    assert e.value.status_code == 410 and job_id not in JOBS
+
+
+async def test_a_stranger_cannot_move_the_joints_of_a_saved_report(db, make_user, tmp_path, monkeypatch):
+    _, job_id = await _saved_report(db, make_user, tmp_path, monkeypatch)
+    stranger = await make_user()
+    stranger.tier = "full"
+    with pytest.raises(HTTPException) as e:
+        await main.job_corrections(
+            job_id, main.CorrectionsIn(corrections=[{"landmark": 24, "dx": 0.0, "dy": 0.05, "frame_idx": 12}]),
+            BackgroundTasks(), Response(), None, stranger, db)
+    assert e.value.status_code == 404 and job_id not in JOBS

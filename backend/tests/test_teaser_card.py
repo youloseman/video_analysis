@@ -82,7 +82,7 @@ def test_the_preview_card_sells_the_rest_of_the_report_for_four_dollars():
     assert SPA.count("unlockOfferHtml(unlockId, 'Open this report',") == 1
     assert "const sellable = unlockId && (unlockPrice() || freeUnlocks()>0);" in SPA
     # The fresh preview is stored before its card is drawn: the id is what the $4 buys.
-    pv = SPA.split("state.videoHistId=saveToHistory('video', r, opts.reuseHistId||null);", 1)[1]
+    pv = SPA.split(": saveToHistory('video', r, opts.reuseHistId||null);", 1)[1]
     assert pv.index("state.videoHistId, {sport:r.sport_type||state.sport, score:r.technique_score, entryId:state.videoHistId, upperFree:legsUnread(r)});") < 800
     # The cabinet sells a preview entry like a teaser.
     assert "const unlockId = (auth && e.sellable!==false) ? e.id : null;" in SPA

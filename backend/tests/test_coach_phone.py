@@ -64,7 +64,7 @@ def test_an_athlete_with_no_clip_shows_a_figure_not_a_black_box():
 def test_the_squads_own_screens_light_the_squad_tab():
     nav = fn("syncActiveNav")
     assert "['athletes','athletedetail','batch'].includes(name)" in nav
-    assert "name==='historydetail'&&state.navSquadClip" in nav and "squadSide ? '#botHome'" in nav
+    assert "['historydetail','savedresult'].includes(name)&&state.navSquadClip" in nav and "squadSide ? '#botHome'" in nav
     assert "state.navSquadClip=hasCoachPlan()&&e.athleteId!=null; syncActiveNav(document.body.dataset.state);" in SPA
 
 

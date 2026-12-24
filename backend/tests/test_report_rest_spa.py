@@ -20,13 +20,28 @@ def test_the_zone_scale_is_the_estimators_own_zones_in_order():
     assert keys == [z["key"] for z in AERO_ZONES]
 
 
-def test_filming_sits_beside_aero():
-    i = SPA.index('id="filmAero"')
-    assert i < SPA.index('id="capRep"') < SPA.index('id="aeroBlock"')
+def test_filming_is_one_folded_line_near_the_end():
+    # Artur 2026-12-24: "why is this here? very short, folded, and lower down"
+    assert SPA.index('id="aeroBlock"') < SPA.index('id="capRep"') < SPA.index('id="exportBlock"')
     assert "capHost.innerHTML=renderCaptureReport(cr)" in SPA
-    # open only where it has a partner on the row; alone it stays one line
-    assert "function openFilmCard()" in SPA and "openFilmCard();" in SPA
-    assert "#filmAero:has(.aero-hero) > *{flex-basis:100%}" in CSS
+    assert "filmAero" not in SPA and "filmAero" not in CSS
+    body = SPA[SPA.index("function renderCaptureReport("):]
+    body = body[:body.index("\n}\n")]
+    assert "if(!bad.length) return '';" in body and '<details class="caprep">' in body
+
+
+def test_every_filming_fault_says_what_to_do_next_time():
+    """The server's sentence opens with the why ("Analysed in full"), so the
+    one line shown comes from CAP_FIX, by the check's own label."""
+    from pathlib import Path
+
+    src = (Path(__file__).resolve().parents[1] / "app" / "services" / "video_analysis"
+           / "capture_report.py").read_text(encoding="utf-8")
+    labels = set(re.findall(r'_check\(\s*"\w+", "([^"]+)",\s*(?:"bad"|"warn"|status)', src))
+    assert len(labels) >= 8, labels
+    fixes = SPA[SPA.index("const CAP_FIX={"):SPA.index("function renderCaptureReport(")]
+    for label in labels - {"How long the clip runs"}:     # that one reads its target
+        assert f"'{label}':" in fixes, label
 
 
 def test_export_ends_the_list_and_coach_notes_ends_the_report():
@@ -39,9 +54,8 @@ def test_export_ends_the_list_and_coach_notes_ends_the_report():
 
 
 def test_the_pairs_are_wide_screen_only():
-    for sel in ("#filmAero{display:flex", "#rsEnd{display:flex"):
-        i = CSS.index(sel)
-        assert CSS.rfind("@media screen and (min-width:901px){", 0, i) > CSS.rfind("\n}", 0, i)
+    i = CSS.index("#rsEnd{display:flex")
+    assert CSS.rfind("@media screen and (min-width:901px){", 0, i) > CSS.rfind("\n}", 0, i)
 
 
 def test_a_photo_letter_is_the_photo_scorers_own_lines():

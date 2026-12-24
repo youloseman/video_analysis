@@ -108,6 +108,28 @@ def test_unmarking_the_axles_puts_the_camera_reading_back(clip):
     assert "level_base" not in back
 
 
+def _with_forearm_curve(clip):
+    c = json.loads(json.dumps(clip))
+    c.setdefault("timeline", {}).setdefault("series", {})["left_forearm_tilt"] = [20.0, None, 21.0]
+    return c
+
+
+def test_the_forearm_curve_is_levelled_with_the_trunks(clip):
+    """The board showed the trunk against the axles and the forearm against the
+    picture (2026-12-24): the curve is named by its side."""
+    c = _with_forearm_curve(clip)
+    lev = level_video_result(c, _block(-6.0, "left"))
+    fu = lev["level"]["front_up_deg"]
+    assert lev["timeline"]["series"]["left_forearm_tilt"] == pytest.approx([20.0 - fu, None, 21.0 - fu], abs=0.06)
+    # levelled before the fix: the curve is still the camera's, so the next
+    # marking moves it by the whole tilt
+    old = json.loads(json.dumps(lev))
+    old["timeline"]["series"]["left_forearm_tilt"] = [20.0, None, 21.0]
+    del old["level"]["series"]
+    again = level_video_result(old, _block(-3.0, "left"))
+    assert again["timeline"]["series"]["left_forearm_tilt"][0] == pytest.approx(23.0, abs=0.15)
+
+
 def test_marking_the_same_axles_again_changes_nothing(clip):
     lev = level_video_result(clip, _block(2.1, "left"))
     assert level_video_result(lev, _block(2.1, "left")) is lev
@@ -132,8 +154,12 @@ def test_the_crank_block_says_what_the_trunk_is_read_against():
 
 
 def test_a_levelled_mark_draws_the_whole_report_again():
-    assert "if(j.relevelled){ await hobRelevelled(); return; }" in SPA
-    assert "async function hobRelevelled()" in SPA
+    # From the answer itself: asking for the report again waited for the coach's
+    # text to be rewritten, and the old trunk stayed on screen (2026-12-24).
+    assert SPA.count("if(j.relevelled){ hobRelevelled(j); return; }") == 2
+    body = SPA[SPA.index("function hobRelevelled(ans){"):]
+    body = body[:body.index("\n}\n")]
+    assert "ans.result" in body and "/jobs/" not in body and "'result'" not in body
 
 
 # --- the photo: levelled inside the re-measurement ----------------------------

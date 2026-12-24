@@ -78,13 +78,25 @@ def test_the_url_the_client_builds_is_a_route_the_server_declares(spa, me_py):
 # --------------------------------------------------------------------------
 
 def test_opening_a_saved_report_asks_whether_it_grew(spa):
-    assert "rehydrateEntry(e)" in body_of(spa, "openHistory")
+    assert "openSavedCard(e,to)" in body_of(spa, "openHistory")
+    assert "rehydrateEntry(e)" in body_of(spa, "openSavedCard")
+
+
+def test_a_saved_video_opens_as_the_report_it_was(spa):
+    """Artur 2026-12-24: the same clip from History showed other data and none of
+    the tools. One renderer draws both, so they cannot drift apart again."""
+    fn = body_of(spa, "openHistory")
+    assert "if(savedOpens(e)&&(full||!isAthletesClip(e))){ openSaved(e,to,full); return; }" in fn
+    assert "render({job_id:e.jobId, status:'completed', result:r" in body_of(spa, "renderSaved")
+    assert "savedresult:'results'" in spa                  # the same section of the page
+    # and drawing it again must not add a second copy to History
+    assert "reuseHistId:e.id" in body_of(spa, "renderSaved")
 
 
 def test_the_refetch_is_not_awaited_before_the_first_paint(spa):
     """Almost every history open has nothing to fetch. Blocking all of them on
     a request to fix one is a tax everybody pays."""
-    fn = body_of(spa, "openHistory")
+    fn = body_of(spa, "openSavedCard")
     assert "renderHistoryDetail(e);" in fn
     assert fn.index("renderHistoryDetail(e);") < fn.index("rehydrateEntry(e)")
     assert "await rehydrateEntry" not in fn
@@ -92,7 +104,7 @@ def test_the_refetch_is_not_awaited_before_the_first_paint(spa):
 
 def test_a_late_response_cannot_overwrite_a_different_report(spa):
     """The athlete may have navigated on while it was in flight."""
-    fn = body_of(spa, "openHistory")
+    fn = body_of(spa, "openSavedCard")
     assert "state.histOpen.id!==fresh.id" in fn
 
 

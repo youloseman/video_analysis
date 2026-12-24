@@ -51,6 +51,18 @@ KONA_PRO_FIELD: dict[str, dict[str, float]] = {
     "helmet_above_back":  {"median": 17.8, "q1": 13.6, "q3": 21.0, "lo": 7.2, "hi": 32.5},
 }
 
+# The two joints that swing through the whole pedal stroke, read where they mean
+# something: the knee at the bottom, the hip at the top. From the second field
+# study (Academy kona-2026-hip-over-crank, frames within 25 deg of that crank
+# position), whose table a test pins these to. Shown beside the ranges in the
+# joint table; kept apart from KONA_PRO_FIELD because no gap, prompt or next
+# step is built on them.
+KONA_PHASE_FIELD: dict[str, dict[str, float]] = {
+    "knee_at_bdc": {"median": 145.0, "q1": 141.0, "q3": 151.0},
+    "hip_at_tdc": {"median": 56.5, "q1": 53.0, "q3": 58.0},
+}
+KONA_PHASE_ARTICLE = "/academy/kona-2026-hip-over-crank"
+
 # Units per field, for whoever prints these (the coach prompt, the export).
 KONA_PRO_UNITS = {
     "trunk_angle_avg": "°", "shoulder_angle_avg": "°", "elbow_angle_avg": "°",
@@ -91,6 +103,7 @@ def pro_field(cycling_position: str | None) -> dict[str, Any] | None:
         "n": KONA_PRO_N, "men": KONA_PRO_MEN, "women": KONA_PRO_WOMEN,
         "source": KONA_PRO_SOURCE, "article": KONA_PRO_ARTICLE,
         "metrics": {k: dict(v) for k, v in KONA_PRO_FIELD.items()},
+        "phase": {k: dict(v) for k, v in KONA_PHASE_FIELD.items()},
     }
 
 

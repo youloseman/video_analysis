@@ -33,7 +33,11 @@ from typing import Any
 
 LEVELLED_SUMMARY = ("trunk_angle_avg", "forearm_tilt_avg")
 LEVELLED_STATS = ("trunk_angle", "forearm_tilt", "left_forearm_tilt", "right_forearm_tilt")
-LEVELLED_SERIES = ("trunk_angle", "forearm_tilt")
+# The per-frame curves carry the side in the forearm's name (timeline.py), and
+# until 2026-12-24 it was missed here: the player and the board showed a
+# levelled trunk beside the camera's forearm.
+LEVELLED_SERIES = ("trunk_angle", "forearm_tilt", "left_forearm_tilt", "right_forearm_tilt")
+_SERIES_BEFORE = ("trunk_angle", "forearm_tilt")
 LEVELLED_COMPONENTS = ("trunk_angle", "forearm_tilt")
 _SHIFTED = ("min", "max", "p05", "p95", "mean", "median")
 # What the levelling rebuilds, kept as it was the first time so unmarking
@@ -110,9 +114,13 @@ def level_video_result(
             for s in _SHIFTED:
                 st[s] = _shift(st.get(s), delta, 1)
     series = ((out.get("timeline") or {}).get("series")) or {}
+    # A report levelled before the sides were in the list has those curves still
+    # at the camera's reading: they move by the whole tilt, not by the change.
+    done = tuple(prev.get("series") or _SERIES_BEFORE)
     for key in LEVELLED_SERIES:
         if isinstance(series.get(key), list):
-            series[key] = [_shift(v, delta, 1) for v in series[key]]
+            move = delta if key in done else fu
+            series[key] = [_shift(v, move, 1) for v in series[key]]
     for key, v in frame.items():
         summary[key] = _shift(v, fu, 2)
 
@@ -132,7 +140,8 @@ def level_video_result(
         return out
 
     _rebuild(out, summary, frame, base or {}, crank_length_mm)
-    out["level"] = {"ref": "axles", "front_up_deg": round(fu, 1), "frame": frame}
+    out["level"] = {"ref": "axles", "front_up_deg": round(fu, 1), "frame": frame,
+                    "series": list(LEVELLED_SERIES)}
     out["level_base"] = base
     return out
 

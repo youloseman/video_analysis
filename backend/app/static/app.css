@@ -410,7 +410,7 @@ video.ex-media{background:var(--c-media-bg)}
   .kinowrap img,.kinowrap>*{max-width:100% !important;height:auto !important}
   /* Only on the report itself: printing another page (an Expert Review)
      must not pull the empty report sections onto the paper. */
-  body[data-state="results"] #results,body[data-state="photoresults"] #photoResults{display:block !important}
+  body:is([data-state="results"],[data-state="savedresult"]) #results,body[data-state="photoresults"] #photoResults{display:block !important}
   .printhead{display:block;border-bottom:2px solid var(--print-ink);padding-bottom:8px;margin-bottom:16px}
   .printhead .ph-brand{font-family:var(--f-brand);font-weight:900;font-style:italic;
     font-size:18px;color:var(--c-head);letter-spacing:-.02em}
@@ -1474,7 +1474,6 @@ h1.uphead::after,.rs-title > h2.sec::after,.ath-title > h2.sec::after,.pagehead 
 .scannote{display:flex;gap:8px;align-items:flex-start;margin-top:0;font-size:14px;line-height:1.45;color:var(--c-ink-soft)}
 .scannote b{color:var(--c-ink);font-weight:600}
 .scannote .ic{width:15px;height:15px;flex:none;margin-top:2px;color:var(--c-blue)}
-.scannote[data-kind="done"] .ic{color:var(--st-good)}
 .scannote[data-kind="ask"] .ic{color:var(--st-warn)}
 .scannote .btn{margin-left:4px;padding:2px 10px;min-height:0}
 .scannote .sn-dot{width:8px;height:8px;margin:4px 2px 0;border-radius:50%;background:var(--c-blue);flex:none;animation:snpulse 1s ease-in-out infinite}
@@ -1687,8 +1686,21 @@ h2.sec{font-family:var(--f-brand);font-weight:900;font-style:italic;color:var(--
 .bm-verdict b{color:var(--c-ink)}
 .block > .blockhead{margin:0 0 14px}
 .block > .blockhead .speedline-sm{margin-bottom:0}
-/* The coach block is the one section that carries a tint: it is prose, not
-   a measurement, and the tint says so. */
+/* The coach block is prose, not a measurement, and the part of the report to
+   act on: it reads as its own panel (Artur, 2026-12-24: "an important block,
+   it reads as plain text now"). A flat panel with the action line down its
+   side, larger type, the first paragraph as the lead. No gradient, no glow. */
+:is(#results,#photoResults,#historyDetail) :is(#coachBlock,#pCoachBlock,#hdCoachBlock).block{
+  background:var(--c-panel);border:1px solid var(--c-line);border-left:4px solid var(--c-coral-btn);
+  border-radius:var(--radius-card);padding:24px 28px;margin-top:24px}
+:is(#coachBlock,#pCoachBlock,#hdCoachBlock) .blockhead h3{font-size:22px}
+:is(#coachBlock,#pCoachBlock,#hdCoachBlock) .blockhead .eyebrow{color:var(--c-coral-text)}
+:is(#coachBlock,#pCoachBlock,#hdCoachBlock) .coach :is(p,li){font-size:16px;line-height:1.6}
+:is(#coachBlock,#pCoachBlock,#hdCoachBlock) .coach > p:first-child{font-size:18px;line-height:1.5;margin-top:0}
+:is(#coachBlock,#pCoachBlock,#hdCoachBlock) .coach .disclaimer{font-size:12px}
+.coach-wait{color:var(--c-ink-soft)}
+@media screen and (max-width:640px){
+  :is(#results,#photoResults,#historyDetail) :is(#coachBlock,#pCoachBlock,#hdCoachBlock).block{padding:16px}}
 .block.block-coach{background:var(--c-bg);border-color:var(--c-line)}
 .block.block-coach .coach{background:transparent;padding:0}
 
@@ -1840,15 +1852,15 @@ h2.sec{font-family:var(--f-brand);font-weight:900;font-style:italic;color:var(--
 .modetabs.what:not(:has(> button[data-what="run-photo"]:not([hidden]))) button:not([data-what="swim"]){flex-direction:column;align-items:flex-start;gap:4px;min-height:64px}
 .modetabs.what button .ic{width:28px;height:28px;color:var(--c-head)}
 .modetabs.what button b,.modetabs.film button b{font-size:16px}
-.modetabs.what button small,.modetabs.film button small{font-size:14px}
+.modetabs.film button small{font-size:14px}
 /* Short forms for the phone board ("Run", "nearest leg"); the desktop says it in full. */
 .modetabs i.wk,.modetabs i.wd,.modetabs i.wm{font-style:normal}
 .modetabs i.wm{display:none}
 .modetabs.what button:first-child,.modetabs.film button:first-child{border-left:1px solid var(--c-line-strong)}
 .modetabs.what button:hover,.modetabs.film button:hover{background:var(--c-panel)}
 .modetabs.what button[aria-pressed="true"],.modetabs.film button[aria-pressed="true"]{background:var(--c-brand-navy);border-color:var(--c-brand-navy)}
-.modetabs.what button small,.modetabs.film button small{color:var(--c-ink-soft)}
-.modetabs.what button[aria-pressed="true"] small,.modetabs.film button[aria-pressed="true"] small{color:var(--c-on-navy-soft)}
+.modetabs.film button small{color:var(--c-ink-soft)}
+.modetabs.film button[aria-pressed="true"] small{color:var(--c-on-navy-soft)}
 /* The house pictograms (docs/design-assets/pictograms/rider_icons.py): one
    chunky rider and one runner. Plain on the Analyze tiles (pic-*); on a
    reading (pm-*, metricPic) the logo's dot sits on the joint it measures, in
@@ -2148,9 +2160,12 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 .preflight li.pf-bad{border-color:var(--st-bad-fill)}
 .preflight li.pf-bad{background:var(--st-bad-bg)}
 .preflight li.pf-bad .ic{color:var(--st-bad)}
+/* A tip, not a fault: the clip is good as it is. */
+.preflight li.pf-tip{border:0;padding:0;background:none;color:var(--c-ink-soft)}
+.preflight li.pf-tip .ic{width:15px;height:15px;color:var(--c-blue)}
 
 /* Capture report — the same conversation after the fact, but measured. */
-.caprep{border:1px solid var(--c-line);border-radius:var(--radius-card);overflow:hidden;margin-top:8px;background:var(--c-bg)}
+.caprep{border:1px solid var(--c-line);border-radius:var(--radius-card);overflow:hidden;margin-top:16px;background:var(--c-bg)}
 .caprep-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--c-panel);
   font-size:14px;font-weight:500;color:var(--c-head);cursor:pointer;list-style:none}
 .caprep-head::-webkit-details-marker{display:none}
@@ -2160,36 +2175,15 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 .caprep-chev{margin-left:2px;color:var(--c-ink-faint);transition:transform .15s ease}
 .caprep[open] .caprep-chev{transform:rotate(180deg)}
 @media (prefers-reduced-motion:reduce){ .caprep-chev{transition:none} }
-.caprep-n{font-family:var(--f-body);font-size:12px;font-weight:500;color:var(--c-ink-faint);
-  flex:none}
-.caprep-v{margin-left:auto;font-family:var(--f-mono);font-weight:500;text-transform:uppercase;letter-spacing:.04em;font-size:12px}
-.caprep-v.good{color:var(--st-good)} .caprep-v.fair{color:var(--c-warn-text)} .caprep-v.poor{color:var(--st-bad-text)}
-.caprep-row{display:grid;grid-template-columns:14px 1fr;gap:10px;padding:10px 14px;border-top:1px solid var(--c-line);font-size:14px}
-.caprep-row:first-of-type{border-top:none}
-.caprep-dot{width:8px;height:8px;border-radius:50%;margin-top:6px}
-.caprep-dot.good{background:var(--st-good-fill)} .caprep-dot.warn{background:var(--c-warn)}
-.caprep-dot.bad{background:var(--st-bad-fill)} .caprep-dot.unknown{background:var(--c-line-strong)}
-.caprep-lbl{font-weight:500;color:var(--c-ink)}
-.caprep-meas{color:var(--c-ink-soft);font-family:var(--f-mono);font-size:12px}
-.caprep-meas b{color:var(--c-ink);font-weight:500}
-.caprep-act{margin-top:6px;color:var(--c-ink-soft);line-height:1.5}
-/* Filming beside Aero on a wide screen (Report board): two cards on one row.
-   The full aero panel (minutes, sliders) needs the width, so it takes the row. */
-@media screen and (min-width:901px){
-  #filmAero{display:flex;flex-wrap:wrap;gap:16px;align-items:stretch;margin-top:16px}
-  #filmAero > *{flex:1 1 360px;min-width:0}
-  #filmAero > :empty{display:none}
-  #filmAero > #aeroBlock{margin-top:0}
-  #filmAero:has(.aero-hero) > *{flex-basis:100%}
-  #filmAero .caprep{margin-top:0;height:100%}
-  #filmAero .caprep-head{background:none;padding:16px 20px;font-size:16px;font-weight:600}
-  #filmAero .caprep-head .ic{width:16px;height:16px}
-  #filmAero .caprep-row{padding:10px 20px}
-  /* a passed check is one line; the count of what to fix says the verdict */
-  #filmAero .caprep-row:has(.caprep-dot.good) > div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
-  #filmAero .caprep-head:has(.caprep-n) .caprep-v{display:none}
-  #filmAero .caprep-n{margin-left:auto}
-}
+.caprep-n{margin-left:auto;font-size:12px;font-weight:400;color:var(--c-ink-faint)}
+.caprep-list{list-style:none;margin:0;padding:10px 14px;display:grid;gap:8px;font-size:14px;line-height:1.5;color:var(--c-ink-soft)}
+.caprep-list li{display:grid;grid-template-columns:8px 1fr;gap:10px}
+.caprep-list b{font-weight:500;color:var(--c-ink)}
+.caprep-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--c-warn)}
+.caprep-dot.bad{background:var(--st-bad-fill)}
+/* A saved clip past its storage: the annotated frame stands for the video. */
+@media screen{#videoCol.still .videoframe{display:none}
+  #videoCol.still #printKeyframe{display:block;width:100%;height:auto;border-radius:var(--radius-card)}}
 
 /* overlay toggle: a row on a hairline, the switch on the right */
 /* Sign-up consents (index.html #authConsent): a real checkbox, the label
@@ -2247,6 +2241,8 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 .gobox{display:flex;flex-direction:column;gap:10px}
 .setsum{margin:0;font-size:14px;line-height:1.5;color:var(--c-ink-soft)}
 .setsum:empty{display:none}
+.setsum b{color:var(--c-ink);font-weight:600}
+.setsum a{color:var(--c-blue-dk);font-weight:500;white-space:nowrap}
 /* The spent-preview line (syncPreframe): a warning tint, two short lines,
    the two ways to a full report as plain links. */
 .preframe{margin:0;padding:10px 14px;border-radius:var(--radius-panel);border:1px solid var(--c-warn);
@@ -3045,7 +3041,23 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
   padding:10px 14px;border-bottom:1px solid var(--c-line);font-size:14px;color:var(--c-ink)}
 .lmed-head b{color:var(--c-head);font-weight:600}
 .lmed-wrap{position:relative;background:var(--c-media-bg);touch-action:none;user-select:none;-webkit-user-select:none}
-.lmed-wrap canvas.lmed-c{display:block;width:100%;height:auto;max-height:70vh;cursor:crosshair}
+.lmed-wrap{width:fit-content;max-width:100%;margin:0 auto}
+.lmed-wrap canvas.lmed-c{display:block;width:auto;max-width:100%;height:auto;max-height:70vh;cursor:crosshair}
+/* Large: the picture is sized by edSize(), its window scrolls. */
+.lmed-scroll{overflow:auto;max-height:70vh;background:var(--c-media-bg)}
+.lmed-wrap.is-sized{max-width:none}
+.lmed-wrap.is-sized :is(video,canvas.lmed-c){width:100%;max-width:none;height:auto;max-height:none}
+.lmed-view{display:flex;gap:8px;margin-left:auto}
+.lmed.is-full{position:fixed;inset:0;z-index:110;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.lmed.is-full.hidden{display:none}
+.lmed.is-full .lmed-scroll{flex:1;min-height:0;max-height:none;display:grid;align-content:safe center;justify-content:safe center}
+body.ed-full{overflow:hidden}
+@media (max-width:640px){
+  .lmed.is-full .lmed-head{padding:8px 12px;gap:8px}
+  .lmed.is-full .lmed-head .hint{display:none}
+  .lmed.is-full .lmed-actions{padding:8px 12px}
+}
 .lmed-loupe{position:absolute;width:132px;height:132px;border-radius:50%;border:2px solid var(--c-on-dark);
   box-shadow:var(--shadow-lg);pointer-events:none;background:var(--c-media-bg)}
 .lmed-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
@@ -3585,6 +3597,8 @@ table.data th .ang-src{display:block;font-size:12px;font-weight:400;color:var(--
 table.data.no-opt .col-opt,table.data.no-opt .col-status{display:none}
 /* The Kona pro column: on aero positions only; the class hides it elsewhere. */
 table.data.no-pro .col-pro{display:none}
+/* Which crank position a knee or hip figure belongs to. */
+table.data .phase-at{display:block;font-size:12px;font-weight:400;color:var(--c-ink-faint);white-space:nowrap}
 table.data td.col-pro .pro-mid{font-size:12px;font-weight:400;color:var(--c-ink-faint);margin-left:2px;white-space:nowrap}
 table.data .noref{color:var(--c-ink-faint);font-family:var(--f-body);font-size:12px;font-weight:400}
 table.data tr.t-farrow td{border-bottom:none;padding:8px 14px 4px}
@@ -4193,7 +4207,6 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
   .upsetup .ustep-details{background:var(--c-bg);border:1px solid var(--c-line);border-radius:var(--radius-panel);padding:4px 16px}
   /* The what tiles as drawn on the phone: the icon and the name. */
   .modetabs.what button:not([data-what="swim"]){min-height:52px;padding:8px 10px}
-  .modetabs.what button:not([data-what="swim"]) small{display:none}
   .modetabs.what button b{font-size:16px}
   .modetabs.film button{min-height:60px}
   .modetabs.film button small{font-size:14px}

@@ -30,6 +30,7 @@ def _run(expr: str, *, file=True, crank=True):
     src = "\n".join([
         "const HOB_C=200, HOB_P=201, HOB_FA=202, HOB_RA=203, HOB_SN=204, HOB_ST=205;",
         f"const state={{file:{'{}' if file else 'null'}}};",
+        "function hasClip(){" + _fn("hasClip").split("{", 1)[1],
         f"const auth={{tier:{repr('enthusiast') if crank else repr('starter')}}};",
         _fn("levelHintShown"), _fn("hobAxlesStatus"),
         f"console.log(JSON.stringify({expr}));",

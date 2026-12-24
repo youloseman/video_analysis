@@ -571,29 +571,31 @@
         <!-- No heading (Artur 2026-12-05): the pictogram tiles say what they
              are; the group keeps its name for screen readers. -->
         <div class="modetabs bigtiles what" id="whatSeg" role="group" aria-label="What to analyze">
-          <button type="button" data-what="run-video" aria-pressed="false">
-            <span class="pic-photo" aria-hidden="true"><svg class="pic"><use href="#pic-run"/></svg><svg class="ic"><use href="#i-video"/></svg></span>
-            <span><b>Run<i class="wk"> · video</i></b><small>side view</small></span>
-          </button>
+          <!-- Bike down the left, run down the right, video over photo; the
+               name alone, no second line (Artur 2026-12-24). -->
           <button type="button" data-what="bike-video" aria-pressed="true">
             <span class="pic-photo" aria-hidden="true"><svg class="pic"><use href="#pic-bike"/></svg><svg class="ic"><use href="#i-video"/></svg></span>
-            <span><b>Bike<i class="wk"> · video</i></b><small>side view</small></span>
+            <span><b>Bike<i class="wk"> · video</i></b></span>
+          </button>
+          <button type="button" data-what="run-video" aria-pressed="false">
+            <span class="pic-photo" aria-hidden="true"><svg class="pic"><use href="#pic-run"/></svg><svg class="ic"><use href="#i-video"/></svg></span>
+            <span><b>Run<i class="wk"> · video</i></b></span>
           </button>
           <button type="button" data-what="bike-photo" aria-pressed="false">
             <span class="pic-photo" aria-hidden="true"><svg class="pic"><use href="#pic-bike"/></svg><svg class="ic"><use href="#i-camera"/></svg></span>
-            <span><b>Bike<i class="wd"> ·</i> photo</b><small>static fit</small></span>
+            <span><b>Bike<i class="wd"> ·</i> photo</b></span>
           </button>
           <!-- Offered where the account has it (auth.run_photo), and to a
                visitor, who signs up before anything is analysed (runPhotoOn). -->
           <button type="button" data-what="run-photo" aria-pressed="false" id="whatRunPhoto" hidden>
             <span class="pic-photo" aria-hidden="true"><svg class="pic"><use href="#pic-run"/></svg><svg class="ic"><use href="#i-camera"/></svg></span>
-            <span><b>Run<i class="wd"> ·</i> photo</b><small>foot landing</small></span>
+            <span><b>Run<i class="wd"> ·</i> photo</b></span>
           </button>
           <!-- Not an analysis: a swim clip goes to a coach (openSwim). It opens
                its own screen rather than reshaping this form. -->
           <button type="button" data-what="swim" aria-pressed="false" id="whatSwim">
             <svg class="ic" aria-hidden="true"><use href="#i-swim"/></svg>
-            <span><b>Swim · coach review <i class="new-pill">New</i></b><small id="whatSwimNote">a pro watches your clip</small></span>
+            <span><b>Swim · coach review <i class="new-pill">New</i></b></span>
           </button>
         </div>
         <div hidden>
@@ -688,10 +690,10 @@
            numbering below simply closes up. -->
       <div class="ustep hidden" id="stepWho">
         <div class="ustep-head"><span class="ustep-n" aria-hidden="true"></span>
-          <div><h3>Whose clip is this?</h3><p id="athleteHint">Files the report under them: their history, their trend, their name on the printed report</p></div></div>
+          <h3>Whose clip is this?</h3></div>
         <div class="profilefield whofield" id="athleteField">
           <label for="athleteSel" class="visually-hidden">Athlete</label>
-          <select id="athleteSel" aria-describedby="athleteHint"></select>
+          <select id="athleteSel"></select>
         </div>
       </div>
       <!-- The optional details: one fold closing the setup card (Analyze board:
@@ -881,7 +883,7 @@
            link. Not sticky any more: the button lives in the card beside the
            choices, and on a phone it ends the form. -->
       <div class="gobox">
-        <p class="setsum" id="setupSummary"></p>
+        <p class="setsum" id="setupSummary" role="status" aria-live="polite"></p>
         <!-- Once the one free full report is spent, said here, before the
              button, with the date: the next clip is score and skeleton. -->
         <p class="preframe hidden" id="preframe"></p>
@@ -1027,6 +1029,11 @@
     <!-- Title, what was filmed in one line, and the two actions (Result board,
          2026-11-17). On a phone the actions stay in the score card instead:
          placeResultActs() moves the one node between the two places. -->
+    <div class="again-row u-m-0 u-mb-3 hidden" id="savedBar">
+      <button class="btn btn-ghost btn-sm" id="svBack" type="button">
+        <svg class="ic arr-l" aria-hidden="true"><use href="#i-arr-l"/></svg> <span id="svBackTxt">Back to history</span>
+      </button>
+    </div>
     <div class="blockhead screenhead rs-head u-mt-0">
       <div class="rs-title">
         <h2 class="sec" id="resultsTitle" tabindex="-1">Your results</h2>
@@ -1093,6 +1100,7 @@
           <span id="printBtnHost"></span>
           <div class="hdcoach" id="coachActions"></div>
         </div>
+        <div id="svLabelHost"></div>
       </div>
       <div id="videoCol">
         <!-- Paper cannot play a video. The annotated still says the same thing
@@ -1160,6 +1168,7 @@
                       title="Move a joint point the model placed wrong; the whole clip is measured again">
                 <svg class="ic" aria-hidden="true"><use href="#i-compare"/></svg> Adjust joints
               </button>
+              <span id="boardBtnHost"></span>
               <a class="btn btn-ghost btn-sm" id="downloadOverlay" download>
                 <svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> <span id="dlOverlayTxt">Download .mp4</span>
               </a>
@@ -1175,11 +1184,14 @@
           <div class="lmed-head">
             <span><b id="vEdTitle">Pause, then drag a joint</b><span id="vEdLead"> to where it really is. The move applies to the whole clip. Scrub to check it.</span>
               <span class="hint" id="vEdHint"></span></span>
+            <span class="grp lmed-view"><button class="btn btn-ghost btn-sm" type="button" data-ed-zoom="vEditor">Zoom 2×</button><button class="btn btn-ghost btn-sm" type="button" data-ed-full="vEditor" aria-pressed="false">Full screen</button></span>
           </div>
+          <div class="lmed-scroll">
           <div class="lmed-wrap ved-wrap" id="vEdWrap">
             <video id="vEdVideo" muted playsinline preload="auto" class="ph-no-capture"></video>
             <canvas class="ved-c ph-no-capture" id="vEdCanvas" aria-label="Your clip with movable joint points"></canvas>
             <canvas class="lmed-loupe hidden ph-no-capture" id="vEdLoupe" width="132" height="132" aria-hidden="true"></canvas>
+          </div>
           </div>
           <div class="ved-ctl">
             <button class="btn btn-ghost btn-sm" id="vEdPlay" type="button" aria-label="Play or pause">▶</button>
@@ -1221,10 +1233,6 @@
     <div id="bilateralBlock"></div>
     <p class="hint hidden ephem-note u-mt-4" id="ephemNote">Results aren’t stored. Save what you need before leaving</p>
 
-    <!-- How the clip was filmed beside Aero: two short cards on one row on a
-         wide screen (Report board, 2026-11-17); stacked on a phone. -->
-    <div class="rs-pair" id="filmAero">
-    <div id="capRep"></div>
     <div class="block hidden" id="aeroBlock">
       <div class="blockhead">
         <div class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-aero"/></svg> Aerodynamics</div>
@@ -1232,7 +1240,6 @@
         <div class="speedline-sm"></div>
       </div>
       <div id="aeroPanel"></div>
-    </div>
     </div>
 
     <div class="block block-coach" id="coachBlock">
@@ -1442,6 +1449,9 @@
          convention, reference bands, what was NOT measured). Built server-side
          so there is one source of truth for all of that — see
          services/export/ai_export.py. -->
+    <!-- How the clip was filmed: advice for the next one, so it stands near the
+         end, one line until opened (Artur, 2026-12-24). -->
+    <div id="capRep"></div>
     <div class="block hidden" id="exportBlock">
       <div class="blockhead">
         <div class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> Your data</div>
@@ -1558,10 +1568,13 @@
           <div class="lmed-head">
             <span><b id="pEdTitle">Drag a joint</b><span id="pEdLead"> to where it really is. The ringed points can be moved.</span>
               <span class="hint" id="pEdHint">Only the camera-side joints count.</span></span>
+            <span class="grp lmed-view"><button class="btn btn-ghost btn-sm" type="button" data-ed-zoom="pEditor">Zoom 2×</button><button class="btn btn-ghost btn-sm" type="button" data-ed-full="pEditor" aria-pressed="false">Full screen</button></span>
           </div>
+          <div class="lmed-scroll">
           <div class="lmed-wrap" id="pEdWrap">
             <canvas class="lmed-c ph-no-capture" id="pEdCanvas" aria-label="Your photo with movable joint points"></canvas>
             <canvas class="lmed-loupe hidden ph-no-capture" id="pEdLoupe" width="132" height="132" aria-hidden="true"></canvas>
+          </div>
           </div>
           <div class="lmed-actions">
             <span class="lmed-status" id="pEdStatus">Nothing moved yet.</span>
@@ -1759,6 +1772,7 @@
       <button class="btn btn-ghost btn-sm" id="hBack" type="button">
         <svg class="ic arr-l" aria-hidden="true"><use href="#i-arr-l"/></svg> Back to history
       </button>
+      <button class="btn btn-ghost btn-sm hidden" id="hdFullReport" type="button">Open the full report</button>
       <span id="hdBoardBtnHost"></span>
     </div>
     <!-- What it is and when, the line under it, Share and PDF beside it on a
@@ -1785,17 +1799,16 @@
         <!-- The session label: "May Race", "new saddle", "Current setup". A
              coach's series of one athlete over time is a list of these; it
              used to be faked with equipment profiles. Own entries only. -->
-        <div class="hdlabel hidden" id="hdLabelRow">
+        <div id="hdLabelHome"><div class="hdlabel hidden" id="hdLabelRow">
           <input type="text" id="hdLabel" maxlength="40" placeholder="Label this session, e.g. May Race" aria-label="Session label">
           <button class="btn btn-ghost btn-sm" type="button" id="hdLabelSave">Save</button>
-        </div>
+        </div></div>
         <div class="hdcoach" id="hdCoachActions"></div>
         <div class="hdcoach" id="hdPrintBtnHost"></div>
         <button class="btn btn-primary btn-sm sharebtn" id="hShareBtn" type="button">
           <svg class="ic" aria-hidden="true"><use href="#i-share"/></svg> <span id="hShareBtnTxt">Share result</span>
         </button>
       </div>
-      <div id="hdFilmNotes"></div>
       <!-- The overlay video(s) of a saved report, fetched on open through a
            media token (the file outlives the job on the volume; the <video>
            tag has no header to send, so the token rides in its URL). While
@@ -1910,6 +1923,7 @@
       </div>
     </div>
 
+    <div id="hdFilmNotes"></div>
     <!-- the chat under the report's sections and above Export, as on a fresh
          report (there it follows Next steps, which a saved report has not) -->
     <div class="block hidden" id="hdChatBlock"></div>
@@ -2577,7 +2591,7 @@ const POSITION_HINTS = {
    State machine: upload | progress | results | error
    ============================================================ */
 const TITLES={upload:'Flapp · Running and Cycling Form Analysis', progress:'Analyzing… · Flapp',
-  results:'Results · Flapp', photoresults:'Results · Flapp', error:'Flapp',
+  results:'Results · Flapp', savedresult:'History · Flapp', photoresults:'Results · Flapp', error:'Flapp',
   dashboard:'Dashboard · Flapp',
   history:'History · Flapp', historydetail:'History · Flapp', trends:'Progress · Flapp',
   compare:'Before / After · Flapp', pricing:'Pricing · Flapp',
@@ -2586,7 +2600,7 @@ const TITLES={upload:'Flapp · Running and Cycling Form Analysis', progress:'Ana
   account:'Account · Flapp', more:'More · Flapp', coachprofile:'Coach profile · Flapp', profiles:'Profiles · Flapp', ask:'Ask Flapp · Flapp', athletes:'Athletes · Flapp', athletedetail:'Athlete · Flapp', batch:'Batch · Flapp',
   swim:'Swim review · Flapp', swimdetail:'Your swim clip · Flapp',
   workbench:'Board · Flapp'};
-const SECTIONS={upload:'uploader', progress:'progress', results:'results', photoresults:'photoResults', error:'error',
+const SECTIONS={upload:'uploader', progress:'progress', results:'results', savedresult:'results', photoresults:'photoResults', error:'error',
   dashboard:'dashboard',
   history:'history', historydetail:'historyDetail', trends:'trends', compare:'compare', pricing:'pricing',
   whatsnew:'whatsnew', feedbackadmin:'feedbackAdmin',
@@ -2597,14 +2611,14 @@ const SECTIONS={upload:'uploader', progress:'progress', results:'results', photo
 // Progress/charts view; 'progress' is the transient "analyzing…" screen, which
 // belongs to the Analyze flow so it keeps Analyze highlighted.)
 // ('historydetail' is a saved analysis opened *from* History, so History stays lit.)
-const NAV_FOR_STATE = { dashboard:'#navHome', history:'#navHistory', historydetail:'#navHistory', workbench:'#navHistory', swimdetail:'#navHistory', trends:'#navProgress', compare:'#navCompare', pricing:'#navPricing', whatsnew:'#navNew', feedbackadmin:'#navFeedback', expertadmin:'#navExpert', account:'#navAccount', coachprofile:'#navAccount', profiles:'#navProfiles', ask:'#navAsk', athletes:'#navAthletes', athletedetail:'#navAthletes', batch:'#navBatch' };
-const BOTNAV_FOR_STATE = { dashboard:'#botHome', history:'#botHistory', historydetail:'#botHistory', workbench:'#botHistory', swimdetail:'#botHistory', trends:'#botProgress', compare:'#botProgress', account:'#botMore', more:'#botMore', coachprofile:'#botMore', profiles:'#botMore', ask:'#botMore', athletes:'#botMore', athletedetail:'#botMore', batch:'#botHome', pricing:'#botMore', whatsnew:'#botMore' };
+const NAV_FOR_STATE = { dashboard:'#navHome', history:'#navHistory', historydetail:'#navHistory', savedresult:'#navHistory', workbench:'#navHistory', swimdetail:'#navHistory', trends:'#navProgress', compare:'#navCompare', pricing:'#navPricing', whatsnew:'#navNew', feedbackadmin:'#navFeedback', expertadmin:'#navExpert', account:'#navAccount', coachprofile:'#navAccount', profiles:'#navProfiles', ask:'#navAsk', athletes:'#navAthletes', athletedetail:'#navAthletes', batch:'#navBatch' };
+const BOTNAV_FOR_STATE = { dashboard:'#botHome', history:'#botHistory', historydetail:'#botHistory', savedresult:'#botHistory', workbench:'#botHistory', swimdetail:'#botHistory', trends:'#botProgress', compare:'#botProgress', account:'#botMore', more:'#botMore', coachprofile:'#botMore', profiles:'#botMore', ask:'#botMore', athletes:'#botMore', athletedetail:'#botMore', batch:'#botHome', pricing:'#botMore', whatsnew:'#botMore' };
 function syncActiveNav(name){
   // A coach on their own page: My technique is lit, not the Squad.
   const active = (name==='dashboard'&&hasCoachPlan()&&state.squadMe) ? '#navMine' : (NAV_FOR_STATE[name] || '#navAnalyze');        // default: Analyze
   // A coach's Progress lives on the More page; their Compare is the tab. Their
   // athletes, an athlete's page and clip, and the batch are all the Squad tab.
-  const squadSide = hasCoachPlan()&&(['athletes','athletedetail','batch'].includes(name)||(name==='historydetail'&&state.navSquadClip));
+  const squadSide = hasCoachPlan()&&(['athletes','athletedetail','batch'].includes(name)||(['historydetail','savedresult'].includes(name)&&state.navSquadClip));
   const botActive = squadSide ? '#botHome' : (hasCoachPlan()&&name==='trends') ? '#botMore' : (BOTNAV_FOR_STATE[name] || '#botAnalyze');
   document.querySelectorAll('.sidenav .navlink').forEach(a=>a.removeAttribute('aria-current'));
   document.querySelectorAll('.botnav .botlink').forEach(a=>a.removeAttribute('aria-current'));
@@ -2677,6 +2691,13 @@ const ROUTED_STATES = {
     if(e.id && loadHist().some(x=>x.id===e.id)) openHistory(e.id);
     else openHistoryView();
   },
+  savedresult: (e) => {
+    if(e.id && findEntry(e.id)) openHistory(e.id, null, {full:!!e.full});
+    else openHistoryView();
+  },
+  // The board is a place of its own: Back from it is the report it was opened
+  // on, not whatever came before that report.
+  workbench:     (e) => { const x=findEntry(e.id); if(x&&wbCanOpen(x)){ state.histOpen=x; openWorkbench(x); } else openHistoryView(); },
   swim:          () => openSwim(),
   swimdetail:    (e) => { if(e.id && swimEntry(e.id)) openSwimEntry(e.id); else openHistoryView(); },
 };
@@ -2722,6 +2743,9 @@ window.addEventListener('popstate', e=>{
   const restore=ROUTED_STATES[entry.v];
   if(!restore) return;
   _restoringRoute=true;
+  // Leaving the board by the browser's Back: stop its clip and keep its marks,
+  // the same as its own Back does.
+  if(entry.v!=='workbench'&&window.FlappWorkbench) window.FlappWorkbench.close(true);
   try{ restore(entry); } finally{ _restoringRoute=false; }
 });
 
@@ -3758,18 +3782,14 @@ function renderCapCheck(c){
 }
 function scanNote(kind,j,ask){
   const el=$('#scanNote'); if(!el) return;
-  if(!kind){ el.classList.add('hidden'); el.innerHTML=''; return; }
-  const what=()=>{
-    if(state.sport!=='bike') return 'Run';
-    const fam=FAMILY_NAME[posCatOf(state.position)]||'', name=POSITION_NAMES[state.position]||'';
-    return ['Bike', name.startsWith(fam)?name:`${fam} · ${name}`].join(' · ');
-  };
+  // A clip read cleanly is said once, on the line over the button.
+  state.detected=kind==='done'; syncSetupSummary();
+  if(!kind||kind==='done'){ el.classList.add('hidden'); el.innerHTML=''; return; }
   // The choices sit below the clip on a phone and beside it on a desktop.
   const where=footageFirst()?'below':'on the left';
   let html;
   if(kind==='scan') html='<span class="sn-dot" aria-hidden="true"></span><span>Reading the clip to fill in the choices…</span>';
   else if(kind==='unsure') html=`<svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>We couldn’t tell what the clip shows. Check the choices ${where}</span>`;
-  else if(kind==='done') html=`<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>From the ${state.mode==='photo'?'photo':'clip'}: <b>${esc(what())}</b>. Not right? Change it ${where}</span>`;
   else html=`<svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>This looks like ${ask.map(a=>`<b>${esc(a.label)}</b>`).join(' in a ')}, not what’s selected. ${ask.map((a,i)=>`<button class="btn btn-ghost btn-sm" type="button" data-scan-fix="${i}">Switch</button>`).join(' ')}</span>`;
   el.innerHTML=html; el.dataset.kind=kind; el.classList.remove('hidden');
   el.querySelectorAll('[data-scan-fix]').forEach(b=>b.addEventListener('click',()=>{
@@ -3844,7 +3864,7 @@ function checkClip(vid){
        every clip to a fixed long edge before measuring, so a tall frame leaves
        ~1280 px of height for the athlete to fill instead of ~720. */
     if(w && h && w>h)
-      notes.push({s:'warn',guide:true,t:'Filmed landscape. Turning the phone upright puts nearly twice as many pixels on your legs. It’s the cheapest accuracy you can buy.'});
+      notes.push({s:'tip',guide:true,t:'Landscape is fine, upright is better.'});
 
     state.preflight=notes;
     renderPreflight();
@@ -3859,9 +3879,9 @@ function renderPreflight(){
   const notes=state.preflight||[];
   if(!notes.length){ host.classList.add('hidden'); host.innerHTML=''; return; }
   host.innerHTML=notes.map(n=>
-    `<li class="pf-${n.s}"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>${esc(n.t)}`
-    + (n.guide?` <a href="#capguide" class="pf-guide" data-guide="1">See how to frame it</a>`:'')
-    + `</li>`
+    `<li class="pf-${n.s}"><svg class="ic" aria-hidden="true"><use href="#${n.s==='tip'?'i-info':'i-alert'}"/></svg><span>${esc(n.t)}`
+    + (n.guide?` <a href="#capguide" class="pf-guide" data-guide="1">How to film it</a>`:'')
+    + `</span></li>`
   ).join('');
   host.classList.remove('hidden');
   /* A warning that names a fix should be able to show it: jump to the figure
@@ -3947,7 +3967,7 @@ $('#whatSeg').addEventListener('click',e=>{
   // Not a mode of this form: a swim clip goes to a coach, on its own screen.
   if(b.dataset.what==='swim'){ openSwim(); return; }
   const [mode,sport]=WHAT_OF[b.dataset.what];
-  if(!autoClicking) state.userSet.what=true;
+  if(!autoClicking){ state.userSet.what=true; state.detected=false; }
   if(state.sport!==sport) $(`#sportSeg [data-sport="${sport}"]`).click();
   if(state.mode!==mode) $(`#modeSeg [data-mode="${mode}"]`).click();
   syncWhatTiles();
@@ -3973,7 +3993,9 @@ function syncClipHead(){
 /* The choices said back beside the button, so the athlete can check what
    will be analysed without scrolling back up -- on a phone steps 1-3 are a
    screen or two above it. Built from state, never from the buttons' labels,
-   so it cannot drift from what analyze() will send. */
+   so it cannot drift from what analyze() will send. When the pre-scan read
+   these choices off the clip the line says so and links back to them; the
+   athlete's own change takes the "Auto-detected" off again. */
 function syncSetupSummary(){
   const el=$('#setupSummary'); if(!el) return;
   const first=[state.sport==='bike'?'Bike':'Run', state.mode==='photo'?'photo':'video'];
@@ -3989,11 +4011,21 @@ function syncSetupSummary(){
     if(isPair()) second.push('Both sides · 2 clips');
     else {
       second.push('One side');
-      if(state.sport==='bike') second.push({auto:'Auto-detect side',left:'Left side to camera',right:'Right side to camera'}[state.cameraSide]||'Auto-detect side');
+      const side={left:'Left side to camera',right:'Right side to camera'}[state.cameraSide];
+      if(state.sport==='bike' && side) second.push(side);
     }
   }
-  // One line, as drawn. Text, not innerHTML: this runs at boot, before esc() is declared.
-  el.textContent=first.concat(second).join(' · ');
+  // Nodes, not innerHTML: this runs at boot, before esc() is declared.
+  const line=first.concat(second).join(' · ');
+  if(!state.detected){ el.textContent=line; return; }
+  const b=document.createElement('b'), a=document.createElement('a');
+  b.textContent=line; a.textContent='Change it'; a.href='#stepWhat';
+  a.addEventListener('click',e=>{ e.preventDefault(); showChoices(); });
+  el.replaceChildren('Auto-detected: ', b, '. Not right? ', a);
+}
+function showChoices(){
+  $('#stepWhat').scrollIntoView({behavior: REDUCED?'auto':'smooth', block:'center'});
+  const t=$('#whatSeg [aria-pressed="true"]'); if(t) t.focus({preventScroll:true});
 }
 /* The button says what it will do. Called after auth is known (renderAuth)
    and whenever the session type changes -- never at script load, since
@@ -4091,6 +4123,7 @@ $('#positionSeg').addEventListener('click',e=>{
   $('#positionSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', String(x===b)));
   syncPosCat();
   updatePosHint();
+  if(!autoClicking) state.detected=false;
   readyHint();
   if(autoClicking) return;
   state.userSet.position=true;
@@ -6027,14 +6060,24 @@ function rowForPhase(a,phase){
    keys are the video summary's; a photo row and a joint-table row are mapped
    onto them, and the figures go through the reading convention like every
    other printed angle. A field, not a band: shown, never graded. */
-const PRO_FIELD_KEY={trunk:'trunk_angle_avg',trunk_angle_avg:'trunk_angle_avg',shoulder:'shoulder_angle_avg',shoulder_angle_avg:'shoulder_angle_avg',
+const PRO_FIELD_KEY={trunk:'trunk_angle_avg',trunk_angle:'trunk_angle_avg',trunk_angle_avg:'trunk_angle_avg',shoulder:'shoulder_angle_avg',shoulder_angle_avg:'shoulder_angle_avg',
   elbow:'elbow_angle_avg',elbow_angle_avg:'elbow_angle_avg',forearm_tilt:'forearm_tilt_avg',forearm_tilt_avg:'forearm_tilt_avg',helmet_above_back:'helmet_above_back'};
 function proFor(key,pro){
   if(!pro||!pro.metrics) return null;
   const base=String(key).replace(/^left_|^right_/,'');
   return pro.metrics[PRO_FIELD_KEY[base]]||null;
 }
+/* Knee and hip swing 50-80 deg every pedal stroke, so the row's mean has no
+   target -- but both have one at a named crank position, and so do the pros
+   (kona_field.KONA_PHASE_FIELD). The table says it there, with the position. */
+const PHASE_REF={knee:{f:'knee_at_bdc',at:'bottom'},hip:{f:'hip_at_tdc',at:'top'}};
+function phaseRef(key,sport){ return sport==='bike'?PHASE_REF[String(key).replace(/^left_|^right_/,'')]||null:null; }
 function proCell(key,pro,sport,unit){
+  const ph=phaseRef(key,sport), pp=ph&&pro&&pro.phase&&pro.phase[ph.f];
+  if(pp){
+    const m=angleDisp(key,pp.median,sport), q=bandDisp(key,[pp.q1,pp.q3],sport);
+    return `<td class="num col-pro" title="Kona pros at the ${ph.at} of the stroke: median, and the middle half"><span class="pro-v">${num(m,0)}° <small class="pro-mid">${num(q[0],0)}–${num(q[1],0)}</small></span><small class="phase-at">${ph.at}</small></td>`;
+  }
   const p=proFor(key,pro);
   if(!p) return '<td class="num col-pro muted">—</td>';
   const u=unit||'°';
@@ -6243,6 +6286,14 @@ function renderNextSteps(blkId, listId, steps){
    Full only (it was Enthusiast and up until 2026-10-26).
    ============================================================ */
 const HOB_C=200, HOB_P=201, HOB_FA=202, HOB_RA=203, HOB_SN=204, HOB_ST=205;
+/* Which clip the report on screen can be marked on: the file still in this
+   browser, else the copy the server keeps (a saved report, or this page after
+   a reload). One question asked in one place: the crank, the axles, the joint
+   editor and the player's layers all depend on it. */
+function clipFile(){ return state.saved?null:(state.file||null); }
+function clipUrl(){ const u=state.saved?state.saved.src:state.freshSrc; return u?(window.FLAPP_API_BASE||'')+u:null; }
+function hasClip(){ return state.saved?!!state.saved.src&&!state.saved.entry.linkedAthleteId:!!(state.file||state.freshSrc); }
+function reportJobId(){ return state.saved?state.saved.entry.jobId:state.jobId; }
 /* The saddle's nose and back (2026-11-25): optional, both or neither. Their
    line against the wheel axles is the saddle tilt (hip_over_bb.saddle_tilt). */
 const HOB_ALL=[HOB_C,HOB_P,HOB_FA,HOB_RA,HOB_SN,HOB_ST];
@@ -6428,7 +6479,7 @@ function renderHob(res, which, opts){
   // A saved report marks on the clip the server kept (opts.canMark); a fresh
   // one on the file still in this browser.
   const h=res.hip_over_bb||null, locked=!!res.locked||!full,
-        canMark=(which==='history'?!!opts.canMark:!!state.file)&&!locked, aero=['tt_aero','triathlon'].includes(res.cycling_position);
+        canMark=(which==='history'?!!opts.canMark:which==='photo'?!!state.file:hasClip())&&!locked, aero=['tt_aero','triathlon'].includes(res.cycling_position);
   const intro=`The one number the Kona 2026 pros and age-groupers differed on: where the hip sits over the crank axle. Pros 88°, age-groupers 85°: about 3° or 4–5 cm further forward (${esc('31 pros, 68 age-groupers')}, every point placed by hand). Knee and hip angles did not differ.`;
   // A road or upright position: the field was read on aero bars, where the hip
   // sits further forward by design. The number stands on its own.
@@ -6483,10 +6534,18 @@ function levelHintShown(res){
   const s=(res&&res.sport_specific_metrics)||{}, h=res&&res.hip_over_bb;
   return !!res&&(res.sport_type||res.sport)==='bike'&&!res.pair&&!res.locked&&!res.score_withheld
     &&!res.level&&!res.axles_marked&&!(h&&h.ref==='axles')&&s.trunk_angle_avg!=null
-    &&!!state.file&&!!auth&&auth.tier!=='starter';
+    &&hasClip()&&!!auth&&auth.tier!=='starter';
 }
 function renderLevelHint(res){
   const el=$('#levelHint'); if(!el) return;
+  // Marked: what it did, beside the numbers it did it to.
+  const L=res&&res.level, F=L&&L.frame, S=(res&&res.sport_specific_metrics)||{};
+  if(F&&F.trunk_angle_avg!=null&&S.trunk_angle_avg!=null){
+    el.classList.remove('hidden');
+    el.innerHTML=`<span class="hint"><b>Read against your wheel axles.</b> Trunk ${num(S.trunk_angle_avg)}° (the camera read ${num(F.trunk_angle_avg)}°)${F.forearm_tilt_avg!=null&&S.forearm_tilt_avg!=null?`, forearm ${num(S.forearm_tilt_avg)}° (${num(F.forearm_tilt_avg)}°)`:''}. The video keeps the camera’s numbers</span>
+      ${hasClip()&&auth&&auth.tier!=='starter'?'<button class="btn btn-ghost btn-sm" type="button" data-hob-mark="axles">Mark again</button>':''}`;
+    return;
+  }
   const show=levelHintShown(res);
   el.classList.toggle('hidden',!show);
   el.innerHTML=show?`<button class="btn btn-ghost btn-sm" type="button" data-hob-mark="axles"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg> Mark the wheel axles</button>
@@ -6555,7 +6614,7 @@ let wbScript=null;
    is not the coach's to take apart. */
 function wbCanOpen(e){
   return !!auth && !!auth.workbench && !!e && e.kind==='video' && !!e.jobId
-    && e.access==='full' && !e.linkedAthleteId && !e.bilateral;
+    && entryFull(e) && !e.linkedAthleteId && !e.bilateral;
 }
 
 function wbEntryTitle(e){
@@ -6601,7 +6660,18 @@ function wbHostApi(){
       }catch(err){ return null; }
     },
     entryTitle:wbEntryTitle,
-    show:()=>setState('workbench'),
+    show:()=>{
+      const e=state.histOpen||{};
+      // From a fresh report, Back has to land on that report: it is not a place
+      // in the browser's history, its saved copy is.
+      if(document.body.dataset.state==='results'&&findEntry(e.id)){
+        // After a reload the report sits on an entry of its own that restores
+        // nothing: that one is taken over instead of adding a second.
+        const at={v:'savedresult',id:e.id}, url=location.pathname+location.search;
+        try{ history.state?history.pushState(at,'',url):history.replaceState(at,'',url); _routeReady=true; }catch(err){}
+      }
+      setState('workbench',{route:{id:e.id}});
+    },
     // Back goes where the board was opened from, which is always a saved
     // report; the list is the fallback for a reload straight onto a board.
     back:()=>{ const e=state.histOpen; if(e&&findEntry(e.id)) openHistory(e.id); else openHistoryView(); },
@@ -6639,12 +6709,15 @@ async function openWorkbench(e){
 /* The way in, beside Back on a saved report. Nothing is shown at all to an
    account the board is not open for — not a locked button, not an upsell: it
    is not on sale (models/user.workbench_access). */
-function renderWorkbenchEntry(e){
-  const host=$('#hdBoardBtnHost'); if(!host) return;
+function renderWorkbenchEntry(e){ renderBoardDoor('#hdBoardBtnHost', e); }
+/* One door, two places: under the player of every report (fresh and saved),
+   and beside Back on a coach's athlete's clip. */
+function renderBoardDoor(sel, e){
+  const host=$(sel); if(!host) return;
   if(!wbCanOpen(e)){ host.innerHTML=''; return; }
-  host.innerHTML='<button class="btn btn-ghost btn-sm" id="hdBoardBtn" type="button">'
+  host.innerHTML='<button class="btn btn-ghost btn-sm" type="button">'
     +'<svg class="ic" aria-hidden="true"><use href="#i-target"/></svg> Open the board</button>';
-  $('#hdBoardBtn').onclick=()=>{ track('workbench_open_clicked',{sport:e.sport||null}); openWorkbench(e); };
+  host.firstChild.onclick=()=>{ track('workbench_open_clicked',{sport:e.sport||null}); state.histOpen=e; openWorkbench(e); };
 }
 
 /* ============================================================
@@ -6680,6 +6753,56 @@ const LMED_VERTEX={
 const LMED_HIT_PX=22;        // finger-sized grab radius, in CSS pixels
 const LMED_LOUPE_ZOOM=2.5;
 const lmed={img:null,url:null,pts:null,orig:null,side:'right',drag:-1,aspect:1,moved:{},open:false,mode:'joints',sport:'bike'};
+
+/* Both editors, large (Artur, 2026-12-24: in the column a wheel axle is a few
+   pixels). Full screen, and a zoom in either size; the picture is then wider
+   than its window, and a drag that starts off a point moves the view. The
+   points are kept in fractions of the picture, so its size changes nothing. */
+const edView={vEditor:{full:false,zoom:1},pEditor:{full:false,zoom:1}};
+function edMedia(id){ return id==='vEditor'?$('#vEdVideo'):$('#pEdCanvas'); }
+function edAspect(id){ const m=edMedia(id); return id==='vEditor'?(m.videoWidth&&m.videoWidth/m.videoHeight):(m.width/m.height); }
+function edSize(id){
+  const st=edView[id], ed=$('#'+id), sc=ed.querySelector('.lmed-scroll'), w=sc.querySelector('.lmed-wrap'), asp=edAspect(id);
+  const sized=(st.full||st.zoom>1)&&!!asp;
+  // Where the middle of the window looks, kept through the change of size.
+  // The wheels and the crank are at the foot of the picture: the first zoom goes there.
+  const bike=(id==='vEditor'?ved.mode:lmed.mode)==='bike'&&!w.classList.contains('is-zoomed');
+  const mx=(sc.scrollLeft+sc.clientWidth/2)/(sc.scrollWidth||1), my=bike?.85:(sc.scrollTop+sc.clientHeight/2)/(sc.scrollHeight||1);
+  w.classList.toggle('is-zoomed',st.zoom>1);
+  w.classList.toggle('is-sized',sized);
+  if(sized){
+    const h=st.full?sc.clientHeight:innerHeight*.7;
+    w.style.width=Math.floor(Math.min(sc.clientWidth, h*asp)*st.zoom)+'px';
+    sc.scrollLeft=mx*sc.scrollWidth-sc.clientWidth/2; sc.scrollTop=my*sc.scrollHeight-sc.clientHeight/2;
+  } else w.style.width='';
+  id==='vEditor'?vedDraw():lmedDraw();
+}
+function edFull(id,on){
+  const st=edView[id], ed=$('#'+id); st.full=on;
+  ed.classList.toggle('is-full',on); document.body.classList.toggle('ed-full',on);
+  const b=ed.querySelector('[data-ed-full]'); b.textContent=on?'Exit full screen':'Full screen'; b.setAttribute('aria-pressed',String(on));
+  edSize(id);
+}
+function edZoom(id,z){
+  edView[id].zoom=z; $('#'+id).querySelector('[data-ed-zoom]').textContent=z===1?'Zoom 2×':z===2?'Zoom 3×':'Zoom out'; edSize(id);
+}
+/* A new session starts at 1×; on a phone it opens full screen at once. */
+function edOpenView(id){ edZoom(id,1); edFull(id, matchMedia('(max-width:640px)').matches); }
+function edCloseView(id){ if(edView[id].full) edFull(id,false); if(edView[id].zoom!==1) edZoom(id,1); }
+function edPan(id,ev){
+  const sc=$('#'+id+' .lmed-scroll'), c=ev.currentTarget, x=ev.clientX+sc.scrollLeft, y=ev.clientY+sc.scrollTop;
+  if(sc.scrollWidth<=sc.clientWidth&&sc.scrollHeight<=sc.clientHeight) return;
+  const mv=e=>{ sc.scrollLeft=x-e.clientX; sc.scrollTop=y-e.clientY; };
+  const up=()=>{ c.removeEventListener('pointermove',mv); c.removeEventListener('pointerup',up); c.removeEventListener('pointercancel',up); };
+  c.setPointerCapture(ev.pointerId); c.addEventListener('pointermove',mv); c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up);
+}
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-ed-full]'), z=e.target.closest('[data-ed-zoom]');
+  if(f) edFull(f.dataset.edFull, !edView[f.dataset.edFull].full);
+  if(z){ const id=z.dataset.edZoom; edZoom(id, edView[id].zoom%3+1); }
+});
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; const id=Object.keys(edView).find(k=>edView[k].full); if(id){ e.preventDefault(); edFull(id,false); } });
+window.addEventListener('resize',()=>Object.keys(edView).forEach(k=>{ if(!$('#'+k).classList.contains('hidden')&&(edView[k].full||edView[k].zoom>1)) edSize(k); }));
 
 function lmedAngle(a,b,c,aspect){
   if(aspect==null) aspect=lmed.aspect;
@@ -6728,11 +6851,11 @@ function lmedOpen(mode){
   const img=new Image();
   if(lmed.url){ URL.revokeObjectURL(lmed.url); lmed.url=null; }
   lmed.url=URL.createObjectURL(state.file);
-  img.onload=()=>{ lmed.img=img; lmedFit(); lmedDraw(); };
+  img.onload=()=>{ lmed.img=img; lmedFit(); edOpenView('pEditor'); };
   img.onerror=()=>{
     // A format the browser cannot show (HEIC in Chrome): fall back to the
     // annotated copy so the editor still works, and say why it looks busy.
-    const fb=new Image(); fb.onload=()=>{ lmed.img=fb; lmedFit(); lmedDraw(); };
+    const fb=new Image(); fb.onload=()=>{ lmed.img=fb; lmedFit(); edOpenView('pEditor'); };
     fb.src=res.thumbnail_base64||''; $('#pEdHint').textContent='Showing the annotated copy. This format can’t be previewed directly.';
   };
   img.src=lmed.url;
@@ -6841,6 +6964,7 @@ function lmedStatus(msg,warn){
   $('#pEdApply').setAttribute('aria-disabled',String(!n));
 }
 function lmedClose(){
+  edCloseView('pEditor');
   $('#pEditor').classList.add('hidden'); lmed.open=false; lmed.drag=-1; lmed.mode='joints'; lmedLoupe(null,false);
   if(lmed.url){ URL.revokeObjectURL(lmed.url); lmed.url=null; } lmed.img=null;
 }
@@ -6848,7 +6972,7 @@ function lmedReset(){ if(!lmed.orig) return; lmed.pts=lmed.orig.map(p=>({...p}))
 function lmedBind(){
   const c=$('#pEdCanvas');
   c.addEventListener('pointerdown',ev=>{ if(!lmed.open||!lmed.pts) return;
-    const i=lmedNearest(lmedCanvasPoint(ev)); if(i<0) return;
+    const i=lmedNearest(lmedCanvasPoint(ev)); if(i<0){ edPan('pEditor',ev); return; }
     lmed.drag=i; c.setPointerCapture(ev.pointerId); ev.preventDefault(); lmedDraw(); lmedLoupe(ev,true); });
   c.addEventListener('pointermove',ev=>{ if(lmed.drag<0) return;
     const q=lmedCanvasPoint(ev), p=lmed.pts[lmed.drag];
@@ -7045,8 +7169,8 @@ FlappPlayer.prototype={
     // The layers need the file itself. No file (a saved report, a reload)
     // -> no toggle, and the annotated render is the only layer.
     const lay=this.root.querySelector('.fp-layers');
-    if(opts.rawFile){
-      this.rawUrl=URL.createObjectURL(opts.rawFile); this.raw.src=this.rawUrl;
+    if(opts.rawFile||opts.rawUrl){
+      this.rawUrl=opts.rawFile?URL.createObjectURL(opts.rawFile):opts.rawUrl; this.raw.src=this.rawUrl;
       lay.classList.remove('hidden');
     } else lay.classList.add('hidden');
     // Trails draw a joint's path in the picture, which is the joint's path
@@ -7689,7 +7813,7 @@ async function vedOpen(mode, ctx){
   // ctx: a saved report's own result, job and stored clip (renderHistoryHob);
   // without it, the analysis on screen and the file still in this browser.
   ctx=ctx||{};
-  const r=ctx.res||state.lastResult, jobId=ctx.jobId||state.jobId, src=ctx.src||null;
+  const r=ctx.res||state.lastResult, jobId=ctx.jobId||reportJobId(), src=ctx.src||(clipFile()?null:clipUrl());
   if(!r||!jobId||(!src&&!state.file)||ved.busy) return;
   ved.res=r; ved.job=jobId; ved.where=ctx.where||'result'; ved.histId=ctx.histId||null;
   ved.mode=mode==='bike'?'bike':'joints';
@@ -7724,7 +7848,7 @@ async function vedOpen(mode, ctx){
     const v=$('#vEdVideo');
     if(ved.url){ URL.revokeObjectURL(ved.url); ved.url=null; }
     if(src) v.src=src; else { ved.url=URL.createObjectURL(state.file); v.src=ved.url; }
-    v.addEventListener('loadedmetadata',()=>{ vedFit(); v.currentTime=ved.cur/ved.fps; },{once:true});
+    v.addEventListener('loadedmetadata',()=>{ vedFit(); edOpenView('vEditor'); v.currentTime=ved.cur/ved.fps; },{once:true});
     vedStatus(); ed.scrollIntoView({behavior:'smooth',block:'nearest'});
   }catch(e){ $('#vEdStatus').textContent='Network error while loading the points.'; $('#vEdStatus').classList.add('warn'); }
 }
@@ -7802,6 +7926,7 @@ function vedStatus(msg,warn){
   $('#vEdApply').setAttribute('aria-disabled',String(!n||ved.busy));
 }
 function vedClose(){
+  edCloseView('vEditor');
   const v=$('#vEdVideo'); try{ v.pause(); }catch(e){}
   if(ved.rvfc&&v.cancelVideoFrameCallback){ v.cancelVideoFrameCallback(ved.rvfc); ved.rvfc=0; }
   $('#vEditor').classList.add('hidden'); ved.open=false; ved.drag=-1; ved.mode='joints'; ved.axles=false; ved.bike={}; vedLoupe(null,false);
@@ -7823,7 +7948,7 @@ function vedBind(){
   $('#vEdPrev').addEventListener('click',()=>vedStep(-1)); $('#vEdNext').addEventListener('click',()=>vedStep(1));
   $('#vEdScrub').addEventListener('input',e=>{ v.pause(); const rec=+e.target.value; if(ved.idx[rec]!=null) v.currentTime=ved.idx[rec]/ved.fps; });
   c.addEventListener('pointerdown',ev=>{ if(!ved.open||!ved.data||ved.busy) return; if(!v.paused) v.pause();
-    const q=vedCanvasPoint(ev), L=vedNearest(q); if(L<0) return;
+    const q=vedCanvasPoint(ev), L=vedNearest(q); if(L<0){ edPan('vEditor',ev); return; }
     ved.drag=L; ved.dragFrom={q, pend:{...(ved.pending[L]||{dx:0,dy:0})}}; c.setPointerCapture(ev.pointerId); ev.preventDefault(); vedDraw(); vedLoupe(ev,true); });
   c.addEventListener('pointermove',ev=>{ if(ved.drag<0) return; const q=vedCanvasPoint(ev), f=ved.dragFrom;
     if(ved.drag>=200){ ved.bike[ved.drag]={x:Math.max(0,Math.min(1,q.x)), y:Math.max(0,Math.min(1,q.y)), set:true}; if(ved.drag===HOB_C) ved.movedC=true; vedDraw(); vedLoupe(ev,true); ev.preventDefault(); return; }
@@ -7839,11 +7964,11 @@ function vedBind(){
   window.addEventListener('resize',()=>{ if(ved.open) vedDraw(); });
 }
 async function applyVideoCorrections(){
-  const fresh=vedCorrections(); if(!fresh.length||!state.jobId||ved.busy) return;
+  const fresh=vedCorrections(); if(!fresh.length||!ved.job||ved.busy) return;
   ved.busy=true; vedStatus('Measuring the clip again (about half a minute)…');
   const t0=Date.now();
   try{
-    const r=await fetch(withJobToken('/jobs/'+state.jobId+'/corrections', state.jobId),
+    const r=await fetch(withJobToken('/jobs/'+ved.job+'/corrections', ved.job),
       {method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({corrections:fresh})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok){ ved.busy=false; vedStatus(j.detail||('Re-measurement failed (HTTP '+r.status+').'),true); track('joint_adjust_failed',{mode:'video',status:r.status}); return; }
@@ -7852,6 +7977,11 @@ async function applyVideoCorrections(){
     if(pw.length) vedStatus('Re-measuring… note: '+pw[0].message,true);
     pollRecompute(t0,'apply');
   }catch(e){ ved.busy=false; vedStatus('Network error. Check your connection and try again.',true); }
+}
+/* Measured, and no angle moved: the bike was level, or these are the marks
+   the report already stands on. */
+function hobSameTxt(res){
+  return res&&res.level?'The same marks as before, so the angles stay as they are':'Measured. The bike was level in the picture, so the trunk and forearm stay as read';
 }
 async function applyBikePoints(){
   const pts=hobPayload(ved.bike); if(!pts.C||!ved.job||ved.busy) return;
@@ -7867,15 +7997,15 @@ async function applyBikePoints(){
     // Without the Full plan a marking only levels: no crank reading comes back.
     if(!j.hip_over_bb){
       track('axles_marked',{mode:ved.where==='history'?'history':'video',levelled:!!j.level,from_level_hint:!!ved.axles});
-      if(j.relevelled){ await hobRelevelled(); return; }
+      if(j.relevelled){ hobRelevelled(j); return; }
       vedClose(); renderLevelHint(res);
-      toast('Measured. The bike was level in the picture, so the trunk and forearm stay as read.');
+      toast(hobSameTxt(res));
       return;
     }
     res.hip_over_bb=j.hip_over_bb; res.bike_points=j.hip_over_bb.points;
     if(res.sport_specific_metrics) res.sport_specific_metrics.hip_over_bb=j.hip_over_bb;
     track('hip_over_bb_measured',{mode:ved.where==='history'?'history':'video',angle:j.hip_over_bb.angle_deg,ref:j.hip_over_bb.ref,levelled:!!j.level,from_level_hint:!!ved.axles});
-    if(j.relevelled){ await hobRelevelled(); return; }
+    if(j.relevelled){ hobRelevelled(j); return; }
     if(ved.where==='history'){
       // The server has stored the reading on the analysis; redraw the block.
       vedClose(); renderHob(res,'history',{canMark:true});
@@ -7886,38 +8016,38 @@ async function applyBikePoints(){
     const fromHint=ved.axles;
     vedClose(); renderHob(res,'video'); renderLevelHint(res);
     state.videoHistId=saveToHistory('video', res, state.videoHistId||null);
-    toast(fromHint?'Measured. The bike was level in the picture, so the trunk and forearm stay as read.':'Measured where you sit over the crank.');
+    toast(fromHint?hobSameTxt(res):'Measured where you sit over the crank.');
     const hb=$('#hobBlock'); if(hb) hb.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});
   }catch(e){ ved.busy=false; vedStatus('Network error. Check your connection and try again.',true); }
 }
 /* The wheel axles levelled the trunk and forearm (axle_level.py): the score,
    the plan and the aero card moved with them, so the whole report is drawn
-   again from the server, not only the crank block. */
-async function hobRelevelled(){
-  const where=ved.where, id=ved.job, e=state.histOpen;
+   again, from the result that came back with the measurement. Asking for it
+   again waited for the coach to be written anew, with the old trunk angle
+   on screen and nothing said if it failed (Artur, 2026-12-24). */
+function hobRelevelled(ans){
+  const where=ved.where, e=state.histOpen;
   vedClose();
-  try{
-    if(where==='history'&&e){
-      const r=await fetch(meUrl(e,'result'),{headers:authHeaders()}), j=r.ok?await r.json():null;
-      if(j&&j.result){
-        const fresh=entryFromResult(e.kind, j.result, e); fresh.access=e.access; fresh.sellable=e.sellable;
-        state.cloudHist=(state.cloudHist||[]).map(x=>x.id===fresh.id?fresh:x);
-        fetch('/me/analyses',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(fresh)}).catch(()=>{});
-        hobHist[e.id]={res:j.result, src:(hobHist[e.id]||{}).src||null};
-        renderHistoryDetail(fresh); renderHistList();
-      }
-    } else {
-      const r=await fetch(withJobToken('/jobs/'+id, id),{headers:authHeaders()}), j=r.ok?await r.json():null;
-      if(j&&j.result) render(j,{reuseHistId:state.videoHistId,recomputed:true});
-    }
-  }catch(err){ /* the reading is stored; the next open shows it */ }
-  toast('Measured. The trunk and forearm are now read against your wheel axles.');
+  if(where==='history'&&e){
+    const fresh=entryFromResult(e.kind, ans.result, e); fresh.access=e.access; fresh.sellable=e.sellable;
+    state.cloudHist=(state.cloudHist||[]).map(x=>x.id===fresh.id?fresh:x);
+    fetch('/me/analyses',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(fresh)}).catch(()=>{});
+    hobHist[e.id]={res:ans.result, src:(hobHist[e.id]||{}).src||null};
+    renderHistoryDetail(fresh); renderHistList();
+  } else {
+    if(state.saved) renderSaved(state.saved.entry, {...state.saved, res:ans.result}, {relevelled:true});
+    else render({...state.lastJob, result:ans.result},{reuseHistId:state.videoHistId,relevelled:true});
+    const m=$('#metricsBlock'); if(m){ openSection(m); m.scrollIntoView({block:'start'}); }
+  }
+  const c=ans.changed||{}, part=(k,w)=>c[k]?`${w} ${num(c[k][0])}° → ${num(c[k][1])}°`:'';
+  const what=[part('trunk_angle_avg','Trunk'),part('forearm_tilt_avg','forearm')].filter(Boolean).join(', ');
+  toast(`${what||'Measured'}: read against your wheel axles now`,{duration:7000});
 }
 async function resetVideoCorrections(){
-  if(!state.jobId||ved.busy) return;
+  if(!ved.job||ved.busy) return;
   ved.busy=true; vedStatus('Restoring the automatic measurement…');
   try{
-    const r=await fetch(withJobToken('/jobs/'+state.jobId+'/corrections', state.jobId),{method:'DELETE',headers:authHeaders()});
+    const r=await fetch(withJobToken('/jobs/'+ved.job+'/corrections', ved.job),{method:'DELETE',headers:authHeaders()});
     const j=await r.json().catch(()=>({}));
     if(!r.ok){ ved.busy=false; vedStatus(j.detail||('Reset failed (HTTP '+r.status+').'),true); return; }
     ved.existing={}; ved.pending={};
@@ -7929,7 +8059,7 @@ async function resetVideoCorrections(){
    the job already succeeded once, and the previous result stays on screen
    until the new one lands. */
 function pollRecompute(t0,kind){
-  const id=state.jobId; clearInterval(state.recomputePoll);
+  const id=ved.job; clearInterval(state.recomputePoll);
   state.recomputePoll=setInterval(async()=>{
     try{
       const r=await fetch(withJobToken('/jobs/'+id, id),{headers:authHeaders()});
@@ -7944,7 +8074,8 @@ function pollRecompute(t0,kind){
         score_after:j.result?j.result.technique_score:null,
         score_before:(j.result&&j.result.baseline)?j.result.baseline.technique_score:null});
       vedClose();
-      render(j,{reuseHistId:state.videoHistId,recomputed:true});
+      if(state.saved) renderSaved(state.saved.entry, {...state.saved, res:j.result, rounds:j.rounds_left}, {recomputed:true});
+      else render(j,{reuseHistId:state.videoHistId,recomputed:true});
       toast(kind==='reset'?'Back to the automatic measurement.':(n?'Clip re-measured with your adjustments.':'Re-measured.'));
     }catch(e){ /* transient; keep polling */ }
   },2500);
@@ -8546,16 +8677,6 @@ function swimPlan(){
   const name=hasFullPlan()?'Full':(auth.tier==='enthusiast'?'Enthusiast':'');
   if(!credits&&!name) return null;
   return {credits, name, member:memberReview(), notes:notesPrice(), list:(memberReview()||{}).was||expertPrice()};
-}
-function syncSwimTile(){
-  const n=$('#whatSwimNote'); if(!n) return;
-  const draw=()=>{
-    const p=swimPlan();
-    n.textContent = p&&p.credits ? 'your included Expert Review covers it'
-      : 'a pro watches your clip'+(notesPrice()?' · from '+notesPrice():'');
-  };
-  draw();
-  if(!PLANS) loadPlans().then(draw);
 }
 function swimPlanBanner(p){
   if(p.credits) return '<b>Your plan includes an Expert Review</b>, and it covers a swim clip too';
@@ -11986,48 +12107,44 @@ async function startCheckout(plan, analysisIdArg){
   }catch(e){ toast('Network error. Check your connection and try again.'); }
 }
 
-/* Capture report — how the RECORDING limited the measurement.
-
-   Ordered worst-first by the backend, so the top row is the thing worth
-   re-filming for. Checks that passed stay on the list rather than being hidden:
-   the point is to show that the clip WAS assessed, so a clean row reads as
-   evidence rather than as silence. Only failing rows carry their fix. */
-const CAPREP_VERDICT={good:'Good capture',fair:'Usable capture',poor:'Capture limited the measurement',unknown:'Capture not assessed'};
+/* Capture report — how the RECORDING limited the measurement, worst first
+   (the backend's order), so the top line is the thing worth re-filming for. */
 /* Backend prose is ASCII (capture_report.py). New text has no "--"; a report
    saved before 2026-11-18 still carries it, and there is no em dash in Flapp
    copy, so a pair reads as parentheses and a single one as a colon. Runs
    after esc(), on already-escaped text. */
 const dash=s=>String(s).replace(/ -- ([^]*?) -- /g,' ($1) ').replace(/ -- /g,': ');
+/* What to do next time, one line per check. The server's text explains why
+   first, and its first sentence alone said nothing ("Analysed in full"). */
+const CAP_FIX={
+  'Resolution of the file':'send the original from the camera roll, not a copy from a messaging app',
+  'How much of the frame you fill':'step closer or zoom in, so you fill most of the frame',
+  'The angle you filmed from':'point the phone square to your side',
+  'Which way you held the phone':'turn the phone upright',
+  'Telling your left leg from your right':'film closer, with the light behind the camera',
+  'How much running the clip holds':'keep filming for a few more strides',
+  'How much of the clip is usable':'start recording once you are in shot, with the light behind the camera',
+  'How steady the camera was':'rest the phone on something',
+  'Timing metrics':'film closer, with slow motion off',
+  'Playback speed':'film with slow motion off',
+};
 function renderCaptureReport(cr){
-  const rows=(cr.checks||[]).map(c=>{
-    const st=['good','warn','bad','unknown'].includes(c.status)?c.status:'unknown';
-    const act=(st==='warn'||st==='bad') && c.action
-      ? `<div class="caprep-act">${dash(esc(c.action))}</div>` : '';
-    const target=(st==='warn'||st==='bad') && c.target
-      ? ` · target <b>${dash(esc(c.target))}</b>` : '';
-    return `<div class="caprep-row">
-      <span class="caprep-dot ${st}" aria-hidden="true"></span>
-      <div><span class="caprep-lbl">${esc(c.label||c.id||'')}</span>
-        <div class="caprep-meas">${dash(esc(c.measured||''))}${target}</div>${act}</div>
-    </div>`;
-  }).join('');
-  const v=['good','fair','poor'].includes(cr.verdict)?cr.verdict:'unknown';
-  // Collapsed by default: this is context for the report, not the report, and
-  // five rows of camera advice above the score buried the thing people came
-  // for. Nothing is hidden that matters at a glance -- the verdict rides in
-  // the summary, and so does the count of what needs fixing, so a closed block
-  // still says "two things limited this" rather than going quiet.
-  const bad=(cr.checks||[]).filter(c=>c.status==='warn'||c.status==='bad').length;
-  // A good capture with nothing to fix says nothing (Artur 2026-12-03: a "Good
-  // capture" row on every report was one more note reassuring the reader).
-  if(v==='good' && !bad) return '';
-  const count = bad ? `<span class="caprep-n">${bad} to fix</span>` : '';
+  const all=cr.checks||[], bad=all.filter(c=>c.status==='warn'||c.status==='bad');
+  // Only what a better clip would change (Artur 2026-12-24: "why is this here?
+  // very short, folded, lower"): one line each, the fix in one sentence. A clip
+  // with nothing to fix says nothing.
+  if(!bad.length) return '';
+  const first=t=>String(t||'').split(/(?<=[.!?])\s/)[0].replace(/\.$/,'');
+  const fix=c=>c.id==='duration'&&c.label==='How long the clip runs'&&c.target?`film ${c.target}`
+    :(CAP_FIX[c.label]||first(c.action));
+  const rows=bad.map(c=>`<li><span class="caprep-dot ${c.status}" aria-hidden="true"></span>
+      <span><b>${esc(c.label||c.id||'')}</b>${c.action?`: ${dash(esc(fix(c)))}`:''}</span></li>`).join('');
   return `<details class="caprep">
     <summary class="caprep-head"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>
       <span class="caprep-t">How this clip was filmed</span>
-      <span class="caprep-v ${v}">${esc(CAPREP_VERDICT[v]||'')}</span>${count}
+      <span class="caprep-n">${bad.length} to improve next time</span>
       <svg class="ic caprep-chev" aria-hidden="true"><use href="#i-chev-d"/></svg></summary>
-    ${rows}</details>`;
+    <ul class="caprep-list">${rows}</ul></details>`;
 }
 /* A PDF is read without a mouse, and "capture limited the measurement" is
    exactly the caveat a coach must see next to the numbers. Open the block for
@@ -12464,6 +12581,8 @@ function renderConfidence(conf){
    short provenance label (e.g. "left · Mar 3") to show which analysis a merged
    row came from. */
 const ANGLE_PILL_WORD={good:'mean in range',warn:'mean · check',bad:'mean out of range'};
+/* The knee and hip are read at one point of the stroke, not on their mean. */
+const PHASE_PILL_WORD={good:'in range',warn:'check',bad:'out of range'};
 const ANGLE_PILL_CLS={good:'pill-good',warn:'pill-medium',bad:'pill-high'};
 /* Share of frames outside the joint's physiological envelope above which the
    row is flagged and its status withheld (mirrors base_analyzer.ARTEFACT_FLAG_PCT). */
@@ -12474,8 +12593,8 @@ function anglesHaveOpt(A, sport, position){
   const ctx={cycling_position:position};
   return Object.keys(A||{}).some(k=>!!angleOptimal(k,sport,ctx));
 }
-function angleTableRows(A, sport, position, srcByKey, pro, legsOut){
-  A = A || {};
+function angleTableRows(A, sport, position, srcByKey, pro, legsOut, phase){
+  A = A || {}; phase = phase || {};
   // `pro` undefined: no column at all (the cabinet's saved table); null: the
   // column exists but this result has no field (hidden by .no-pro); object:
   // the Kona figures for every row that has them.
@@ -12500,7 +12619,15 @@ function angleTableRows(A, sport, position, srcByKey, pro, legsOut){
     // Printed in the reading convention (see angleDisp); graded below on the
     // measured value.
     const optD=bandDisp(k,opt,sport);
-    const optTxt=optD?`${num(optD[0],0)}–${num(optD[1],0)}°`:'<span class="noref">no ref</span>';
+    // Knee and hip: the range at the crank position it belongs to, and the
+    // verdict on the reading taken there (`phase`, near side only).
+    const ph=!opt&&!legOut?phaseRef(k,sport):null, sb=ph&&phase.bands&&phase.bands[ph.f],
+      // The range this clip was graded on (a clip from the non-drive side has a
+      // wider knee one), else the position's own.
+      phB=ph?(sb?[sb.lo,sb.hi]:bikePosRange(position,ph.f)):null;
+    const phD=phB?bandDisp(k,phB,sport):null, phV=phB?((phase.side&&k.indexOf(phase.side+'_')===0)?phase[ph.f]:null):null;
+    const optTxt=optD?`${num(optD[0],0)}–${num(optD[1],0)}°`
+      :phD?`${num(phD[0],0)}–${num(phD[1],0)}°<small class="phase-at">${ph.at}</small>`:'<span class="noref">no ref</span>';
     const artPct=a.artefact_pct!=null?a.artefact_pct:(tot?art/tot*100:0);
     const flagged=art>0 && artPct>ARTEFACT_FLAG_PCT;
     let statusCell='<td class="col-status muted"></td>';
@@ -12521,6 +12648,11 @@ function angleTableRows(A, sport, position, srcByKey, pro, legsOut){
       const z=grZone(a.mean,opt[0],opt[1],zk);
       const zc=z==='optimal'?'good':z==='warning'?'warn':'bad';
       statusCell=`<td class="col-status"><span class="pill ${ANGLE_PILL_CLS[zc]}"><span class="dot" aria-hidden="true"></span>${ANGLE_PILL_WORD[zc]}</span></td>`;
+    } else if(phV!=null && !muted){
+      // Hip is asymmetric: more open than the range is comfort, never a fault.
+      const z=grZone(phV,phB[0],ph.f==='hip_at_tdc'?Math.max(phB[1],phV):phB[1],ph.f);
+      const zc=z==='optimal'?'good':z==='warning'?'warn':'bad';
+      statusCell=`<td class="col-status"><span class="pill ${ANGLE_PILL_CLS[zc]}" title="${num(angleDisp(k,phV,sport),0)}° at the ${ph.at} of the stroke"><span class="dot" aria-hidden="true"></span>${PHASE_PILL_WORD[zc]}</span><small class="phase-at">${num(angleDisp(k,phV,sport),0)}° ${ph.at}</small></td>`;
     }
     const src=(srcByKey&&srcByKey[k])?`<span class="ang-src">${esc(srcByKey[k])}</span>`:'';
     // Low/High are the 5th/95th percentile, the same figures the score reads:
@@ -12538,7 +12670,7 @@ function angleTableRows(A, sport, position, srcByKey, pro, legsOut){
     return `<tr${unseen(k)?' class="t-far hidden"':''}><th scope="row">${esc(angleConvLabel(k,sport,pretty(k)))}${src}</th>
       <td class="${cls}">${num(lo,0)}</td><td class="${cls}">${num(angleDisp(k,a.mean,sport),0)}</td>
       <td class="${cls}">${num(hi,0)}</td>
-      <td class="num col-opt ${opt?'':'muted'}">${optTxt}</td>${proTd(k)}${statusCell}
+      <td class="num col-opt ${opt||phB?'':'muted'}">${optTxt}</td>${proTd(k)}${statusCell}
       <td class="pct ${muted?'muted':''}">${pct}%</td></tr>`;
   });
   if(!rows.length) return `<tr><td colspan="${cols}" class="muted">No angle data</td></tr>`;
@@ -12563,11 +12695,16 @@ document.addEventListener('click', e=>{
 
 /* The report's joint table, merged with the opposite side when one exists.
    Its own function so a change of angle convention can redraw it alone. */
+/* The readings the knee and hip rows are judged on, and whose leg they are. */
+function phaseReadings(r){
+  const s=(r&&r.sport_specific_metrics)||{};
+  return {side:r&&r.camera_side, bands:r&&r.reference_bands, knee_at_bdc:s.knee_at_bdc, hip_at_tdc:s.hip_at_tdc};
+}
 function renderAngleTable(r, sport){
   document.querySelectorAll('#anglesBlock [data-conv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.conv===angleConv())));
   const liveStats=r.angle_statistics||{};
   const sessionOther=sessionOtherSide(r);
-  const paired=sessionOther?null:findPairedEntry(sport, r.cycling_position||null, r.camera_side||null);
+  const paired=sessionOther?null:findPairedEntry(sport, r.cycling_position||null, r.camera_side||null, state.renderId||undefined);
   const merged=mergeAngleStats(liveStats, r.camera_side||null,
     sessionOther?sessionOther.angle_statistics:(paired?paired.angleStats:null),
     sessionOther?sessionOther.camera_side:(paired?paired.cameraSide:null));
@@ -12579,7 +12716,7 @@ function renderAngleTable(r, sport){
     srcMap=angleSourceLabels(liveStats, r.camera_side||null, paired);
   }
   const pro=state.pro||null;
-  $('#angleRows').innerHTML=angleTableRows(merged.stats, sport, r.cycling_position||null, srcMap, pro, legsUnread(r));
+  $('#angleRows').innerHTML=angleTableRows(merged.stats, sport, r.cycling_position||null, srcMap, pro, legsUnread(r), phaseReadings(r));
   $('#angleTable').classList.toggle('no-pro', !pro);
   const pn=$('#angleProNote');
   if(pn){
@@ -12853,7 +12990,9 @@ function renderFindings(v){
 function mountOverlay(job, r, s, opts){
   // <video> and the download link can't send an Authorization header, so the
   // job token travels in the query string for these two.
-  let ov=withJobToken(job.overlay_url, job.job_id);
+  // A saved clip's address already carries its own media token.
+  let ov=state.saved?(window.FLAPP_API_BASE||'')+job.overlay_url:withJobToken(job.overlay_url, job.job_id);
+  state.lastJob={...job, result:r};
   // A re-measurement rewrote the file under the same URL; make the player
   // fetch it rather than replay the cached one.
   if(opts && opts.recomputed) ov+=(ov.includes('?')?'&':'?')+'v='+Date.now();
@@ -12872,7 +13011,7 @@ function mountOverlay(job, r, s, opts){
   // -- while the clip is still in this browser -- the skeleton and bare
   // clip layers. Without a record (older job, or a run that failed to
   // build one) the <video> keeps its native controls.
-  fpMainPlayer().load(r.timeline, {rawFile: state.file, cameraMotion: (s.camera_motion||{}).verdict});
+  fpMainPlayer().load(r.timeline, {rawFile: clipFile(), rawUrl: clipUrl(), cameraMotion: (s.camera_motion||{}).verdict});
   $('#downloadOverlay').href=ov; state.ovFile=null; $('#dlOverlayTxt').textContent='Download .mp4';
   $('#downloadOverlay').classList.remove('hidden');
   $('#videoCol').classList.remove('hidden');
@@ -12917,6 +13056,10 @@ function render(job,opts){
   opts=opts||{};
   const r=job.result||{}; const s=r.sport_specific_metrics||{};
   const sport=r.sport_type||state.sport;
+  // A saved clip drawn by the same code (renderSaved); null on a fresh one.
+  const saved=state.saved=opts.saved||null, own=saved?saved.entry:(opts.reuseHistId?findEntry(opts.reuseHistId):null);
+  state.lastJob=job; state.renderId=opts.reuseHistId||null; if(!saved&&!opts.relevelled&&!opts.recomputed) state.freshSrc=null;
+  savedHead(saved&&saved.entry);
   // Bands this result was graded against, straight from the server. Cleared
   // per render so a bike result never grades a run with a rider's ranges.
   state.bands = r.reference_bands || null;
@@ -12987,7 +13130,7 @@ function render(job,opts){
   setScoreRing('#scoreRing', withheld ? null : r.technique_score);
   // must run before saveToHistory() at the end of render(), or it compares
   // this analysis against itself
-  renderScoreDelta('#scoreDelta', 'video', sport, r.technique_score);
+  renderScoreDelta('#scoreDelta', 'video', sport, r.technique_score, own);
   setGrade('#grade', r.letter_grade);
 
   // sport tag
@@ -13057,7 +13200,9 @@ function render(job,opts){
   // A long clip was cut to its clearest stretch and read at full rate (clip_window.py).
   const trimmed=(r.quality&&r.quality.clip_trimmed)||s.clip_trimmed;
   if(trimmed) what.push(`<span title="Measured at full frame rate, the stretch with the clearest view">${esc(trimmed)}</span>`);
+  if(saved){ const e=saved.entry; what.push(esc(fmtWhen(e.filmedAt||e.at))); }
   const rm=$('#resultMeta'); if(rm) rm.innerHTML=what.join(' · ');
+  if(saved) savedLabel(saved.entry);
   // The card keeps what qualifies the number: how much of it was measured.
   // A held grade is said beside the grade (renderGradeNext); not twice.
   // "Scored on 6 of 7" or "held at B" under "Not scored" would argue with it.
@@ -13087,7 +13232,7 @@ function render(job,opts){
   const pairVids=!!(r.bilateral && r.bilateral.overlays && Object.keys(r.bilateral.overlays).length);
   $('#resultTop').classList.toggle('pair', pairVids);
   $('#videoCol').querySelectorAll('.video-gone').forEach(n=>n.remove());
-  $('#overlayVideo').classList.remove('hidden');
+  $('#overlayVideo').classList.remove('hidden'); $('#videoCol').classList.remove('still');
   if(pairVids){
     const vEl=$('#overlayVideo');
     fpMainPlayer().unload();
@@ -13116,10 +13261,15 @@ function render(job,opts){
     waitForOverlay(job, r, s, opts);
   } else {
     fpMainPlayer().unload();
-    $('#videoCol').classList.add('hidden');
-    $('#resultTop').classList.add('no-video');
+    // A saved clip past its storage: the annotated frame is what is left.
+    const still=!!saved&&!!r.keyframe_base64;
+    $('#videoCol').classList.toggle('still', still);
+    $('#videoCol').classList.toggle('hidden', !still);
+    $('#resultTop').classList.toggle('no-video', !still);
     const ep=$('#ephemNote');
-    if(job.overlay_failed){
+    if(saved){
+      ep.textContent='The video of this clip is no longer stored, so its joints and axles cannot be marked. Every number is kept';
+    } else if(job.overlay_failed){
       ep.innerHTML='The annotated overlay video couldn’t be rendered for this clip. Your score, angles and coaching above are unaffected. See your technique on the annotated keyframe saved in <b>History</b>.';
     } else {
       // Signed in, the report is in History the moment it is drawn; only a
@@ -13255,7 +13405,9 @@ function render(job,opts){
   // A re-measurement REPLACES this session's history entry: same clip,
   // measured again. The server copies the corrected result onto it.
   // Stored before the card is drawn: the entry id is what the $4 buys.
-  state.videoHistId=saveToHistory('video', r, opts.reuseHistId||null);
+  // A saved report opened to be read writes nothing.
+  state.videoHistId=saved&&!opts.recomputed&&!opts.relevelled ? saved.entry.id : saveToHistory('video', r, opts.reuseHistId||null);
+  if(saved){ saved.entry=findEntry(state.videoHistId)||saved.entry; state.histOpen=saved.entry; }
   // A preview keeps the findings and the coaching -- the two sections that
   // explain the score in words -- and blurs the measurement table and the
   // drills, which the $4 opens and the plan keeps opening.
@@ -13273,26 +13425,66 @@ function render(job,opts){
   renderNotesOffer('notesOffer', state.videoHistId);
   // The joint editor: bike, paid (the server refuses everything else), the
   // clip still in this browser to draw on, and not a merged two-clip session.
-  const canAdjust=!!(sport==='bike'&&!r.locked&&state.file&&state.jobId&&auth&&auth.tier!=='starter'
+  const canAdjust=!!(sport==='bike'&&!r.locked&&hasClip()&&reportJobId()&&auth&&auth.tier!=='starter'
     &&!(r.bilateral&&r.bilateral.combined)&&!r.run_session&&job.rounds_left!=null);
   $('#vAdjust').classList.toggle('hidden',!canAdjust);
   if(!canAdjust) vedClose();
+  renderBoardDoor('#boardBtnHost', findEntry(state.videoHistId));
   whActions('#scoreWithheld', canAdjust, '#vAdjust');
+  if(!saved&&!state.file&&!state.freshSrc) fetchClipSrc(job, r, opts);
   renderCorrectionBadge(r,'vCorrBadge');
   // The header the printed copy carries. It was only being built on the gated
   // path, so the tier that has the Save-as-PDF button printed a page with no
   // name, date or score on it.
-  renderPrintable(r);
+  renderPrintable(r, saved?saved.entry:undefined);
   renderChat('chatBlock', state.videoHistId ? {id:state.videoHistId, kind:'video',
     sport:r.sport_type||state.sport, access:r.locked?'gated':'full'} : null);
   foldReport(r, sport, state.verdict);
-  openFilmCard();
   // Last, deliberately: the rail lists the sections that are actually on this
   // report, and which those are is only settled once every block above has
   // decided whether to show itself.
   renderReportRail(r, sport);
-  setState('results',{focus:'#resultsTitle'});
+  if(saved) setState('savedresult',{focus:'#resultsTitle',route:{id:state.videoHistId,...(opts.full?{full:true}:{})}});
+  else setState('results',{focus:'#resultsTitle'});
+  // Marked axles, or a report bought later: the notes are written now, and the
+  // numbers do not wait for them.
+  if(!(rec&&rec.report)&&!r.locked&&!(sport==='bike'&&r.score_withheld)&&(saved||opts.relevelled)) fillCoach(state.videoHistId, r, sport);
 }
+/* The coach's notes of a report that has none yet (api/me._ensure_coaching). */
+async function fillCoach(id, r, sport){
+  const cb=$('#coachBlock'), host=$('#coach'), live=()=>state.videoHistId===id&&state.lastResult===r;
+  host.innerHTML='<p class="coach-wait" role="status">Writing the notes to these numbers…</p>';
+  cb.classList.remove('hidden'); renderReportRail(r, sport);
+  let rec=null;
+  try{ const q=await fetch(meUrl(id,'result'),{headers:authHeaders()}); const j=q.ok?await q.json():null; rec=j&&j.result&&j.result.ai_recommendations; }catch(e){ /* said below */ }
+  if(!live()) return;
+  if(rec&&rec.report){
+    r.ai_recommendations=rec; host.innerHTML=mdToHtml(rec.report)+coachDisclaimer(rec);
+    const e=findEntry(id); if(e&&!e.linkedAthleteId&&e.report!==rec.report){ e.report=rec.report; persistEntryPatch(e); }
+  } else host.innerHTML='<p class="coach-wait">The notes could not be written just now. The numbers above are complete; open this report again in a minute</p>';
+}
+/* The page after a reload: the file is gone from this browser, the server's
+   copy is not. Once its address is here, the marking tools are drawn again. */
+async function fetchClipSrc(job, r, opts){
+  const id=state.videoHistId, e=findEntry(id); if(!e||!auth||r.locked) return;
+  try{
+    const q=await fetch(meUrl(e,'overlays'),{headers:authHeaders()}); const j=q.ok?await q.json():null;
+    if(!j||!j.source||state.lastResult!==r||state.saved||state.file) return;
+    state.freshSrc=j.source;
+    const sport=r.sport_type||state.sport;
+    if(sport==='bike'){ renderHob(r,'video'); renderLevelHint(r);
+      if(auth.tier!=='starter'&&!(r.bilateral&&r.bilateral.combined)&&job.rounds_left!=null) $('#vAdjust').classList.remove('hidden'); }
+  }catch(err){ /* the report stands without them */ }
+}
+/* The head of the results screen: a fresh result, or a saved one by name. */
+function savedHead(e){
+  $('#savedBar').classList.toggle('hidden',!e);
+  $('#resultsTitle').textContent=e?`${e.sport==='run'?'Run':'Ride'} · ${shortDate(e.filmedAt||e.at)}`:'Your results';
+  const row=$('#hdLabelRow'), home=e?$('#svLabelHost'):$('#hdLabelHome');
+  if(row&&home&&row.parentNode!==home) home.appendChild(row);
+  if(e){ renderLabelRow(e); $('#svBackTxt').textContent=(hasCoachPlan()&&e.athleteId!=null&&athleteName(e.athleteId))?`Back to ${athleteName(e.athleteId)}`:'Back to history'; }
+}
+
 
 /* ============================================================
    The report under the first screen, on a phone: each section is one line --
@@ -13344,14 +13536,6 @@ function openSection(el){
     el.classList.add('is-open');
     const h=el.querySelector(':scope > .fold-head'); if(h) h.setAttribute('aria-expanded','true');
   }
-}
-/* How the clip was filmed opens as a card where it shares a row with Aero
-   (wide screen, plain aero case); alone, it stays one line, since five rows of
-   camera notes on their own would lengthen the report for nothing. */
-function openFilmCard(){
-  const d=$('#capRep .caprep'); if(!d) return;
-  const ab=$('#aeroBlock');
-  d.open=RESULT_WIDE.matches && !!ab && !ab.classList.contains('hidden') && !$('#aeroPanel .aero-hero');
 }
 function foldReport(r, sport, v){
   FOLD_IDS.forEach(id=>{
@@ -14307,6 +14491,7 @@ function toast(msg,opts){
    copy in JS is how the file starts telling a chatbot something the app no
    longer believes. This side only fetches, copies and saves. */
 function exportUrl(fmt){
+  if(state.saved) return meUrl(state.saved.entry,'export?format='+fmt);
   const id=state.jobId;
   return id ? withJobToken('/jobs/'+id+'/export?format='+fmt, id) : null;
 }
@@ -14859,7 +15044,7 @@ function reset(keepFile=false){
   clearInterval(state.polling);
   jobTokenClear(state.jobId);          // done with this job; don't hoard its token
   state.jobId=null; state.keepFileOnRetry=false; state.resubmitted=false;
-  state.lastResult=null; state.photoRes=null;
+  state.lastResult=null; state.photoRes=null; state.saved=null; state.lastJob=null; state.freshSrc=null;
   state.photoPose=null; state.photoCorrections=[]; state.photoHistId=null; state.photoBikeAuto=null; lmedClose();
   $('#pAdjust').classList.add('hidden'); $('#pCorrBadge').classList.add('hidden');
   clearInterval(state.recomputePoll); state.videoHistId=null; ved.busy=false; vedClose();
@@ -14898,7 +15083,6 @@ function authHeaders(h){ h=h||{}; const t=getToken(); return t?Object.assign({},
 function renderAuth(){
   if(window.flappStore) window.flappStore.authChanged(auth);   // the store app: who may buy what
   syncRunPhotoTile();
-  syncSwimTile();
   // The sidebar's plan line, and the phone top bar's compact box. Signed in,
   // the sidebar shows which plan and what is left (the bar fills with what
   // is used) and links to Account; the phone bar shows nothing but the quota
@@ -15516,12 +15700,16 @@ function meUrl(x, suffix){
 /* Score change vs the athlete's previous analysis of the SAME sport and kind
    (a photo score isn't comparable to a video score). History is newest-first
    and this runs before the current result is saved, so [0] is the prior one. */
-function renderScoreDelta(sel, kind, sport, score){
+function renderScoreDelta(sel, kind, sport, score, own){
   const host=$(sel);
   if(!host) return;
   host.className='score-delta hidden';
   if(score==null) return;
-  const prev=loadHist().find(e=>e.sport===sport && e.kind===kind && e.score!=null && String(e.athleteId||'')===String(state.athleteId||''));
+  // `own`: the entry this score is already saved as -- compared with the one
+  // before it, never with itself.
+  const who=String((own?own.athleteId:state.athleteId)||'');
+  const prev=loadHist().find(e=>e.sport===sport && e.kind===kind && e.score!=null && String(e.athleteId||'')===who
+    && (!own||(e.id!==own.id && (e.at||0)<(own.at||0))));
   if(!prev) return;
   const d=score-prev.score;
   const cls=d>0?'imp':d<0?'reg':'sta';
@@ -15757,7 +15945,7 @@ function angleSourceLabels(live, liveSide, pair){
   return Object.keys(map).length?map:null;
 }
 /* Find a saved analysis of the SAME sport+position whose stats can fill the
-   current clip's far side. Prefer the opposite camera side, most recent first.
+   current clip's far side: the opposite camera side, most recent first.
    `excludeId` avoids matching the entry we're currently saving. */
 function findPairedEntry(sport, position, side, excludeId){
   const list=loadHist();
@@ -15766,7 +15954,9 @@ function findPairedEntry(sport, position, side, excludeId){
   // opposite side first
   const opp=side==='left'?'right':side==='right'?'left':null;
   const oppMatch=opp?same.filter(e=>e.cameraSide===opp):[];
-  const pick=(oppMatch.length?oppMatch:same);
+  // A second clip of the same side fills nothing, and the note under the table
+  // called it the other side (2026-12-24).
+  const pick=opp?oppMatch:same;
   // most recent
   pick.sort((a,b)=>(b.at||0)-(a.at||0));
   return pick[0]||null;
@@ -15889,9 +16079,13 @@ function saveToHistory(kind,res,reuseId){
     // not a new one. The cloud upsert is keyed on the id already.
     // Re-measuring an entry keeps its filing, its label and any note on it.
     const prior=reuseId?findEntry(reuseId):null;
-    const e=entryFromResult(kind,res,{ ...(prior||{}), id:reuseId||('h'+Date.now()), at:Date.now(),
-      jobId:state.jobId||null, profileId:state.profileId||(prior&&prior.profileId)||null,
+    // A saved report measured again keeps its own date, job and setup too: what
+    // is chosen on the upload form now has nothing to do with it.
+    const sv=state.saved&&prior&&kind==='video';
+    const e=entryFromResult(kind,res,{ ...(prior||{}), id:reuseId||('h'+Date.now()), at:sv?prior.at:Date.now(),
+      jobId:sv?prior.jobId:(state.jobId||null), profileId:sv?prior.profileId:(state.profileId||(prior&&prior.profileId)||null),
       athleteId:prior?(prior.athleteId??null):(state.athleteId?Number(state.athleteId):null) });
+    if(prior&&prior.access){ e.access=prior.access; e.sellable=prior.sellable; }
     if(auth){
       state.cloudHist=[e,...(state.cloudHist||[]).filter(x=>x.id!==e.id)];
       fetch('/me/analyses',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(e)}).catch(()=>{});
@@ -16316,9 +16510,45 @@ function jumpToBlock(to){
   setTimeout(()=>{ const el=String(to).split(',').map(s=>$(s.trim())).find(x=>x&&!x.classList.contains('hidden')&&x.offsetParent!==null);
     if(el) el.scrollIntoView({block:'start'}); }, 0);
 }
-function openHistory(id, to=null){
+/* A saved clip opens as the report it was (Artur, 2026-12-24: "in History it
+   is completely different data"): the stored result, drawn by render(), with
+   the same tables, ranges and tools, the clip coming from the server. The
+   shorter saved page below stays for what that cannot hold: a photo, a locked
+   report, one from before results were stored, and a coach's athlete, whose
+   page is the coach's review desk (it links here: "Open the full report"). */
+function entryFull(e){ return !!e&&!!auth&&(e.access==='full'||(e.access==null&&!e.locked&&auth.tier!=='starter')); }
+function savedOpens(e){ return entryFull(e)&&e.kind==='video'&&!!e.jobId&&e.sellable!==false; }
+function isAthletesClip(e){ return !!e&&(!!e.linkedAthleteId||(hasCoachPlan()&&e.athleteId!=null)); }
+const SAVED_TO={'#hdPlanBlock':'#planBlock','#hdCoachBlock':'#coachBlock','#hdFindings':'#issuesBlock'};
+async function openSaved(e, to, full){
+  const tok=state.savedTok=(state.savedTok||0)+1, from=document.body.dataset.state;
+  const slow=setTimeout(()=>{ if(state.savedTok===tok) toast('Opening your report…'); },500);
+  const get=u=>fetch(meUrl(e,u),{headers:authHeaders(),signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined}).then(r=>r.ok?r.json():null).catch(()=>null);
+  const [jr,jo]=await Promise.all([get('result?coach=false'),get('overlays')]);
+  clearTimeout(slow);
+  // The reader has gone somewhere else meanwhile.
+  if(state.savedTok!==tok||document.body.dataset.state!==from) return;
+  if(!jr||!jr.result||jr.access!=='full'){ openSavedCard(e,to); return; }
+  renderSaved(e,{res:jr.result, src:(jo&&jo.source)||null, overlays:(jo&&jo.overlays)||{}},{full});
+  if(to) jumpToBlock(String(to).split(',').map(x=>SAVED_TO[x.trim()]||x).join(','));
+}
+function renderSaved(e, c, opts){
+  opts=opts||{};
+  const r=c.res, ov=c.overlays||{};
+  state.histOpen=e; state.navSquadClip=isAthletesClip(e);
+  if(r.bilateral) r.bilateral.overlays=(ov.left||ov.right)?{...(ov.left?{left:ov.left}:{}),...(ov.right?{right:ov.right}:{})}:{};
+  render({job_id:e.jobId, status:'completed', result:r, overlay_url:ov.single||null, rounds_left:c.rounds!=null?c.rounds:(c.src?1:null)},
+    {...opts, full:opts.full||c.full, reuseHistId:e.id, saved:{entry:e, src:c.src, overlays:ov, full:opts.full||c.full}});
+}
+function openHistory(id, to=null, opts){
   if(swimEntry(id)){ openSwimEntry(id); return; }
   const e=findEntry(id); if(!e) return;
+  const full=!!(opts&&opts.full);
+  if(savedOpens(e)&&(full||!isAthletesClip(e))){ openSaved(e,to,full); return; }
+  state.savedTok=(state.savedTok||0)+1;   // an open still on its way is off
+  openSavedCard(e,to);
+}
+function openSavedCard(e, to){
   renderHistoryDetail(e);
   setState('historydetail',{focus:'#hdTitle',route:{id:e.id}});
   jumpToBlock(to);
@@ -16371,7 +16601,9 @@ function placeHistoryActs(){
 }
 RESULT_WIDE.addEventListener('change', ()=>placeHistoryActs());
 function renderHistoryDetail(e){
-  state.histOpen=e;
+  state.histOpen=e; state.saved=null;
+  { const row=$('#hdLabelRow'), home=$('#hdLabelHome'); if(row&&row.parentNode!==home) home.appendChild(row);
+    $('#hdFullReport').classList.toggle('hidden', !savedOpens(e)||!isAthletesClip(e)); }
   renderHistoryKeyframe(e);
   $('#hdScore').innerHTML=(e.score==null?'—':e.score)+'<small>/100</small>';
   setScoreRing('#hdScoreRing', e.score);
@@ -16397,7 +16629,10 @@ function renderHistoryDetail(e){
   // What it is now lives under the title; the card keeps the label box.
   $('#hdMeta').innerHTML='';
   const film=filmNotesOf(e);
-  $('#hdFilmNotes').innerHTML=film.length?`<div class="banner warn"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span><b>How this clip was filmed.</b> ${film.map(n=>esc(n.text)).join(' ')}</span></div>`:'';
+  $('#hdFilmNotes').innerHTML=film.length?`<details class="caprep"><summary class="caprep-head"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>
+      <span class="caprep-t">How this clip was filmed</span><span class="caprep-n">${film.length} to improve next time</span>
+      <svg class="ic caprep-chev" aria-hidden="true"><use href="#i-chev-d"/></svg></summary>
+    <ul class="caprep-list">${film.map(n=>`<li><span class="caprep-dot ${n.level==='bad'?'bad':'warn'}" aria-hidden="true"></span><span>${esc(n.text)}</span></li>`).join('')}</ul></details>`:'';
   renderHistoryVideos(e);
   renderHistoryBilateral(e);
   const cb=$('#hdCoachBlock'); if(e.report){ $('#hdCoach').innerHTML=mdToHtml(e.report); cb.classList.remove('hidden'); } else cb.classList.add('hidden');
@@ -16434,6 +16669,12 @@ function renderHistoryPdf(e){
   printEntryId=ok?e.id:null;
   host.innerHTML=ok?printButtonHtml():'';
 }
+/* The label in the line under the title, without drawing the report again. */
+function savedLabel(e){
+  const rm=$('#resultMeta'); if(!rm) return; const b=rm.querySelector('.sv-lbl');
+  if(b) b.remove();
+  if(e.label) rm.insertAdjacentHTML('afterbegin',`<span class="sv-lbl"><b>${esc(e.label)}</b> · </span>`);
+}
 /* The session label on a saved report: own entries only (a linked athlete's
    entry is theirs to label). Saved through the usual upsert. */
 function renderLabelRow(e){
@@ -16445,7 +16686,7 @@ function renderLabelRow(e){
   $('#hdLabelSave').onclick=async()=>{
     const label=inp.value.trim().slice(0,40);
     const ok=await patchEntry(e.id,{label});
-    if(ok){ e.label=label; toast(label?'Labelled.':'Label removed.'); renderHistoryDetail(e); }
+    if(ok){ e.label=label; toast(label?'Labelled.':'Label removed.'); if(state.saved) savedLabel(e); else renderHistoryDetail(e); }
     else toast('Could not save the label.');
   };
 }
@@ -16614,6 +16855,9 @@ function renderHistoryKinogram(e){
    legacy 4-column table. */
 function renderHistoryAngles(e){
   const host=$('#hdAngleHost'), note=$('#hdAngleMergeNote'); if(!host) return;
+  // Aero positions: the Kona column, as on the fresh report. undefined = no column.
+  const aero=e.sport==='bike'&&LOW_SIDE_OK_POS.has(e.position), kona=aero&&state.konaField?state.konaField:undefined;
+  if(aero&&!state.konaField) konaField().then(f=>{ if(f&&state.histOpen===e) renderHistoryAngles(e); });
   if(e.angleStats && Object.keys(e.angleStats).length){
     const paired=findPairedEntry(e.sport, e.position||null, e.cameraSide||null, e.id);
     const merged=mergeAngleStats(e.angleStats, e.cameraSide||null,
@@ -16624,7 +16868,8 @@ function renderHistoryAngles(e){
     // the card -- statuses reading "OPTIMA" and "PHASE DEPEN".
     host.innerHTML=`<div class="tablewrap"><table class="data">
       <thead><tr><th scope="col">Angle</th><th scope="col" class="num">Low <small class="thq">p5</small></th><th scope="col" class="num">Mean</th><th scope="col" class="num">High <small class="thq">p95</small></th><th scope="col" class="num">Optimal <small class="thq">mean</small></th><th scope="col" class="col-status">Status <small class="thq">mean</small></th><th scope="col" class="num">Valid</th></tr></thead>
-      <tbody>${angleTableRows(merged.stats, e.sport, e.position||null, srcMap, undefined, e.legsUnread)}</tbody></table></div>`;
+      <tbody>${angleTableRows(merged.stats, e.sport, e.position||null, srcMap, kona, e.legsUnread, {side:e.cameraSide, knee_at_bdc:(e.trends||{}).knee,
+        bands:(e.trendOpt||{}).knee?{knee_at_bdc:{lo:e.trendOpt.knee[0],hi:e.trendOpt.knee[1]}}:null})}</tbody></table></div>`;
     if(note){
       if(paired){ note.innerHTML=`Both sides shown: <b>${esc(e.cameraSide||'this')} side</b> from this analysis, <b>${esc(paired.cameraSide||'other')} side</b> filled from your ${esc(fmtWhen(paired.at))} analysis`; note.classList.remove('hidden'); }
       else { const s=e.cameraSide==='left'?'right':e.cameraSide==='right'?'left':'other'; note.innerHTML=`Near side only. Analyze the <b>${esc(s)} side</b> to complete this table`; note.classList.remove('hidden'); }
@@ -16742,6 +16987,8 @@ $('#athleteSel').addEventListener('change',async e=>{
   if(typeof renderCrankField==='function') renderCrankField();
 });
 $('#profileNew').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#profileSave').click(); } });
+$('#svBack').addEventListener('click',()=>$('#hBack').click());
+$('#hdFullReport').addEventListener('click',()=>{ const e=state.histOpen; if(e) openHistory(e.id,null,{full:true}); });
 $('#hBack').addEventListener('click',()=>{
   const e=state.histOpen;
   if(hasCoachPlan()&&e&&e.athleteId!=null&&athleteName(e.athleteId)){ openAthlete(e.athleteId); return; }
@@ -20424,7 +20671,7 @@ function renderBilateral(b){
   const ovs=b.overlays||{};
   const vids=Object.keys(ovs).length ? `<div class="bil-vids">${
     ['left','right'].filter(sd=>ovs[sd]).map(sd=>{
-      const url=withJobToken(ovs[sd], state.jobId);
+      const url=state.saved?(window.FLAPP_API_BASE||'')+ovs[sd]:withJobToken(ovs[sd], state.jobId);
       return `<div class="bil-vid">
         <video src="${url}" controls playsinline aria-label="${sd} side annotated overlay"></video>
         <div class="bil-vid-h"><span>${sd} side</span>

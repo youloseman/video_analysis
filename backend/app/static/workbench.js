@@ -1705,7 +1705,9 @@
 
   /* ----------------------------------------------------------- lifecycle */
 
-  function close() {
+  /* `quiet`: the page is already on its way somewhere else (the browser's
+     Back), so only tidy up. Bound to a click too, hence the strict test. */
+  function close(quiet) {
     if (!B.open) return;
     pause();
     save();
@@ -1715,7 +1717,7 @@
     B.rvfc = 0; B.open = false;
     if (v) { v.removeAttribute('src'); v.load(); }
     if (o) { o.removeAttribute('src'); o.classList.add('hidden'); }
-    WB.back();
+    if (quiet !== true) WB.back();
   }
 
   /* ctx: {entry} - a saved history entry (needs jobId and a full-access

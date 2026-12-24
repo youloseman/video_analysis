@@ -321,6 +321,10 @@ async def _enforce_cap(db: AsyncSession, user: User) -> None:
         await _delete_chats(db, user.id, [c for _, c in stale])
 
 
+_KEPT_JOB_PARAMS = ("athlete_height_cm", "focus", "camera_side_override",
+                    "crank_length_mm", "foot_reference")
+
+
 def _attach_result(row: Analysis, job_id: str) -> None:
     """Copy the analyzer's full output onto the row, from the live job store.
 
@@ -351,6 +355,12 @@ def _attach_result(row: Analysis, job_id: str) -> None:
     # A coach's edits live on the row too, and a re-save must not wipe them.
     if prev.get("coach_edits") and not result.get("coach_edits"):
         result = {**result, "coach_edits": prev["coach_edits"]}
+    # What a re-measure needs and the files do not hold: the job itself is gone
+    # with the next deploy (main._workable_job).
+    params = job.get("params") or {}
+    kept = {k: params[k] for k in _KEPT_JOB_PARAMS if params.get(k) is not None}
+    if kept:
+        result = {**result, "job_params": kept}
     row.result = result
     # Whether this was the account's free preview is decided by the server at
     # upload time and recorded here, so re-opening the report a year later still
@@ -1022,6 +1032,7 @@ async def get_analysis_result(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
     athlete_id: int | None = None,
+    coach: bool = True,
 ) -> dict[str, Any]:
     """The stored analysis itself, trimmed to what the caller may now see.
 
@@ -1029,6 +1040,9 @@ async def get_analysis_result(
     rendering of a report and was frozen at whatever it was allowed to see that
     day. This serves the analyzer's output, gated at read time -- so subscribing
     opens every past report, and a one-off unlock opens exactly one.
+
+    ``coach=false`` does not wait for missing coaching notes to be written: a
+    saved report opens on its numbers and asks for the notes after.
     """
     owner, row = await _row_for_reader(db, user, client_id, athlete_id)
     if not row.result:
@@ -1039,14 +1053,17 @@ async def get_analysis_result(
             detail="This analysis was run before full reports were stored.",
         )
     access = access_for_stored(owner, row)
-    if access == ACCESS_FULL:
+    if access == ACCESS_FULL and coach:
         await _ensure_coaching(db, row)
     from app.services.video_analysis.biomechanics.action_plan_builder import current_road_trunk
 
-    return {
-        "access": access,
-        "result": gate_for_access(current_road_trunk(row.result), access),
-    }
+    result = gate_for_access(current_road_trunk(row.result), access)
+    # The field as it is measured today, not as it stood when the clip was
+    # analyzed: a report from before a joint was added to it had none.
+    if result.get("pro_field"):
+        result = {**result, "pro_field": pro_field(result.get("cycling_position"))
+                  or result["pro_field"]}
+    return {"access": access, "result": result}
 
 
 async def _ensure_coaching(db: AsyncSession, row: Analysis) -> None:
