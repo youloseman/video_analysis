@@ -102,7 +102,7 @@ def test_the_report_says_why():
     assert note.startswith("The score stops at 95: Knee at bottom is just outside its range, "
                            "and a 100 is every measure in range.")
     # ...and why that row still scores 100 in the column above (Artur, 2026-12-24)
-    assert "inside the instrument's own spread" in note
+    assert "inside the instrument's spread" in note
     spa = (Path(__file__).resolve().parents[1] / "app" / "static" / "index.html").read_text(encoding="utf-8")
     assert "cov.borderline" in spa and "a 100 is every measure in range" in spa
 

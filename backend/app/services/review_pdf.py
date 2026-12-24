@@ -60,7 +60,7 @@ HOW_MEASURED = {
     "pelvic_ratio": ("The average hip angle divided by the torso angle. Higher: the pelvis rolls "
                      "forward and the back stays long; lower: the hip closes and the back rounds."),
     "cadence_rpm": "Pedal revolutions per minute, timed from the bottom of each stroke in the clip.",
-    "helmet_above_back": "How far the top of the helmet (or the head, without one) rises above the top of the back, as a share of torso length.",
+    "helmet_above_back": "How far the top of your helmet rises above the top of your back, as a share of torso length. Without a helmet it is the head.",
 }
 
 _SUBTITLE = {
@@ -179,7 +179,7 @@ def metric_rows(result: dict[str, Any]) -> list[dict[str, Any]]:
                       "from the knee angle"
                       if isinstance(v, (int, float)) and v > TOE_DOWN else
                       "not graded: context for the saddle height. The toe is not pointing "
-                      f"down (that starts past {TOE_DOWN:.0f}°), so the knee at the bottom "
+                      f"down, which starts past {TOE_DOWN:.0f}°, so the knee at the bottom "
                       "reads as it is")
         if unread and field in LEG_FIELDS:
             band, noband = None, NOT_GRADED
@@ -259,7 +259,7 @@ body{margin:0;padding:0 15mm;font:9.6pt/1.55 'Manrope','Segoe UI',sans-serif;col
 .head{margin:22px 0 0;break-after:avoid}
 .lead{color:#5C6675;margin:0 0 12px}
 .seen p{border-left:3px solid #2F6DE0;padding:2px 0 2px 12px;margin:0 0 10px;break-inside:avoid}
-.working{background:#E6F4EC;border-radius:8px;padding:12px 16px;margin:16px 0 0;break-inside:avoid}
+.working{background:#E6F4EC;border-radius:8px;padding:9px 14px;margin:12px 0 0;break-inside:avoid}
 .working h3{color:#1F7A45}
 .working p:last-child{margin:0}
 ul{margin:0 0 8px;padding-left:18px}

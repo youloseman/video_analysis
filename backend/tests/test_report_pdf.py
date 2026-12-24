@@ -410,7 +410,7 @@ def test_every_ceiling_the_score_ran_into_is_named_on_the_cover():
     from app.services.report_pdf import _rows_of, _score_notes
     notes = " ".join(_score_notes(r, r["technique_score"], _rows_of(r, "bike")))
     assert "Trunk 0.1° out" in notes and "2.8" not in notes
-    assert "instrument&#x27;s own spread" in html
+    assert "instrument&#x27;s spread" in html
 
 
 def test_the_hip_is_in_the_table_when_it_is_closed_and_explained_when_it_is_not():
@@ -537,11 +537,34 @@ def test_the_faster_plan_is_one_numbered_change_per_group():
     by the change that closes them, numbered, with what each one moves."""
     r = aero_clip()
     html = render_report_html(r, {})
-    assert "<b>Tilt the extensions up 10-20 deg</b>" in html
-    assert "Elbow angle 92.1° → 85°; Forearm tilt 19.0° → 20°" in html
+    # the heading carries no standard amount to contradict the rider's own
+    # numbers, and the forearm's 0.9° gap is inside the instrument's spread
+    assert "<b>Tilt the extensions up</b>" in html and "10-20 deg</b>" not in html
+    assert "Elbow angle 92.1° → 85°" in html and "Forearm tilt" not in html.split("fstep")[1]
     assert "Trunk angle 25.1° → 20°" in html
     assert "One change at a time, then film it again" in html
     # ...and a rider with something to fix is not handed a second list to
     # weigh against the plan
     with_plan = example("bike-road")
     assert "If you want to go faster" not in render_report_html(with_plan, {})
+
+
+def test_a_parenthesis_never_has_to_survive_a_line_break():
+    """Artur, 2026-12-24: he read an unclosed bracket on the numbers page.
+
+    Every bracket in the document is balanced; what he saw is a parenthesis
+    opening at the end of one line of a narrow cell and closing on the next,
+    which reads as unclosed at a glance. The cells say it in clauses instead.
+    """
+    from app.services.review_pdf import HOW_MEASURED
+    from app.services.report_pdf import _rows_of
+
+    for field, text in HOW_MEASURED.items():
+        assert "(" not in text, f"{field}: a bracket in a narrow cell"
+    rows = _rows_of(aero_clip(), "bike")
+    for r in rows:
+        for key in ("how", "noband"):
+            assert "(" not in (r.get(key) or ""), f"{r['field']}.{key}"
+    html = render_report_html(aero_clip(), {})
+    # ...and the document as a whole still balances, brackets and all
+    assert html.count("(") == html.count(")")

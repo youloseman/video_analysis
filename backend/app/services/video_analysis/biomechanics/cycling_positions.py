@@ -774,7 +774,7 @@ _ARCHETYPE_INFO: dict[str, dict[str, str]] = {
     "bar_chaser": {
         "label": "Bar Chaser",
         "description": (
-            "Your position pattern is compact -- you tend to keep your "
+            "Your position pattern is compact: you tend to keep your "
             "shoulder angle tight and may shift forward on the saddle to "
             "reach the bars. This can work well but watch for closed hip "
             "angles at the top of the pedal stroke."
@@ -783,8 +783,8 @@ _ARCHETYPE_INFO: dict[str, dict[str, str]] = {
     "saddle_chaser": {
         "label": "Saddle Chaser",
         "description": (
-            "Your position is extended -- you stay anchored on the saddle "
-            "with open shoulder and arm angles. This 'superman' style can "
+            "Your position is extended: you stay anchored on the saddle "
+            "with open shoulder and arm angles. This superman style can "
             "be very aero but ensure you feel stable on the front end."
         ),
     },
@@ -793,7 +793,7 @@ _ARCHETYPE_INFO: dict[str, dict[str, str]] = {
         "description": (
             "Your position shows a good balance between reach and "
             "compactness. This is similar to what we see in athletes like "
-            "Magnus Ditlev and Sam Laidlow -- effective 'all-day' aero "
+            "Magnus Ditlev and Sam Laidlow, effective all-day aero "
             "positions."
         ),
     },

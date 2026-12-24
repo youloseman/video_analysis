@@ -196,8 +196,8 @@ def test_one_change_that_moves_two_readings_is_said_once():
          "target": 20.0, "side": "high", "off": 5.1, "unit": "°"},
         {"field": "elbow_angle_avg", "label": "Elbow angle", "value": 92.1,
          "target": 85.0, "side": "high", "off": 7.1, "unit": "°"},
-        {"field": "forearm_tilt_avg", "label": "Forearm tilt", "value": 19.0,
-         "target": 20.0, "side": "low", "off": 1.0, "unit": "°"},
+        {"field": "forearm_tilt_avg", "label": "Forearm tilt", "value": 14.0,
+         "target": 20.0, "side": "low", "off": 6.0, "unit": "°"},
     ]
     steps = faster_steps(gaps, "triathlon", {"hip_at_tdc": 50.8})
     assert [s["key"] for s in steps] == ["tilt_extensions_up", "lower_bars"]
@@ -229,3 +229,35 @@ def test_the_faster_plan_is_empty_without_gaps_and_off_the_aero_bars():
              "target": 20.0, "side": "low", "off": 1.0, "unit": "°"}]
     # tilting extensions is an aero-bar lever: a rider on the hoods has none
     assert faster_steps(gaps, "road_hoods", {}) == []
+
+
+def test_a_gap_the_instrument_cannot_see_is_not_a_change_to_make():
+    """Artur, 2026-12-24: step one read "Tilt the extensions up 10-20 deg" over
+    "Forearm tilt 19.1 -> 20". Nine tenths of a degree is inside the
+    instrument's own spread; no fitter can execute it and nothing could
+    verify it. And the step's own heading no longer carries a standard amount
+    that contradicts the rider's numbers."""
+    from app.services.video_analysis.biomechanics.fit_tradeoffs import faster_steps
+
+    small = [{"field": "forearm_tilt_avg", "label": "Forearm tilt", "value": 19.1,
+              "target": 20.0, "side": "low", "off": 0.9, "unit": "°"}]
+    assert faster_steps(small, "triathlon", {}) == []
+    real = [{"field": "elbow_angle_avg", "label": "Elbow angle", "value": 92.1,
+             "target": 85.0, "side": "high", "off": 7.1, "unit": "°"}]
+    step = faster_steps(real, "triathlon", {})[0]
+    assert step["action"] == "Tilt the extensions up"
+    assert "10-20" not in step["action"] and "deg" not in step["action"]
+
+
+def test_the_bigger_gain_is_offered_first():
+    """Two changes that each move one reading: the one with more to close."""
+    from app.services.video_analysis.biomechanics.fit_tradeoffs import faster_steps
+
+    gaps = [
+        {"field": "trunk_angle_avg", "label": "Trunk angle", "value": 25.1,
+         "target": 20.0, "side": "high", "off": 5.1, "unit": "°"},
+        {"field": "elbow_angle_avg", "label": "Elbow angle", "value": 92.1,
+         "target": 85.0, "side": "high", "off": 7.1, "unit": "°"},
+    ]
+    assert [s["key"] for s in faster_steps(gaps, "triathlon", {"hip_at_tdc": 50.8})] == [
+        "tilt_extensions_up", "lower_bars"]

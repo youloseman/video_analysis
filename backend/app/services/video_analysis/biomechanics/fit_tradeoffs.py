@@ -32,12 +32,21 @@ from app.services.video_analysis.biomechanics.cycling_positions import (
 # Direction convention: +1 = the adjustment increases the metric (opens the
 # angle / raises the ratio), -1 = decreases it.
 #
+# ``label`` is the coach's line and carries the fitter's standard step ("tilt
+# the extensions up 10-20 deg"). ``action`` is the rider's and carries none:
+# a standard step is not the step THIS rider needs, and printed beside their
+# own numbers the two contradict each other -- "tilt the extensions up 10-20
+# deg" over "Forearm tilt 19.1 -> 20" reads as a typo, because a 10-20 deg
+# tilt is worth some 10 deg of forearm, not one (Artur, 2026-12-24). The
+# amount a rider gets is the target beside each reading.
+#
 # ``aero_cost`` is the penalty a band cannot express: a trunk at 28 deg and a
 # trunk at 24 deg are both "optimal", and one of them is measurably faster.
 ADJUSTMENTS: dict[str, dict[str, Any]] = {
     "rotate_pelvis_forward": {
         "label": "rotate the pelvis forward -- saddle nose down 1-2 deg, "
                  "and/or saddle forward ~5mm",
+        "action": "Rotate the pelvis forward: saddle nose down, or saddle forward",
         "moves": {"hip": +1, "pelvic_ratio": +1},
         "aero_cost": None,
         "note": "the aero-preserving way to open a hip: it changes how the "
@@ -46,6 +55,7 @@ ADJUSTMENTS: dict[str, dict[str, Any]] = {
     },
     "consider_shorter_cranks": {
         "label": "shorter cranks (-2.5 to -5mm)",
+        "action": "Shorter cranks",
         "moves": {"hip": +1, "knee": +1},
         "aero_cost": None,
         "note": "opens the top of the pedal stroke without moving the front "
@@ -67,6 +77,7 @@ ADJUSTMENTS: dict[str, dict[str, Any]] = {
     },
     "raise_bars": {
         "label": "raise the aerobar stack 10-15mm",
+        "action": "Raise the aerobar stack",
         "moves": {"hip": +1, "shoulder": +1, "trunk": +1},
         "aero_cost": "raises the trunk, which is the largest single term in "
                      "frontal area -- a direct drag penalty even if the trunk "
@@ -74,6 +85,7 @@ ADJUSTMENTS: dict[str, dict[str, Any]] = {
     },
     "lower_bars": {
         "label": "lower the aerobar stack 10-15mm",
+        "action": "Lower the aerobar stack",
         "moves": {"hip": -1, "shoulder": -1, "trunk": -1},
         "aero_cost": None,
         "note": "an aero gain, but it closes the hip. Never the answer when "
@@ -81,11 +93,13 @@ ADJUSTMENTS: dict[str, dict[str, Any]] = {
     },
     "extend_reach": {
         "label": "lengthen the extensions / move the pads forward",
+        "action": "Lengthen the extensions, or move the pads forward",
         "moves": {"elbow": +1, "shoulder": +1, "trunk": -1},
         "aero_cost": None,
     },
     "shorten_reach": {
         "label": "shorten the extensions / move the pads back",
+        "action": "Shorten the extensions, or move the pads back",
         "moves": {"elbow": -1, "shoulder": -1, "trunk": +1},
         "aero_cost": "shortening reach sits the rider up slightly",
     },
@@ -96,6 +110,7 @@ ADJUSTMENTS: dict[str, dict[str, Any]] = {
         # written; the coupling was missing here, so one change read as two
         # separate pieces of advice (Artur, 2026-12-24).
         "label": "tilt the extensions up 10-20 deg",
+        "action": "Tilt the extensions up",
         "moves": {"forearm_tilt": +1, "head_alignment": +1, "elbow": -1},
         "aero_cost": None,
         "note": "creates a pocket for the head (Steinmetz 2024).",
@@ -281,10 +296,22 @@ def faster_steps(
     Each step: ``label``, the readings it moves (``moves``: label, now,
     target, unit) and the lever's own ``note`` / ``aero_cost``.
     """
+    from app.services.video_analysis.biomechanics.technique_scorer import (
+        SCORE_ANGLE_TOLERANCE,
+    )
+
     wanted: dict[str, tuple[int, dict[str, Any]]] = {}
     for gap in gaps or []:
         field = str(gap.get("field"))
         metric = _GOLDEN_METRIC.get(field)
+        # A degree closer than the instrument can tell is not a change to
+        # make: a forearm 0.9 deg under the golden floor asked for an
+        # adjustment no fitter can execute and nothing could verify (Artur,
+        # 2026-12-24). The score already grants the same tolerance.
+        off = gap.get("off")
+        if ((gap.get("unit") or "°") == "°" and isinstance(off, (int, float))
+                and abs(float(off)) < SCORE_ANGLE_TOLERANCE):
+            continue
         if metric and isinstance(gap.get("value"), (int, float)):
             # side "high": the reading has to come down to reach the target.
             need = -1 if gap.get("side") == "high" else +1
@@ -323,14 +350,18 @@ def faster_steps(
         steps.append({
             "key": name,
             "label": adj["label"] if aero else _OFF_AERO_LABELS.get(name, adj["label"]),
+            "action": adj.get("action") if aero else _OFF_AERO_LABELS.get(name, adj.get("action")),
             "moves": sorted(moves, key=lambda g: -abs(float(g.get("off") or 0))),
             "all_moves": dict(adj["moves"]),
             "note": adj.get("note"),
             "aero_cost": adj.get("aero_cost"),
         })
-    # The change that moves the most, and among equals the one that costs no
-    # drag: the same order rank_adjustments uses.
-    steps.sort(key=lambda s: (-len(s["moves"]), 1 if s["aero_cost"] else 0))
+    # The change that moves the most, among equals the one that costs no drag
+    # (the order rank_adjustments uses), and among those the one with the most
+    # to gain: a reading 7 deg from the golden end is worth more than one 5 deg
+    # from it, and the rider should spend their first session on it.
+    steps.sort(key=lambda s: (-len(s["moves"]), 1 if s["aero_cost"] else 0,
+                              -sum(abs(float(g.get("off") or 0)) for g in s["moves"])))
     # One reading is closed by one step: a second step repeating it reads as
     # two jobs for the same degree.
     seen: set[str] = set()

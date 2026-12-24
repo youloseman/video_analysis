@@ -178,8 +178,8 @@ def _score_notes(result: dict[str, Any], score: Any, rows: list[dict[str, Any]] 
         # table above it had rows (Artur, 2026-12-24).
         hip = by_field.get("hip_at_tdc") or {}
         if "hip_tdc" not in scored and hip.get("value") is not None and hip.get("band"):
-            notes.append("Hip at the top is measured against its range too. It counts in the score only "
-                         "when it is closed past that range, so it is not in the table above.")
+            notes.append("Hip at the top counts in the score only when it is closed past its "
+                         "range, so it is not in the table above.")
     if sport == "bike":
         foot = foot_reference_note((result.get("sport_specific_metrics") or {}).get("foot_reference"))
         if foot:
@@ -217,11 +217,14 @@ def golden_note(result: dict[str, Any], score: Any, near: bool = False) -> str |
     g = (result.get("score_coverage") or {}).get("golden") or {}
     if g.get("golden") or not g.get("held_from") or score != g.get("max"):
         return None
+    # Two, not three, and "golden" once: this note sits on the cover with
+    # three others, and the page was paying for the repetition (Artur,
+    # 2026-12-24).
     bits = []
-    for gap in (g.get("gaps") or [])[:3]:
+    for n, gap in enumerate((g.get("gaps") or [])[:2]):
         u = gap.get("unit") or "°"
-        bits.append(f"{gap['label']} {gap['value']:.1f}{u}, golden {'up to' if gap['side'] == 'high' else 'from'} "
-                    f"{gap['target']:.0f}{u}")
+        word = ("golden " if n == 0 else "") + ("up to" if gap["side"] == "high" else "from")
+        bits.append(f"{gap['label']} {gap['value']:.1f}{u}, {word} {gap['target']:.0f}{u}")
     where = f" {'; '.join(bits)}." if bits else ""
     clean = "" if near else "every row is in range, and "
     return (f"The score stops at {score}: {clean}a 100 asks for the golden position, "
@@ -281,8 +284,8 @@ def borderline_note(near: dict[str, Any], score: Any = None, parts: dict[str, fl
     if clean:
         who = clean[0] if len(clean) == 1 else ", ".join(clean[:-1]) + " and " + clean[-1]
         one = len(clean) == 1
-        note += (f" {who}: inside the instrument's own spread, so {'it' if one else 'they'} "
-                 f"still score{'s' if one else ''} 100 in the table above.")
+        note += (f" {who}, inside the instrument's spread, so {'it' if one else 'they'} "
+                 f"still score{'s' if one else ''} 100 above.")
     return note
 
 
@@ -400,8 +403,9 @@ def aero_html(result: dict[str, Any], steps: list[dict[str, Any]] | None = None)
         # first sentence, which is the trade. The rule after it ("never when
         # the hip is already closed") is one faster_steps has already applied.
         note = (step.get("note") or step.get("aero_cost") or "").split(". ")[0].rstrip(".")
+        head_txt = step.get("action") or step["label"][0].upper() + step["label"][1:]
         body += (f"<div class='fstep'><span class='fstep-n'>{i}</span><div>"
-                 f"<b>{_e(step['label'][0].upper() + step['label'][1:])}</b>"
+                 f"<b>{_e(head_txt)}</b>"
                  f"<span class='fstep-m'>{_e(moved)}</span>"
                  + (f"<span class='fstep-w'>{_e(note)}</span>" if note else "")
                  + "</div></div>")
@@ -1201,24 +1205,26 @@ _EXTRA_CSS = """
 .tile-how{font-size:7.8pt;line-height:1.35;color:#6B7584;margin-top:6px;display:flex;gap:8px;align-items:center}
 .gr-text{font-size:8.6pt;color:#5C6675;margin-top:8px}
 /* The app's range table (metrics_table). */
+/* Tight on purpose: eleven rows of a bike table against one A4 page.
+   Two rows alone overleaf (Artur, 2026-12-24) is a page nobody reads. */
 .mt{width:100%;border-collapse:collapse;border:1px solid #DCE2EA;border-radius:8px;margin:4px 0 12px;font-size:9pt}
 .mt th{font:500 7pt 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#6E7787;text-align:left;
   padding:8px 10px;background:#F6F7F9;border-bottom:1px solid #DCE2EA}
 .mt th.mt-yh{text-align:right}
-.mt-g td{background:#EFF1F4;font-size:8pt;color:#5C6675;padding:5px 10px;border-top:1px solid #DCE2EA}
+.mt-g td{background:#EFF1F4;font-size:8pt;color:#5C6675;padding:4px 10px;border-top:1px solid #DCE2EA}
 .mt-g b{color:#14294B}
-.mt-r td{padding:8px 10px;border-top:1px solid #E6EAF0;vertical-align:middle}
+.mt-r td{padding:5px 10px;border-top:1px solid #E6EAF0;vertical-align:middle}
 .mt-r{break-inside:avoid;page-break-inside:avoid}
 .mt-m{width:38%}
 .mt-mh{display:flex;gap:8px;align-items:center}
-.mt-fig{flex:none;width:52px;height:52px}
+.mt-fig{flex:none;width:46px;height:46px}
 .numbers-start{break-before:page}
 .pm-sprite{position:absolute;width:0;height:0;overflow:hidden}
 .pm{--c-head:#14294B;--c-bg:#fff;--c-coral:#F1553F;--pm-dot:#F1553F}
 .pm-good{--pm-dot:#1F7A45}.pm-warn{--pm-dot:#9A5E0B}.pm-bad{--pm-dot:#B8371F}.pm-info{--pm-dot:#8A929E}
 .tile-how .pm{flex:none;width:29px;height:29px}
 .mt-mh b{color:#14294B;font-size:9.4pt}
-.mt-how{font-size:7.4pt;line-height:1.35;color:#6B7584;margin-top:2px}
+.mt-how{font-size:7.4pt;line-height:1.3;color:#6B7584;margin-top:1px}
 /* The faster-scenario steps: one numbered change per group of readings. */
 .fstep{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;align-items:start;margin:10px 0 0;break-inside:avoid}
 .fstep-n{font:600 10pt 'IBM Plex Mono',monospace;color:#2F6DE0;line-height:1.3}
