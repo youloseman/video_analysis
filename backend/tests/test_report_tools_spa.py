@@ -30,8 +30,19 @@ def test_both_editors_can_fill_the_screen_and_zoom():
 
 def test_every_report_has_the_door_to_the_board():
     assert 'id="boardBtnHost"' in SPA and "Open the board" in fn("renderBoardDoor")
-    assert "if(!wbCanOpen(e)){ host.innerHTML=''; return; }" in fn("renderBoardDoor")
+    assert "host.innerHTML=''; if(blk) blk.classList.add('hidden')" in fn("renderBoardDoor")
     assert "!!auth.workbench" in fn("wbCanOpen")
+
+
+def test_the_door_is_a_block_of_its_own_not_a_button_in_a_caption():
+    """Under the player it read as one more small button beside Download."""
+    assert '<div class="block hidden" id="boardBlock">' in SPA
+    assert SPA.index('id="boardBlock"') < SPA.index('id="aeroBlock"')
+    # Loud in the block, small beside Back on a saved report.
+    assert "blk?'btn-primary':'btn-ghost btn-sm'" in fn("renderBoardDoor")
+    # And a stop on the report's table of contents.
+    assert "['boardBlock','Board']" in SPA
+    assert "#boardBlock .board-door" in CSS
 
 
 def test_back_from_the_board_is_the_report_it_was_opened_on():

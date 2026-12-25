@@ -502,6 +502,94 @@ def test_a_page_older_than_the_board_is_told_to_reload():
 
 
 # ---------------------------------------------------------------------------
+# The rail: a glyph, and a sentence on hover
+#
+# Artur, 2026-12-24: "only the names, it is not clear what these tools do."
+# A rail of seven words is a quiz. Photoshop's answer, and now this one: a
+# glyph that draws what the tool leaves on the picture, and a card on hover
+# that says how it behaves.
+# ---------------------------------------------------------------------------
+
+def _rail(spa: str) -> str:
+    return spa[spa.index('<div class="wb-tools"'):spa.index('<div class="wb-main">')]
+
+
+def test_every_tool_in_the_rail_carries_a_glyph_that_exists():
+    import re
+
+    spa = read_spa()
+    rail = _rail(spa)
+    uses = re.findall(r'<use href="#(i-wb-[a-z]+)"/>', rail)
+    # Seven tools, Joints, Undo and Redo: every button, none sharing a glyph.
+    assert len(uses) == 10 and len(set(uses)) == 10
+    for sym in uses:
+        assert f'<symbol id="{sym}"' in spa, sym
+    assert ".wb-tool .ic" in read_app_css()
+
+
+def test_every_tool_says_what_it_does_on_hover():
+    import re
+
+    spa, js = read_spa(), read_board()
+    rail = _rail(spa)
+    buttons = re.findall(r"<button class=\"wb-tool.*?</button>", rail, re.S)
+    assert len(buttons) == 10
+    for b in buttons:
+        assert "data-tip-title=" in b and "data-tip=" in b, b[:80]
+        # A sentence, not a second label. Undo and Redo are not tools and
+        # need a line, not a paragraph.
+        tip = re.search(r'data-tip="([^"]+)"', b).group(1)
+        assert len(tip) > (40 if "data-tool=" in b else 20), tip
+    # The native title tooltip is gone: two tooltips on one button is worse
+    # than none, and the browser's cannot be read by anyone in a hurry.
+    assert " title=" not in rail
+    # Hover, keyboard focus, and -- where there is no hover at all -- the
+    # moment the tool is picked.
+    assert "mouseenter" in js and "'focus'" in js
+    assert "function showTip(" in js and "function hideTip(" in js
+    assert "(hover: none)" in js
+    assert "if (COARSE)" in _board_fn(js, "setTool")
+    assert ".wb-tip{" in read_app_css()
+
+
+# ---------------------------------------------------------------------------
+# The grid
+# ---------------------------------------------------------------------------
+
+def test_the_board_opens_with_the_grid_on_and_remembers_being_turned_off():
+    """A board about level, plumb and square starts with something square.
+
+    The choice is kept per fitter, not per clip: it is a way of working, not
+    part of what was drawn on this ride.
+    """
+    spa, js = read_spa(), read_board()
+    assert '<input type="checkbox" id="wbGrid" checked>' in spa
+    assert "grid: true, wantGrid: true," in js
+    assert "localStorage.getItem(GRID_KEY) !== '0'" in js
+    assert "B.grid = B.wantGrid = gridPref();" in js
+    # And a key, as Figma has one.
+    assert "e.key === 'g'" in js
+
+
+def test_the_grid_is_drawn_on_the_clip_and_nowhere_else():
+    """It zooms with the picture, and it is put away on the Annotated render.
+
+    Drawn in the clip's frame over Flapp's own render -- which may follow the
+    athlete with a moving window -- a ruled sheet would describe nothing.
+    """
+    js = read_board()
+    paint = _board_fn(js, "paint")
+    # After the Annotated layer has already returned, and under everything.
+    assert paint.index("B.layer === 'overlay'") < paint.index("if (B.grid) paintGrid(ctx);")
+    assert paint.index("if (B.grid) paintGrid(ctx);") < paint.index("paintSkeleton(ctx)")
+    grid = _board_fn(js, "paintGrid")
+    assert "view.k" in grid and "ctx.clip()" in grid
+    layer = _board_fn(js, "setLayer")
+    assert "gr.disabled = useOverlay;" in layer
+    assert "B.grid = B.wantGrid;" in layer
+
+
+# ---------------------------------------------------------------------------
 # Serving the script
 # ---------------------------------------------------------------------------
 

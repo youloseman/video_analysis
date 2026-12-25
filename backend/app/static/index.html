@@ -173,6 +173,31 @@
     <rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M9 5v14M15 5v14"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M10 6h11M10 12h11M10 18h11"/><path d="M3 6.4l1.4 1.4L7 5.2"/><path d="M3 12.4l1.4 1.4L7 11.2"/><path d="M3 18.4l1.4 1.4L7 17.2"/></symbol>
+  <!-- The board's tools (docs/WORKBENCH_PLAN_RU.md). A word in a narrow rail
+       says nothing to a fitter who has not used the board before: "Plumb" and
+       "Level" least of all. Each glyph draws what the tool leaves on the
+       picture, in the same 24px stroke as the rest of this sheet. -->
+  <symbol id="i-wb-select" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 3l14 8.5-6.2 1.3L10 19z"/></symbol>
+  <symbol id="i-wb-point" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/><circle cx="12" cy="12" r="2.6"/></symbol>
+  <symbol id="i-wb-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.8 19.2L19.2 4.8"/><path d="M2.6 16.6l4.8 4.8M16.6 2.6l4.8 4.8"/></symbol>
+  <symbol id="i-wb-angle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 19h15M4 19L16.5 6"/><path d="M11.5 19a7.5 7.5 0 0 0-2.3-5.4"/></symbol>
+  <symbol id="i-wb-plumb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2.5v13"/><path d="M12 15.5l-2.7 3.5h5.4z"/></symbol>
+  <symbol id="i-wb-level" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2.5 12h18"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="i-wb-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 12h18"/><path d="M6.5 8.5L3 12l3.5 3.5M17.5 8.5L21 12l-3.5 3.5"/></symbol>
+  <symbol id="i-wb-joints" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7.2 8.3l3.3 3.3M13.5 11.6l3.3-3.3"/>
+    <circle cx="5.5" cy="6.6" r="2.3"/><circle cx="12" cy="13" r="2.3"/><circle cx="18.5" cy="6.6" r="2.3"/></symbol>
+  <symbol id="i-wb-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.5 9h10a5.5 5.5 0 0 1 0 11H8.5"/><path d="M8 4.5L3.5 9 8 13.5"/></symbol>
+  <symbol id="i-wb-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20.5 9h-10a5.5 5.5 0 0 0 0 11h5"/><path d="M16 4.5L20.5 9 16 13.5"/></symbol>
   <!-- The brand mark (docs/design-assets/logo/mark-mono.svg): the F with two
        motion trails and the coral joint dot. Letters take currentColor so the
        one symbol serves the ink sidebar and the white landing nav; the dot is
@@ -1168,7 +1193,6 @@
                       title="Move a joint point the model placed wrong; the whole clip is measured again">
                 <svg class="ic" aria-hidden="true"><use href="#i-compare"/></svg> Adjust joints
               </button>
-              <span id="boardBtnHost"></span>
               <a class="btn btn-ghost btn-sm" id="downloadOverlay" download>
                 <svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> <span id="dlOverlayTxt">Download .mp4</span>
               </a>
@@ -1223,6 +1247,24 @@
           <div class="speedline-sm"></div>
         </div>
         <div id="issues"></div>
+      </div>
+    </div>
+
+    <!-- The board, on its own and said out loud. Under the player it was one
+         more small button in the caption row, between Adjust joints and
+         Download, and it read as one (Artur, 2026-12-24). It is not a reading
+         on this page: it is the only place the clip can be taken apart by
+         hand. Shown to nobody the board is not open for -- not locked, not an
+         upsell (models/user.workbench_access). -->
+    <div class="block hidden" id="boardBlock">
+      <div class="blockhead">
+        <div class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg> Tools</div>
+        <h3>The board</h3>
+        <div class="speedline-sm"></div>
+      </div>
+      <div class="board-door">
+        <p class="u-m-0">Take this clip apart frame by frame: your own angles and distances drawn on the picture, every reading beside the range it is judged against.</p>
+        <span id="boardBtnHost"></span>
       </div>
     </div>
 
@@ -2336,6 +2378,7 @@
           </select>
         </label>
         <label class="wb-check"><input type="checkbox" id="wbSkel" checked> Skeleton</label>
+        <label class="wb-check"><input type="checkbox" id="wbGrid" checked> Grid</label>
         <button class="btn btn-ghost btn-sm" id="wbFitBtn" type="button">Fit</button>
         <span class="wb-zoom" id="wbZoom">100%</span>
       </div>
@@ -2343,18 +2386,46 @@
     <p class="wb-status" id="wbStatus"></p>
     <div class="wb-body">
       <div class="wb-tools" id="wbTools" role="toolbar" aria-label="Board tools">
-        <button class="wb-tool is-on" id="wbToolSelect" data-tool="select" type="button" title="Select and move (V)">Select</button>
-        <button class="wb-tool" id="wbToolPoint" data-tool="point" type="button" title="Mark a point (P)">Point</button>
-        <button class="wb-tool" id="wbToolRuler" data-tool="ruler" type="button" title="Distance between two points (R). Hold Shift on the second point for the horizontal part only, Alt for the vertical">Ruler</button>
-        <button class="wb-tool" id="wbToolAngle" data-tool="angle" type="button" title="Angle at the middle of three points (A)">Angle</button>
-        <button class="wb-tool" id="wbToolPlumb" data-tool="plumb" type="button" title="Vertical guide line (L)">Plumb</button>
-        <button class="wb-tool" id="wbToolLevel" data-tool="level" type="button" title="Horizontal guide line (H)">Level</button>
-        <button class="wb-tool" id="wbToolScale" data-tool="scale" type="button" title="Set the scale: draw a line you know the real length of (C)">Scale</button>
+        <button class="wb-tool is-on" id="wbToolSelect" data-tool="select" type="button"
+                data-tip-title="Select &middot; V"
+                data-tip="Click a measurement to pick it up; drag an end point to move it; Delete removes it. Drag anywhere else to pan the picture, and hold Space to pan while another tool is up.">
+          <svg class="ic" aria-hidden="true"><use href="#i-wb-select"/></svg><span>Select</span></button>
+        <button class="wb-tool" id="wbToolPoint" data-tool="point" type="button"
+                data-tip-title="Point &middot; P"
+                data-tip="One click marks a spot. Dropped on a joint it rides with that joint for the whole clip; dropped anywhere else it stays where it was put.">
+          <svg class="ic" aria-hidden="true"><use href="#i-wb-point"/></svg><span>Point</span></button>
+        <button class="wb-tool" id="wbToolRuler" data-tool="ruler" type="button"
+                data-tip-title="Ruler &middot; R"
+                data-tip="Two clicks: the distance between them, in millimetres once a Scale is set. Hold Shift on the second point to measure the horizontal part only, Alt for the vertical.">
+          <svg class="ic" aria-hidden="true"><use href="#i-wb-ruler"/></svg><span>Ruler</span></button>
+        <button class="wb-tool" id="wbToolAngle" data-tool="angle" type="button"
+                data-tip-title="Angle &middot; A"
+                data-tip="Three clicks: the angle is read at the middle one. Put all three on joints and it is read again on every frame, so the curve below follows it through the stroke.">
+          <svg class="ic" aria-hidden="true"><use href="#i-wb-angle"/></svg><span>Angle</span></button>
+        <button class="wb-tool" id="wbToolPlumb" data-tool="plumb" type="button"
+                data-tip-title="Plumb &middot; L"
+                data-tip="One click drops a vertical line through that point: what is directly above what. The knee over the pedal spindle is this line.">
+          <svg class="ic" aria-hidden="true"><use href="#i-wb-plumb"/></svg><span>Plumb</span></button>
+        <button class="wb-tool" id="wbToolLevel" data-tool="level" type="button"
+                data-tip-title="Level &middot; H"
+                data-tip="One click lays a horizontal line through that point: what sits at the same height. Saddle against bar, hip against shoulder.">
+          <svg class="ic" aria-hidden="true"><use href="#i-wb-level"/></svg><span>Level</span></button>
+        <button class="wb-tool" id="wbToolScale" data-tool="scale" type="button"
+                data-tip-title="Scale &middot; C"
+                data-tip="Draw a line along something whose real length you know &mdash; the crank, a 100 mm mark on the floor &mdash; then type that length on the right. Every distance on the board is then in millimetres.">
+          <svg class="ic" aria-hidden="true"><use href="#i-wb-scale"/></svg><span>Scale</span></button>
         <div class="wb-tools-sep"></div>
-        <button class="wb-tool" id="wbToolJoints" data-tool="joints" type="button" title="Drag a joint the model got wrong (J). The move applies to every frame">Joints</button>
+        <button class="wb-tool" id="wbToolJoints" data-tool="joints" type="button"
+                data-tip-title="Joints &middot; J"
+                data-tip="Drag a joint the model placed wrong. The move is one offset applied to every frame; Re-measure clip then reads the whole analysis again from the corrected pose.">
+          <svg class="ic" aria-hidden="true"><use href="#i-wb-joints"/></svg><span>Joints</span></button>
         <div class="wb-tools-sep"></div>
-        <button class="wb-tool wb-tool-sm" id="wbUndo" type="button" title="Undo (Ctrl+Z)" disabled>Undo</button>
-        <button class="wb-tool wb-tool-sm" id="wbRedo" type="button" title="Redo (Ctrl+Shift+Z)" disabled>Redo</button>
+        <button class="wb-tool wb-tool-sm" id="wbUndo" type="button" disabled
+                data-tip-title="Undo &middot; Ctrl+Z" data-tip="Step back through what you have drawn on this clip.">
+          <svg class="ic" aria-hidden="true"><use href="#i-wb-undo"/></svg><span>Undo</span></button>
+        <button class="wb-tool wb-tool-sm" id="wbRedo" type="button" disabled
+                data-tip-title="Redo &middot; Ctrl+Shift+Z" data-tip="Put back what Undo took away.">
+          <svg class="ic" aria-hidden="true"><use href="#i-wb-redo"/></svg><span>Redo</span></button>
       </div>
       <div class="wb-main">
         <div class="wb-stage" id="wbStage">
@@ -2405,6 +2476,13 @@
         <div id="wbMetrics"></div>
         <p class="wb-hint">Wheel zooms, drag pans, ← → step a frame, 0 fits the clip. A point dropped on a joint rides with it; anywhere else it stays put. On a ruler’s second point, Shift measures the horizontal part only and Alt the vertical.</p>
       </aside>
+    </div>
+    <!-- Photoshop's hover card, and for the same reason: the rail has room for
+         one word and a tool takes a sentence. Placed and filled by the board
+         script on hover, on keyboard focus, and -- where there is no hover --
+         for a few seconds after a tool is picked. -->
+    <div class="wb-tip" id="wbTip" role="tooltip" hidden>
+      <b class="wb-tip-h"></b><span class="wb-tip-b"></span>
     </div>
   </section>
 
@@ -6748,10 +6826,15 @@ function renderWorkbenchEntry(e){ renderBoardDoor('#hdBoardBtnHost', e); }
    and beside Back on a coach's athlete's clip. */
 function renderBoardDoor(sel, e){
   const host=$(sel); if(!host) return;
-  if(!wbCanOpen(e)){ host.innerHTML=''; return; }
-  host.innerHTML='<button class="btn btn-ghost btn-sm" type="button">'
+  const blk=host.closest('.block');
+  if(!wbCanOpen(e)){ host.innerHTML=''; if(blk) blk.classList.add('hidden'); return; }
+  // In a block of its own the door is the whole point of the block, so it is
+  // the loud button; beside Back on a saved report it is one of a row of small
+  // ones and must not shout over Back.
+  host.innerHTML='<button class="btn '+(blk?'btn-primary':'btn-ghost btn-sm')+'" type="button">'
     +'<svg class="ic" aria-hidden="true"><use href="#i-target"/></svg> Open the board</button>';
   host.firstChild.onclick=()=>{ track('workbench_open_clicked',{sport:e.sport||null}); state.histOpen=e; openWorkbench(e); };
+  if(blk) blk.classList.remove('hidden');
 }
 
 /* ============================================================
@@ -13620,7 +13703,7 @@ function foldReport(r, sport, v){
    it locked, and a rail pointing at sections that are not there is worse than
    no rail. */
 const RAIL_SECTIONS=[
-  ['issuesBlock','Findings'], ['aeroBlock','Aero'], ['coachBlock','Coach'],
+  ['issuesBlock','Findings'], ['boardBlock','Board'], ['aeroBlock','Aero'], ['coachBlock','Coach'],
   ['planBlock','Plan'], ['fitBlock','Fit'], ['metricsBlock','Metrics'],
   ['kinogramBlock','Kinogram'], ['anglesBlock','Angles'], ['hobBlock','Crank'],
   ['chatBlock','Ask'], ['biomechBlock','Lab'], ['exportBlock','Export'],

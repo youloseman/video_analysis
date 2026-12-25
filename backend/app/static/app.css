@@ -1704,6 +1704,14 @@ h2.sec{font-family:var(--f-brand);font-weight:900;font-style:italic;color:var(--
 .block.block-coach{background:var(--c-bg);border-color:var(--c-line)}
 .block.block-coach .coach{background:transparent;padding:0}
 
+/* The door to the board: the sentence and the one filled button on a row,
+   stacked once the row is narrower than the sentence can read. */
+#boardBlock .board-door{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+#boardBlock .board-door p{color:var(--c-ink-soft);max-width:62ch;flex:1 1 320px}
+#boardBlock .board-door .btn{flex:0 0 auto}
+@media screen and (max-width:640px){
+  #boardBlock .board-door .btn{width:100%;justify-content:center}}
+
 /* ---------- Buttons ----------
    primary = the one filled control on a screen; secondary = outline; tertiary
    = text; destructive = outline in the bad line. md 40 px, 44 on touch. */
@@ -5240,13 +5248,27 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 .wb-body{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(260px,320px);gap:16px;align-items:start}
 .wb-tools{display:flex;flex-direction:column;gap:4px;padding:6px;background:var(--c-bg);
   border:1px solid var(--c-line);border-radius:var(--radius-panel)}
-.wb-tool{min-width:74px;padding:6px 8px;font:500 12px var(--f-body);color:var(--c-ink-soft);
+.wb-tool{display:flex;align-items:center;gap:8px;min-width:88px;padding:6px 8px;
+  font:500 12px var(--f-body);color:var(--c-ink-soft);
   background:transparent;border:1px solid transparent;border-radius:var(--radius-ctl);cursor:pointer;text-align:left}
+/* The glyph carries the tool, the word confirms it: the icon keeps its ink
+   when the label is faint, so the rail reads as a strip of tools and not as a
+   list of links. */
+.wb-tool .ic{width:18px;height:18px;flex:0 0 auto}
 .wb-tool:hover:not(:disabled){color:var(--c-head);border-color:var(--c-line-strong)}
 .wb-tool.is-on{color:var(--c-head);background:var(--c-panel);border-color:var(--c-line-strong);font-weight:600}
 .wb-tool:disabled{opacity:.45;cursor:default}
 .wb-tool-sm{font-size:12px;color:var(--c-ink-faint)}
 .wb-tools-sep{height:1px;margin:4px 2px;background:var(--c-line)}
+/* The hover card. Fixed, because it has to escape the rail it hangs off;
+   placed by the board script, which knows where the button is. */
+.wb-tip{position:fixed;z-index:60;max-width:270px;padding:10px 12px;
+  display:flex;flex-direction:column;gap:4px;pointer-events:none;
+  background:var(--c-panel);color:var(--c-ink);border:1px solid var(--c-line-strong);
+  border-radius:var(--radius-panel);box-shadow:var(--shadow-lg)}
+.wb-tip[hidden]{display:none}
+.wb-tip-h{font:600 14px var(--f-body);color:var(--c-head)}
+.wb-tip-b{font-size:12px;line-height:1.5;color:var(--c-ink-soft)}
 .wb-main{min-width:0}
 /* The stage is the canvas's coordinate frame: the video is transformed inside
    it and the canvas sits on top at stage size, so one transform moves both. */
@@ -5317,6 +5339,7 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
   .wb-body{grid-template-columns:minmax(0,1fr)}
   .wb-tools{flex-direction:row;flex-wrap:wrap}
   .wb-tool{min-width:0;text-align:center}
+  .wb-tip{max-width:min(270px,calc(100vw - 32px))}
   .wb-stage{height:52vh}
   .wb-frame{min-width:0}
 }

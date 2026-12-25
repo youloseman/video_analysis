@@ -69,6 +69,7 @@
     idx: [], fps: 30, side: 'right', cur: 0, curRec: 0,
     layer: 'clip',       // clip | overlay
     skeleton: true, wantSkeleton: true,
+    grid: true, wantGrid: true,
     playing: false, speed: 1, rvfc: 0,
     urls: {}, srcKind: '', dragging: null, spaceDown: false,
     metric: null, events: [],
@@ -101,6 +102,24 @@
 
   function el(id) { return $('#' + id); }
   function vid() { return el('wbVideo'); }
+
+  /* Figma's grid, on a board whose whole question is usually whether
+     something is level, plumb or square. It is kept per fitter rather than
+     per clip -- it is a way of working, not part of what was drawn on this
+     ride -- and it is on until it is turned off. */
+  var GRID_KEY = 'flapp_wb_grid';
+  function gridPref() {
+    try { return localStorage.getItem(GRID_KEY) !== '0'; } catch (e) { return true; }
+  }
+  function setGridPref(on) {
+    try { localStorage.setItem(GRID_KEY, on ? '1' : '0'); } catch (e) { /* private mode */ }
+  }
+  function setGrid(on) {
+    B.grid = B.wantGrid = !!on;
+    setGridPref(B.grid);
+    var g = el('wbGrid'); if (g) g.checked = B.grid;
+    paint();
+  }
 
   /* ---------------------------------------------------------------- data */
 
@@ -466,9 +485,39 @@
     // sit somewhere else on it and still look deliberate. The measurements
     // stay in the list on the right; the Clip layer is where they are drawn.
     if (B.layer === 'overlay') return;
+    if (B.grid) paintGrid(ctx);
     if (B.skeleton) paintSkeleton(ctx);
     paintObjects(ctx, c.width / dpr, c.height / dpr);
     if (B.tool === 'joints') jedDrawGrips(ctx);
+  }
+
+  /* Drawn on the picture and clipped to it, so the grid zooms and pans with
+     the clip the way Figma's does with the canvas: a cell covers the same part
+     of the rider at any zoom. The step halves or doubles to keep a cell
+     between 28 and 110 screen px, so it never becomes wallpaper at 6x or a
+     single line at 0.3x. Glow then ink, as everything else here: a hairline
+     that reads over a white wall and over a black skinsuit alike. */
+  function paintGrid(ctx) {
+    var v = vid();
+    if (!v || !v.videoWidth) return;
+    var w = v.videoWidth * view.k, h = v.videoHeight * view.k;
+    var step = w / 16;
+    while (step > 110) step /= 2;
+    while (step < 28) step *= 2;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(view.x, view.y, w, h); ctx.clip();
+    [[2.2, 'rgba(0,0,0,.18)'], [1, 'rgba(255,255,255,.26)']].forEach(function (pair) {
+      ctx.lineWidth = pair[0]; ctx.strokeStyle = pair[1];
+      ctx.beginPath();
+      for (var x = view.x; x <= view.x + w + 0.5; x += step) {
+        ctx.moveTo(x, view.y); ctx.lineTo(x, view.y + h);
+      }
+      for (var y = view.y; y <= view.y + h + 0.5; y += step) {
+        ctx.moveTo(view.x, y); ctx.lineTo(view.x + w, y);
+      }
+      ctx.stroke();
+    });
+    ctx.restore();
   }
 
   function paintSkeleton(ctx) {
@@ -1127,6 +1176,34 @@
 
   /* --------------------------------------------------------------- tools */
 
+  /* Photoshop's hover card. The rail has room for one word, and one word is
+     not the tool: "Plumb" and "Level" mean nothing until someone says what
+     they leave on the picture. Shown on hover and on keyboard focus; where
+     there is no hover at all, picking a tool shows its card for a moment
+     instead, which is the only way a touch screen can be told. */
+  var COARSE = !!(window.matchMedia && window.matchMedia('(hover: none)').matches);
+  var tipTimer = 0;
+
+  function showTip(b) {
+    var t = el('wbTip');
+    if (!t || !b || !b.dataset.tip) return;
+    t.querySelector('.wb-tip-h').textContent = b.dataset.tipTitle || (b.textContent || '').trim();
+    t.querySelector('.wb-tip-b').textContent = b.dataset.tip;
+    t.hidden = false;
+    // Measured once it is on the screen, so a card that would hang off the
+    // right edge goes to the left of the rail instead.
+    var r = b.getBoundingClientRect(), tr = t.getBoundingClientRect();
+    var left = r.right + 10, top = r.top;
+    if (left + tr.width > window.innerWidth - 8) left = Math.max(8, r.left - tr.width - 10);
+    if (top + tr.height > window.innerHeight - 8) top = Math.max(8, window.innerHeight - tr.height - 8);
+    t.style.left = left + 'px'; t.style.top = top + 'px';
+  }
+
+  function hideTip() {
+    clearTimeout(tipTimer); tipTimer = 0;
+    var t = el('wbTip'); if (t) t.hidden = true;
+  }
+
   function setTool(name) {
     B.tool = name;
     B.pend = null;
@@ -1141,6 +1218,10 @@
     if (stage) stage.classList.toggle('is-jointing', name === 'joints');
     jedStatus();
     if (name === 'joints') jedLoad();
+    if (COARSE) {
+      var b = rail && rail.querySelector('.wb-tool[data-tool="' + name + '"]');
+      if (b) { showTip(b); clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, 4500); }
+    }
     paint();
   }
 
@@ -1576,6 +1657,10 @@
     el('wbJResetSrv').addEventListener('click', jedResetServer);
     el('wbTools').querySelectorAll('.wb-tool').forEach(function (b) {
       if (b.dataset.tool) b.addEventListener('click', function () { setTool(b.dataset.tool); });
+      b.addEventListener('mouseenter', function () { if (!COARSE) showTip(b); });
+      b.addEventListener('focus', function () { showTip(b); });
+      b.addEventListener('mouseleave', hideTip);
+      b.addEventListener('blur', hideTip);
     });
     el('wbScaleMm').addEventListener('focus', function () { B.mmSnap = snapshot(); });
     el('wbScaleMm').addEventListener('input', function (e) {
@@ -1601,6 +1686,7 @@
     el('wbSkel').addEventListener('change', function (e) {
       B.skeleton = B.wantSkeleton = e.target.checked; paint();
     });
+    el('wbGrid').addEventListener('change', function (e) { setGrid(e.target.checked); });
     el('wbLayer').addEventListener('change', function (e) { setLayer(e.target.value); });
     el('wbClose').addEventListener('click', close);
 
@@ -1625,7 +1711,8 @@
       if (mod) return;
       var tool = TOOL_KEYS[(e.key || '').toLowerCase()];
       if (tool) { e.preventDefault(); setTool(tool); return; }
-      if (e.code === 'Space') { e.preventDefault(); B.spaceDown = true; togglePlay(); }
+      if (e.key === 'g' || e.key === 'G') { if (!el('wbGrid').disabled) setGrid(!B.grid); }
+      else if (e.code === 'Space') { e.preventDefault(); B.spaceDown = true; togglePlay(); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
       else if (e.key === '0') { fit(); }
@@ -1664,6 +1751,15 @@
       sk.disabled = useOverlay;
       if (useOverlay) { sk.checked = false; B.skeleton = false; }
       else { sk.checked = B.wantSkeleton; B.skeleton = B.wantSkeleton; }
+    }
+    // The grid is drawn on the clip's own frame, so on the Annotated render
+    // it would be a ruled sheet over a picture it does not describe (see
+    // paint()). Put away with the tools, and handed back on the way out.
+    var gr = el('wbGrid');
+    if (gr) {
+      gr.disabled = useOverlay;
+      if (useOverlay) { gr.checked = false; B.grid = false; }
+      else { gr.checked = B.wantGrid; B.grid = B.wantGrid; }
     }
     if (!useOverlay && o && !o.paused) o.pause();
     // The board's tools draw in the clip's coordinates, so they are put away
@@ -1715,6 +1811,7 @@
     var v = vid(), o = el('wbOverlayVideo');
     if (B.rvfc && v.cancelVideoFrameCallback) { try { v.cancelVideoFrameCallback(B.rvfc); } catch (e) {} }
     B.rvfc = 0; B.open = false;
+    hideTip();
     if (v) { v.removeAttribute('src'); v.load(); }
     if (o) { o.removeAttribute('src'); o.classList.add('hidden'); }
     if (quiet !== true) WB.back();
@@ -1732,6 +1829,9 @@
     B.jed = { loaded: false, draggable: [], existing: {}, pending: {},
               rounds: null, busy: false, drag: -1, from: null, poll: 0 };
     B.openRow = null; B.evHtml = {};
+    B.grid = B.wantGrid = gridPref();
+    var gchk = el('wbGrid'); if (gchk) { gchk.checked = B.grid; gchk.disabled = false; }
+    hideTip();
     WB.show();
     bind();
     setTool('select');
