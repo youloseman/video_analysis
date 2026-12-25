@@ -67,6 +67,7 @@ a{color:var(--c-blue-dk)}
 /* [hidden] has to beat .navlink{display:flex}, or the signed-in and admin
    entries show to every visitor. */
 .navlink[hidden]{display:none}
+.navlink .nav-new{margin-left:auto;font-size:12px;font-weight:600;color:var(--c-blue-dk)}
 .navlink-cta{order:5;margin-top:10px;font-weight:600}
 .navlink-cta svg{width:30px;height:30px;padding:7px;box-sizing:border-box;border-radius:50%;background:var(--c-action);color:var(--c-action-ink)}
 .navlink-cta:hover svg{color:var(--c-action-ink)}
@@ -672,6 +673,8 @@ _ICONS = {
 
 
 # The same paths as the SPA's #i-compare / #i-person / #i-bike / #i-mark.
+# The same path as the SPA's #i-aero (the Road aero test entry).
+_ICONS["aero"] = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h8"/></svg>'
 _ICONS["chat"] = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>'
 _ICONS["compare"] = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H4v16h4"/><path d="M16 4h4v16h-4"/><path d="M12 3v18"/></svg>'
 _ICONS["runner"] = (
@@ -729,6 +732,8 @@ def _sidebar(active: str) -> str:
         f'<a href="/app#ask" class="navlink" id="acadAsk" hidden>{_ICONS["chat"]}<span>Ask Flapp</span></a>'
         f'<a href="/app#compare" class="navlink" id="acadCompare" hidden>{_ICONS["compare"]}<span>Compare</span></a>'
         f'<a href="/app#profiles" class="navlink" id="acadProfiles" hidden>{_ICONS["bike"]}<span>Profiles</span></a>'
+        f'<a href="/app#roadtest" class="navlink" id="acadRoadTest" hidden>{_ICONS["aero"]}<span>Road aero test</span>'
+        '<span class="wn-badge nav-new">New</span></a>'
         f'<a href="/app#athletes" class="navlink" id="acadAthletes" hidden>{_ICONS["people"]}<span>Athletes</span></a>'
         f'<a href="/app#batch" class="navlink" id="acadBatch" hidden>{_ICONS["upload"]}<span>Upload several clips</span></a>'
         # Admin-only, hidden until _AUTH_JS confirms the tier -- same treatment as
@@ -874,6 +879,8 @@ _AUTH_JS = (
     "var e=document.getElementById(id);if(e)e.hidden=!a;});"
     # Ask Flapp: where the chat exists for this account (auth.report_chat, as in the app).
     "var ask=document.getElementById('acadAsk');if(ask)ask.hidden=!(a&&a.report_chat);"
+    # Road aero test: where it is open for this account (auth.road_test, as in the app).
+    "var rt=document.getElementById('acadRoadTest');if(rt)rt.hidden=!(a&&a.road_test);"
     "var adm=!!(a&&a.tier==='admin');"
     "['acadFeedback','acadReviews'].forEach(function(id){"
     "var e=document.getElementById(id);if(e)e.hidden=!adm;});"

@@ -303,6 +303,7 @@
     <a href="#" id="navAsk" class="navlink hidden"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Ask Flapp</span></a>
     <a href="#" id="navCompare" class="navlink hidden"><svg class="ic" aria-hidden="true"><use href="#i-compare"/></svg><span>Compare</span></a>
     <a href="#" id="navProfiles" class="navlink hidden"><svg class="ic" aria-hidden="true"><use href="#i-bike"/></svg><span>Profiles</span></a>
+    <a href="#" id="navRoadTest" class="navlink hidden"><svg class="ic" aria-hidden="true"><use href="#i-aero"/></svg><span>Road aero test</span><span class="wn-badge nav-new">New</span></a>
     <a href="#" id="navAthletes" class="navlink hidden"><svg class="ic" aria-hidden="true"><use href="#i-people"/></svg><span>Athletes</span></a>
     <a href="#" id="navBatch" class="navlink hidden"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg><span>Upload several clips</span></a>
     <!-- Admin-only: result feedback inbox and the Expert Review queue. -->
@@ -2199,6 +2200,22 @@
     <div class="prof-limit hidden" id="profLimit"></div>
   </section>
 
+  <!-- Road aero test (api/road_test.py): CdA of one setup, or B against A,
+       from the rider's own FIT. Opened from the nav (auth.road_test), the
+       CdA panel on a bike profile and the report's aero panel. -->
+  <section id="roadTest" class="hidden" aria-labelledby="rtTitle">
+    <div class="backhome-row"><button class="btn btn-ghost btn-sm backhome" type="button"><svg class="ic arr-l" aria-hidden="true"><use href="#i-arr-l"/></svg> Home</button></div>
+    <div class="rt-intro">
+      <span class="rt-new">New</span>
+      <h2 class="sec" id="rtTitle" tabindex="-1">Road aero test</h2>
+      <p class="rt-lede">Measure your CdA from your own ride file, or find out whether a change made you faster. A power meter and GPS are all it takes: no tunnel, no sensor to buy</p>
+    </div>
+    <div class="rt-cols">
+      <div class="rt-howto" id="rtHowto"></div>
+      <div class="rt-tool" id="rtHost"></div>
+    </div>
+  </section>
+
   <!-- ============ ATHLETES (the Coach plan's roster) ============ -->
   <section id="athletes" class="hidden" aria-labelledby="athTitle">
     <div class="backhome-row"><button class="btn btn-ghost btn-sm backhome" type="button"><svg class="ic arr-l" aria-hidden="true"><use href="#i-arr-l"/></svg> Home</button></div>
@@ -2675,7 +2692,7 @@ const TITLES={upload:'Flapp · Running and Cycling Form Analysis', progress:'Ana
   compare:'Before / After · Flapp', pricing:'Pricing · Flapp',
   whatsnew:'What’s new · Flapp', feedbackadmin:'Result feedback · Flapp',
   expertadmin:'Expert Review queue · Flapp', reviewreport:'Your Expert Review · Flapp',
-  account:'Account · Flapp', more:'More · Flapp', coachprofile:'Coach profile · Flapp', profiles:'Profiles · Flapp', ask:'Ask Flapp · Flapp', athletes:'Athletes · Flapp', athletedetail:'Athlete · Flapp', batch:'Batch · Flapp',
+  account:'Account · Flapp', more:'More · Flapp', coachprofile:'Coach profile · Flapp', profiles:'Profiles · Flapp', roadtest:'Road aero test · Flapp', ask:'Ask Flapp · Flapp', athletes:'Athletes · Flapp', athletedetail:'Athlete · Flapp', batch:'Batch · Flapp',
   swim:'Swim review · Flapp', swimdetail:'Your swim clip · Flapp',
   workbench:'Board · Flapp'};
 const SECTIONS={upload:'uploader', progress:'progress', results:'results', savedresult:'results', photoresults:'photoResults', error:'error',
@@ -2683,14 +2700,14 @@ const SECTIONS={upload:'uploader', progress:'progress', results:'results', saved
   history:'history', historydetail:'historyDetail', trends:'trends', compare:'compare', pricing:'pricing',
   whatsnew:'whatsnew', feedbackadmin:'feedbackAdmin',
   expertadmin:'expertAdmin', reviewreport:'reviewReport',
-  account:'account', more:'more', coachprofile:'coachProfile', profiles:'profiles', ask:'ask', athletes:'athletes', athletedetail:'athleteDetail', batch:'batch', swim:'swim', swimdetail:'swim',
+  account:'account', more:'more', coachprofile:'coachProfile', profiles:'profiles', roadtest:'roadTest', ask:'ask', athletes:'athletes', athletedetail:'athleteDetail', batch:'batch', swim:'swim', swimdetail:'swim',
   workbench:'workbench'};
 // Which sidebar link is "current" for a given app state. ('trends' is the
 // Progress/charts view; 'progress' is the transient "analyzing…" screen, which
 // belongs to the Analyze flow so it keeps Analyze highlighted.)
 // ('historydetail' is a saved analysis opened *from* History, so History stays lit.)
-const NAV_FOR_STATE = { dashboard:'#navHome', history:'#navHistory', historydetail:'#navHistory', savedresult:'#navHistory', workbench:'#navHistory', swimdetail:'#navHistory', trends:'#navProgress', compare:'#navCompare', pricing:'#navPricing', whatsnew:'#navNew', feedbackadmin:'#navFeedback', expertadmin:'#navExpert', account:'#navAccount', coachprofile:'#navAccount', profiles:'#navProfiles', ask:'#navAsk', athletes:'#navAthletes', athletedetail:'#navAthletes', batch:'#navBatch' };
-const BOTNAV_FOR_STATE = { dashboard:'#botHome', history:'#botHistory', historydetail:'#botHistory', savedresult:'#botHistory', workbench:'#botHistory', swimdetail:'#botHistory', trends:'#botProgress', compare:'#botProgress', account:'#botMore', more:'#botMore', coachprofile:'#botMore', profiles:'#botMore', ask:'#botMore', athletes:'#botMore', athletedetail:'#botMore', batch:'#botHome', pricing:'#botMore', whatsnew:'#botMore' };
+const NAV_FOR_STATE = { dashboard:'#navHome', history:'#navHistory', historydetail:'#navHistory', savedresult:'#navHistory', workbench:'#navHistory', swimdetail:'#navHistory', trends:'#navProgress', compare:'#navCompare', pricing:'#navPricing', whatsnew:'#navNew', feedbackadmin:'#navFeedback', expertadmin:'#navExpert', account:'#navAccount', coachprofile:'#navAccount', profiles:'#navProfiles', roadtest:'#navRoadTest', ask:'#navAsk', athletes:'#navAthletes', athletedetail:'#navAthletes', batch:'#navBatch' };
+const BOTNAV_FOR_STATE = { dashboard:'#botHome', history:'#botHistory', historydetail:'#botHistory', savedresult:'#botHistory', workbench:'#botHistory', swimdetail:'#botHistory', trends:'#botProgress', compare:'#botProgress', account:'#botMore', more:'#botMore', coachprofile:'#botMore', profiles:'#botMore', roadtest:'#botMore', ask:'#botMore', athletes:'#botMore', athletedetail:'#botMore', batch:'#botHome', pricing:'#botMore', whatsnew:'#botMore' };
 function syncActiveNav(name){
   // A coach on their own page: My technique is lit, not the Squad.
   const active = (name==='dashboard'&&hasCoachPlan()&&state.squadMe) ? '#navMine' : (NAV_FOR_STATE[name] || '#navAnalyze');        // default: Analyze
@@ -2760,6 +2777,7 @@ const ROUTED_STATES = {
   coachprofile:  () => openCoachProfile(),
   more:          () => openMore(),
   profiles:      () => openProfiles(),
+  roadtest:      () => openRoadTest(),
   ask:           (e) => openAsk(e&&e.id, true),
   // The sample needs no order; a delivered report is refetched by id.
   reviewreport:  (e) => e.sample ? openSampleReport() : openReviewReport(e.orderId),
@@ -5993,7 +6011,7 @@ function renderAeroPanel(s){
     <div class="aero-levers">${levers.map(leverRow).join('')}</div>
     ${(torsoSlider||headSlider)?`<div class="aero-levers-h">What if <span class="hint">(move a slider, the minutes above follow)</span></div>
       <div class="aero-wi">${torsoSlider}${headSlider}</div>`:''}
-    <div class="aero-foot"><a class="btn btn-ghost btn-sm" href="/academy/bike-aero-position">How to get lower →</a> <a class="btn btn-ghost btn-sm" href="/academy/triathlon-helmets-2026">Which helmet →</a> <a class="btn btn-ghost btn-sm" href="/academy/field-cda">Measure it on the road →</a></div>
+    <div class="aero-foot"><a class="btn btn-ghost btn-sm" href="/academy/bike-aero-position">How to get lower →</a> <a class="btn btn-ghost btn-sm" href="/academy/triathlon-helmets-2026">Which helmet →</a> ${auth&&auth.road_test?'<a class="btn btn-ghost btn-sm" href="#roadtest" data-rtfromaero="1">Measure it on the road →</a>':'<a class="btn btn-ghost btn-sm" href="/academy/field-cda">Measure it on the road →</a>'}</div>
     <p class="aero-disc">An estimate for constant power on a flat course, rider + bike ${m.physics.mass_kg} kg, CdA ${m.physics.cda}. Torso from measured frontal area (Fintelman 2015, van Druenen &amp; Blocken 2023).${head?' Head interpolated between head-up and tucked (4.6–6.4% drag) across the Kona 2026 pro range.':''} Lower only pays if you can still hold power, breathe, see the road and handle the bike: stability on descents and in crosswinds is not measured here.</p>${aeroMeasuredHtml()}`;
   aeroUpdate();
   blk.classList.remove('hidden');
@@ -9864,89 +9882,119 @@ function cdaPanel(p){
     </div>
     <div class="pc-listcol">
       ${rows.length?cdaRowsHtml(rows):''}
-      ${(state.rt&&state.rt.pid===p.id)||(adding&&!PROFILES.road_test)?'':`<div class="pc-btns">${adding?'':`<button class="btn btn-ghost btn-sm" type="button" data-cdaadd="${p.id}">+ Add a measurement</button>`}${PROFILES.road_test?`<button class="btn btn-ghost btn-sm" type="button" data-rtopen="${p.id}">${adding?'Or measure it: Road aero test':'Road aero test'}</button>`:''}</div>`}
+      ${adding&&!PROFILES.road_test?'':`<div class="pc-btns">${adding?'':`<button class="btn btn-ghost btn-sm" type="button" data-cdaadd="${p.id}">+ Add a measurement</button>`}${PROFILES.road_test?`<button class="btn btn-ghost btn-sm" type="button" data-rtopen="${p.id}">${adding?'Or measure it: Road aero test':'Road aero test'}<span class="wn-badge">New</span></button>`:''}</div>`}
       <p class="hint">${cdaDisclaimer()}</p>
       ${cdaLadderHtml(p.ladder)}
     </div>
     ${adding?`<div class="pc-form">${cdaFormHtml('cdaF'+p.id,{research:!(auth&&auth.research_opt_in)&&!p.athlete_id})}</div>`:''}
-    ${!adding&&state.rt&&state.rt.pid===p.id?`<div class="pc-form">${rtHtml()}</div>`:''}
   </div>`;
 }
 function wireProfCda(list){
   if(!list) return;
   const reload=async()=>{ state.cdaAdding=false; await loadProfiles(); renderProfiles(); };
-  list.querySelectorAll('[data-cdaadd]').forEach(b=>b.addEventListener('click',()=>{ state.cdaAdding=true; state.rt=null; renderProfiles(); const v=$('#cdaF'+b.dataset.cdaadd+'Val'); if(v) v.focus(); }));
-  list.querySelectorAll('[data-rtopen]').forEach(b=>b.addEventListener('click',()=>{ state.rt={pid:Number(b.dataset.rtopen), step:'pick', labels:{}}; state.cdaAdding=false; track('road_test_opened',{}); renderProfiles(); }));
-  if(state.rt) wireRt(list.querySelector('[data-cdafor="'+state.rt.pid+'"]'));
+  list.querySelectorAll('[data-cdaadd]').forEach(b=>b.addEventListener('click',()=>{ state.cdaAdding=true; renderProfiles(); const v=$('#cdaF'+b.dataset.cdaadd+'Val'); if(v) v.focus(); }));
+  list.querySelectorAll('[data-rtopen]').forEach(b=>b.addEventListener('click',()=>{ state.cdaAdding=false; openRoadTest(Number(b.dataset.rtopen)); }));
   list.querySelectorAll('.prof-cda [data-cdadel]').forEach(b=>b.addEventListener('click',()=>cdaAskDelete(b.dataset.cdaprof,b.dataset.cdadel,null,reload)));
   const open=state.profCdaOpen;
   if(open!=null&&state.cdaAdding) wireCdaForm($('#cdaF'+open),{profileId:open, onSaved:reload, onCancel:()=>{ state.cdaAdding=false; renderProfiles(); }});
 }
 /* Road aero test (api/road_test.py, services/road_cda): the rider's own FIT
-   file, out-and-back laps marked A or B, CdA per lap and B against A with
-   its band. The file is read by the server and not kept, so each step sends
-   it again. Admin pilot first (settings.road_test). */
+   file, out-and-back laps. Two modes: one setup's CdA with a band that holds
+   what we assume (rolling resistance, power meter, air), or B against A with
+   its band (those cancel). The file is read by the server and not kept, so
+   each step sends it again. Its own page (#roadTest), opened from the nav,
+   a bike's CdA panel and the report's aero panel. Admin pilot first
+   (settings.road_test -> auth.road_test). */
 const RT_ERR={fit_empty:'That file is empty', fit_too_big:'That file is over 15 MB. Export a single ride', fit_unreadable:'This file could not be read. Export the original .FIT from Garmin Connect, Wahoo or your head unit',
   fit_no_power:'No power and speed in this file. A power meter is needed', no_gps:'No GPS in this file, so the laps cannot be put on one road',
-  need_both:'Mark at least one lap A and one lap B', no_out_and_back:'None of the marked laps is an out and back. This version reads out and back laps only',
-  not_same_road:'The marked laps are not on the same road', mass:'Enter rider + bike weight, 40 to 200 kg', labels:'Could not read the lap marks. Start again'};
+  need_both:'Mark at least one lap A and one lap B', need_one:'Mark at least one lap to use', no_out_and_back:'None of the marked laps is an out and back. This version reads out and back laps only',
+  not_same_road:'The marked laps are not on the same road', mass:'Enter rider + bike weight, 40 to 200 kg', labels:'Could not read the lap marks. Start again',
+  crr:'Pick the road and tyres again', mode:'Pick what to measure again'};
 const RT_LAP={ok:'', other_road:'Other road', stopped:'Stopped or slowed', short:'Too short', implausible:'Out of range', loop:'Loop: not in this version',
   one_way:'Not back at the start', no_gps:'No GPS', out_and_back:''};
+// Rolling resistance by road and tyre: the biggest thing a single CdA assumes.
+const RT_CRR=[['0.004','Smooth asphalt, fast race tyres'],['0.005','Ordinary asphalt, good tyres'],['0.0065','Chipseal or rough road, or training tyres']];
+const RT_PART={crr:'rolling resistance', power:'power meter accuracy', air:'air density', mass:'weight'};
 function rtMass(){ try{ return localStorage.getItem('flapp-rt-mass')||''; }catch(_e){ return ''; } }
 function rtPct(x,d){ return (x<0?'−':'+')+Math.abs(x).toFixed(d==null?1:d)+'%'; }
 function rtSec(s){ const a=Math.abs(Math.round(s)); return (s<0?'−':'+')+(a>=60?Math.floor(a/60)+':'+String(a%60).padStart(2,'0'):a+' s'); }
+function rtBikes(){ return ((PROFILES&&PROFILES.profiles)||[]).filter(p=>p.sport==='bike'&&!p.archived); }
 function rtPickHtml(s){
+  const single=s.mode==='single', bikes=rtBikes();
+  const vars=(PROFILES.cda_variables||[]).filter(v=>v.key!=='baseline').map(v=>`<option value="${esc(v.key)}"${s.variable===v.key?' selected':''}>${esc(v.label)}</option>`).join('');
   return `<form class="cda-form rt" id="rtF" novalidate>
-    <div class="cda-wide"><h4 class="pc-h">Road aero test <small>· pilot</small></h4>
-      <p class="hint">Out and back on one quiet road, no stops. Ride A and B in turn, 2 laps of each at least, and press Lap at the start of every one</p></div>
-    <div class="cda-wide"><label for="rtFile">Ride file (.fit)</label><input id="rtFile" type="file" accept=".fit,application/octet-stream"></div>
+    <div class="cda-wide"><h3 class="rt-h">What to measure</h3>
+      <div class="seg rt-mode" role="group" aria-label="What to measure">${[['single','My CdA'],['compare','A against B']].map(([k,l])=>`<button type="button" data-rtmode="${k}" aria-pressed="${s.mode===k}">${l}</button>`).join('')}</div>
+      <p class="hint">${single?'One setup, 3 out and backs or more. You get its CdA and how far to trust it':'Two setups ridden in turn, 2 out and backs of each at least. You get the difference, in watts and seconds'}</p></div>
+    <div class="cda-wide"><label for="rtPid">Bike setup</label><select id="rtPid">${bikes.map(p=>`<option value="${p.id}"${p.id===s.pid?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+    <div class="cda-wide"><label for="rtFile">Ride file (.fit)</label><input id="rtFile" type="file" accept=".fit,application/octet-stream">${s.file?`<p class="hint">Chosen: ${esc(s.file.name||'ride.fit')}</p>`:''}</div>
     <div><label for="rtMass">Rider + bike, kg</label><input id="rtMass" type="number" inputmode="decimal" step="0.1" min="40" max="200" value="${esc(s.mass||rtMass())}" placeholder="81"></div>
-    <div><label for="rtVar">What B changed</label><select id="rtVar"><option value="">Not saying</option>${(PROFILES.cda_variables||[]).filter(v=>v.key!=='baseline').map(v=>`<option value="${esc(v.key)}"${s.variable===v.key?' selected':''}>${esc(v.label)}</option>`).join('')}</select></div>
+    ${single?`<div><label for="rtCrr">Road and tyres</label><select id="rtCrr">${RT_CRR.map(([v,l])=>`<option value="${v}"${String(s.crr||'0.005')===v?' selected':''}>${esc(l)}</option>`).join('')}</select></div>`:''}
+    <div><label for="rtVar">${single?'Changed since your last measurement':'What B changed'}</label><select id="rtVar"><option value="">${single?'Nothing, or not saying':'Not saying'}</option>${vars}</select></div>
     <p class="cda-err cda-wide${s.err?'':' hidden'}" role="alert">${esc(s.err||'')}</p>
-    <div class="cda-wide cda-btns"><button class="btn btn-primary btn-sm" type="submit"${s.busy?' disabled':''}>${s.busy?'Reading the file…':'Find laps'}</button><button class="btn btn-ghost btn-sm" type="button" data-rtclose="1">Cancel</button></div>
+    <div class="cda-wide cda-btns"><button class="btn btn-primary" type="submit"${s.busy?' disabled':''}>${s.busy?'Reading the file…':'Find laps'}</button></div>
   </form>`;
 }
 function rtLabelHtml(s){
-  const n=k=>Object.values(s.labels).filter(v=>v===k).length, ok=n('A')>0&&n('B')>0;
+  const single=s.mode==='single';
+  const n=k=>Object.values(s.labels).filter(v=>v===k).length, ok=single?n('A')>0:n('A')>0&&n('B')>0;
+  const opts=single?[['A','Use'],['','Skip']]:[['A','A'],['B','B'],['','Skip']];
   const rows=s.laps.map(l=>{
     const can=l.kind==='out_and_back', v=s.labels[l.index]||'';
-    const seg=can?`<div class="seg seg-sm" role="group" aria-label="Lap ${l.index+1}">${['A','B',''].map(k=>`<button type="button" data-rtlab="${l.index}" data-v="${k}" aria-pressed="${v===k}">${k||'Skip'}</button>`).join('')}</div>`
+    const seg=can?`<div class="seg seg-sm" role="group" aria-label="Lap ${l.index+1}">${opts.map(([k,t])=>`<button type="button" data-rtlab="${l.index}" data-v="${k}" aria-pressed="${v===k}">${t}</button>`).join('')}</div>`
       :`<span class="cda-chip">${esc(RT_LAP[l.kind]||l.kind)}</span>`;
     return `<li><span class="rt-lap"><b>Lap ${l.index+1}</b><small>${l.minutes} min · ${l.km} km · ${l.power} W · ${l.kph} km/h</small></span>${seg}</li>`; }).join('');
+  const usable=s.laps.filter(l=>l.kind==='out_and_back').length;
   return `<div class="cda-form rt">
-    <div class="cda-wide"><h4 class="pc-h">Mark the laps <small>· ${esc(cdaShortDay(s.day||cdaToday()))}</small></h4>
-      <p class="hint">A is what you have, B is the change. Skip warm-up and anything ridden differently</p></div>
+    <div class="cda-wide"><h3 class="rt-h">Mark the laps <small>· ${esc(cdaShortDay(s.day||cdaToday()))}</small></h3>
+      <p class="hint">${usable?(single?'Every out and back is marked to use. Skip warm-up and anything ridden differently':'A is what you have, B is the change. Skip warm-up and anything ridden differently')
+        :'No out and back found in this ride. Press Lap at the start of every out and back, and turn around on the same road'}</p></div>
     <ul class="rt-laps cda-wide">${rows}</ul>
-    <p class="hint cda-wide">A: ${n('A')} ${n('A')===1?'lap':'laps'} · B: ${n('B')} ${n('B')===1?'lap':'laps'}</p>
+    <p class="hint cda-wide">${single?`Using ${n('A')} ${n('A')===1?'lap':'laps'}`:`A: ${n('A')} ${n('A')===1?'lap':'laps'} · B: ${n('B')} ${n('B')===1?'lap':'laps'}`}</p>
     <p class="cda-err cda-wide${s.err?'':' hidden'}" role="alert">${esc(s.err||'')}</p>
-    <div class="cda-wide cda-btns"><button class="btn btn-primary btn-sm" type="button" data-rtgo="1"${ok&&!s.busy?'':' disabled'}>${s.busy?'Working it out…':'Get the result'}</button><button class="btn btn-ghost btn-sm" type="button" data-rtback="1">Back</button></div>
+    <div class="cda-wide cda-btns"><button class="btn btn-primary" type="button" data-rtgo="1"${ok&&!s.busy?'':' disabled'}>${s.busy?'Working it out…':'Get the result'}</button><button class="btn btn-ghost btn-sm" type="button" data-rtback="1">Back</button></div>
   </div>`;
 }
 function rtVerdict(r){
   const d=r.delta_pct, m=r.money;
-  if(r.verdict==='need_laps'){ const w=Object.entries(r.need).filter(([,v])=>v>0).map(([k,v])=>`${v} more ${v===1?'lap':'laps'} of ${k}`).join(' and ');
+  if(r.verdict==='need_laps'){
+    if(r.mode==='single') return {h:'One lap is not a measurement yet', t:'Ride another out and back in the same setup, 3 in all is better, so the spread between laps can be measured'};
+    const w=Object.entries(r.need).filter(([,v])=>v>0).map(([k,v])=>`${v} more ${v===1?'lap':'laps'} of ${k}`).join(' and ');
     return {h:'Not enough laps yet', t:`Each setup needs 2 laps at least, so the spread between them can be measured. Ride ${w}`}; }
   if(r.verdict==='too_noisy') return {h:'The road was too noisy that day', t:`Repeated laps of one setup differ by ${r.sd_pct.toFixed(1)}%, more than most changes are worth. Try a calmer morning, a quieter road or a longer out and back`};
+  if(r.mode==='single'){
+    const parts=Object.entries(r.assumed_parts_pct||{}).sort((a,b)=>b[1]-a[1]), top=parts[0];
+    const laps=r.laps_pct>r.assumed_pct;
+    return {h:'Your CdA on this setup', big:cdaNum(r.cda),
+      t:`95% band ${cdaNum(r.band_m2[0])} to ${cdaNum(r.band_m2[1])} m². ${laps?`Most of it is the spread between your laps: ${r.laps_to_match?`about ${r.laps_to_match} laps in all would halve that part`:'more laps narrow it'}`
+        :`Most of it is ${RT_PART[top[0]]||top[0]}, which no number of laps narrows. It is the same on every lap, so it cancels when you compare two setups`}`}; }
   const band=`95% band ${rtPct(r.band_pct[0])} to ${rtPct(r.band_pct[1])}`;
   if(r.verdict==='real') return {h:`B is ${Math.abs(d).toFixed(1)}% ${d<0?'faster':'slower'} than A`, big:rtPct(d), t:`${band}. ${m?`That is ${rtSec(m.seconds)} over 40 km at 40 km/h, same power`:''}`};
   const need=r.laps_needed;
   return {h:'Too close to call', big:rtPct(d), t:`${band}, so it could go either way. ${need?`A change this size needs about ${need} laps of each on this road`:'A change this small is not a road test'}`};
 }
 function rtResultHtml(s){
-  const r=s.result, v=rtVerdict(r), m=r.money;
-  const laps=r.laps.map(l=>`<li><span class="rt-lap"><b>Lap ${l.index+1} · ${l.label}</b><small>${l.power} W · ${l.kph} km/h${l.wind!=null?` · wind ${(+l.wind).toFixed(1)} m/s`:''}</small></span>
+  const r=s.result, v=rtVerdict(r), m=r.money, single=r.mode==='single';
+  const laps=r.laps.map(l=>`<li><span class="rt-lap"><b>Lap ${l.index+1}${single?'':' · '+l.label}</b><small>${l.power} W · ${l.kph} km/h${l.wind!=null?` · wind ${(+l.wind).toFixed(1)} m/s`:''}</small></span>
     <span>${l.cda!=null?`<b class="num">${cdaNum(l.cda)}</b>`:`<span class="cda-chip">${esc(RT_LAP[l.status]||l.status)}</span>`}</span></li>`).join('');
-  const A=r.setups.A, B=r.setups.B, canSave=['real','too_close'].includes(r.verdict)&&!(r.saved||[]).length;
+  const A=r.setups.A, B=r.setups.B;
+  const canSave=(single?r.verdict==='measured':['real','too_close'].includes(r.verdict))&&!(r.saved||[]).length;
+  const cap=single?`CdA, m² · ±${(+r.total_pct).toFixed(1)}%`:'CdA, B against A';
+  const figs=single&&r.verdict==='measured'
+    ?`<div class="rt-figs cda-wide"><span><small>From your laps</small><b class="num">±${(+r.laps_pct).toFixed(1)}%</b></span><span><small>From what we assume</small><b class="num">±${(+r.assumed_pct).toFixed(1)}%</b></span><span><small>Laps used</small><b class="num">${r.n}</b></span></div>
+       <p class="hint cda-wide">Assumed: ${Object.entries(r.assumed_parts_pct).sort((a,b)=>b[1]-a[1]).map(([k,x])=>`${RT_PART[k]||k} ±${(+x).toFixed(1)}%`).join(', ')}. Rolling resistance ${r.assumed.crr} for the road and tyres you picked</p>`
+    :m?`<div class="rt-figs cda-wide"><span><small>Power at 40 km/h</small><b class="num">${(m.watts['40']>0?'+':'−')+Math.abs(m.watts['40']).toFixed(0)} W</b></span><span><small>Over 40 km</small><b class="num">${rtSec(m.seconds)}</b></span><span><small>CdA A / B</small><b class="num">${cdaNum(A.cda)} / ${cdaNum(B.cda)}</b></span></div>`:'';
   return `<div class="cda-form rt">
-    <div class="cda-wide"><h4 class="pc-h">${esc(v.h)}</h4>
-      ${v.big?`<div class="rt-hero"><span class="rt-big num">${esc(v.big)}</span><span class="rt-cap">CdA, B against A<br><span class="cda-chip cda-good">Measured</span></span></div>`:''}
+    <div class="cda-wide"><h3 class="rt-h">${esc(v.h)}</h3>
+      ${v.big?`<div class="rt-hero"><span class="rt-big num">${esc(v.big)}</span><span class="rt-cap">${esc(cap)}<br><span class="cda-chip cda-good">Measured</span></span></div>`:''}
       <p class="hint">${esc(v.t)}</p></div>
-    ${m?`<div class="rt-figs cda-wide"><span><small>Power at 40 km/h</small><b class="num">${(m.watts['40']>0?'+':'−')+Math.abs(m.watts['40']).toFixed(0)} W</b></span><span><small>Over 40 km</small><b class="num">${rtSec(m.seconds)}</b></span><span><small>CdA A / B</small><b class="num">${cdaNum(A.cda)} / ${cdaNum(B.cda)}</b></span></div>`:''}
+    ${figs}
     <ul class="rt-laps cda-wide">${laps}</ul>
-    <p class="hint cda-wide">Air ${r.air.rho.toFixed(3)} kg/m³ (${r.air.temp_c} °C ${r.air.temp_from==='device'?'from your device':r.air.temp_from==='you'?'as entered':'assumed'}, pressure ${r.air.pressure_from==='altitude'?'from altitude':'as entered'}). Rider + bike ${r.assumed.mass_kg} kg and rolling resistance ${r.assumed.crr} are assumed: they move the CdA itself, not the difference. ${r.height==='barometer'?'Hills from the barometer':'No barometer: wind and hills are averaged out over each lap'}. ${r.sd_floored?'The laps agreed better than any road we have measured, so the error uses 1.5% per lap':''}</p>
-    ${(r.saved||[]).length?'<p class="hint cda-wide">Saved to this setup: A as the baseline, B as the change</p>':''}
+    <p class="hint cda-wide">Air ${r.air.rho.toFixed(3)} kg/m³ (${r.air.temp_c} °C ${r.air.temp_from==='device'?'from your device':r.air.temp_from==='you'?'as entered':'assumed'}, pressure ${r.air.pressure_from==='altitude'?'from altitude':'as entered'}). Rider + bike ${r.assumed.mass_kg} kg. ${single?'':'Weight and rolling resistance move the CdA itself, not the difference. '}${r.height==='barometer'?'Hills from the barometer':'No barometer: wind and hills are averaged out over each lap'}. ${r.sd_floored?'The laps agreed better than any road we have measured, so the error uses 1.5% per lap':''}</p>
+    ${(r.warnings||[]).includes('power_spread')?'<p class="hint cda-wide">Power differed a lot between laps. Next time ride every out and back at the same effort: what we assume is truest when the laps match</p>':''}
+    ${(r.saved||[]).length?`<p class="hint cda-wide">${single?'Saved to this setup':'Saved to this setup: A as the baseline, B as the change'}</p>`:''}
     <p class="cda-err cda-wide${s.err?'':' hidden'}" role="alert">${esc(s.err||'')}</p>
-    <div class="cda-wide cda-btns">${canSave?`<button class="btn btn-primary btn-sm" type="button" data-rtsave="1"${s.busy?' disabled':''}>Save to this setup</button>`:''}<button class="btn btn-ghost btn-sm" type="button" data-rtback="1">Change the marks</button><button class="btn btn-ghost btn-sm" type="button" data-rtclose="1">Close</button></div>
+    <div class="cda-wide cda-btns">${canSave?`<button class="btn btn-primary" type="button" data-rtsave="1"${s.busy?' disabled':''}>Save to this setup</button>`:''}<button class="btn btn-ghost btn-sm" type="button" data-rtback="1">Change the marks</button><button class="btn btn-ghost btn-sm" type="button" data-rtnew="1">New test</button></div>
   </div>`;
 }
 function rtHtml(){ const s=state.rt; return s.step==='label'?rtLabelHtml(s):s.step==='result'?rtResultHtml(s):rtPickHtml(s); }
@@ -9959,30 +10007,69 @@ async function rtPost(extra){
   if(!r.ok){ const code=j&&j.detail&&j.detail.code; throw {code, msg:RT_ERR[code]||(typeof (j&&j.detail)==='string'?j.detail:'Could not read that ride. Check the connection and try again')}; }
   return j;
 }
-function rtRender(){ renderProfiles(); }
+// The steps of the Road aero test page, kept here rather than in the shell (its size is pinned).
+const RT_HOWTO=`<h3 class="rt-h">How to ride it</h3>
+<ol class="rt-steps">
+<li><b>Pick a road</b><span>Quiet, flat or gently rolling, 1.5 to 3 km each way, with a safe place to turn at both ends without stopping</span></li>
+<li><b>Pick a calm hour</b><span>Early morning or evening, little wind. Same tyres and the same pressure for the whole session</span></li>
+<li><b>Ride out and back</b><span>Steady power, in your race position, no braking and no stops. Press Lap on your head unit at the start of every out and back</span></li>
+<li><b>Repeat it</b><span>Your CdA: 3 out and backs or more in one setup. A change: alternate A and B (A, B, A, B), 2 of each at least</span></li>
+<li><b>Upload the .fit here</b><span>The original file from Garmin Connect, Wahoo or your head unit. Enter rider + bike weight and mark the laps</span></li>
+</ol>
+<p class="rt-need"><b>How exact it is.</b> A change between two setups is good to 1 to 3%: rolling resistance and the power meter are the same on every lap, so they cancel. Your CdA itself is good to about 5 to 8%, because those two are assumed, not measured. Every result shows its own band</p>
+<p class="rt-need">The file is read and not kept. Its GPS track is never stored</p>`;
+function rtFresh(pid){ const b=rtBikes(); return {pid:pid||(b[0]&&b[0].id)||null, mode:'single', step:'pick', labels:{}, crr:'0.005'}; }
+function openRoadTest(pid){
+  if(!auth){ openAuth('login'); return; }
+  if(!auth.road_test){ openProfiles(); return; }
+  if(!state.rt||(pid&&state.rt.pid!==pid)) state.rt=rtFresh(pid);
+  track('road_test_opened',{});
+  setState('roadtest',{focus:'#rtTitle'});
+  renderRoadTest();
+  loadProfiles().then(()=>{ if(state.rt&&!state.rt.pid) state.rt.pid=(rtBikes()[0]||{}).id||null; renderRoadTest(); });
+}
+function renderRoadTest(){
+  const host=$('#rtHost'); if(!host) return;
+  const how=$('#rtHowto'); if(how&&!how.firstChild) how.innerHTML=RT_HOWTO;
+  if(PROFILES.error){ host.innerHTML=`<div class="cda-form rt"><p class="cda-wide">Your bike setups didn’t load.</p><div class="cda-wide"><button class="btn btn-ghost btn-sm" type="button" data-rtretry="1">Retry</button></div></div>`;
+    host.querySelector('[data-rtretry]').addEventListener('click',()=>loadProfiles().then(renderRoadTest)); return; }
+  if(!rtBikes().length){ host.innerHTML=`<div class="cda-form rt"><div class="cda-wide"><h3 class="rt-h">First, a bike setup</h3><p class="hint">The result is saved to a bike setup, so it keeps its own CdA history. Add the bike you will ride</p></div><div class="cda-wide"><button class="btn btn-primary" type="button" data-rtaddbike="1">Add a bike setup</button></div></div>`;
+    host.querySelector('[data-rtaddbike]').addEventListener('click',()=>{ openProfiles(); const a=$('#profAdd'); if(a&&!a.disabled) a.click(); }); return; }
+  if(!state.rt) state.rt=rtFresh();
+  if(!rtBikes().some(p=>p.id===state.rt.pid)) state.rt.pid=rtBikes()[0].id;
+  host.innerHTML=rtHtml();
+  wireRt(host);
+}
+function rtRender(){ if(document.body.dataset.state==='roadtest') renderRoadTest(); else renderProfiles(); }
 function wireRt(host){
   const s=state.rt, el=host&&host.querySelector('.rt'); if(!s||!el) return;
+  const readPick=()=>{ const g=id=>$(id); if(!g('#rtMass')) return;
+    s.mass=g('#rtMass').value; s.variable=g('#rtVar').value||null; if(g('#rtCrr')) s.crr=g('#rtCrr').value;
+    if(g('#rtPid')) s.pid=Number(g('#rtPid').value); const f=g('#rtFile').files[0]; if(f) s.file=f; };
   const run=async(fn)=>{ s.busy=true; s.err=''; rtRender(); try{ await fn(); }catch(e){ s.err=e&&e.msg||'Something went wrong. Try again'; track('road_test_error',{code:e&&e.code||'network'}); } finally{ s.busy=false; rtRender(); } };
   el.addEventListener('click',e=>{
     const b=e.target.closest('button'); if(!b) return;
-    if(b.dataset.rtclose){ state.rt=null; rtRender(); return; }
+    if(b.dataset.rtmode){ readPick(); s.mode=b.dataset.rtmode; s.err=''; rtRender(); return; }
+    if(b.dataset.rtnew){ const keep={file:null, mass:s.mass, mode:s.mode}; state.rt={...rtFresh(s.pid), ...keep}; rtRender(); return; }
     if(b.dataset.rtlab!=null){ const i=+b.dataset.rtlab; if(b.dataset.v) s.labels[i]=b.dataset.v; else delete s.labels[i]; rtRender(); return; }
     if(b.dataset.rtback){ s.step=s.step==='result'?'label':'pick'; s.err=''; rtRender(); return; }
-    const body=()=>({labels:JSON.stringify(s.labels), mass_kg:s.mass, variable:s.variable});
+    const body=()=>({labels:JSON.stringify(s.labels), mass_kg:s.mass, variable:s.variable, mode:s.mode, crr:s.mode==='single'?s.crr:null});
     if(b.dataset.rtgo) run(async()=>{ s.result=await rtPost(body()); s.step='result';
-      track('road_test_result',{verdict:s.result.verdict, delta_pct:s.result.delta_pct??null, laps:s.result.laps.length}); });
-    if(b.dataset.rtsave) run(async()=>{ s.result=await rtPost({...body(), save:'true'}); track('road_test_saved',{verdict:s.result.verdict});
+      track('road_test_result',{mode:s.mode, verdict:s.result.verdict, delta_pct:s.result.delta_pct??null, total_pct:s.result.total_pct??null, laps:s.result.laps.length}); });
+    if(b.dataset.rtsave) run(async()=>{ s.result=await rtPost({...body(), save:'true'}); track('road_test_saved',{mode:s.mode, verdict:s.result.verdict});
       toast('Saved to this setup'); const keep=state.rt; await loadProfiles(); state.rt=keep; });
   });
-  const form=el.closest('form')||(el.tagName==='FORM'?el:null);
+  const form=el.tagName==='FORM'?el:null;
   if(s.step==='pick'&&form) form.addEventListener('submit',e=>{
-    e.preventDefault();
-    const file=$('#rtFile').files[0]||s.file, mass=parseFloat(String($('#rtMass').value).replace(',','.'));
-    s.variable=$('#rtVar').value||null;
-    if(!file){ s.err='Pick the .fit file of the ride'; rtRender(); return; }
+    e.preventDefault(); readPick();
+    const mass=parseFloat(String(s.mass||'').replace(',','.'));
+    if(!s.pid){ s.err='Pick a bike setup'; rtRender(); return; }
+    if(!s.file){ s.err='Pick the .fit file of the ride'; rtRender(); return; }
     if(!(mass>=40&&mass<=200)){ s.err=RT_ERR.mass; rtRender(); return; }
-    s.file=file; s.mass=mass; try{ localStorage.setItem('flapp-rt-mass',String(mass)); }catch(_e){}
-    run(async()=>{ const j=await rtPost({}); s.laps=j.laps; s.day=j.day; s.labels={}; s.step='label'; track('road_test_laps',{laps:j.laps.length, usable:j.laps.filter(l=>l.kind==='out_and_back').length}); });
+    s.mass=mass; try{ localStorage.setItem('flapp-rt-mass',String(mass)); }catch(_e){}
+    run(async()=>{ const j=await rtPost({}); s.laps=j.laps; s.day=j.day; s.labels={};
+      if(s.mode==='single') j.laps.filter(l=>l.kind==='out_and_back').forEach(l=>{ s.labels[l.index]='A'; });
+      s.step='label'; track('road_test_laps',{mode:s.mode, laps:j.laps.length, usable:j.laps.filter(l=>l.kind==='out_and_back').length}); });
   });
 }
 /* Two setups side by side: a difference only when it can be believed. Same
@@ -10453,7 +10540,7 @@ function moreRow(r){
     ? `<a class="mo-row" href="${r.href}">${inner}</a>`
     : `<a class="mo-row" href="#" data-more="${r.go}">${inner}</a>`;
 }
-const MORE_GO={compare:()=>openCompare(), progress:()=>openProgress(), profiles:()=>openProfiles(), ask:()=>openAsk(), athletes:()=>openAthletes(), batch:()=>openBatch(),
+const MORE_GO={compare:()=>openCompare(), progress:()=>openProgress(), profiles:()=>openProfiles(), roadtest:()=>openRoadTest(), ask:()=>openAsk(), athletes:()=>openAthletes(), batch:()=>openBatch(),
   coachprofile:()=>openCoachProfile(), pricing:()=>openPricing(), whatsnew:()=>openWhatsNew(),
   feedback:()=>openFeedbackAdmin(), reviews:()=>openExpertAdmin(),
   theme:()=>{ toggleTheme('more'); renderMore(); }};
@@ -10476,6 +10563,7 @@ function renderMore(){
     else work.push({label:'Compare', sub:'two analyses side by side', go:'compare'});
     const pu=PROFILES&&PROFILES.used!=null?` · ${PROFILES.used} of ${PROFILES.limit}`:'';
     work.push({label:'Profiles', sub:'bikes and shoes'+pu, go:'profiles'});
+    if(auth.road_test) work.push({label:'Road aero test', sub:'your CdA from a ride file', go:'roadtest', dot:true});
     if(auth.report_chat) work.push({label:'Ask Flapp', sub:'about a report, or a general question', go:'ask'});
   }
   if(hasCoachPlan()){
@@ -15233,6 +15321,7 @@ function renderAuth(){
   ['#navHome','#botHome','#navCompare','#navProfiles','#navAccount'].forEach(sel=>{ const el=$(sel); if(el) el.classList.toggle('hidden', !auth); });
   // Ask Flapp: where the chat exists for this account or for a plan it could take.
   { const el=$('#navAsk'); if(el) el.classList.toggle('hidden', !(auth&&auth.report_chat)); }
+  { const el=$('#navRoadTest'); if(el) el.classList.toggle('hidden', !(auth&&auth.road_test)); }
   // The roster is the Coach plan's. Not shown as a locked link to the rest:
   // the plan has no public price yet (docs/COACH_AREA_PLAN_RU.md, phase 4).
   $('#navAthletes').classList.toggle('hidden', !hasCoachPlan());
@@ -15687,6 +15776,7 @@ function init(){
     else if(location.hash==='#account'){ clean(); authReady.then(openAccount); }
     else if(location.hash==='#coach-profile'){ clean(); authReady.then(openCoachProfile); }
     else if(location.hash==='#profiles'){ clean(); authReady.then(openProfiles); }
+    else if(location.hash==='#roadtest'){ clean(); authReady.then(()=>openRoadTest()); }
     else if(location.hash==='#ask'){ clean(); authReady.then(()=>openAsk()); }
     // A coach's own clips (the Academy sidebar's second My technique).
     else if(location.hash==='#mine'){ clean(); authReady.then(()=>{ if(auth){ state.squadMe=hasCoachPlan(); openDashboard(); } }); }
@@ -17079,6 +17169,9 @@ $('#navAnalyze').addEventListener('click',e=>{ e.preventDefault(); reset(); });
 $('#navPricing').addEventListener('click',e=>{ e.preventDefault(); openPricing(); });
 $('#navCompare').addEventListener('click',e=>{ e.preventDefault(); openCompare(); });
 $('#navProfiles').addEventListener('click',e=>{ e.preventDefault(); openProfiles(); });
+$('#navRoadTest').addEventListener('click',e=>{ e.preventDefault(); openRoadTest(); });
+// The report's aero panel: "Measure it on the road" opens the test where it is open.
+document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('[data-rtfromaero]'); if(!a) return; e.preventDefault(); track('road_test_from_aero',{}); openRoadTest(); });
 $('#navAsk').addEventListener('click',e=>{ e.preventDefault(); openAsk(); });
 $('#navAthletes').addEventListener('click',e=>{ e.preventDefault(); openAthletes(); });
 $('#navBatch').addEventListener('click',e=>{ e.preventDefault(); openBatch(); });

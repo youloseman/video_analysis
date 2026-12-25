@@ -226,3 +226,48 @@ def test_garbage_is_a_fit_error():
         parse_fit(b"not a fit file at all" * 10)
     with pytest.raises(FitError):
         parse_fit(b"")
+
+
+# -- one setup: its CdA itself ---------------------------------------------
+
+def test_one_setup_gives_its_cda_and_a_band_with_what_we_assume():
+    ride = ride_from([(0.22, 220)] * 4, jitter=0.02, gust_sd=0.2, seed=5)
+    r = run(ride, {i: "A" for i in range(4)}, mode="single")
+    assert r["verdict"] == "measured" and r["n"] == 4 and list(r["setups"]) == ["A"]
+    assert r["cda"] == pytest.approx(0.22, rel=0.04)
+    assert r["band_m2"][0] < 0.22 < r["band_m2"][1]
+    parts = r["assumed_parts_pct"]
+    assert max(parts, key=parts.get) == "crr"           # rolling resistance leads
+    assert parts["air"] == pytest.approx(0.46, abs=0.02)  # temperature and pressure as entered
+    assert r["total_pct"] > max(r["laps_pct"], r["assumed_pct"])
+    assert "delta_pct" not in r and "money" not in r
+
+
+def test_one_setup_lower_rolling_resistance_leaves_more_for_air():
+    ride = ride_from([(0.22, 220)] * 3)
+    smooth = run(ride, {i: "A" for i in range(3)}, mode="single", crr=0.004)
+    usual = run(ride, {i: "A" for i in range(3)}, mode="single")
+    assert smooth["cda"] > usual["cda"]
+    assert usual["cda"] == pytest.approx(0.22, rel=0.01)
+
+
+def test_one_setup_reads_b_marks_as_the_same_setup():
+    ride = ride_from([(0.22, 220)] * 3)
+    r = run(ride, {0: "A", 1: "B", 2: "A"}, mode="single")
+    assert r["n"] == 3 and {lap["label"] for lap in r["laps"]} == {"A"}
+
+
+def test_one_setup_one_lap_asks_for_more_and_none_is_an_error():
+    ride = ride_from([(0.22, 220)] * 2)
+    r = run(ride, {0: "A"}, mode="single")
+    assert r["verdict"] == "need_laps" and "cda" not in r
+    with pytest.raises(RoadTestError) as e:
+        run(ride, {}, mode="single")
+    assert e.value.code == "need_one"
+
+
+@pytest.mark.parametrize("kw,code", [({"crr": 0.03}, "crr"), ({"mode": "triple"}, "mode")])
+def test_bad_rolling_resistance_or_mode(kw, code):
+    with pytest.raises(RoadTestError) as e:
+        run(ride_from([(0.22, 220)] * 2), {0: "A", 1: "A"}, **kw)
+    assert e.value.code == code

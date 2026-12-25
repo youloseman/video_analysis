@@ -28,6 +28,7 @@ from app.core.security import (
     verify_password,
     verify_reset_token,
 )
+from app.api.road_test import road_test_open
 from app.models.user import User, crank_access, run_photo_access, workbench_access
 from app.services.report_chat import chat_state as report_chat_state
 from app.services import analytics, lifecycle, newsletter, notify, unlock_credit
@@ -139,6 +140,9 @@ class TokenOut(BaseModel):
     # (models.user.workbench_access). False for everybody until the pilot
     # widens, and the app shows no entry point at all when it is false.
     workbench: bool = False
+    # Road aero test (api/road_test.road_test_open): the app shows its menu
+    # entry only when this is true.
+    road_test: bool = False
     # Ask about this report: "open", "full" / "plans" (which plan has it), or
     # "" while it is not launched (services/report_chat.chat_state).
     report_chat: str = ""
@@ -202,6 +206,7 @@ class UserOut(BaseModel):
     crank_access: bool = False
     run_photo: bool = False
     workbench: bool = False
+    road_test: bool = False
     analytics_id: str = ""
     height_cm: int | None = None
     marketing_opt_in: bool = False
@@ -297,6 +302,7 @@ async def register(
         crank_access=crank_access(user),
         run_photo=run_photo_access(user),
         workbench=workbench_access(user),
+        road_test=road_test_open(user),
         report_chat=report_chat_state(user),
         analytics_id=analytics.person_id(user),
     )
@@ -332,6 +338,7 @@ async def login(
         crank_access=crank_access(user),
         run_photo=run_photo_access(user),
         workbench=workbench_access(user),
+        road_test=road_test_open(user),
         report_chat=report_chat_state(user),
         analytics_id=analytics.person_id(user),
     )
@@ -442,6 +449,7 @@ async def reset_password(body: ResetBody, db: AsyncSession = Depends(get_session
         crank_access=crank_access(user),
         run_photo=run_photo_access(user),
         workbench=workbench_access(user),
+        road_test=road_test_open(user),
         report_chat=report_chat_state(user),
         analytics_id=analytics.person_id(user),
     )
@@ -468,6 +476,7 @@ def _user_out(user: User) -> UserOut:
         crank_access=crank_access(user),
         run_photo=run_photo_access(user),
         workbench=workbench_access(user),
+        road_test=road_test_open(user),
         report_chat=report_chat_state(user),
         analytics_id=analytics.person_id(user),
         height_cm=user.height_cm,

@@ -6,11 +6,14 @@ track, often from home):
 1. the file alone -> the laps found in it, for the rider to mark A or B;
 2. the same file again with ``labels`` -> CdA per lap, B against A with its
    band and verdict, and, with ``save``, the two setups written to the CdA
-   log (A as the baseline, B as the tested change).
+   log (A as the baseline, B as the tested change). ``mode=single``: the
+   marked laps are one setup, its CdA with a band that includes what we
+   assume, and ``save`` writes that one row.
 
 Who may run it: the setup's writer (api/cda._writable_profile: the owner, or a
 coach for a roster or linked athlete), while ``settings.road_test`` lets this
-account in ("admin" pilot, then "all"). Closed = 404, like every other miss.
+account in ("admin" pilot plus the testers named in ROAD_TEST_EMAILS, then
+"all"). Closed = 404, like every other miss.
 """
 from __future__ import annotations
 
@@ -37,10 +40,16 @@ logger = structlog.get_logger()
 router = APIRouter(prefix="/me", tags=["road-test"])
 
 SAVE_VERDICTS = ("real", "too_close")
+SAVE_SINGLE = ("measured",)
 
 
 def road_test_open(user: User) -> bool:
-    return getattr(user, "tier", None) == TIER_ADMIN or settings.road_test == "all"
+    """Admins, everybody once ``road_test`` is "all", and the named testers
+    (``ROAD_TEST_EMAILS``) in between."""
+    if getattr(user, "tier", None) == TIER_ADMIN or settings.road_test == "all":
+        return True
+    email = (getattr(user, "email", None) or "").strip().lower()
+    return bool(email) and email in settings.road_test_emails
 
 
 def _bad(code: str, **info: Any) -> HTTPException:
@@ -57,6 +66,8 @@ def _labels(raw: str) -> dict[int, str]:
 
 def _money(result: dict[str, Any]) -> dict[str, Any] | None:
     """Watts and seconds of B against A, and of both ends of the band."""
+    if "B" not in result["setups"]:
+        return None
     a, b = result["setups"]["A"]["cda"], result["setups"]["B"]["cda"]
     if a is None or b is None or "band_pct" not in result:
         return None
@@ -77,6 +88,8 @@ async def road_test(
     temp_c: float | None = Form(None),
     pressure_hpa: float | None = Form(None),
     variable: str | None = Form(None),
+    mode: str = Form("compare"),
+    crr: float | None = Form(None),
     save: bool = Form(False),
     athlete_id: int | None = None,
     user: User = Depends(get_current_user),
@@ -103,14 +116,28 @@ async def road_test(
     if mass_kg is None:
         raise _bad("mass")
     try:
-        result = analyse(ride, lab, mass_kg, temp_c=temp_c, pressure_hpa=pressure_hpa)
+        result = analyse(ride, lab, mass_kg, temp_c=temp_c, pressure_hpa=pressure_hpa, mode=mode,
+                         **({"crr": crr} if crr is not None else {}))
     except RoadTestError as e:
         raise _bad(e.code, **e.info) from e
     result["day"] = ride.day
     result["money"] = _money(result)
     result["saved"] = []
 
-    if save and result.get("verdict") in SAVE_VERDICTS:
+    if save and mode == "single" and result.get("verdict") in SAVE_SINGLE:
+        n = await db.scalar(select(func.count(CdaMeasurement.id)).where(CdaMeasurement.profile_id == p.id)) or 0
+        if n + 1 > MAX_PER_PROFILE:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                                detail=f"This setup already holds {MAX_PER_PROFILE} measurements. Delete an old one first.")
+        note = (f"Road aero test, {result['n']} laps. ±{result['total_pct']:.1f} % "
+                f"(laps ±{result['laps_pct']:.1f}, assumed ±{result['assumed_pct']:.1f}, Crr {result['assumed']['crr']})")
+        db.add(CdaMeasurement(profile_id=p.id, user_id=p.user_id, value_m2=result["cda"],
+                              measured_on=ride.day or time.strftime("%Y-%m-%d"), source="field_test",
+                              protocol="repeated_loops", note=note, variable=cda_math.variable_or_none(variable),
+                              entered_by_user_id=user.id, created_at_ms=int(time.time() * 1000)))
+        await db.commit()
+        result["saved"] = ["A"]
+    elif save and mode != "single" and result.get("verdict") in SAVE_VERDICTS:
         n = await db.scalar(select(func.count(CdaMeasurement.id)).where(CdaMeasurement.profile_id == p.id)) or 0
         if n + 2 > MAX_PER_PROFILE:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT,
@@ -133,6 +160,6 @@ async def road_test(
         await db.commit()
         result["saved"] = ["A", "B"]
 
-    logger.info("ROAD_TEST_RESULT", profile_id=p.id, by=user.id, verdict=result.get("verdict"),
+    logger.info("ROAD_TEST_RESULT", profile_id=p.id, by=user.id, mode=mode, verdict=result.get("verdict"),
                 delta_pct=result.get("delta_pct"), laps=len(result["laps"]), saved=bool(result["saved"]))
     return result

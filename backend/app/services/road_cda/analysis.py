@@ -1,4 +1,4 @@
-"""Out-and-back laps -> CdA per lap -> setup B against setup A, with an error and a verdict.
+"""Out-and-back laps -> CdA per lap -> one setup's CdA, or setup B against setup A, with an error and a verdict.
 
 Per lap, on the shared window [lo, hi] of one road coordinate s:
 
@@ -15,6 +15,13 @@ quieter than any road we measured). Two laps per setup at least; a change is
 real when it clears the 95 % Student-t band of its standard error, so few
 laps need a bigger change. Laps needed for a change of a given size come from
 the same band.
+
+One setup (``mode="single"``): its CdA itself, so what cancels in a difference
+does not. The band is the laps' own (95 % Student-t of the mean) and what we
+assume, each as a 95 % range, added in quadrature: rolling resistance
++-CRR_PM, power meter +-POWER_PM_PCT, weight +-MASS_PM_KG, and air density
+from how the temperature and pressure were known. Rolling resistance is
+usually the biggest part: more laps do not shrink it.
 """
 
 from __future__ import annotations
@@ -42,6 +49,14 @@ MIN_KPH = 15.0       # slower than this inside the window = a stop or a slow-dow
 MAX_OFF_ROAD_M = 30.0
 MIN_HALF_M = 800.0   # out-and-back half length
 LABELS = ("A", "B")
+MODES = ("compare", "single")
+CRR_RANGE = (0.002, 0.012)
+CRR_PM = 0.001        # 95 %: tyre, pressure and road surface not measured
+POWER_PM_PCT = 2.0    # 95 %: a calibrated, zeroed power meter
+MASS_PM_KG = 1.0      # 95 %: bottles, clothes, the scale
+# air density, 95 %, by where the number came from
+PRESSURE_PM_PCT = {"you": 0.3, "altitude": 2.0}   # weather moves sea-level pressure ~ +-20 hPa
+TEMP_PM_C = {"you": 1.0, "device": 3.0, "assumed": 8.0}  # a head unit in the sun reads warm
 
 
 class RoadTestError(ValueError):
@@ -233,19 +248,30 @@ def laps_needed(sd_pct: float, delta_pct: float, cap: int = 200) -> int | None:
 
 
 def analyse(ride: Ride, labels: dict[int, str], mass_kg: float, *, crr: float = CRR, eta: float = ETA,
-            temp_c: float | None = None, pressure_hpa: float | None = None) -> dict[str, Any]:
-    """``labels`` maps a candidate lap's index to "A" or "B"; laps left out are not used."""
+            temp_c: float | None = None, pressure_hpa: float | None = None, mode: str = "compare") -> dict[str, Any]:
+    """``labels`` maps a candidate lap's index to "A" or "B"; laps left out are not used.
+    ``mode="single"``: every marked lap is the one setup (stored as "A")."""
     if not 40 <= mass_kg <= 200:
         raise RoadTestError("mass")
+    if mode not in MODES:
+        raise RoadTestError("mode")
+    if not CRR_RANGE[0] <= crr <= CRR_RANGE[1]:
+        raise RoadTestError("crr")
+    single = mode == "single"
+    names = ("A",) if single else LABELS
+    if single:
+        labels = {i: "A" for i, lab in labels.items() if lab in LABELS}
     laps = candidate_laps(ride)
     by_i = {c["index"]: c for c in laps}
-    use = [(i, lab) for i, lab in sorted(labels.items()) if lab in LABELS and i in by_i]
+    use = [(i, lab) for i, lab in sorted(labels.items()) if lab in names and i in by_i]
     rows: list[dict[str, Any]] = []
     for i, lab in use:
         c = by_i[i]
         rows.append({"index": i, "label": lab, "power": c["power"], "kph": c["kph"], "minutes": c["minutes"],
                      "status": "ok" if c["kind"] == "out_and_back" else c["kind"]})
-    if {r["label"] for r in rows} != set(LABELS):
+    if single and not rows:
+        raise RoadTestError("need_one")
+    if not single and {r["label"] for r in rows} != set(LABELS):
         raise RoadTestError("need_both")
 
     lat0, lon0 = float(np.nanmean(ride.lat)), float(np.nanmean(ride.lon))
@@ -316,14 +342,17 @@ def analyse(ride: Ride, labels: dict[int, str], mass_kg: float, *, crr: float = 
     p_hpa = pressure_hpa if pressure_hpa is not None else pressure_at(alt_m)
     rho = air_density(t_c, p_hpa)
 
-    groups: dict[str, list[float]] = {lab: [] for lab in LABELS}
+    def lap_cda(i: int, mass: float, crr_: float, eta_: float) -> tuple[float, float, bool]:
+        out, back = legs[i]
+        pair, w, calm = _solve(out, back, mass, rho, H, crr_, eta_)
+        use_pair = has_alt and math.isfinite(pair) and abs(w) < 5
+        return (pair if use_pair else calm), w, use_pair
+
+    groups: dict[str, list[float]] = {lab: [] for lab in names}
     for r in rows:
         if r["index"] not in legs:
             continue
-        out, back = legs[r["index"]]
-        pair, w, calm = _solve(out, back, mass_kg, rho, H, crr, eta)
-        use_pair = has_alt and math.isfinite(pair) and abs(w) < 5
-        cda = pair if use_pair else calm
+        cda, w, use_pair = lap_cda(r["index"], mass_kg, crr, eta)
         if not (CDA_RANGE[0] < cda < CDA_RANGE[1]):
             r["status"] = "implausible"
             continue
@@ -336,15 +365,26 @@ def analyse(ride: Ride, labels: dict[int, str], mass_kg: float, *, crr: float = 
         "air": {"rho": round(rho, 4), "temp_c": round(t_c, 1), "pressure_hpa": round(p_hpa, 1),
                 "pressure_from": "you" if pressure_hpa is not None else "altitude",
                 "temp_from": "you" if temp_c is not None else ("device" if np.isfinite(temps).any() else "assumed")},
+        "mode": mode,
         "assumed": {"mass_kg": mass_kg, "crr": crr, "eta": eta},
         "window_km": [round(lo / 1000, 2), round(hi / 1000, 2)],
         "height": "barometer" if has_alt else "none",
         "setups": {k: {"n": n[k], "cda": round(float(np.mean(v)), 4) if v else None} for k, v in groups.items()},
         "warnings": [],
     }
+    pw = [r["power"] for r in rows if r.get("cda") is not None]
+    if pw and min(pw) < 0.75 * max(pw):
+        result["warnings"].append("power_spread")
+    if not has_alt:
+        result["warnings"].append("no_barometer")
     if min(n.values()) < MIN_LAPS:
         result["verdict"] = "need_laps"
         result["need"] = {k: max(0, MIN_LAPS - v) for k, v in n.items()}
+        return result
+    if single:
+        used = [r["index"] for r in rows if r.get("cda") is not None]
+        result.update(_single(groups["A"], used, lap_cda, mass_kg, crr, eta, t_c,
+                              result["air"]["pressure_from"], result["air"]["temp_from"]))
         return result
 
     sd_seen, dof = _pooled_sd_pct(groups)
@@ -356,11 +396,6 @@ def analyse(ride: Ride, labels: dict[int, str], mass_kg: float, *, crr: float = 
     result.update(sd_pct=round(sd, 2), sd_seen_pct=round(sd_seen, 2), sd_floored=sd_seen < SD_FLOOR_PCT,
                   delta_pct=round(d, 2), se_pct=round(se, 2), delta_m2=round(b_m - a_m, 4),
                   band_pct=[round(d - k * se, 2), round(d + k * se, 2)])
-    pw = [r["power"] for r in rows if r.get("cda") is not None]
-    if pw and min(pw) < 0.75 * max(pw):
-        result["warnings"].append("power_spread")
-    if not has_alt:
-        result["warnings"].append("no_barometer")
     if sd > MAX_SD_PCT:
         result["verdict"] = "too_noisy"
     elif abs(d) >= k * se:
@@ -369,3 +404,44 @@ def analyse(ride: Ride, labels: dict[int, str], mass_kg: float, *, crr: float = 
         result["verdict"] = "too_close"
         result["laps_needed"] = laps_needed(sd, d)
     return result
+
+
+def _single(cdas: list[float], used: list[int], lap_cda, mass: float, crr: float, eta: float,
+            temp_c: float, pressure_from: str, temp_from: str) -> dict[str, Any]:
+    """One setup's CdA with its 95 % band: the laps' own part and what we assume."""
+    n = len(cdas)
+    mean = float(np.mean(cdas))
+    sd_seen, _ = _pooled_sd_pct({"A": cdas})
+    sd = max(sd_seen, SD_FLOOR_PCT)
+    laps_pct = float(student_t.ppf(0.975, n - 1)) * sd / math.sqrt(n)
+
+    def shift(mass_: float, crr_: float, eta_: float) -> float:
+        m = float(np.mean([lap_cda(i, mass_, crr_, eta_)[0] for i in used]))
+        return 100 * abs(m / mean - 1)
+
+    parts = {
+        "crr": shift(mass, crr + CRR_PM, eta),
+        "power": shift(mass, crr, eta * (1 + POWER_PM_PCT / 100)),
+        "mass": shift(mass + MASS_PM_KG, crr, eta),
+        # CdA goes as 1/rho, and the wind solve does not depend on rho
+        "air": math.hypot(PRESSURE_PM_PCT.get(pressure_from, 2.0),
+                          100 * TEMP_PM_C.get(temp_from, 8.0) / (273.15 + temp_c)),
+    }
+    assumed_pct = math.sqrt(sum(v * v for v in parts.values()))
+    total = math.hypot(laps_pct, assumed_pct)
+    out: dict[str, Any] = {
+        "cda": round(mean, 4), "n": n,
+        "sd_pct": round(sd, 2), "sd_seen_pct": round(sd_seen, 2), "sd_floored": sd_seen < SD_FLOOR_PCT,
+        "laps_pct": round(laps_pct, 2), "assumed_pct": round(assumed_pct, 2),
+        "assumed_parts_pct": {k: round(v, 2) for k, v in parts.items()},
+        "total_pct": round(total, 2),
+        "band_m2": [round(mean * (1 - total / 100), 4), round(mean * (1 + total / 100), 4)],
+        "verdict": "too_noisy" if sd > MAX_SD_PCT else "measured",
+    }
+    # laps that would bring the laps' part down to the assumed part (no point past it)
+    if laps_pct > assumed_pct:
+        for m in range(n + 1, 201):
+            if float(student_t.ppf(0.975, m - 1)) * sd / math.sqrt(m) <= assumed_pct:
+                out["laps_to_match"] = m
+                break
+    return out

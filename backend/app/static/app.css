@@ -4873,6 +4873,28 @@ footer .footlinks{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 .rt-figs span{display:flex;flex-direction:column}
 .rt-figs small{font-size:12px;color:var(--c-ink-faint)}
 .rt-figs b{font-size:18px}
+/* Road aero test page: the intro says what it is and that it is new, the
+   steps say how to ride it (the test is only as good as the riding), the
+   tool sits beside them on a wide screen. */
+.navlink .nav-new{margin-left:auto}
+.pc-btns .wn-badge{margin-left:6px}
+.rt-intro{border-radius:var(--radius-card);background:var(--c-panel-blue);border:1px solid var(--c-blue);padding:20px;margin:0 0 16px}
+.rt-intro h2.sec{margin:0}
+.rt-new{display:inline-block;font-size:12px;font-weight:700;line-height:1.5;color:var(--c-on-dark);background:var(--c-blue);border-radius:999px;padding:2px 10px;margin:0 0 8px}
+.rt-lede{font-size:16px;color:var(--c-ink-soft);margin:8px 0 0;max-width:70ch}
+.rt-cols{display:grid;gap:16px;align-items:start}
+.rt-howto{border-radius:var(--radius-card);border:1px solid var(--c-line);background:var(--c-bg);padding:18px}
+.rt-h{margin:0 0 8px;font-size:18px;font-weight:700;color:var(--c-head)}
+.rt-h small{font-size:14px;font-weight:500;color:var(--c-ink-faint)}
+.rt-steps{list-style:none;counter-reset:rt;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.rt-steps li{counter-increment:rt;display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:12px;align-items:start}
+.rt-steps li::before{content:counter(rt);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--c-blue);color:var(--c-on-dark);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center}
+.rt-steps b{font-size:16px;color:var(--c-head)}
+.rt-steps span{font-size:14px;color:var(--c-ink-soft)}
+.rt-need{font-size:14px;color:var(--c-ink-soft);margin:14px 0 0}
+.rt-tool .cda-form{padding:18px}
+.rt-mode{margin:4px 0 6px}
+@media(min-width:901px){ .rt-cols{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)} }
 .cda-form label.cda-check{display:flex;gap:10px;align-items:flex-start;font-family:var(--f-body);font-size:14px;color:var(--c-ink-soft);margin:0}
 .cda-check input{margin-top:2px}
 .cda-btns{display:flex;gap:10px;flex-wrap:wrap}

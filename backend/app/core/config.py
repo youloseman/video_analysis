@@ -234,6 +234,10 @@ class Settings:
     # own and the testers' rides; "all" -- every signed-in bike setup.
     # ROAD_TEST=all. docs/ROAD_AERO_TEST_PLAN_RU.md.
     road_test: str = "admin"
+    # Named accounts let in while road_test is "admin" (ROAD_TEST_EMAILS,
+    # comma separated), as VA_WORKBENCH_EMAILS does for the board: one
+    # tester at a time is a Railway variable, not a deploy.
+    road_test_emails: tuple[str, ...] = ()
     # Absolute base URL for Checkout success/cancel redirects. Falls back to the
     # request origin when unset (works on any host).
     public_base_url: str | None = None
@@ -469,6 +473,9 @@ def _load_settings() -> Settings:
         run_contact_metrics=_bool_env("RUN_CONTACT_METRICS", Settings.run_contact_metrics),
         report_chat=(os.environ.get("REPORT_CHAT") or Settings.report_chat).strip().lower(),
         road_test=(os.environ.get("ROAD_TEST") or Settings.road_test).strip().lower(),
+        road_test_emails=tuple(
+            e for e in (x.strip().lower() for x in (os.environ.get("ROAD_TEST_EMAILS") or "").split(",")) if e
+        ),
         stripe_price_unlock=os.environ.get("STRIPE_PRICE_UNLOCK") or None,
         expert_review_slots_per_week=_int_env(
             "EXPERT_REVIEW_SLOTS_PER_WEEK", Settings.expert_review_slots_per_week,
