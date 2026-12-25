@@ -778,7 +778,6 @@ def _guest_nav(active: str) -> str:
         '<a href="/run">Running</a>'
         '<a href="/how-it-works">How it works</a>'
         '<a href="/#pricing">Pricing</a>'
-        '<a href="/gift">Season Pass</a>'
         '<a href="/coach">For coaches</a>'
         f'<a href="/academy"{acad}>Academy</a>'
         "</div>"

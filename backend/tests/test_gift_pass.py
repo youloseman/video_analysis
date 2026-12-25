@@ -332,6 +332,18 @@ def test_the_gift_page_is_a_landing_page_with_the_pixel_allowed():
     assert "/app#signup" not in page
 
 
+def test_the_site_does_not_lead_to_the_gift_page():
+    """Hidden after Christmas (Artur 2026-12-25): no menu, footer or home card.
+    The page stays, for a letter, the Terms or a link someone kept."""
+    from app.services.academy.renderer import _guest_nav
+
+    for name in ("landing-v3", "landing-how", "landing-research", "landing-run", "landing-coach"):
+        page = (STATIC / f"{name}.html").read_text(encoding="utf-8")
+        shown = re.sub(r'<section id="season"[^>]*\shidden>.*?</section>', "", page, flags=re.S)
+        assert 'href="/gift"' not in shown, name
+    assert "/gift" not in _guest_nav("academy")
+
+
 def test_the_terms_say_how_the_gift_works():
     terms = (STATIC / "terms.html").read_text(encoding="utf-8")
     assert "Season Pass bought as a gift" in terms
