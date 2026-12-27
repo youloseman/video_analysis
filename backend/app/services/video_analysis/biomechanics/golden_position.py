@@ -170,3 +170,22 @@ def apply(overall: int, position: str | None, readings: dict[str, Any]) -> tuple
 
 def photo_readings(angles: dict[str, Any]) -> dict[str, Any]:
     return {field: angles.get(key) for key, field in PHOTO_KEYS.items()}
+
+
+def held(assessment: dict[str, Any], score: Any, held_from: Any) -> dict[str, Any]:
+    """The assessment for a report showing ``score``: it names what it held the
+    score from only when it is what holds it."""
+    out = {k: v for k, v in assessment.items() if k != "held_from"}
+    if held_from is not None and score == out["max"] and held_from > score:
+        out["held_from"] = held_from
+    return out
+
+
+def public(assessment: Any) -> dict[str, Any] | None:
+    """For a free reader: which measures are outside, never by how much."""
+    if not isinstance(assessment, dict):
+        return None
+    out = {k: assessment[k] for k in ("golden", "max", "missing", "held_from") if k in assessment}
+    out["gaps"] = [{k: g.get(k) for k in ("field", "label", "side")}
+                   for g in assessment.get("gaps") or []]
+    return out

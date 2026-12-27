@@ -38,6 +38,8 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 
+from app.services.video_analysis.biomechanics.axle_level import current_level
+
 # Bump when the document's SHAPE changes in a way a downstream consumer could
 # notice (sections added/removed/renamed, JSON keys moved). Prose edits inside a
 # section do not count.
@@ -684,7 +686,7 @@ def build_json(
             # The score renormalises over whatever was measurable, so the
             # receiving model needs to know how much of the rubric it covers
             # before it reasons about the number.
-            "score_coverage": result.get("score_coverage"),
+            "score_coverage": current_level(result).get("score_coverage"),
             "quality_gate_triggered": result.get("quality_gate_triggered"),
             "angle_statistics": result.get("angle_statistics"),
             "detected_issues": result.get("detected_issues"),

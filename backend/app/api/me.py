@@ -1056,8 +1056,9 @@ async def get_analysis_result(
     if access == ACCESS_FULL and coach:
         await _ensure_coaching(db, row)
     from app.services.video_analysis.biomechanics.action_plan_builder import current_road_trunk
+    from app.services.video_analysis.biomechanics.axle_level import current_level
 
-    result = gate_for_access(current_road_trunk(row.result), access)
+    result = gate_for_access(current_level(current_road_trunk(row.result)), access)
     # The field as it is measured today, not as it stood when the clip was
     # analyzed: a report from before a joint was added to it had none.
     if result.get("pro_field"):

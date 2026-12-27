@@ -1329,9 +1329,10 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
     when given, gets the plan cards and the coach text as Flapp wrote them, for
     the coach's review screen."""
     from app.services.video_analysis.biomechanics.action_plan_builder import current_road_trunk
+    from app.services.video_analysis.biomechanics.axle_level import current_level
     from app.services.video_analysis.biomechanics.legs_unread import plan_for
 
-    result = current_road_trunk(result)
+    result = current_level(current_road_trunk(result))
     sport = result.get("sport_type") or result.get("sport") or ""
     plan = result.get("training_plan") or {}
     # Filtered here as well as in the builder: a saved run still has it leading.

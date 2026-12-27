@@ -133,3 +133,27 @@ def test_the_pdf_says_why_the_score_stops(on):
     assert note.startswith("The score stops at 90: every row is in range")
     assert "Elbow angle 92.5°, golden up to 85°" in note and "—" not in note
     assert golden_note({"score_coverage": score_cycling(dict(GOLDEN), {}, "triathlon")["coverage"]}, 100) is None
+
+
+def test_a_free_result_names_the_gaps_without_the_numbers():
+    from app.services.result_gating import gate_free_result
+
+    cov = {"measures_total": 9, "golden": {"golden": False, "max": 90, "held_from": 95, "missing": [],
+           "gaps": [{"field": "trunk_angle_avg", "label": "Trunk angle", "value": 22.4, "target": 20.0,
+                     "side": "high", "off": 2.4, "unit": "°"}]}}
+    golden = gate_free_result({"score_coverage": cov, "technique_score": 90})["score_coverage"]["golden"]
+    assert golden["gaps"] == [{"field": "trunk_angle_avg", "label": "Trunk angle", "side": "high"}]
+    assert golden["max"] == 90 and golden["held_from"] == 95
+    assert cov["golden"]["gaps"][0]["value"] == 22.4   # the stored one is untouched
+
+
+def test_the_score_card_says_why_a_table_of_100s_reads_90():
+    """Artur, 2026-12-26: the reason stood in "Near the limits", far below the number."""
+    from pathlib import Path
+
+    spa = (Path(__file__).resolve().parents[1] / "app" / "static" / "index.html").read_text(encoding="utf-8")
+    fn = spa[spa.index("function goldenLine("):spa.index("function coverageLine(")]
+    assert "Not golden yet" in fn and "goldenHeld(cov, score)" in fn
+    assert "g.held_from && score===g.max" in spa and "100 is the golden position" in spa
+    assert ".value" not in fn, "the free card carries this line: no numbers"
+    assert "goldenLine(cov, score)" in spa

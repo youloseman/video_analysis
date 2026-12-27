@@ -171,6 +171,68 @@ def level_video_result(
     return out
 
 
+def _coverage_now(stored: dict[str, Any], now: dict[str, Any], overall: int) -> tuple[int, dict[str, Any]]:
+    """(score, coverage) with every ceiling as the levelled reading has it."""
+    from app.services.video_analysis.biomechanics import golden_position
+
+    coverage = {k: v for k, v in stored.items() if k not in ("capped_by", "borderline", "golden")}
+    if now.get("capped_by"):
+        coverage["capped_by"] = now["capped_by"]
+    # The Borderline hold (technique_scorer.cycling_borderline_components): a
+    # row levelled into range lets the score go, one levelled out of it holds
+    # the score. The golden position may already hold it lower: the row is
+    # still named, or the report says every row is in range over it.
+    near = now.get("borderline")
+    golden = now.get("golden") if "golden" in stored else None
+    if near and not coverage.get("capped_by"):
+        if overall >= near["max"]:
+            overall = near["max"]
+            coverage["borderline"] = near
+        elif golden and golden.get("held_from") and overall == golden["max"]:
+            coverage["borderline"] = near
+    # The golden position from the levelled trunk and forearm: left at the
+    # camera's reading, it advised "Trunk angle 22.4 -> 20" over a trunk of
+    # 19.4 (Artur, 2026-12-26). Only on a report scored with that rule.
+    if golden:
+        coverage["golden"] = golden_position.held(golden, overall, golden.get("held_from"))
+    return overall, coverage
+
+
+def current_level(result: dict[str, Any]) -> dict[str, Any]:
+    """A levelled report with its golden position read from the levelled trunk.
+
+    Reports levelled before 2026-12-26 store the gaps the camera saw. Every
+    surface that reads the stored report shows them against today's trunk, on a
+    copy; the stored row and the score stay as they were."""
+    from app.services.video_analysis import whats_left
+    from app.services.video_analysis.biomechanics import golden_position
+    from app.services.video_analysis.biomechanics.technique_scorer import score_cycling
+
+    if not isinstance(result, dict) or not result.get("level"):
+        return result
+    cov = result.get("score_coverage") or {}
+    summary, position = result.get("sport_specific_metrics") or {}, result.get("cycling_position")
+    score = result.get("technique_score")
+    assessed = golden_position.assess(position, summary)
+    if not cov.get("golden") or not assessed or score is None:
+        return result
+
+    def moved(a: dict[str, Any]) -> dict[str, Any]:
+        return {g["field"]: g.get("value") for g in a.get("gaps") or [] if g.get("field") in frame_read}
+
+    frame_read = ("trunk_angle_avg", "forearm_tilt_avg")   # what levelling moves
+    if moved(cov["golden"]) == moved(assessed):
+        return result
+    now = score_cycling(summary, result.get("angle_statistics") or {}, cycling_position=position)
+    _, coverage = _coverage_now(cov, now.get("coverage") or {}, score)
+    out = {**result, "score_coverage": coverage}
+    if result.get("whats_left"):
+        out["whats_left"] = whats_left.build(
+            "bike", position, summary,
+            {"overall_score": score, "coverage": coverage}, result.get("score_withheld"))
+    return out
+
+
 def _rebuild(out: dict[str, Any], summary: dict[str, Any], frame: dict[str, Any],
              base: dict[str, Any], crank_length_mm: float | None) -> None:
     """What the runner reads off the trunk and forearm, in its order: the
@@ -220,22 +282,11 @@ def _rebuild(out: dict[str, Any], summary: dict[str, Any], frame: dict[str, Any]
             breakdown[comp] = now["component_scores"][comp]
         else:
             breakdown.pop(comp, None)
-    coverage = dict(base.get("score_coverage") or now.get("coverage") or {})
-    if (now.get("coverage") or {}).get("capped_by"):
-        coverage["capped_by"] = now["coverage"]["capped_by"]
-    else:
-        coverage.pop("capped_by", None)
     stored = base.get("technique_score")
     overall = now["overall_score"] if stored is None else max(
         0, min(100, int(round(stored + now["overall_score"] - cam["overall_score"]))))
-    # The Borderline hold (technique_scorer.cycling_borderline_components) as
-    # the re-levelled reading has it: a row levelled into range lets the score
-    # go, one levelled out of it holds the score.
-    near = (now.get("coverage") or {}).get("borderline")
-    coverage.pop("borderline", None)
-    if near and overall >= near["max"] and not coverage.get("capped_by"):
-        overall = near["max"]
-        coverage["borderline"] = near
+    overall, coverage = _coverage_now(
+        base.get("score_coverage") or now.get("coverage") or {}, now.get("coverage") or {}, overall)
     grade = assign_grade(overall)
     withheld = out.get("score_withheld")
     out["technique_score"] = None if withheld else overall

@@ -190,3 +190,63 @@ def test_a_photo_with_both_axles_reads_the_trunk_against_them():
     assert axles["level"]["frame"]["trunk"] == plain["angles"]["trunk"]
     for joint in ("knee", "hip", "elbow"):
         assert axles["angles"][joint] == plain["angles"][joint]
+
+
+# --- the golden position follows the axles (2026-12-26) -----------------------
+
+def _aero_clip():
+    """An aero clip held by the golden position, as the scorer files it."""
+    from tests.test_report_pdf import aero_clip
+
+    c = json.loads(json.dumps(aero_clip()))
+    now = score_cycling(c["sport_specific_metrics"], c.get("angle_statistics") or {},
+                        cycling_position=c["cycling_position"])
+    c.update(technique_score=now["overall_score"], letter_grade=now["letter_grade"],
+             score_breakdown=now["component_scores"], score_coverage=now["coverage"])
+    return c
+
+
+def _trunk_gap(coverage):
+    return next((g for g in coverage["golden"]["gaps"] if g["field"] == "trunk_angle_avg"), None)
+
+
+def test_the_golden_gaps_are_read_from_the_levelled_trunk():
+    """Artur, 2026-12-26: the PDF advised "Trunk 22.4 -> 20" over a trunk that
+    already read 19.4 against the axles."""
+    c = _aero_clip()
+    trunk = c["sport_specific_metrics"]["trunk_angle_avg"]
+    assert _trunk_gap(c["score_coverage"])["value"] == pytest.approx(trunk, abs=0.06)
+    up = trunk - 19.0
+    out = level_video_result(c, _block(up, "left"))
+    assert 15 <= out["sport_specific_metrics"]["trunk_angle_avg"] <= 20
+    assert _trunk_gap(out["score_coverage"]) is None
+    golden = out["score_coverage"]["golden"]
+    assert "held_from" not in golden or out["technique_score"] == golden["max"]
+    assert _trunk_gap(c["score_coverage"]) is not None  # not mutated
+    back = level_video_result(out, HOB.hip_over_bb((0.62, 0.375), {"C": (0.58, 0.8)}, aspect=1.0,
+                                                   shoulder=(0.28, 0.3)))
+    assert back["score_coverage"] == c["score_coverage"]
+
+
+def test_a_report_levelled_before_the_fix_prints_no_stale_trunk_advice():
+    from app.services.report_pdf import render_report_html
+    from app.services.video_analysis.biomechanics.axle_level import current_level
+
+    c = _aero_clip()
+    trunk = c["sport_specific_metrics"]["trunk_angle_avg"]
+    old = level_video_result(c, _block(trunk - 19.0, "left"))
+    old["score_coverage"]["golden"] = c["score_coverage"]["golden"]   # as stored until today
+    fixed = current_level(old)
+    assert _trunk_gap(fixed["score_coverage"]) is None
+    assert fixed["technique_score"] == old["technique_score"]
+    assert _trunk_gap(old["score_coverage"]) is not None  # read, not stored
+    assert f"Trunk angle {trunk:.1f}°" not in render_report_html(old, {})
+    # and a report nobody levelled is printed as it was stored
+    assert current_level(c) is c
+    fresh = level_video_result(c, _block(trunk - 19.0, "left"))
+    assert current_level(fresh) is fresh
+
+
+def test_a_report_scored_before_the_golden_rule_does_not_gain_it(clip):
+    clip["score_coverage"].pop("golden", None)
+    assert "golden" not in level_video_result(clip, _block(2.1, "left"))["score_coverage"]

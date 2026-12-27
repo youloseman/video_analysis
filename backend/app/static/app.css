@@ -2515,6 +2515,7 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 .score-none-why .sn-fig{flex:none;width:64px;height:64px;border-radius:50%;background:var(--c-on-media);display:flex;align-items:center;justify-content:center}
 .score-none-why .sn-fig img{width:52px;height:52px;display:block}
 .score-meta .cov-why{display:inline-block;margin-top:2px;font-size:12px}
+.score-meta .cov-gold{display:block;margin-bottom:6px;font-size:14px;line-height:1.5}
 .confwrap{grid-column:3}
 .scorecard .confbtn{border-color:color-mix(in srgb,var(--c-on-dark) 25%,transparent);background:color-mix(in srgb,var(--c-on-dark) 8%,transparent);color:var(--c-on-dark)}
 .scorecard .confbtn.c-high{background:rgba(46,158,91,.2);border-color:rgba(46,158,91,.5);color:var(--hero-good)}

@@ -250,6 +250,11 @@ def _trim(
     if open_upper:
         kept.update(upper_body_public(result))
         unlocks = [u for u in unlocks if u != "fit"]
+    # The coverage names measures; its golden position also carried the angles.
+    cov = kept.get("score_coverage")
+    if isinstance(cov, dict) and cov.get("golden"):
+        from app.services.video_analysis.biomechanics.golden_position import public as golden_public
+        kept["score_coverage"] = {**cov, "golden": golden_public(cov["golden"])}
     # What a 90+ clip has left to gain, with every number taken out: the line
     # says where, the plan says how much (whats_left.public).
     from app.services.video_analysis.whats_left import public as whats_left_public
