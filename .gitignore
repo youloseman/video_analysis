@@ -73,3 +73,6 @@ docs/appstore/
 
 # pixel rig output (scratch DBs, screenshots)
 backend/scripts/ui_rig/out/
+
+# Live per-worktree session status. Each worktree keeps its own; never merged.
+HANDOFF.md

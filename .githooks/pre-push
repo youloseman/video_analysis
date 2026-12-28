@@ -1,0 +1,44 @@
+#!/bin/sh
+# Flapp: a push to main IS the production deploy (.github/workflows/deploy.yml
+# runs eslint, ruff, pytest, then `railway up` and a /health smoke test).
+# So pushing main is a deliberate act, never a side effect.
+#
+# Deliberate ship:  FLAPP_SHIP=1 git push
+#
+# Also runs ruff before any push, because a red lint held the deploy red for
+# five pushes once. pytest is NOT run here: six minutes in a hook kills the
+# cycle, and CI gates it anyway.
+
+ship_to_main=0
+
+# git feeds pre-push one line per ref on stdin.
+while read -r local_ref local_sha remote_ref remote_sha; do
+	case "$remote_ref" in
+		refs/heads/main|refs/heads/master|refs/heads/dev)
+			ship_to_main=1
+			;;
+	esac
+done
+
+if [ "$ship_to_main" = "1" ] && [ "$FLAPP_SHIP" != "1" ]; then
+	echo "pre-push: refusing to push main (that is a production deploy)." >&2
+	echo "" >&2
+	echo "  Push your own branch instead:" >&2
+	echo "    git push -u origin \$(git rev-parse --abbrev-ref HEAD)" >&2
+	echo "" >&2
+	echo "  Or ship on purpose, after ruff + pytest + eslint are green:" >&2
+	echo "    FLAPP_SHIP=1 git push" >&2
+	exit 1
+fi
+
+# Fast lint gate. Skipped silently when python or the backend tree is absent,
+# so this never blocks a push it cannot actually check.
+if [ -d backend ] && command -v python >/dev/null 2>&1; then
+	if ! (cd backend && python -m ruff check app tests); then
+		echo "" >&2
+		echo "pre-push: ruff is red. Fix it before pushing (CI gates on this)." >&2
+		exit 1
+	fi
+fi
+
+exit 0

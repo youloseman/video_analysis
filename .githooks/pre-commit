@@ -1,0 +1,28 @@
+#!/bin/sh
+# Flapp: a commit on main is one push away from a production deploy, and several
+# Claude sessions share this repository. Work belongs in a worktree branch.
+#
+# Enabled per checkout with:  git config core.hooksPath .githooks
+# Linked worktrees share it: git resolves hooks through the common git dir.
+#
+# Deliberate ship:  FLAPP_SHIP=1 git commit -m "..."
+
+branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
+
+case "$branch" in
+	main|master|dev)
+		if [ "$FLAPP_SHIP" != "1" ]; then
+			echo "pre-commit: refusing to commit on '$branch'." >&2
+			echo "" >&2
+			echo "  Start a task in its own worktree:" >&2
+			echo "    scripts/wt-new.sh <topic>" >&2
+			echo "" >&2
+			echo "  Or ship on purpose (this reaches production):" >&2
+			echo "    FLAPP_SHIP=1 git commit -m \"...\"" >&2
+			exit 1
+		fi
+		echo "pre-commit: FLAPP_SHIP=1, committing on '$branch'." >&2
+		;;
+esac
+
+exit 0
