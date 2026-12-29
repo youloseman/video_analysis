@@ -52,7 +52,7 @@ A good helmet swap is worth 0.002 to 0.010 m² of CdA. A 1 m/s headwind you didn
 
 ## Why one ride can't see a helmet
 
-A power-meter CdA is what's left after the maths takes power, speed, rolling resistance and the slope off your ride file. Anything it doesn't know about lands in the CdA. An unfelt 1 m/s headwind makes the air hit you at 38.6 km/h instead of 35. Drag grows with the square of air speed, so the ride reads 23% more drag than you have. A 0.5% rise you took for flat takes about 40 W at 35 km/h, and the maths has nowhere to put those watts but the drag.
+A power-meter CdA is what's left after the maths takes power, speed, rolling resistance and the slope off your ride file. Anything it doesn't know about lands in the CdA. An unfelt 1 m/s headwind slows you to 32.8 km/h at the same power, while the air hits you at 36.4. The maths only sees the 32.8, and drag grows with the square of air speed, so the ride reads 23% more drag than you have. A 0.5% rise you took for flat takes about 40 W at 35 km/h, and the maths has nowhere to put those watts but the drag.
 
 A TT helmet swap is under 1% of a typical CdA. To see it, run-to-run noise has to be smaller still. AeroGain's velodrome rig, out of the wind, gets to about 1 W. An open road on one pass doesn't come close.
 
@@ -82,7 +82,7 @@ The bottom two rows are the real limit. Everything above them is a constant, and
 1. **Ride loops or out-and-backs,** never one direction. A closed loop with no stops, the shorter the better, so each lap sees the same wind.
 2. **Change one thing per run** and ride A, B, A, B in one session. If the two A runs disagree by more than the A-B gap, you haven't seen the change yet.
 3. **Hold a steady speed** and use the same rolling resistance for every run. Same tyres, same pressure.
-4. **Pick calm days and log the temperature,** so you can tell a real change from a weather change.
+4. **Pick calm days and log the temperature,** so you can tell a real change from a weather change. A loop cancels a head and tail wind, not a crosswind: drag itself changes with the wind's angle, so a side wind leaves an error even on a loop.
 5. **Know what it can see.** On a calm loop: position changes like a low back on the drops (0.035 m²) or an aero road helmet against a vented one (0.010). Helmet against helmet, or head tilt: that takes a velodrome or a sensor that measures the air itself, such as Notio or Aerosensor.
 
 ## What a photo sees that a ride can't
@@ -99,7 +99,7 @@ Flapp doesn't measure CdA. It measures the position a CdA came from: torso angle
 
 On paid plans you can log your measured CdA on a bike setup, with the tool, the protocol and what you changed. Flapp puts each test against your baseline in m² and watts, but only when both were measured the same way. A single ride gets a flag, not a comparison, and the log suggests what to test next.
 
-![The CdA log on a setup in Flapp: head tucked to the back is 0.012 m² below the baseline, about 10 W at 40 km/h. The single ride is flagged and the baseline it can't be compared with says so. Example data](/media/academy/field-cda/app-cda.webp)
+![The CdA log on a setup in Flapp: head tucked to the back is 0.012 m² below the baseline, and a new TT helmet on top of it 0.018, about 15 W at 40 km/h. The single ride is flagged and the baseline it can't be compared with says so. Example data](/media/academy/field-cda/app-cda.webp)
 
 **Before you buy a faster helmet, ride the loop twice in the helmet you have.** If the two runs differ by more than 1%, your test can't see a helmet yet.
 
