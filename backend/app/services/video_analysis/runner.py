@@ -921,8 +921,8 @@ def run_analysis(
         return {
             "status": "failed",
             "error_message": (
-                "No pose landmarks detected. Ensure the full body is visible "
-                "and the pose model file is present in backend/models/."
+                "No pose landmarks detected in the clip. Ensure the full "
+                "body is visible, well-lit, and filmed from the side."
             ),
         }
     if sampling_meta.get("decoded_fps"):
