@@ -76,3 +76,6 @@ backend/scripts/ui_rig/out/
 
 # Live per-worktree session status. Each worktree keeps its own; never merged.
 HANDOFF.md
+
+# rendered drafts, rebuild with backend/scripts/preview_draft.py
+docs/drafts/*.preview.html

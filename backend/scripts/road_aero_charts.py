@@ -15,10 +15,11 @@ House rules this follows:
 * brand tokens only (``app/static/tokens.css``): --chart-1 #2F6DE0, --chart-mean
   #12B3A6, ink #14181F / #3C424C / #5B6470, line #DEDBD4, coral #F1553F, the
   green of --chart-ok-line #2E9E5B;
-* in-article figures on **pure white**, because the dark theme flips charts with
-  ``filter:invert(1) hue-rotate(180deg); mix-blend-mode:screen`` and white paper
-  is what disappears into the dark card (renderer.py, ``.media.contain img``);
-  the cover keeps the warm paper the other covers use;
+* in-article figures on **pure white**, which is what the other Academy charts
+  use: in the dark theme a figure in the prose is left alone and reads as a lit
+  panel (checked in the browser, 2026-12-29). The invert-and-screen filter in
+  renderer.py applies to ``.media.contain img``, the hub card and the cover, not
+  to figures. The cover keeps the warm paper the other covers use;
 * every mark is directly labelled, and the two series differ in shape as well as
   hue, so colour is never the only channel;
 * fonts are the brand's (IBM Plex Sans / Mono), loaded from the asset folder, and
