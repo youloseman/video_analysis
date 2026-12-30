@@ -32,6 +32,9 @@ run through the dataviz validator: blue #2F6DE0 against teal #12B3A6 passes ever
 
 Before this moves to backend/content/academy/road-aero-test.md:
 - [ ] Consent for the wheel + head-position tests (the rider behind them). The text names no one.
+- [ ] Scott Flathouse's OK for the Kona frame in questions.webp. It is already published, with
+      his credit, in /academy/kona-2026-pro-bike-positions; the promise we made was that his
+      pictures run in the Kona study, so another article is a fresh ask.
 - [x] cover / cover_alt / cover_credit (cover.webp, 1600x900, cover_fit contain).
 - [ ] published: "YYYY-MM-DD" - required, test_academy_hub.py sorts research pieces by it.
 - [x] Charts in house style: laps.webp, head.webp, band.webp, all captioned in the text.
@@ -52,8 +55,9 @@ category: "bike-aero"
 sport: "bike"
 read_time: 6
 kind: "research"
+byline: "team"
 cover: "/media/academy/road-aero-test/cover.webp"
-cover_alt: "Our laps against an air sensor: disc wheel 9.6% against the sensor's 10.9%, head up 8.5% against 8.4%, and three helmets at 1.9% and 1.0% sitting inside the 2.6% noise band"
+cover_alt: "Three tests, three verdicts: the disc wheel read 9.6% by our laps against 10.9% on the air sensor, head up 8.5% against 8.4%, and the three helmets, with no sensor, too close to call inside the 2.6% noise"
 cover_credit: "Chart: Flapp"
 cover_fit: "contain"
 cta: "Your drag is already in your ride files."

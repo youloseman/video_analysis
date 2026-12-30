@@ -8,17 +8,17 @@ Run from ``backend/``::
 Writes into ``app/static/media/academy/road-aero-test/`` (EN) and into the
 ``ru/`` folder beside it (RU):
 
-    cover.webp     1600x900, the three tests against the air sensor (card + og:image)
-    questions.webp the four questions drawn on one rider: what a phone can and cannot see
+    cover.webp     1600x900, three tests and three verdicts (card + og:image)
+    questions.webp the four questions marked on a Kona pro: what a phone can and cannot see
     head.webp      frontal area and drag disagreeing at the head (Barry et al. 2015)
     laps.webp      how many laps a change of each size needs, with the three tests on it
     cancels.webp   what a difference drops and an absolute number keeps
     band.webp      what makes the band on a single absolute CdA
     protocol.webp  the A, B, A out-and-back the article asks a reader to ride
 
-The rider in questions.webp is the app's own pictogram rider, redrawn here in
-matplotlib; see the geometry block further down. He is a drawing, never a trace
-of a real person, so no clip and no rider's consent is involved.
+questions.webp carries Scott Flathouse's Kona 2026 frame, the one already
+published in /academy/kona-2026-pro-bike-positions with the credit printed into
+it. Using it here needs his yes too, and the draft's checklist says so.
 
 How these are built, after Artur asked for the look an investment bank or a
 consultancy would ship. The rules are Clariva's own, from
@@ -33,6 +33,13 @@ palette is Flapp's tokens, never that document's greens:
 * forest -> --c-navy-ground for titles, baselines and zero rules; sage -> the
   chart blue; gold -> --c-warn for a threshold, never for data; terracotta ->
   --c-coral and --c-coral-dk for the negative side, two weights each way;
+* the three brand faces and nothing else (brandbook-v4.html): Archivo 900
+  italic for the mark, straight Plex Sans 600 for a heading, Plex Mono for
+  numbers and for eyebrows in caps. Both are variable fonts, so the weights
+  are cut with fontTools rather than faked with a stroke;
+* the mark is the one in app/static/favicon.svg, point for point. The
+  brandbook's rule is that the logo is not redrawn, and that the coral dot
+  lives in the tile: a second one after the word is the mark said twice;
 * every number is Plex Mono, which is tabular, so columns of figures line up;
 * direct labels over legends, and where a key is needed it sits under the
   header rule rather than in the plot's way;
@@ -51,15 +58,19 @@ from __future__ import annotations
 import argparse
 import math
 import sys
+import tempfile
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.patheffects as pe  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
+from fontTools import ttLib  # noqa: E402
+from fontTools.varLib import instancer  # noqa: E402
 from matplotlib import font_manager as fm  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
-from matplotlib.patches import Circle, FancyBboxPatch, Polygon, Rectangle  # noqa: E402
+from matplotlib.patches import (  # noqa: E402
+    Circle, Ellipse, FancyBboxPatch, Polygon, Rectangle,
+)
 
 MEDIA = Path(__file__).resolve().parents[1] / "app" / "static" / "media" / "academy" / "road-aero-test"
 FONT_DIR = Path("E:/PROJECTS/Tik-tok/tools/flapp_assets/fonts")
@@ -144,15 +155,14 @@ TEXT = {
             "Head up against tucked",
             "Three helmets",
         ),
-        "cover_noise": "noise \u00b1{err}%",
-        "cover_sensor": "air sensor {value}",
+        "cover_head": ("ROAD LAPS", "AIR SENSOR"),
+        "cover_seen": "seen",
+        "cover_nosensor": "no sensor",
+        "cover_gap": "{gap} points apart",
+        "cover_second": "and {v}",
+        "cover_noise": "two laps each, inside ±{err}%",
         "cover_too_close": "too close",
-        "cover_no_sensor": "no sensor, 2 laps each",
-        # Cyrillic runs wider at the same point size, so each language says how
-        # big its own column label and verdict may be.
-        "cover_label_pt": 12,
-        "cover_verdict_pt": 27,
-        "cover_note": "CdA change, bars to scale. Road laps in blue, Notio air sensor in teal",
+        "cover_note": "Change in CdA per test. Our road laps against a Notio air sensor on the same rides",
         "laps_eyebrow": "HOW MANY LAPS",
         "laps_title": "{laps_10} laps catch a 10% change, {laps_1} are needed for 1%",
         "laps_deck": (
@@ -204,7 +214,7 @@ TEXT = {
             ("Joint angles on their own", "what the camera measures"),
             ("Aero tested on the road", "the second half of this article"),
         ),
-        "q_note": "A drawing, not a measurement. The numbers are in the charts below",
+        "q_note": "Photo: Scott Flathouse, Kona 2026. The green joints and chips are Flapp reading the frame",
         "proto_eyebrow": "THE PROTOCOL",
         "proto_title": "How to ride it so the road cannot lie",
         "proto_deck": (
@@ -255,13 +265,14 @@ TEXT = {
             "Голова поднята против посадки",
             "Три шлема",
         ),
-        "cover_noise": "шум \u00b1{err}%",
-        "cover_sensor": "датчик воздуха {value}",
-        "cover_too_close": "не различить",
-        "cover_label_pt": 11,
-        "cover_verdict_pt": 21,
-        "cover_no_sensor": "без датчика, по 2 круга",
-        "cover_note": "Изменение CdA, столбики в масштабе. Круги синим, датчик Notio бирюзовым",
+        "cover_head": ("КРУГИ", "ДАТЧИК ВОЗДУХА"),
+        "cover_seen": "видно",
+        "cover_nosensor": "без датчика",
+        "cover_gap": "расхождение {gap}",
+        "cover_second": "и {v}",
+        "cover_noise": "по два круга, внутри ±{err}%",
+        "cover_too_close": "не видно",
+        "cover_note": "Изменение CdA по тестам. Наши круги против датчика воздуха Notio на тех же заездах",
         "laps_eyebrow": "СКОЛЬКО КРУГОВ",
         "laps_title": "Изменение в 10% ловится за {laps_10} круга, на 1% нужно {laps_1}",
         "laps_deck": (
@@ -312,7 +323,7 @@ TEXT = {
             ("Углы суставов сами по себе", "то, что измеряет камера"),
             ("Аэро проверено на дороге", "вторая половина этой статьи"),
         ),
-        "q_note": "Это схема, а не обмер. Числа - в графиках ниже",
+        "q_note": "Фото: Scott Flathouse, Кона 2026. Зелёные точки и углы - это Flapp читает кадр",
         "proto_eyebrow": "ПРОТОКОЛ",
         "proto_title": "Как проехать, чтобы дорога не соврала",
         "proto_deck": (
@@ -358,26 +369,57 @@ TEXT = {
     },
 }
 
-SANS = "IBM Plex Sans"
-MONO = "IBM Plex Mono"
+# The brandbook's three faces (brandbook-v4.html, section "Шрифты"): Archivo
+# 900 italic for the mark, straight Plex Sans 600 for section and card
+# headings, Plex Mono for figures and for eyebrows in caps.
+SANS = "IBM Plex Sans"            # body, 400
+SANS_SB = "Flapp Plex 600"        # headings, straight
+BRAND = "Flapp Archivo 900i"      # the mark's word, and nothing else
+MONO = "IBM Plex Mono Medium"     # numbers, units, eyebrows
+MONO_SB = "IBM Plex Mono SemiBold"
+_FONT_CACHE = Path(tempfile.gettempdir()) / "flapp-brand-fonts"
+
+
+def _cut(src: Path, family: str, axes: dict) -> None:
+    """Pin a variable brand font at one weight and hand it to matplotlib.
+
+    Archivo and Plex Sans ship as variable files, and matplotlib draws a
+    variable font's default instance: that is why the headings here used to be
+    regular Plex with a stroke painted round them to fake a weight. fontTools,
+    which matplotlib already depends on, cuts the static instance the
+    brandbook asks for. The cut is cached in the temp dir, never in the repo.
+    """
+    out = _FONT_CACHE / (family.replace(" ", "-") + ".ttf")
+    if not out.exists():
+        font = ttLib.TTFont(src)
+        instancer.instantiateVariableFont(font, axes, inplace=True, updateFontNames=False)
+        name = font["name"]
+        name.names = [r for r in name.names if r.nameID not in (16, 17, 21, 22)]
+        for nid, value in ((1, family), (2, "Regular"), (4, family),
+                           (6, family.replace(" ", ""))):
+            name.setName(value, nid, 3, 1, 0x409)
+            name.setName(value, nid, 1, 0, 0)
+        # one cut, one family: let matplotlib match on the name and nothing else
+        font["OS/2"].usWeightClass = 400
+        font["OS/2"].fsSelection = (font["OS/2"].fsSelection & ~0x21) | 0x40
+        font["head"].macStyle = 0
+        _FONT_CACHE.mkdir(parents=True, exist_ok=True)
+        font.save(out)
+    fm.fontManager.addfont(str(out))
 
 
 def _fonts() -> None:
     if not FONT_DIR.exists():
         print(f"! brand fonts not found at {FONT_DIR}, falling back to Segoe UI", file=sys.stderr)
-        globals()["SANS"] = "Segoe UI"
-        globals()["MONO"] = "Consolas"
+        globals().update(SANS="Segoe UI", SANS_SB="Segoe UI", BRAND="Segoe UI",
+                         MONO="Consolas", MONO_SB="Consolas")
         return
     for name in ("IBMPlexSans.ttf", "IBMPlexMono-Medium.ttf", "IBMPlexMono-SemiBold.ttf"):
         f = FONT_DIR / name
         if f.exists():
             fm.fontManager.addfont(str(f))
-
-
-def _bold(t, width: float = 1.1):
-    """Plex Sans ships here in one weight, so headings are stroked to read semibold."""
-    t.set_path_effects([pe.withStroke(linewidth=width, foreground=t.get_color())])
-    return t
+    _cut(FONT_DIR / "IBMPlexSans.ttf", SANS_SB, {"wght": 600, "wdth": 100})
+    _cut(FONT_DIR / "Archivo-Italic.ttf", BRAND, {"wght": 900, "wdth": 100})
 
 
 X0, X1 = 0.055, 0.945    # the margins every exhibit is built inside
@@ -405,7 +447,7 @@ def _below(fig, *texts) -> float:
     return min(t.get_window_extent(renderer=renderer).transformed(inv).y0 for t in texts)
 
 
-def _wrap(fig, text: str, pt: float, width: float) -> str:
+def _wrap(fig, text: str, pt: float, width: float, family: str | None = None) -> str:
     """Break a line so it fits the exhibit width, measuring every candidate.
 
     Clariva's rule is that a label is never shortened to fit and never
@@ -416,7 +458,7 @@ def _wrap(fig, text: str, pt: float, width: float) -> str:
     inv = fig.transFigure.inverted()
 
     def measured(candidate: str) -> float:
-        t = fig.text(0, 0, candidate, fontfamily=SANS, fontsize=pt)
+        t = fig.text(0, 0, candidate, fontfamily=family or SANS, fontsize=pt)
         w = t.get_window_extent(renderer=renderer).transformed(inv).width
         t.remove()
         return w
@@ -449,8 +491,8 @@ def _exhibit(fig, eyebrow: str, title: str, basis: str = "", y: float = 0.955,
                               va="top", fontweight="medium"))
         y -= 0.034
     title = _wrap(fig, title, title_pt, X1 - X0)
-    drawn.append(_bold(fig.text(X0, y, title, fontfamily=SANS, fontsize=title_pt, color=NAVY,
-                                va="top", linespacing=1.2), 1.3 * title_pt / 16.5))
+    drawn.append(fig.text(X0, y, title, fontfamily=SANS_SB, fontsize=title_pt, color=NAVY,
+                          va="top", linespacing=1.2))
     if basis:
         drawn.append(fig.text(X0, _below(fig, drawn[-1]) - 0.022,
                               _wrap(fig, basis, basis_pt, (X1 - X0) * basis_width),
@@ -463,22 +505,61 @@ def _exhibit(fig, eyebrow: str, title: str, basis: str = "", y: float = 0.955,
 
 def _source(fig, text: str, y: float = 0.045) -> None:
     """The source line, under its own hairline, the way a tearsheet closes a
-    figure block."""
-    _rule(fig, y + 0.037, LINE)
-    fig.text(X0, y, text, fontfamily=MONO, fontsize=8, color=INK_FAINT, va="center")
+    figure block. Wrapped on measure like everything else, because a credit
+    that runs off the edge is a credit nobody can read."""
+    _rule(fig, y + 0.046, LINE)
+    lines = _wrap(fig, text, 8, X1 - X0, family=MONO)
+    # hung from the rule, so a second line grows down into the margin instead
+    # of off the bottom edge
+    fig.text(X0, y + 0.027, lines, fontfamily=MONO, fontsize=8, color=INK_FAINT,
+             va="top", linespacing=1.45)
 
 
 def _note(fig, text: str, x: float = X0, y: float = 0.045):
     _source(fig, text, y)
 
 
-def _wordmark(fig, x: float = 0.955, y: float = 0.045):
-    """The wordmark reads "Flapp" with the coral dot tucked against the second p."""
-    t = fig.text(x, y, "Flapp", fontfamily=SANS, fontsize=12, color=INK,
-                 va="center", ha="right", style="italic")
-    _bold(t, 1.3)
-    fig.text(x + 0.004, y, ".", fontfamily=SANS, fontsize=14, color=CORAL,
-             va="center", ha="left")
+# app/static/favicon.svg, point for point: the navy tile, the F in two layers
+# (a ghost at 45% offset four units behind it) and the coral dot, the lot
+# skewed 11 degrees. The brandbook's rule is that the logo is never redrawn,
+# so this is the geometry the site itself serves.
+_F_PATH = ((5, 6.5), (18.5, 6.5), (18.5, 11), (9.5, 11), (9.5, 14.4), (16.5, 14.4),
+           (16.5, 18.6), (9.5, 18.6), (9.5, 26), (5, 26))
+_F_DOT, _F_DOT_R = (19.5, 8), 3.2
+_F_SKEW = math.tan(math.radians(11))
+
+
+def _mark(fig, right: float, y: float, h: float) -> float:
+    """Draw the tile with its right edge at ``right``; return its left edge."""
+    px_w, px_h = fig.get_size_inches() * fig.dpi
+    sq = h * px_h / px_w                      # square on the page, not in the units
+    left = right - sq
+
+    def t(p, dx: float = 0.0):
+        x = (p[0] + dx) - _F_SKEW * p[1] + 5.05
+        return (left + sq * x / 32.0, y + h / 2 - h * p[1] / 32.0)
+
+    fig.patches.append(Rectangle((left, y - h / 2), sq, h, facecolor=NAVY, edgecolor="none",
+                                 transform=fig.transFigure, figure=fig, zorder=11))
+    for dx, alpha in ((-4.0, 0.45), (0.0, 1.0)):
+        fig.patches.append(Polygon([t(p, dx) for p in _F_PATH], closed=True, facecolor="#FFFFFF",
+                                   alpha=alpha, edgecolor="none", transform=fig.transFigure,
+                                   figure=fig, zorder=12))
+    fig.patches.append(Ellipse(t(_F_DOT), 2 * _F_DOT_R * sq / 32, 2 * _F_DOT_R * h / 32,
+                               facecolor=CORAL, edgecolor="none", transform=fig.transFigure,
+                               figure=fig, zorder=13))
+    return left
+
+
+def _wordmark(fig, x: float = X1, y: float = 0.045, h: float = 0.042):
+    """The tile, then the word in Archivo 900 italic. No dot after the word:
+    the dot lives in the tile, and the brandbook names a second one as the
+    mark said twice."""
+    t = fig.text(x, y, "Flapp", fontfamily=BRAND, fontsize=13, color=NAVY,
+                 va="center", ha="right")
+    box = t.get_window_extent(renderer=fig.canvas.get_renderer()).transformed(
+        fig.transFigure.inverted())
+    _mark(fig, box.x0 - 0.009, y, h)
 
 
 def _legend_row(fig, items, y: float, x0: float = 0.055, gap: float = 0.022) -> None:
@@ -512,66 +593,71 @@ def _clean(ax) -> None:
 # ---------------------------------------------------------------------------
 # 1. cover: the three tests against the air sensor
 # ---------------------------------------------------------------------------
+def _pct(v: float) -> str:
+    return ("+" if v > 0 else "−") + f"{abs(v)}%"
+
+
 def cover(t: dict, out: Path) -> None:
+    """The card and the og:image: three tests, three verdicts, nothing to decode.
+
+    The first version drew three little bar charts and asked the reader to
+    work out the scale, the two colours and a noise band before the point
+    arrived. A reader meets this one in a feed."""
     n = NUMBERS
-    fig = _canvas(1600, 900, PAPER_WARM)
-    rule_y = _exhibit(fig, t["cover_eyebrow"], t["cover_title"], t["cover_deck"],
-                      y=0.945, title_pt=20, basis_pt=12, basis_width=1.0)
-    # The cover is the one fixed composition here: the three columns below are
-    # placed by hand. Fail loudly rather than let a wrapped title slide into
-    # them, the way a clipped label would never show up in any other check.
-    if rule_y < 0.675:          # the column labels start at 0.655
-        raise SystemExit("cover_title wrapped and would sit on the columns: shorten it")
+    fig, ax = _panel(1600, 900, PAPER)
+    top = _exhibit(fig, t["cover_eyebrow"], t["cover_title"], t["cover_deck"],
+                   y=0.945, title_pt=20, basis_pt=12, basis_width=1.0) * 90
 
-    cols = [
-        (t["cover_cols"][0], n["disc"]["road"], n["disc"]["sensor"], None),
-        (t["cover_cols"][1], n["head_up"]["road"], n["head_up"]["sensor"], None),
-        (t["cover_cols"][2], n["helmets"]["a"], None, n["helmets"]["err"]),
-    ]
-    scale = 11.0  # % of CdA across the full bar width
-    for i, (label, road, sensor, err) in enumerate(cols):
-        x0 = 0.055 + i * 0.315
-        w = 0.255
-        ax = fig.add_axes([x0, 0.30, w, 0.26])
-        ax.set_xlim(-scale, scale)
-        ax.set_ylim(0, 1)
-        ax.axis("off")
-        ax.plot([-scale, scale], [0.92, 0.92], color=LINE, lw=1.4, solid_capstyle="butt")
-        ax.plot([0, 0], [0.08, 0.86], color=LINE, lw=1.0)
+    rows = (
+        (t["cover_cols"][0], n["disc"]["road"], None, _pct(n["disc"]["sensor"]),
+         t["cover_gap"].format(gap=round(abs(n["disc"]["sensor"] - n["disc"]["road"]), 1)),
+         t["cover_seen"], BLUE),
+        (t["cover_cols"][1], n["head_up"]["road"], None, _pct(n["head_up"]["sensor"]),
+         t["cover_gap"].format(gap=round(abs(n["head_up"]["sensor"] - n["head_up"]["road"]), 1)),
+         t["cover_seen"], BLUE),
+        (t["cover_cols"][2], n["helmets"]["a"], t["cover_second"].format(v=_pct(n["helmets"]["b"])),
+         t["cover_nosensor"], t["cover_noise"].format(err=n["helmets"]["err"]),
+         t["cover_too_close"], INK_FAINT),
+    )
+    x_name, x_road, x_sensor, x_chip = 8.0, 62.0, 100.0, 151.0
 
-        if err is not None:
-            ax.add_patch(Rectangle((-err, 0.14), 2 * err, 0.72, facecolor=BAND,
-                                   edgecolor="none", zorder=1))
-            ax.text(-err - 0.4, 0.21, t["cover_noise"].format(err=err), ha="right",
-                    va="center", fontfamily=MONO, fontsize=8.5, color=INK_FAINT)
-            for j, v in enumerate((n["helmets"]["a"], n["helmets"]["b"])):
-                y = 0.63 - j * 0.18
-                ax.plot([0, v], [y, y], color=BLUE, lw=7, solid_capstyle="round", zorder=3)
-                ax.text(-err - 0.4, y, f"\u2212{abs(v)}%", ha="right", va="center",
-                        fontfamily=MONO, fontsize=9.5, color=INK_SOFT)
-        else:
-            ax.plot([0, road], [0.60, 0.60], color=BLUE, lw=9, solid_capstyle="round", zorder=3)
-            ax.plot([0, sensor], [0.33, 0.33], color=TEAL, lw=9, solid_capstyle="round", zorder=3)
+    for x, head in zip((x_road, x_sensor), t["cover_head"]):
+        ax.text(x, top - 3.0, head, fontfamily=MONO, fontsize=9, color=INK_FAINT, va="top")
 
-        tx = 0.055 + i * 0.315
-        if err is None:
-            sign = "\u2212" if road < 0 else "+"
-            _bold(fig.text(tx, 0.235, f"{sign}{abs(road)}%", fontfamily=MONO, fontsize=30,
-                           color=BLUE, va="top"), 0.9)
-            ssign = "\u2212" if sensor < 0 else "+"
-            fig.text(tx, 0.145, t["cover_sensor"].format(value=f"{ssign}{abs(sensor)}%"),
-                     fontfamily=MONO, fontsize=10.5, color=TEAL, va="top")
-        else:
-            _bold(fig.text(tx, 0.235, t["cover_too_close"], fontfamily=MONO,
-                           fontsize=t["cover_verdict_pt"], color=INK_FAINT, va="top"), 0.9)
-            fig.text(tx, 0.145, t["cover_no_sensor"], fontfamily=MONO, fontsize=10.5,
-                     color=INK_FAINT, va="top")
-        fig.text(tx, 0.655, label, fontfamily=SANS, fontsize=t["cover_label_pt"],
-                 color=INK, va="top")
+    step = (top - 14.0) / len(rows)
+    for i, (name, road, second, sensor, sub, verdict, colour) in enumerate(rows):
+        y = top - 11.0 - i * step
+        if i:
+            _rule(fig, (y + step / 2) / 90, LINE)
+        # the name wraps inside its column: the Russian ones are a line and a
+        # half of the English ones and used to run under the first number
+        wrapped = _wrap(fig, name, 15, (x_road - 3.0 - x_name) / 160, family=SANS_SB)
+        ax.text(x_name, y, wrapped, fontfamily=SANS_SB, fontsize=15, color=NAVY,
+                va="center", linespacing=1.25)
+        ax.text(x_road, y + (1.4 if second else 0), _pct(road), fontfamily=MONO_SB,
+                fontsize=26, color=BLUE, va="center")
+        if second:
+            ax.text(x_road, y - 4.6, second, fontfamily=MONO, fontsize=11,
+                    color=INK_FAINT, va="center")
+        big = sensor.endswith("%")
+        ax.text(x_sensor, y + (1.4 if second else 0), sensor, fontfamily=MONO_SB if big else MONO,
+                fontsize=20 if big else 13, color=TEAL if big else INK_FAINT, va="center")
+        ax.text(x_sensor, y - 4.6, sub, fontfamily=MONO, fontsize=10, color=INK_FAINT, va="center")
+
+        label = verdict.upper()
+        chip = fig.text(0, 0, label, fontfamily=MONO, fontsize=10)
+        w = chip.get_window_extent(renderer=fig.canvas.get_renderer()).width / 10
+        chip.remove()
+        left = x_chip - w - 6.0
+        ax.add_patch(FancyBboxPatch((left, y - 3.2), w + 6.0, 6.4,
+                                    boxstyle="round,pad=0,rounding_size=1.2",
+                                    facecolor=colour, edgecolor="none", zorder=3))
+        ax.text((left + x_chip) / 2, y, label, fontfamily=MONO, fontsize=10, color=PAPER,
+                ha="center", va="center", zorder=4)
 
     _note(fig, t["cover_note"])
     _wordmark(fig)
-    fig.savefig(out / "cover.webp", format="webp", facecolor=PAPER_WARM)
+    fig.savefig(out / "cover.webp", format="webp", facecolor=PAPER)
     plt.close(fig)
 
 
@@ -878,45 +964,57 @@ def _panel(w: int, h: int, paper: str = PAPER):
 # 5. questions: the four questions, on one rider
 # ---------------------------------------------------------------------------
 def questions(t: dict, out: Path) -> None:
+    """The four questions, marked on a real rider.
+
+    The photograph is Scott Flathouse's, Kona 2026, already published in
+    /academy/kona-2026-pro-bike-positions with his permission and with the
+    credit printed into the frame. Reusing it HERE needs his yes as well: the
+    promise we made was that his pictures run in the Kona study, so the draft's
+    checklist carries that line. The green joints and the angle chips on it are
+    Flapp's own overlay, which is the answer to question 3 standing there in
+    the picture; what we draw on top is only the three we cannot measure.
+    """
     fig, ax = _panel(1700, 1000)
     top = _exhibit(fig, t["q_eyebrow"], t["q_title"], t["q_deck"]) * 100
-    # The drawing hangs off the header rule rather than off a fixed height: a
-    # title or a basis line that wraps pushes everything down with it, and a
-    # Russian line wraps where its English twin does not.
-    road_y = 17.0
-    scale = min(0.66, (top - 4.0 - road_y) / 78.4)   # head to ground = 78.4 rider units
-
-    p = _rider(ax, (46.0, road_y + 2.6 + scale * 11.5), scale)
     grey, done = INK_FAINT, GREEN
 
-    # 1. the air nobody measures from a phone: streamlines into the rider
-    for dy, x0 in ((3.6, 102.0), (0.0, 99.0), (-3.8, 101.0)):
-        y = p["head"][1] + dy
-        ax.annotate("", xy=(p["nose"][0] + 1.6, y), xytext=(x0, y),
-                    arrowprops=dict(arrowstyle="-|>", color=grey, lw=1.6,
+    photo = MEDIA.parent / "kona-2026" / "position-09.webp"
+    img = plt.imread(photo)
+    ih, iw = img.shape[0], img.shape[1]
+    y1, y0 = top - 3.0, 12.0          # the source block owns everything under 12
+    box_w = min(92.0, (y1 - y0) * iw / ih)
+    box_h = box_w * ih / iw
+    x0 = 6.0
+    ax.imshow(img, extent=(x0, x0 + box_w, y1 - box_h, y1), zorder=2,
+              interpolation="antialiased")
+    ax.add_patch(Rectangle((x0, y1 - box_h), box_w, box_h, facecolor="none",
+                           edgecolor=LINE, lw=1.0, zorder=7))
+
+    def at(px: float, py: float):
+        """A pixel in the photograph, in the panel's units."""
+        return (x0 + box_w * px / iw, y1 - box_h * py / ih)
+
+    # 1. the air nobody measures from a phone, running onto the rider's front
+    for py in (300.0, 360.0, 420.0):
+        ax.annotate("", xy=at(880, py), xytext=at(1150, py), zorder=6,
+                    arrowprops=dict(arrowstyle="-|>", color=NAVY, lw=2.0,
                                     shrinkA=0, shrinkB=0))
-    _badge(ax, (85.0, p["head"][1] - 7.6), 1, grey)  # under the stream: the deck owns the space above
+    _badge(ax, at(1065, 235), 1, grey)
 
-    # 2. the three contact points, open rings. The badges for 2 and 3 park in
-    # the clear space left of the rider and point back, so nothing sits on ink.
-    for key in ("saddle", "hood", "pedal"):
-        ax.add_patch(Circle(p[key], 2.6, facecolor="none", edgecolor=grey, lw=2.0, zorder=7))
-    _leader(ax, (19.5, p["saddle"][1] - 4.0), (p["saddle"][0] - 3.0, p["saddle"][1] - 0.6))
-    _badge(ax, (17.0, p["saddle"][1] - 4.0), 2, grey)
+    # 2. the three contact points
+    for px, py in ((400, 330), (760, 300), (420, 612)):
+        ax.add_patch(Circle(at(px, py), 2.3, facecolor="none", edgecolor="#FFFFFF",
+                            lw=2.4, zorder=6))
+    _badge(ax, at(300, 395), 2, grey)
 
-    # 3. the joints the camera does measure
-    for key in ("hip", "knee", "elbow"):
-        ax.add_patch(Circle(p[key], 1.6, facecolor=BLUE, edgecolor=PAPER, lw=1.2, zorder=8))
-    _leader(ax, (19.5, p["hip"][1] + 4.5), (p["hip"][0] - 2.2, p["hip"][1] + 0.8))
-    _badge(ax, (17.0, p["hip"][1] + 4.5), 3, grey)
+    # 3. the joints the camera does measure: the overlay in the frame is ours
+    _badge(ax, at(612, 470), 3, grey)
 
-    # 4. the road, and the pair that was checked
-    gy = p["ground"][1] - 2.6
-    ax.plot([18, 92], [gy, gy], color=LINE, lw=2.4, solid_capstyle="round", zorder=1)
-    for x0, x1 in ((24, 44), (86, 66)):
-        ax.annotate("", xy=(x1, gy - 3.4), xytext=(x0, gy - 3.4),
-                    arrowprops=dict(arrowstyle="-|>", color=done, lw=1.8))
-    _badge(ax, (16.5, gy - 3.4), 4, done)
+    # 4. the road, and the pair we checked on it
+    for a, b in ((230, 450), (950, 730)):
+        ax.annotate("", xy=at(b, 742), xytext=at(a, 742), zorder=6,
+                    arrowprops=dict(arrowstyle="-|>", color=done, lw=2.4))
+    _badge(ax, at(145, 742), 4, done)
 
     rows = [(1, grey, t["q_open"]), (2, grey, t["q_open"]),
             (3, grey, t["q_open"]), (4, done, t["q_done"])]
@@ -928,8 +1026,8 @@ def questions(t: dict, out: Path) -> None:
         ax.text(117.5, y - 1.8, sub, fontfamily=SANS, fontsize=10.5, color=INK_FAINT, va="center")
         ax.text(117.5, y - 6.4, status, fontfamily=MONO, fontsize=9.5, color=colour, va="center")
 
+    # No wordmark here: the photograph carries the app's own badge already.
     _note(fig, t["q_note"])
-    _wordmark(fig)
     fig.savefig(out / "questions.webp", format="webp", facecolor=PAPER)
     plt.close(fig)
 

@@ -1024,9 +1024,12 @@ def _sport_pill(sport: str) -> str:
 
 
 # The byline. Search and answer engines weigh who wrote a page; "Flapp" as the
-# author of a study a person measured by hand undersold it.
+# author of a study a person measured by hand undersold it. An article that the
+# team wrote rather than one person says so instead (``byline: "team"``), and
+# then the author in the schema is the company, which is what it is.
 AUTHOR = "Artur Podgornyi"
 AUTHOR_ROLE = "triathlete, founder of Flapp"
+TEAM = "Flapp team"
 
 MEDIA_DIR = Path(__file__).resolve().parents[2] / "static" / "media"
 HERO = "/media/academy/covers/marey-runner-1883.webp"
@@ -1335,12 +1338,15 @@ def render_article(article: Article, base_url: str) -> str:
     when = _date(m.published)
     upd = _date(m.updated) if m.updated and m.updated != m.published else ""
     when_html = f'<span class="when">Published {when}{" · Updated " + upd if upd else ""}</span>' if when else ""
-    byline = (
-        '<div class="byline"><span class="av" aria-hidden="true">AP</span>'
-        f'<span class="who"><strong>{AUTHOR}</strong> · {AUTHOR_ROLE}'
-        + when_html
-        + "</span></div>"
-    ) if m.byline else (f'<div class="byline"><span class="who">{when_html}</span></div>' if when_html else "")
+    if m.byline_team:
+        byline = ('<div class="byline"><span class="av" aria-hidden="true">F</span>'
+                  f'<span class="who"><strong>{TEAM}</strong>' + when_html + "</span></div>")
+    elif m.byline:
+        byline = ('<div class="byline"><span class="av" aria-hidden="true">AP</span>'
+                  f'<span class="who"><strong>{AUTHOR}</strong> · {AUTHOR_ROLE}'
+                  + when_html + "</span></div>")
+    else:
+        byline = f'<div class="byline"><span class="who">{when_html}</span></div>' if when_html else ""
 
     # Keep reading: the same sport first, then the rest; never this article.
     from app.services.academy.parser import get_all_articles
@@ -1409,7 +1415,8 @@ def render_article(article: Article, base_url: str) -> str:
             "description": m.description,
             "url": canonical,
             "mainEntityOfPage": canonical,
-            "author": ({"@type": "Person", "name": AUTHOR, "jobTitle": "Founder, Flapp"} if m.byline
+            "author": ({"@type": "Person", "name": AUTHOR, "jobTitle": "Founder, Flapp"}
+                       if m.byline and not m.byline_team
                        else {"@type": "Organization", "name": SITE_NAME, "url": base_url}),
             "publisher": {"@type": "Organization", "name": SITE_NAME, "url": base_url},
             **({"image": [image]} if image else {}),

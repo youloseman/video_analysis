@@ -45,7 +45,8 @@ example)::
     cover_badge  str   opt       a short overlay on the card ("180?"); "a|b" labels a split
     cover_credit_in_picture bool opt  true: the credit is already printed in the picture, so the hub card does not print it again
     cover_fit    str   opt       cover (default) | contain, for a chart or a drawing
-    byline       bool  opt       false: no person under the title, only the date
+    byline       bool  opt       false: no person under the title, only the date;
+                                  "team": the Flapp team wrote it, not one person
     cta          str   opt       the call to action's sentence (in-article block and the end)
     cta_button   str   opt       its button label
     cta_href     str   opt       where it goes: a path into /app only (default /app)
@@ -115,6 +116,7 @@ class ArticleMeta:
     callout: str = ""
     callout_note: str = ""
     byline: bool = True
+    byline_team: bool = False
     cta: str = ""
     cta_button: str = ""
     cta_href: str = "/app"
@@ -626,6 +628,7 @@ def _parse_file(path: Path) -> Article | None:
         callout=str(fm.get("callout") or "").strip(),
         callout_note=str(fm.get("callout_note") or "").strip(),
         byline=fm.get("byline") is not False,
+        byline_team=str(fm.get("byline") or "").strip().lower() == "team",
         cta=str(fm.get("cta") or "").strip(),
         cta_button=str(fm.get("cta_button") or "").strip(),
         cta_href=_app_href(fm.get("cta_href")),
