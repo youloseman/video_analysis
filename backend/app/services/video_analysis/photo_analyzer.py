@@ -57,6 +57,8 @@ from app.services.video_analysis.biomechanics.head_silhouette import (
     graded_helmet,
     helmet_above_back,
     helmet_points,
+    helmet_from_points,
+    helmet_points_from_body,
     top_contour,
 )
 from app.services.video_analysis.pipeline import _draw_dashed_line
@@ -336,6 +338,10 @@ _WITHHELD_MESSAGES = {
         "No score: the leg nearest the camera could not be measured. One rider, "
         "side-on, nothing in front of the leg"
     ),
+    "arms_not_measured": (
+        "No score: the arm or shoulder nearest the camera could not be measured. "
+        "One rider, side-on, nothing in front of the arms"
+    ),
     # Same rule and thresholds as the video's position_mismatch.
     "not_aero": (
         "No score: the torso and elbows do not read as an aero position. Usually "
@@ -393,6 +399,11 @@ def _bike_photo_withheld(
             elbow is not None and not math.isnan(elbow) and elbow > AERO_ELBOW_MAX
         ):
             return "not_aero"
+        # An aero score without the arms is a score of something else: six Kona
+        # photos whose arms had landed elsewhere were graded, up to 97, on what
+        # was left (2026-12-30).
+        if any(k in angles and (angles[k] is None or math.isnan(angles[k])) for k in ("trunk", "elbow", "shoulder")):
+            return "arms_not_measured"
     return None
 
 
@@ -2828,6 +2839,90 @@ MASK_MIN_MEDIAPIPE = (1, 1)
 _MASK_SKIP_LOGGED = False
 
 
+def _outline_of_the_same_rider(
+    image_bytes: bytes, normalized: Any, shoulder: int, hip: int, aspect: float,
+) -> list[float | None] | None:
+    """MediaPipe's outline, when it sees this rider and the helmet reads off it.
+
+    Points placed from the joints were fitted on Kona's aero helmets. On a bare
+    head or a round helmet they read 5 to 20 points high, where the outline was
+    right (2026-12-30, 27 clips off the course). MediaPipe loses the rider when
+    an aero helmet hides the face: that is where the placed points are for.
+    """
+    try:
+        seen = detect_pose_in_image(image_bytes)
+    except ValueError:
+        return None
+    contour = seen.get("silhouette_top")
+    if not contour:
+        return None
+    s, h, nose = normalized[shoulder], normalized[hip], normalized[0]
+    torso = math.hypot((s.x - h.x) * aspect, s.y - h.y)
+    for i in (shoulder, hip):
+        ours, theirs = normalized[i], seen["normalized"][i]
+        if not math.hypot((ours.x - theirs.x) * aspect, ours.y - theirs.y) <= 0.3 * torso:
+            return None  # somebody else, or a skeleton that landed off the body
+    read = helmet_above_back(contour, (s.x, s.y), (h.x, h.y), (nose.x, nose.y), aspect)
+    return contour if read is not None else None
+
+
+def _find_rider_pose(image_bytes: bytes) -> dict[str, Any] | None:
+    """:func:`detect_pose_in_image` for a bike photo, by RTMPose alone.
+
+    None when it is switched off, cannot run, or sees no convincing body: the
+    caller then reads the photo the old way. Never raises for those reasons;
+    an undecodable file still raises ``ValueError``.
+    """
+    if not settings.photo_finder or "bike" not in settings.rtmpose_sports:
+        return None
+    path = settings.rtmpose_model_path
+    if not path.is_file():
+        return None
+    image = decode_photo(image_bytes)
+    from app.services.video_analysis.detectors import rider_finder
+    from app.services.video_analysis.detectors.rtmpose_refiner import load_session
+
+    try:
+        rider = rider_finder.find_rider(load_session(path), image)
+    except Exception as e:  # noqa: BLE001 -- the old way still reads the photo
+        logger.warning("PHOTO_RIDER_FINDER_FAILED", err=str(e))
+        return None
+    if rider is None:
+        logger.info("PHOTO_RIDER_NOT_FOUND", side=max(image.shape[:2]))
+        return None
+    h, w = image.shape[:2]
+    normalized, world = rider_finder.as_landmarks(rider, w, h)
+    warnings: list[str] = []
+    if min(h, w) < 480:
+        warnings.append(
+            "Low resolution image detected. "
+            "Higher resolution photos provide more precise measurements."
+        )
+    if rider_finder.seen_from_the_front(rider):
+        warnings.append(
+            "Side view works best for position analysis. "
+            f"{_FRONT_VIEW_WARNING}, "
+            "which may give less accurate angle measurements."
+        )
+    x, y = rider["head_top"]
+    a, b = (11, 23) if rider["side"] == "left" else (12, 24)
+    helmet_auto = helmet_points_from_body(
+        (normalized[a].x, normalized[a].y), (normalized[b].x, normalized[b].y),
+        (x / w, y / h), w / h,
+    ) if rider["head_top_score"] >= rider_finder.MIN_JOINT_SCORE else None
+    silhouette_top = _outline_of_the_same_rider(image_bytes, normalized, a, b, w / h)
+    if silhouette_top:
+        helmet_auto = None
+    logger.info("PHOTO_RIDER_FOUND", confidence=round(rider["confidence"], 2), side=rider["side"],
+                people=rider["people"], on_bike=rider["on_bike"],
+                helmet="outline" if silhouette_top else "joints" if helmet_auto else None)
+    return {
+        "world": world, "normalized": normalized, "image": image, "camera_side": rider["side"],
+        "avg_visibility": rider["confidence"], "low_confidence": False,
+        "warnings": warnings, "silhouette_top": silhouette_top, "helmet_auto": helmet_auto,
+    }
+
+
 def analyze_photo(
     image_bytes: bytes,
     sport: str,
@@ -2855,13 +2950,16 @@ def analyze_photo(
 
     # 1-3. Decode, find the pose, work out which side faces the camera, and
     # collect the warnings that apply to any still (see detect_pose_in_image).
-    pose_result = detect_pose_in_image(image_bytes)
+    # A bike photo is first read without MediaPipe's face-based person finder
+    # (see _find_rider_pose); None there falls back to the old way whole.
+    found = _find_rider_pose(image_bytes) if sport == "bike" else None
+    pose_result = found or detect_pose_in_image(image_bytes)
 
     # 3b. RTMPose places the body joints, where the sport is switched on
     # (VA_RTMPOSE_SPORTS, as for clips). The refined pose is what is measured
     # AND what is signed into the pose blob, so a drag-and-re-measure starts
     # from the same body the report did. See detectors/rtmpose_refiner.
-    if sport in ("bike", "run"):
+    if found is None and sport in ("bike", "run"):
         import cv2
 
         from app.services.video_analysis.detectors.rtmpose_refiner import refine_photo
@@ -2884,6 +2982,7 @@ def analyze_photo(
         pose_result["camera_side"], list(pose_result["warnings"]),
         sport, cycling_position, hide_angle_values=hide_angle_values,
         silhouette_top=pose_result.get("silhouette_top"),
+        helmet_auto=pose_result.get("helmet_auto"),
         contact_metrics=contact_metrics,
     )
     response["processing_time_seconds"] = round(time.time() - start_time, 3)
@@ -2926,6 +3025,7 @@ def analyze_from_pose(
     corrections: list[dict[str, Any]] | None = None,
     render_thumbnail: bool = True,
     silhouette_top: list[float | None] | None = None,
+    helmet_auto: list[list[float]] | None = None,
     helmet_offsets: dict[int, tuple[float, float]] | None = None,
     contact_metrics: bool = False,
     level_deg: float | None = None,
@@ -2955,7 +3055,9 @@ def analyze_from_pose(
     applied here. ``render_thumbnail=False`` skips the picture (a baseline
     measurement nobody will look at). ``silhouette_top``: the person mask's top
     edge from :func:`detect_pose_in_image`, for the helmet-above-back reading;
-    without it that row is simply absent. ``helmet_offsets``: the athlete's
+    without it that row is simply absent. ``helmet_auto``: the two helmet
+    points already placed (head_silhouette.helmet_points_from_body), used
+    instead of the outline. ``helmet_offsets``: the athlete's
     own top-of-back / top-of-helmet placement (head_silhouette.BACK_TOP_POINT
     / HELMET_TOP_POINT -> dx, dy), applied to the silhouette's guess.
     """
@@ -3134,7 +3236,10 @@ def analyze_from_pose(
         # every aero rider got 100/100 -- all fifteen Kona pros did -- and the
         # helmet, the part that actually sits in the wind, was never looked at.
         # Measured and shown, not scored: no fit source sets a target for it.
-        if silhouette_top:
+        if helmet_auto:
+            helmet = helmet_from_points(
+                helmet_auto, (nl[_sh].x, nl[_sh].y), (nl[_hp].x, nl[_hp].y), _aspect)
+        elif silhouette_top:
             helmet = helmet_above_back(
                 silhouette_top, (nl[_sh].x, nl[_sh].y), (nl[_hp].x, nl[_hp].y),
                 (nl[0].x, nl[0].y), _aspect,

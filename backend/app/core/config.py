@@ -43,6 +43,10 @@ class Settings:
     # onnxruntime falls back to MediaPipe alone, it never fails an analysis.
     rtmpose_sports: tuple[str, ...] = ()
     rtmpose_model_filename: str = "rtmpose-m_body7_halpe26.onnx"
+    # Bike photos: RTMPose finds the rider itself instead of being cropped on
+    # MediaPipe's face-based box (detectors/rider_finder.py). Needs "bike" in
+    # VA_RTMPOSE_SPORTS; VA_PHOTO_FINDER=0 goes back to MediaPipe's box.
+    photo_finder: bool = True
 
     # A clip long enough to be thinned is cut to its clearest window and read
     # at full rate (video_analysis/clip_window.py). On for bike by default
@@ -511,6 +515,7 @@ def _load_settings() -> Settings:
             s for s in (x.strip().lower() for x in (os.environ.get("VA_RTMPOSE_SPORTS") or "").split(","))
             if s in ("bike", "run")
         ),
+        photo_finder=(os.environ.get("VA_PHOTO_FINDER") or "1").strip().lower() not in ("0", "false", "off"),
         clip_trim_sports=(
             Settings.clip_trim_sports if os.environ.get("VA_CLIP_TRIM_SPORTS") is None else tuple(
                 s for s in (x.strip().lower() for x in os.environ["VA_CLIP_TRIM_SPORTS"].split(","))

@@ -38,6 +38,7 @@
 | `biomechanics/landmark_stabilizer.py` | 76 КБ, шаг `stabilize_landmarks`, на котором висит весь конвейер |
 | `detectors/__init__.py` | `build_detector`: MediaPipe + `maybe_refine`, единственная фабрика детекторов для клипов |
 | `detectors/rtmpose_refiner.py` | RTMPose-m (ONNX, Halpe-26) переписывает x/y 16 суставов; `maybe_refine` для клипов, `refine_photo` для фото |
+| `detectors/rider_finder.py` | Фото велосипеда: RTMPose сам находит гонщика, без рамки MediaPipe (`VA_PHOTO_FINDER=0` возвращает старый путь) |
 | `photo_analyzer.py` | путь одного кадра целиком, со своими весами и допусками |
 | `llm_recommendations.py` | 94 КБ, текст AI-коуча |
 | `concern_hints.py` | 47 КБ, строки про каждое показание вне диапазона под отчётом |

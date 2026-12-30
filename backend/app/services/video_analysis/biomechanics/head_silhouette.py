@@ -275,6 +275,52 @@ def _geometry(back: tuple[float, float], head: tuple[float, float], torso: float
     return out
 
 
+# Where the top of the back and of the helmet sit against the joints, in torso
+# lengths. Back: along the hip-shoulder line from the hip, and square off it on
+# the upper side. Helmet: from RTMPose's head-top point, back and up in the
+# picture. Medians of the points placed by hand on 141 Kona 2026 pro photos
+# (2026-12-30). On riders the numbers were not fitted on, the reading was 2.9
+# points off the hand's at the median and 6.9 at the 90th percentile, on every
+# photo; the outline read 110 of 141, at 5.1 and 19.4. Snapping these points to
+# the outline where it was near gained nothing.
+# Aero helmets only: on a bare head or a round helmet this reads 5 to 20 points
+# high, so the outline goes first wherever MediaPipe sees the rider
+# (photo_analyzer._outline_of_the_same_rider).
+_BACK_ALONG, _BACK_OFF = 0.811, 0.306
+_HELMET_BACK, _HELMET_UP = 0.164, 0.215
+
+
+def helmet_points_from_body(
+    shoulder: tuple[float, float], hip: tuple[float, float],
+    head_top: tuple[float, float], aspect: float,
+) -> list[list[float]] | None:
+    """``[back, helmet]`` normalized points placed from the joints, or None."""
+    (sx, sy), (hx, hy), (tx, ty) = shoulder, hip, head_top
+    dx, dy = (sx - hx) * aspect, sy - hy
+    torso = math.hypot(dx, dy)
+    if not all(map(math.isfinite, (dx, dy, tx, ty))) or aspect <= 0 or torso <= 1e-6:
+        return None
+    ahead = 1.0 if dx >= 0 else -1.0
+    back = (hx + (_BACK_ALONG * dx + _BACK_OFF * dy * ahead) / aspect,
+            hy + _BACK_ALONG * dy - _BACK_OFF * dx * ahead)
+    helmet = (tx - _HELMET_BACK * torso * ahead / aspect, ty - _HELMET_UP * torso)
+    if helmet[1] <= 0.002:
+        return None  # the helmet is cut off by the top of the frame
+    return [[round(back[0], 6), round(back[1], 6)], [round(helmet[0], 6), round(helmet[1], 6)]]
+
+
+def helmet_from_points(
+    points: list[list[float]], shoulder: tuple[float, float],
+    hip: tuple[float, float], aspect: float,
+) -> dict[str, Any] | None:
+    """The reading off two placed points. Flagged for a check: they are where
+    these points usually are, not an edge that was seen."""
+    torso = math.hypot((shoulder[0] - hip[0]) * aspect, shoulder[1] - hip[1])
+    if not math.isfinite(torso) or torso <= 1e-6:
+        return None
+    return _geometry(tuple(points[0]), tuple(points[1]), torso, check=True)
+
+
 def apply_point_corrections(
     helmet: dict[str, Any], offsets: dict[int, tuple[float, float]],
 ) -> dict[str, Any]:

@@ -74,7 +74,7 @@ def _canonical(blob: dict[str, Any]) -> bytes:
     # The silhouette edge and the sport are signed when the blob carries them.
     # Blobs issued before they existed have no such keys and verify exactly as
     # they did (a blob without a sport is a bike pose).
-    keys = _SIGNED_KEYS + tuple(k for k in ("silhouette_top", "sport") if k in blob)
+    keys = _SIGNED_KEYS + tuple(k for k in ("silhouette_top", "helmet_auto", "sport") if k in blob)
     return json.dumps(
         {k: blob.get(k) for k in keys},
         sort_keys=True, separators=(",", ":"), allow_nan=False,
@@ -136,6 +136,8 @@ def build_pose_blob(
     # after a correction, and there is no second model pass to get it from.
     if pose_result.get("silhouette_top"):
         blob["silhouette_top"] = list(pose_result["silhouette_top"])
+    if pose_result.get("helmet_auto"):
+        blob["helmet_auto"] = [list(p) for p in pose_result["helmet_auto"]]
     blob["token"] = _sign(blob)
     return blob
 
@@ -160,6 +162,12 @@ def verify_pose_blob(blob: Any, image_bytes: bytes) -> dict[str, Any]:
             v is None or (isinstance(v, (int, float)) and 0.0 <= v <= 1.0) for v in edge
         ):
             raise ValueError("pose silhouette is malformed -- analyze the photo again")
+    if "helmet_auto" in blob:
+        pts = blob["helmet_auto"]
+        if not (isinstance(pts, list) and len(pts) == 2 and all(
+            isinstance(p, list) and len(p) == 2 and all(
+                isinstance(v, (int, float)) and math.isfinite(v) for v in p) for p in pts)):
+            raise ValueError("pose helmet points are malformed -- analyze the photo again")
     token = blob.get("token")
     if not isinstance(token, str) or not hmac.compare_digest(token, _sign(blob)):
         raise ValueError("this pose was not issued by this server for this photo")
@@ -238,7 +246,7 @@ def recompute_photo(
     baseline = analyze_from_pose(
         image, _unpack(blob["world"]), _unpack(blob["landmarks"]), side, warnings,
         sport, cycling_position, hide_angle_values=hide_angle_values,
-        render_thumbnail=False, silhouette_top=silhouette_top, contact_metrics=run,
+        render_thumbnail=False, silhouette_top=silhouette_top, helmet_auto=blob.get("helmet_auto"), contact_metrics=run,
     )
 
     frame = {
@@ -278,7 +286,7 @@ def recompute_photo(
         # from "triathlon" to "casual" and change every band under them.
         cycling_position or baseline.get("cycling_position"),
         hide_angle_values=hide_angle_values, corrections=corrections,
-        silhouette_top=silhouette_top, helmet_offsets=helmet_offsets,
+        silhouette_top=silhouette_top, helmet_auto=blob.get("helmet_auto"), helmet_offsets=helmet_offsets,
         contact_metrics=run, level_deg=level,
     )
     result["baseline"] = {
@@ -378,7 +386,8 @@ def report_frame(
         image, frame["world_landmarks"], frame["normalized_landmarks"], side,
         list(pose_blob.get("warnings") or []), sport, cycling_position,
         corrections=corrections or None,
-        silhouette_top=pose_blob.get("silhouette_top"), helmet_offsets=helmet_offsets,
+        silhouette_top=pose_blob.get("silhouette_top"), helmet_auto=pose_blob.get("helmet_auto"),
+        helmet_offsets=helmet_offsets,
         contact_metrics=run,
     )
     return drawn.get("thumbnail_base64")
