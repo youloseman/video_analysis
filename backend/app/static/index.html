@@ -9980,13 +9980,14 @@ function rtResultHtml(s){
   const A=r.setups.A, B=r.setups.B;
   const canSave=(single?r.verdict==='measured':['real','too_close'].includes(r.verdict))&&!(r.saved||[]).length;
   const cap=single?`CdA, m² · ±${(+r.total_pct).toFixed(1)}%`:'CdA, B against A';
+  const chip=r.verdict==='too_close'?{cls:'cda-warn',txt:'Inconclusive'}:{cls:'cda-good',txt:'Measured'};
   const figs=single&&r.verdict==='measured'
     ?`<div class="rt-figs cda-wide"><span><small>From your laps</small><b class="num">±${(+r.laps_pct).toFixed(1)}%</b></span><span><small>From what we assume</small><b class="num">±${(+r.assumed_pct).toFixed(1)}%</b></span><span><small>Laps used</small><b class="num">${r.n}</b></span></div>
        <p class="hint cda-wide">Assumed: ${Object.entries(r.assumed_parts_pct).sort((a,b)=>b[1]-a[1]).map(([k,x])=>`${RT_PART[k]||k} ±${(+x).toFixed(1)}%`).join(', ')}. Rolling resistance ${r.assumed.crr} for the road and tyres you picked</p>`
     :m?`<div class="rt-figs cda-wide"><span><small>Power at 40 km/h</small><b class="num">${(m.watts['40']>0?'+':'−')+Math.abs(m.watts['40']).toFixed(0)} W</b></span><span><small>Over 40 km</small><b class="num">${rtSec(m.seconds)}</b></span><span><small>CdA A / B</small><b class="num">${cdaNum(A.cda)} / ${cdaNum(B.cda)}</b></span></div>`:'';
   return `<div class="cda-form rt">
     <div class="cda-wide"><h3 class="rt-h">${esc(v.h)}</h3>
-      ${v.big?`<div class="rt-hero"><span class="rt-big num">${esc(v.big)}</span><span class="rt-cap">${esc(cap)}<br><span class="cda-chip cda-good">Measured</span></span></div>`:''}
+      ${v.big?`<div class="rt-hero"><span class="rt-big num">${esc(v.big)}</span><span class="rt-cap">${esc(cap)}<br><span class="cda-chip ${chip.cls}">${chip.txt}</span></span></div>`:''}
       <p class="hint">${esc(v.t)}</p></div>
     ${figs}
     <ul class="rt-laps cda-wide">${laps}</ul>
@@ -15502,7 +15503,7 @@ async function submitAuth(e){
     if(!r.ok){ authSay(authErr(j), mode==='login'&&r.status===401?'#authPass':mode==='register'&&r.status===409?'#authEmail':mode==='reset'&&r.status===422?'#authPass':null); return; }
     try{ localStorage.setItem(TKEY,j.token); }catch(_e){}
     auth={email:j.email,tier:j.tier,is_pro:j.is_pro,expert_credits:j.expert_credits||0,unlock_credits:j.unlock_credits||0,crank_access:!!j.crank_access,run_photo:!!j.run_photo,workbench:!!j.workbench,
-      report_chat:j.report_chat||'', analytics_id:j.analytics_id||null, marketing_opt_in:mode==='register'?marketing:undefined};
+      road_test:!!j.road_test, report_chat:j.report_chat||'', analytics_id:j.analytics_id||null, marketing_opt_in:mode==='register'?marketing:undefined};
     // Name the person first, then record the act — so the sign-up itself is
     // attributed to the account rather than to the anonymous visitor who
     // stopped existing a millisecond ago.
@@ -21220,7 +21221,8 @@ function renderCompare(){
        once it is <b>bigger than we can explain by measurement</b>. Below that line, treat the
        two sides as equal. And if you want a real asymmetry answer, that takes a fitter
        in person.</p>`:'');
-  if(!setups&&!sidesMode){ observeKeyframes($('#cmpBody')); wireBaSlider(); }
+  observeKeyframes($('#cmpBody'));
+  if(!setups&&!sidesMode) wireBaSlider();
   // The two clips themselves, locked stride to stride (or stroke to stroke).
   // Sessions and sides only: a setup is an average and has no clip.
   if(!setups){ $('#cmpBody').insertAdjacentHTML('beforeend','<div id="cmpVideo" class="cmp-video"></div>'); mountCompareVideo(A,B,sidesMode); }
