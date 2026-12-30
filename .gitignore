@@ -79,3 +79,5 @@ HANDOFF.md
 
 # rendered drafts, rebuild with backend/scripts/preview_draft.py
 docs/drafts/*.preview.html
+# drafts staged for --serve; the script deletes them when it stops
+backend/app/static/__preview/
