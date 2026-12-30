@@ -20,20 +20,26 @@ The rider in questions.webp is the app's own pictogram rider, redrawn here in
 matplotlib; see the geometry block further down. He is a drawing, never a trace
 of a real person, so no clip and no rider's consent is involved.
 
-House rules this follows:
-* brand tokens only (``app/static/tokens.css``): --chart-1 #2F6DE0, --chart-mean
-  #12B3A6, ink #14181F / #3C424C / #5B6470, line #DEDBD4, coral #F1553F, the
-  green of --chart-ok-line #2E9E5B;
-* in-article figures on **pure white**, which is what the other Academy charts
-  use: in the dark theme a figure in the prose is left alone and reads as a lit
-  panel (checked in the browser, 2026-12-29). The invert-and-screen filter in
-  renderer.py applies to ``.media.contain img``, the hub card and the cover, not
-  to figures. The cover keeps the warm paper the other covers use;
-* every mark is directly labelled, and the two series differ in shape as well as
-  hue, so colour is never the only channel;
-* fonts are the brand's (IBM Plex Sans / Mono), loaded from the asset folder, and
-  Segoe UI is the fallback if that folder is not on this machine. Both Plex cuts
-  carry Cyrillic, so the Russian set uses the same faces.
+How these are built, after Artur asked for the look an investment bank or a
+consultancy would ship. The rules are Clariva's own, from
+E:/PROJECTS/Company_analysis/.claude/.skills/references/design-system.md; the
+palette is Flapp's tokens, never that document's greens:
+
+* an exhibit is eyebrow, a title that states the finding, a basis line with the
+  units and the scope, a hairline, the plot, a hairline and the source. Nothing
+  draws its own border: renderer.py already frames a figure on the page;
+* warm ground (--c-ground), the way a tearsheet sits on cream rather than on
+  lab white;
+* forest -> --c-navy-ground for titles, baselines and zero rules; sage -> the
+  chart blue; gold -> --c-warn for a threshold, never for data; terracotta ->
+  --c-coral and --c-coral-dk for the negative side, two weights each way;
+* every number is Plex Mono, which is tabular, so columns of figures line up;
+* direct labels over legends, and where a key is needed it sits under the
+  header rule rather than in the plot's way;
+* no label is ever shortened or clipped: titles and basis lines are measured
+  and wrapped, and the plot hangs off the measured rule, so a Russian line that
+  wraps where its English twin does not simply pushes the chart down;
+* colour is never the only channel: every coral bar is named in words too.
 
 Numbers come from the article draft (docs/drafts/road-aero-test.md) and are
 pinned in NUMBERS below, so a figure cannot drift from the text silently. Every
@@ -52,6 +58,7 @@ matplotlib.use("Agg")
 import matplotlib.patheffects as pe  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib import font_manager as fm  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Circle, FancyBboxPatch, Polygon, Rectangle  # noqa: E402
 
 MEDIA = Path(__file__).resolve().parents[1] / "app" / "static" / "media" / "academy" / "road-aero-test"
@@ -62,14 +69,19 @@ INK = "#14181F"          # --c-ink
 INK_SOFT = "#3C424C"     # --c-ink-soft
 INK_FAINT = "#5B6470"    # --c-ink-faint
 LINE = "#DEDBD4"         # --c-line
-PAPER = "#FFFFFF"        # --c-bg, in-article figures
-PAPER_WARM = "#FAF9F6"   # covers sit on the warm ground
+PAPER = "#F6F5F2"        # --c-ground: the warm page every figure sits on
+PAPER_WARM = PAPER       # the cover sits on the same ground as the rest
+NAVY = "#14294B"         # --c-navy-ground: baselines, zero rules, the ink of a title
 BLUE = "#2F6DE0"         # --chart-1: our laps
+BLUE_PALE = "#A6C0EF"    # --chart-1 at 45% on the ground: the second weight of the same series
 TEAL = "#12B3A6"         # --chart-mean: the air sensor
 SLATE = "#5A6B8C"        # --chart-4: frontal area
 CORAL = "#F1553F"        # --c-coral: a change that costs
+CORAL_DK = "#B8341F"     # --c-coral-dk: the same, with emphasis
 GREEN = "#2E9E5B"        # --chart-ok-line: a change that pays
-BAND = "#EFEDE8"         # --chart-band, flattened on white
+GOLD = "#B7791F"         # --c-warn: thresholds and reference lines, never data
+RULE = "#B9B5AC"         # --c-line-strong: the rules that frame an exhibit
+BAND = "#EFEDE8"         # --c-panel: a band of noise behind the marks
 
 # --- the article's numbers, in one place -----------------------------------
 NUMBERS = {
@@ -79,16 +91,54 @@ NUMBERS = {
     "laps": [(1, 54), (2, 15), (3, 8), (5, 4), (10, 3)],
     # Barry et al. 2015, Monash tunnel: frontal area against CdA
     "head": [(-1.6, 4.8), (-8.0, -2.1)],
-    # Flapp calculation: 85 kg, 40 km/h, rho 1.2, CdA 0.25, Crr 0.005.
     # (value, shrinks with more laps)
     "band": [(4.5, False), (2.7, False), (2.4, False), (0.3, False), (2.6, True)],
+    "case": {"mass": 85, "speed": 40, "rho": 1.2, "cda": 0.25, "crr": 0.005},
+    "min_laps": 2,       # road_cda/analysis.py MIN_LAPS
+    "repeat_pct": 2,     # how close the repeat of run A came back
 }
+
+
+def _values() -> dict:
+    """Every number a figure prints, pulled from NUMBERS so that no string
+    carries its own copy of one. The Clariva rule: labels and captions
+    generate from computed values."""
+    laps = dict(NUMBERS["laps"])
+    return {
+        "sd": NUMBERS["helmets"]["err"],
+        "laps_1": laps[1], "laps_2": laps[2], "laps_10": laps[10],
+        "floor": NUMBERS["min_laps"], "repeat": NUMBERS["repeat_pct"],
+        **NUMBERS["case"],
+    }
+
+
+class _Keep(dict):
+    """A placeholder with no value here is left standing: the cover fills its
+    own ``{err}`` and ``{value}`` per column, at drawing time."""
+
+    def __missing__(self, key: str) -> str:
+        return "{" + key + "}"
+
+
+def _fmt(t: dict) -> dict:
+    """Fill every placeholder in a language's strings from _values()."""
+    v = _Keep(_values())
+
+    def one(x):
+        if isinstance(x, str):
+            return x.format_map(v)
+        if isinstance(x, tuple):
+            return tuple(one(i) for i in x)
+        return x
+
+    return {k: one(x) for k, x in t.items()}
 
 # --- every word the figures print, one entry per language ------------------
 TEXT = {
     "en": {
-        "cover_title": "Our laps against an air sensor",
-        "cover_deck": "The same rides, measured two ways. CdA change per test",
+        "cover_eyebrow": "ROAD TEST · CdA",
+        "cover_title": "Two changes the road saw, and one it could not",
+        "cover_deck": "The same rides, measured two ways. Change in CdA (%) per test",
         "cover_cols": (
             "Disc against alloy wheels",
             "Head up against tucked",
@@ -103,17 +153,19 @@ TEXT = {
         "cover_label_pt": 12,
         "cover_verdict_pt": 27,
         "cover_note": "CdA change, bars to scale. Road laps in blue, Notio air sensor in teal",
-        "laps_title": "How many laps a change needs",
+        "laps_eyebrow": "HOW MANY LAPS",
+        "laps_title": "{laps_10} laps catch a 10% change, {laps_1} are needed for 1%",
         "laps_deck": (
-            "One lap of ours varies by about 2.6% in CdA. A change counts once it clears the 95% band\n"
+            "One lap of ours varies by about {sd}% in CdA. A change counts once it clears the 95% band\n"
             "of its own standard error, so the smaller it is, the more laps it takes to prove"
         ),
-        "laps_floor": "floor: 2 laps",
+        "laps_floor": "floor: {floor} laps",
         "laps_axis": "laps per setup",
-        "laps_chip_unseen": "three helmets, not seen",
+        "laps_chip_unseen": "socks, covers, most helmets: not seen",
         "laps_chip_seen": "disc wheel, head up: seen",
         "laps_legend": ("inside one session", "more laps than anyone rides"),
         "laps_note": "Size of the change in CdA against laps per setup. Our roads, no air sensor",
+        "head_eyebrow": "WIND TUNNEL · BARRY ET AL. 2015",
         "head_title": "Shape and drag part ways at the head",
         "head_deck": (
             "One rider pedalling in the Monash wind tunnel. Frontal area against measured CdA,\n"
@@ -123,7 +175,8 @@ TEXT = {
         "head_annot": "smaller and slower at once",
         "head_legend": ("frontal area", "CdA, worse", "CdA, better"),
         "head_note": "Barry et al. 2015, Proc IMechE P 229(1). Tunnel repeatability 0.5%",
-        "band_title": "What the band on one CdA is made of",
+        "band_eyebrow": "ERROR BUDGET · ONE SETUP",
+        "band_title": "Rolling resistance sets the band, and more laps will not move it",
         "band_deck": (
             "A difference between two setups drops most of this. A single absolute number keeps\n"
             "all of it, and only the last bar shrinks when you ride more laps"
@@ -136,7 +189,8 @@ TEXT = {
             "Your laps' own spread",
         ),
         "band_legend": ("fixed by what you assumed", "shrinks with more laps"),
-        "band_note": "Flapp calculation: 85 kg, 40 km/h, air density 1.2, CdA 0.25, Crr 0.005",
+        "band_note": "Flapp calculation: {mass} kg, {speed} km/h, air density {rho}, CdA {cda}, Crr {crr}",
+        "q_eyebrow": "WHAT WE CAN MEASURE",
         "q_title": "What a phone can see, and what it cannot",
         "q_deck": (
             "The four questions we ask our own app, on one rider. Three are open,\n"
@@ -151,6 +205,7 @@ TEXT = {
             ("Aero tested on the road", "the second half of this article"),
         ),
         "q_note": "A drawing, not a measurement. The numbers are in the charts below",
+        "proto_eyebrow": "THE PROTOCOL",
         "proto_title": "How to ride it so the road cannot lie",
         "proto_deck": (
             "One road, out and back, A then B then A again. The repeat of A is what tells you\n"
@@ -167,7 +222,8 @@ TEXT = {
             "the same power every lap",
             "the same kit, one thing changed",
         ),
-        "proto_note": "Our own protocol. The repeat of A came back inside 2%",
+        "proto_note": "Our own protocol. The repeat of A came back inside {repeat}%",
+        "cancels_eyebrow": "ERROR BUDGET · WHAT CANCELS",
         "cancels_title": "What cancels, and what you carry with you",
         "cancels_deck": (
             "The same ride answers one of these questions well and the other one badly"
@@ -191,8 +247,9 @@ TEXT = {
         "cancels_note": "Left: cancels when only the tested thing changed. Right: stays, at any lap count",
     },
     "ru": {
-        "cover_title": "Наши круги против датчика воздуха",
-        "cover_deck": "Те же заезды, измеренные двумя способами. Изменение CdA по тестам",
+        "cover_eyebrow": "ДОРОЖНЫЙ ТЕСТ · CdA",
+        "cover_title": "Дважды дорога совпала с датчиком, а шлемы нет",
+        "cover_deck": "Те же заезды, измеренные двумя способами. Изменение CdA (%) по тестам",
         "cover_cols": (
             "Диск против обычных колёс",
             "Голова поднята против посадки",
@@ -205,17 +262,19 @@ TEXT = {
         "cover_verdict_pt": 21,
         "cover_no_sensor": "без датчика, по 2 круга",
         "cover_note": "Изменение CdA, столбики в масштабе. Круги синим, датчик Notio бирюзовым",
-        "laps_title": "Сколько кругов нужно изменению",
+        "laps_eyebrow": "СКОЛЬКО КРУГОВ",
+        "laps_title": "Изменение в 10% ловится за {laps_10} круга, на 1% нужно {laps_1}",
         "laps_deck": (
-            "Один наш круг гуляет примерно на 2.6% по CdA. Изменение засчитано, когда выходит\n"
+            "Один наш круг гуляет примерно на {sd}% по CdA. Изменение засчитано, когда выходит\n"
             "за 95% интервал собственной ошибки: чем оно меньше, тем больше кругов нужно"
         ),
-        "laps_floor": "минимум 2 круга",
+        "laps_floor": "минимум {floor} круга",
         "laps_axis": "кругов на связку",
-        "laps_chip_unseen": "три шлема, не видно",
+        "laps_chip_unseen": "носки, чехлы, почти все шлемы: не видно",
         "laps_chip_seen": "диск и голова: видно",
         "laps_legend": ("влезает в одну тренировку", "кругов больше, чем кто-либо катает"),
         "laps_note": "Размер изменения CdA против числа кругов на связку. Наши дороги, без датчика",
+        "head_eyebrow": "АЭРОТРУБА · BARRY ET AL. 2015",
         "head_title": "Форма и сопротивление расходятся на голове",
         "head_deck": (
             "Один райдер крутит педали в аэротрубе Monash. Лобовая площадь против измеренного CdA,\n"
@@ -226,7 +285,8 @@ TEXT = {
         "head_annot": "меньше и медленнее сразу",
         "head_legend": ("лобовая площадь", "CdA, хуже", "CdA, лучше"),
         "head_note": "Barry et al. 2015, Proc IMechE P 229(1). Повторяемость трубы 0.5%",
-        "band_title": "Из чего состоит интервал одного CdA",
+        "band_eyebrow": "БЮДЖЕТ ОШИБКИ · ОДНА СВЯЗКА",
+        "band_title": "Интервал задаёт сопротивление качению, а не ваши круги",
         "band_deck": (
             "Разница между двумя связками теряет почти всё это. Одно абсолютное число несёт всё,\n"
             "и только последний столбик уменьшается от лишних кругов"
@@ -238,6 +298,7 @@ TEXT = {
             "Масса, \u00b11 кг",
             "Собственный разброс кругов",
         ),
+        "q_eyebrow": "ЧТО МЫ МОЖЕМ ИЗМЕРИТЬ",
         "q_title": "Что телефон видит, а что нет",
         "q_deck": (
             "Наши четыре вопроса к своему приложению на одном райдере. Три открыты,\n"
@@ -252,6 +313,7 @@ TEXT = {
             ("Аэро проверено на дороге", "вторая половина этой статьи"),
         ),
         "q_note": "Это схема, а не обмер. Числа - в графиках ниже",
+        "proto_eyebrow": "ПРОТОКОЛ",
         "proto_title": "Как проехать, чтобы дорога не соврала",
         "proto_deck": (
             "Одна дорога, туда и обратно: А, потом Б, потом снова А. Повтор А и показывает,\n"
@@ -268,7 +330,8 @@ TEXT = {
             "одинаковая мощность на круге",
             "та же экипировка, меняем одно",
         ),
-        "proto_note": "Наш протокол. Повтор А сошёлся в пределах 2%",
+        "proto_note": "Наш протокол. Повтор А сошёлся в пределах {repeat}%",
+        "cancels_eyebrow": "БЮДЖЕТ ОШИБКИ · ЧТО СОКРАЩАЕТСЯ",
         "cancels_title": "Что сокращается, а что вы несёте с собой",
         "cancels_deck": (
             "Один и тот же заезд на первый вопрос отвечает хорошо, а на второй плохо"
@@ -291,7 +354,7 @@ TEXT = {
         ),
         "cancels_note": "Слева: сокращается, если менялась только тестируемая вещь. Справа: остаётся при любом числе кругов",
         "band_legend": ("задано вашими допущениями", "уменьшается с числом кругов"),
-        "band_note": "Расчёт Flapp: 85 кг, 40 км/ч, плотность воздуха 1.2, CdA 0.25, Crr 0.005",
+        "band_note": "Расчёт Flapp: {mass} кг, {speed} км/ч, плотность воздуха {rho}, CdA {cda}, Crr {crr}",
     },
 }
 
@@ -317,27 +380,96 @@ def _bold(t, width: float = 1.1):
     return t
 
 
+X0, X1 = 0.055, 0.945    # the margins every exhibit is built inside
+
+
 def _canvas(w: int, h: int, paper: str = PAPER):
+    """Bare warm paper. The page already draws a border around a figure
+    (renderer.py: ``.prose figure img{border:1px solid var(--c-line)}``), so an
+    exhibit that draws its own puts two lines around the same picture."""
     fig = plt.figure(figsize=(w / 200, h / 200), dpi=200)
     fig.patch.set_facecolor(paper)
-    frame = FancyBboxPatch(
-        (0.004, 0.006), 0.992, 0.988, transform=fig.transFigure,
-        boxstyle="round,pad=0,rounding_size=0.012",
-        facecolor="none", edgecolor=LINE, linewidth=1.0, zorder=10,
-    )
-    fig.patches.append(frame)
     return fig
 
 
-def _title(fig, title: str, deck: str = "", y: float = 0.935, x: float = 0.055):
-    _bold(fig.text(x, y, title, fontfamily=SANS, fontsize=16, color=INK, va="top"), 1.3)
-    if deck:
-        fig.text(x, y - 0.072, deck, fontfamily=SANS, fontsize=10.5, color=INK_FAINT,
-                 va="top", linespacing=1.3)
+def _rule(fig, y: float, colour: str = RULE, lw: float = 1.0) -> None:
+    fig.add_artist(Line2D([X0, X1], [y, y], transform=fig.transFigure, color=colour,
+                          lw=lw, zorder=9))
 
 
-def _note(fig, text: str, x: float = 0.055, y: float = 0.045):
-    fig.text(x, y, text, fontfamily=MONO, fontsize=8, color=INK_FAINT, va="center")
+def _below(fig, *texts) -> float:
+    """The lowest edge of these texts, in figure coordinates. Measured, not
+    guessed: the Russian basis lines wrap where the English ones do not."""
+    renderer = fig.canvas.get_renderer()
+    inv = fig.transFigure.inverted()
+    return min(t.get_window_extent(renderer=renderer).transformed(inv).y0 for t in texts)
+
+
+def _wrap(fig, text: str, pt: float, width: float) -> str:
+    """Break a line so it fits the exhibit width, measuring every candidate.
+
+    Clariva's rule is that a label is never shortened to fit and never
+    clipped: it wraps and the block grows. Measuring is the only way to hold
+    that across two languages, because the Russian line of a sentence runs
+    about a fifth wider than the English one."""
+    renderer = fig.canvas.get_renderer()
+    inv = fig.transFigure.inverted()
+
+    def measured(candidate: str) -> float:
+        t = fig.text(0, 0, candidate, fontfamily=SANS, fontsize=pt)
+        w = t.get_window_extent(renderer=renderer).transformed(inv).width
+        t.remove()
+        return w
+
+    lines, current = [], ""
+    for word in text.split():
+        trial = f"{current} {word}".strip()
+        if current and measured(trial) > width:
+            lines.append(current)
+            current = word
+        else:
+            current = trial
+    lines.append(current)
+    return "\n".join(lines)
+
+
+def _exhibit(fig, eyebrow: str, title: str, basis: str = "", y: float = 0.955,
+             title_pt: float = 16.5, basis_pt: float = 10.5,
+             basis_width: float = 0.80) -> float:
+    """The head of an exhibit: eyebrow, a title that states the finding, the
+    basis line carrying units and scope, then a hairline across the page.
+
+    The shape is the one the Clariva tearsheets use (the rules live in
+    E:/PROJECTS/Company_analysis/.claude/.skills/references/design-system.md);
+    the colours are Flapp's own tokens. Returns where the rule landed, so a
+    chart can keep clear of it."""
+    drawn = []
+    if eyebrow:
+        drawn.append(fig.text(X0, y, eyebrow, fontfamily=MONO, fontsize=8.5, color=INK_FAINT,
+                              va="top", fontweight="medium"))
+        y -= 0.034
+    title = _wrap(fig, title, title_pt, X1 - X0)
+    drawn.append(_bold(fig.text(X0, y, title, fontfamily=SANS, fontsize=title_pt, color=NAVY,
+                                va="top", linespacing=1.2), 1.3 * title_pt / 16.5))
+    if basis:
+        drawn.append(fig.text(X0, _below(fig, drawn[-1]) - 0.022,
+                              _wrap(fig, basis, basis_pt, (X1 - X0) * basis_width),
+                              fontfamily=SANS,
+                              fontsize=basis_pt, color=INK_FAINT, va="top", linespacing=1.35))
+    rule_y = _below(fig, *drawn) - 0.030
+    _rule(fig, rule_y, LINE)
+    return rule_y
+
+
+def _source(fig, text: str, y: float = 0.045) -> None:
+    """The source line, under its own hairline, the way a tearsheet closes a
+    figure block."""
+    _rule(fig, y + 0.037, LINE)
+    fig.text(X0, y, text, fontfamily=MONO, fontsize=8, color=INK_FAINT, va="center")
+
+
+def _note(fig, text: str, x: float = X0, y: float = 0.045):
+    _source(fig, text, y)
 
 
 def _wordmark(fig, x: float = 0.955, y: float = 0.045):
@@ -383,10 +515,13 @@ def _clean(ax) -> None:
 def cover(t: dict, out: Path) -> None:
     n = NUMBERS
     fig = _canvas(1600, 900, PAPER_WARM)
-    _bold(fig.text(0.055, 0.88, t["cover_title"],
-                   fontfamily=SANS, fontsize=25, color=INK, va="top"), 1.9)
-    fig.text(0.055, 0.745, t["cover_deck"],
-             fontfamily=SANS, fontsize=12.5, color=INK_FAINT, va="top")
+    rule_y = _exhibit(fig, t["cover_eyebrow"], t["cover_title"], t["cover_deck"],
+                      y=0.945, title_pt=20, basis_pt=12, basis_width=1.0)
+    # The cover is the one fixed composition here: the three columns below are
+    # placed by hand. Fail loudly rather than let a wrapped title slide into
+    # them, the way a clipped label would never show up in any other check.
+    if rule_y < 0.675:          # the column labels start at 0.655
+        raise SystemExit("cover_title wrapped and would sit on the columns: shorten it")
 
     cols = [
         (t["cover_cols"][0], n["disc"]["road"], n["disc"]["sensor"], None),
@@ -446,8 +581,9 @@ def cover(t: dict, out: Path) -> None:
 def laps(t: dict, out: Path) -> None:
     n = NUMBERS
     fig = _canvas(1700, 980)
-    _title(fig, t["laps_title"], t["laps_deck"])
-    ax = fig.add_axes([0.075, 0.285, 0.895, 0.415])
+    rule_y = _exhibit(fig, t["laps_eyebrow"], t["laps_title"], t["laps_deck"])
+    plot_top = rule_y - 0.060          # the unit caption lives in the gap
+    ax = fig.add_axes([0.075, 0.285, 0.895, plot_top - 0.285])
     _clean(ax)
     sizes = [f"{p[0]}%" for p in n["laps"]]
     ys = [p[1] for p in n["laps"]]
@@ -460,13 +596,14 @@ def laps(t: dict, out: Path) -> None:
         ax.text(x, y + 1.4, f"{y}", ha="center", va="bottom", fontfamily=MONO,
                 fontsize=13, color=INK)
 
-    ax.axhline(2, color=INK_FAINT, lw=1.1, ls=(0, (4, 3)), zorder=4)
+    # the floor is a threshold, and a threshold is gold, never a data colour
+    ax.axhline(NUMBERS["min_laps"], color=GOLD, lw=1.2, ls=(0, (4, 3)), zorder=4)
     ax.text(-1.12, 2.9, t["laps_floor"], ha="left", va="bottom",
-            fontfamily=MONO, fontsize=9, color=INK_FAINT)
+            fontfamily=MONO, fontsize=9, color=GOLD)
 
     ax.set_xticks(xs)
     ax.set_xticklabels(sizes)
-    ax.set_ylim(0, 62)
+    ax.set_ylim(0, 70)
     # the left gutter holds the floor label clear of the first bar, in both
     # languages (the Russian one is the longer of the two)
     ax.set_xlim(-1.18, len(xs) - 0.4)
@@ -477,11 +614,14 @@ def laps(t: dict, out: Path) -> None:
     for lbl in ax.get_xticklabels():
         lbl.set_fontfamily(MONO)
 
-    fig.text(0.075, 0.726, t["laps_axis"], fontfamily=MONO, fontsize=9.5, color=INK_FAINT)
+    fig.text(0.075, rule_y - 0.032, t["laps_axis"], fontfamily=MONO, fontsize=9.5,
+             color=INK_FAINT, va="top")
 
+    # a chip takes its bar's colour: colour is never the only channel, and it
+    # must not say one thing in the bar and another underneath it
     chips = [
-        (1, t["laps_chip_unseen"], CORAL),
-        (4, t["laps_chip_seen"], GREEN),
+        (0.5, t["laps_chip_unseen"], CORAL_DK),
+        (4, t["laps_chip_seen"], BLUE),
     ]
     for x, label, colour in chips:
         # straight off the x axis, so a chip stays under its bar whatever the
@@ -490,10 +630,7 @@ def laps(t: dict, out: Path) -> None:
         fig.text(min(cx, 0.90), 0.196, label, fontfamily=SANS, fontsize=10.5,
                  color=colour, ha="center", va="top")
 
-    _legend_row(fig, [
-        (BLUE, t["laps_legend"][0]),
-        (CORAL, t["laps_legend"][1]),
-    ], y=0.106)
+    ax.axhline(0, color=NAVY, lw=1.4, zorder=5)
     _note(fig, t["laps_note"])
     fig.savefig(out / "laps.webp", format="webp", facecolor=PAPER)
     plt.close(fig)
@@ -504,8 +641,9 @@ def laps(t: dict, out: Path) -> None:
 # ---------------------------------------------------------------------------
 def head(t: dict, out: Path) -> None:
     fig = _canvas(1700, 900)
-    _title(fig, t["head_title"], t["head_deck"])
-    ax = fig.add_axes([0.30, 0.17, 0.60, 0.56])
+    rule_y = _exhibit(fig, t["head_eyebrow"], t["head_title"], t["head_deck"])
+    plot_top = rule_y - 0.085          # the key sits in the gap
+    ax = fig.add_axes([0.30, 0.17, 0.60, plot_top - 0.17])
     _clean(ax)
     rows = list(zip(t["head_rows"], NUMBERS["head"]))
     ypos = [1.0, 0.0]
@@ -522,7 +660,9 @@ def head(t: dict, out: Path) -> None:
         ax.text(-10.6, y, label, fontfamily=SANS, fontsize=12.5, color=INK,
                 ha="right", va="center", clip_on=False)
 
-    ax.axvline(0, color=INK, lw=1.4, zorder=4)
+    # the zero line reaches the data and stops: run full height it grows into
+    # the header rule and reads as a stem hanging off it
+    ax.plot([0, 0], [-0.52, 1.52], color=NAVY, lw=1.4, zorder=4, solid_capstyle="butt")
     ax.annotate(t["head_annot"], xy=(4.8, 1.0 - h / 1.7),
                 xytext=(6.4, 1.52), fontfamily=SANS, fontsize=10.5, color=CORAL,
                 ha="center", arrowprops=dict(arrowstyle="-", color=CORAL, lw=1.1,
@@ -539,8 +679,8 @@ def head(t: dict, out: Path) -> None:
         (SLATE, t["head_legend"][0]),
         (CORAL, t["head_legend"][1]),
         (GREEN, t["head_legend"][2]),
-    ], y=0.088)
-    _note(fig, t["head_note"], y=0.038)
+    ], y=rule_y - 0.042)
+    _note(fig, t["head_note"], y=0.045)
     fig.savefig(out / "head.webp", format="webp", facecolor=PAPER)
     plt.close(fig)
 
@@ -550,18 +690,17 @@ def head(t: dict, out: Path) -> None:
 # ---------------------------------------------------------------------------
 def band(t: dict, out: Path) -> None:
     fig = _canvas(1700, 820)
-    _title(fig, t["band_title"], t["band_deck"])
-    ax = fig.add_axes([0.335, 0.20, 0.575, 0.53])
+    rule_y = _exhibit(fig, t["band_eyebrow"], t["band_title"], t["band_deck"])
+    plot_top = rule_y - 0.085
+    ax = fig.add_axes([0.335, 0.175, 0.575, plot_top - 0.175])
     _clean(ax)
     rows = list(zip(t["band_rows"], NUMBERS["band"]))
     ys = list(range(len(rows)))[::-1]
-    for (label, (val, shrinks)), y in zip(rows, ys):
+    for (_label, (val, shrinks)), y in zip(rows, ys):
         colour = TEAL if shrinks else BLUE
         ax.barh(y, val, height=0.52, color=colour, zorder=3)
         ax.text(val + 0.12, y, f"\u00b1{val}%", va="center", ha="left",
                 fontfamily=MONO, fontsize=11.5, color=INK_SOFT)
-        fig.text(0.322, 0.20 + 0.53 * ((y + 0.5) / len(rows)), label, fontfamily=SANS,
-                 fontsize=12, color=INK, ha="right", va="center")
     ax.set_xlim(0, 5.6)
     ax.set_ylim(-0.6, len(rows) - 0.4)
     ax.set_yticks([])
@@ -569,11 +708,23 @@ def band(t: dict, out: Path) -> None:
     ax.set_xticklabels(["0", "1%", "2%", "3%", "4%", "5%"])
     ax.grid(axis="x", color=LINE, lw=0.8, alpha=0.7, zorder=0)
     ax.set_axisbelow(True)
+    # Names go on after the limits are set: the axes transform is only worth
+    # asking once it knows its own scale, and asking it early left two of the
+    # five labels outside the plot.
+    for (label, _), y in zip(rows, ys):
+        ly = fig.transFigure.inverted().transform(ax.transData.transform((0, y)))[1]
+        fig.text(0.322, ly, label, fontfamily=SANS, fontsize=12, color=INK,
+                 ha="right", va="center")
+    # the divide that matters: everything above it is fixed by an assumption,
+    # the bar below it is the only one laps can shrink
+    ax.axhline(0.5, color=GOLD, lw=1.2, zorder=5)
+    ax.plot([0, 0], [-0.55, len(rows) - 0.45], color=NAVY, lw=1.4, zorder=5,
+            solid_capstyle="butt")
     _legend_row(fig, [
         (BLUE, t["band_legend"][0]),
         (TEAL, t["band_legend"][1]),
-    ], y=0.105)
-    _note(fig, t["band_note"], y=0.040)
+    ], y=rule_y - 0.042)
+    _note(fig, t["band_note"], y=0.045)
     fig.savefig(out / "band.webp", format="webp", facecolor=PAPER)
     plt.close(fig)
 
@@ -728,9 +879,14 @@ def _panel(w: int, h: int, paper: str = PAPER):
 # ---------------------------------------------------------------------------
 def questions(t: dict, out: Path) -> None:
     fig, ax = _panel(1700, 1000)
-    _title(fig, t["q_title"], t["q_deck"])
+    top = _exhibit(fig, t["q_eyebrow"], t["q_title"], t["q_deck"]) * 100
+    # The drawing hangs off the header rule rather than off a fixed height: a
+    # title or a basis line that wraps pushes everything down with it, and a
+    # Russian line wraps where its English twin does not.
+    road_y = 17.0
+    scale = min(0.66, (top - 4.0 - road_y) / 78.4)   # head to ground = 78.4 rider units
 
-    p = _rider(ax, (46.0, 34.0), 0.68)
+    p = _rider(ax, (46.0, road_y + 2.6 + scale * 11.5), scale)
     grey, done = INK_FAINT, GREEN
 
     # 1. the air nobody measures from a phone: streamlines into the rider
@@ -745,14 +901,14 @@ def questions(t: dict, out: Path) -> None:
     # the clear space left of the rider and point back, so nothing sits on ink.
     for key in ("saddle", "hood", "pedal"):
         ax.add_patch(Circle(p[key], 2.6, facecolor="none", edgecolor=grey, lw=2.0, zorder=7))
-    _leader(ax, (19.5, 50.0), (p["saddle"][0] - 3.0, p["saddle"][1] - 0.6))
-    _badge(ax, (17.0, 50.0), 2, grey)
+    _leader(ax, (19.5, p["saddle"][1] - 4.0), (p["saddle"][0] - 3.0, p["saddle"][1] - 0.6))
+    _badge(ax, (17.0, p["saddle"][1] - 4.0), 2, grey)
 
     # 3. the joints the camera does measure
     for key in ("hip", "knee", "elbow"):
         ax.add_patch(Circle(p[key], 1.6, facecolor=BLUE, edgecolor=PAPER, lw=1.2, zorder=8))
-    _leader(ax, (19.5, 64.0), (p["hip"][0] - 2.2, p["hip"][1] + 0.8))
-    _badge(ax, (17.0, 64.0), 3, grey)
+    _leader(ax, (19.5, p["hip"][1] + 4.5), (p["hip"][0] - 2.2, p["hip"][1] + 0.8))
+    _badge(ax, (17.0, p["hip"][1] + 4.5), 3, grey)
 
     # 4. the road, and the pair that was checked
     gy = p["ground"][1] - 2.6
@@ -764,8 +920,9 @@ def questions(t: dict, out: Path) -> None:
 
     rows = [(1, grey, t["q_open"]), (2, grey, t["q_open"]),
             (3, grey, t["q_open"]), (4, done, t["q_done"])]
+    step = (top - 12.0) / len(rows)
     for i, ((label, sub), (n, colour, status)) in enumerate(zip(t["q_items"], rows)):
-        y = 74.0 - i * 13.5
+        y = top - 6.0 - i * step
         _badge(ax, (112.0, y + 1.2), n, colour, r=2.6)
         ax.text(117.5, y + 2.6, label, fontfamily=SANS, fontsize=13, color=INK, va="center")
         ax.text(117.5, y - 1.8, sub, fontfamily=SANS, fontsize=10.5, color=INK_FAINT, va="center")
@@ -781,22 +938,22 @@ def questions(t: dict, out: Path) -> None:
 # 6. protocol: how to ride the test
 # ---------------------------------------------------------------------------
 def protocol(t: dict, out: Path) -> None:
-    fig, ax = _panel(1700, 820)
-    _title(fig, t["proto_title"], t["proto_deck"])
-
+    fig, ax = _panel(1700, 960)
+    top = _exhibit(fig, t["proto_eyebrow"], t["proto_title"], t["proto_deck"]) * 96
+    chip_y = top - 11.0     # the run of three hangs under the header rule
     left, right = 10.0, 100.0
     chips = ((BLUE, 0), (TEAL, 1), (BLUE, 2))
     w = (right - left - 4.0) / 3
     for (colour, i), label, sub in zip(chips, t["proto_runs"], t["proto_runs_sub"]):
         x = left + i * (w + 2.0)
-        ax.add_patch(FancyBboxPatch((x, 46.0), w, 7.2, boxstyle="round,pad=0,rounding_size=1.2",
+        ax.add_patch(FancyBboxPatch((x, chip_y), w, 7.2, boxstyle="round,pad=0,rounding_size=1.2",
                                     facecolor=colour, edgecolor="none", zorder=3))
-        ax.text(x + w / 2, 49.6, label, fontfamily=SANS, fontsize=13, color=PAPER,
+        ax.text(x + w / 2, chip_y + 3.6, label, fontfamily=SANS, fontsize=13, color=PAPER,
                 ha="center", va="center", zorder=4)
-        ax.text(x + w / 2, 42.4, sub, fontfamily=SANS, fontsize=10.5, color=INK_FAINT,
+        ax.text(x + w / 2, chip_y - 3.6, sub, fontfamily=SANS, fontsize=10.5, color=INK_FAINT,
                 ha="center", va="center")
 
-    road_y = 28.0
+    road_y = chip_y - 20.0
     ax.add_patch(FancyBboxPatch((left, road_y - 2.6), right - left, 5.2,
                                 boxstyle="round,pad=0,rounding_size=2.6",
                                 facecolor=BAND, edgecolor="none", zorder=1))
@@ -812,7 +969,7 @@ def protocol(t: dict, out: Path) -> None:
             fontsize=10.5, color=INK, ha="left", va="center")
 
     for i, rule in enumerate(t["proto_rules"]):
-        y = 50.0 - i * 9.0
+        y = chip_y - 3.0 - i * 9.0
         _tick(ax, (110.0, y), GREEN)
         ax.text(115.0, y, rule, fontfamily=SANS, fontsize=12, color=INK, va="center")
 
@@ -826,24 +983,25 @@ def protocol(t: dict, out: Path) -> None:
 # 7. cancels: what a difference drops and an absolute number keeps
 # ---------------------------------------------------------------------------
 def cancels(t: dict, out: Path) -> None:
-    fig, ax = _panel(1700, 880)
-    _title(fig, t["cancels_title"], t["cancels_deck"])
+    fig, ax = _panel(1700, 980)
+    top = _exhibit(fig, t["cancels_eyebrow"], t["cancels_title"], t["cancels_deck"]) * 98
+    p_top, p_bot = top - 4.0, 10.0
 
     cols = (
         (8.0, t["cancels_left"], t["cancels_left_items"], GREEN, _tick, TEAL),
-        (88.0, t["cancels_right"], t["cancels_right_items"], CORAL, _cross, BLUE),
+        (88.0, t["cancels_right"], t["cancels_right_items"], CORAL, _cross, CORAL_DK),
     )
     for x0, header, items, mark_colour, mark, head_colour in cols:
-        ax.add_patch(FancyBboxPatch((x0, 8.0), 74.0, 58.0,
+        ax.add_patch(FancyBboxPatch((x0, p_bot), 74.0, p_top - p_bot,
                                     boxstyle="round,pad=0,rounding_size=1.6",
                                     facecolor="none", edgecolor=LINE, lw=1.4, zorder=1))
-        ax.add_patch(FancyBboxPatch((x0, 58.6), 74.0, 7.4,
+        ax.add_patch(FancyBboxPatch((x0, p_top - 7.4), 74.0, 7.4,
                                     boxstyle="round,pad=0,rounding_size=1.6",
                                     facecolor=head_colour, edgecolor="none", zorder=2))
-        ax.text(x0 + 4.0, 62.3, header, fontfamily=SANS, fontsize=12.5, color=PAPER,
+        ax.text(x0 + 4.0, p_top - 3.7, header, fontfamily=SANS, fontsize=12.5, color=PAPER,
                 va="center", zorder=3)
         for i, item in enumerate(items):
-            y = 51.0 - i * 9.0
+            y = p_top - 15.0 - i * 9.0
             mark(ax, (x0 + 6.0, y), mark_colour)
             ax.text(x0 + 11.0, y, item, fontfamily=SANS, fontsize=11.5, color=INK, va="center")
 
@@ -854,7 +1012,7 @@ def cancels(t: dict, out: Path) -> None:
 
 
 def build(lang: str) -> None:
-    t = TEXT[lang]
+    t = _fmt(TEXT[lang])
     out = MEDIA if lang == "en" else MEDIA / lang
     out.mkdir(parents=True, exist_ok=True)
     cover(t, out)
