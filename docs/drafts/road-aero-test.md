@@ -20,8 +20,11 @@ Verified facts kept: Barry et al. 2015 and Underwood 2012, Flapp's own blind gaz
 feature description from app/api/road_test.py. Improvement is phrased as the road checking the
 estimate, never as a model that trains itself.
 
-Figures (2026-12-29): built by backend/scripts/road_aero_charts.py into
-app/static/media/academy/road-aero-test/ (cover, laps, head, band). Brand tokens only, brand
+Figures: built by backend/scripts/road_aero_charts.py into
+app/static/media/academy/road-aero-test/ (cover, questions, head, laps, cancels, band,
+protocol; the ru/ folder beside it holds the Russian set). questions/cancels/protocol and the
+[[widget:road-laps]] calculator were added 2026-12-30, when Artur asked for more than charts.
+The rider is the app's pictogram rider redrawn, not a trace of anybody. Brand tokens only, brand
 fonts from the Tik-tok asset folder, white paper for the in-article three so the dark theme's
 invert leaves them on the card, warm paper for the cover like every other cover. The palette was
 run through the dataviz validator: blue #2F6DE0 against teal #12B3A6 passes every check on light
@@ -88,6 +91,8 @@ Everything on a Flapp screen has been checked against something outside the app.
 
 Three of these are still open. The fourth we have tested, twice with an air sensor on the bike as a second opinion. That one is the body of this article, and we would like to think it through with you.
 
+![The four questions on one rider: the air we cannot measure from a phone, the three contact points we cannot read, the joints the camera does measure, and the road pair we did check](/media/academy/road-aero-test/questions.webp)
+
 ## The three that are still open
 
 **Your real CdA.** The Aero and watts panel in a bike report is an estimate built from your position: trunk angle, head, elbows. It ranks positions and it never measures air, so it stays relative, with no decimal point that could pass for a measurement. The work on this question is the second half of this piece: road pairs where drag really is measured, used to check the estimate.
@@ -140,6 +145,8 @@ The most useful miss was head down with a shrug. With the air sensor it read 2 t
 
 Worth checking before you trust any field number, ours included.
 
+![What cancels in the difference between two setups: rolling resistance, mass, the power meter's scale, the wind and the elevation. In one absolute CdA none of them do](/media/academy/road-aero-test/cancels.webp)
+
 **In a difference between two setups**, rolling resistance, mass and power-meter scale error cancel, as long as only the tested item changed. Wind gets solved: an out-and-back pair gives two equations for two unknowns, CdA and the wind along the road. Height comes from the barometer, averaged over every pass of the same stretch. On a calm morning the two directions can be added with the wind set to zero, and the height steps cancel on their own.
 
 **In one setup's absolute CdA**, nothing cancels. Rolling resistance at ±0.001 is usually the biggest term, and more laps will not shrink it. After that: power meter ±2%, mass ±1 kg, and air density, which depends on whether you measured temperature and pressure or let a head unit in the sun guess. An absolute CdA from a road always arrives with a band around it.
@@ -156,10 +163,14 @@ Worth checking before you trust any field number, ours included.
 
 ## How to run one
 
+![The protocol: one road out and back, A then B then A again, with the repeat of A as the day's honesty check](/media/academy/road-aero-test/protocol.webp)
+
 - Out and back, or a short loop, no stops, early morning, wind under 2 m/s.
 - A, B, A: the repeat of A tells you how noisy your road was that day. Ours came back within 2%.
 - Same power on every lap. Same kit except the one thing you are testing.
 - Laps per setup from the table above. A result inside the error means "too close to call".
+
+[[widget:road-laps]]
 
 ## You can run this in Flapp
 

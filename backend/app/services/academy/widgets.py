@@ -516,7 +516,138 @@ _CRANK_HIP_JS = """
 
 # name -> {html, css, js}. The renderer inlines css/js once per page if the
 # widget appears in the article body.
+# ---------------------------------------------------------------------------
+# How many laps a road test needs (road-aero-test article)
+# ---------------------------------------------------------------------------
+# This is the app's own test, not a second opinion about it: the condition is
+# the one in services/road_cda/analysis.py::laps_needed -- the smallest n per
+# setup where t(0.975, 2n-2) * sd% * sqrt(2/n) <= the change, floored at
+# MIN_LAPS = 2 and given up past 200. The Student-t quantile is tabulated to
+# df 30 and continued with the standard Cornish-Fisher expansion above it,
+# which agrees with scipy to 1e-4 over the whole range the sliders reach.
+# The 2.6% default spread is our own measured lap-to-lap spread, the number
+# the article's table is built from; the reader's own spread is a slider
+# because theirs is the one that decides.
+_ROAD_LAPS = """
+<figure class="road-laps" data-widget-ready="1">
+  <figcaption class="wcap">
+    <span class="weyebrow">Interactive</span>
+    How many laps your own test needs
+  </figcaption>
+
+  <div class="wgrid">
+    <div class="wcontrols">
+      <label class="wctl">
+        <span class="wlab">The change you want to see <b><span id="rl-d">2.0</span>%</b></span>
+        <input type="range" id="rl-d-r" min="0.5" max="12" step="0.5" value="2"
+               aria-label="Size of the CdA change, percent">
+        <span class="wscale"><span>0.5%</span><span>12%</span></span>
+      </label>
+      <label class="wctl">
+        <span class="wlab">Your lap-to-lap spread <b><span id="rl-s">2.6</span>%</b></span>
+        <input type="range" id="rl-s-r" min="1" max="6" step="0.1" value="2.6"
+               aria-label="Your lap-to-lap spread in CdA, percent">
+        <span class="wscale"><span>1%</span><span>6%</span></span>
+      </label>
+    </div>
+    <div class="wout">
+      <div class="wsmall">Laps per setup</div>
+      <div class="wbig"><span id="rl-out">15</span></div>
+      <div class="wsub" id="rl-verdict">More than one morning</div>
+      <ul class="wlines">
+        <li id="rl-total">30 laps in all, with both setups counted</li>
+        <li>Two laps per setup is the floor, however big the change</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="wnote">The test the app runs: a change counts once it clears the 95% Student-t band of
+  its own standard error. The 2.6% is our roads on our mornings. Yours is whatever the repeat of
+  run A says it is, and on a rougher surface it will be worse.</p>
+</figure>
+"""
+
+_ROAD_LAPS_CSS = """
+.road-laps{margin:34px 0;border:1px solid var(--c-line);border-radius:var(--radius);
+  background:var(--c-bg);box-shadow:var(--shadow);overflow:hidden}
+.road-laps .wcap{padding:18px 22px 0;font-family:var(--f-display);font-weight:800;
+  text-transform:uppercase;font-size:17px;color:var(--c-navy);line-height:1.2}
+.road-laps .weyebrow{display:block;font-family:var(--f-body);font-size:11px;letter-spacing:.2em;
+  font-weight:800;text-transform:uppercase;color:var(--c-blue);margin-bottom:6px}
+.road-laps .wgrid{display:grid;grid-template-columns:1fr 260px;gap:22px;padding:20px 22px}
+.road-laps .wctl{display:block;margin-bottom:22px}
+.road-laps .wlab{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:13px;font-weight:600;color:var(--c-ink-soft);margin-bottom:8px}
+.road-laps .wlab b{font-weight:800;color:var(--c-navy);font-family:var(--f-mono);font-size:14px}
+.road-laps input[type=range]{width:100%;accent-color:var(--c-blue);cursor:pointer;height:22px}
+.road-laps .wscale{display:flex;justify-content:space-between;font-size:11px;
+  color:var(--c-ink-soft);margin-top:4px;font-weight:600}
+.road-laps .wout{background:linear-gradient(135deg,#14294B,#2F6DE0);color:#fff;
+  border-radius:var(--radius);padding:22px 20px;display:flex;flex-direction:column;
+  justify-content:center;text-align:center}
+.road-laps .wsmall{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:rgba(255,255,255,.72)}
+.road-laps .wbig{font-family:var(--f-display);font-weight:900;font-style:italic;font-size:44px;
+  line-height:1;letter-spacing:-.02em;margin-top:8px}
+.road-laps .wsub{font-family:var(--f-body);font-size:14px;line-height:1.4;
+  color:rgba(255,255,255,.9);margin-top:10px;font-weight:600}
+.road-laps .wlines{list-style:none;margin:14px 0 0;padding:12px 0 0;
+  border-top:1px solid rgba(255,255,255,.22);font-size:13px;line-height:1.45;
+  color:rgba(255,255,255,.9);font-weight:600;text-align:left}
+.road-laps .wlines li{margin:0 0 6px}
+.road-laps .wnote{font-size:12px;line-height:1.5;color:var(--c-ink-soft);background:var(--c-panel);
+  margin:0;padding:14px 22px;border-top:1px solid var(--c-line)}
+@media(max-width:640px){.road-laps .wgrid{grid-template-columns:1fr}}
+"""
+
+_ROAD_LAPS_JS = """
+(function(){
+  var el=document.querySelector('.road-laps[data-widget-ready]'); if(!el) return;
+  var q=function(id){return el.querySelector(id);};
+  var dR=q('#rl-d-r'), sR=q('#rl-s-r');
+  // two-sided 95% Student t. Table to df 30, Cornish-Fisher above it.
+  var T={1:12.706,2:4.303,3:3.182,4:2.776,5:2.571,6:2.447,7:2.365,8:2.306,9:2.262,10:2.228,
+         11:2.201,12:2.179,13:2.160,14:2.145,15:2.131,16:2.120,17:2.110,18:2.101,19:2.093,
+         20:2.086,21:2.080,22:2.074,23:2.069,24:2.064,25:2.060,26:2.056,27:2.052,28:2.048,
+         29:2.045,30:2.042};
+  function tcrit(df){
+    if(T[df]) return T[df];
+    var z=1.959964, z3=z*z*z, z5=z3*z*z, z7=z5*z*z, d=df;
+    return z + (z3+z)/(4*d) + (5*z5+16*z3+3*z)/(96*d*d) + (3*z7+19*z5+17*z3-15*z)/(384*d*d*d);
+  }
+  function laps(sd,delta){
+    for(var n=2;n<=200;n++){ if(tcrit(2*n-2)*sd*Math.sqrt(2/n)<=delta) return n; }
+    return null;
+  }
+  function render(){
+    var d=parseFloat(dR.value), s=parseFloat(sR.value);
+    q('#rl-d').textContent=d.toFixed(1);
+    q('#rl-s').textContent=s.toFixed(1);
+    var n=laps(s,d);
+    q('#rl-out').textContent = n===null ? '200+' : n;
+    var v;
+    if(n===null) v='Out of reach without an air sensor';
+    else if(n<=4) v='Fits inside one session';
+    else if(n<=15) v='More than one morning';
+    else if(n<=60) v='More laps than most riders will ride';
+    else v='Out of reach without an air sensor';
+    q('#rl-verdict').textContent=v;
+    q('#rl-total').textContent = n===null
+      ? 'More laps than a morning on the road can hold'
+      : (2*n)+' laps in all, with both setups counted';
+  }
+  [dR,sR].forEach(function(x){x.addEventListener('input',render);});
+  render();
+})();
+"""
+
+
 WIDGETS: dict[str, dict[str, str]] = {
+    "road-laps": {
+        "html": _ROAD_LAPS,
+        "css": _ROAD_LAPS_CSS,
+        "js": _ROAD_LAPS_JS,
+    },
     "aero-calculator": {
         "html": _AERO_CALC,
         "css": _AERO_CALC_CSS,

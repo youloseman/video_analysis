@@ -8,10 +8,17 @@ Run from ``backend/``::
 Writes into ``app/static/media/academy/road-aero-test/`` (EN) and into the
 ``ru/`` folder beside it (RU):
 
-    cover.webp   1600x900, the three tests against the air sensor (card + og:image)
-    laps.webp    how many laps a change of each size needs, with the three tests on it
-    head.webp    frontal area and drag disagreeing at the head (Barry et al. 2015)
-    band.webp    what makes the band on a single absolute CdA
+    cover.webp     1600x900, the three tests against the air sensor (card + og:image)
+    questions.webp the four questions drawn on one rider: what a phone can and cannot see
+    head.webp      frontal area and drag disagreeing at the head (Barry et al. 2015)
+    laps.webp      how many laps a change of each size needs, with the three tests on it
+    cancels.webp   what a difference drops and an absolute number keeps
+    band.webp      what makes the band on a single absolute CdA
+    protocol.webp  the A, B, A out-and-back the article asks a reader to ride
+
+The rider in questions.webp is the app's own pictogram rider, redrawn here in
+matplotlib; see the geometry block further down. He is a drawing, never a trace
+of a real person, so no clip and no rider's consent is involved.
 
 House rules this follows:
 * brand tokens only (``app/static/tokens.css``): --chart-1 #2F6DE0, --chart-mean
@@ -36,6 +43,7 @@ cannot drift from each other either.
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from pathlib import Path
 
@@ -44,7 +52,7 @@ matplotlib.use("Agg")
 import matplotlib.patheffects as pe  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib import font_manager as fm  # noqa: E402
-from matplotlib.patches import FancyBboxPatch, Rectangle  # noqa: E402
+from matplotlib.patches import Circle, FancyBboxPatch, Polygon, Rectangle  # noqa: E402
 
 MEDIA = Path(__file__).resolve().parents[1] / "app" / "static" / "media" / "academy" / "road-aero-test"
 FONT_DIR = Path("E:/PROJECTS/Tik-tok/tools/flapp_assets/fonts")
@@ -129,6 +137,58 @@ TEXT = {
         ),
         "band_legend": ("fixed by what you assumed", "shrinks with more laps"),
         "band_note": "Flapp calculation: 85 kg, 40 km/h, air density 1.2, CdA 0.25, Crr 0.005",
+        "q_title": "What a phone can see, and what it cannot",
+        "q_deck": (
+            "The four questions we ask our own app, on one rider. Three are open,\n"
+            "and the fourth is what this article is about"
+        ),
+        "q_open": "not yet",
+        "q_done": "checked with tests",
+        "q_items": (
+            ("Your real CdA", "how much air you push"),
+            ("Pressure at the contact points", "saddle, bar, pedals"),
+            ("Joint angles on their own", "what the camera measures"),
+            ("Aero tested on the road", "the second half of this article"),
+        ),
+        "q_note": "A drawing, not a measurement. The numbers are in the charts below",
+        "proto_title": "How to ride it so the road cannot lie",
+        "proto_deck": (
+            "One road, out and back, A then B then A again. The repeat of A is what tells you\n"
+            "how noisy the road was that day"
+        ),
+        "proto_out": "out",
+        "proto_back": "back",
+        "proto_runs": ("A", "B", "A again"),
+        "proto_runs_sub": ("baseline", "the one change", "the honesty check"),
+        "proto_pair": "one out-and-back pair = two equations: your CdA and the wind along the road",
+        "proto_rules": (
+            "wind under 2 m/s",
+            "early morning, no stops",
+            "the same power every lap",
+            "the same kit, one thing changed",
+        ),
+        "proto_note": "Our own protocol. The repeat of A came back inside 2%",
+        "cancels_title": "What cancels, and what you carry with you",
+        "cancels_deck": (
+            "The same ride answers one of these questions well and the other one badly"
+        ),
+        "cancels_left": "In the difference between two setups",
+        "cancels_left_items": (
+            "Rolling resistance",
+            "Your mass",
+            "The power meter's scale",
+            "Wind along the road, the pair solves it",
+            "Elevation, from the averaged barometer",
+        ),
+        "cancels_right": "In one absolute CdA",
+        "cancels_right_items": (
+            "Rolling resistance",
+            "Air density",
+            "The power meter",
+            "Your mass",
+            "And how you sat that morning",
+        ),
+        "cancels_note": "Left: cancels when only the tested thing changed. Right: stays, at any lap count",
     },
     "ru": {
         "cover_title": "Наши круги против датчика воздуха",
@@ -178,6 +238,58 @@ TEXT = {
             "Масса, \u00b11 кг",
             "Собственный разброс кругов",
         ),
+        "q_title": "Что телефон видит, а что нет",
+        "q_deck": (
+            "Наши четыре вопроса к своему приложению на одном райдере. Три открыты,\n"
+            "а четвёртый и есть тема этой статьи"
+        ),
+        "q_open": "пока нет",
+        "q_done": "проверено тестами",
+        "q_items": (
+            ("Ваш настоящий CdA", "сколько воздуха вы толкаете"),
+            ("Давление в точках контакта", "седло, руль, педали"),
+            ("Углы суставов сами по себе", "то, что измеряет камера"),
+            ("Аэро проверено на дороге", "вторая половина этой статьи"),
+        ),
+        "q_note": "Это схема, а не обмер. Числа - в графиках ниже",
+        "proto_title": "Как проехать, чтобы дорога не соврала",
+        "proto_deck": (
+            "Одна дорога, туда и обратно: А, потом Б, потом снова А. Повтор А и показывает,\n"
+            "насколько шумной была дорога в этот день"
+        ),
+        "proto_out": "туда",
+        "proto_back": "обратно",
+        "proto_runs": ("А", "Б", "снова А"),
+        "proto_runs_sub": ("база", "одно изменение", "проверка честности"),
+        "proto_pair": "пара туда-обратно = два уравнения: ваш CdA и ветер вдоль дороги",
+        "proto_rules": (
+            "ветер меньше 2 м/с",
+            "раннее утро, без остановок",
+            "одинаковая мощность на круге",
+            "та же экипировка, меняем одно",
+        ),
+        "proto_note": "Наш протокол. Повтор А сошёлся в пределах 2%",
+        "cancels_title": "Что сокращается, а что вы несёте с собой",
+        "cancels_deck": (
+            "Один и тот же заезд на первый вопрос отвечает хорошо, а на второй плохо"
+        ),
+        "cancels_left": "В разнице между двумя связками",
+        "cancels_left_items": (
+            "Сопротивление качению",
+            "Ваша масса",
+            "Масштаб датчика мощности",
+            "Ветер вдоль дороги, его решает пара",
+            "Высота, с усреднённого барометра",
+        ),
+        "cancels_right": "В абсолютном CdA одной связки",
+        "cancels_right_items": (
+            "Сопротивление качению",
+            "Плотность воздуха",
+            "Датчик мощности",
+            "Ваша масса",
+            "И то, как вы сели в это утро",
+        ),
+        "cancels_note": "Слева: сокращается, если менялась только тестируемая вещь. Справа: остаётся при любом числе кругов",
         "band_legend": ("задано вашими допущениями", "уменьшается с числом кругов"),
         "band_note": "Расчёт Flapp: 85 кг, 40 км/ч, плотность воздуха 1.2, CdA 0.25, Crr 0.005",
     },
@@ -466,6 +578,281 @@ def band(t: dict, out: Path) -> None:
     plt.close(fig)
 
 
+# ---------------------------------------------------------------------------
+# The house rider, drawn with matplotlib
+# ---------------------------------------------------------------------------
+# Proportions are the app's own pictogram rider, taken from
+# scripts/pictograms/rider_icons.py: a road bike in a 96 box, 700c wheel = 32
+# units, trunk 34 degrees. Copied rather than imported, because that script
+# builds an SVG sprite for the product and is not a library; if the pictogram
+# rider is ever redrawn, these numbers follow it.
+R_REAR, R_FRONT, R_BB = (25.0, 72.0), (65.0, 72.0), (42.0, 74.0)
+R_WHEEL, R_CRANK = 13.5, 8.0
+R_SEAT_TOP, R_HEAD_TOP, R_HEAD_BOT = (34.0, 47.0), (60.0, 48.0), (61.5, 55.0)
+R_SADDLE = ((27.5, 43.8), (36.0, 43.8))
+R_HOOD, R_HIP = (63.5, 45.0), (31.0, 38.0)
+R_TRUNK_DEG, R_TRUNK_LEN = 34.0, 26.0
+R_THIGH = R_SHIN = 23.6
+R_UPPER = R_FORE = 15.0
+R_HEAD_R = 7.0
+PALE = "#AEB6C2"  # the far side of the body, as the pictograms fade it
+
+
+def _pol(c, r: float, deg: float):
+    t = math.radians(deg)
+    return (c[0] + r * math.cos(t), c[1] + r * math.sin(t))
+
+
+def _mid_joint(a, b, l1: float, l2: float, bend: int):
+    """Middle joint of a two-bone limb a->b; bend=+1 puts it left of a->b."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    d = min(math.hypot(dx, dy), l1 + l2 - 1e-6)
+    x = (l1 * l1 - l2 * l2 + d * d) / (2 * d)
+    h = math.sqrt(max(0.0, l1 * l1 - x * x))
+    ux, uy = dx / d, dy / d
+    return (a[0] + ux * x + bend * uy * h, a[1] + uy * x - bend * ux * h)
+
+
+def _capsules(parts):
+    """Tapered capsules chained a->b->c: the quad between each pair of circles."""
+    quads = []
+    for (a, ra), (b, rb) in zip(parts, parts[1:]):
+        d = math.hypot(b[0] - a[0], b[1] - a[1])
+        if d < 1e-9:
+            continue
+        th = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+        al = math.degrees(math.acos(max(-1.0, min(1.0, (ra - rb) / d))))
+        quads.append([_pol(a, ra, th + al), _pol(b, rb, th + al),
+                      _pol(b, rb, th - al), _pol(a, ra, th - al)])
+    return quads
+
+
+def _rider(ax, at, scale: float, theta: float = 35.0) -> dict:
+    """Draw the rider with the bottom bracket at ``at``; return what to point at.
+
+    The rider's own coordinates run down the page, the way SVG counts, so y is
+    flipped on the way into the axes."""
+    def t(p):
+        return (at[0] + scale * (p[0] - R_BB[0]), at[1] - scale * (p[1] - R_BB[1]))
+
+    def blob(parts, colour, z):
+        for quad in _capsules(parts):
+            ax.add_patch(Polygon([t(p) for p in quad], closed=True, facecolor=colour,
+                                 edgecolor="none", zorder=z))
+        for c, r in parts:
+            ax.add_patch(Circle(t(c), r * scale, facecolor=colour, edgecolor="none", zorder=z))
+
+    def line(a, b, colour=INK_SOFT, lw=2.0, z=2):
+        (x1, y1), (x2, y2) = t(a), t(b)
+        ax.plot([x1, x2], [y1, y2], color=colour, lw=lw, solid_capstyle="round", zorder=z)
+
+    pn, pf = _pol(R_BB, R_CRANK, theta), _pol(R_BB, R_CRANK, theta + 180)
+    kn = _mid_joint(R_HIP, pn, R_THIGH, R_SHIN, 1)
+    kf = _mid_joint(R_HIP, pf, R_THIGH, R_SHIN, 1)
+    sh = _pol(R_HIP, R_TRUNK_LEN, -R_TRUNK_DEG)
+    el = _mid_joint(sh, R_HOOD, R_UPPER, R_FORE, -1)
+    head = (sh[0] + 10.8, sh[1] - 9.4)
+    up = (-math.sin(math.radians(R_TRUNK_DEG)), -math.cos(math.radians(R_TRUNK_DEG)))
+    back = (_pol(sh, 7.0, 180 - R_TRUNK_DEG)[0] + 1.4 * up[0],
+            _pol(sh, 7.0, 180 - R_TRUNK_DEG)[1] + 1.4 * up[1])
+
+    for c in (R_REAR, R_FRONT):
+        ax.add_patch(Circle(t(c), R_WHEEL * scale, facecolor="none", edgecolor=INK_SOFT,
+                            lw=1.8, zorder=2))
+    for a, b in ((R_REAR, R_BB), (R_BB, R_SEAT_TOP), (R_SEAT_TOP, R_REAR),
+                 (R_SEAT_TOP, R_HEAD_TOP), (R_BB, R_HEAD_BOT), (R_HEAD_TOP, R_HEAD_BOT),
+                 (R_HEAD_BOT, R_FRONT), (R_HEAD_TOP, R_HOOD), (R_SEAT_TOP, (32.0, 43.8))):
+        line(a, b)
+    line(R_SADDLE[0], R_SADDLE[1], lw=3.2)
+    line(R_BB, pn)
+
+    foot = lambda pd: [(pd, 2.6), ((pd[0] + 5.6, pd[1] + 0.8), 1.9)]  # noqa: E731
+    blob([(R_HIP, 4.4), (kf, 3.4), (pf, 2.5)], PALE, 3)
+    blob(foot(pf), PALE, 3)
+    blob([(R_HIP, 5.6), (back, 6.6)], INK, 5)
+    ax.add_patch(Circle(t((sh[0] + 0.4 * up[0], sh[1] + 0.4 * up[1])), 5.4 * scale,
+                        facecolor=INK, edgecolor="none", zorder=5))
+    blob([(R_HIP, 4.8), (kn, 3.6), (pn, 2.6)], INK, 5)
+    blob(foot(pn), INK, 5)
+    blob([(sh, 3.3), (el, 2.8), (R_HOOD, 2.5)], INK, 6)
+    ax.add_patch(Circle(t(R_HOOD), 3.1 * scale, facecolor=INK, edgecolor="none", zorder=6))
+    ax.add_patch(Circle(t(head), R_HEAD_R * scale, facecolor=INK, edgecolor="none", zorder=6))
+
+    saddle_mid = ((R_SADDLE[0][0] + R_SADDLE[1][0]) / 2, R_SADDLE[0][1])
+    return {k: t(v) for k, v in {
+        "hip": R_HIP, "knee": kn, "elbow": el, "shoulder": sh, "head": head,
+        "hood": R_HOOD, "saddle": saddle_mid, "pedal": pn, "bb": R_BB,
+        "ground": (42.0, R_FRONT[1] + R_WHEEL), "nose": (head[0] + R_HEAD_R, head[1]),
+    }.items()}
+
+
+def _leader(ax, frm, to, colour: str = LINE) -> None:
+    """A hairline from a parked badge to the thing it names."""
+    ax.annotate("", xy=to, xytext=frm,
+                arrowprops=dict(arrowstyle="-", color=colour, lw=1.3, shrinkA=0, shrinkB=0))
+
+
+def _badge(ax, p, n: int, colour: str, r: float = 2.3) -> None:
+    ax.add_patch(Circle(p, r, facecolor=colour, edgecolor=PAPER, lw=1.4, zorder=12))
+    ax.text(p[0], p[1], str(n), color=PAPER, fontfamily=SANS, fontsize=10.5,
+            ha="center", va="center", zorder=13)
+
+
+def _tick(ax, p, colour: str, size: float = 1.5, lw: float = 2.2) -> None:
+    """A check mark drawn as two strokes, so no font has to carry the glyph."""
+    x, y = p
+    ax.plot([x - size, x - size * 0.25, x + size], [y, y - size * 0.8, y + size * 0.9],
+            color=colour, lw=lw, solid_capstyle="round", solid_joinstyle="round", zorder=6)
+
+
+def _cross(ax, p, colour: str, size: float = 1.3, lw: float = 2.2) -> None:
+    x, y = p
+    for dx in (size, -size):
+        ax.plot([x - dx, x + dx], [y - size, y + size], color=colour, lw=lw,
+                solid_capstyle="round", zorder=6)
+
+
+def _panel(w: int, h: int, paper: str = PAPER):
+    """A figure with one invisible axes spanning it, in units of 10 px."""
+    fig = _canvas(w, h, paper)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, w / 10)
+    ax.set_ylim(0, h / 10)
+    ax.axis("off")
+    ax.set_facecolor("none")
+    return fig, ax
+
+
+# ---------------------------------------------------------------------------
+# 5. questions: the four questions, on one rider
+# ---------------------------------------------------------------------------
+def questions(t: dict, out: Path) -> None:
+    fig, ax = _panel(1700, 1000)
+    _title(fig, t["q_title"], t["q_deck"])
+
+    p = _rider(ax, (46.0, 34.0), 0.68)
+    grey, done = INK_FAINT, GREEN
+
+    # 1. the air nobody measures from a phone: streamlines into the rider
+    for dy, x0 in ((3.6, 102.0), (0.0, 99.0), (-3.8, 101.0)):
+        y = p["head"][1] + dy
+        ax.annotate("", xy=(p["nose"][0] + 1.6, y), xytext=(x0, y),
+                    arrowprops=dict(arrowstyle="-|>", color=grey, lw=1.6,
+                                    shrinkA=0, shrinkB=0))
+    _badge(ax, (85.0, p["head"][1] - 7.6), 1, grey)  # under the stream: the deck owns the space above
+
+    # 2. the three contact points, open rings. The badges for 2 and 3 park in
+    # the clear space left of the rider and point back, so nothing sits on ink.
+    for key in ("saddle", "hood", "pedal"):
+        ax.add_patch(Circle(p[key], 2.6, facecolor="none", edgecolor=grey, lw=2.0, zorder=7))
+    _leader(ax, (19.5, 50.0), (p["saddle"][0] - 3.0, p["saddle"][1] - 0.6))
+    _badge(ax, (17.0, 50.0), 2, grey)
+
+    # 3. the joints the camera does measure
+    for key in ("hip", "knee", "elbow"):
+        ax.add_patch(Circle(p[key], 1.6, facecolor=BLUE, edgecolor=PAPER, lw=1.2, zorder=8))
+    _leader(ax, (19.5, 64.0), (p["hip"][0] - 2.2, p["hip"][1] + 0.8))
+    _badge(ax, (17.0, 64.0), 3, grey)
+
+    # 4. the road, and the pair that was checked
+    gy = p["ground"][1] - 2.6
+    ax.plot([18, 92], [gy, gy], color=LINE, lw=2.4, solid_capstyle="round", zorder=1)
+    for x0, x1 in ((24, 44), (86, 66)):
+        ax.annotate("", xy=(x1, gy - 3.4), xytext=(x0, gy - 3.4),
+                    arrowprops=dict(arrowstyle="-|>", color=done, lw=1.8))
+    _badge(ax, (16.5, gy - 3.4), 4, done)
+
+    rows = [(1, grey, t["q_open"]), (2, grey, t["q_open"]),
+            (3, grey, t["q_open"]), (4, done, t["q_done"])]
+    for i, ((label, sub), (n, colour, status)) in enumerate(zip(t["q_items"], rows)):
+        y = 74.0 - i * 13.5
+        _badge(ax, (112.0, y + 1.2), n, colour, r=2.6)
+        ax.text(117.5, y + 2.6, label, fontfamily=SANS, fontsize=13, color=INK, va="center")
+        ax.text(117.5, y - 1.8, sub, fontfamily=SANS, fontsize=10.5, color=INK_FAINT, va="center")
+        ax.text(117.5, y - 6.4, status, fontfamily=MONO, fontsize=9.5, color=colour, va="center")
+
+    _note(fig, t["q_note"])
+    _wordmark(fig)
+    fig.savefig(out / "questions.webp", format="webp", facecolor=PAPER)
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------------------
+# 6. protocol: how to ride the test
+# ---------------------------------------------------------------------------
+def protocol(t: dict, out: Path) -> None:
+    fig, ax = _panel(1700, 820)
+    _title(fig, t["proto_title"], t["proto_deck"])
+
+    left, right = 10.0, 100.0
+    chips = ((BLUE, 0), (TEAL, 1), (BLUE, 2))
+    w = (right - left - 4.0) / 3
+    for (colour, i), label, sub in zip(chips, t["proto_runs"], t["proto_runs_sub"]):
+        x = left + i * (w + 2.0)
+        ax.add_patch(FancyBboxPatch((x, 46.0), w, 7.2, boxstyle="round,pad=0,rounding_size=1.2",
+                                    facecolor=colour, edgecolor="none", zorder=3))
+        ax.text(x + w / 2, 49.6, label, fontfamily=SANS, fontsize=13, color=PAPER,
+                ha="center", va="center", zorder=4)
+        ax.text(x + w / 2, 42.4, sub, fontfamily=SANS, fontsize=10.5, color=INK_FAINT,
+                ha="center", va="center")
+
+    road_y = 28.0
+    ax.add_patch(FancyBboxPatch((left, road_y - 2.6), right - left, 5.2,
+                                boxstyle="round,pad=0,rounding_size=2.6",
+                                facecolor=BAND, edgecolor="none", zorder=1))
+    ax.annotate("", xy=(right - 6.0, road_y + 6.6), xytext=(left + 6.0, road_y + 6.6),
+                arrowprops=dict(arrowstyle="-|>", color=BLUE, lw=2.2))
+    ax.annotate("", xy=(left + 6.0, road_y - 6.6), xytext=(right - 6.0, road_y - 6.6),
+                arrowprops=dict(arrowstyle="-|>", color=TEAL, lw=2.2))
+    ax.text(left + 7.0, road_y + 9.0, t["proto_out"], fontfamily=SANS, fontsize=11.5,
+            color=BLUE, va="bottom")
+    ax.text(right - 7.0, road_y - 9.2, t["proto_back"], fontfamily=SANS, fontsize=11.5,
+            color=TEAL, va="top", ha="right")
+    ax.text(left, road_y - 15.0, t["proto_pair"], fontfamily=SANS,
+            fontsize=10.5, color=INK, ha="left", va="center")
+
+    for i, rule in enumerate(t["proto_rules"]):
+        y = 50.0 - i * 9.0
+        _tick(ax, (110.0, y), GREEN)
+        ax.text(115.0, y, rule, fontfamily=SANS, fontsize=12, color=INK, va="center")
+
+    _note(fig, t["proto_note"])
+    _wordmark(fig)
+    fig.savefig(out / "protocol.webp", format="webp", facecolor=PAPER)
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------------------
+# 7. cancels: what a difference drops and an absolute number keeps
+# ---------------------------------------------------------------------------
+def cancels(t: dict, out: Path) -> None:
+    fig, ax = _panel(1700, 880)
+    _title(fig, t["cancels_title"], t["cancels_deck"])
+
+    cols = (
+        (8.0, t["cancels_left"], t["cancels_left_items"], GREEN, _tick, TEAL),
+        (88.0, t["cancels_right"], t["cancels_right_items"], CORAL, _cross, BLUE),
+    )
+    for x0, header, items, mark_colour, mark, head_colour in cols:
+        ax.add_patch(FancyBboxPatch((x0, 8.0), 74.0, 58.0,
+                                    boxstyle="round,pad=0,rounding_size=1.6",
+                                    facecolor="none", edgecolor=LINE, lw=1.4, zorder=1))
+        ax.add_patch(FancyBboxPatch((x0, 58.6), 74.0, 7.4,
+                                    boxstyle="round,pad=0,rounding_size=1.6",
+                                    facecolor=head_colour, edgecolor="none", zorder=2))
+        ax.text(x0 + 4.0, 62.3, header, fontfamily=SANS, fontsize=12.5, color=PAPER,
+                va="center", zorder=3)
+        for i, item in enumerate(items):
+            y = 51.0 - i * 9.0
+            mark(ax, (x0 + 6.0, y), mark_colour)
+            ax.text(x0 + 11.0, y, item, fontfamily=SANS, fontsize=11.5, color=INK, va="center")
+
+    _note(fig, t["cancels_note"])
+    _wordmark(fig)
+    fig.savefig(out / "cancels.webp", format="webp", facecolor=PAPER)
+    plt.close(fig)
+
+
 def build(lang: str) -> None:
     t = TEXT[lang]
     out = MEDIA if lang == "en" else MEDIA / lang
@@ -474,6 +861,9 @@ def build(lang: str) -> None:
     laps(t, out)
     head(t, out)
     band(t, out)
+    questions(t, out)
+    protocol(t, out)
+    cancels(t, out)
     for f in sorted(out.glob("*.webp")):
         print(f"wrote {f.relative_to(MEDIA.parents[3])}")
 
