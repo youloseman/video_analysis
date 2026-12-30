@@ -23,6 +23,7 @@ from app.services.usage_limits import (
     check_quota,
     next_reset,
     record_usage,
+    refund_usage,
     usage_in_window,
     window_start_ms,
 )
@@ -166,3 +167,32 @@ async def test_photo_and_video_share_one_quota(db, make_user):
         await record_usage(db, user.id, kind)
     allowed, used, _, _ = await check_quota(db, user)
     assert (allowed, used) == (False, cap)
+
+
+async def test_record_usage_returns_an_id_refund_undoes_it(db, make_user):
+    """A clip that was charged at upload time but never delivered a result
+    worth the slot (no pose found) gives the slot back -- see
+    main._refund_quota_slot. The id round-trip is what makes that possible:
+    the job dict carries it from upload to the thread that later refunds it."""
+    user = await make_user(tier=TIER_STARTER)
+    event_id = await record_usage(db, user.id, "video")
+    assert isinstance(event_id, int)
+    assert await usage_in_window(db, user.id, "month") == 1
+
+    await refund_usage(db, event_id)
+    assert await usage_in_window(db, user.id, "month") == 0
+    allowed, used, limit, _ = await check_quota(db, user)
+    assert (allowed, used) == (True, 0)
+    assert used < limit
+
+
+async def test_refunding_twice_or_a_bogus_id_is_a_quiet_no_op(db, make_user):
+    """Never raises: the analysis thread that calls this has no good way to
+    react to a refund failing, and a slot that was already given back (or
+    never existed) is not a reason to crash a background job."""
+    user = await make_user(tier=TIER_STARTER)
+    event_id = await record_usage(db, user.id, "video")
+    await refund_usage(db, event_id)
+    await refund_usage(db, event_id)          # already gone
+    await refund_usage(db, 9_999_999)          # never existed
+    assert await usage_in_window(db, user.id, "month") == 0

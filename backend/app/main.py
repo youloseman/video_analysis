@@ -136,6 +136,7 @@ from app.services.usage_limits import (
     check_quota,
     next_reset,
     record_usage,
+    refund_usage,
 )
 from app.services.video_analysis.bilateral_session import build_pair_result
 from app.services.video_analysis.run_session import build_run_session
@@ -315,12 +316,15 @@ def photo_access(user: User) -> str:
 async def _record_and_headers(
     response: Response, request: Request, user: User,
     db: AsyncSession, kind: str,
-) -> None:
-    """Record one usage event and set X-RateLimit-* headers for the caller."""
-    await record_usage(db, user.id, kind)
+) -> int:
+    """Record one usage event and set X-RateLimit-* headers for the caller.
+    Returns the event id (a video job keeps it, to refund on a clean no-pose
+    failure -- see _refund_quota_slot)."""
+    event_id = await record_usage(db, user.id, kind)
     _, used, limit, _window = await check_quota(db, user)
     response.headers["X-RateLimit-Limit"] = str(limit)
     response.headers["X-RateLimit-Remaining"] = str(max(0, limit - used))
+    return event_id
 
 
 def _small_keyframe(data_uri: str | None, max_w: int = 720, quality: int = 82) -> str | None:
@@ -373,6 +377,27 @@ def _submit_to_server_loop(coro: Any, what: str, **ctx: Any) -> bool:
 
     asyncio.run_coroutine_threadsafe(coro, loop).add_done_callback(done)
     return True
+
+
+async def _do_refund_usage(event_id: int) -> None:
+    async with SessionLocal() as db:
+        await refund_usage(db, event_id)
+
+
+def _refund_quota_slot(job_id: str, job: dict[str, Any]) -> None:
+    """A video was charged a quota slot at upload time (see
+    ``_record_and_headers``) because the job queue has no cheap way to know
+    in advance whether a clip will show a usable pose. If it then failed
+    cleanly -- no pose found, or the server never got to it -- the slot was
+    never spent on anything, so give it back. Called from the analysis
+    thread (``_process_job``). A crash in the analysis itself is a different,
+    rarer kind of failure and is deliberately not refunded here."""
+    event_id = job.get("usage_event_id")
+    if event_id is None:
+        return
+    _submit_to_server_loop(
+        _do_refund_usage(event_id), "QUOTA_REFUND", job_id=job_id, event_id=event_id,
+    )
 
 
 def _lifecycle_failure(job: dict[str, Any]) -> None:
@@ -774,6 +799,7 @@ def _process_job(
             "The server was busy for too long and gave up on this clip. "
             "Please try again in a few minutes."
         )
+        _refund_quota_slot(job_id, job)
         return
     job["status"] = "processing"
     logger.info("JOB_START", job_id=job_id, sport=sport, position=cycling_position)
@@ -863,6 +889,7 @@ def _process_job(
         else:
             job["status"] = "failed"
             job["error"] = result.get("error_message")
+            _refund_quota_slot(job_id, job)
         logger.info(
             "JOB_DONE", job_id=job_id, status=job["status"],
             score=safe.get("technique_score"), grade=safe.get("letter_grade"),
@@ -2619,13 +2646,17 @@ async def analyze_endpoint(
         else:
             logger.info("PREVIEW_CLAIM_LOST", user_id=user.id, job_id=job_id)
 
+    # Charge before queuing: the job dict needs the event id in hand so a
+    # clean no-pose failure can refund it (_refund_quota_slot).
+    JOBS[job_id]["usage_event_id"] = await _record_and_headers(
+        response, request, user, db, "video",
+    )
     background_tasks.add_task(
         _process_job, job_id, str(input_path), sport, cycling_position,
         overlay_path, free, preview, user.height_cm, _clean_focus(focus),
         _stored_mobility(user) if sport == "bike" else None,
         side_override, crank, foot_ref, previous_clips,
     )
-    await _record_and_headers(response, request, user, db, "video")
     logger.info("JOB_QUEUED", job_id=job_id, sport=sport, bytes=size, ip=ip)
     return JobCreated(
         job_id=job_id, status="queued",

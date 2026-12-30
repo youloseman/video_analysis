@@ -65,6 +65,19 @@ async def check_quota(db: AsyncSession, user: User) -> tuple[bool, int, int, str
     return used < limit, used, limit, window
 
 
-async def record_usage(db: AsyncSession, user_id: int, kind: str) -> None:
-    db.add(UsageEvent(user_id=user_id, created_at_ms=_now_ms(), kind=kind))
+async def record_usage(db: AsyncSession, user_id: int, kind: str) -> int:
+    """Charge one quota slot. Returns the event id, for a possible refund."""
+    event = UsageEvent(user_id=user_id, created_at_ms=_now_ms(), kind=kind)
+    db.add(event)
     await db.commit()
+    return event.id
+
+
+async def refund_usage(db: AsyncSession, event_id: int) -> None:
+    """Undo one ``record_usage`` call. For a video charged at upload time
+    that never delivered a result worth the slot (no pose found) -- the
+    photo path only charges after that question is answered, see main.py."""
+    event = await db.get(UsageEvent, event_id)
+    if event is not None:
+        await db.delete(event)
+        await db.commit()
