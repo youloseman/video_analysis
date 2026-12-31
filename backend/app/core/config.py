@@ -51,6 +51,11 @@ class Settings:
     # RTMPose following him by itself (detectors/rider_track.py). Same need;
     # VA_VIDEO_RESCUE=0 leaves every clip to MediaPipe.
     video_rescue: bool = True
+    # Bike clips: RTMPose follows the rider from the start and MediaPipe only
+    # judges the camera angle on a few pictures (runner._read_bike_clip). A clip
+    # the tracker is unsure of still goes the MediaPipe way. Needs video_rescue;
+    # VA_VIDEO_FINDER=0 makes MediaPipe the first reader again.
+    video_finder: bool = True
 
     # A clip long enough to be thinned is cut to its clearest window and read
     # at full rate (video_analysis/clip_window.py). On for bike by default
@@ -521,6 +526,7 @@ def _load_settings() -> Settings:
         ),
         photo_finder=(os.environ.get("VA_PHOTO_FINDER") or "1").strip().lower() not in ("0", "false", "off"),
         video_rescue=(os.environ.get("VA_VIDEO_RESCUE") or "1").strip().lower() not in ("0", "false", "off"),
+        video_finder=(os.environ.get("VA_VIDEO_FINDER") or "1").strip().lower() not in ("0", "false", "off"),
         clip_trim_sports=(
             Settings.clip_trim_sports if os.environ.get("VA_CLIP_TRIM_SPORTS") is None else tuple(
                 s for s in (x.strip().lower() for x in os.environ["VA_CLIP_TRIM_SPORTS"].split(","))

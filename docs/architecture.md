@@ -39,7 +39,7 @@
 | `detectors/__init__.py` | `build_detector`: MediaPipe + `maybe_refine`, единственная фабрика детекторов для клипов |
 | `detectors/rtmpose_refiner.py` | RTMPose-m (ONNX, Halpe-26) переписывает x/y 16 суставов; `maybe_refine` для клипов, `refine_photo` для фото |
 | `detectors/rider_finder.py` | Фото велосипеда: RTMPose сам находит гонщика, без рамки MediaPipe (`VA_PHOTO_FINDER=0` возвращает старый путь) |
-| `detectors/rider_track.py` | Запасной проход для видео велосипеда: `rider_lost` сверяет до 32 кадров с `rider_finder`, и только потерянный клип перечитывает `RiderTracker` (`VA_VIDEO_RESCUE=0` выключает) |
+| `detectors/rider_track.py` | Основной способ для видео велосипеда: `RiderTracker` ведёт гонщика на RTMPose, MediaPipe судит угол камеры по 36 кадрам (`runner._read_bike_clip`). Сомнение (`tracker_doubt`) отдаёт клип MediaPipe, а потерянный им клип подхватывает `rider_lost`. `VA_VIDEO_FINDER=0` возвращает MediaPipe первым, `VA_VIDEO_RESCUE=0` выключает `RiderTracker` совсем |
 | `photo_analyzer.py` | путь одного кадра целиком, со своими весами и допусками |
 | `llm_recommendations.py` | 94 КБ, текст AI-коуча |
 | `concern_hints.py` | 47 КБ, строки про каждое показание вне диапазона под отчётом |

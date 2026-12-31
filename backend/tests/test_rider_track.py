@@ -155,3 +155,92 @@ def test_the_rescue_reads_with_its_own_margin_and_the_ordinary_way_keeps_its(mon
         rtmpose_model_path=SimpleNamespace(is_file=lambda: True)))
     rescue = det.build_rescue_detector()
     assert rescue is not None and rescue._padding == READ_PADDING
+
+
+def _read(n=40, side="left", shift=None, scale=None, front=False):
+    """A tracker's reading of ``n`` frames, 400 x 400 px, torso 100 px."""
+    out = []
+    for i in range(n):
+        s = side(i) if callable(side) else side
+        k = scale(i) if scale else 1.0
+        x = 0.4 + (shift(i) if shift else 0.0)
+        lms = [SimpleNamespace(x=x, y=0.5, z=0.0, visibility=0.9) for _ in range(33)]
+        near, far = (11, 12) if s == "left" else (12, 11)
+        lms[near] = SimpleNamespace(x=x - 0.25 * k, y=0.5, z=0.0, visibility=0.9)
+        lms[far] = SimpleNamespace(x=x - 0.25 * k + (0.2 if front else 0.0), y=0.5, z=0.0, visibility=0.9)
+        z = -0.15 if s == "left" else 0.15
+        out.append({"normalized_landmarks": lms, "world_landmarks": [SimpleNamespace(z=z)] * 33,
+                    "frame_width": 400, "frame_height": 400, "frame_idx": i})
+    return out
+
+
+def test_an_ordinary_clip_leaves_no_doubt():
+    assert RT.tracker_doubt(_read(), 40) is None
+    # Riding across the picture at a steady speed is not a jump.
+    assert RT.tracker_doubt(_read(shift=lambda i: 0.2 * i), 40) is None
+
+
+@pytest.mark.parametrize("frames, sampled, why", [
+    ([], 40, "few_frames"),
+    (_read(20), 40, "few_frames"),
+    (_read(side=lambda i: "left" if i % 5 else "right"), 40, "both_sides"),
+    (_read(shift=lambda i: 0.3 if i >= 20 else 0.0), 40, "jumped"),
+    (_read(scale=lambda i: 0.5 if i >= 20 else 1.0), 40, "jumped"),
+    (_read(front=True), 40, "front"),
+])
+def test_a_doubtful_clip_is_named(frames, sampled, why):
+    assert RT.tracker_doubt(frames, sampled) == why
+
+
+def _clip(monkeypatch, doubt=None, view="side", ratio=0.9, on=True, fail=False):
+    """runner._read_bike_clip with its three readers replaced."""
+    def frames(*_a, meta=None, **_k):
+        if fail:
+            raise RuntimeError("no")
+        meta["sampled"] = 40
+        return ["tracked"]
+    detector = SimpleNamespace(close=lambda: None, detect=lambda rgb: None)
+    monkeypatch.setattr(runner, "settings", SimpleNamespace(video_finder=on))
+    monkeypatch.setattr(runner, "build_rescue_detector", lambda: detector)
+    monkeypatch.setattr(runner, "build_still_detector", lambda: detector)
+    monkeypatch.setattr(runner, "extract_frames", frames)
+    monkeypatch.setattr(RT, "tracker_doubt", lambda *_a: doubt)
+    monkeypatch.setattr(RT, "camera_view_from", lambda *_a: {"view": view, "ratio": ratio})
+    return runner._read_bike_clip("x", 30.0, None)
+
+
+def test_a_sure_reading_stands_and_carries_the_camera_angle(monkeypatch):
+    reading, tracked = _clip(monkeypatch)
+    assert tracked is None
+    assert reading[0] == ["tracked"] and reading[1]["camera_view"]["view"] == "side"
+
+
+def test_an_angle_nobody_could_judge_is_not_a_bad_angle(monkeypatch):
+    assert _clip(monkeypatch, view="unknown", ratio=None)[0] is not None
+
+
+@pytest.mark.parametrize("kw, left", [
+    ({"doubt": "few_frames"}, ["tracked"]), ({"doubt": "jumped"}, []),
+    ({"view": "not_side", "ratio": 0.1}, []), ({"view": "unknown", "ratio": 0.25}, [])])
+def test_a_doubtful_reading_goes_the_mediapipe_way(monkeypatch, kw, left):
+    # Only a rider out of the picture leaves a reading the lost-rider check may
+    # take up; a tracker that stepped onto somebody else must not come back.
+    reading, tracked = _clip(monkeypatch, **kw)
+    assert reading is None and tracked[0] == left
+
+
+@pytest.mark.parametrize("kw", [{"on": False}, {"fail": True}])
+def test_switched_off_or_broken_the_mediapipe_way_is_untouched(monkeypatch, kw):
+    assert _clip(monkeypatch, **kw) == (None, None)
+
+
+def test_the_rescue_does_not_read_the_clip_a_third_time(monkeypatch):
+    monkeypatch.setattr(runner, "build_rescue_detector", lambda: SimpleNamespace(
+        inner=SimpleNamespace(session=None), close=lambda: None))
+    checks = iter([{"lost": True, "seen": 9, "off": 5, "unread": 0},
+                   {"lost": False, "seen": 9, "off": 0, "unread": 0}])
+    monkeypatch.setattr(RT, "rider_lost", lambda *_a: next(checks))
+    monkeypatch.setattr(runner, "extract_frames", lambda *_a, **_k: pytest.fail("read again"))
+    frames, meta = runner._rescue_if_rider_lost(
+        "x", ["first"], {}, 30.0, _probes(3), None, (["tracked"], {"sampled": 40}))
+    assert frames == ["tracked"] and meta["rider_rescue"]["off"] == 5

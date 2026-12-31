@@ -85,7 +85,7 @@ def test_the_runner_withholds_an_oblique_run_after_the_gate_and_the_position():
     from app.services.video_analysis.runner import analyze_from_frames
 
     src = inspect.getsource(analyze_from_frames)
-    i_view = src.index("camera_view_result = detect_camera_view(raw_frame_data)")
+    i_view = src.index("or detect_camera_view(raw_frame_data)")
     i_withhold = src.index('"reason": "camera_oblique"')
     assert i_view < src.index("score_withheld: dict[str, Any] | None = None") < i_withhold
     assert src.index('"reason": "quality_gate"') < src.index('"reason": "position_mismatch"') < i_withhold

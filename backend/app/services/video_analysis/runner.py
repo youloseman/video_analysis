@@ -37,7 +37,12 @@ import structlog
 
 from app.core.config import settings
 from app.services.video_analysis.pipeline import SPORT_SAMPLE_RATES
-from app.services.video_analysis.detectors import PoseDetector, build_detector, build_rescue_detector
+from app.services.video_analysis.detectors import (
+    PoseDetector,
+    build_detector,
+    build_rescue_detector,
+    build_still_detector,
+)
 from app.services.video_analysis.biomechanics.advanced_pipeline import (
     run_advanced_biomechanics,
 )
@@ -658,6 +663,7 @@ def extract_frames(
     )
     if meta is not None:
         meta.update({
+            "sampled": total_sampled,
             "sample_rate": sample_rate,
             "base_sample_rate": base_sample_rate,
             "effective_fps": round(video_fps / sample_rate, 1) if sample_rate else None,
@@ -776,11 +782,13 @@ def _second_look_if_lost(
 def _rescue_if_rider_lost(
     video_path: str, frames: list[dict[str, Any]], meta: dict[str, Any],
     fps: float, probes: list[tuple[int, bytes]], progress: ProgressFn | None,
+    tracked: tuple[list[dict[str, Any]], dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Bike only: if MediaPipe lost the rider or stood off his body, read the
     clip again without it (detectors/rider_track.py). The second reading stands
     only if it is right on more of the checked pictures, and a failure here can
-    never cost the first."""
+    never cost the first. ``tracked``: that second reading, when it has already
+    been made (_read_bike_clip)."""
     detector = build_rescue_detector()
     if detector is None or not probes:
         return frames, meta
@@ -792,8 +800,11 @@ def _rescue_if_rider_lost(
         if not first["lost"]:
             logger.info("BIKE_RIDER_CHECK", **first)
             return frames, meta
-        again_meta: dict[str, Any] = {}
-        again = extract_frames(video_path, "bike", fps, detector, meta=again_meta, progress=progress)
+        if tracked is not None:
+            again, again_meta = tracked
+        else:
+            again_meta = {}
+            again = extract_frames(video_path, "bike", fps, detector, meta=again_meta, progress=progress)
         second = rider_lost(session, probes, again) if again else None
     except Exception as e:  # noqa: BLE001 -- the first pass is still a result
         logger.warning("BIKE_RESCUE_FAILED", err=str(e))
@@ -808,6 +819,59 @@ def _rescue_if_rider_lost(
         return frames, meta
     again_meta["rider_rescue"] = {"checked": first["seen"], "off": first["off"], "unread": first["unread"]}
     return again, again_meta
+
+
+def _read_bike_clip(
+    video_path: str, fps: float, progress: ProgressFn | None,
+) -> tuple[tuple[list[dict[str, Any]], dict[str, Any]] | None,
+           tuple[list[dict[str, Any]], dict[str, Any]] | None]:
+    """Bike: RTMPose follows the rider, MediaPipe judges the camera angle.
+
+    Returns ``(reading, tracked)``. ``reading`` is None when the tracker is off
+    or in doubt about this clip (rider_track.tracker_doubt, or a camera that was
+    not side-on): the caller then reads it the MediaPipe way. ``tracked`` is what
+    the tracker saw, for the lost-rider check: the whole of it when the rider was
+    merely out of the picture for much of the clip, no frames when the doubt is
+    whom it followed or from where, so that it cannot come back that way.
+    Never raises.
+    """
+    detector = build_rescue_detector() if settings.video_finder else None
+    if detector is None:
+        return None, None
+    from app.services.video_analysis.detectors.rider_track import camera_view_from, tracker_doubt
+
+    meta: dict[str, Any] = {}
+    probes: list[tuple[int, bytes]] = []
+    frames: list[dict[str, Any]] = []
+    view: dict[str, Any] | None = None
+    try:
+        try:
+            frames = extract_frames(
+                video_path, "bike", fps, detector, meta=meta, progress=progress, probes=probes)
+        finally:
+            detector.close()
+        doubt = tracker_doubt(frames, int(meta.get("sampled") or 0))
+        if doubt is None:
+            still = build_still_detector()
+
+            def read(rgb: np.ndarray) -> Any:
+                seen = still.detect(rgb)
+                return seen.world_landmarks if seen is not None else None
+
+            try:
+                view = camera_view_from(probes, frames, read)
+            finally:
+                still.close()
+            if view["ratio"] is not None and view["view"] != "side":
+                doubt = "camera_view"
+    except Exception as e:  # noqa: BLE001 -- the MediaPipe way is still there
+        logger.warning("BIKE_TRACKER_FAILED", err=str(e))
+        return None, None
+    logger.info("BIKE_TRACKER", doubt=doubt, frames=len(frames), sampled=meta.get("sampled"), view=view)
+    if doubt is not None:
+        return None, (frames if doubt == "few_frames" else [], meta)
+    meta["camera_view"] = view
+    return (frames, meta), None
 
 
 def _json_safe(obj: Any) -> Any:
@@ -955,22 +1019,28 @@ def run_analysis(
     })
 
     # Step 2: detector + frame extraction (blocking).
-    detector = build_detector(sport_type, camera_angle)
-    sampling_meta: dict[str, Any] = {}
-    probes: list[tuple[int, bytes]] | None = (
-        [] if sport_type == "bike" and settings.video_rescue and "bike" in settings.rtmpose_sports else None)
-    try:
-        raw_frame_data = extract_frames(
-            video_path, sport_type, fps, detector, meta=sampling_meta,
-            progress=progress, probes=probes,
-        )
-    finally:
-        detector.close()
-    if probes is not None:
-        raw_frame_data, sampling_meta = _rescue_if_rider_lost(
-            video_path, raw_frame_data, sampling_meta, fps, probes, progress,
-        )
-        probes = None
+    reading = tracked = None
+    if sport_type == "bike":
+        reading, tracked = _read_bike_clip(video_path, fps, progress)
+    if reading is not None:
+        raw_frame_data, sampling_meta = reading
+    else:
+        detector = build_detector(sport_type, camera_angle)
+        sampling_meta = {}
+        probes: list[tuple[int, bytes]] | None = (
+            [] if sport_type == "bike" and settings.video_rescue and "bike" in settings.rtmpose_sports else None)
+        try:
+            raw_frame_data = extract_frames(
+                video_path, sport_type, fps, detector, meta=sampling_meta,
+                progress=progress, probes=probes,
+            )
+        finally:
+            detector.close()
+        if probes is not None:
+            raw_frame_data, sampling_meta = _rescue_if_rider_lost(
+                video_path, raw_frame_data, sampling_meta, fps, probes, progress, tracked,
+            )
+    reading = tracked = None
 
     if not raw_frame_data:
         return {
@@ -1605,7 +1675,9 @@ def analyze_from_frames(
     )
 
     try:
-        camera_view_result = detect_camera_view(raw_frame_data)
+        # The tracker's landmarks carry no depth, so its clips were judged on
+        # MediaPipe's while they were read (_read_bike_clip).
+        camera_view_result = sampling_meta.get("camera_view") or detect_camera_view(raw_frame_data)
     except Exception as e:  # noqa: BLE001 -- a diagnostic, never fatal
         logger.warning("CAMERA_VIEW_FAILED", err=str(e))
         camera_view_result = None

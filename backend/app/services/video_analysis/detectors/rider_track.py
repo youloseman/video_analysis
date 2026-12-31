@@ -1,4 +1,10 @@
-"""Follow the rider on a bike CLIP without looking for a face: the rescue pass.
+"""Follow the rider on a bike CLIP without looking for a face.
+
+Since 2026-12-31 this is the bike's first reader (runner._read_bike_clip): on 26
+ordinary clips MediaPipe's visibility blinked the near leg out of the overlay on
+8 % of frames, here on none. ``tracker_doubt`` and MediaPipe's view of the camera
+angle decide which clips still go the MediaPipe way; below, how it began, as the
+rescue pass for clips MediaPipe loses.
 
 Why: MediaPipe finds people by the face. On an ordinary clip (trainer, road
 bike, riders filmed close) it reads every frame and stays the detector. On a
@@ -25,6 +31,7 @@ from app.services.video_analysis.detectors.base import (
     PoseDetector,
 )
 from app.services.video_analysis.detectors.rider_finder import (
+    FRONT_VIEW_SHOULDERS,
     MIN_BODY_SCORE,
     NEAR,
     as_landmarks,
@@ -49,6 +56,22 @@ SEARCH_EVERY = 10
 # left out, as MediaPipe's own low visibility there leaves it.
 _HIDDEN_LEG = {"left": (26, 28, 30, 32), "right": (25, 27, 29, 31)}
 HIDDEN_LEG_VISIBILITY = 0.3
+# The near heel and toe between these scores are drawn but not measured (the
+# angle functions read from 0.7 up): the foot line blinked out on up to 5 % of
+# a clip's frames while the points sat on the shoe.
+_NEAR_FOOT = {"left": (29, 31), "right": (30, 32)}
+FOOT_DRAWN_FROM = 0.3
+FOOT_DRAWN_VISIBILITY = 0.55
+
+# When a clip read by the tracker is handed to MediaPipe instead (see
+# ``tracker_doubt``). Shares of the clip's frames; lengths in torsos.
+MIN_READ_SHARE = 0.6
+MAX_OTHER_SIDE_SHARE = 0.05
+JUMP_TORSOS = 0.6
+JUMP_SCALE = 1.4
+MAX_FRONT_SHARE = 0.3
+# Pictures MediaPipe looks at to judge the camera angle.
+VIEW_FRAMES = 36
 
 # The check: pictures compared, and how far around the rider's stay they reach.
 CHECK_FRAMES = 32
@@ -102,9 +125,17 @@ class RiderTracker(PoseDetector):
             self._box = rider["box"]
         h, w = image_rgb.shape[:2]
         hidden = _HIDDEN_LEG[rider["side"]]
+        foot = _NEAR_FOOT[rider["side"]]
+
+        def seen(i: int, v: float) -> float:
+            if i in hidden:
+                return min(v, HIDDEN_LEG_VISIBILITY)
+            if i in foot and v >= FOOT_DRAWN_FROM:
+                return max(v, FOOT_DRAWN_VISIBILITY)
+            return v
+
         normalized, world = (
-            [DetectorLandmark(p.x, p.y, p.z,
-                              min(p.visibility, HIDDEN_LEG_VISIBILITY) if i in hidden else p.visibility)
+            [DetectorLandmark(p.x, p.y, p.z, seen(i, p.visibility))
              for i, p in enumerate(points)]
             for points in as_landmarks(rider, w, h))
         return DetectorFrame(normalized_landmarks=normalized, world_landmarks=world)
@@ -123,6 +154,82 @@ class RiderTracker(PoseDetector):
     @property
     def config(self) -> DetectorConfig:
         return self._cfg
+
+
+def tracker_doubt(frames: list[dict[str, Any]], sampled: int) -> str | None:
+    """Why this reading should not stand on its own, or None.
+
+    ``few_frames``: nobody was found on much of the clip. ``both_sides``: the
+    rider showed his left on some frames and his right on others, which one
+    rider on one clip does not. ``jumped``: the body moved further between two
+    frames than its own speed explains, or changed size at once: the tracker
+    stepped onto somebody else. ``front``: shoulders far apart, not a side view.
+    """
+    if not frames or len(frames) < MIN_READ_SHARE * max(1, sampled):
+        return "few_frames"
+    left, hip, torso, front, at = [], [], [], [], []
+    for f in frames:
+        n, w, h = f["normalized_landmarks"], f["frame_width"], f["frame_height"]
+        is_left = f["world_landmarks"][11].z < 0
+        s, o, p = (11, 12, 23) if is_left else (12, 11, 24)
+        xy = {i: np.array([n[i].x * w, n[i].y * h]) for i in (s, o, p)}
+        left.append(is_left)
+        hip.append(xy[p])
+        torso.append(float(np.linalg.norm(xy[s] - xy[p])))
+        front.append(abs(xy[s][0] - xy[o][0]) > FRONT_VIEW_SHOULDERS * torso[-1])
+        at.append(f["frame_idx"])
+    share = float(np.mean(left))
+    if min(share, 1.0 - share) > MAX_OTHER_SIDE_SHARE:
+        return "both_sides"
+    if float(np.mean(front)) > MAX_FRONT_SHARE:
+        return "front"
+    if len(frames) >= 8:
+        t, step = np.array(torso), np.diff(np.array(at)).astype(float)
+        speed = np.diff(np.array(hip), axis=0) / step[:, None]
+        pad = np.pad(speed, ((3, 3), (0, 0)), mode="edge")
+        usual = np.median(np.stack([pad[i:i + len(speed)] for i in range(7)]), axis=0)
+        off = np.linalg.norm(speed - usual, axis=1) * step / np.median(t)
+        scale = np.maximum(t[1:] / t[:-1], t[:-1] / t[1:])
+        if (off > JUMP_TORSOS).any() or (scale > JUMP_SCALE).any():
+            return "jumped"
+    return None
+
+
+def camera_view_from(probes: list[tuple[int, bytes]], frames: list[dict[str, Any]],
+                     read: Any) -> dict[str, Any]:
+    """``detect_camera_view`` on MediaPipe's landmarks from a few pictures.
+
+    The tracker has no depth to offer: its z only says which side is nearer. So
+    ``read`` (an image -> world landmarks or None) looks at the rider, cut out
+    by the tracker's own points so that he is large and alone.
+    """
+    import cv2
+
+    from app.services.video_analysis.biomechanics.camera_view import detect_camera_view
+
+    by = {f["frame_idx"]: f for f in frames}
+    probes = [p for p in probes if p[0] in by]
+    if len(probes) > VIEW_FRAMES:
+        keep = np.linspace(0, len(probes) - 1, VIEW_FRAMES).round().astype(int)
+        probes = [probes[i] for i in keep]
+    out = []
+    for idx, jpeg in probes:
+        image = cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR)
+        if image is None:
+            continue
+        h, w = image.shape[:2]
+        pts = np.array([[lm.x * w, lm.y * h] for lm in by[idx]["normalized_landmarks"]])
+        lo, hi = pts.min(0), pts.max(0)
+        half = 0.7 * float((hi - lo).max())
+        cx, cy = (lo + hi) / 2
+        x0, y0 = max(0, int(cx - half)), max(0, int(cy - half))
+        cut = image[y0:int(cy + half), x0:int(cx + half)]
+        if min(cut.shape[:2]) < 32:
+            continue
+        world = read(cv2.cvtColor(cut, cv2.COLOR_BGR2RGB))
+        if world:
+            out.append({"world_landmarks": world, "normalized_landmarks": world})
+    return detect_camera_view(out)
 
 
 def _on_body(record: dict[str, Any] | None, rider: dict[str, Any], w: int, h: int) -> bool:

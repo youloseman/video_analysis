@@ -72,6 +72,17 @@ def build_rescue_detector() -> PoseDetector | None:
     return RTMPoseRefiner(tracker, session, box_padding=READ_PADDING)
 
 
+def build_still_detector() -> PoseDetector:
+    """MediaPipe alone, looking at separate pictures of a bike clip."""
+    from app.services.video_analysis.detectors.mediapipe_detector import (
+        DEFAULT_CONFIDENCE_TABLE,
+        mediapipe_confidence,
+    )
+
+    c = mediapipe_confidence(DEFAULT_CONFIDENCE_TABLE, "bike", None)
+    return MediaPipePoseDetector(DetectorConfig("bike", None, c, c, c), still=True)
+
+
 __all__ = [
     "BLAZEPOSE_LANDMARK_COUNT",
     "POSE_CONNECTIONS",
@@ -82,4 +93,5 @@ __all__ = [
     "PoseDetector",
     "build_detector",
     "build_rescue_detector",
+    "build_still_detector",
 ]

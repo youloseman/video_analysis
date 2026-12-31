@@ -131,8 +131,11 @@ class MediaPipePoseDetector(PoseDetector):
         Path("pose_landmarker_heavy.task"),
     )
 
-    def __init__(self, config: DetectorConfig) -> None:
+    def __init__(self, config: DetectorConfig, still: bool = False) -> None:
+        """``still``: every picture is looked at on its own (separate frames of
+        a clip), nothing is carried over from the one before."""
         self._config = config
+        self._still = still
         self._backend: str = "uninitialised"
         self._landmarker = None
         self._pose = None
@@ -194,7 +197,7 @@ class MediaPipePoseDetector(PoseDetector):
 
             options = PoseLandmarkerOptions(
                 base_options=BaseOptions(model_asset_path=model_path),
-                running_mode=RunningMode.VIDEO,
+                running_mode=RunningMode.IMAGE if self._still else RunningMode.VIDEO,
                 num_poses=1,
                 min_pose_detection_confidence=self._config.min_detection_confidence,
                 min_pose_presence_confidence=self._config.min_presence_confidence,
@@ -225,7 +228,7 @@ class MediaPipePoseDetector(PoseDetector):
                 return False
             mp_pose = mp_solutions.pose
             self._pose = mp_pose.Pose(
-                static_image_mode=False,
+                static_image_mode=self._still,
                 model_complexity=2,
                 smooth_landmarks=True,
                 enable_segmentation=False,
@@ -266,7 +269,10 @@ class MediaPipePoseDetector(PoseDetector):
         import mediapipe as mp
 
         image = mp.Image(image_format=mp.ImageFormat.SRGB, data=image_rgb)
-        result = self._landmarker.detect_for_video(image, timestamp_ms)  # type: ignore[union-attr]
+        if self._still:
+            result = self._landmarker.detect(image)  # type: ignore[union-attr]
+        else:
+            result = self._landmarker.detect_for_video(image, timestamp_ms)  # type: ignore[union-attr]
 
         world = (
             result.pose_world_landmarks[0]
