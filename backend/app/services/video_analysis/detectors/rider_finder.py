@@ -14,8 +14,8 @@ candidate; among different people the one with a bicycle under them wins. It
 starts clean on purpose: re-cropping from a wrong MediaPipe box left 6 of those
 17 wrong after three rounds.
 
-Photos of a bike only. A clip has neighbouring frames and MediaPipe's tracking,
-and works; the run names its legs by position (photo_analyzer._name_run_legs).
+Photos of a bike, and the bike clips MediaPipe loses (rider_track.py). The run
+names its legs by position (photo_analyzer._name_run_legs).
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ _BOX_SCORE = 0.3
 _ROUNDS = 3
 _BIKE_BONUS = 0.15
 _SIZE_BONUS = 0.10
-_NEAR = {"left": (11, 13, 15, 23, 25, 27), "right": (12, 14, 16, 24, 26, 28)}
+NEAR = {"left": (11, 13, 15, 23, 25, 27), "right": (12, 14, 16, 24, 26, 28)}
 # BlazePose head point -> Halpe-26: nose, eyes, ears.
 _HEAD = {0: 0, 2: 1, 5: 2, 7: 3, 8: 4}
 # BlazePose points RTMPose does not have, and the point that stands in for each.
@@ -72,7 +72,7 @@ def _windows(w: int, h: int) -> list[tuple[float, float, float, float]]:
     return out
 
 
-def _box(kps: np.ndarray, sc: np.ndarray) -> tuple[float, float, float, float]:
+def body_box(kps: np.ndarray, sc: np.ndarray) -> tuple[float, float, float, float]:
     ok = sc > _BOX_SCORE
     if ok.sum() < 6:
         ok = np.isin(np.arange(len(sc)), np.argsort(-sc)[:8])
@@ -82,7 +82,7 @@ def _box(kps: np.ndarray, sc: np.ndarray) -> tuple[float, float, float, float]:
     return float(p[:, 0].min()), float(p[:, 1].min()), float(p[:, 0].max()), float(p[:, 1].max())
 
 
-def _named(kps: np.ndarray, sc: np.ndarray) -> tuple[np.ndarray, np.ndarray, str]:
+def named_points(kps: np.ndarray, sc: np.ndarray) -> tuple[np.ndarray, np.ndarray, str]:
     """RTMPose's points under BlazePose's numbers, the near chains under the
     label of the side in view, and that side."""
     pts, scores = np.full((33, 2), np.nan), np.zeros(33)
@@ -102,7 +102,7 @@ def _on_a_bike(image_bgr: np.ndarray, pts: np.ndarray, side: str) -> bool:
     """Whether a pair of wheels sits under this body where a bicycle's would."""
     from app.services.video_analysis.biomechanics.bb_detect import detect_crank
 
-    _, _, _, hip, knee, ankle = (pts[i] for i in _NEAR[side])
+    _, _, _, hip, knee, ankle = (pts[i] for i in NEAR[side])
     leg = float(np.linalg.norm(knee - hip) + np.linalg.norm(ankle - knee))
     if not np.isfinite(leg) or leg < 10:
         return False
@@ -110,27 +110,33 @@ def _on_a_bike(image_bgr: np.ndarray, pts: np.ndarray, side: str) -> bool:
     return found.get("method") in ("chainring", "wheels")
 
 
-def find_rider(session: Any, image_bgr: np.ndarray) -> dict[str, Any] | None:
+def find_rider(session: Any, image_bgr: np.ndarray, starts: int | None = None,
+               near_box: tuple[float, float, float, float] | None = None) -> dict[str, Any] | None:
     """The rider's points on one photo, or None when no body is convincing.
 
     ``points`` (33, 2) in pixels under BlazePose's numbers and ``scores`` (33,);
-    ``side`` in view, ``confidence`` (mean near-joint score), ``on_bike``,
+    ``side`` in view, ``confidence`` (mean near-joint score), ``on_bike`` (only
+    looked for among several people),
     ``people`` (different bodies seen), ``head_top`` with its score, ``box``.
+
+    ``starts``: only the first so many windows (1 = the whole frame), a
+    quick check, not a search. ``near_box``: only from
+    here, where he was a moment ago; same shortcut.
     """
     import cv2
 
     rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
     h, w = rgb.shape[:2]
     bodies: list[dict[str, Any]] = []
-    for start in _windows(w, h):
+    for start in ([near_box] if near_box else _windows(w, h)[:starts]):
         kps, sc = predict(session, rgb, start)
         for _ in range(_ROUNDS):
-            box = _box(kps, sc)
+            box = body_box(kps, sc)
             if box[2] - box[0] < 8 or box[3] - box[1] < 8:
                 break
             kps, sc = predict(session, rgb, box)
-        pts, scores, side = _named(kps, sc)
-        near = list(_NEAR[side])
+        pts, scores, side = named_points(kps, sc)
+        near = list(NEAR[side])
         conf = float(scores[near].mean())
         if conf < MIN_BODY_SCORE or not np.isfinite(pts[near]).all():
             continue
@@ -140,7 +146,7 @@ def find_rider(session: Any, image_bgr: np.ndarray) -> dict[str, Any] | None:
             continue
         body = {"head_top": (float(kps[17][0]), float(kps[17][1])), "head_top_score": float(sc[17]),
                 "points": pts, "scores": scores, "side": side, "confidence": conf,
-                "torso": torso, "box": _box(kps, sc)}
+                "torso": torso, "box": body_box(kps, sc)}
         same = next((b for b in bodies if np.median(np.linalg.norm(
             b["points"][near] - pts[near], axis=1)) < 0.4 * max(torso, b["torso"])), None)
         if same is None:
@@ -151,7 +157,9 @@ def find_rider(session: Any, image_bgr: np.ndarray) -> dict[str, Any] | None:
         return None
     largest = max(b["torso"] for b in bodies)
     for b in bodies:
-        b["on_bike"] = _on_a_bike(image_bgr, b["points"], b["side"])
+        # The wheels settle which of several people rides. With one person they
+        # settle nothing, and looking for them took 19 s in front of a forest.
+        b["on_bike"] = len(bodies) > 1 and _on_a_bike(image_bgr, b["points"], b["side"])
         b["rank"] = b["confidence"] + _BIKE_BONUS * b["on_bike"] + _SIZE_BONUS * b["torso"] / largest
     best = max(bodies, key=lambda b: b["rank"])
     return {**best, "people": len(bodies)}

@@ -53,6 +53,24 @@ def build_detector(
     return maybe_refine(MediaPipePoseDetector(config), sport_type)
 
 
+def build_rescue_detector() -> PoseDetector | None:
+    """The bike's detector without MediaPipe (see rider_track.py), or None when
+    RTMPose is off, missing or does not load. Never raises."""
+    from app.core.config import settings
+    from app.services.video_analysis.detectors.rider_track import RiderTracker
+    from app.services.video_analysis.detectors.rtmpose_refiner import RTMPoseRefiner, load_session
+
+    if not settings.video_rescue or "bike" not in settings.rtmpose_sports:
+        return None
+    if not settings.rtmpose_model_path.is_file():
+        return None
+    try:
+        session = load_session(settings.rtmpose_model_path)
+    except Exception:  # noqa: BLE001 -- maybe_refine has already said so
+        return None
+    return RTMPoseRefiner(RiderTracker(DetectorConfig("bike", None, 0.0, 0.0, 0.0), session), session)
+
+
 __all__ = [
     "BLAZEPOSE_LANDMARK_COUNT",
     "POSE_CONNECTIONS",
@@ -62,4 +80,5 @@ __all__ = [
     "MediaPipePoseDetector",
     "PoseDetector",
     "build_detector",
+    "build_rescue_detector",
 ]

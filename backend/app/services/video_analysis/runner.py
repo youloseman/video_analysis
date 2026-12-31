@@ -37,7 +37,7 @@ import structlog
 
 from app.core.config import settings
 from app.services.video_analysis.pipeline import SPORT_SAMPLE_RATES
-from app.services.video_analysis.detectors import PoseDetector, build_detector
+from app.services.video_analysis.detectors import PoseDetector, build_detector, build_rescue_detector
 from app.services.video_analysis.biomechanics.advanced_pipeline import (
     run_advanced_biomechanics,
 )
@@ -86,6 +86,8 @@ DEFAULT_BIKE_POSITION = "road_hoods"
 # clips. The overlay/keyframe re-read the ORIGINAL video, so output quality
 # is unaffected.
 DETECT_MAX_LONG_EDGE = 1280
+# Pictures kept from a bike clip for the lost-rider check (about 0.2 MB each).
+PROBE_FRAMES = 64
 
 # How many times the NEAR leg's identity track may be re-seeded before the
 # athlete is told. A re-seed means the leg was unidentifiable for long enough
@@ -434,6 +436,7 @@ def extract_frames(
     progress: ProgressFn | None = None,
     min_sample_rate: int = 1,
     follow: FollowWindow | None = None,
+    probes: list[tuple[int, bytes]] | None = None,
 ) -> list[dict[str, Any]]:
     """Iterate the video, CLAHE-enhance each sampled frame, run detection.
 
@@ -450,6 +453,8 @@ def extract_frames(
     """
     # ``min_sample_rate``: a floor on the stride, for the run's half-rate
     # re-detection (see RUN_HALF_RATE_MIN_FPS).
+    # ``probes``: filled with (frame_idx, jpeg) of a few dozen frames as the
+    # detector saw them, for the bike's lost-rider check.
     # ``follow``: look only through this window, from the source pixels. The
     # frames come back at the window's scale, for the stabiliser, and the caller
     # puts them back on the whole picture (see biomechanics/runner_path.py).
@@ -524,6 +529,7 @@ def extract_frames(
     expected_sampled = (
         math.ceil(total_video_frames / sample_rate) if total_video_frames > 0 else 0
     )
+    probe_every = max(1, expected_sampled // PROBE_FRAMES) if expected_sampled else 15
     _report(progress, "detect", 0.0 if expected_sampled else None)
     # The decoder's own clock, first and last frame: the header's rate can be
     # wrong (see decoded_fps below).
@@ -574,6 +580,11 @@ def extract_frames(
         lab = cv2.cvtColor(frame, cv2.COLOR_BGR2LAB)
         lab[:, :, 0] = clahe.apply(lab[:, :, 0])
         frame = cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
+
+        if probes is not None and (total_sampled - 1) % probe_every == 0 and len(probes) < 2 * PROBE_FRAMES:
+            ok, jpeg = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 92])
+            if ok:
+                probes.append((frame_idx, jpeg.tobytes()))
 
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 
@@ -762,6 +773,43 @@ def _second_look_if_lost(
     return second, second_meta, follow
 
 
+def _rescue_if_rider_lost(
+    video_path: str, frames: list[dict[str, Any]], meta: dict[str, Any],
+    fps: float, probes: list[tuple[int, bytes]], progress: ProgressFn | None,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Bike only: if MediaPipe lost the rider or stood off his body, read the
+    clip again without it (detectors/rider_track.py). The second reading stands
+    only if it is right on more of the checked pictures, and a failure here can
+    never cost the first."""
+    detector = build_rescue_detector()
+    if detector is None or not probes:
+        return frames, meta
+    from app.services.video_analysis.detectors.rider_track import rider_lost
+
+    try:
+        session = detector.inner.session
+        first = rider_lost(session, probes, frames)
+        if not first["lost"]:
+            logger.info("BIKE_RIDER_CHECK", **first)
+            return frames, meta
+        again_meta: dict[str, Any] = {}
+        again = extract_frames(video_path, "bike", fps, detector, meta=again_meta, progress=progress)
+        second = rider_lost(session, probes, again) if again else None
+    except Exception as e:  # noqa: BLE001 -- the first pass is still a result
+        logger.warning("BIKE_RESCUE_FAILED", err=str(e))
+        return frames, meta
+    finally:
+        detector.close()
+    kept = second is not None and (
+        second["seen"] - second["off"] - second["unread"] > first["seen"] - first["off"] - first["unread"])
+    logger.info("BIKE_RESCUE", kept=kept, first=first, second=second,
+                frames_first=len(frames), frames_second=len(again))
+    if not kept:
+        return frames, meta
+    again_meta["rider_rescue"] = {"checked": first["seen"], "off": first["off"], "unread": first["unread"]}
+    return again, again_meta
+
+
 def _json_safe(obj: Any) -> Any:
     """Recursively make a structure JSON-serializable and NaN-free.
 
@@ -909,13 +957,20 @@ def run_analysis(
     # Step 2: detector + frame extraction (blocking).
     detector = build_detector(sport_type, camera_angle)
     sampling_meta: dict[str, Any] = {}
+    probes: list[tuple[int, bytes]] | None = (
+        [] if sport_type == "bike" and settings.video_rescue and "bike" in settings.rtmpose_sports else None)
     try:
         raw_frame_data = extract_frames(
             video_path, sport_type, fps, detector, meta=sampling_meta,
-            progress=progress,
+            progress=progress, probes=probes,
         )
     finally:
         detector.close()
+    if probes is not None:
+        raw_frame_data, sampling_meta = _rescue_if_rider_lost(
+            video_path, raw_frame_data, sampling_meta, fps, probes, progress,
+        )
+        probes = None
 
     if not raw_frame_data:
         return {

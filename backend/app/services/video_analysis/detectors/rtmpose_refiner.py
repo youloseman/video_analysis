@@ -289,6 +289,10 @@ class RTMPoseRefiner(PoseDetector):
         self._inner.close()
 
     @property
+    def inner(self) -> PoseDetector:
+        return self._inner
+
+    @property
     def name(self) -> str:
         return f"{self._inner.name}{NAME_SUFFIX}"
 
