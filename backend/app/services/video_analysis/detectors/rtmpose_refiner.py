@@ -122,12 +122,12 @@ def load_session(model_path: Path) -> Any:
         return _SESSIONS[key]
 
 
-def _crop(image_rgb: np.ndarray, box: tuple[float, float, float, float]
-          ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def _crop(image_rgb: np.ndarray, box: tuple[float, float, float, float],
+          padding: float = BOX_PADDING) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """The box, padded and widened to the model's aspect, warped to its input."""
     x0, y0, x1, y1 = box
     center = np.array([(x0 + x1) * 0.5, (y0 + y1) * 0.5])
-    bw, bh = (x1 - x0) * BOX_PADDING, (y1 - y0) * BOX_PADDING
+    bw, bh = (x1 - x0) * padding, (y1 - y0) * padding
     aspect = MODEL_INPUT_W / MODEL_INPUT_H
     scale = np.array([bw, bw / aspect]) if bw > bh * aspect else np.array([bh * aspect, bh])
     s = MODEL_INPUT_W / scale[0]
@@ -137,10 +137,10 @@ def _crop(image_rgb: np.ndarray, box: tuple[float, float, float, float]
     return img, center, scale
 
 
-def predict(session: Any, image_rgb: np.ndarray, box: tuple[float, float, float, float]
-            ) -> tuple[np.ndarray, np.ndarray]:
+def predict(session: Any, image_rgb: np.ndarray, box: tuple[float, float, float, float],
+            padding: float = BOX_PADDING) -> tuple[np.ndarray, np.ndarray]:
     """Halpe-26 keypoints in image pixels (26, 2) and their SimCC scores (26,)."""
-    img, center, scale = _crop(image_rgb, box)
+    img, center, scale = _crop(image_rgb, box, padding)
     x = ((img.astype(np.float32) - MEAN) / STD).transpose(2, 0, 1)[None]
     inp = session.get_inputs()[0].name
     simcc_x, simcc_y = session.run(None, {inp: np.ascontiguousarray(x, dtype=np.float32)})[:2]
@@ -169,9 +169,11 @@ def assign_to_mediapipe(rtm: np.ndarray, rsc: np.ndarray, mp_px: np.ndarray) -> 
 class RTMPoseRefiner(PoseDetector):
     """A MediaPipe detector whose body-joint x/y come from RTMPose-m."""
 
-    def __init__(self, inner: PoseDetector, session: Any) -> None:  # noqa: D107
+    def __init__(self, inner: PoseDetector, session: Any,  # noqa: D107
+                 box_padding: float = BOX_PADDING) -> None:
         self._inner = inner
         self._session = session
+        self._padding = box_padding
         self.refined = 0
         self.failed = 0
         sport = getattr(getattr(inner, "config", None), "sport", None)
@@ -224,7 +226,7 @@ class RTMPoseRefiner(PoseDetector):
         x0, y0, x1, y1 = self._box(mp_px, ok, w, h, timestamp_ms)
         if x1 - x0 < 2 or y1 - y0 < 2:
             return frame
-        kps, sc = predict(self._session, image_rgb, (x0, y0, x1, y1))
+        kps, sc = predict(self._session, image_rgb, (x0, y0, x1, y1), self._padding)
         rtm = np.full((33, 2), np.nan)
         rsc = np.zeros(33)
         for b, hh in BLAZE_FROM_HALPE.items():

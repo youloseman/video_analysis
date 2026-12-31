@@ -34,6 +34,13 @@ from app.services.video_analysis.detectors.rider_finder import (
 )
 from app.services.video_analysis.detectors.rtmpose_refiner import predict
 
+# Margin of the final reading's crop (the refiner's own is 1.25, set for
+# MediaPipe's points). Knee at the bottom of the stroke against dots stuck on
+# hip and knee, 8 trainer clips, 49 strokes (2026-12-30): 0.9 -> -7.0 deg,
+# 1.0 -> -3.4, 1.1 -> -2.7, 1.25 -> -3.9, 1.4 -> -4.6; the ordinary bike way
+# reads -2.8 there, so with 1.1 the two ways agree.
+READ_PADDING = 1.1
+
 # Frames between two searches while nobody is in the picture.
 SEARCH_EVERY = 10
 # The hidden leg (knee, ankle, heel, toe) is partly guessed. Handed on as

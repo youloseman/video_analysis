@@ -4,6 +4,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import cv2
+import numpy as np
 import pytest
 
 from app.services.video_analysis import runner
@@ -135,3 +136,22 @@ def test_otherwise_the_first_reading_stands(monkeypatch, checks, again):
 def test_it_can_be_switched_off(monkeypatch):
     monkeypatch.setattr(runner, "build_rescue_detector", lambda: None)
     assert runner._rescue_if_rider_lost("x", ["first"], {}, 30.0, _probes(1), None) == (["first"], {})
+
+
+def test_the_rescue_reads_with_its_own_margin_and_the_ordinary_way_keeps_its(monkeypatch):
+    from app.services.video_analysis.detectors import rtmpose_refiner as ref
+    from app.services.video_analysis.detectors.rider_track import READ_PADDING
+
+    image = np.zeros((400, 400, 3), np.uint8)
+    box = (100.0, 100.0, 200.0, 300.0)
+    assert ref.BOX_PADDING == 1.25 and READ_PADDING == 1.1
+    np.testing.assert_allclose(ref._crop(image, box)[2][1], 250.0)
+    np.testing.assert_allclose(ref._crop(image, box, READ_PADDING)[2][1], 220.0)
+
+    import app.services.video_analysis.detectors as det
+    monkeypatch.setattr(ref, "load_session", lambda path: object())
+    monkeypatch.setattr("app.core.config.settings", SimpleNamespace(
+        video_rescue=True, rtmpose_sports=("bike",),
+        rtmpose_model_path=SimpleNamespace(is_file=lambda: True)))
+    rescue = det.build_rescue_detector()
+    assert rescue is not None and rescue._padding == READ_PADDING
