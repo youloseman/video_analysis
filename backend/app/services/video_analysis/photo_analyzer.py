@@ -2858,10 +2858,13 @@ def _outline_of_the_same_rider(
         return None
     s, h, nose = normalized[shoulder], normalized[hip], normalized[0]
     torso = math.hypot((s.x - h.x) * aspect, s.y - h.y)
-    for i in (shoulder, hip):
-        ours, theirs = normalized[i], seen["normalized"][i]
-        if not math.hypot((ours.x - theirs.x) * aspect, ours.y - theirs.y) <= 0.3 * torso:
-            return None  # somebody else, or a skeleton that landed off the body
+    # The shoulder alone, under either label: on small riders on the road
+    # MediaPipe's hip lands off the body while its head and back edge is right.
+    # Asking for the hip too threw that edge away and read 7 to 13 points high.
+    away = [math.hypot((s.x - p.x) * aspect, s.y - p.y)
+            for p in (seen["normalized"][11], seen["normalized"][12])]
+    if not min(away) <= 0.3 * torso:
+        return None  # somebody else
     read = helmet_above_back(contour, (s.x, s.y), (h.x, h.y), (nose.x, nose.y), aspect)
     return contour if read is not None else None
 

@@ -165,6 +165,13 @@ def test_the_outline_is_used_only_for_the_same_rider(monkeypatch, no_wheels):
                         lambda b: {"silhouette_top": contour, "normalized": away})
     assert PA._outline_of_the_same_rider(b"", nl, s, h, W / H) is None
 
+    # A hip off the body does not cost the outline: head and back are still right.
+    hip_off = [SimpleNamespace(x=p.x + (0.4 if i in (23, 24) else 0.0), y=p.y)
+               for i, p in enumerate(nl)]
+    monkeypatch.setattr(PA, "detect_pose_in_image",
+                        lambda b: {"silhouette_top": contour, "normalized": hip_off})
+    assert PA._outline_of_the_same_rider(b"", nl, s, h, W / H) == contour
+
     def nobody(_):
         raise ValueError("No body pose detected")
     monkeypatch.setattr(PA, "detect_pose_in_image", nobody)
