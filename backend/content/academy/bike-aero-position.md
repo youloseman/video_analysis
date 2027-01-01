@@ -6,8 +6,9 @@ headline: "Aero position: where your speed actually hides"
 takeaway: "Your body is about three-quarters of your drag. How you sit moves more than any component"
 category: "bike-aero"
 sport: "bike"
-read_time: 8
+read_time: 9
 published: "2026-07-14"
+updated: "2026-12-29"
 featured: true
 cover: "/media/academy/covers/bike-aero-position.webp"
 cover_alt: "An upright rider on an 1880s high-wheel bicycle beside a triathlete on a time-trial bike, torso line drawn"
@@ -25,7 +26,7 @@ sources:
   - author: "Schaffarczyk, A., et al."
     year: 2022
     title: "Aerodynamic Benefits by Optimizing Cycling Posture (Applied Sciences, 12, 8475)"
-    finding: "Hands-on-hoods, hands-in-drops and arms-on-bars postures give distinct CdA values at 10 m/s."
+    finding: "CFD at 10 m/s, same rider, same power: hoods to drops cuts the power needed to hold a speed by ~8%, a fuller drops tuck by ~37%, and a TT/aero-bar position by ~50%, all relative to hands-on-hoods."
   - author: "Burt, P."
     year: 2014
     title: "Bike Fit, 2nd edition (Ch. 6)"
@@ -65,6 +66,23 @@ Read the bottom row against the top: going from a high-torso drops position to a
 Smaller changes add up too. In wind-tunnel testing, **tucking the head and dropping into a crouch reduced drag by an average of 3.5%**, the single most effective individual tweak in that study, worth close to three seconds over a 4000 m pursuit. To put drag in perspective: on the flat, **10 g of aerodynamic drag costs about as much as 2.5 kg** of extra body or bike weight (rolling resistance 0.004).
 
 > The rider's body causes 70–80% of aerodynamic drag; the bike only 20–30%. Your position is the biggest free upgrade you own.
+
+## It's not just torso angle, it's your grip
+
+Everything above compares whole postures. Your hands alone move the number almost as much, because where they sit changes your shoulders, elbows and torso with them. In a CFD study of four hand positions on the same rider at the same speed, Schaffarczyk and colleagues (2022) found the power needed to hold a given speed dropping in steps as the position got more aggressive:
+
+| Hand position | Power to hold the same speed |
+|---|---|
+| Hoods, arms straight | 100% (baseline) |
+| Drops, arms slightly bent | ~92% (−8%) |
+| Drops, body dropped, arms fully bent | ~63% (−37%) |
+| Aero bars (TT tuck) | ~50% (half) |
+
+Read bottom to top and the order matches what most riders already feel: hoods for climbing and cornering, drops for a harder effort, aero bars when the road and the moment allow it. The step from hoods to a committed drops tuck is bigger than most riders expect - well before you need aero bars to see a real number move.
+
+## Where the money question actually points
+
+If you are choosing between a position change and a purchase, the two numbers already on this page answer it. The bike you ride is at most 20–30% of your total drag (Burt, 2014); the body on top of it is the other 70–80%. A wheelset, a skinsuit or an aero helmet can only ever claim a slice of that smaller 20–30% share. The 20% drag cut from going drops-high to a genuine TT tuck, shown above, comes entirely out of the 70–80% you already own and didn't pay for. Fix the position first. Spend on parts only once the position you can actually hold, at power, for the whole event, is already as low as it goes.
 
 ## Try it: what your torso angle is worth
 

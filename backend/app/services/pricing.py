@@ -26,6 +26,7 @@ instead; each bullet comes back the day it becomes true.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from typing import Any
 
@@ -507,6 +508,33 @@ NOTES_PRICE_TOKEN = "<!--NOTES-PRICE-->"
 # stale price is not a typo but a contradicted promise -- it is where "$59 /
 # year" and "prices are in Canadian dollars" both outlived the truth.
 TERMS_TOKEN = "<!--PLANS-TABLE-->"
+
+# The landing page's SoftwareApplication JSON-LD names its offers in schema.org
+# terms (price as a plain decimal string, priceCurrency as an ISO code) -- a
+# third shape for the same three numbers, so it reads from this catalogue too
+# rather than becoming a fifth place a price can go stale.
+SEO_OFFERS_TOKEN = "<!--SEO-OFFERS-->"
+_SEO_OFFER_PLANS = {"starter": None, "enthusiast": "enthusiast_monthly", "full": "full_monthly"}
+
+
+def seo_offers_json() -> str:
+    """JSON array of schema.org ``Offer`` objects for the landing page's
+    structured data -- one offer per tier, at its monthly (or free) price."""
+    offers = []
+    for card in CARDS:
+        if card.id not in _SEO_OFFER_PLANS:
+            continue
+        plan = _SEO_OFFER_PLANS[card.id]
+        price = next((p for p in card.prices if p.plan == plan), None)
+        if price is None:
+            continue
+        offers.append({
+            "@type": "Offer",
+            "name": card.name,
+            "price": f"{price.amount / 100:.2f}",
+            "priceCurrency": CURRENCY_LABEL,
+        })
+    return json.dumps(offers, ensure_ascii=False)
 
 _INTERVAL_WORD = {"month": "Monthly", "year": "Yearly"}
 

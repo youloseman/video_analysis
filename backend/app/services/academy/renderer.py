@@ -1425,6 +1425,19 @@ def render_article(article: Article, base_url: str) -> str:
             ],
         },
     ]
+    if article.faq:
+        jsonld.append({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": str(item.get("q", "")),
+                    "acceptedAnswer": {"@type": "Answer", "text": str(item.get("a", ""))},
+                }
+                for item in article.faq
+            ],
+        })
     return _page(
         title=f"{m.title} · {SITE_NAME} Academy",
         description=m.description,

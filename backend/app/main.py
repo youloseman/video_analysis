@@ -1889,6 +1889,10 @@ def _render_shell(
         html_doc = html_doc.replace(
             pricing.FREE_LIMIT_TOKEN, str(pricing.starter_monthly_limit()),
         )
+    if pricing.SEO_OFFERS_TOKEN in html_doc:
+        html_doc = html_doc.replace(
+            pricing.SEO_OFFERS_TOKEN, pricing.seo_offers_json(),
+        )
     # Point the stylesheet link at a content-hashed URL. Done BEFORE the build
     # stamp, so a CSS change also changes the document's own hash and neither
     # can go stale while the other updates.

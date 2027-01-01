@@ -1,14 +1,15 @@
 ---
 slug: "ai-saddle-height-test"
 title: "Can an AI Chatbot Set Your Saddle Height? We Tested Three Against a Tape Measure"
-description: "We filmed one rider at five saddle heights, 2 cm apart, and asked Claude, GPT and Gemini about each clip six times. 120 answers. The best model got the direction right 17 times in 30, mostly by saying 'looks fine', and none of them got the size of the change."
+description: "We filmed one rider at five saddle heights, 2 cm apart, and asked Claude, GPT and Gemini about each clip six times. 120 answers. The best model got the direction right 17 times in 30, mostly by saying 'looks fine', and none of them got the size of the change. Includes the heel method, the LeMond formula and the knee-angle check that actually works."
 headline: "AI chatbots can't measure your saddle height"
 takeaway: "Five saddle heights, 120 answers: the best model got the direction right 17 times in 30, and none got the size"
 sample: "5 saddle heights, 120 answers"
 category: "bike-position"
 sport: "bike"
-read_time: 5
+read_time: 6
 published: "2026-12-05"
+updated: "2026-12-29"
 featured: true
 byline: false
 kind: "research"
@@ -113,7 +114,21 @@ The "optimal" knee range moved from answer to answer: 140–150°, 145–155°, 
 
 ## What to use a chatbot for
 
-Ask it what a knee angle means or what a fitter would check. Don't ask it to read the angle off your video. For that, film side-on with the camera fixed and use something that measures. And before you move the saddle, mark the seatpost so you can go back.
+Ask it what a knee angle means or what a fitter would check. Don't ask it to read the angle off your video - for that, film side-on with the camera fixed and use something that measures.
+
+## How to actually set it
+
+A chatbot can't read your knee off a video, but you can get close with a tape measure and three checks, in order.
+
+**Start from a formula, not a guess.** The heel method: push the pedal to the bottom of the stroke, sit square on the saddle with no rocking to reach, and put your heel on the pedal. Your leg should come out fully straight. Clip in properly afterwards and the bend you pick up from riding on the ball of your foot instead of the heel is roughly the right amount. The LeMond formula gives the same starting point from a tape measure alone: inseam in cm × 0.883 = saddle height from the centre of the bottom bracket to the top of the saddle, along the seat tube. Both are a starting point, not a verdict - the next two checks are what move it from "close" to "right".
+
+**Fine-tune by the knee, not by feel.** At the bottom of the stroke, the knee should land in the same window this test used: on a tri build like this one, fitters put that at 138–145°, and this rider's own height reads 146° - a degree over, which is why ±2 cm still counted as fine above. A road bike's fit guides usually run a few degrees more bent than an aero build, so treat 138–145° as this bike's window, not a universal number. Straighter than the top of it and you're reaching at the bottom of every stroke; more bent than the bottom and your hip extensors are doing less than they should.
+
+**Check fore-aft before height - it's a different knob.** The classic starting point is KOPS: with the cranks level, a plumb line from the front of the kneecap should land near the pedal spindle. It moves the saddle forward or back, not up or down, and most fitters now treat it as a rough starting point rather than a rule. Fix fore-aft first, then height - changing both at once means you can't tell which one moved the knee angle.
+
+**Tilt stays level.** Nose level to at most a degree or two down; nose-up is a near-universal sign something else needs fixing, not a fix on its own.
+
+**Move it in small steps.** 2–5 mm at a time, with a few rides between changes, and mark the seatpost before you start so a change you don't like is one mark away from undone. A crank-length swap moves the same knee angle on its own without touching the saddle at all - worth ruling out first if you've changed cranks recently ([crank length test](/academy/crank-length-test)).
 
 ## Appendix: how we tested
 

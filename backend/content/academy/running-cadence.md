@@ -6,8 +6,9 @@ headline: "Running cadence: why 180 isn't a magic number"
 takeaway: "Cadence is a dial, not a target: 5–10% up, not a fixed 180"
 category: "running-form"
 sport: "run"
-read_time: 8
+read_time: 9
 published: "2026-07-13"
+updated: "2026-12-29"
 featured: true
 cover: "/media/academy/covers/running-cadence.webp"
 cover_alt: "Étienne-Jules Marey's 1883 chronophotograph of a runner, six strides on one plate"
@@ -30,6 +31,15 @@ sources:
     year: 2016
     title: "Is there an economical running technique? A review of modifiable biomechanical factors (Sports Medicine)"
     finding: "A trained runner's most economical stride frequency is typically within ~3% of their self-selected cadence: optimise around your own, don't chase a fixed number."
+faq:
+  - q: "Is a low cadence always a problem?"
+    a: "No. A tall runner with long legs will naturally turn over slower than a short one at the same pace, and a trained runner's own economical cadence usually sits within about 3% of what they already do. Low only matters alongside overstriding: a long reach, a heel landing well ahead of the hip, a hard brake on every step."
+  - q: "Will a metronome actually work, or just feel annoying?"
+    a: "It works for most people inside a few runs, precisely because the ask is small: 5-10% faster steps at the same effort, not a new running style. It feels mechanical for the first kilometre or two and then fades into the background, the same way a bike's cadence sensor does."
+  - q: "Does cadence matter more than stride length?"
+    a: "Neither wins on its own: speed is cadence times stride length, and both change together. Cadence is the one coaches reach for first because nudging it up shortens the stride for you automatically, without you having to consciously shorten anything."
+  - q: "How long before a higher cadence feels normal?"
+    a: "Most runners settle into a new cadence within 2-3 weeks of easy-run practice. If it still feels forced after that, the nudge was probably too big: drop back halfway and hold that instead."
 ---
 
 Cadence is the most over-simplified number in running. You have probably heard "aim for 180 steps per minute", a rule that got copied from a stopwatch observation at the 1984 Olympics and hardened into gospel. The truth is more useful and less rigid: cadence is a *dial*, not a *target*, and turning it up a little is one of the safest form changes you can make.
@@ -77,6 +87,18 @@ The famous "180" comes from coach Jack Daniels counting the steps of elite dista
 
 So treat 180 as a *ballpark for fast running*, not a pass/fail line for your easy jog.
 
+## A rough band by effort, not a target at any one of them
+
+Because cadence scales with pace, one number was always going to undersell the range. These are typical bands, not targets - the same "5–10% up from wherever you start" advice applies inside every row:
+
+| Effort | Typical cadence |
+|---|---|
+| Easy / recovery | 155–170 |
+| Moderate / tempo | 165–180 |
+| Hard / race | 175–190, often at or past the elite ~180 ballpark |
+
+The overlap between rows is the point: a fit recreational runner's tempo cadence can sit right where someone else's easy jog does. Use the row for your effort as a rough check, not the exact number in it as a pass/fail line.
+
 ## How to raise your cadence safely
 
 The mistake is trying to jump straight to 180 and forcing it. Do this instead:
@@ -90,6 +112,20 @@ The mistake is trying to jump straight to 180 and forcing it. Do this instead:
 ## What good looks like on video
 
 This is exactly the kind of thing a side-view clip makes obvious. When cadence is too low you'll see a long reach, a heel planted well ahead of the hip, and a visible vertical bounce frame to frame. When it's dialed in, the foot lands quietly under a slightly bent knee and the whole motion looks *flatter*: less up, more forward.
+
+## Fair questions
+
+### Is a low cadence always a problem?
+No. A tall runner with long legs will naturally turn over slower than a short one at the same pace, and a trained runner's own economical cadence usually sits within about 3% of what they already do (Moore 2016). Low only matters alongside overstriding - a long reach, a heel landing well ahead of the hip, a hard brake on every step.
+
+### Will a metronome actually work, or just feel annoying?
+It works for most people inside a few runs, precisely because the ask is small: 5–10% faster steps at the *same effort*, not a new running style. It feels mechanical for the first kilometre or two and then fades into the background, the same way a bike's cadence sensor does.
+
+### Does cadence matter more than stride length?
+Neither wins on its own - speed is cadence times stride length, and both change together. The reason cadence is the one coaches reach for first is that nudging it up *shortens* the stride for you automatically, without you having to consciously shorten anything.
+
+### How long before a higher cadence feels normal?
+Most runners settle into a new cadence within 2–3 weeks of easy-run practice (see above). If it still feels forced after that, the nudge was probably too big - drop back halfway and hold that instead.
 
 ## The bottom line
 

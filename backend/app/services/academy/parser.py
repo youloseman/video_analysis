@@ -50,6 +50,8 @@ example)::
     cta_button   str   opt       its button label
     cta_href     str   opt       where it goes: a path into /app only (default /app)
     cta_bar      str   opt       the short line in the phone's sticky bar
+    faq          list  opt       [{q, a}] rendered as FAQPage JSON-LD -- plain text, must match
+                                  the body's own "## Fair questions" section word for word
 
 A ``[[widget:cta]]`` line in the body puts the call to action mid-article.
 """
@@ -126,6 +128,7 @@ class Article:
     meta: ArticleMeta
     body_html: str
     sources: list[dict[str, Any]] = field(default_factory=list)
+    faq: list[dict[str, Any]] = field(default_factory=list)
 
 
 # In-memory cache. None => not loaded yet.
@@ -629,7 +632,8 @@ def _parse_file(path: Path) -> Article | None:
         cta_bar=str(fm.get("cta_bar") or "").strip(),
     )
     sources = fm.get("sources") if isinstance(fm.get("sources"), list) else []
-    return Article(meta=meta, body_html=markdown_to_html(body), sources=sources)
+    faq = fm.get("faq") if isinstance(fm.get("faq"), list) else []
+    return Article(meta=meta, body_html=markdown_to_html(body), sources=sources, faq=faq)
 
 
 def _load() -> dict[str, Article]:
