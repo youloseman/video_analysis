@@ -884,7 +884,7 @@ details.dform[open] > .dform-sum{margin-bottom:14px}
 .ks-legend li{display:flex;align-items:center;gap:6px}
 .ks-legend i{display:inline-block}
 .ks-l-range{width:20px;height:0;border-top:2px dashed var(--c-ink-faint)}
-.ks-l-mid{width:20px;height:8px;background:var(--c-line-strong);border-radius:var(--radius-bar)}
+.ks-l-mid{width:20px;height:8px;background:color-mix(in srgb,var(--c-ink-faint) 60%,var(--c-bg));border-radius:var(--radius-bar)}
 .ks-l-med{width:2px;height:12px;background:var(--c-ink)}
 .ks-l-you{width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:var(--c-blue);border:2px solid var(--c-bg);outline:1px solid var(--c-blue)}
 .ks-rows{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:16px}
@@ -901,7 +901,7 @@ details.dform[open] > .dform-sum{margin-bottom:14px}
 .ks-range{position:absolute;top:6px;height:0;border-top:2px dashed var(--c-ink-faint);left:var(--x);width:var(--w)}
 .ks-range::before,.ks-range::after{content:"";position:absolute;top:-5px;width:2px;height:8px;background:var(--c-ink-faint)}
 .ks-range::before{left:0} .ks-range::after{right:0}
-.ks-mid{position:absolute;top:3px;height:8px;background:var(--c-line-strong);border-radius:var(--radius-bar);left:var(--x);width:var(--w)}
+.ks-mid{position:absolute;top:3px;height:8px;background:color-mix(in srgb,var(--c-ink-faint) 60%,var(--c-bg));border-radius:var(--radius-bar);left:var(--x);width:var(--w)}
 .ks-med{position:absolute;top:0;width:2px;height:14px;margin-left:-1px;background:var(--c-ink);left:var(--x)}
 .ks-you{position:absolute;top:1px;width:12px;height:12px;margin-left:-6px;box-sizing:border-box;border-radius:50%;background:var(--c-blue);border:2px solid var(--c-bg);outline:1px solid var(--c-blue);left:var(--x)}
 .kstrip.ks-has-opt{height:20px}
@@ -2658,7 +2658,7 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 .fdb-all{position:absolute;top:2px;height:0;border-top:2px dashed var(--c-ink-faint);left:var(--x);width:var(--w)}
 .fdb-all::before,.fdb-all::after{content:"";position:absolute;top:-4px;width:2px;height:6px;background:var(--c-ink-faint)}
 .fdb-all::before{left:0} .fdb-all::after{right:0}
-.fdb-mid{position:absolute;top:0;height:6px;background:var(--c-line-strong);border-radius:var(--radius-bar);left:var(--x);width:var(--w)}
+.fdb-mid{position:absolute;top:0;height:6px;background:color-mix(in srgb,var(--c-ink-faint) 60%,var(--c-bg));border-radius:var(--radius-bar);left:var(--x);width:var(--w)}
 .fdb-med{position:absolute;top:-2px;width:2px;height:10px;margin-left:-1px;background:var(--c-ink);left:var(--x)}
 /* The key under the bar it explains (fdKeys): the legend used to stand at the
    top of the block, too far from the rows to be read and wrong for the rows
@@ -2667,7 +2667,7 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 .fd-key i{flex:none;align-self:center;width:14px;height:8px;border-radius:999px}
 .fk-band i{background:var(--m-band)}
 .fk-rule i{height:2px;border-radius:0;background:repeating-linear-gradient(to right,var(--c-ink-soft) 0 3px,transparent 3px 5px)}
-.fk-pros i{background:linear-gradient(90deg,transparent 0 28%,var(--c-line-strong) 28% 72%,transparent 72%),
+.fk-pros i{background:linear-gradient(90deg,transparent 0 28%,color-mix(in srgb,var(--c-ink-faint) 60%,var(--c-bg)) 28% 72%,transparent 72%),
   repeating-linear-gradient(90deg,var(--c-ink-faint) 0 3px,transparent 3px 5px) center/100% 2px no-repeat;border-radius:0}
 .fd-key small{font-size:12px;color:var(--c-ink-faint)}
 .fd-st .ev-what{width:18px;height:18px;font-size:12px;align-self:center}
@@ -3366,7 +3366,6 @@ body.ed-full{overflow:hidden}
 .mbar-band{position:absolute;top:0;bottom:0;background:var(--m-band);border-radius:999px;left:var(--x);width:var(--w)}
 .mbar-mark{position:absolute;top:-3px;width:4px;height:16px;margin-left:-2px;border-radius:var(--radius-bar);background:var(--c-ink);left:var(--x)}
 .mbar-mark.m-ok{background:var(--m-ok)} .mbar-mark.m-near{background:var(--m-near)} .mbar-mark.m-out{background:var(--m-out)}
-.mbar-pro{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--c-ink);opacity:.55;left:var(--x)}
 /* A rule inside a band (bandRule): the band stops square at it, the part past it
    is hatched, a dashed tick marks it -- dashed, so it never reads as the pros' tick */
 .mbar-band.mbar-cut{border-radius:999px 0 0 999px}
@@ -3375,9 +3374,10 @@ body.ed-full{overflow:hidden}
 .mbar-rulecap{white-space:nowrap;margin-left:8px;color:var(--c-ink-soft)}
 .mbar-rulemark{display:inline-block;width:2px;height:12px;margin-right:6px;background:repeating-linear-gradient(to bottom,var(--c-ink-soft) 0 3px,transparent 3px 5px);vertical-align:-2px}
 .mbar-cap{margin-top:6px;font-family:var(--f-body);font-size:12px;color:var(--c-ink-faint);line-height:1.5}
-.mbar-procap{white-space:nowrap;margin-left:8px;color:var(--c-ink-soft)}
+.mbar-procap{display:block;margin-top:2px;color:var(--c-ink-soft)}
+.mbar-procap .pro-all{display:block}
 .mbar-procap small{font-size:12px;color:var(--c-ink-faint)}
-.mbar-promark{display:inline-block;width:2px;height:10px;background:var(--c-ink);opacity:.55;margin-right:4px;vertical-align:-1px}
+.mbar-procap .fk-pros i{display:inline-block;width:20px;height:8px;margin-right:6px}
 .m-noref{font-family:var(--f-body);font-size:12px;color:var(--c-ink-faint)}
 .m-pill{display:block;font-size:14px;font-weight:600;color:var(--c-ink-faint)}
 .mrow.m-ok .m-pill{color:var(--m-ok)} .mrow.m-near .m-pill{color:var(--m-near-text)} .mrow.m-out .m-pill{color:var(--m-out)}

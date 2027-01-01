@@ -5228,7 +5228,8 @@ function tileA(lbl,key,val,ref,range,sport){
   if(range&&range.value!=null&&range.lo!=null&&range.hi!=null){
     const b=bandDisp(key,[range.lo,range.hi],sport);
     rg=Object.assign({},range,{value:d(range.value),lo:b[0],hi:b[1]});
-    if(range.pro){ const m=bandDisp(key,[range.pro.q1,range.pro.q3],sport); rg.pro=Object.assign({},range.pro,{median:d(range.pro.median),q1:m[0],q3:m[1]}); }
+    if(range.pro){ const m=bandDisp(key,[range.pro.q1,range.pro.q3],sport); rg.pro=Object.assign({},range.pro,{median:d(range.pro.median),q1:m[0],q3:m[1]});
+      if(range.pro.lo!=null){ const e=bandDisp(key,[range.pro.lo,range.pro.hi],sport); rg.pro.lo=e[0]; rg.pro.hi=e[1]; } }
   }
   return tile(angleConvLabel(key,sport,lbl),num(d(val)),'°',ref,null,false,rg);
 }
@@ -5433,9 +5434,11 @@ function measRange(lo,hi,unit){
 function measBar(m,st,capExtra){
   const r=m.range, lo=r.lo, hi=r.hi, v=r.value, unit=r.unit!=null?r.unit:m.unit;
   const span=(hi-lo)||Math.max(Math.abs(hi)*0.1,1);
-  const min=Math.min(lo-span*0.8, v-span*0.2), max=Math.max(hi+span*0.8, v+span*0.2);
-  const P=x=>Math.max(0,Math.min(100,(x-min)/(max-min)*100));
   const pro=r.pro;
+  let min=Math.min(lo-span*0.8, v-span*0.2), max=Math.max(hi+span*0.8, v+span*0.2);
+  // The whole field fits on the axis, its stops clear of the track's ends.
+  if(pro&&pro.lo!=null){ min=Math.min(min,pro.lo-span*0.1); max=Math.max(max,pro.hi+span*0.1); }
+  const P=x=>Math.max(0,Math.min(100,(x-min)/(max-min)*100));
   const u=measUnit(unit);
   const rule=r.rule&&r.rule.at>lo&&r.rule.at<hi?r.rule:null;
   const ruleTxt=rule?`${rule.label} ${measNum(rule.at,unit)}${u}`:'';
@@ -5446,13 +5449,13 @@ function measBar(m,st,capExtra){
     : `<span class="mbar-band" style="--x:${P(lo).toFixed(1)}%;--w:${(P(hi)-P(lo)).toFixed(1)}%"></span>`;
   return `<div class="mbar" role="img" aria-label="${esc(`${m.val}${u}, reference ${measRange(lo,hi,unit)}${rule?`, ${ruleTxt}`:''}, ${st.word.toLowerCase()}`)}">`
     +band
-    +(pro&&pro.median>=min&&pro.median<=max?`<span class="mbar-pro" style="--x:${P(pro.median).toFixed(1)}%" title="Kona pros' median"></span>`:'')
     +`<span class="mbar-mark ${st.cls}" style="--x:${P(v).toFixed(1)}%"></span></div>`
+    +(pro&&pro.lo!=null?proStrip(pro,P):'')
     +`<div class="mbar-cap">${measRange(lo,hi,unit)}`
     +(rule?` <span class="mbar-rulecap"><span class="mbar-rulemark" aria-hidden="true"></span>${esc(ruleTxt)}</span>`:'')
     // The Kona field, where there is one: shown beside the band, never graded.
     +(capExtra||'')
-    +(pro?` <span class="mbar-procap"><span class="mbar-promark" aria-hidden="true"></span>Kona pros ${num(pro.median,0)}${u} <small>· middle half ${num(pro.q1,0)}–${num(pro.q3,0)}${u}</small></span>`:'')
+    +(pro?` <span class="mbar-procap"><span class="fk-pros"><i aria-hidden="true"></i></span>Kona pros ${num(pro.median,0)}${u} <small>· middle half ${num(pro.q1,0)}–${num(pro.q3,0)}${u}${pro.lo!=null?` <span class="pro-all">All pros ${num(pro.lo,0)}–${num(pro.hi,0)}${u}</span>`:''}</small></span>`:'')
     +`</div>`;
 }
 /* ---------- The Findings bar (Artur 2026-12-23) ----------
@@ -5499,10 +5502,17 @@ function fdBar(m, st, pro){
     +`<span class="fdb-edge fdb-edge-hi" style="--x:${px(hi)}%;--w:${pw(hi,hi+mg)}%"></span>`
     +band
     +`<span class="fdb-you ${st.cls}" style="--x:${px(v)}%"></span></div>`
-    +(pro&&pro.lo!=null?`<div class="fdb-pros"><span class="fdb-all" style="--x:${px(pro.lo)}%;--w:${pw(pro.lo,pro.hi)}%"></span>`
-      +`<span class="fdb-mid" style="--x:${px(pro.q1)}%;--w:${pw(pro.q1,pro.q3)}%"></span>`
-      +`<span class="fdb-med" style="--x:${px(pro.median)}%"></span></div>`:'')
+    +(pro&&pro.lo!=null?proStrip(pro,P):'')
     +`</div>`;
+}
+/* The Kona field as a strip under a range bar, on the bar's own axis: dashed
+   from the lowest pro to the highest, the middle half solid, the median an
+   upright line (Artur 2026-12-31: one picture of the field everywhere). */
+function proStrip(pro,P){
+  const px=x=>P(x).toFixed(1), pw=(x,y)=>(P(y)-P(x)).toFixed(1);
+  return `<div class="fdb-pros"><span class="fdb-all" style="--x:${px(pro.lo)}%;--w:${pw(pro.lo,pro.hi)}%"></span>`
+    +`<span class="fdb-mid" style="--x:${px(pro.q1)}%;--w:${pw(pro.q1,pro.q3)}%"></span>`
+    +`<span class="fdb-med" style="--x:${px(pro.median)}%"></span></div>`;
 }
 /* What the bar above it is made of, in words, with the numbers each colour
    stands for: the status first, then our range (with the [?] that says where

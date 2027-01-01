@@ -472,6 +472,8 @@ def _grbar(row: dict[str, Any], chip: bool = True) -> str:
     pad = max((hi - lo) * 0.15, m)
     ax_min = min(ax_min, v - pad)
     ax_max = max(ax_max, v + pad)
+    if pro and pro.get("lo") is not None:   # the whole pro field fits on the axis
+        ax_min, ax_max = min(ax_min, pro["lo"] - m / 2), max(ax_max, pro["hi"] + m / 2)
     span = (ax_max - ax_min) or 1.0
 
     def pos(x: float) -> float:
@@ -482,15 +484,22 @@ def _grbar(row: dict[str, Any], chip: bool = True) -> str:
     z = row.get("status") if row.get("status") in ("good", "warn", "bad") else "good"
     mk = max(3.0, min(97.0, pos(v)))
     vtxt = _row_value(row)
-    tick = (f"<span class='gr-pt' style='left:{pos(pro['median']):.1f}%'></span>"
-            if pro and ax_min <= pro.get("median", ax_min - 1) <= ax_max else "")
+    # The pro field on the bar's own axis: dashed from the lowest pro to the
+    # highest, the middle half solid, the median upright (as in the app).
+    strip, whole = "", ""
+    if pro and pro.get("lo") is not None:
+        a, b, c, d = (pos(pro[k]) for k in ("lo", "hi", "q1", "q3"))
+        strip = (f"<div class='gr-field'><span class='gr-all' style='left:{a:.1f}%;width:{b - a:.1f}%'></span>"
+                 f"<span class='gr-mid' style='left:{c:.1f}%;width:{d - c:.1f}%'></span>"
+                 f"<span class='gr-pt' style='left:{pos(pro['median']):.1f}%'></span></div>")
+        whole = f" · all {_ax(pro['lo'], unit)}–{_ax(pro['hi'], unit)}{unit}"
     prol = (f"<div class='gr-pro'><span class='gr-pm'></span>Kona pros {_ax(pro['median'], unit)}{unit} "
-            f"<small>· middle half {_ax(pro['q1'], unit)}–{_ax(pro['q3'], unit)}{unit}</small></div>") if pro else ""
+            f"<small>· middle half {_ax(pro['q1'], unit)}–{_ax(pro['q3'], unit)}{unit}{whole}</small></div>") if pro else ""
     chips = (f"<div class='gr-chips'><span class='gr-chip {z}' style='left:{max(9, min(91, mk)):.1f}%'>{vtxt}</span></div>"
              if chip else "")
     return (f"<div class='grbar'>{chips}"
             f"<div class='gr-track'><span class='gr-band' style='left:{pos(lo):.1f}%;width:{max(1.0, pos(hi) - pos(lo)):.1f}%'></span>"
-            f"<span class='gr-mk {z}' style='left:{mk:.1f}%'></span>{tick}</div>"
+            f"<span class='gr-mk {z}' style='left:{mk:.1f}%'></span></div>{strip}"
             f"<div class='gr-scale'><span>{_ax(ax_min, unit)}</span><span class='gr-opt'>{_num(lo)}–{_num(hi)}{unit}</span>"
             f"<span>{_ax(ax_max, unit)}</span></div>{prol}</div>")
 
@@ -1204,7 +1213,12 @@ _EXTRA_CSS = """
 .gr-track:before{content:"";position:absolute;left:0;right:0;top:4px;height:2px;background:#B9C2CF}
 .gr-band{position:absolute;top:1px;height:8px;background:#DDEFE3;border:1px solid #2E9E5B;border-radius:2px;box-sizing:border-box}
 .gr-mk{position:absolute;top:-3px;width:2px;height:16px;background:#14181F;transform:translateX(-1px)}
-.gr-pt{position:absolute;top:-2px;width:2px;height:14px;background:#14294B;opacity:.55;transform:translateX(-1px)}
+.gr-field{position:relative;height:8px;margin-top:4px}
+.gr-all{position:absolute;top:3px;height:0;border-top:1.5px dashed #6E7787}
+.gr-all:before,.gr-all:after{content:"";position:absolute;top:-4px;width:1.5px;height:7px;background:#6E7787}
+.gr-all:before{left:0} .gr-all:after{right:0}
+.gr-mid{position:absolute;top:1px;height:6px;background:#B9C2CF;border-radius:2px}
+.gr-pt{position:absolute;top:-1px;width:2px;height:10px;background:#14294B;transform:translateX(-1px)}
 .gr-scale{display:flex;justify-content:space-between;font:7.6pt 'IBM Plex Mono',monospace;color:#6E7787;margin-top:3px}
 .gr-scale .gr-opt{color:#1F7A45;font-weight:600}
 .gr-pro{font:7.8pt 'IBM Plex Mono',monospace;color:#5C6675;margin-top:4px}
@@ -1663,7 +1677,7 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
     legend = ("<div class='legend'><span><i><svg width='26' height='10'><rect x='1' y='3' width='24' height='4' fill='#DDEFE3' stroke='#2E9E5B'/></svg></i>Reference range</span>"
               f"<span>{dot.format('#B8371F')}Out of range</span><span>{dot.format('#C97B10')}Borderline</span>"
               f"<span>{dot.format('#1F7A45')}In range</span>"
-              + ("<span><i><svg width='6' height='12'><rect x='2' y='0' width='2' height='12' fill='#14294B' opacity='.6'/></svg></i>Kona 2026 pros' median</span>" if has_pro else "")
+              + ("<span><i><svg width='26' height='12'><path d='M0 6H26' stroke='#6E7787' stroke-width='1.5' stroke-dasharray='3 2'/><rect x='8' y='3' width='11' height='6' fill='#B9C2CF'/><rect x='12' y='1' width='2' height='10' fill='#14294B'/></svg></i>Kona 2026 pros: lowest to highest, middle half, median</span>" if has_pro else "")
               + "</div>")
     kino = meta.get("kinogram")
     # A fitter knows the knee range by heart: a wider one has to say why, here.

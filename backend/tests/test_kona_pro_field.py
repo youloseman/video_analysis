@@ -129,9 +129,17 @@ def test_the_knee_and_hip_figures_are_the_articles_table():
     assert set(KF.KONA_PHASE_FIELD) == set(rows)
 
 
-def test_the_measurements_table_draws_the_pros_median_on_the_range_bar():
+def test_the_measurements_table_draws_the_pros_field_under_the_range_bar():
     bar = SPA[SPA.index("function measBar("):SPA.index("function measRow(")]
-    assert "mbar-pro" in bar and ".mbar-pro{" in CSS
+    # One picture of the field everywhere (Artur 2026-12-31): dashed lowest to
+    # highest, the middle half solid, the median upright.
+    assert "proStrip(pro,P)" in bar
+    strip = SPA[SPA.index("function proStrip("):SPA.index("function fdKeys(")]
+    assert all(c in strip and f".{c}{{" in CSS for c in ("fdb-all", "fdb-mid", "fdb-med"))
+    from app.services.report_pdf import _grbar
+    row = {"value": 24.2, "band": (15, 25), "unit": "°", "status": "good", "pro": KF.KONA_PRO_FIELD["trunk_angle_avg"]}
+    pdf = _grbar(row)
+    assert all(c in pdf for c in ("gr-all", "gr-mid", "gr-pt")) and "all 11–29°" in pdf
     assert "Kona pros ${num(pro.median,0)}${u} <small>· middle half" in bar
     # The figures follow the angle convention like every printed angle.
     assert "rg.pro=Object.assign({},range.pro,{median:d(range.pro.median)" in SPA
