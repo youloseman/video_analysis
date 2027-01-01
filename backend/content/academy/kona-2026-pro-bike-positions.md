@@ -255,7 +255,7 @@ For eight riders (Iden, Jendryschik, Hanson, Zilinskas, Simmonds, Angert, Keulen
 
 ## What we did not measure, and why
 
-No knee angles and no saddle verdicts. A race photo catches the crank wherever it happens to be, so the knee angle is rarely a saddle-height reading. There is a second reason. Most riders crossed the frame in the same direction, so about four in five were seen from the drive side, the side with the chainring. On two bikes of our own we measured that the drive side reads the knee at the bottom of the stroke 8–10° lower than it really is: the ankle point slides onto the dark chainring behind it. So we left the knee and hip angles out rather than publish numbers we do not trust. Hip over crank is the exception: it barely depends on where the crank is.
+No knee angles and no saddle verdicts. A race photo catches the crank wherever it happens to be, so the knee angle is rarely a saddle-height reading. There is a second reason. Most riders crossed the frame in the same direction, so about four in five were seen from the drive side, the side with the chainring. On two bikes of our own we measured that the drive side reads the knee at the bottom of the stroke 8–10° lower than it really is: the ankle point slides onto the dark chainring behind it. So we left the knee and hip angles out of this article's tables. The app shows them beside your own as a rough comparison, from the 20 to 23 riders caught with the crank within 15° of the top or bottom, and says the knee there reads a few degrees low. Hip over crank is the exception: it barely depends on where the crank is.
 
 ## How we measured
 

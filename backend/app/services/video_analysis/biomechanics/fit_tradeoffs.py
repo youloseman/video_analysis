@@ -114,6 +114,10 @@ ADJUSTMENTS: dict[str, dict[str, Any]] = {
         "moves": {"forearm_tilt": +1, "head_alignment": +1, "elbow": -1},
         "aero_cost": None,
         "note": "creates a pocket for the head (Steinmetz 2024).",
+        # Printed to the rider when the elbow is what the step moves: "Tilt the
+        # extensions up" over "Elbow angle 91 -> 88" named one thing and
+        # measured another, with nothing between them (2026-12-31).
+        "why": {"elbow": "The hands rise while the pads stay where they are, so the elbow closes"},
     },
 }
 
@@ -355,6 +359,8 @@ def faster_steps(
             "all_moves": dict(adj["moves"]),
             "note": adj.get("note"),
             "aero_cost": adj.get("aero_cost"),
+            "why": next((w for m, w in (adj.get("why") or {}).items() if any(
+                _GOLDEN_METRIC.get(str(g.get("field"))) == m for g in moves)), None),
         })
     # The change that moves the most, among equals the one that costs no drag
     # (the order rank_adjustments uses), and among those the one with the most

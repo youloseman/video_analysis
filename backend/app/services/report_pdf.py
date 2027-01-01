@@ -411,7 +411,7 @@ def aero_html(result: dict[str, Any], steps: list[dict[str, Any]] | None = None)
         # The lever's note is written for the coach prompt; the rider gets its
         # first sentence, which is the trade. The rule after it ("never when
         # the hip is already closed") is one faster_steps has already applied.
-        note = (step.get("note") or step.get("aero_cost") or "").split(". ")[0].rstrip(".")
+        note = step.get("why") or (step.get("note") or step.get("aero_cost") or "").split(". ")[0].rstrip(".")
         head_txt = step.get("action") or step["label"][0].upper() + step["label"][1:]
         body += (f"<div class='fstep'><span class='fstep-n'>{i}</span><div>"
                  f"<b>{_e(head_txt)}</b>"

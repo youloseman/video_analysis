@@ -541,6 +541,7 @@ def test_the_faster_plan_is_one_numbered_change_per_group():
     # numbers, and the forearm's 0.8° gap is inside the instrument's spread
     assert "<b>Tilt the extensions up</b>" in html and "10-20 deg</b>" not in html
     assert "Elbow angle 92.1° → 88°" in html and "Forearm tilt" not in html.split("fstep")[1]
+    assert "so the elbow closes" in html and "pocket for the head" not in html
     assert "Trunk angle 26.5° → 24°" in html
     assert "One change at a time, then film it again" in html
     # ...and a rider with something to fix is not handed a second list to
