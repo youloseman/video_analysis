@@ -13,6 +13,7 @@ save it the same way.
 """
 from __future__ import annotations
 
+import math
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -472,8 +473,6 @@ def _grbar(row: dict[str, Any], chip: bool = True) -> str:
     pad = max((hi - lo) * 0.15, m)
     ax_min = min(ax_min, v - pad)
     ax_max = max(ax_max, v + pad)
-    if pro and pro.get("lo") is not None:   # the whole pro field fits on the axis
-        ax_min, ax_max = min(ax_min, pro["lo"] - m / 2), max(ax_max, pro["hi"] + m / 2)
     span = (ax_max - ax_min) or 1.0
 
     def pos(x: float) -> float:
@@ -484,24 +483,63 @@ def _grbar(row: dict[str, Any], chip: bool = True) -> str:
     z = row.get("status") if row.get("status") in ("good", "warn", "bad") else "good"
     mk = max(3.0, min(97.0, pos(v)))
     vtxt = _row_value(row)
-    # The pro field on the bar's own axis: dashed from the lowest pro to the
-    # highest, the middle half solid, the median upright (as in the app).
-    strip, whole = "", ""
     if pro and pro.get("lo") is not None:
-        a, b, c, d = (pos(pro[k]) for k in ("lo", "hi", "q1", "q3"))
-        strip = (f"<div class='gr-field'><span class='gr-all' style='left:{a:.1f}%;width:{b - a:.1f}%'></span>"
-                 f"<span class='gr-mid' style='left:{c:.1f}%;width:{d - c:.1f}%'></span>"
-                 f"<span class='gr-pt' style='left:{pos(pro['median']):.1f}%'></span></div>")
-        whole = f" · all {_ax(pro['lo'], unit)}–{_ax(pro['hi'], unit)}{unit}"
+        return _duo(row, z, vtxt if chip else "")
     prol = (f"<div class='gr-pro'><span class='gr-pm'></span>Kona pros {_ax(pro['median'], unit)}{unit} "
-            f"<small>· middle half {_ax(pro['q1'], unit)}–{_ax(pro['q3'], unit)}{unit}{whole}</small></div>") if pro else ""
+            f"<small>· middle half {_ax(pro['q1'], unit)}–{_ax(pro['q3'], unit)}{unit}</small></div>") if pro else ""
     chips = (f"<div class='gr-chips'><span class='gr-chip {z}' style='left:{max(9, min(91, mk)):.1f}%'>{vtxt}</span></div>"
              if chip else "")
     return (f"<div class='grbar'>{chips}"
             f"<div class='gr-track'><span class='gr-band' style='left:{pos(lo):.1f}%;width:{max(1.0, pos(hi) - pos(lo)):.1f}%'></span>"
-            f"<span class='gr-mk {z}' style='left:{mk:.1f}%'></span></div>{strip}"
+            f"<span class='gr-mk {z}' style='left:{mk:.1f}%'></span></div>"
             f"<div class='gr-scale'><span>{_ax(ax_min, unit)}</span><span class='gr-opt'>{_num(lo)}–{_num(hi)}{unit}</span>"
             f"<span>{_ax(ax_max, unit)}</span></div>{prol}</div>")
+
+
+# The app's quartile ruler (index.html PRO_STOPS): the same five stops at the same
+# five places in every row, so the table's head names the numbers once.
+_PRO_STOPS = (("lo", "Lowest", 8), ("q1", "25th", 29), ("median", "Median", 50), ("q3", "75th", 71), ("hi", "Highest", 92))
+
+
+def _pro_pos(v: float, pro: dict[str, Any]) -> float:
+    """Where a value stands on the ruler: linear between two stops."""
+    q = [float(pro[k]) for k, _, _ in _PRO_STOPS]
+    x = [s[2] for s in _PRO_STOPS]
+    if v < q[0]:
+        return 3.0
+    if v > q[-1]:
+        return 97.0
+    for i in range(4):
+        if v <= q[i + 1]:
+            step = q[i + 1] - q[i]
+            return x[i] + ((v - q[i]) / step if step else 0.0) * (x[i + 1] - x[i])
+    return float(x[-1])
+
+
+def _stops(texts: list[str]) -> str:
+    return "<div class='duo-s'>" + "".join(
+        f"<span{' class=duo-med' if k == 'median' else ''} style='left:{x}%'>{t}</span>"
+        for (k, _, x), t in zip(_PRO_STOPS, texts)) + "</div>"
+
+
+def _duo(row: dict[str, Any], z: str, value: str = "") -> str:
+    """Two named lines on one axis, as in the app: our range, which the status is
+    graded on, and the Kona pros, shown for comparison (Artur 2026-12-31)."""
+    v, (lo, hi), pro, unit = float(row["value"]), row["band"], row["pro"], row.get("unit") or ""
+    # The helmet has a top and no bottom.
+    open_low = row.get("field") == "helmet_above_back"
+    a = 3.0 if open_low else _pro_pos(lo, pro)
+    b, at = _pro_pos(hi, pro), _pro_pos(v, pro)
+    span = f"up to {_num(hi)}{unit}" if open_low else f"{_num(lo)}–{_num(hi)}{unit}"
+    mark = f"<span class='gr-mk {z}' style='left:{at:.1f}%'></span>"
+    n = f"n = {pro['n']}" if pro.get("n") else ""
+    return (f"<div class='grbar duo'>{f'<b class=duo-v>{value}</b>' if value else ''}"
+            f"<span class='duo-n'>All riders</span><span class='duo-c gr-opt'>{span}</span>"
+            f"<div class='gr-track'><span class='gr-band' style='left:{a:.1f}%;width:{max(1.0, b - a):.1f}%'></span>{mark}</div>"
+            f"<span class='duo-n'>Kona pros</span><span class='duo-c'>{n}</span><div class='duo-p'><span class='gr-all'></span>"
+            f"<span class='gr-mid'></span><span class='gr-pt'></span>{mark}"
+            + _stops([f"{math.floor(float(pro[k]) + 0.5)}{unit}" for k, _, _ in _PRO_STOPS])   # half up, as the app
+            + "</div></div>")
 
 
 def _ax(x: float, unit: str) -> str:
@@ -612,7 +650,9 @@ def metrics_table(rows: list[dict[str, Any]]) -> str:
     if not body:
         return ""
     return ("<table class='mt'><thead><tr><th>Measurement</th><th class='mt-yh'>Yours</th>"
-            "<th>vs reference</th><th>Status</th></tr></thead><tbody>" + "".join(body) + "</tbody></table>")
+            + ("<th>Ranges<div class='duo-h'>" + _stops([name for _, name, _ in _PRO_STOPS]) + "</div></th>"
+               if any((r.get("pro") or {}).get("lo") is not None and r.get("band") for r in rows) else "<th>Our range</th>")
+            + "<th>Status</th></tr></thead><tbody>" + "".join(body) + "</tbody></table>")
 
 
 # The report's name for a run reading -> the band's field (band_evidence.py).
@@ -637,18 +677,23 @@ def ranges_sources(rows: list[dict[str, Any]], sport: str, position: str | None)
         if not ev:
             continue
         also = any(b[0] == band[0] and b[1] == band[1] for b in ev.get("also", []))
-        if not also and (ev["lo"] != band[0] or (
+        # The helmet has a top and no bottom: its entry has no lo, its row draws from 0.
+        open_low = ev["lo"] is None
+        if not also and ((ev["lo"] != band[0] and not open_low) or (
                 ev["hi"] != band[1] and not (field in _EV_OPEN_TOP and band[1] > ev["hi"]))):
             continue
         lo, hi = band if also else (ev["lo"], ev["hi"])
         unit = (r.get("unit") or "").strip()
         refs = ", ".join(f"<a href='{_e(x['url'])}'>{_e(x['cite'])}</a>" for x in ev["refs"])
-        span = f"{_num(lo)} to {_num(hi)}" if lo < 0 else f"{_num(lo)}–{_num(hi)}"
+        span = f"up to {_num(hi)}" if lo is None else f"{_num(lo)} to {_num(hi)}" if lo < 0 else f"{_num(lo)}–{_num(hi)}"
         items.append(f"<li><b>{_e(r['label'])} {span}{_e(unit)}</b>"
                      f"<span class='src-b'>{_e(ev['basis_label'])}</span> {_e(ev['why'])}"
                      + (f" <span class='src-r'>{refs}</span>" if refs else "") + "</li>")
     if not items:
         return ""
+    if any(str(r.get("field")).startswith("knee_at_") and (r.get("pro") or {}).get("lo") is not None for r in rows):
+        items.append("<li><b>Kona pros, knee and hip</b> A small sample, one race photo each with the crank near that "
+                     "point. Most were shot from the chain side, which reads the knee a few degrees low.</li>")
     return ("<div class='srcs'><div class='eyebrow'>Where the ranges come from</div>"
             "<ul>" + "".join(items) + "</ul></div>")
 
@@ -1213,12 +1258,27 @@ _EXTRA_CSS = """
 .gr-track:before{content:"";position:absolute;left:0;right:0;top:4px;height:2px;background:#B9C2CF}
 .gr-band{position:absolute;top:1px;height:8px;background:#DDEFE3;border:1px solid #2E9E5B;border-radius:2px;box-sizing:border-box}
 .gr-mk{position:absolute;top:-3px;width:2px;height:16px;background:#14181F;transform:translateX(-1px)}
-.gr-field{position:relative;height:8px;margin-top:4px}
-.gr-all{position:absolute;top:3px;height:0;border-top:1.5px dashed #6E7787}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 7px;align-items:start}
+.duo .gr-track,.duo-p{grid-column:1/-1}
+.duo .gr-track{margin-bottom:5px}
+.duo-v{grid-column:1/-1;font:600 9.4pt 'IBM Plex Mono',monospace;color:#14181F}
+.duo-n{font-size:7.6pt;line-height:12px;color:#3A4558;white-space:nowrap}
+.duo-c{text-align:right;font:7.6pt/12px 'IBM Plex Mono',monospace;color:#5C6675;white-space:nowrap}
+.duo-c.gr-opt{color:#1F7A45;font-weight:600}
+.duo .gr-track{margin-top:1px}
+.duo-p{position:relative;height:23px}
+.duo-p .gr-mk{top:-1px;height:13px}
+.duo-s{position:relative;height:11px;font:7.2pt/11px 'IBM Plex Mono',monospace;color:#5C6675}
+.duo-p .duo-s{position:absolute;left:0;right:0;top:13px}
+.duo-s span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.duo-s .duo-med{font-weight:700;color:#14181F}
+.duo-h{margin-top:4px;text-transform:none;letter-spacing:0}
+.duo-h .duo-s{font-family:'IBM Plex Sans',sans-serif}
+.gr-all{position:absolute;left:8%;width:84%;top:5px;height:0;border-top:1.5px dashed #6E7787}
 .gr-all:before,.gr-all:after{content:"";position:absolute;top:-4px;width:1.5px;height:7px;background:#6E7787}
 .gr-all:before{left:0} .gr-all:after{right:0}
-.gr-mid{position:absolute;top:1px;height:6px;background:#B9C2CF;border-radius:2px}
-.gr-pt{position:absolute;top:-1px;width:2px;height:10px;background:#14294B;transform:translateX(-1px)}
+.gr-mid{position:absolute;left:29%;width:42%;top:2px;height:8px;background:#B9C2CF;border-radius:2px}
+.gr-pt{position:absolute;left:50%;top:1px;width:2px;height:10px;background:#14294B;transform:translateX(-1px)}
 .gr-scale{display:flex;justify-content:space-between;font:7.6pt 'IBM Plex Mono',monospace;color:#6E7787;margin-top:3px}
 .gr-scale .gr-opt{color:#1F7A45;font-weight:600}
 .gr-pro{font:7.8pt 'IBM Plex Mono',monospace;color:#5C6675;margin-top:4px}
@@ -1238,7 +1298,7 @@ _EXTRA_CSS = """
 .mt-g b{color:#14294B}
 .mt-r td{padding:5px 10px;border-top:1px solid #E6EAF0;vertical-align:middle}
 .mt-r{break-inside:avoid;page-break-inside:avoid}
-.mt-m{width:38%}
+.mt-m{width:34%}
 .mt-mh{display:flex;gap:8px;align-items:center}
 .mt-fig{flex:none;width:46px;height:46px}
 .numbers-start{break-before:page}
@@ -1261,9 +1321,9 @@ _EXTRA_CSS = """
 .srcs a{color:#2457C5;text-decoration:none}
 .mt-y{width:11%;text-align:right;font:700 12pt 'IBM Plex Mono',monospace;color:#14181F;white-space:nowrap}
 .mt-y.good{color:#1F7A45}.mt-y.warn{color:#9A5E0B}.mt-y.bad{color:#B8371F}
-.mt-b{width:33%}
+.mt-b{width:39%}
 .mt-b .grbar{margin-top:0}
-.mt-st{width:18%;font-size:8.6pt;color:#5C6675}
+.mt-st{width:16%;font-size:8.6pt;color:#5C6675}
 .mt-st b{display:inline-block;padding:1px 7px;border-radius:4px;background:#EFF1F4;font-weight:600}
 .mt-st.good b{color:#14532A;background:#E6F4EC}.mt-st.warn b{color:#6B4E06;background:#F7EAC8}.mt-st.bad b{color:#7E1611;background:#F6D9D6}
 .mt-d{font:8pt 'IBM Plex Mono',monospace;color:#5C6675;margin-top:1px}
@@ -1674,10 +1734,10 @@ def render_report_html(result: dict[str, Any], meta: dict[str, Any],
                          f"<p style='margin:0'>{_e(tilt.get('note') or '')} (±{_e(tilt.get('plus_minus_deg'))}°, {lvl})</p></div></div>")
     # The app's legend: the band, then the three marker colours.
     dot = "<i><svg width='8' height='8'><circle cx='4' cy='4' r='4' fill='{}'/></svg></i>"
-    legend = ("<div class='legend'><span><i><svg width='26' height='10'><rect x='1' y='3' width='24' height='4' fill='#DDEFE3' stroke='#2E9E5B'/></svg></i>Reference range</span>"
+    legend = ("<div class='legend'><span><i><svg width='26' height='10'><rect x='1' y='3' width='24' height='4' fill='#DDEFE3' stroke='#2E9E5B'/></svg></i>Our range</span>"
               f"<span>{dot.format('#B8371F')}Out of range</span><span>{dot.format('#C97B10')}Borderline</span>"
               f"<span>{dot.format('#1F7A45')}In range</span>"
-              + ("<span><i><svg width='26' height='12'><path d='M0 6H26' stroke='#6E7787' stroke-width='1.5' stroke-dasharray='3 2'/><rect x='8' y='3' width='11' height='6' fill='#B9C2CF'/><rect x='12' y='1' width='2' height='10' fill='#14294B'/></svg></i>Kona 2026 pros: lowest to highest, middle half, median</span>" if has_pro else "")
+              + ("<span>Kona pros, for comparison: lowest, 25th, median, 75th, highest</span>" if has_pro else "")
               + "</div>")
     kino = meta.get("kinogram")
     # A fitter knows the knee range by heart: a wider one has to say why, here.

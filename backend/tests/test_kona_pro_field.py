@@ -142,9 +142,26 @@ def test_the_measurements_table_draws_the_pros_as_a_quartile_ruler():
     from app.services.report_pdf import _grbar
     row = {"value": 24.2, "band": (15, 25), "unit": "°", "status": "good", "pro": KF.KONA_PRO_FIELD["trunk_angle_avg"]}
     pdf = _grbar(row)
-    assert all(c in pdf for c in ("gr-all", "gr-mid", "gr-pt")) and "all 11–29°" in pdf
+    # The PDF draws the app's two lines: all riders, then the pros with five numbers.
+    assert all(c in pdf for c in ("gr-all", "gr-mid", "gr-pt", ">All riders<", ">Kona pros<", "15–25°"))
+    assert [f">{t}<" in pdf for t in ("11°", "19°", "22°", "24°", "29°")] == [True] * 5
     # The figures follow the angle convention like every printed angle.
     assert "rg.pro=Object.assign({},range.pro,{median:d(range.pro.median)" in SPA
+
+
+def test_the_pdf_shows_the_pros_knee_only_where_the_report_stored_a_whole_field():
+    from app.services.review_pdf import metric_rows
+    base = {"sport_specific_metrics": {"knee_at_tdc": 70.0}, "cycling_position": "tt_aero",
+            "reference_bands": {"knee_at_tdc": {"lo": 60, "hi": 72}}}
+    new = metric_rows({**base, "pro_field": KF.pro_field("tt_aero")})[0]
+    assert new["pro"]["n"] == 20
+    old = metric_rows({**base, "pro_field": {"n": 32, "metrics": {}, "phase": {"knee_at_tdc": {"median": 70, "q1": 68, "q3": 73}}}})[0]
+    assert old["pro"] is None
+
+
+def test_the_pdf_and_the_app_share_the_ruler():
+    from app.services.report_pdf import _PRO_STOPS
+    assert "const PRO_STOPS=[" + ",".join(f"['{n}',{x}]" for _, n, x in _PRO_STOPS) + "];" in SPA
 
 
 def test_the_forearm_gets_a_tile_on_aero_bars():

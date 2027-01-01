@@ -143,11 +143,23 @@ def _bar(value: float | None, band: tuple[float, float] | None, pro: dict | None
     return f'<svg class="bar" viewBox="0 0 {w} {h}" width="{w}" height="{h}" aria-hidden="true">{"".join(parts)}</svg>'
 
 
+def _pro_rows(field: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """The Kona field per reading, each with its own n: the knee and the hip come
+    from fewer riders. A report stored before they had a lowest and a highest
+    goes without them."""
+    ns = field.get("field_n") or {}
+    out = {k: {"n": ns.get(k) or field.get("n"), **v} for k, v in (field.get("metrics") or {}).items()}
+    for k, v in (field.get("phase") or {}).items():
+        if v.get("lo") is not None:
+            out.setdefault(k, dict(v))
+    return out
+
+
 def metric_rows(result: dict[str, Any]) -> list[dict[str, Any]]:
     """Every measured bike angle with its band, the pro field and a status."""
     s = result.get("sport_specific_metrics") or {}
     bands = result.get("reference_bands") or {}
-    pro = ((result.get("pro_field") or {}).get("metrics")) or {}
+    pro = _pro_rows(result.get("pro_field") or {})
     unread = legs_unread(result)
     rows = []
     for field, label, unit, scale in _BIKE_ROWS:
