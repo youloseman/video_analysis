@@ -1297,7 +1297,7 @@ def _ask() -> str:
 def _research() -> str:
     return (
         '<div class="pr-research"><h3 class="pr-h3">Built on our own research</h3><div>'
-        '<a href="/academy/kona-2026-pro-bike-positions"><b>32 pro bike positions, measured</b>'
+        '<a href="/academy/kona-2026-pro-bike-positions"><b>80 pro bike positions, measured</b>'
         "<span>The same tool you get, run on the Kona 2026 field. Read the study →</span></a>"
         '<a href="/academy/kona-2026-hip-over-crank"><b>Kona pros don\'t sit higher. They sit '
         'further forward</b><span>31 pros and 68 age-groupers: the pros\' hips sit 4–5 cm '

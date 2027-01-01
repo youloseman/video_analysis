@@ -1,86 +1,71 @@
 <style>
+  /* Drawn narrow and large: three readers in four open the article on a phone,
+     where 760 px of chart land on about 350. The strip is the app's own
+     (.ks-range / .fdb-*): lowest to highest a dashed line with a stop at each
+     end, the middle half a solid fill, the median an upright line. */
   .viz-root{
-    --surface-1:#fcfcfb; --text-primary:#14294B; --text-secondary:#52514e; --text-muted:#78766f;
-    --band:#dfeee0; --band-edge:#b7d8ba; --dot:#2a78d6; --dot-amber:#c98500; --dot-out:#d03b3b; --grid:#e6e5e1;
+    --surface-1:#fcfcfb; --text-primary:#14294B; --text-secondary:#52514e; --grid:#e6e5e1;
+    --ref:#2e8b57; --fill:#7fade6; --dash:#78766f;
     background:var(--surface-1); color:var(--text-primary);
-    font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif; padding:28px 32px; width:1040px;
+    font:24px/1.35 "IBM Plex Sans",system-ui,sans-serif; padding:32px 34px 30px; width:760px; box-sizing:border-box;
   }
-  .viz-root h2{font:600 19px/1.3 system-ui,sans-serif;margin:0 0 4px}
-  .viz-root .sub{color:var(--text-secondary);font-size:13px;margin:0 0 22px;max-width:72ch}
-  .row{display:grid;grid-template-columns:150px 1fr 170px;align-items:center;gap:14px;margin:0 0 4px}
-  .rl{text-align:right}
-  .rl b{display:block;font-weight:600;font-size:13.5px}
-  .rl span{display:block;color:var(--text-muted);font-size:11.5px;font-family:"IBM Plex Mono",Consolas,monospace}
-  .plot{position:relative;height:62px}
-  .bandbox{position:absolute;top:10px;bottom:10px;background:var(--band);border-left:1px solid var(--band-edge);border-right:1px solid var(--band-edge)}
+  .viz-root h2{font-weight:600;font-size:34px;line-height:1.2;margin:0 0 20px}
+  .row{margin:0 0 16px}
+  .head{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+  .head b{font-weight:600;font-size:28px}
+  .head .note{font-size:22px;color:var(--text-secondary);margin-left:10px}
+  .head .val{font-size:24px;white-space:nowrap}
+  .head .val b{font-size:28px}
+  .plot{position:relative;margin-top:8px;height:112px}
+  .ref{position:absolute;top:26px;bottom:0;width:4px;margin-left:-2px;background:var(--ref)}
+  .reflab{position:absolute;top:-4px;transform:translateX(-50%);font-size:21px;font-weight:600;color:var(--ref);white-space:nowrap}
   .ax{position:absolute;top:0;bottom:0;width:1px;background:var(--grid)}
-  .dot{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 1.5px var(--surface-1)}
-  .dot.amber{background:var(--dot-amber)} .dot.out{background:var(--dot-out)}
-  .med{position:absolute;top:6px;bottom:6px;width:2px;background:var(--text-primary);margin-left:-1px}
-  .medlab{position:absolute;top:-4px;transform:translateX(-50%);font:500 11px "IBM Plex Mono",Consolas,monospace;white-space:nowrap}
-  .verdict{font-size:12.5px;color:var(--text-secondary);line-height:1.35}
-  .scale{display:grid;grid-template-columns:150px 1fr 170px;gap:14px;margin-top:2px}
-  .ticks{position:relative;height:20px;font:11px "IBM Plex Mono",Consolas,monospace;color:var(--text-muted)}
-  .ticks span{position:absolute;transform:translateX(-50%)}
-  .key{display:flex;gap:18px;align-items:center;margin:18px 0 0 164px;font-size:12px;color:var(--text-secondary);flex-wrap:wrap}
-  .key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-  .key .sw{display:inline-block;width:22px;height:11px;background:var(--band);border:1px solid var(--band-edge);margin-right:6px;vertical-align:-1px}
-  .foot{margin:14px 0 0 164px;font-size:11.5px;color:var(--text-muted);max-width:76ch}
+  .all{position:absolute;top:68px;height:0;border-top:4px dashed var(--dash)}
+  .all::before,.all::after{content:"";position:absolute;top:-16px;width:4px;height:28px;background:var(--dash)}
+  .all::before{left:0} .all::after{right:0}
+  .mid{position:absolute;top:50px;height:40px;background:var(--fill);border-radius:3px}
+  .med{position:absolute;top:40px;height:60px;width:5px;margin-left:-2.5px;background:var(--text-primary)}
+  .end{position:absolute;top:56px;font-size:22px;color:var(--text-secondary)}
+  .ticks{position:relative;height:28px;font-size:20px;color:var(--text-secondary)}
+  .ticks span{position:absolute;top:2px;transform:translateX(-50%)}
+  .key{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;margin-top:10px;font-size:22px;color:var(--text-secondary)}
+  .key span{display:flex;align-items:center;gap:12px}
+  .key i{display:block;width:34px;flex:none;box-sizing:border-box}
+  .k-all{border-top:4px dashed var(--dash)} .k-mid{height:18px;background:var(--fill);border-radius:3px}
+  .key .k-med{width:5px;height:24px;margin:0 14.5px;background:var(--text-primary)}
+  .key .k-ref{width:4px;height:24px;margin:0 15px;background:var(--ref)}
 </style>
 <div class="viz-root" id="viz">
-  <h2>Fifteen pro positions against the triathlon bands</h2>
-  <p class="sub">Professional athletes at the Ironman World Championship 2026 (plus one from an earlier Kona), from race photographs and broadcast stills; every joint point placed by hand. Each dot is one position; the shaded strip is the range Flapp uses for a triathlon aero position.</p>
+  <h2>Where the Kona pros sit</h2>
   <div id="rows"></div>
-  <div class="scale"><div></div><div class="ticks" id="ticks"></div><div></div></div>
   <div class="key">
-    <span><span class="sw"></span>Flapp's range</span>
-    <span><i style="background:#2a78d6"></i>inside it</span>
-    <span><i style="background:#c98500"></i>below it, little or no cost</span>
-    <span><i style="background:#d03b3b"></i>outside it</span>
-    <span><b>│</b> field median</span>
+    <span><i class="k-med"></i>median pro</span>
+    <span><i class="k-mid"></i>middle half (Q1–Q3)</span>
+    <span><i class="k-all"></i>lowest to highest</span>
+    <span><i class="k-ref"></i>outside reference</span>
   </div>
-  <p class="foot">Knee and hip angles are left out: in a single race photo the crank is wherever it happened to be, and most were shot from the drive side, where the chainring sits behind the ankle.</p>
 </div>
 <script>
 const DATA = {
-  trunk:        {band:[20,30],  lowOk:true, label:"Torso angle",  note:"from horizontal",
-                 v:[23.1,19.1,18.9,21.8,21.6,25.2,20.8,19.2,24.7,25.0,12.8,19.8,15.4,14.8,18.8]},
-  shoulder:     {band:[80,105], lowOk:true, label:"Shoulder",     note:"torso to upper arm",
-                 v:[86.5,89.0,75.9,91.5,74.1,83.1,87.3,81.3,85.9,94.5,95.6,88.0,89.6,87.9,80.6]},
-  elbow:        {band:[75,110], label:"Elbow",        note:"upper arm to forearm",
-                 v:[90.7,85.7,66.4,87.8,71.0,87.7,76.5,76.3,89.0,93.2,82.5,83.9,83.4,72.8,70.4]},
-  forearm_tilt: {band:[5,30],   label:"Forearm tilt", note:"above horizontal",
-                 v:[18.8,22.4,28.4,25.5,24.7,20.7,31.6,24.1,21.6,26.3,25.9,23.9,21.7,29.8,29.0]}
+  trunk:        {ref:[17,"model 17°"], ax:[0,50],   label:"Torso",        note:"from horizontal", v:[]},
+  shoulder:     {ref:[90,"fit guidance 90°"], ax:[60,120], label:"Shoulder",     note:"torso to upper arm", v:[]},
+  elbow:        {ax:[60,120], label:"Elbow",        note:"bend", v:[]},
+  forearm_tilt: {ref:[30,"UCI cap 30°"], ax:[0,50],   label:"Forearm tilt", note:"above horizontal", v:[]},
+  helmet:       {ax:[0,50],   label:"Helmet",       note:"above back, % of torso", unit:"%", v:[]}
 };
-const LO=0, HI=120, x=v=>((v-LO)/(HI-LO))*100;
-const med=a=>{const s=[...a].sort((p,q)=>p-q),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;};
+const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*p,l=Math.floor(i);return s[l]+(s[Math.min(l+1,s.length-1)]-s[l])*(i-l);};
 let html="";
 for (const k in DATA){
-  const d=DATA[k],[lo,hi]=d.band,below=d.v.filter(v=>v<lo).length,above=d.v.filter(v=>v>hi).length,inn=d.v.length-below-above,m=med(d.v);
-  html+=`<div class="row"><div class="rl"><b>${d.label}</b><span>${d.note}</span></div><div class="plot">
-    <div class="bandbox" style="left:${x(lo)}%;width:${x(hi)-x(lo)}%"></div>
-    ${[0,30,60,90,120].map(t=>`<div class="ax" style="left:${x(t)}%"></div>`).join("")}
-    <div class="med" style="left:${x(m)}%"></div><div class="medlab" style="left:${x(m)}%">${m.toFixed(0)}°</div>
-    ${d.v.map(v=>`<div class="dot${(v<lo&&d.lowOk)?" amber":(v<lo||v>hi)?" out":""}" data-v="${v}" style="left:${x(v)}%"></div>`).join("")}
-  </div><div class="verdict">${inn} inside · ${below} below · ${above} above</div></div>`;
+  const d=DATA[k],[A,Z]=d.ax,u=d.unit||"°",x=v=>(v-A)/(Z-A)*100,span=(a,b)=>`left:${x(a)}%;width:${x(b)-x(a)}%`;
+  const [mn,q1,m,q3,mx]=[0,.25,.5,.75,1].map(p=>q(d.v,p)),ticks=[];
+  for(let t=A;t<=Z;t+=10) ticks.push(t);
+  html+=`<div class="row"><div class="head"><span><b>${d.label}</b><span class="note">${d.note}</span></span>
+      <span class="val"><b>${m.toFixed(0)}${u}</b> · ${q1.toFixed(0)}–${q3.toFixed(0)}${u}</span></div>
+    <div class="plot">
+    ${ticks.map(t=>`<div class="ax" style="left:${x(t)}%"></div>`).join("")}
+    <div class="all" style="${span(mn,mx)}"></div><div class="mid" style="${span(q1,q3)}"></div>${d.ref?`<div class="ref" style="left:${x(d.ref[0])}%"></div><div class="reflab" style="left:${x(d.ref[0])}%">${d.ref[1]}</div>`:""}<div class="med" style="left:${x(m)}%"></div>
+    <span class="end" style="right:calc(${100-x(mn)}% + 10px)">${mn.toFixed(0)}${u}</span><span class="end" style="left:calc(${x(mx)}% + 10px)">${mx.toFixed(0)}${u}</span></div>
+    <div class="ticks">${ticks.filter(t=>t>A&&t<Z).map(t=>`<span style="left:${x(t)}%">${t}${u}</span>`).join("")}</div></div>`;
 }
 document.getElementById("rows").innerHTML=html;
-// Beeswarm: a dot that would sit on another moves up or down by a step
-// until it is clear, so a dense stretch of the field reads as a pile, not
-// as one line of overlapping dots. Rows grow to fit their tallest pile.
-const D=8, GAP=1;
-document.querySelectorAll(".plot").forEach(plot=>{
-  const w=plot.getBoundingClientRect().width, placed=[];
-  let span=0;
-  const dots=[...plot.querySelectorAll(".dot")].sort((a,b)=>a.dataset.v-b.dataset.v);
-  for(const el of dots){
-    const px=x(+el.dataset.v)/100*w;
-    for(let k=0;;k++){
-      const y=(k%2?1:-1)*Math.ceil(k/2)*(D+GAP)/1.15;
-      if(placed.every(p=>Math.hypot(p.x-px,p.y-y)>=D+GAP)){placed.push({x:px,y});el.style.marginTop=(y-D/2)+"px";span=Math.max(span,Math.abs(y));break;}
-    }
-  }
-  plot.style.height=Math.max(62,2*span+D+28)+"px";
-});
-document.getElementById("ticks").innerHTML=[0,30,60,90,120].map(t=>`<span style="left:${x(t)}%">${t}°</span>`).join("");
 </script>

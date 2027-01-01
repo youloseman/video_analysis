@@ -171,3 +171,18 @@ def read_front_end() -> str:
 @pytest.fixture(scope="session")
 def app_css() -> str:
     return read_app_css()
+
+
+@pytest.fixture
+def first_field_forearm(monkeypatch):
+    """The Kona forearm field of the first 32 positions (19-32 deg).
+
+    A reading short of the field and still inside its band is what the "next
+    gain" wording is for. The 80-rider field (9-42 deg) is wider than every arm
+    band on both sides, so the logic is tested against the narrower one.
+    """
+    from app.services.video_analysis.biomechanics import kona_field as KF
+
+    monkeypatch.setitem(KF.KONA_PRO_FIELD, "forearm_tilt_avg",
+                        {"median": 25.4, "q1": 21.9, "q3": 27.8, "lo": 18.8, "hi": 31.6})
+    monkeypatch.setitem(KF.KONA_PRO_FIELD_N, "forearm_tilt_avg", 32)

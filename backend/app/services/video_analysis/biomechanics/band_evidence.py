@@ -177,17 +177,17 @@ _FOREARM_WHY = (
     "The UCI raised the cap on extension tilt from 15° to 30° in 2023, and the "
     "top of the band is that cap. In a CFD study of one rider, high hands with "
     "narrow elbows cut drag area by 7.7%, and by 11% at about 35°, past the cap. "
-    "Kona pros add 10-20° of bar tilt; the 2026 field rode a median 25°, and "
-    "none of the 32 rode flatter than 19°. Below 15° is the flat forearm of a "
-    "few years ago"
+    "Kona pros add 10-20° of bar tilt; the 2026 field rode a median 24°, and "
+    "only two of 79 sat under 15°. Below that is the flat forearm of a few "
+    "years ago"
 )
 
 _TRI_FOREARM_WHY = (
     "Triathlon has no rule on extension tilt; the UCI's 30° cap applies to its "
     "time trials only, so it is marked on the band, not its end. In a CFD study "
     "of one rider, high hands with narrow elbows cut drag area by 7.7%, and by "
-    "11% at about 35°. The 2026 Kona field rode a median 25°, up to 32°, none "
-    "flatter than 19°. Below 15° is the flat forearm of a few years ago"
+    "11% at about 35°. The 2026 Kona field rode a median 24°, up to 42°, only "
+    "two under 15°. Below that is the flat forearm of a few years ago"
 )
 
 _AERO_SHOULDER_WHY = (
@@ -198,8 +198,8 @@ _AERO_SHOULDER_WHY = (
 )
 
 _AERO_ELBOW_WHY = (
-    "The 32 pros we measured at Kona 2026 rode a median 84°, the middle half "
-    "76-88°, and only two more open than 95°. Fitters set the elbow near 90° "
+    "The pros we measured at Kona 2026 rode a median 83°, the middle half "
+    "78-88°, and only four of 79 more open than 95°. Fitters set the elbow near 90° "
     "on the pads, so the upper arm carries the weight. A more open elbow "
     "usually means pads far back or a rider who has sat up. No study sets a "
     "best elbow angle on aero bars"
@@ -278,8 +278,8 @@ EVIDENCE: dict[tuple[str, str | None, str], dict[str, Any]] = {
     ("bike", "tt_aero", "trunk_angle_avg"): {
         "lo": 15, "hi": 25, "basis": "pros",
         "why": (
-            "The 32 pros we measured at Kona 2026 rode a median 20°, the middle "
-            "half 17-23°, none above 29°. A model of 19 riders found a fully flat "
+            "The pros we measured at Kona 2026 rode a median 22°, the middle "
+            "half 19-24°, none above 29°. A model of 19 riders found a fully flat "
             "torso is not the fastest: power drops faster than drag. In 11 riders, "
             "a torso 12° from level cost 16 W at threshold yet was the most "
             "economical for the drag it saved. Flatter than 15° costs no points, "
@@ -313,8 +313,8 @@ EVIDENCE: dict[tuple[str, str | None, str], dict[str, Any]] = {
     ("bike", "triathlon", "trunk_angle_avg"): {
         "lo": 20, "hi": 25, "basis": "pros",
         "why": (
-            "The 32 pros we measured at Kona 2026 rode a median 20°, the middle "
-            "half 17-23°, none above 29°. Triathlon guidance puts the upper end "
+            "The pros we measured at Kona 2026 rode a median 22°, the middle "
+            "half 19-24°, none above 29°. Triathlon guidance puts the upper end "
             "near 25° so the legs are left for the run. Flatter than 20° costs no "
             "points, if you can hold it"
         ),

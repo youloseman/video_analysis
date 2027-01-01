@@ -151,11 +151,11 @@ def test_the_aero_tool_mirrors_the_backend(html):
     assert _TT_REL_POINTS[1][1] == pytest.approx(0.80 * 0.318 / 0.335)
     assert (_TT_REL_POINTS[2][1], _TT_REL_POINTS[3][1], _TT_REL_POINTS[4][1]) == (0.80, 0.87, 1.00)
     assert PHYSICS == {"rho": 1.20, "crr": 0.004, "mass_kg": 84.0, "eta": 0.975, "cda": 0.26}
-    assert "P={rho:1.20,crr:.004,mass:84,eta:.975,cda:.26}, SPEED=35, TARGET=20" in tool
+    assert "P={rho:1.20,crr:.004,mass:84,eta:.975,cda:.26}, SPEED=35, TARGET=22" in tool
 
 
 def test_the_headline_minutes_are_the_model_s_own(html):
-    drop = 1 - _rel_for_trunk(20) / _rel_for_trunk(30)
+    drop = 1 - _rel_for_trunk(22) / _rel_for_trunk(30)
     minutes = time_saved(drop, 35, 90)["minutes"]
     assert f'<div class="big">{minutes}<small' in html    # the bike series opens on it
     # the calculator lives on /coach since 2026-11-29, and opens on the same number

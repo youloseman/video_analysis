@@ -144,7 +144,12 @@ MY_CLIP = {
 }
 
 
-def test_inside_every_band_but_outside_the_pro_field_is_still_worth_a_look():
+def test_on_the_80_rider_field_that_clip_is_inside_it():
+    from app.services.video_analysis.biomechanics.kona_field import pro_gaps
+    assert pro_gaps("triathlon", MY_CLIP) == []
+
+
+def test_inside_every_band_but_outside_the_pro_field_is_still_worth_a_look(first_field_forearm):
     from app.services.video_analysis.biomechanics.kona_field import pro_gaps
     # Every band met. Since the aero bands moved to the Kona field (2026-12-11)
     # the elbow (92 of 70-95) and the forearm (17 of 15-30) sit near a limit:
@@ -177,7 +182,7 @@ def test_a_clean_clip_still_ends_with_where_to_go():
     assert [s["key"] for s in concern_hints.video_next_steps("bike", "road_hoods", {"camera_side": "left"})] == ["refilm"]
 
 
-def test_the_coach_is_told_about_the_field_and_the_next_step(monkeypatch):
+def test_the_coach_is_told_about_the_field_and_the_next_step(monkeypatch, first_field_forearm):
     prompts = _scripted(monkeypatch, "**Overall** — fine.\n\n**Nothing to fix** — Hold it.\n\n**Next session** — Relax.")
     rec = llm.generate_recommendations("bike", 100, "A", [], {}, MY_CLIP, cycling_position="triathlon",
                                        next_steps=[{"key": "side", "title": "Film from the non-drive side", "text": "x"}])

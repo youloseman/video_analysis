@@ -1,0 +1,81 @@
+﻿bib,athlete,field,forearm_tilt_deg,torso_deg,shoulder_deg,elbow_deg,helmet_above_back_pct_of_torso,bike_split,run_split
+M2,Gustav Iden,Men,21,16,78,73,14,4:17:09,2:36:57
+M3,Kristian Blummenfelt,Men,19,23,87,91,22,4:15:05,2:49:05
+M4,Marten Van Riel,Men,20,21,85,86,4,4:16:13,3:32:48
+M6,Patrick Lange,Men,25,22,84,80,16,DNF,
+M8,Nick Thompson,Men,21,22,83,84,19,4:12:35,2:51:51
+M10,Jamie Riddle,Men,19,25,74,80,14,DNF,
+M12,Cameron Main,Men,26,24,77,74,21,4:42:33,2:50:00
+M14,Trevor Foley,Men,28,23,82,77,13,DNF,
+M17,Menno Koolhaas,Men,26,19,92,85,15,4:20:36,2:45:30
+M18,Wilhelm Hirsch,Men,22,17,93,88,13,4:25:33,3:09:12
+M19,Mattia Ceccarelli,Men,27,24,83,80,24,4:59:31,3:55:27
+M20,Matthew Hanson,Men,17,22,104,108,19,4:36:10,2:40:33
+M21,Andrea Salvisberg,Men,27,28,83,84,21,DNF,
+M22,Rudy Von Berg,Men,23,19,88,84,13,4:28:05,DNF
+M23,Ben Kanute,Men,23,20,89,86,12,4:24:40,3:08:54
+M24,Vincent Luis,Men,21,22,86,86,19,4:15:41,2:38:35
+M25,Kieran Lindars,Men,23,17,99,93,,4:21:04,2:53:33
+M26,Sam Long,Men,24,21,92,88,17,4:12:49,2:42:56
+M27,Brock Hoel,Men,20,21,80,81,19,4:34:31,2:50:18
+M28,Kacper Stępniak,Men,24,16,90,83,13,4:20:46,2:53:32
+M29,Jan Stratmann,Men,19,27,91,99,25,4:20:43,2:51:35
+M30,Kristian Høgenhaug,Men,26,13,96,82,17,DNF,
+M31,Antonio Benito López,Men,25,22,84,82,10,4:20:04,3:37:33
+M32,Jason West,Men,29,19,76,66,14,4:26:25,3:07:49
+M33,Gregory Barnaby,Men,20,25,83,88,13,4:11:22,2:44:43
+M34,Pierre Le Corre,Men,28,29,86,87,25,4:20:46,2:38:49
+M35,Nathan Guerbeur,Men,34,21,92,78,19,4:21:29,DNF
+M36,Cameron Wurf,Men,22,17,81,76,18,4:12:40,2:51:40
+M37,Jack Sosinski,Men,13,22,72,81,10,4:31:46,3:07:03
+M38,Jack Moody,Men,42,24,84,66,,4:36:59,2:57:55
+M40,Magnus Ditlev,Men,20,16,92,88,14,4:06:47,DNF
+M43,Frederic Funk,Men,18,26,73,80,17,4:16:28,3:02:06
+M44,Dominik Sowieja,Men,29,19,82,72,13,4:25:36,2:51:56
+M45,Benjamin Hill,Men,19,21,84,86,15,4:53:29,2:53:10
+M46,Caleb Noble,Men,23,25,88,90,25,4:31:40,3:54:24
+M48,Almog Elazary,Men,28,26,81,79,9,4:42:11,2:57:44
+M49,Marius Bjerkeset,Men,,,,,,4:28:05,3:15:45
+M50,Jon Sæverås Breivold,Men,23,19,81,77,5,4:13:20,2:48:55
+M51,Youri Keulen,Men,27,25,90,87,21,4:22:29,2:42:04
+M52,Florian Angert,Men,29,22,86,78,20,4:25:06,3:10:16
+M53,Jumpei Furuya,Men,22,25,79,82,25,4:25:37,2:53:58
+M54,Jordi Montraveta Moya,Men,18,25,87,94,22,4:18:50,2:48:26
+M56,Damien Le Mesnager,Men,26,17,97,88,17,4:21:23,2:51:21
+M57,Mikel Ugarte Ramos,Men,27,17,104,94,15,4:22:30,2:45:29
+,,Men,24,21,79,76,8,,
+,,Men,28,11,88,71,,,
+,,Men,29,20,79,70,10,,
+,,Men,30,14,95,79,7,,
+,,Men,31,20,87,77,18,,
+F4,Hannah Berry,Women,25,21,93,88,19,4:45:23,3:15:26
+F5,Lisa Perterer,Women,23,19,90,85,21,4:43:54,3:08:31
+F6,Lucy Charles-Barclay,Women,22,16,90,83,20,4:45:12,DNF
+F8,Taylor Knibb,Women,24,25,87,89,28,4:40:07,2:57:45
+F9,Sara Svensk,Women,28,26,80,78,26,4:57:58,3:05:21
+F14,Paula Findlay,Women,26,22,90,86,27,4:43:41,3:36:00
+F18,Penny Slater,Women,16,18,99,101,35,5:13:44,3:51:49
+F19,Julie Derron,Women,25,12,92,80,23,4:49:35,2:58:54
+F20,Katrine Christensen,Women,23,15,95,87,21,DNF,
+F21,Grace Thek,Women,26,25,72,71,23,5:01:04,3:02:41
+F22,Marta Sánchez,Women,26,24,83,81,6,4:54:01,3:17:18
+F23,Tamara Jewett,Women,30,20,92,82,,DNF,
+F24,Jackie Hering,Women,15,23,83,90,23,5:05:40,3:12:13
+F25,Jenny Jendryschik,Women,18,21,96,100,23,4:58:10,3:12:14
+F29,Rachel Zilinskas,Women,24,28,79,83,13,4:54:32,3:26:15
+F30,Marjolaine Pierré,Women,29,24,76,70,28,4:58:54,DNF
+F31,Danielle Lewis,Women,24,21,89,86,20,DNF,
+F35,Rhianne Hughes,Women,29,24,77,72,24,5:12:09,3:20:41
+F37,Anne-Sophie Pierre,Women,31,21,86,76,29,4:52:08,3:02:25
+F38,Regan Hollioake,Women,27,24,85,82,16,4:48:21,3:28:22
+F42,Samantha Skold,Women,19,25,82,88,23,5:04:21,3:14:45
+F43,Jana Uderstadt,Women,26,22,91,86,24,4:59:39,3:11:03
+F44,Imogen Simmonds,Women,23,21,93,91,19,4:45:21,3:07:45
+F45,Rebecca Anderbury,Women,18,20,83,85,19,DNF,
+F46,Nikita Paskiewiez,Women,24,23,78,77,12,5:16:27,3:21:32
+F47,Skye Wallace,Women,25,24,86,85,22,5:01:08,3:19:20
+F52,Elisabetta Curridori,Women,20,26,84,90,23,4:57:25,3:02:03
+F54,Danielle Fauteux,Women,9,23,81,95,19,5:05:09,DNF
+F55,Arlette Gonzalez,Women,16,23,76,83,18,5:16:26,3:23:57
+,,Women,26,23,87,84,18,,
+,,Women,28,17,82,71,21,,

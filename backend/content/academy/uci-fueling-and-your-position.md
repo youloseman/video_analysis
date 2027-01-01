@@ -90,7 +90,7 @@ Upload each as a bike photo, note the trunk angle, and read it on the scale belo
 
 What to look for:
 
-- **Photo 1 tells you your race number.** The Kona 2026 pros sat at a median of 20°, measured with Flapp. Most age-groupers are higher, and that is fine if they hold it.
+- **Photo 1 tells you your race number.** The [Kona 2026 pros sat at a median of 22°](/academy/kona-2026-pro-bike-positions), measured with Flapp. Most age-groupers are higher, and that is fine if they hold it.
 - **The gap between 1 and 2 is your bottle setup.** If reaching for a bottle takes you 10° or more up, move the bottle where you can get it lower.
 - **Photo 3 shows how far up you go to eat.** If it is close to upright, take gels from a bento box or a flask on the extensions, and practice it on long rides.
 

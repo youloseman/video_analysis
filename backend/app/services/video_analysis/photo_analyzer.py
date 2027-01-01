@@ -584,7 +584,7 @@ PHOTO_CYCLING_WEIGHTS_UNCERTAIN = {
 }
 # The helmet term (2026-10-11, Artur's call) only exists in a score when the
 # reading is trustworthy and the position is an aero one -- see
-# _with_helmet_band. It costs nothing up to where twenty-eight of the thirty-one
+# _with_helmet_band. It costs nothing up to where fifty-nine of the seventy-five
 # Kona pros sat (+23 % of torso length). The only study (Beaumont 2018, CFD)
 # compares head up with head down -- up to 6.4 % drag -- and gives no curve, so
 # the points above the band are a judgement: head_silhouette.helmet_points,
@@ -833,7 +833,7 @@ _HELMET_NOTE = (
 )
 
 _HELMET_HIGH_NOTE = (
-    "Higher than twenty-eight of the thirty-one Kona pros. A head up against a head down "
+    "Higher than fifty-nine of the seventy-five Kona pros we could read. A head up against a head down "
     "cost up to 6.4 % more drag in a CFD study of time-trial helmets (Beaumont "
     "2018). Amber, a small penalty: drop the head, not the eyes, if you can "
     "still see the road and hold it."
@@ -895,7 +895,7 @@ def _photo_next_steps(
                            "contact time, overstride and every joint through the whole cycle.")})
     if aero:
         steps.append({"key": "pros", "title": "Put your numbers beside the Kona pros",
-                      "text": "The Kona 2026 column in the table shows where 32 pros sat for each "
+                      "text": "The Kona 2026 column in the table shows where 80 pros sat for each "
                               "angle. A number inside its band can still sit a long way from the "
                               "field; that gap is the next place to look."})
     return steps

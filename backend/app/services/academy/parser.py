@@ -36,7 +36,7 @@ example)::
     pinned       bool  opt       true: the study leads the hub in the large card, whatever its date
     ranges       list  opt       the pinned card's rows: [{label, sub, median, q1, q3, min, max, unit}]
     ranges_title str   opt       what the rows are ("The median pro")
-    ranges_key   str   opt       how to read a row ("bar: all 32 · band: middle half · dot: median")
+    ranges_key   str   opt       how to read a row ("dashed: lowest to highest · band: middle half · line: median")
     callout      str   opt       the pinned card's one finding in bold
     callout_note str   opt       the line after it
     cover        str   opt       /media/... 16:9 picture: hub card, article head, og:image
@@ -452,6 +452,12 @@ def _row_class(row_cells: list[str]) -> str:
     return ""
 
 
+def _td(cell: str) -> str:
+    """``{t1}`` .. ``{t5}`` opening a cell shades it, fastest to slowest."""
+    m = re.match(r"\{t([1-5])\}", cell)
+    return f'<td class="t{m.group(1)}">{_inline(cell[m.end():])}</td>' if m else f"<td>{_inline(cell)}</td>"
+
+
 def _consume_table(lines: list[str], i: int, n: int) -> tuple[str, int]:
     def cells(row: str) -> list[str]:
         row = row.strip()
@@ -466,12 +472,13 @@ def _consume_table(lines: list[str], i: int, n: int) -> tuple[str, int]:
     body_rows: list[str] = []
     while i < n and "|" in lines[i] and lines[i].strip():
         row_cells = cells(lines[i])
-        tds = "".join(f"<td>{_inline(c)}</td>" for c in row_cells)
+        tds = "".join(_td(c) for c in row_cells)
         body_rows.append(f"<tr{_row_class(row_cells)}>{tds}</tr>")
         i += 1
+    wide = ' class="wide"' if len(header) > 8 else ""
     ths = "".join(f"<th>{_inline(c)}</th>" for c in header)
     return (
-        f"<table><thead><tr>{ths}</tr></thead><tbody>"
+        f"<table{wide}><thead><tr>{ths}</tr></thead><tbody>"
         + "".join(body_rows)
         + "</tbody></table>",
         i,

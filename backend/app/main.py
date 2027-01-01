@@ -1693,6 +1693,7 @@ for _mime, _ext in (
     ("image/webp", ".webp"),
     ("font/woff2", ".woff2"),
     ("image/avif", ".avif"),
+    ("text/csv", ".csv"),
 ):
     mimetypes.add_type(_mime, _ext)
 

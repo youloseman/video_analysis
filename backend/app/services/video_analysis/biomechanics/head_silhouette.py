@@ -80,27 +80,24 @@ HELMET_POINT_NAMES = {BACK_TOP_POINT: "top of the back", HELMET_TOP_POINT: "top 
 _HELMET_FIELD = KONA_PRO_FIELD["helmet_above_back"]
 
 # The Kona pro field, every top-of-back and top-of-helmet point checked by hand
-# (Artur, n=32 since 2026-10-12; 21 men, 11 women; race photographs plus
-# broadcast stills): 7.2-32.5 %, median 17.8, middle half 13.6-21.0 (n=31: one rider caught ducking
-# the head is left out of the helmet only). Read square to the wheel-axle line
-# since 2026-12-08 (it was the frame's horizontal: 6.7-33.0, median 18.4).
-# Sixteen needed a helmet point moved, mostly the back point off a flush
-# helmet tail, where the automatic reading runs up to 10 points low.
-# Rounded half up, as the article prints it: the highest pro at 32.5 is +33
-# (Python's round() would make it 32 and move the penalty curve by a point).
+# (80 riders since 2026-12-30, 75 with a helmet reading): 3.6-35.1 %, median 18.7,
+# middle half 13.5-22.2. Read square to the wheel-axle line. Riders only caught
+# with the head down are left out of the helmet.
+# Rounded half up, as the article prints it (Python's round() would take a .5 to
+# the even number and move the penalty curve by a point).
 KONA_PRO_RANGE = (float(math.floor(_HELMET_FIELD["lo"] + 0.5)), float(math.floor(_HELMET_FIELD["hi"] + 0.5)))
 KONA_PRO_MEDIAN = _HELMET_FIELD["median"]
-# Where the helmet starts to cost points. Not the highest pro: twenty-eight of
-# the thirty-one readings sat at +23 % or lower, and the three above it (up to +33 %)
-# should not widen the free band for everyone. Unchanged from n=21, and by the
-# axle levelling (2026-12-08: still 28 of 31).
+# Where the helmet starts to cost points. Not the highest pro: fifty-nine of
+# the seventy-five readings sat at +23 % or lower, and the sixteen above it (up to
+# +35 %) should not widen the free band for everyone. Kept at 23 when the field grew
+# to 80 riders (2026-12-30), where it covers 79 % rather than the first field's 90 %.
 KONA_PRO_FREE_UP_TO = 23.0
 # Where the report's table turns the row red: the free band plus the table's
 # own 3-point margin (review_pdf._status). Above it the coach's text must treat
 # the head as a fix, not "on the edge" (Gona before-fit clip, 35 %, 2026-11-28).
 HELMET_RED_ABOVE = KONA_PRO_FREE_UP_TO + 3.0
-KONA_PRO_UNDER_FREE = "28 of the 31"
-# The highest pro (+33 %): above it no one in the field sat.
+KONA_PRO_UNDER_FREE = "59 of the 75"
+# The highest pro (+35 %): above it no one in the field sat.
 KONA_PRO_HIGHEST = KONA_PRO_RANGE[1]
 # What a high head costs. Until 2026-11-09 it was 2 points a percent, floored
 # at 70, at 6 % of the score: a rider at +29.6 %, head visibly up on aero bars,

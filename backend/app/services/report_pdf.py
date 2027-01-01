@@ -228,7 +228,15 @@ def golden_note(result: dict[str, Any], score: Any, near: bool = False) -> str |
     where = f" {'; '.join(bits)}." if bits else ""
     clean = "" if near else "every row is in range, and "
     return (f"The score stops at {score}: {clean}a 100 asks for the golden position, "
-            f"the aero end of each range where the Kona pros sit.{where}")
+            f"{golden_source(result)}.{where}")
+
+
+def golden_source(result: dict[str, Any]) -> str:
+    """Where the corridor comes from: the pro field on aero bikes, the racing
+    end of the rider's own ranges on road, which has no pro field."""
+    if result.get("cycling_position") in AERO_POSITIONS:
+        return "set from the Kona pros"
+    return "the racing end of your ranges"
 
 
 def ceiling_note(ceiling: dict[str, Any]) -> str:
@@ -410,8 +418,9 @@ def aero_html(result: dict[str, Any], steps: list[dict[str, Any]] | None = None)
                  + (f"<span class='fstep-w'>{_e(note)}</span>" if note else "")
                  + "</div></div>")
     if steps:
-        body += ("<p class='cap'>The aero end of the ranges you are already inside, where the Kona "
-                 "pros sit: nothing here is a fault, and none of it is worth a position you cannot "
+        source = golden_source(result)
+        body += (f"<p class='cap'>The golden position, {source}, inside ranges you already "
+                 "meet: nothing here is a fault, and none of it is worth a position you cannot "
                  "hold for the whole race. One change at a time, then film it again.</p>")
     if cards:
         body += ("<p class='cap'>An estimate from your position for constant power on a flat course, "

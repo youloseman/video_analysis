@@ -207,10 +207,10 @@ CYCLING_POSITIONS: dict[str, dict[str, Any]] = {
         "category": "tt",
         # Upper end 30 -> 25 (Artur, 2026-10-13): a rider sitting up at 29 deg
         # on a TT bike read "in range" and scored 98. See META for why 25.
-        "trunk_angle": (15, 25),        # Kona 2026 pros median 20; see META
+        "trunk_angle": (15, 25),        # Kona 2026 pros median 22; see META
         # 75-110 -> 70-95 (Artur, 2026-12-11): the old band called 7 of the
         # 32 Kona pros too closed and let an open 105 through; see META.
-        "elbow_angle": (70, 95),        # Kona 2026 pros median 84, middle half 76-88
+        "elbow_angle": (70, 95),        # Kona 2026 pros median 83, middle half 78-88
         "knee_at_bdc": (138, 145),      # Retul TT/Tri: 37-42 deg extension
         "knee_at_tdc": (60, 72),        # more closed hip angle in aero
         "hip_angle_max": (35, 55),      # TT avg hip angle; above 55 = comfort/OK
@@ -218,8 +218,9 @@ CYCLING_POSITIONS: dict[str, dict[str, Any]] = {
         "hip_at_bdc": (85, 110),        # open hip at BDC
         "shoulder_angle": (80, 100),    # fitters ~90 (Empfield); no study sets it
         # Floor 5 -> 15 (Artur, 2026-12-11): a flat forearm read as good as the
-        # pros' 25. 15 sits under the flattest Kona pro (19) and the Kona age
-        # groupers (~21) by more than the reading's own spread.
+        # pros' 24. 15 sits under the Kona age groupers (~21) by more than the
+        # reading's own spread. Two of the 79 pros ride under it (9 and 13
+        # deg, the 80-rider field, 2026-12-30); the floor was not moved.
         "forearm_tilt": (15, 30),       # UCI pad cap 30 deg (2023); see META
         "head_alignment": (75, 100),    # head tuck saves ~4.6% drag
         "pelvic_ratio": (2.0, 4.0),    # forward rotation enables aero
@@ -227,7 +228,7 @@ CYCLING_POSITIONS: dict[str, dict[str, Any]] = {
     "triathlon": {
         "label": "Triathlon - Aero",
         "category": "tt",
-        "trunk_angle": (20, 25),        # ~25 recommended as the upper end; Kona pros 17-23
+        "trunk_angle": (20, 25),        # ~25 recommended as the upper end; Kona pros 19-24
         "elbow_angle": (70, 95),        # same pad setup as TT; see META
         "knee_at_bdc": (138, 145),      # Retul TT/Tri fit window
         "knee_at_tdc": (60, 72),
@@ -372,15 +373,15 @@ CYCLING_POSITIONS_META: dict[str, dict[str, dict[str, Any]]] = {
             "source": (
                 "Fintelman 2014 J Biomech (19 riders): a fully flat torso is not "
                 "optimal, power falls faster than drag; upper end 25: "
-                "Kona 2026 pro field (n=32) median 20, middle half 17-23, max 29"
+                "Kona 2026 pro field (80 riders) median 22, middle half 19-24, max 29"
             ),
             "warning_low": 10,
             "warning_high": 35,
         },
         "elbow_angle": {
             "source": (
-                "Kona 2026 pro field (n=32): median 84, middle half 76-88, "
-                "range 66-102; fitters set the elbow near 90 on the pads"
+                "Kona 2026 pro field (80 riders): median 83, middle half 78-88, "
+                "range 66-108; fitters set the elbow near 90 on the pads"
             ),
             "note": (
                 "70-95: the pros' range less its two most open readings. A more "
@@ -428,9 +429,9 @@ CYCLING_POSITIONS_META: dict[str, dict[str, dict[str, Any]]] = {
             "note": (
                 "Ceiling 30 = the UCI pad cap. No source we checked shows tilt "
                 "hurting inside the cap; the gain is rider-specific and tied to "
-                "elbow width. Kona 2026 pros: median 25, half above 25, none "
-                "under 19 -- the floor 15 leaves the flat forearm of a few "
-                "years ago just outside."
+                "elbow width. Kona 2026 pros: median 24, half above 24, only "
+                "two of 79 under 15 -- the floor 15 leaves the flat forearm of "
+                "a few years ago just outside."
             ),
         },
         "pelvic_ratio": {
@@ -448,7 +449,7 @@ CYCLING_POSITIONS_META: dict[str, dict[str, dict[str, Any]]] = {
                 "(only: extensions not past the front wheel). UCI's 30 deg cap is a "
                 "time-trial rule. Maddocks & Walker 2025 (Sports Eng 28:11, CFD, "
                 "one rider, bike left out): high hands with narrow elbows cut drag "
-                "area 7.7%, at ~35 deg 11.2%; Kona 2026 pros rode up to 32"
+                "area 7.7%, at ~35 deg 11.2%; Kona 2026 pros rode up to 42"
             ),
             "note": (
                 "Ceiling 35 (Artur, 2026-12-12): 30 was the UCI cap and graded a "
@@ -467,7 +468,7 @@ CYCLING_POSITIONS_META: dict[str, dict[str, dict[str, Any]]] = {
         "trunk_angle": {
             "source": (
                 "Triathlon position norms: ~25 deg recommended as the upper end; "
-                "Kona 2026 pro field (n=32): median 20, middle half 17-23, max 29"
+                "Kona 2026 pro field (80 riders): median 22, middle half 19-24, max 29"
             ),
             "note": (
                 "Upper end 30 -> 25 (Artur, 2026-10-13). At 30 a rider sitting up on "

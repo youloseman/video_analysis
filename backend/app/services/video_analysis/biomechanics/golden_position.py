@@ -7,18 +7,18 @@ moving: a third of first clips read 100 (scripts/hip_tdc_stats.py on
 production, 2026-12-01), so the number told a good rider nothing and "vs your
 last ride" said nothing either.
 
-The golden corridor is the aero end of each band, set from the Kona 2026 pro
-field (kona_field.py, 32 positions checked by hand):
+The golden corridor is the middle half (Q1-Q3) of the Kona 2026 pro field
+(Artur, 2026-12-30), re-measured on 80 riders, every point checked by hand:
 
-- trunk 15-20 deg: down to the pros' median, the largest aero lever, but not
-  flatter than 15 (Artur: too flat costs power and breathing; the pros'
-  lower quarter starts at 17);
-- helmet no higher above the back than the pros' median (18 % of the torso);
-- shoulder, elbow (75-85, Artur) and forearm tilt inside roughly the pros'
-  middle half.
+- trunk 15-24 deg. The pros' middle half starts at 19; the floor stays at 15
+  (Artur, 2026-12-30), so a rider flatter than most pros loses nothing;
+- shoulder 81-91, elbow 78-88, forearm tilt 21-27 deg;
+- helmet no higher above the back than the pros' upper quarter starts
+  (23 % of the torso): lower is better, so it has no floor.
 
-Few of the 32 pros sit inside all five at once: an age-grouper there is
-riding a pro's position.
+Few of the pros sit inside all five at once (11 of 79 riders with every
+angle read): an age-grouper there is riding a pro's position. Until this date
+the corridor was set from the first 32 positions (trunk 15-20, helmet 18).
 
 The knee and the hip are not in it: they are power and health, and the bands
 already ask for them (a Borderline or red row stops the score at 95 or 89).
@@ -58,18 +58,18 @@ OPTIONAL = frozenset({"helmet_above_back"})
 # field -> (low, high); None = open on that side. Units as the summary keeps them.
 GOLDEN: dict[str, dict[str, tuple[float | None, float | None]]] = {
     "triathlon": {
-        "trunk_angle_avg": (15.0, 20.0),
-        "helmet_above_back": (None, 18.0),
-        "shoulder_angle_avg": (83.0, 95.0),
-        "elbow_angle_avg": (75.0, 85.0),
-        "forearm_tilt_avg": (20.0, 30.0),
+        "trunk_angle_avg": (15.0, 24.0),
+        "helmet_above_back": (None, 23.0),
+        "shoulder_angle_avg": (81.0, 91.0),
+        "elbow_angle_avg": (78.0, 88.0),
+        "forearm_tilt_avg": (21.0, 27.0),
     },
     "tt_aero": {
-        "trunk_angle_avg": (15.0, 20.0),
-        "helmet_above_back": (None, 18.0),
-        "shoulder_angle_avg": (83.0, 95.0),
-        "elbow_angle_avg": (75.0, 85.0),
-        "forearm_tilt_avg": (20.0, 30.0),   # 30 = the UCI cap
+        "trunk_angle_avg": (15.0, 24.0),
+        "helmet_above_back": (None, 23.0),
+        "shoulder_angle_avg": (81.0, 91.0),
+        "elbow_angle_avg": (78.0, 88.0),
+        "forearm_tilt_avg": (21.0, 27.0),
     },
     "road_hoods": {
         "trunk_angle_avg": (None, 38.0),

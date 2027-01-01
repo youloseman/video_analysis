@@ -1625,7 +1625,7 @@ def _build_photo_prompt(sport: str, res: dict[str, Any]) -> str:
             )
             status = v.get("status")
             verdict = (
-                "above 28 of the 31 Kona pros -- amber, a small penalty; you may suggest "
+                "above 59 of the 75 Kona pros -- amber, a small penalty; you may suggest "
                 "dropping the head a little if the rider can still see the road -- the head, "
                 "not the eyes: looking down at the ground adds drag"
                 if status == "acceptable" else

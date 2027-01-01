@@ -50,14 +50,14 @@ def test_a_high_helmet_on_aero_bars_costs_points():
     """2026-11-09: +29.6 %, head visibly up on aero bars, lost under a point and
     kept 90/A (IMG_5572). Four points a percent above the free band, five above
     the highest Kona pro, floor 20."""
-    assert [helmet_component_score(v) for v in (23.0, 26.0, 29.6, 33.0, 38.0, 60.0)] ==         [100.0, 88.0, 73.6, 60.0, 35.0, 20.0]
+    assert [helmet_component_score(v) for v in (23.0, 26.0, 29.6, 33.0, 38.0, 60.0)] ==         [100.0, 88.0, 73.6, 60.0, 37.0, 20.0]
     ok = score_cycling({**SUMMARY, "helmet_above_back": 18.0}, {}, cycling_position="triathlon")
     high = score_cycling({**SUMMARY, "helmet_above_back": 33.0}, {}, cycling_position="triathlon")
     assert ok["component_scores"]["helmet_above_back"] == 100.0
     assert high["component_scores"]["helmet_above_back"] == 60.0
     assert ok["overall_score"] - high["overall_score"] >= 10
     sev = lambda v: build_severity_map("triathlon", {**SUMMARY, "helmet_above_back": v})["helmet_above_back"]  # noqa: E731
-    assert (sev(20.0), sev(33.0), sev(34.0)) == ("OPTIMAL", "ACCEPTABLE", "WARNING")
+    assert (sev(20.0), sev(35.0), sev(36.0)) == ("OPTIMAL", "ACCEPTABLE", "WARNING")
 
 
 def test_off_the_bars_it_is_shown_and_not_graded():

@@ -669,7 +669,7 @@ def score_cycling(
         weights.pop("forearm_tilt", None)
 
     # Helmet above the top of the back (video_helmet.py): free up to where
-    # twenty-eight of the thirty-one Kona pros sat, amber with a small penalty
+    # fifty-nine of the seventy-five Kona pros sat, amber with a small penalty
     # above, never red -- the photo rule, from the same constants. Off aero
     # bars, or when the reading flagged itself (a helmet tail lying flush on
     # the back can put the top-of-back point on the helmet), it is shown and
@@ -1156,7 +1156,7 @@ def build_severity_map(
             severity_map[ref_key] = classify_metric_severity(position, ref_key, float(val))
 
     # Helmet above the back: graded where score_cycling grades it -- amber
-    # above where twenty-eight of the thirty-one Kona pros sat, a warning above
+    # above where fifty-nine of the seventy-five Kona pros sat, a warning above
     # the highest of them.
     from app.services.video_analysis.biomechanics.head_silhouette import graded_helmet
 

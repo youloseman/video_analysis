@@ -48,7 +48,7 @@ def test_out_of_band_reading_is_not_called_inside_the_bands():
     assert not any(x["key"] == "pros" for x in steps)
 
 
-def test_in_band_gap_keeps_its_line():
+def test_in_band_gap_keeps_its_line(first_field_forearm):
     # Artur's own 100/A: forearm 16.4 inside 5-30, below every pro (18.8).
     steps = _steps(_summary(forearm_tilt_avg=16.4))
     pros = [x for x in steps if x["key"] == "pros"]

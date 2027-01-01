@@ -263,8 +263,8 @@ def time_saved(drag_reduction: float, speed_kmh: float, distance_km: float) -> d
 # --- The head lever ---------------------------------------------------------
 # Two published end points and no curve between them: head up against head
 # tucked cost 4.6 % in track testing (cycling_positions.py) and up to 6.4 % in
-# a CFD study of TT helmets (Beaumont 2018). Spread over the range the Kona
-# 2026 pros actually rode (helmet +6.7 % .. +33 % of torso above the back), that
+# a CFD study of TT helmets (Beaumont 2018). Spread over the range the first
+# Kona 2026 field rode (helmet +6.7 % .. +33 % of torso above the back), that
 # is 0.17-0.24 % drag per point. An interpolation, labelled as one: a CFD sweep
 # of head heights is what would replace it with a curve. Artur, 2026-10-16:
 # "head +30 %, drop it to +10 % -- how much is that over 90 km?"
@@ -272,9 +272,10 @@ HEAD_PCT_UP_VS_DOWN = (4.6, 6.4)
 # The interpolation's span stays the frame-levelled pro range (2026-10): the
 # axle-levelled one (7.2-32.5, 2026-12-08) is a point narrower, inside what
 # two end points can say, and re-basing it would move the minutes already
-# published (the helmet article) for no gain in what we know.
+# published (the helmet article) for no gain in what we know. The same holds
+# for the 80-rider field (3.6-35.1, 2026-12-30).
 HEAD_FIELD = (6.7, 33.0)
-HEAD_TARGET = 18.0  # the Kona pros' median (17.8), in the slider's whole points
+HEAD_TARGET = 18.0  # about the Kona pros' median (18.7); the helmet article is priced on 18
 HEAD_PER_POINT = tuple(p / (HEAD_FIELD[1] - HEAD_FIELD[0]) for p in HEAD_PCT_UP_VS_DOWN)
 HEAD_SOURCE = ("Interpolated between two end points -- head up vs tucked: 4.6 % (track test) "
                "and up to 6.4 % (Beaumont 2018, CFD) -- across the Kona 2026 pro range")
@@ -308,6 +309,7 @@ def helmet_lever(
         return None
     from app.services.video_analysis.biomechanics.head_silhouette import (
         KONA_PRO_FREE_UP_TO,
+        KONA_PRO_RANGE,
         KONA_PRO_UNDER_FREE,
         graded_helmet,
     )
@@ -319,8 +321,8 @@ def helmet_lever(
                        "this clip, so the head is not graded on it."}
     now = float(helmet_above_back)
     lower_bound = bool(helmet_check)
-    if now < HEAD_FIELD[0]:
-        # Below the lowest pro: "where 28 of the 31 pros rode" was said to a
+    if now < KONA_PRO_RANGE[0]:
+        # Below the lowest pro: "where 59 of the 75 pros rode" was said to a
         # helmet at -3 %, under every one of them (2026-11-17).
         where = (f"{abs(now):.0f}% of a torso below the line of your back"
                  if round(now) < 0 else
@@ -328,7 +330,7 @@ def helmet_lever(
                  f"{now:+.0f}% of a torso above your back")
         return {"key": "head", "label": "Head", "status": "ok", "now": round(now, 1),
                 "cue": f"Head {where}: lower than every Kona pro we measured "
-                       f"(+{HEAD_FIELD[0]:.0f}% to +{HEAD_FIELD[1]:.0f}%). Nothing more to "
+                       f"(+{KONA_PRO_RANGE[0]:.0f}% to +{KONA_PRO_RANGE[1]:.0f}%). Nothing more to "
                        "gain here, as long as you can still see the road."}
     if now <= KONA_PRO_FREE_UP_TO:
         return {"key": "head", "label": "Head", "status": "ok", "now": round(now, 1),
@@ -343,8 +345,8 @@ def helmet_lever(
         "source": HEAD_SOURCE,
         "cue": f"Your head sits {'at least ' if lower_bound else ''}{now:+.0f}% of a torso "
                f"above your back, higher than {KONA_PRO_UNDER_FREE} Kona pros (up to "
-               f"+{KONA_PRO_FREE_UP_TO:.0f}%). Dropping it toward the pros' median "
-               f"(+{HEAD_TARGET:.0f}%) is worth about {lo:.1f}-{hi:.1f}% of drag"
+               f"+{KONA_PRO_FREE_UP_TO:.0f}%). Dropping it to +{HEAD_TARGET:.0f}%, about where "
+               f"the pros' median sits, is worth about {lo:.1f}-{hi:.1f}% of drag"
                f"{' or more' if lower_bound else ''}. Lower the head, not the eyes: keep "
                "looking up the road.",
     }

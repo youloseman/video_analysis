@@ -5467,7 +5467,7 @@ function measBar(m,st,capExtra){
    block on it, the borderline shoulders either side are the tolerance the
    status word already uses (grMargin), and the reading is a tick in its own
    status colour. The Kona field, where there is one, is a second strip under
-   it on the same axis -- light for all 32, darker for the middle half, a
+   it on the same axis -- light for the whole field, darker for the middle half, a
    stroke at the median -- shown beside the range, never graded (kona_field.py
    says why). Each colour is named under its own bar by fdKeys, so the legend
    is gone: a key 300 px above the row it explains is a key nobody reads. */
@@ -5750,7 +5750,7 @@ function bikeTiles(s, position, plan){
       (s.helmet_check&&hv<=23)?'no clear edge between back and head (usual for an aero tail or no helmet): drag the point if it sits on the helmet or neck':
         (state.pro&&state.pro.metrics&&state.pro.metrics.helmet_above_back
           ? `of torso · Kona pros +${num(state.pro.metrics.helmet_above_back.median,0)}%, middle half +${num(state.pro.metrics.helmet_above_back.q1,0)} to +${num(state.pro.metrics.helmet_above_back.q3,0)}%`
-          : 'of torso · Kona pros +7 to +33%'),
+          : 'of torso · Kona pros +4 to +35%'),
       // Graded on aero bars (graded_helmet): green inside the free band, amber above.
       hv>23?'warn':((position==='tt_aero'||position==='triathlon')?'good':null))); }
   if(s.saddle_height_assessment){
@@ -12505,7 +12505,7 @@ const COVERAGE_NAMES={
 };
 const covName=k=>COVERAGE_NAMES[k]||String(k).replace(/_/g,' ');
 /* Why a clip with 100 on every row reads 90 (golden_position.py): a row's 100
-   is "in range", the overall 100 is the aero end of every range. It was said
+   is "in range", the overall 100 is the golden position. It was said
    only in "Near the limits", far below the number (Artur, 2026-12-26). The
    grade line says what a 100 is, this one what is missing. Names, no values:
    the free card carries the same line. */
@@ -13131,6 +13131,9 @@ function renderVerdict(v){
    result carries the same lines without the numbers. */
 function renderWhatsLeft(r){
   const host=$('#whatsLeft'); if(!host) return;
+  // The aero corridor comes from the pro field; a road one is the racing end
+  // of the rider's own ranges (there is no pro field for road).
+  const goldFrom=/^road/.test((r&&r.cycling_position)||'')?'the racing end of your ranges':'set from the Kona pros';
   const wl=r&&!r.score_withheld?r.whats_left:null, items=(wl&&wl.items)||[];
   host.classList.toggle('hidden', !items.length);
   if(!items.length){ host.innerHTML=''; return; }
@@ -13146,10 +13149,10 @@ function renderWhatsLeft(r){
       const why=miss.length?`${esc(miss.join(', '))} not read on this clip, and a 100 needs ${miss.length>1?'them':'it'} seen`:'';
       if(!gaps.length) return ['golden',`<b>Golden position</b>: ${why}`,`That held the score at ${esc(String(it.max))}`];
       if(wl.locked) return ['golden',`<b>${esc(gaps.map(g=>g.label).join(' and '))}</b> ${gaps.length>1?'sit':'sits'} outside the golden position`,
-        'A 100 asks for the aero end of every range, where the Kona pros sit. Your plan shows how far'];
+        `A 100 asks for the golden position, ${goldFrom}. Your plan shows how far`];
       const g1=g=>{const u=g.unit==null?'°':g.unit; return `${esc(g.label)} ${n1(g.value)}${esc(u)}, golden ${g.side==='high'?'up to':'from'} ${n1(g.target)}${esc(u)}`;};
       return ['golden',`<b>Golden position</b>: ${gaps.map(g1).join('; ')}`,
-        `That held the score at ${esc(String(it.max))}. A 100 asks for the aero end of every range, where the Kona pros sit${why?'. '+why:''}`];
+        `That held the score at ${esc(String(it.max))}. A 100 asks for the golden position, ${goldFrom}${why?'. '+why:''}`];
     }
     if(it.kind==='near_limit'){
       const edge=it.side==='high'?'top':'bottom';
@@ -18507,7 +18510,7 @@ function renderThenNow(all, hostId, sport, who){
   });
 }
 /* ---------- You vs the Kona field (aero positions only) ----------
-   Where the athlete's latest aero position sits among the 32 professional
+   Where the athlete's latest aero position sits among the professional
    positions measured at Kona 2026: the whole field as a light strip, the
    middle half darker, the median as a tick, the athlete as a dot. Neutral
    colours on purpose -- it is a field to place yourself in, never a band to
@@ -18564,7 +18567,7 @@ function renderKona(all, hostId){
     if(!rows) return;
     host.innerHTML=`<div class="dcard dkona">
       <div class="dcard-head"><h2>You vs the Kona field</h2><span class="dcard-note">${esc(POSITION_NAMES[e.position]||'Aero')} · ${esc(shortDate(e.at))}</span></div>
-      <ul class="ks-legend" aria-hidden="true"><li><i class="ks-l-range"></i>All ${field.n} pros</li><li><i class="ks-l-mid"></i>Middle half</li><li><i class="ks-l-med"></i>Median</li><li><i class="ks-l-you"></i>You</li><li><i class="ks-l-opt"></i>Our range</li></ul>
+      <ul class="ks-legend" aria-hidden="true"><li><i class="ks-l-range"></i>Lowest to highest of ${field.n} pros</li><li><i class="ks-l-mid"></i>Middle half</li><li><i class="ks-l-med"></i>Median</li><li><i class="ks-l-you"></i>You</li><li><i class="ks-l-opt"></i>Our range</li></ul>
       <ul class="ks-rows">${rows}</ul>
       <p class="dkpi-note">${field.n} professional positions measured at the 2026 Ironman World Championship. <a href="${esc(field.article||'/academy/kona-2026-pro-bike-positions')}">Read the study</a></p>
     </div>`;
@@ -18824,7 +18827,7 @@ function renderSquadKona(rows){
     }).join('');
     host.innerHTML=`<div class="dcard dkona sq-konacard">
       <div class="dcard-head"><h2>Against the Kona pros</h2><div class="seg seg-sm" role="group" aria-label="Which reading" id="sqKonaSeg">${KONA_ROWS.map(x=>`<button type="button" data-k="${x[0]}" aria-pressed="${x[0]===k}">${esc(x[2].replace(' angle',''))}</button>`).join('')}</div></div>
-      <ul class="ks-legend" aria-hidden="true"><li><i class="ks-l-range"></i>All ${field.n} pros</li><li><i class="ks-l-mid"></i>Middle half</li><li><i class="ks-l-med"></i>Median ${num(f.median,0)}°</li><li><i class="ks-l-you"></i>Your athlete</li></ul>
+      <ul class="ks-legend" aria-hidden="true"><li><i class="ks-l-range"></i>Lowest to highest of ${field.n} pros</li><li><i class="ks-l-mid"></i>Middle half</li><li><i class="ks-l-med"></i>Median ${num(f.median,0)}°</li><li><i class="ks-l-you"></i>Your athlete</li></ul>
       <ul class="ks-rows">${lines||'<li class="sq-na">No aero clip with this reading yet</li>'}</ul>
       <p class="dkpi-note">Each athlete's latest aero clip. ${field.n} professional positions at the 2026 Ironman World Championship</p></div>`;
     host.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{ state.squadKona=b.dataset.k; draw(field); }));

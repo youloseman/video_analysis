@@ -125,4 +125,4 @@ Every frame went through Flapp's pose model. It finds eight points on the side o
 
 Knee and hip angles depend on where the crank is, so we took them only from frames within 25° of the top or bottom of the stroke. Hip over crank barely depends on the crank position, so every frame counts for it.
 
-Also on Kona 2026: [what 32 pro bike positions actually measure](/academy/kona-2026-pro-bike-positions).
+Also on Kona 2026: [triathlon bike position angles of 80 pros](/academy/kona-2026-pro-bike-positions).

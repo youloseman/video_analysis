@@ -83,8 +83,13 @@ def test_each_kind_of_thing_wears_its_role():
     for sel in (".videoframe", ".hthumb", ".banner", ".issue"):
         assert _radius_of(sel) == "--radius-panel", sel
     # The range bar and the Kona strip keep their hairline corners (Artur, 2026-11-11).
-    for sel in (".mbar-mark", ".ks-range", ".ks-mid"):
+    for sel in (".mbar-mark", ".ks-mid"):
         assert _radius_of(sel) == "--radius-bar", sel
+    # The field from lowest to highest is a dashed line since 2026-12-31: with a
+    # radius on it Chrome paints the dashes as one solid stroke.
+    for sel in (".ks-range", ".fdb-all"):
+        rule = re.search(r"(?:^|\})" + re.escape(sel) + r"\{([^}]*)\}", APP, re.M).group(1)
+        assert "2px dashed" in rule and "border-radius" not in rule, sel
 
 
 def test_headings_and_controls_follow_the_scale():

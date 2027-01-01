@@ -42,11 +42,12 @@ def _article_row(label: str) -> tuple[int, int, int]:
 ])
 def test_the_app_quotes_the_same_kona_as_the_article(field, label):
     v = KF.KONA_PRO_FIELD[field]
-    assert (round(v["median"]), round(v["q1"]), round(v["q3"])) == _article_row(label)
+    # Half up, as the article prints it: the shoulder's upper quartile is 90.5.
+    assert tuple(int(v[k] + 0.5) for k in ("median", "q1", "q3")) == _article_row(label)
 
 
 def test_the_count_is_the_article_s():
-    assert f"What {KF.KONA_PRO_N} Pro Bike Positions" in ARTICLE
+    assert f"What {KF.KONA_PRO_N} Kona Pros Measure" in ARTICLE
     assert KF.KONA_PRO_MEN + KF.KONA_PRO_WOMEN == KF.KONA_PRO_N
 
 
@@ -84,8 +85,8 @@ def test_the_coach_is_told_the_field_and_that_it_is_not_a_band():
     from app.services.video_analysis.llm_recommendations import _build_photo_prompt, _build_prompt
     summary = {"trunk_angle_avg": 24.0, "elbow_angle_avg": 90.0, "shoulder_angle_avg": 88.0}
     tri = _build_prompt("bike", 80, "B", "triathlon", [], {}, summary)
-    assert "Kona 2026 pro field (n=32" in tri and "not a band" in tri
-    assert "trunk angle 20°" in tri and "forearm tilt 25°" in tri
+    assert "Kona 2026 pro field (n=80" in tri and "not a band" in tri
+    assert "trunk angle 22°" in tri and "forearm tilt 24°" in tri
     road = _build_prompt("bike", 80, "B", "road_hoods", [], {}, summary)
     assert "Kona 2026 pro field" not in road
     res = {"score": {"overall_score": 80, "grade": "B"}, "cycling_position": "tt_aero",

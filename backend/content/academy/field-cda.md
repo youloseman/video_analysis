@@ -87,7 +87,7 @@ The bottom two rows are the real limit. Everything above them is a constant, and
 
 ## What a photo sees that a ride can't
 
-The gaps between a Kona age-grouper's position and a pro's are small for a power meter and plain in a photo. In Flapp's readings of Kona 2026, the age-groupers' median torso sat at 24° and the pros' at 21°: about 0.005 m², 3 W at 35 km/h. A helmet sitting +30% above the line of the back instead of the pros' +18% is another 3-4 W. One ride can't see either. A careful loop session might see both together. One side-on photo shows each of them, and which one moved.
+The gaps between a Kona age-grouper's position and a pro's are small for a power meter and plain in a photo. In Flapp's first readings of Kona 2026, the age-groupers' median torso sat at 24° and the pros' at 21°: about 0.005 m², 3 W at 35 km/h. The larger field of [80 pros](/academy/kona-2026-pro-bike-positions) reads 22°. A helmet sitting +30% above the line of the back instead of the pros' +18% is another 3-4 W. One ride can't see either. A careful loop session might see both together. One side-on photo shows each of them, and which one moved.
 
 ![Position gaps Flapp reads from one photo, against a helmet swap and an unfelt headwind. Flapp's relative estimate, not a CdA measurement](/media/academy/field-cda/position.webp)
 

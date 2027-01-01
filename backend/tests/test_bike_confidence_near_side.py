@@ -119,5 +119,7 @@ def test_the_export_says_what_the_trunk_is_read_against():
 
 
 def test_the_helmet_field_says_it_is_one_rider_short():
-    assert "helmet above back 18% (middle half 14-21%, n=31)" in kona_field.pro_field_prompt_block("triathlon")
-    assert ai_export.build_json(_bike())["kona_pro_field"]["n_by_metric"] == {"helmet_above_back": 31}
+    assert "helmet above back 19% (middle half 14-22%, n=75)" in kona_field.pro_field_prompt_block("triathlon")
+    assert ai_export.build_json(_bike())["kona_pro_field"]["n_by_metric"] == {
+        "trunk_angle_avg": 79, "shoulder_angle_avg": 79, "elbow_angle_avg": 79,
+        "forearm_tilt_avg": 79, "helmet_above_back": 75}

@@ -255,10 +255,10 @@ _HUB_CSS = _CARD_CSS + """
 .kf-v{font-family:var(--f-brand);font-style:italic;font-weight:900;font-size:24px;line-height:1;color:var(--p-ink);text-align:right}
 .kf-lo,.kf-hi{font-family:var(--f-mono);font-weight:500;font-size:10.5px;color:var(--p-soft)}
 .kf-lo{text-align:right}
-.kf-bar{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.1)}
-.kf-bar i{position:absolute;top:0;bottom:0;left:var(--a);right:calc(100% - var(--b));border-radius:4px;background:linear-gradient(90deg,var(--p-blue),var(--p-sky))}
-.kf-bar::after{content:"";position:absolute;top:50%;left:var(--m);width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;
-  background:#fff;box-shadow:0 0 0 3px #0C1729}
+/* lowest to highest dashed with a stop at each end, the middle half solid, the median upright */
+.kf-bar{position:relative;height:14px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.42) 0 4px,transparent 4px 7px) center/100% 2px no-repeat;border:solid rgba(255,255,255,.42);border-width:0 2px}
+.kf-bar i{position:absolute;top:2px;bottom:2px;left:var(--a);right:calc(100% - var(--b));border-radius:2px;background:linear-gradient(90deg,var(--p-blue),var(--p-sky))}
+.kf-bar::after{content:"";position:absolute;top:-2px;bottom:-2px;left:var(--m);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 0 2px #0C1729}
 .kf-note{margin-top:6px;padding:10px 12px;border-radius:10px;background:rgba(107,240,138,.08);border:1px solid rgba(107,240,138,.22);
   font-size:13.5px;line-height:1.4;color:var(--p-soft)}
 .kf-note b{display:block;font-weight:600;color:var(--p-good)}
@@ -587,6 +587,12 @@ _ARTICLE_CSS = """
   text-transform:uppercase;letter-spacing:.06em}
 .prose tbody tr:nth-child(even){background:var(--c-panel)}
 .prose tbody tr.hl{background:var(--c-panel-blue)}
+.prose table.wide{font-size:14px}.prose table.wide th,.prose table.wide td{padding:8px}
+/* a shaded cell, fastest fifth to slowest; the middle fifth stays plain */
+.prose td.t1{background:color-mix(in srgb,var(--st-good-fill) 45%,var(--c-bg))}
+.prose td.t2{background:var(--st-good-bg)}
+.prose td.t4{background:var(--st-bad-bg)}
+.prose td.t5{background:color-mix(in srgb,var(--st-bad-fill) 45%,var(--c-bg))}
 .prose tbody tr.ref td{border-top:1px dashed var(--c-line-strong);color:var(--c-ink-faint)}
 /* sources */
 .sources{margin-top:44px;padding-top:28px;border-top:1px solid var(--c-line)}
@@ -1130,8 +1136,8 @@ def _fmt(v: float) -> str:
 
 def _pin_card(m: ArticleMeta) -> str:
     """The pinned study, as the landing page presents it: the whole cover
-    beside the field's medians, each drawn on its range (the bar is everyone,
-    the band the middle half, the dot the median), one finding, one way in.
+    beside the field's medians, each drawn on its range (dashed is everyone,
+    the band the middle half, the upright line the median), one finding, one way in.
     A pinned study without rows shows its one line instead."""
     rows = ""
     for label, sub, med, q1, q3, lo, hi, unit in m.ranges:

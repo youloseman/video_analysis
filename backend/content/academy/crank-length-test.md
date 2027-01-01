@@ -95,7 +95,7 @@ The most common swap, 172.5 to 165 mm, gives 1–1.5°. Claims of 4° for it are
 
 ## What 2° is worth
 
-2° more hip lets the trunk come down about 2° with the hip as open as before. Flapp's aero model puts that at about 1.3% less drag, around 2 W, or half a minute over 90 km at 35 km/h. Only if you actually lower the front: this rider didn't.
+2° more hip lets the trunk come down about 2° with the hip as open as before. Flapp's aero model puts that at about 1.3% less drag, around 2 W, or half a minute over 90 km at 35 km/h. Only if you actually lower the front: this rider didn't. For scale, [half of the 80 Kona pros we measured](/academy/kona-2026-pro-bike-positions) ride with the torso between 19° and 24°.
 
 Shorter cranks are worth a try if your hip at its most closed sits near the bottom of Flapp's triathlon range of 45–62° (this rider: 47.5°), or if you can't lower the front without the hip pinching. At 55° or more there's probably little for them to fix. And if your neck, shoulders or back give out first, shorter cranks won't help with that.
 

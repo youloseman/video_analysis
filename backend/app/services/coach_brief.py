@@ -342,7 +342,7 @@ def render_brief_html(*, order_id: int, paid_ms: int, result: dict[str, Any] | N
     if score is not None:
         cap += f" Общая оценка приложения {score}/100" + (f" ({escape(str(grade))})" if grade else "") + "."
     if pro_line:
-        cap += f" Для сравнения, медиана 32 профи на Коне: {pro_line}."
+        cap += f" Для сравнения, медиана 80 профи на Коне: {pro_line}."
     numbers = (f'<h2>Цифры</h2><div class="card"><table><tr><th>Что</th><th>Значение</th><th>Норма</th><th></th></tr>'
                f'{table}</table><p class="cap">{cap}</p></div>') if rows else ""
 

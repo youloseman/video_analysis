@@ -397,7 +397,7 @@ def test_every_ceiling_the_score_ran_into_is_named_on_the_cover():
     page calls Borderline. Both ceilings are named now, with how far out each
     row is and why a row 0.1 deg out still scores 100 in the column.
     """
-    r = aero_clip()
+    r = aero_clip(shoulder_angle_avg=101.0)  # past the pros' middle half
     assert r["technique_score"] == 90
     assert r["score_coverage"]["borderline"]["max"] == 92
     html = render_report_html(r, {})
@@ -535,13 +535,13 @@ def test_the_faster_plan_is_one_numbered_change_per_group():
     """Artur, 2026-12-24: five loose "worth a look" lines, two of them the
     same adjustment said twice. The gaps to the golden position are grouped
     by the change that closes them, numbered, with what each one moves."""
-    r = aero_clip()
+    r = aero_clip(trunk_angle_avg=26.5, forearm_tilt_avg=20.2)
     html = render_report_html(r, {})
     # the heading carries no standard amount to contradict the rider's own
-    # numbers, and the forearm's 0.9° gap is inside the instrument's spread
+    # numbers, and the forearm's 0.8° gap is inside the instrument's spread
     assert "<b>Tilt the extensions up</b>" in html and "10-20 deg</b>" not in html
-    assert "Elbow angle 92.1° → 85°" in html and "Forearm tilt" not in html.split("fstep")[1]
-    assert "Trunk angle 25.1° → 20°" in html
+    assert "Elbow angle 92.1° → 88°" in html and "Forearm tilt" not in html.split("fstep")[1]
+    assert "Trunk angle 26.5° → 24°" in html
     assert "One change at a time, then film it again" in html
     # ...and a rider with something to fix is not handed a second list to
     # weigh against the plan

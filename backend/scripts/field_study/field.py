@@ -466,21 +466,6 @@ def _measure(entry: dict, moved: dict, render: bool, blur_face: bool = False):
     return out
 
 
-_NUMBER_WORDS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen "
-                 "fourteen fifteen sixteen seventeen eighteen nineteen twenty").split()
-
-
-def _number_word(n: int) -> str:
-    """'twenty-one' -- the chart title spells its count like the article does."""
-    if n < len(_NUMBER_WORDS):
-        return _NUMBER_WORDS[n]
-    tens = {2: "twenty", 3: "thirty", 4: "forty", 5: "fifty", 6: "sixty", 7: "seventy",
-            8: "eighty", 9: "ninety"}
-    if n < 100:
-        return tens[n // 10] + (f"-{_NUMBER_WORDS[n % 10]}" if n % 10 else "")
-    return str(n)
-
-
 def _frozen(entry: dict, moved: dict) -> dict:
     """A photo whose source file is gone, from the measurement already made.
 
@@ -717,25 +702,24 @@ def _field_chart(study: dict, items: list, media: Path, social: Path) -> None:
     from playwright.sync_api import sync_playwright
 
     s = (HERE / "field_chart.html").read_text(encoding="utf-8")
-    for k in ("trunk", "shoulder", "elbow", "forearm_tilt"):
-        vals = ",".join(f"{d['angles'][k]:.1f}" for d in items)
-        s, n = re.subn(r"(%s:\s*\{[^}]*?v:\[)[^\]]*(\])" % k, lambda m: m.group(1) + vals + m.group(2),
+    for k, angle in (("trunk",) * 2, ("shoulder",) * 2, ("elbow",) * 2, ("forearm_tilt",) * 2,
+                     ("helmet", "helmet_above_back")):
+        vals = ",".join(f"{d['angles'][angle]:.1f}" for d in items if d["angles"].get(angle) is not None)
+        s, n = re.subn(r"(%s:\s*\{[^}]*?v:\[)[^\]]*(\])" % k, lambda m, v=vals: m.group(1) + v + m.group(2),
                        s, flags=re.S)
         assert n == 1, k
-    word = _number_word(len(items))
-    s = re.sub(r"<h2>\w+ pro positions", f"<h2>{word.capitalize()} pro positions", s)
     page = work_dir(study) / "field_chart.html"
     page.write_text(s, encoding="utf-8")
     png = page.with_suffix(".png")
     with sync_playwright() as p:
         b = p.chromium.launch()
-        pg = b.new_page(viewport={"width": 1100, "height": 900}, device_scale_factor=2)
+        pg = b.new_page(viewport={"width": 800, "height": 1200}, device_scale_factor=2)
         pg.goto(page.as_uri())
         pg.wait_for_timeout(600)
         pg.query_selector("#viz").screenshot(path=str(png))
         b.close()
     im = Image.open(png).convert("RGB")
-    im.resize((1600, round(1600 * im.height / im.width)), Image.LANCZOS).save(
+    im.save(
         media / "field.webp", "WEBP", quality=88, method=6)
     im.save(social / "field-chart.png")
 

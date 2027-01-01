@@ -179,7 +179,7 @@ Fit is what owners praise most, across the board. The complaints are specific: t
 
 Watts grow with the cube of speed, so every figure here is at 35 km/h, a typical age-group Ironman pace. The best helmet swap in AeroGain's data, 2.3 W at their 45 km/h, is about 1 W at 35. A shoulder shrug, 5 W there, is about 2.4 W. Where your head sits is worth more than either, and costs nothing.
 
-At the 2026 Ironman World Championship, the pros' helmets sat a median 18% of torso length above the line of the back. Dropping yours from +30% to +18% is worth about 3-4 W: 1 to 1.4 minutes over 90 km, 2 to 2.8 minutes over 180 km, for a rider holding 35 km/h on about 180 W. That's our estimate, set between a track test and a CFD study of head up against head tucked.
+At the 2026 Ironman World Championship, the pros' helmets sat a median 18% of torso length above the line of the back in our first 32 positions, and 19% across [all 80 pros we have measured since](/academy/kona-2026-pro-bike-positions). Dropping yours from +30% to +18% is worth about 3-4 W: 1 to 1.4 minutes over 90 km, 2 to 2.8 minutes over 180 km, for a rider holding 35 km/h on about 180 W. That's our estimate, set between a track test and a CFD study of head up against head tucked.
 
 ![How Flapp reads helmet height on two Kona 2026 pros: +18%, the pro median, and +28%, head up. Photos: Scott Flathouse (@scottflathousephoto)](/media/academy/triathlon-helmets-2026/howto.webp)
 

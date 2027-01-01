@@ -883,7 +883,7 @@ details.dform[open] > .dform-sum{margin-bottom:14px}
 .ks-legend{list-style:none;display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px;padding:0;font-size:12px;color:var(--c-ink-soft)}
 .ks-legend li{display:flex;align-items:center;gap:6px}
 .ks-legend i{display:inline-block}
-.ks-l-range{width:20px;height:8px;background:var(--c-panel);border:1px solid var(--c-line-strong);border-radius:var(--radius-bar)}
+.ks-l-range{width:20px;height:0;border-top:2px dashed var(--c-ink-faint)}
 .ks-l-mid{width:20px;height:8px;background:var(--c-line-strong);border-radius:var(--radius-bar)}
 .ks-l-med{width:2px;height:12px;background:var(--c-ink)}
 .ks-l-you{width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:var(--c-blue);border:2px solid var(--c-bg);outline:1px solid var(--c-blue)}
@@ -895,8 +895,12 @@ details.dform[open] > .dform-sum{margin-bottom:14px}
 .ks-lbl{position:absolute;top:calc(100% + 2px);left:var(--x);transform:translateX(-50%);font-size:12px;line-height:1;color:var(--c-ink-faint);white-space:nowrap;font-variant-numeric:tabular-nums}
 .ks-lbl-lo{transform:none}
 .ks-lbl-hi{transform:translateX(-100%)}
-.kstrip::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--c-line)}
-.ks-range{position:absolute;top:3px;height:8px;background:var(--c-panel);border:1px solid var(--c-line-strong);border-radius:var(--radius-bar);left:var(--x);width:var(--w)}
+/* The field, the same everywhere (Artur 2026-12-30): lowest to highest a
+   dashed line with a stop at each end, the middle half a solid fill, the
+   median an upright tick. */
+.ks-range{position:absolute;top:6px;height:0;border-top:2px dashed var(--c-ink-faint);left:var(--x);width:var(--w)}
+.ks-range::before,.ks-range::after{content:"";position:absolute;top:-5px;width:2px;height:8px;background:var(--c-ink-faint)}
+.ks-range::before{left:0} .ks-range::after{right:0}
 .ks-mid{position:absolute;top:3px;height:8px;background:var(--c-line-strong);border-radius:var(--radius-bar);left:var(--x);width:var(--w)}
 .ks-med{position:absolute;top:0;width:2px;height:14px;margin-left:-1px;background:var(--c-ink);left:var(--x)}
 .ks-you{position:absolute;top:1px;width:12px;height:12px;margin-left:-6px;box-sizing:border-box;border-radius:50%;background:var(--c-blue);border:2px solid var(--c-bg);outline:1px solid var(--c-blue);left:var(--x)}
@@ -2651,10 +2655,11 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
   background:var(--c-ink);outline:2px solid var(--c-bg)}
 .fdb-you.m-ok{background:var(--m-ok)} .fdb-you.m-near{background:var(--m-near)} .fdb-you.m-out{background:var(--m-out)}
 .fdb-pros{position:relative;height:6px;margin-top:6px}
-.fdb-all{position:absolute;top:1px;height:4px;box-sizing:border-box;border-radius:999px;left:var(--x);width:var(--w);
-  background:var(--c-panel);border:1px solid var(--c-line-strong)}
-.fdb-mid{position:absolute;top:1px;height:4px;background:var(--c-line-strong);border-radius:999px;left:var(--x);width:var(--w)}
-.fdb-med{position:absolute;top:-1px;width:2px;height:8px;margin-left:-1px;background:var(--c-ink-faint);left:var(--x)}
+.fdb-all{position:absolute;top:2px;height:0;border-top:2px dashed var(--c-ink-faint);left:var(--x);width:var(--w)}
+.fdb-all::before,.fdb-all::after{content:"";position:absolute;top:-4px;width:2px;height:6px;background:var(--c-ink-faint)}
+.fdb-all::before{left:0} .fdb-all::after{right:0}
+.fdb-mid{position:absolute;top:0;height:6px;background:var(--c-line-strong);border-radius:var(--radius-bar);left:var(--x);width:var(--w)}
+.fdb-med{position:absolute;top:-2px;width:2px;height:10px;margin-left:-1px;background:var(--c-ink);left:var(--x)}
 /* The key under the bar it explains (fdKeys): the legend used to stand at the
    top of the block, too far from the rows to be read and wrong for the rows
    with no pro field. */
@@ -2662,8 +2667,8 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 .fd-key i{flex:none;align-self:center;width:14px;height:8px;border-radius:999px}
 .fk-band i{background:var(--m-band)}
 .fk-rule i{height:2px;border-radius:0;background:repeating-linear-gradient(to right,var(--c-ink-soft) 0 3px,transparent 3px 5px)}
-.fk-pros i{box-sizing:border-box;background:var(--c-panel);border:1px solid var(--c-line-strong);
-  background-image:linear-gradient(90deg,transparent 0 28%,var(--c-line-strong) 28% 72%,transparent 72% 100%)}
+.fk-pros i{background:linear-gradient(90deg,transparent 0 28%,var(--c-line-strong) 28% 72%,transparent 72%),
+  repeating-linear-gradient(90deg,var(--c-ink-faint) 0 3px,transparent 3px 5px) center/100% 2px no-repeat;border-radius:0}
 .fd-key small{font-size:12px;color:var(--c-ink-faint)}
 .fd-st .ev-what{width:18px;height:18px;font-size:12px;align-self:center}
 /* Where this range comes from, opened under the row that asked (evPanel) */

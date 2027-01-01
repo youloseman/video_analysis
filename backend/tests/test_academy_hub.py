@@ -66,7 +66,7 @@ def test_the_kona_study_is_pinned_and_the_rest_run_newest_first(hub, metas):
     assert hub.index('class="acard pin"') < hub.index('class="acard study')
     # the landing's own tag over it, and it is the page's share picture
     pin = hub[hub.index('<a class="acard pin"'):hub.index('<div class="grid studies">')]
-    assert '<span class="kick">Our study · Kona 2026 · 32 pros, every joint checked by hand</span>' in pin
+    assert '<span class="kick">Our study · Kona 2026 · 80 pros, every joint checked by hand</span>' in pin
     assert '<span class="go">Read the study →</span>' in pin
     cover = next(m.cover for m in metas if m.pinned)
     assert f'<meta property="og:image" content="{BASE}{cover}">' in hub
@@ -80,12 +80,12 @@ def test_the_pinned_card_draws_the_field_the_way_the_landing_page_does(hub, meta
     assert [r[0] for r in m.ranges] == ["Torso", "Shoulder", "Elbow", "Forearm tilt", "Helmet"]
     pin = hub[hub.index('<a class="acard pin"'):hub.index('<div class="grid studies">')]
     assert pin.count('class="kf-row"') == 5
-    # torso: 11-29 in all, 17-23 the middle half, 20 the median (axle-levelled, 2026-12-08)
-    assert 'style="--a:33.3%;--b:66.7%;--m:50.0%"' in pin
-    assert '<b class="kf-v">20°</b><span class="kf-lo">11°</span>' in pin and '<span class="kf-hi">29°</span>' in pin
-    assert '<b class="kf-v">18%</b>' in pin
+    # torso: 11-29 in all, 19-24 the middle half, 22 the median (80 riders, 2026-12-30)
+    assert 'style="--a:44.4%;--b:72.2%;--m:61.1%"' in pin
+    assert '<b class="kf-v">22°</b><span class="kf-lo">11°</span>' in pin and '<span class="kf-hi">29°</span>' in pin
+    assert '<b class="kf-v">19%</b>' in pin
     assert "The median pro" in pin and "band: middle half" in pin
-    assert "<b>Not one of the 32 rode flat forearms</b> The flattest was tilted 19° up" in pin
+    assert "<b>Not one pro rode flat forearms</b> The flattest was tilted 9° up" in pin
     # the whole frame, uncropped, and no second credit over the one in the picture
     assert 'class="src"' not in pin
     assert ".pin .media img{height:auto;aspect-ratio:16/9;object-fit:contain}" in hub

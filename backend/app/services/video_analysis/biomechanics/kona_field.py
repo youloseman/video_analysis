@@ -1,7 +1,7 @@
 """The Kona 2026 pro field: what the world's best actually ride, as numbers.
 
-Thirty-two professional positions from the Ironman World Championship (race
-photographs and broadcast stills, every joint point checked by hand -- the
+Eighty professional riders from the Ironman World Championship (race
+photographs and broadcast stills, one frame per rider and metric, every joint point checked by hand -- the
 Academy article kona-2026-pro-bike-positions, built by scripts/field_study).
 Served next to the reference bands so an aero rider sees their own number
 beside the pros' median and middle half: a band says where the literature
@@ -10,45 +10,43 @@ puts "good"; the field says where the fastest people on the day sat.
 It is a FIELD, not a band. Nothing is graded against it, and a rider outside
 it is not thereby wrong: the pros built up to these positions over years.
 The one place it sets a threshold is the helmet (head_silhouette.py), and
-that is a penalty-free band up to where twenty-eight of the thirty-one
+that is a penalty-free band up to where fifty-nine of the seventy-five
 helmets we could read sat.
 
 Aero positions only: the field was measured on TT and triathlon bikes, and
 a rider on the hoods has nothing to compare with it.
 
-Re-measured whenever the study grows (backend/scripts/field_study/field.py
-rebuild prints these); the article's table and this dict are pinned to each
+Re-measured whenever the study grows (backend/scripts/field_study/riders.py
+prints these); the article's table and this dict are pinned to each
 other by a test.
 """
 from __future__ import annotations
 
 from typing import Any
 
-KONA_PRO_N = 32
-KONA_PRO_MEN = 21
-KONA_PRO_WOMEN = 11
+KONA_PRO_N = 80
+KONA_PRO_MEN = 49
+KONA_PRO_WOMEN = 31
 KONA_PRO_ARTICLE = "/academy/kona-2026-pro-bike-positions"
 KONA_PRO_SOURCE = (
-    f"Flapp field study: {KONA_PRO_N} professional positions at the Ironman "
+    f"Flapp field study: {KONA_PRO_N} professional riders at the Ironman "
     f"World Championship 2026 ({KONA_PRO_MEN} men, {KONA_PRO_WOMEN} women), "
     "every joint point checked by hand"
 )
 
-# Per summary field: median, middle half (q1-q3) and the full range. Re-read
-# 2026-10-28 from the rebuild with Artur's leg-point corrections (hip moved on
-# two positions): trunk q1, shoulder q3 and helmet q3 shifted by under 0.4.
-# Re-read 2026-12-08 levelled on the wheel axles (Artur marked both hubs on
-# every photo; a reader, Corbin, saw the frame's horizontal was 2-2.7 deg off
-# on one of them): trunk, forearm and helmet are read against the axle line,
-# shoulder and elbow do not depend on it. Medians moved by 0.6 at most; the
-# trunk's middle half widened from 18.7-22.2 to 17.0-22.9.
+# Per summary field: median, middle half (q1-q3) and the full range.
+# Re-measured 2026-12-30 on 80 riders, every point checked by hand
+# (scripts/field_study/riders.py): one frame per rider and metric, the one
+# nearest a dead centre of the crank. Trunk, forearm and helmet are read
+# against the wheel-axle line. The first field (32 positions) read trunk 20,
+# shoulder 88, elbow 84, forearm 25, helmet 18.
 KONA_PRO_FIELD: dict[str, dict[str, float]] = {
-    "trunk_angle_avg":    {"median": 20.1, "q1": 17.0, "q3": 22.9, "lo": 10.8, "hi": 28.8},
-    "shoulder_angle_avg": {"median": 87.7, "q1": 83.0, "q3": 91.7, "lo": 74.1, "hi": 99.6},
-    "elbow_angle_avg":    {"median": 83.7, "q1": 76.4, "q3": 87.7, "lo": 66.4, "hi": 102.3},
-    "forearm_tilt_avg":   {"median": 25.4, "q1": 21.9, "q3": 27.8, "lo": 18.8, "hi": 31.6},
-    # n=31: one rider caught ducking the head is left out of the helmet only.
-    "helmet_above_back":  {"median": 17.8, "q1": 13.6, "q3": 21.0, "lo": 7.2, "hi": 32.5},
+    "trunk_angle_avg":    {"median": 21.5, "q1": 19.2, "q3": 24.2, "lo": 10.8, "hi": 28.8},
+    "shoulder_angle_avg": {"median": 85.6, "q1": 81.4, "q3": 90.5, "lo": 71.8, "hi": 104.2},
+    "elbow_angle_avg":    {"median": 83.4, "q1": 78.2, "q3": 87.6, "lo": 65.9, "hi": 108.2},
+    "forearm_tilt_avg":   {"median": 24.2, "q1": 20.6, "q3": 27.4, "lo": 9.3, "hi": 42.3},
+    # n=75: riders only caught with the head down are left out of the helmet.
+    "helmet_above_back":  {"median": 18.7, "q1": 13.5, "q3": 22.2, "lo": 3.6, "hi": 35.1},
 }
 
 # The two joints that swing through the whole pedal stroke, read where they mean
@@ -71,8 +69,12 @@ KONA_PRO_UNITS = {
 
 # How many positions stand behind a field's numbers, where it is not all of
 # them. Until 2026-11-17 a helmet gap was printed "for all 32 of them" next to
-# a head cue counting "28 of the 31".
-KONA_PRO_FIELD_N = {"helmet_above_back": 31}
+# a head cue counting "28 of the 31" (the first 32 positions).
+KONA_PRO_FIELD_N = {
+    # One rider was caught drinking: nothing above the waist is counted.
+    "trunk_angle_avg": 79, "shoulder_angle_avg": 79, "elbow_angle_avg": 79,
+    "forearm_tilt_avg": 79, "helmet_above_back": 75,
+}
 
 # Readings past the field on the side the field is admired for: a torso
 # flatter than every pro, a helmet lower than every pro. "The field is where
@@ -117,9 +119,9 @@ KONA_PRO_LABELS = {
 def pro_gaps(cycling_position: str | None, summary: dict[str, Any]) -> list[dict[str, Any]]:
     """Readings outside the WHOLE Kona field, whatever their band says.
 
-    A clip can sit inside every band and still outside where all 32 pros
+    A clip can sit inside every band and still outside where every pro
     rode: Artur's own clip (2026-10-13) scored 100 with the forearms at 17 deg,
-    below every pro (19-32). Not a fault -- the field is not a band -- but it
+    below every pro then (19-32 on the first 32 positions). Not a fault -- the field is not a band -- but it
     is where the next gain is, and a report that scores 100 and says nothing
     about it has nothing to offer. Aero positions only; a helmet reading that
     flagged itself is skipped.
@@ -144,6 +146,11 @@ def pro_gaps(cycling_position: str | None, summary: dict[str, Any]) -> list[dict
     return out
 
 
+def _whole(v: float) -> int:
+    """Half up, as the article and the app print it (90.5 is 91)."""
+    return int(v + 0.5)
+
+
 def pro_field_prompt_block(cycling_position: str | None) -> str:
     """The field for the coach: context for an aero rider, never a rubric."""
     if cycling_position not in AERO_FIELD_POSITIONS:
@@ -152,7 +159,7 @@ def pro_field_prompt_block(cycling_position: str | None) -> str:
     for field, v in KONA_PRO_FIELD.items():
         name = field.replace("_avg", "").replace("_", " ")
         unit = "%" if field == "helmet_above_back" else "°"
-        rows.append(f"{name} {v['median']:.0f}{unit} (middle half {v['q1']:.0f}-{v['q3']:.0f}{unit}"
+        rows.append(f"{name} {_whole(v['median'])}{unit} (middle half {_whole(v['q1'])}-{_whole(v['q3'])}{unit}"
                     + (f", n={field_n(field)})" if field_n(field) != KONA_PRO_N else ")"))
     return (
         f"Kona 2026 pro field (n={KONA_PRO_N}, {KONA_PRO_MEN} men and "

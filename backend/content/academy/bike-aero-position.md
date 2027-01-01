@@ -85,12 +85,12 @@ This is why road racers and triathletes optimise differently. A road racer needs
 1. **Shrink the silhouette first.** Round your shoulders, bring your elbows inside the line of your hips, and drop your head. Frontal area is the biggest lever and these cost nothing.
 2. **Don't over-lower the bars.** If you lack thoracic flexibility, slamming the stem forces your head up to see the road, which *raises* frontal area. Lower gradually, over weeks, and stop when your form breaks down.
 3. **Mind the head-and-helmet gap.** On a TT setup, keep the tail of an aero helmet roughly parallel to your back so there's no drag-inducing void behind your head.
-4. **Support yourself on the skeleton, not the muscles.** On aero bars, forearms roughly horizontal, elbows near 90°, so your bones carry your upper body and your muscles keep making power.
+4. **Support yourself on the skeleton, not the muscles.** On aero bars, forearms tilted up rather than flat and elbows a little under 90°, so your bones carry your upper body and your muscles keep making power.
 5. **Choose sustainable over extreme.** If a position hurts or you can't breathe, its aero benefit is already gone: you'll sit up and lose it. Test one change at a time and back off anything that costs you power.
 
 ## What good looks like on video
 
-This is exactly what a side-view clip makes obvious. Torso angle, the flatness of your back, where your head sits, whether your arms tuck in or splay out: all of it is visible from the side in a way it never is by feel. Film yourself, and the free 20% stops being an abstract CdA number and becomes something you can see and adjust.
+This is exactly what a side-view clip makes obvious. Torso angle, the flatness of your back, where your head sits, whether your arms tuck in or splay out: all of it is visible from the side in a way it never is by feel. For a triathlon or time trial position there is a reference to compare with: [the angles of 80 Kona pros](/academy/kona-2026-pro-bike-positions), with a median torso of 22° and the forearms tilted up 24°. Film yourself, and the free 20% stops being an abstract CdA number and becomes something you can see and adjust.
 
 ## The bottom line
 
