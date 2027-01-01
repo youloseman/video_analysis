@@ -140,7 +140,9 @@ def test_the_measurements_table_draws_the_pros_field_under_the_range_bar():
     row = {"value": 24.2, "band": (15, 25), "unit": "°", "status": "good", "pro": KF.KONA_PRO_FIELD["trunk_angle_avg"]}
     pdf = _grbar(row)
     assert all(c in pdf for c in ("gr-all", "gr-mid", "gr-pt")) and "all 11–29°" in pdf
-    assert "Kona pros ${num(pro.median,0)}${u} <small>· middle half" in bar
+    # Two lines and no more: our range beside the bar, the pros' beside their strip.
+    assert "Kona pros: median ${num(pro.median,0)}${u}, middle half" in bar
+    assert "mbar-lo" in bar and "mbar-hi" in bar and "Pros ${num(pro.q1,0)}–${num(pro.q3,0)}${u}" in bar
     # The figures follow the angle convention like every printed angle.
     assert "rg.pro=Object.assign({},range.pro,{median:d(range.pro.median)" in SPA
 

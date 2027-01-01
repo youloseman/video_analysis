@@ -2413,7 +2413,7 @@ svg.pic,svg.pm{width:34px;height:34px;flex:none;fill:none;stroke-linecap:round;s
 .cr-frame{display:block;width:100%;border-radius:var(--radius-panel);background:var(--c-media-bg)}
 .cr-coach .cr-brand{margin-left:auto;font-size:12px}
 .cr-row{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr) auto;align-items:center;gap:10px;font-size:14px}
-.cr-row .mbar-cap{display:none}
+.cr-row .mbar-cap,.cr-row .mbar-rulecap{display:none}.cr-row .mbar2{grid-template-columns:minmax(0,1fr)}
 .cr-row b{font-family:var(--f-mono);font-weight:500}
 .cr-row.m-out b{color:var(--m-out)} .cr-row.m-near b{color:var(--m-near-text)}
 .cr-by{font-size:12px;color:var(--c-ink-faint)}
@@ -3371,13 +3371,20 @@ body.ed-full{overflow:hidden}
 .mbar-band.mbar-cut{border-radius:999px 0 0 999px}
 .mbar-band.mbar-tail{border-radius:0 999px 999px 0;background:repeating-linear-gradient(135deg,var(--m-band) 0 3px,transparent 3px 6px)}
 .mbar-rule{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:repeating-linear-gradient(to bottom,var(--c-ink-soft) 0 3px,transparent 3px 5px);left:var(--x)}
-.mbar-rulecap{white-space:nowrap;margin-left:8px;color:var(--c-ink-soft)}
+.mbar-rulecap{grid-column:1/-1;font-size:12px;line-height:1.3;color:var(--c-ink-soft)}
 .mbar-rulemark{display:inline-block;width:2px;height:12px;margin-right:6px;background:repeating-linear-gradient(to bottom,var(--c-ink-soft) 0 3px,transparent 3px 5px);vertical-align:-2px}
-.mbar-cap{margin-top:6px;font-family:var(--f-body);font-size:12px;color:var(--c-ink-faint);line-height:1.5}
-.mbar-procap{display:block;margin-top:2px;color:var(--c-ink-soft)}
-.mbar-procap .pro-all{display:block}
-.mbar-procap small{font-size:12px;color:var(--c-ink-faint)}
-.mbar-procap .fk-pros i{display:inline-block;width:20px;height:8px;margin-right:6px}
+/* The bar and its numbers on one line, the Kona field and its own on the next. */
+.mbar2{display:grid;grid-template-columns:minmax(0,1fr) 92px;align-items:center;gap:6px 12px}
+.mbar-cap{font-family:var(--f-body);font-size:12px;color:var(--c-ink-faint);line-height:1.3;white-space:nowrap}
+.mbar-procap{color:var(--c-ink-soft)}
+.mbar-pros{position:relative}
+.mbar-pros .fdb-pros{margin-top:0}
+.mbar-end{position:absolute;top:50%;left:var(--x);font-family:var(--f-body);font-size:12px;line-height:1;color:var(--c-ink-faint)}
+.mbar-lo{transform:translate(calc(-100% - 5px),-50%)}
+.mbar-hi{transform:translate(5px,-50%)}
+.ml-pros i{width:26px;height:8px}
+/* the legend names the pros only where a row shows them */
+#metricsBlock:not(:has(.mbar-pros)) .ml-pros{display:none}
 .m-noref{font-family:var(--f-body);font-size:12px;color:var(--c-ink-faint)}
 .m-pill{display:block;font-size:14px;font-weight:600;color:var(--c-ink-faint)}
 .mrow.m-ok .m-pill{color:var(--m-ok)} .mrow.m-near .m-pill{color:var(--m-near-text)} .mrow.m-out .m-pill{color:var(--m-out)}
@@ -3405,8 +3412,6 @@ body.ed-full{overflow:hidden}
   .meastable td.m-st{grid-column:2;grid-row:2;text-align:right;white-space:nowrap}
   .meastable .m-pill{display:inline;font-size:12px}
   .meastable .m-delta{display:inline;margin-left:6px;font-size:12px}
-  .mbar-cap{margin-top:4px;font-size:12px}
-  .mbar-procap{white-space:normal;margin-left:0;display:block}
 }
 /* The report's table, compact (Report board): the verdict is one chip with the
    distance beside it on one line, a smaller figure and less air per row. */
