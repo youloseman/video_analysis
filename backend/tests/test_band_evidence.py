@@ -20,6 +20,11 @@ def test_every_entry_explains_the_live_band():
     from app.services.video_analysis.biomechanics.sport_configs import ELBOW_TYPICAL, RUNNING_REFERENCE
 
     for (sport, position, field), e in BE.EVIDENCE.items():
+        if field == "helmet_above_back":  # graded against a cap with no floor
+            from app.services.video_analysis.biomechanics import head_silhouette as HS
+            assert (e["lo"], e["hi"]) == (None, HS.KONA_PRO_FREE_UP_TO)
+            assert HS.KONA_PRO_UNDER_FREE in e["why"] and f"{HS.KONA_PRO_HIGHEST:.0f}%" in e["why"]
+            continue
         band = reference_bands(sport, position).get(field)
         if e.get("ref_key"):  # graded, not served to the table
             band = dict(zip(("lo", "hi"), RUNNING_REFERENCE[e["ref_key"]]))

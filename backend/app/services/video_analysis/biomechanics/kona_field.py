@@ -49,15 +49,18 @@ KONA_PRO_FIELD: dict[str, dict[str, float]] = {
     "helmet_above_back":  {"median": 18.7, "q1": 13.5, "q3": 22.2, "lo": 3.6, "hi": 35.1},
 }
 
-# The two joints that swing through the whole pedal stroke, read where they mean
-# something: the knee at the bottom, the hip at the top. From the second field
-# study (Academy kona-2026-hip-over-crank, frames within 25 deg of that crank
-# position), whose table a test pins these to. Shown beside the ranges in the
-# joint table; kept apart from KONA_PRO_FIELD because no gap, prompt or next
-# step is built on them.
+# The joints that swing through the whole pedal stroke, read where they mean
+# something: one frame a rider, the crank within 15 deg of the top or the bottom
+# (field_study/riders.py works the crank out from the wheel axles and the foot).
+# Fewer riders than the field above, so each carries its own n. Measured
+# 2026-12-31 on the 80-rider field; the medians hold at 10, 20 and 25 deg too
+# (knee at the top 70-71, at the bottom 142-143). The older, differently sampled
+# hip-over-crank article prints its own 145 and 56.5. Kept apart from
+# KONA_PRO_FIELD because no gap, prompt or next step is built on them.
 KONA_PHASE_FIELD: dict[str, dict[str, float]] = {
-    "knee_at_bdc": {"median": 145.0, "q1": 141.0, "q3": 151.0},
-    "hip_at_tdc": {"median": 56.5, "q1": 53.0, "q3": 58.0},
+    "knee_at_bdc": {"median": 143.1, "q1": 138.0, "q3": 144.8, "lo": 133.5, "hi": 156.9, "n": 23},
+    "knee_at_tdc": {"median": 70.3, "q1": 67.8, "q3": 73.5, "lo": 63.8, "hi": 77.2, "n": 20},
+    "hip_at_tdc": {"median": 54.6, "q1": 51.6, "q3": 57.3, "lo": 48.0, "hi": 70.6, "n": 20},
 }
 KONA_PHASE_ARTICLE = "/academy/kona-2026-hip-over-crank"
 
@@ -102,7 +105,7 @@ def pro_field(cycling_position: str | None) -> dict[str, Any] | None:
     if cycling_position not in AERO_FIELD_POSITIONS:
         return None
     return {
-        "n": KONA_PRO_N, "men": KONA_PRO_MEN, "women": KONA_PRO_WOMEN,
+        "n": KONA_PRO_N, "field_n": dict(KONA_PRO_FIELD_N), "men": KONA_PRO_MEN, "women": KONA_PRO_WOMEN,
         "source": KONA_PRO_SOURCE, "article": KONA_PRO_ARTICLE,
         "metrics": {k: dict(v) for k, v in KONA_PRO_FIELD.items()},
         "phase": {k: dict(v) for k, v in KONA_PHASE_FIELD.items()},

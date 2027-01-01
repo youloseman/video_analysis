@@ -115,34 +115,34 @@ def test_the_joint_table_and_the_photo_table_have_the_column():
     assert "table.data.no-pro .col-pro{display:none}" in CSS
 
 
-def test_the_knee_and_hip_figures_are_the_articles_table():
-    """The joint table shows the pros' knee at the bottom and hip at the top;
-    the numbers come from the hip-over-crank article, row for row."""
-    from pathlib import Path
-
-    md = (Path(__file__).resolve().parents[1] / "content" / "academy"
-          / "kona-2026-hip-over-crank.md").read_text(encoding="utf-8")
-    rows = {"knee_at_bdc": "Knee at the bottom of the stroke", "hip_at_tdc": "Hip angle at the top of the stroke"}
-    for key, name in rows.items():
-        f = KF.KONA_PHASE_FIELD[key]
-        assert f"| {name} | {f['median']:g}° | {f['q1']:g}–{f['q3']:g}° |" in md, key
-    assert set(KF.KONA_PHASE_FIELD) == set(rows)
+def test_the_knee_and_hip_carry_a_whole_field_and_their_own_n():
+    """Artur 2026-12-31: the knee at the top too, from the frames with the crank
+    upright, a smaller sample being fine as long as it says how small."""
+    assert set(KF.KONA_PHASE_FIELD) == {"knee_at_bdc", "knee_at_tdc", "hip_at_tdc"}
+    for f in KF.KONA_PHASE_FIELD.values():
+        assert f["lo"] < f["q1"] < f["median"] < f["q3"] < f["hi"] and 15 <= f["n"] < KF.KONA_PRO_N
 
 
-def test_the_measurements_table_draws_the_pros_field_under_the_range_bar():
-    bar = SPA[SPA.index("function measBar("):SPA.index("function measRow(")]
-    # One picture of the field everywhere (Artur 2026-12-31): dashed lowest to
-    # highest, the middle half solid, the median upright.
-    assert "proStrip(pro,P)" in bar
+def test_the_measurements_table_draws_the_pros_as_a_quartile_ruler():
+    """Variant C (Artur 2026-12-31): nobody could tell which quartile a number
+    was, so every number stands under a stop that is named in the head."""
+    ruler = SPA[SPA.index("const PRO_STOPS"):SPA.index("/* ---------- The Findings bar")]
+    for stop in ("Lowest", "25th", "Median", "75th", "Highest"):
+        assert f"['{stop}'," in ruler
+    assert "[p.lo,p.q1,p.median,p.q3,p.hi]" in ruler
+    assert "Kona pros" in ruler and ">Our range</th>" in ruler
+    # Two named lines on one axis, all riders and the pros, never one over the other.
+    assert ">All riders</span>" in ruler and ">Kona pros</span>" in ruler and "v=>proPos(v,f.pro)" in ruler
+    assert "pq-our" not in ruler and "n = ${f.pro.n}" in ruler
+    # The helmet is graded up to 23% and has a field: it gets a ruler, not "no published range".
+    assert "ht.field={value:hv,lo:null,hi:23" in SPA
+    # Findings keeps the strip to scale: dashed ends, solid middle half, upright median.
     strip = SPA[SPA.index("function proStrip("):SPA.index("function fdKeys(")]
     assert all(c in strip and f".{c}{{" in CSS for c in ("fdb-all", "fdb-mid", "fdb-med"))
     from app.services.report_pdf import _grbar
     row = {"value": 24.2, "band": (15, 25), "unit": "°", "status": "good", "pro": KF.KONA_PRO_FIELD["trunk_angle_avg"]}
     pdf = _grbar(row)
     assert all(c in pdf for c in ("gr-all", "gr-mid", "gr-pt")) and "all 11–29°" in pdf
-    # Two lines and no more: our range beside the bar, the pros' beside their strip.
-    assert "Kona pros: median ${num(pro.median,0)}${u}, middle half" in bar
-    assert "mbar-lo" in bar and "mbar-hi" in bar and "Pros ${num(pro.q1,0)}–${num(pro.q3,0)}${u}" in bar
     # The figures follow the angle convention like every printed angle.
     assert "rg.pro=Object.assign({},range.pro,{median:d(range.pro.median)" in SPA
 

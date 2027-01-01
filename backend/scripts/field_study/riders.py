@@ -71,6 +71,8 @@ def measure(p: dict, level: bool) -> dict[str, float]:
         out["helmet"] = float((p["T"] - p["B"]) @ up / np.linalg.norm(p["S"] - p["H"]) * 100)
     if all(k in p for k in "HKALF"):
         out["knee"] = included(p["H"], p["K"], p["A"])
+        if "S" in p:
+            out["hip"] = included(p["S"], p["H"], p["K"])
         out["ankle"] = included(p["K"], p["A"], p["F"])
         foot = p["F"] - p["L"]
         out["foot_pitch"] = math.degrees(math.atan2(-(foot @ up), abs(foot @ fwd)))
@@ -176,8 +178,9 @@ def summary(rows: dict) -> dict:
     }
 
 
-def feet(study: dict, docs: dict[int, dict]) -> dict:
-    """Foot and leg through the stroke: one frame per rider in each quarter."""
+def feet(study: dict, docs: dict[int, dict], within: float = 25, keys=("foot_pitch", "knee", "ankle")) -> dict:
+    """Foot and leg through the stroke: one frame per rider in each quarter.
+    ``within=15, keys=("knee", "hip")`` is the app's KONA_PHASE_FIELD."""
     entries = {e["n"]: e for e in study["entries"] if "rider" in e and not e.get("drop")
                and docs.get(e["n"], {}).get("group") == "pro"}
     crank = crank_angles(docs)
@@ -188,10 +191,10 @@ def feet(study: dict, docs: dict[int, dict]) -> dict:
             if n not in crank:
                 continue
             off = abs((crank[n] - centre + 180) % 360 - 180)
-            if off <= 25 and (e["rider"] not in best or off < best[e["rider"]][0]):
+            if off <= within and (e["rider"] not in best or off < best[e["rider"]][0]):
                 best[e["rider"]] = (off, n)
         got = [measure(points(docs[n]), True) for _, n in best.values()]
-        out[name] = {k: spread(g.get(k) for g in got) for k in ("foot_pitch", "knee", "ankle")}
+        out[name] = {k: spread(g.get(k) for g in got) for k in keys}
     return out
 
 
@@ -204,7 +207,8 @@ def main() -> int:
     study = json.loads((HERE / f"{args.study}.json").read_text(encoding="utf-8"))
     docs = read_corrections(args.corrections)
     rows = study_riders(study, docs)
-    out = {**summary(rows), "feet": feet(study, docs), "rows": rows}
+    out = {**summary(rows), "feet": feet(study, docs),
+           "phase": feet(study, docs, 15, ("knee", "hip")), "rows": rows}
     if args.json:
         Path(args.json).write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"riders {out['riders']} (men {out['men']}, women {out['women']})")

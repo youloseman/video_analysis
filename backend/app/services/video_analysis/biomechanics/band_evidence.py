@@ -205,6 +205,17 @@ _AERO_ELBOW_WHY = (
     "best elbow angle on aero bars"
 )
 
+# No floor: lower is only more aero. Graded, not served with the joint bands
+# (head_silhouette.KONA_PRO_FREE_UP_TO), so the test holds it to that.
+_HELMET_ENTRY: dict[str, Any] = {
+    "lo": None, "hi": 23, "basis": "pros", "article": "kona", "refs": [],
+    "why": (
+        "59 of the 75 Kona 2026 pros we could read carried the head no more than 23% of "
+        "torso length above the back; the highest sat at 35%. Lower is more aero and "
+        "costs no points. No study sets a best height"
+    ),
+}
+
 # (sport, position, field) -> entry. ``position`` is None for running. The
 # field is the name the report already uses for the reading (reference_bands'
 # keys; photo rows are mapped onto them client-side).
@@ -344,6 +355,8 @@ EVIDENCE: dict[tuple[str, str | None, str], dict[str, Any]] = {
         "lo": 15, "hi": 35, "basis": "measured", "why": _TRI_FOREARM_WHY,
         "refs": ["ironman2026", "uci2023", "maddocks2025", "steinmetz2024"], "article": "kona",
     },
+    ("bike", "tt_aero", "helmet_above_back"): _HELMET_ENTRY,
+    ("bike", "triathlon", "helmet_above_back"): _HELMET_ENTRY,
     # ------------------------------------------------------------- running
     ("run", None, "cadence_spm"): {
         "lo": 170, "hi": 225, "basis": "measured",

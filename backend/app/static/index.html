@@ -1359,8 +1359,7 @@
            the same tile() calls the cards used, so the band, its source, the
            tolerance and the Kona field are the ones the score was built on. -->
       <ul class="meas-legend" aria-label="Legend">
-        <li><span class="ml-band" aria-hidden="true"></span>Reference range</li>
-        <li class="ml-pros fk-pros"><i aria-hidden="true"></i>Kona pros: lowest to highest, middle half, median</li>
+        <li><span class="ml-band" aria-hidden="true"></span>Our range</li>
         <li><span class="ml-dot m-out" aria-hidden="true"></span>Out of range</li>
         <li><span class="ml-dot m-near" aria-hidden="true"></span>Borderline</li>
         <li><span class="ml-dot m-ok" aria-hidden="true"></span>In range</li>
@@ -1368,7 +1367,7 @@
       <div class="meastable-wrap">
         <table class="meastable" id="measTable">
           <caption class="visually-hidden">Your measurements against their reference ranges, with the status and the distance outside the range</caption>
-          <thead><tr><th scope="col">Measurement</th><th scope="col" class="num">Yours</th><th scope="col">Vs reference</th><th scope="col">Status</th></tr></thead>
+          <thead id="measHead"></thead>
           <tbody id="measRows"></tbody>
         </table>
       </div>
@@ -5432,14 +5431,12 @@ function measRange(lo,hi,unit){
 /* The range bar: a grey track, the reference band in green, a 4 px marker at
    the reading. The scale gives the band room on both sides and always takes
    the reading in, so how far out a value is reads as distance. */
-function measBar(m,st,capExtra){
+function measBar(m,st,capExtra,cap,scale){
   const r=m.range, lo=r.lo, hi=r.hi, v=r.value, unit=r.unit!=null?r.unit:m.unit;
   const span=(hi-lo)||Math.max(Math.abs(hi)*0.1,1);
-  const pro=r.pro;
-  let min=Math.min(lo-span*0.8, v-span*0.2), max=Math.max(hi+span*0.8, v+span*0.2);
-  // The whole field fits on the axis, with room for the numbers at its ends.
-  if(pro&&pro.lo!=null){ const room=(pro.hi-pro.lo)*0.24; min=Math.min(min,pro.lo-room); max=Math.max(max,pro.hi+room); }
-  const P=x=>Math.max(0,Math.min(100,(x-min)/(max-min)*100));
+  const min=Math.min(lo-span*0.8, v-span*0.2), max=Math.max(hi+span*0.8, v+span*0.2);
+  // `scale`: the pros' ruler under it, so the two lines share one axis.
+  const P=scale||(x=>Math.max(0,Math.min(100,(x-min)/(max-min)*100)));
   const u=measUnit(unit);
   const rule=r.rule&&r.rule.at>lo&&r.rule.at<hi?r.rule:null;
   const ruleTxt=rule?`${rule.label} ${measNum(rule.at,unit)}${u}`:'';
@@ -5448,22 +5445,66 @@ function measBar(m,st,capExtra){
       +`<span class="mbar-band mbar-tail" style="--x:${P(rule.at).toFixed(1)}%;--w:${(P(hi)-P(rule.at)).toFixed(1)}%"></span>`
       +`<span class="mbar-rule" style="--x:${P(rule.at).toFixed(1)}%" title="${esc(ruleTxt)}"></span>`
     : `<span class="mbar-band" style="--x:${P(lo).toFixed(1)}%;--w:${(P(hi)-P(lo)).toFixed(1)}%"></span>`;
-  /* Two lines and no more (Artur 2026-12-31): the bar with our range beside it,
-     and the Kona field with its middle half beside it, the lowest and the
-     highest pro printed at the ends of their own line. */
-  const whole=pro&&pro.lo!=null;
-  const pros=whole?`Kona pros: median ${num(pro.median,0)}${u}, middle half ${num(pro.q1,0)}–${num(pro.q3,0)}${u}, all ${num(pro.lo,0)}–${num(pro.hi,0)}${u}`:'';
   return `<div class="mbar2"><div class="mbar" role="img" aria-label="${esc(`${m.val}${u}, reference ${measRange(lo,hi,unit)}${rule?`, ${ruleTxt}`:''}, ${st.word.toLowerCase()}`)}">`
     +band
     +`<span class="mbar-mark ${st.cls}" style="--x:${P(v).toFixed(1)}%"></span></div>`
-    +`<div class="mbar-cap">${measRange(lo,hi,unit)}${capExtra||''}</div>`
-    // The Kona field, where there is one: shown beside the band, never graded.
-    +(whole?`<div class="mbar-pros" role="img" aria-label="${esc(pros)}" title="${esc(pros)}">${proStrip(pro,P)}`
-      +`<span class="mbar-end mbar-lo" style="--x:${P(pro.lo).toFixed(1)}%">${num(pro.lo,0)}</span>`
-      +`<span class="mbar-end mbar-hi" style="--x:${P(pro.hi).toFixed(1)}%">${num(pro.hi,0)}</span></div>`
-      +`<div class="mbar-cap mbar-procap" aria-hidden="true">Pros ${num(pro.q1,0)}–${num(pro.q3,0)}${u}</div>`:'')
+    +`<div class="mbar-cap">${cap!=null?cap:measRange(lo,hi,unit)}${capExtra||''}</div>`
     +(rule?`<div class="mbar-rulecap"><span class="mbar-rulemark" aria-hidden="true"></span>${esc(ruleTxt)}</div>`:'')
     +`</div>`;
+}
+/* ---------- The quartile ruler (Artur 2026-12-31, variant C) ----------
+   The Kona field as bankers print comps: lowest, 25th, median, 75th, highest,
+   the same five stops at the same five places in every row, so one header names
+   the numbers of the whole column. Between the stops the scale is linear; the
+   reading is the same mark it is on the bar above. Two named lines a row on one
+   axis, all riders and Kona pros (Artur 2026-12-31: a green line laid over the
+   ruler could not be told apart, and two columns split one reading in half).
+   The pros are shown for comparison, never graded. */
+const PRO_STOPS=[['Lowest',8],['25th',29],['Median',50],['75th',71],['Highest',92]];
+const proVals=p=>[p.lo,p.q1,p.median,p.q3,p.hi];
+function proPos(v,p){
+  const q=proVals(p), X=PRO_STOPS.map(s=>s[1]);
+  if(v<q[0]) return 3;
+  if(v>q[4]) return 97;
+  for(let k=0;k<4;k++) if(v<=q[k+1]) return X[k]+(q[k+1]>q[k]?(v-q[k])/(q[k+1]-q[k]):0)*(X[k+1]-X[k]);
+  return X[4];
+}
+function proStops(cls,txt){
+  return `<div class="pq-row ${cls}" aria-hidden="true">${PRO_STOPS.map((s,k)=>`<span${k===2?' class="pq-mid"':''} style="--x:${s[1]}%">${txt(s,k)}</span>`).join('')}</div>`;
+}
+/* The Kona field of one reading, with its own n: the knee and the hip come from
+   the fewer riders caught with the crank at the top or the bottom. */
+function proRaw(field){
+  const s=state.pro; if(!s) return null;
+  const p=(s.metrics&&s.metrics[field])||(s.phase&&s.phase[field]);
+  return p&&p.lo!=null?Object.assign({n:(s.field_n&&s.field_n[field])||s.n},p):null;
+}
+/* What a row draws on the ruler: a banded reading's own range, or the helmet,
+   which has a top and no bottom (m.field). */
+function measField(m){ return m.range?(m.range.pro&&m.range.pro.lo!=null?m.range:null):(m.field&&m.field.pro?m.field:null); }
+function measRuler(m,st,f){
+  const p=f.pro, u=measUnit(f.unit!=null?f.unit:m.unit), q=proVals(p);
+  const say=`${m.val}${u}. ${p.n||''} Kona pros: `+PRO_STOPS.map((s,k)=>`${s[0].toLowerCase()} ${num(q[k],0)}${u}`).join(', ');
+  return `<div class="pq">${proStops('pq-names',s=>s[0])}`
+    +`<div class="pq-rule" role="img" aria-label="${esc(say)}"><span class="pq-all"></span><span class="pq-box"></span><span class="pq-med"></span>`
+    +`<span class="pq-you ${st.cls}" style="--x:${proPos(f.value,p).toFixed(1)}%"></span></div>`
+    +proStops('pq-nums',(s,k)=>`${num(q[k],0)}${u}`)
+    +`</div>`;
+}
+/* The table's head, for the report and the dashboard alike: with a pro field on
+   any row the bar column is the field's, and its five stops are named here. */
+function measHead(list,val){
+  const f=(list||[]).some(m=>m&&measField(m));
+  return `<tr><th scope="col">Measurement</th><th scope="col" class="num">${val||'Yours'}</th>`
+    +(f?`<th scope="col" class="pq-h">Ranges<div class="duo-l"><span class="duo-n">Kona pros</span>${proStops('duo-g',s=>s[0])}</div></th>`:'<th scope="col">Our range</th>')
+    +`<th scope="col">Status</th></tr>`;
+}
+/* The two lines: our range, which the status is graded on, and the pros. */
+function measDuo(m,st,f,ev){
+  const g=m.range?m:Object.assign({},m,{range:{value:f.value,lo:f.pro.lo-1,hi:f.hi,unit:f.unit}});
+  const cap=m.range?null:`up to ${num(f.hi,0)}${measUnit(f.unit)}`;
+  return `<div class="duo"><div class="duo-l"><span class="duo-n">All riders</span>${measBar(g,st,ev,cap,v=>proPos(v,f.pro))}</div>`
+    +`<div class="duo-l"><span class="duo-n">Kona pros</span>${measRuler(m,st,f)}<div class="mbar-cap">${f.pro.n?`n = ${f.pro.n}`:''}</div></div></div>`;
 }
 /* ---------- The Findings bar (Artur 2026-12-23) ----------
    Findings drew two different pictures in one list: a reading with no pro
@@ -5560,7 +5601,8 @@ function measRow(m){
   // Who decided this band, printed rather than hidden behind a hover, and the
   // reading's own caveat ("estimated from 2D video") beside it.
   let src='', evId='';
-  if(m.range&&m.range.ev) evId='tev'+(++_defSeq);
+  const ev=m.range?m.range.ev:m.field&&m.field.ev;
+  if(ev) evId='tev'+(++_defSeq);
   else if(m.range&&m.range.src){
     const sid='tsrc'+(++_defSeq);
     src=`<button type="button" class="m-srcbtn" aria-expanded="false" aria-controls="${sid}">Source</button><span class="m-src hidden" id="${sid}">Band: ${esc(m.range.src)}</span>`;
@@ -5570,13 +5612,14 @@ function measRow(m){
     ? `<span class="m-txt">${esc(m.val)}</span>`
     : `${m.val}${unit==='°'||unit==='×'||unit==='%'?unit:(unit?` <small>${esc(unit)}</small>`:'')}`;
   const delta = m.range ? measDelta(m.delta,unit) : '';
+  const f=measField(m);
   return `<tr class="mrow ${st.cls}">`
     +`<th scope="row">${m.icon?`<div class="m-head"><svg class="pm m-fig" aria-hidden="true"><use href="#pm-${esc(m.icon)}"/></svg><div>`:''}<span class="m-name">${esc(m.lbl)}${what}</span>${sub?`<span class="m-sub">${sub}</span>`:''}${def}${m.icon?'</div></div>':''}</th>`
     +`<td class="m-val num">${valHtml}</td>`
-    +`<td class="m-ref">${m.range?measBar(m,st,evId?evBtn(evId):''):`<span class="m-noref">${m.noref?esc(m.noref):'no published range'}</span>`}</td>`
+    +`<td class="m-ref">${f?measDuo(m,st,f,evId?evBtn(evId):''):m.range?measBar(m,st,evId?evBtn(evId):''):`<span class="m-noref">${m.noref?esc(m.noref):'no published range'}</span>`}</td>`
     +`<td class="m-st"><span class="m-pill">${st.word}</span>${delta?`<span class="m-delta">${delta}</span>`:''}${m.trend?`<span class="m-trend">${m.trend}</span>`:''}</td>`
     +`</tr>`
-    +(evId?evRow(m.range.ev,evId,4):'');
+    +(evId?evRow(ev,evId,4):'');
 }
 /* The grouped rows of a measurements table: needs attention (furthest out
    first), in range, not graded -- each under a header that counts it. The
@@ -5608,6 +5651,7 @@ document.addEventListener('click',e=>{
 function renderTiles(list){
   const host=$('#measRows'); if(!host) return;
   const rows=(list||[]).filter(Boolean);
+  $('#measHead').innerHTML=measHead(rows);
   host.innerHTML = rows.length ? measBody(rows) : '<tr><td colspan="4" class="muted">No summary metrics available</td></tr>';
 }
 /* helper: {value,lo,hi,unit} for the range bar */
@@ -5645,6 +5689,8 @@ function evBody(ev, pro){
     +`<p class="ev-h"><b>Why this range</b><span class="ev-basis">${esc(ev.basis_label)}</span></p>`
     +`<p class="ev-why">${esc(ev.why)}</p>${wider}`
     +(refs?`<ul class="ev-refs">${refs}</ul>`:'<p class="ev-none">No study we can link sets this range</p>')
+    // The knee's pros were mostly seen from the chain side, which reads it low.
+    +(/^knee_at_/.test(ev.field)&&proRaw(ev.field)?'<p class="ev-none">The Kona pros here are a small sample, one race photo each with the crank near that point. Most were shot from the chain side, which reads the knee a few degrees low</p>':'')
     // Said where the two are drawn together: a field is not a second band.
     +(pro?'<p class="ev-none">The Kona pros are shown beside the range, never graded: it is where the fastest people on the day sat</p>':'')
     +(ev.article?`<p class="ev-more"><a href="${esc(ev.article)}" target="_blank" rel="noopener">Read the full article</a></p>`:'')
@@ -5679,9 +5725,9 @@ function bikeTiles(s, position, plan){
     if(r) r.rule=bandRule(position,field);
     // The Kona field beside the band, on aero positions: a tick on the track
     // at the pros' median and a line under it (kona_field.py).
-    const p=state.pro&&state.pro.metrics&&state.pro.metrics[field];
+    const p=proRaw(field);
     // lo/hi too: Findings draws the whole field as a strip under the range.
-    if(r&&p) r.pro={median:p.median,q1:p.q1,q3:p.q3,lo:p.lo,hi:p.hi,n:state.pro.n};
+    if(r&&p) r.pro=Object.assign({},p);
     return r;
   };
   if(s.knee_at_bdc!=null) t.push(tileA('Knee · bottom','knee_at_bdc',s.knee_at_bdc,kneeFootRef(s),rng('knee_at_bdc',s.knee_at_bdc,'knee_at_bdc'),'bike'));
@@ -5715,7 +5761,7 @@ function bikeTiles(s, position, plan){
     const hipRange = hb
       ? R(s.hip_at_tdc, hb.lo, Math.max(hb.hi, s.hip_at_tdc), '°', hb.source||null)
       : (hr ? R(s.hip_at_tdc, hr[0], Math.max(hr[1], s.hip_at_tdc), '°') : null);
-    if(hipRange) hipRange.ev=bandEv('bike',position,'hip_at_tdc',hipRange.lo,hb?hb.hi:hr[1]);
+    if(hipRange){ hipRange.ev=bandEv('bike',position,'hip_at_tdc',hipRange.lo,hb?hb.hi:hr[1]); const p=proRaw('hip_at_tdc'); if(p) hipRange.pro=Object.assign({},p); }
     t.push(tileA('Hip · top of stroke','hip_at_tdc',s.hip_at_tdc,
       s.hip_angle_avg!=null?`averages ${num(angleDisp('hip_angle_avg',s.hip_angle_avg,'bike'))}° over the stroke`:null,hipRange,'bike'));
   } else if(s.hip_angle_avg!=null){
@@ -5763,13 +5809,13 @@ function bikeTiles(s, position, plan){
   /* Helmet above the top of the back (video_helmet.py): the photo's reading.
      The old 'Head align /100' tile showed a score every aero rider passed. */
   if(s.helmet_above_back!=null){ const hv=s.helmet_above_back;
-    t.push(tile('Head above back',(hv>=0?'+':'')+num(hv,1),'%',
-      (s.helmet_check&&hv<=23)?'no clear edge between back and head (usual for an aero tail or no helmet): drag the point if it sits on the helmet or neck':
-        (state.pro&&state.pro.metrics&&state.pro.metrics.helmet_above_back
-          ? `of torso · Kona pros +${num(state.pro.metrics.helmet_above_back.median,0)}%, middle half +${num(state.pro.metrics.helmet_above_back.q1,0)} to +${num(state.pro.metrics.helmet_above_back.q3,0)}%`
-          : 'of torso · Kona pros +4 to +35%'),
-      // Graded on aero bars (graded_helmet): green inside the free band, amber above.
-      hv>23?'warn':((position==='tt_aero'||position==='triathlon')?'good':null))); }
+    // Graded on aero bars (graded_helmet): green inside the free band, amber above.
+    const aero=position==='tt_aero'||position==='triathlon', hp=proRaw('helmet_above_back');
+    const ht=tile('Head above back',(hv>=0?'+':'')+num(hv,1),'%',
+      (s.helmet_check&&hv<=23)?'no clear edge between back and head (usual for an aero tail or no helmet): drag the point if it sits on the helmet or neck':'of torso',
+      hv>23?'warn':(aero?'good':null));
+    if(aero&&hp) ht.field={value:hv,lo:null,hi:23,unit:'%',ev:bandEv('bike',position,'helmet_above_back',null,23),pro:hp};
+    t.push(ht); }
   if(s.saddle_height_assessment){
     // The millimetres, when the crank circle gave the clip a ruler. Said
     // with its interval and its assumption -- a "raise 8 mm" with neither
@@ -5791,6 +5837,7 @@ function bikeTiles(s, position, plan){
     const sd=plan&&(plan.diagnostics||[]).find(d=>d.component==='saddle_height'&&(d.action==='lower_saddle'||d.action==='raise_saddle'));
     if(sd){ const m=tile('Saddle height',`${sd.action==='lower_saddle'?'Lower':'Raise'}${sd.amount?' '+sd.amount:''}`,'',(sd.metric_name==='ankle_at_bdc'?'from the toe pointing down at the bottom of the stroke':'from the knee at the bottom of the stroke')+': see Fit changes','warn',true); m.derived=true; t.push(m); }
     else t.push(tile('Saddle height',pretty(s.saddle_height_assessment),'',ref,s.saddle_height_assessment==='optimal'?'good':'warn',true));
+    t[t.length-1].noref='read from the knee at the bottom';
   }
   if(s.position_archetype&&s.position_archetype.label) t.push(tile('Position',s.position_archetype.label,'','','',true));
   if(state.legsOut){
@@ -18349,7 +18396,7 @@ function currentFormTable(sport, entries){
     <div class="dform-sub">${label} · latest ${esc(shortDate(cur.at))}${prev?` <span class="dform-when">· change since ${esc(shortDate(prev.at))}</span>`:''}</div>
     <div class="meastable-wrap"><table class="meastable">
       <caption class="visually-hidden">Your latest ${label.toLowerCase()} measurements against their reference ranges, with the change since the analysis before</caption>
-      <thead><tr><th scope="col">Measurement</th><th scope="col" class="num">Now</th><th scope="col">Vs reference</th><th scope="col">Status</th></tr></thead>
+      <thead>${measHead(rows,'Now')}</thead>
       <tbody>${measBody(rows)}</tbody></table></div>
   </div>`;
 }
