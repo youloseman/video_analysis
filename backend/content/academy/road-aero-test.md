@@ -15,9 +15,10 @@ cover: "/media/academy/road-aero-test/cover.webp"
 cover_alt: "Three tests, three verdicts: the disc wheel read 9.6% by our laps against 10.9% on the air sensor, head up 8.5% against 8.4%, and the three helmets, with no sensor, too close to call inside the 2.6% noise"
 cover_credit: "Chart: Flapp"
 cover_fit: "contain"
-cta: "Your drag is already in your ride files."
+cta: "Your drag is already in your ride files. A side-on photo shows where to start before you test it."
 cta_button: "Check your position"
-cta_href: "/app"
+cta_href: "/app?what=bike-photo"
+cta_bar: "Have a side-on bike photo? Start there"
 sources:
   - author: "Chung, R."
     year: 2012
@@ -63,11 +64,7 @@ Three of these are still open. The fourth we have tested, twice with an air sens
 
 ## The three that are still open
 
-**Your real CdA.** The Aero and watts panel in a bike report is an estimate built from your position: trunk angle, head, elbows. It ranks positions and it never measures air, so it stays relative, with no decimal point that could pass for a measurement. The work on this question is the second half of this piece: road pairs where drag really is measured, used to check the estimate.
-
-**Pressure at the three contact points.** Centre of pressure and the load moving between saddle, bars and pedals need a mapping system on a fit rig. We have looked for an honest proxy from a phone and found none. Here a fitter is doing something we cannot.
-
-**Angles on their own.** A side-on video with joint angles is what good fitters have done for twenty years, in person and better. What a phone changes is who gets it, since most riders will never book a fit at all. The limit of angles is the next section, and it is where question 4 comes from.
+Two of them need a measurement a phone cannot take. A phone's Aero and watts panel estimates CdA from your position and never measures air, so it ranks rather than measures, which is why the second half of this piece checks that estimate against a road pair where drag really is measured. Pressure at the saddle, bars and pedals needs a mapping rig, and we have found no honest phone proxy for it, so a fitter still does something we cannot. The third, joint angles, a phone already delivers well, the same angles good fitters have measured in person for twenty years, just reaching more riders. Its limit is where question 4 begins, next.
 
 [[widget:cta]]
 
@@ -87,25 +84,25 @@ A camera ranks positions and catches the ones clearly out of range. At the head 
 
 ![Laps needed per setup against the size of the change: 3 at 10%, 4 at 5%, 8 at 3%, 15 at 2% and 54 at 1%. Our disc wheel and head-up tests sat where three laps were enough, the helmet gaps did not](/media/academy/road-aero-test/laps.webp)
 
-| Change in CdA | Laps per setup, no air sensor | What it looks like |
-|---|---|---|
-| 10% | 3 | Disc against alloy wheels, head up against tucked |
-| 5% | 4 | A big position change |
-| 3% | 8 | A good helmet swap |
-| 2% | 15 | Most helmet swaps |
-| 1% | 54 | Socks and shoe covers are out of reach |
+| Change in CdA | Watts at 43 km/h | Laps per setup, no air sensor | What it looks like |
+|---|---|---|---|
+| 10% | 20 W | 3 | Disc against alloy wheels, head up against tucked |
+| 5% | 10 W | 4 | A big position change |
+| 3% | 6 W | 8 | A good helmet swap |
+| 2% | 4 W | 15 | Most helmet swaps |
+| 1% | 2 W | 54 | Socks and shoe covers are out of reach |
 
-One lap of ours varies by about 2.6% in CdA. A change counts as real when it clears the 95% band of its own standard error, and that error comes from the same few laps, so a smaller change needs more of them. Two laps per setup is the floor.
+The watts column scales from the head-up test's own 17 W at 43 km/h for its 8.5% change below, so it is measured, not modelled. One lap of ours varies by about 2.6% in CdA. A change counts as real when it clears the 95% band of a two-sample Student-t test on its own standard error, and that error comes from the same few laps, so a smaller change needs more of them. Two laps per setup is the floor.
 
 Treat the table as a filter on what is worth testing. It came off our roads, on our mornings.
 
 ## Three tests, three answers
 
-**Disc wheel: seen.** A pro triathlete we work with rode one 6 km road out and back, alloy wheels, then carbon with a disc. His laps: CdA −9.6%, or −10.6% against the mean of his two alloy rides. A Notio air sensor on the same bike and the same rides: −10.9%. Two alloy rides at 328 W and 359 W came out 2.2% apart, so power did not sway the method.
+**Disc wheel: seen.** A pro triathlete we work with rode one 6 km road out and back, alloy wheels, then carbon with a disc. His laps: CdA −9.6% against the nearer alloy ride, −10.6% against the mean of both. A Notio air sensor on the same bike and the same rides: −10.9%. Two alloy rides at 328 W and 359 W came out 2.2% apart, so power did not sway the method.
 
 **Head up: seen.** Same rider, five blocks on one road, head up against his usual position. Without the air sensor: +8.2 to +9.4% CdA. With it: +8.5%. The Notio's own number: +8.4%. About 17 W at 43 km/h, or 1:24 over 40 km.
 
-**Three helmets: not seen.** Two laps per helmet on a 3.2 km out and back, no air sensor. One helmet against another came out −1.9%, a third against the first −1.0%. Every gap sits inside its own ±2.6% error, and one helmet repeated against itself 5.9% apart. The test cannot name a winner.
+**Three helmets: not seen.** Two laps per helmet on a 3.2 km out-and-back, no air sensor. One helmet against another came out −1.9%, a third against the first −1.0%. Every gap sits inside its own ±2.6% error, and one helmet repeated against itself 5.9% apart. The test cannot name a winner.
 
 The most useful miss was head down with a shrug. With the air sensor it read 2 to 4% faster, without it 1 to 2.5% slower: the same ride with opposite signs. Barry's tunnel calls that change small in drag terms, and a road test without a sensor cannot call it at all. Two methods disagreeing on a sign draws the line in the table above better than any argument.
 
@@ -115,7 +112,7 @@ Worth checking before you trust any field number, ours included.
 
 ![What cancels in the difference between two setups: rolling resistance, mass, the power meter's scale, the wind and the elevation. In one absolute CdA none of them do](/media/academy/road-aero-test/cancels.webp)
 
-**In a difference between two setups**, rolling resistance, mass and power-meter scale error cancel, as long as only the tested item changed. Wind gets solved: an out-and-back pair gives two equations for two unknowns, CdA and the wind along the road. Height comes from the barometer, averaged over every pass of the same stretch. On a calm morning the two directions can be added with the wind set to zero, and the height steps cancel on their own.
+**In a difference between two setups**, rolling resistance, mass and power-meter scale error cancel, as long as only the tested item changed. Wind gets solved: an out-and-back pair gives two equations for two unknowns, CdA and the wind along the road. Height comes from the barometer, averaged over every pass of the same stretch to cancel its drift, then fed into the two equations as a known: not forced to close a loop the way Chung's original trick does. On a calm morning the two directions can be added with the wind set to zero, and the height steps cancel on their own.
 
 **In one setup's absolute CdA**, nothing cancels. Rolling resistance at ±0.001 is usually the biggest term, and more laps will not shrink it. After that: power meter ±2%, mass ±1 kg, and air density, which depends on whether you measured temperature and pressure or let a head unit in the sun guess. An absolute CdA from a road always arrives with a band around it.
 
@@ -133,10 +130,10 @@ Worth checking before you trust any field number, ours included.
 
 ![The protocol: one road out and back, A then B then A again, with the repeat of A as the day's honesty check](/media/academy/road-aero-test/protocol.webp)
 
-- Out and back, or a short loop, no stops, early morning, wind under 2 m/s.
-- A, B, A: the repeat of A tells you how noisy your road was that day. Ours came back within 2%.
-- Same power on every lap. Same kit except the one thing you are testing.
-- Laps per setup from the table above. A result inside the error means "too close to call".
+- Out and back, or a short loop, no stops and no braking, early morning, wind under 2 m/s. Watch for traffic: one passing car moves the read more than the breeze does.
+- Ride as many A/B pairs as the table above asks for that size of change, A then B then A again at least, so the repeat of A also tells you how noisy your road was that day. Ours came back within 2%.
+- Same power on every lap. Same kit except the one thing you are testing, and a wheel-speed sensor if you have one: it holds up better than GPS alone over a short lap.
+- A result inside the error means "too close to call".
 
 [[widget:road-laps]]
 
@@ -148,7 +145,7 @@ The test above is a feature. On a saved setup you upload the ride file from the 
 
 ![What came back for that split: too close to call, CdA +2.1% with a 95% band of −6.8% to +11.0%, each lap's own CdA listed below it](/media/academy/road-aero-test/app-verdict.webp)
 
-The ride file is never stored, because it carries a GPS track that usually starts at your front door. The test is still a pilot, open to named testers while we watch it on roads that are not ours.
+The ride file is never stored, because it carries a GPS track that usually starts at your front door. The test is still a pilot, open to named testers while we watch it on roads that are not ours. Want in? Write to support@getflapp.com or message the [Flapp page on Facebook](https://www.facebook.com/profile.php?id=61595604838831) and we will add you.
 
 It also feeds question 1. Every road pair is a check on the position estimate against the same rider's measured numbers, and the estimate moves when the road disagrees with it. The road referees this, and the model answers to it.
 
