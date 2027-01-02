@@ -59,6 +59,15 @@ sources:
     year: 2026
     title: "Crash replacement (kask.com, US)"
     finding: "40% off a new cycling helmet after a crash, up to two years from the purchase date of the damaged one, once per helmet."
+faq:
+  - q: "Is a time trial helmet legal in my races?"
+    a: "USA Triathlon requires a CPSC-certified helmet; some helmets list CE only, so check the label. Triathlon sets no limit on tails, visors or ear covers, but bike racing does: since 1 January 2026, UCI road races allow no visor and nothing over the ears, and the road bike category of UK time trials adds no long tail. If you race those too, buy for the strictest rule."
+  - q: "TT helmet or aero road helmet?"
+    a: "Hot, or with long climbs, an aero road helmet. Flat and cool, a TT helmet."
+  - q: "Long tail or short tail?"
+    a: "This decides most of it. A long tail is built for a rider who holds the head still with the tail on the back, and dropping the head cut drag 1.4% in a tunnel session even with the tail pointing up, while looking at the ground instead added about 1.5 W at 35 km/h in simulation. Near the pros' median head position, a long tail can pay off. Higher, or if it moves when you look up the road, a short tail or an aero road helmet fits better."
+  - q: "Will it fit your head and your glasses?"
+    a: "Fit is what owners praise most, and no table can check it for you: several helmets jump a size with nothing in between, so measure your head first. Some TT visors fit over prescription glasses and others don't, so try before you buy, and an aero road helmet with sunglasses avoids a visor in the heat. Crash replacement policies are also worth asking about before you pay."
 ---
 
 Black Friday ideas for next season's helmet. We scored 28 helmets, read 913 opinions and checked this week's prices. The short version: buy last year's model. Helmets from 2024 are a median 38% off this week, 2025 helmets 30%, and most 2026 helmets aren't discounted at all. The scores are strict: every helmet gives something up, in cooling, weight, price or certification, so the best here is 77 of 100.

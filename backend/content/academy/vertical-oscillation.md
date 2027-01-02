@@ -65,7 +65,7 @@ Like most form numbers, this scales a little with pace and individual mechanics,
 
 The mistake is to try to hold yourself down by tensing up. That just shortens your stride and wastes different energy. Do this instead:
 
-1. **Raise cadence 5–10%.** More, shorter steps means each push-off is smaller, and less push-off up means less rise. This is the single most effective lever, and it fixes overstride at the same time.
+1. **[Raise cadence](/academy/running-cadence) 5–10%.** More, shorter steps means each push-off is smaller, and less push-off up means less rise. This is the single most effective lever, and it fixes [overstride](/academy/overstriding) at the same time.
 2. **Push back, not up.** Cue yourself to drive the ground *behind* you rather than springing off it. Imagine skimming forward, not hopping.
 3. **Run "quiet."** Aim to land softly and make less noise. Loud, heavy footfalls usually mean you are dropping onto the ground from a bigger height.
 

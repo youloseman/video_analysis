@@ -77,7 +77,7 @@ Here's the one worth calling out. A popular belief holds that triathletes should
 
 ## The catch: re-check your saddle
 
-Moving a cleat backward effectively **shortens your leg's reach to the pedal**, so it acts like lowering your saddle. Shift the cleat back and you'll usually want to **raise the saddle** by about the same amount to keep the same leg extension (and vice-versa for moving forward). Skip this and you'll blame the cleat for a fit problem you actually created at the saddle.
+Moving a cleat backward effectively **shortens your leg's reach to the pedal**, so it acts like lowering your saddle. Shift the cleat back and you'll usually want to **raise the saddle** by about the same amount to keep the same leg extension (and vice-versa for moving forward). Skip this and you'll blame the cleat for a fit problem you actually created at the saddle. [Check your saddle height](/academy/ai-saddle-height-test) after any cleat change bigger than a couple of millimetres.
 
 [[widget:cleat-saddle]]
 

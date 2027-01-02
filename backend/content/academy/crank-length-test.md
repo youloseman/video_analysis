@@ -70,7 +70,7 @@ Each row is the mean of 3–4 clips. In bold, the two setups that felt right. Re
 
 At the same saddle height, the 160 mm cranks read the knee at the bottom 3.2–4.9° more bent, close to the 4.5° the geometry predicts, or about 1.5 cm of saddle. The rider tried each crank at three heights 1 cm apart and picked 1 cm higher on 160 mm, the step closest to the usual rule: raise the saddle by the crank difference, here 12.5 mm.
 
-That setup read 137.1°, just under Flapp's triathlon range of 138–145°, partly because the rider pointed the toe about 4° more on the higher saddle. Read against the rider's usual foot angle, as Flapp does from your second clip, it comes to 138.5°, inside the range. Give Flapp your crank length and it shows how many millimetres the saddle is off for your cranks.
+That setup read 137.1°, just under Flapp's triathlon range of 138–145°, partly because the rider pointed the toe about 4° more on the higher saddle. Read against the rider's usual foot angle, as Flapp does from your second clip, it comes to 138.5°, inside the range. Give Flapp your crank length and it shows how many millimetres the saddle is off for your cranks, the same [knee-angle check](/academy/ai-saddle-height-test) the saddle-height test runs on.
 
 The rule assumes the saddle was right on the old cranks. If it was already too high, shorter cranks may bring the knee into range with the saddle where it is. The knee at the bottom decides, not the rule.
 

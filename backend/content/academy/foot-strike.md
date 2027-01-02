@@ -62,7 +62,7 @@ And it won't make you *faster*, either: reviews find **no running-economy differ
 
 ## What actually matters: where the foot lands
 
-Here is the part the debate usually skips. The problem attributed to heel-striking is mostly the problem of **overstriding**, and the two travel together.
+Here is the part the debate usually skips. The problem attributed to heel-striking is mostly the problem of [**overstriding**](/academy/overstriding), and the two travel together.
 
 - A heel that lands **under or just ahead of your hip**, with a bent knee, is fine. Many efficient runners do exactly this.
 - A heel that lands **well out in front of your hip**, with a straight leg, brakes you and spikes the impact. *That* is worth fixing.
@@ -73,7 +73,7 @@ So a heel-strike flag is really a prompt to check your overstride and your caden
 
 If your landing genuinely sits far back on the heel with a reaching leg, you can encourage a landing closer to midfoot, but slowly, and mostly by fixing the upstream cause:
 
-1. **Raise cadence first.** Shorter, quicker steps pull the foot back under you, which naturally softens a hard heel strike.
+1. **[Raise cadence](/academy/running-cadence) first.** Shorter, quicker steps pull the foot back under you, which naturally softens a hard heel strike.
 2. **Then, small doses of a midfoot cue.** Short reps. The Flapp plan uses a **Midfoot Landing Drill**: 4×20 seconds on grass or in minimal shoes, letting the midfoot make first contact, without forcing a hard toe-strike.
 3. **Progress over weeks, not days.** The calf and Achilles need time to adapt. Give any strike change 6+ weeks and back off if anything gets sore.
 

@@ -65,11 +65,11 @@ Fix those and GCT comes down on its own. That is why the Flapp training plan doe
 
 ## How to bring it down (indirectly)
 
-1. **Raise cadence 5–10%** at the same pace. Shorter, quicker steps mean shorter contacts. This is the whole game.
-2. **Land under your hips.** Fixing overstride removes the "waiting" portion of a long contact. See the overstriding guide for how.
+1. **[Raise cadence](/academy/running-cadence) 5–10%** at the same pace. Shorter, quicker steps mean shorter contacts. This is the whole game.
+2. **Land under your hips.** Fixing overstride removes the "waiting" portion of a long contact. See the [overstriding guide](/academy/overstriding) for how.
 3. **Run tall and springy, not heavy.** Aim for quiet, light footfalls; a heavy, planted landing is a long one.
 
-Notice that all three are the *same* fixes as for overstriding and vertical oscillation. That is not a coincidence: these three metrics are three views of the same underlying efficiency, and cadence is the master dial for all of them.
+Notice that all three are the *same* fixes as for [overstriding](/academy/overstriding) and [vertical oscillation](/academy/vertical-oscillation). That is not a coincidence: these three metrics are three views of the same underlying efficiency, and cadence is the master dial for all of them.
 
 ## What it looks like on video
 
