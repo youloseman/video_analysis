@@ -20,7 +20,11 @@ sources:
   - author: "Viker, T. & Richardson, M.X."
     year: 2013
     title: "Shoe cleat position during cycling and its effect on subsequent running performance in triathletes (Journal of Sports Sciences, 31(9):1007-14)"
-    finding: "In a 13-rider RCT an aft cleat gave no cycling benefit and no faster run. The traditional position was ~2.1% faster in km 1."
+    finding: "In a 13-rider RCT with the cleat order randomized, an aft cleat gave no cycling benefit and no faster run. The traditional position was ~2.1% faster in km 1."
+  - author: "Evans, S.A., James, D.A., Rowlands, D., Lee, J.B."
+    year: 2021
+    title: "The Effect of Cleat Position on Running Using Acceleration-Derived Data in the Context of Triathlons (Sensors, 21(17):5899)"
+    finding: "7 recreational triathletes rode a posterior cleat on day 2 after the standard position on day 1, never the other order. The second day's run showed lower trunk acceleration (p<0.0001) and a faster average 5 km time, not tested for significance, so a week's extra practice on the same loop is tangled up with the cleat change."
   - author: "Tang, C-K. et al."
     year: 2022
     title: "Effects of Different Pedaling Positions on Muscle Usage and Energy Expenditure in Amateur Cyclists (IJERPH, 19(19):12046)"
@@ -35,7 +39,7 @@ sources:
     finding: "Oxygen uptake at 60% of peak power was slightly lower with the cleat positioned further back, but the overall economy effect is small."
 ---
 
-Cleat position is one of the most-searched bike-fit topics, and most guides answer it the same way: move the cleat here, feel faster. The research tells a more useful (and more honest) story. Where you put your cleat matters, but mostly for your **comfort and your feet**, not for free watts. And one popular rule, the triathlon "shift them back," doesn't survive contact with the one study that actually tested it.
+Cleat position is one of the most-searched bike-fit topics, and most guides answer it the same way: move the cleat here, feel faster. The research tells a more useful (and more honest) story. Where you put your cleat matters, but mostly for your **comfort and your feet**, not for free watts. And one popular rule, the triathlon "shift them back," doesn't survive contact with the one study that tested it with the order randomized.
 
 ## The one-line version
 
@@ -73,7 +77,9 @@ That mechanism is exactly why the strongest evidence for fore-aft is about **fee
 
 ## The triathlon myth
 
-Here's the one worth calling out. A popular belief holds that triathletes should slide cleats back to spare the calves for the run. It sounds plausible: a rearward cleat does lower plantar-flexor activity. But the only randomized controlled trial that tested it, on 13 trained triathletes, found **no cycling benefit and no faster run**. In fact the traditional position was about **2.1% faster in the first kilometre** of the run. Move your cleats back if it makes your feet comfortable, but not because it will make you run faster off the bike. The evidence doesn't support that.
+Here's the one worth calling out. A popular belief holds that triathletes should slide cleats back to spare the calves for the run. It sounds plausible: a rearward cleat does lower plantar-flexor activity. But the only randomized controlled trial that tested it, on 13 trained triathletes, found **no cycling benefit and no faster run**. In fact the traditional position was about **2.1% faster in the first kilometre** of the run.
+
+A smaller 2021 study of 7 recreational triathletes is sometimes quoted against this: a posterior cleat showed softer running strides and a faster average 5 km time on the day it was tested. But everyone rode the standard position on day one and the moved cleat on day two, never the other order, so a week of extra practice on the same 20 km-plus-5 km course is tangled up with the cleat change, and the run-time difference itself was never tested for significance, only the stride softness was. The randomized trial is the one that isolates the cleat. Move your cleats back if it makes your feet comfortable, but not because it will make you run faster off the bike. The evidence doesn't support that.
 
 ## The catch: re-check your saddle
 

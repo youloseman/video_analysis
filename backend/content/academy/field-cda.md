@@ -52,7 +52,7 @@ A good helmet swap is worth 0.002 to 0.010 m² of CdA. A 1 m/s headwind you didn
 
 ## Why one ride can't see a helmet
 
-A power-meter CdA is what's left after the maths takes power, speed, rolling resistance and the slope off your ride file. Anything it doesn't know about lands in the CdA. An unfelt 1 m/s headwind slows you to 32.8 km/h at the same power, while the air hits you at 36.4. The maths only sees the 32.8, and drag grows with the square of air speed, so the ride reads 23% more drag than you have. A 0.5% rise you took for flat takes about 40 W at 35 km/h, and the maths has nowhere to put those watts but the drag.
+A power-meter CdA is what's left after the maths takes power, speed, rolling resistance and the slope off your ride file, the virtual elevation method Chung described in 2012 and a tool like GoldenCheetah's Aerolab runs for you. Anything it doesn't know about lands in the CdA. An unfelt 1 m/s headwind slows you to 32.8 km/h at the same power, while the air hits you at 36.4. The maths only sees the 32.8, and drag grows with the square of air speed, so the ride reads 23% more drag than you have. A 0.5% rise you took for flat takes about 40 W at 35 km/h, and the maths has nowhere to put those watts but the drag.
 
 A TT helmet swap is under 1% of a typical CdA. To see it, run-to-run noise has to be smaller still. AeroGain's velodrome rig, out of the wind, gets to about 1 W. An open road on one pass doesn't come close.
 
