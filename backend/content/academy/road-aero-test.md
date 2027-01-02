@@ -144,6 +144,10 @@ Worth checking before you trust any field number, ours included.
 
 The test above is a feature. On a saved setup you upload the ride file from the test itself, Flapp finds the out-and-back laps in it, and you mark which were A and which were B. Back come the CdA of every lap, the difference between setups with its 95% band, and a verdict, "too close to call" included. A single setup gets its CdA with the full band from the section above, assumptions and all.
 
+![Mark the laps in Flapp: tap A, B or Skip per lap, straight off one of our own road-test ride files. The short laps it skips on its own are the turnarounds](/media/academy/road-aero-test/app-marks.webp)
+
+![What came back for that split: too close to call, CdA +2.1% with a 95% band of −6.8% to +11.0%, each lap's own CdA listed below it](/media/academy/road-aero-test/app-verdict.webp)
+
 The ride file is never stored, because it carries a GPS track that usually starts at your front door. The test is still a pilot, open to named testers while we watch it on roads that are not ours.
 
 It also feeds question 1. Every road pair is a check on the position estimate against the same rider's measured numbers, and the estimate moves when the road disagrees with it. The road referees this, and the model answers to it.
