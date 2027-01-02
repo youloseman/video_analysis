@@ -1,49 +1,3 @@
-<!--
-Status: DRAFT, not in content/academy. Sources: E:\PROJECTS\Aero_sim\docs\posts\2026-12-23_road_aero_article_draft.md
-(the three road tests) and E:\PROJECTS\Aero_sim\docs\audience_questions.md Q1/Q2/Q5/Q6.
-
-v4, 2026-12-29. v2 was built as "a coach objected, he was right about three things", which reads as
-defending ourselves against an outsider; Artur asked for the opposite framing. The four items are
-now OUR questions about our own product: what Flapp can and cannot do, nothing published that we
-have not checked, three of the four unanswered and in the queue, the fourth tested and offered for
-discussion. Ends with a real invitation (run the protocol, send a pair, say where the reasoning is
-wrong).
-
-v3 ran to 2179 words and broke [[article-concise-style]] (sections of 2-4 sentences, Artur cut an
-earlier article 1150 -> 760). v4 keeps every fact and cuts the prose to ~1400. Style pass applied
-from that memory: no em dash, no heading full stops, no "X, not Y" tic, no comma-chained
-sentences, U+2212 minus, en-dash ranges, straight quotes, voice "we", the tested person is "the
-rider".
-
-Verified facts kept: Barry et al. 2015 and Underwood 2012, Flapp's own blind gaze test on 20 clips
-([[flapp-head-down-gaze]]), the what-cancels numbers from app/services/road_cda/analysis.py, the
-feature description from app/api/road_test.py. Improvement is phrased as the road checking the
-estimate, never as a model that trains itself.
-
-Figures: built by backend/scripts/road_aero_charts.py into
-app/static/media/academy/road-aero-test/ (cover, questions, head, laps, cancels, band,
-protocol; the ru/ folder beside it holds the Russian set). questions/cancels/protocol and the
-[[widget:road-laps]] calculator were added 2026-12-30, when Artur asked for more than charts.
-The rider is the app's pictogram rider redrawn, not a trace of anybody. Brand tokens only, brand
-fonts from the Tik-tok asset folder, white paper for the in-article three so the dark theme's
-invert leaves them on the card, warm paper for the cover like every other cover. The palette was
-run through the dataviz validator: blue #2F6DE0 against teal #12B3A6 passes every check on light
-(the teal's contrast WARN is covered by direct labels on every mark).
-
-Before this moves to backend/content/academy/road-aero-test.md:
-- [ ] Consent for the wheel + head-position tests (the rider behind them). The text names no one.
-- [ ] Scott Flathouse's OK for the Kona frame in questions.webp. It is already published, with
-      his credit, in /academy/kona-2026-pro-bike-positions; the promise we made was that his
-      pictures run in the Kona study, so another article is a fresh ask.
-- [x] cover / cover_alt / cover_credit (cover.webp, 1600x900, cover_fit contain).
-- [ ] published: "YYYY-MM-DD" - required, test_academy_hub.py sorts research pieces by it.
-- [x] Charts in house style: laps.webp, head.webp, band.webp, all captioned in the text.
-- [ ] Confirm the contact line. support@getflapp.com is used; the tester Drive folder and protocol
-      PDF were not public as of 2026-12-02, so neither is linked.
-- [ ] Decide on publishing the reference-set counts (audience_questions Q4: "31 published pairs,
-      1 independent road pair", 2026-12-02, probably stale, so no number here).
--->
-
 ---
 slug: "road-aero-test"
 title: "Can You Test Aero on the Road? What Our Laps Could and Could Not See"
@@ -54,6 +8,7 @@ sample: "3 road tests vs an air sensor"
 category: "bike-aero"
 sport: "bike"
 read_time: 6
+published: "2027-01-01"
 kind: "research"
 byline: "team"
 cover: "/media/academy/road-aero-test/cover.webp"
@@ -80,6 +35,15 @@ sources:
     year: 2026
     title: "Own road tests: a disc-wheel swap and a head-position change (with a Notio air sensor), and a three-helmet comparison (without one)"
     finding: "Disc wheel −9.6% by laps against −10.9% by the air sensor; head up +8.5% by laps against +8.4% by the sensor; three helmets −1.9% and −1.0%, inside the ±2.6% per-lap error."
+faq:
+  - q: "Can Flapp tell me my actual CdA?"
+    a: "Not yet. The Aero and watts panel in a bike report is an estimate built from your position (trunk angle, head, elbows), not a measurement of air, so it ranks positions with no decimal point that could pass for a real CdA. The road tests in this article are part of checking that estimate against a true measurement."
+  - q: "Can Flapp read pressure at the saddle, bars and pedals?"
+    a: "No. Centre of pressure and the load moving between the three contact points need a mapping system on a fit rig. We looked for an honest proxy from a phone and found none: a fitter is doing something a camera cannot."
+  - q: "Is measuring joint angles from video worth anything on its own?"
+    a: "Yes, within limits. A side-on video with joint angles is what good fitters have done for twenty years, in person and often better; what a phone changes is who gets access to it. But angles cannot answer whether a change actually cuts drag, especially at the head, which is why we test on the road instead."
+  - q: "Can aerodynamics be tested accurately on a road, without a wind tunnel?"
+    a: "Sometimes. A disc-wheel swap and a head-position change both read within about 1.3 points of an air sensor across a handful of laps per setup. Three helmets did not separate: the gaps sat inside the day's own ±2.6% noise. Changes of roughly 5% of CdA or more are testable on a quiet road; changes under about 2% need an air sensor."
 ---
 
 We would rather tell you where Flapp stops working than wait until nothing does.
@@ -197,7 +161,7 @@ These sit in the queue. The tests continue.
 
 If this reasoning breaks somewhere, we would rather hear it from a fitter or a rider with a power meter than find out in a year.
 
-Two ways in. Run the A, B, A above on a change you want settled and send us the pair; we will analyse it and publish what it says, including a null result. If you already measure CdA, with an air sensor, in a tunnel or on a velodrome, a pair of your numbers against the same position on video is the most useful thing anyone can give us, because it tests question 1 head on. Write to support@getflapp.com.
+Two ways in. Run the A, B, A above on a change you want settled and send us the pair; we will analyse it and publish what it says, including a null result. If you already measure CdA, with an air sensor, in a tunnel or on a velodrome, a pair of your numbers against the same position on video is the most useful thing anyone can give us, because it tests question 1 head on. Write to support@getflapp.com or message the [Flapp page on Facebook](https://www.facebook.com/profile.php?id=61595604838831).
 
 ## The bottom line
 

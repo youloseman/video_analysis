@@ -77,7 +77,7 @@ def test_an_article_carries_its_picture_in_the_head_and_the_schema(metas):
         ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page).group(1))
         art = ld[0]
         assert art["image"] == [BASE + m.cover]
-        assert art["author"]["@type"] == ("Person" if m.byline else "Organization")
+        assert art["author"]["@type"] == ("Person" if m.byline and not m.byline_team else "Organization")
         assert page.count(f'src="{m.cover}"') == 1, f"{m.slug} shows its cover twice"
 
 

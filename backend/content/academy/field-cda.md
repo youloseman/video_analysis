@@ -103,6 +103,8 @@ On paid plans you can log your measured CdA on a bike setup, with the tool, the 
 
 **Before you buy a faster helmet, ride the loop twice in the helmet you have.** If the two runs differ by more than 1%, your test can't see a helmet yet.
 
+We checked that log's protocol against a real air sensor: [how many laps a change needs, and what it could and couldn't see](/academy/road-aero-test).
+
 ## How we calculated
 
 Every error above is our own arithmetic: a rider holding constant power on a flat road at 35 km/h in still air, CdA 0.25 m², rider and bike 84 kg, rolling resistance 0.004, air 1.2 kg/m³. We then added one error at a time, solved for the new speed, and ran the standard power equation back as if the error weren't there. Out-and-back errors use equal distances each way at the same power. The helmet, shrug and position rows come from the sources below, converted to 35 km/h.
